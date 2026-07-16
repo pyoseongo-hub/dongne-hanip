@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>동네한입</title>
+<!-- 라이브러리는 CDN 대신 서버에 함께 두어(vendor) 인터넷 상태와 무관하게 항상 동작 -->
+<script src="/vendor/react.min.js"></script>
+<script src="/vendor/react-dom.min.js"></script>
+<script src="/vendor/babel.min.js"></script>
+<link rel="stylesheet" href="/vendor/tailwind.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  body { margin: 0; background: #E9E9EC; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Noto Sans KR', sans-serif; }
+  ::-webkit-scrollbar { display: none; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useEffect, useState } = React;
+
+const REGIONS = ["성수동", "연남동", "을지로", "망원동"];
+
+// Approximate center coordinates, used only to guess the closest region to the user
+const REGION_COORDS = {
+  성수동: { lat: 37.5445, lng: 127.0559 },
+  연남동: { lat: 37.5658, lng: 126.9257 },
+  을지로: { lat: 37.5663, lng: 126.9910 },
+  망원동: { lat: 37.5563, lng: 126.9016 },
+};
+
+function nearestRegion(lat, lng) {
+  let best = REGIONS[0];
+  let bestDist = Infinity;
+  REGIONS.forEach((rg) => {
+    const c = REGION_COORDS[rg];
+    const d = Math.pow(c.lat - lat, 2) + Math.pow(c.lng - lng, 2);
+    if (d < bestDist) { bestDist = d; best = rg; }
+  });
+  return best;
+}
+
+const REGION_LABELS_EN = {
+  성수동: "Seongsu-dong",
+  연남동: "Yeonnam-dong",
+  을지로: "Euljiro",
+  망원동: "Mangwon-dong",
+};
+
+const LANGS = [
+  { code: "ko", label: "한국어" },
+  { code: "en", label: "English" },
+  { code: "ja", label: "日本語" },
+  { code: "zh", label: "简体中文" },
+  { code: "zhTW", label: "繁體中文" },
+  { code: "es", label: "Español" },
+  { code: "fr", label: "Français" },
+  { code: "de", label: "Deutsch" },
+  { code: "vi", label: "Tiếng Việt" },
+  { code: "th", label: "ไทย" },
+  { code: "ru", label: "Русский" },
+  { code: "id", label: "Bahasa Indonesia" },
+];
+
+const STRINGS = {
+  ko: {
+    tagline: "블로그·유튜브 맛집 모음", searchPlaceholder: "지역, 음식점, 음식 종류로 검색",
+    myLocationSuffix: " ·내위치", locateTitle: "내 위치로 새로고침",
+    searchResultPrefix: "'", searchResultSuffix: "' 검색 결과 ", searchResultUnit: "곳",
+    noResults: "일치하는 결과가 없어요.", noRegionData: "이 지역은 아직 모은 후기가 없어요.",
+    naverMapView: "네이버 지도 보기", directions: "길찾기", googleMapView: "구글 지도로 보기",
+    summaryTitle: "한눈에 요약", mentionedCount: (b, y) => `블로그 ${b} · 유튜브 ${y}`,
+    influencerTitle: "언급한 인플루언서", faqTitle: "궁금한 점", sourcesTitle: "모은 출처",
+    mentionUnit: "회", dataNote: null, menuTitle: "메뉴", menuHint: "사진을 누르면 이 메뉴의 리뷰를 볼 수 있어요",
+    menuReviewTitle: "이 메뉴 관련 리뷰",
+    loading: "불러오는 중…", loadError: "데이터를 불러오지 못했어요. 서버가 실행 중인지 확인해주세요.",
+    retry: "다시 시도", mockNotice: "예시 데이터 표시 중 — API 키를 설정하면 실제 검색 결과가 나와요",
+  },
+  en: {
+    tagline: "Blog & YouTube food picks", searchPlaceholder: "Search region, restaurant, or cuisine",
+    myLocationSuffix: " ·Near me", locateTitle: "Refresh my location",
+    searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " results",
+    noResults: "No matching results.", noRegionData: "No reviews collected for this area yet.",
+    naverMapView: "View on Naver Map", directions: "Directions", googleMapView: "View on Google Maps",
+    summaryTitle: "Quick summary", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
+    influencerTitle: "Mentioned by", faqTitle: "FAQ", sourcesTitle: "Sources",
+    mentionUnit: "x", dataNote: null, menuTitle: "Menu", menuHint: "Tap a photo to see reviews of that dish",
+    menuReviewTitle: "Reviews for this dish",
+    loading: "Loading…", loadError: "Couldn't load data. Make sure the server is running.",
+    retry: "Retry", mockNotice: "Showing sample data — add API keys to see real results",
+  },
+  ja: {
+    tagline: "ブログ・YouTubeまとめグルメ", searchPlaceholder: "地域・店名・料理の種類で検索",
+    myLocationSuffix: " ・現在地", locateTitle: "現在地を更新",
+    searchResultPrefix: "「", searchResultSuffix: "」の検索結果 ", searchResultUnit: "件",
+    noResults: "一致する結果がありません。", noRegionData: "この地域の情報はまだありません。",
+    naverMapView: "Naverマップで見る", directions: "経路案内", googleMapView: "Googleマップで見る",
+    summaryTitle: "要約", mentionedCount: (b, y) => `ブログ${b}件 · YouTube${y}件`,
+    influencerTitle: "紹介したインフルエンサー", faqTitle: "よくある質問", sourcesTitle: "情報源",
+    mentionUnit: "回", dataNote: "店舗の説明は英語表示です。", menuTitle: "メニュー", menuHint: "写真をタップするとこのメニューのレビューが見られます",
+    menuReviewTitle: "このメニューのレビュー",
+    loading: "読み込み中…", loadError: "データを読み込めませんでした。サーバーが起動しているか確認してください。",
+    retry: "再試行", mockNotice: "サンプルデータ表示中 — APIキーを設定すると実際の結果が表示されます",
+  },
+  zh: {
+    tagline: "博客·YouTube美食精选", searchPlaceholder: "按地区、店名或菜系搜索",
+    myLocationSuffix: " ·我的位置", locateTitle: "刷新我的位置",
+    searchResultPrefix: "“", searchResultSuffix: "” 的搜索结果 ", searchResultUnit: "家",
+    noResults: "没有匹配的结果。", noRegionData: "该地区暂无收集到的评价。",
+    naverMapView: "在Naver地图查看", directions: "路线导航", googleMapView: "在谷歌地图查看",
+    summaryTitle: "一览摘要", mentionedCount: (b, y) => `博客${b}篇 · YouTube${y}个`,
+    influencerTitle: "提及的网红", faqTitle: "常见问题", sourcesTitle: "收集的来源",
+    mentionUnit: "次", dataNote: "店铺描述目前以英文显示。", menuTitle: "菜单", menuHint: "点击照片查看该菜品的评价",
+    menuReviewTitle: "该菜品的评价",
+    loading: "加载中…", loadError: "无法加载数据。请确认服务器正在运行。",
+    retry: "重试", mockNotice: "正在显示示例数据 — 设置API密钥后可查看真实结果",
+  },
+  zhTW: {
+    tagline: "部落格·YouTube美食精選", searchPlaceholder: "依地區、店名或料理種類搜尋",
+    myLocationSuffix: " ·我的位置", locateTitle: "重新整理我的位置",
+    searchResultPrefix: "“", searchResultSuffix: "” 的搜尋結果 ", searchResultUnit: "間",
+    noResults: "沒有符合的結果。", noRegionData: "此地區尚無收集到的評價。",
+    naverMapView: "在Naver地圖查看", directions: "路線導航", googleMapView: "在Google地圖查看",
+    summaryTitle: "一覽摘要", mentionedCount: (b, y) => `部落格${b}篇 · YouTube${y}個`,
+    influencerTitle: "提及的網紅", faqTitle: "常見問題", sourcesTitle: "收集的來源",
+    mentionUnit: "次", dataNote: "店家說明目前以英文顯示。", menuTitle: "菜單", menuHint: "點擊照片查看該菜品的評價",
+    menuReviewTitle: "該菜品的評價",
+    loading: "載入中…", loadError: "無法載入資料。請確認伺服器正在執行。",
+    retry: "重試", mockNotice: "正在顯示範例資料 — 設定API金鑰後可查看真實結果",
+  },
+  es: {
+    tagline: "Reseñas de blogs y YouTube", searchPlaceholder: "Buscar por zona, restaurante o cocina",
+    myLocationSuffix: " ·Cerca de mí", locateTitle: "Actualizar mi ubicación",
+    searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " resultados",
+    noResults: "No hay resultados coincidentes.", noRegionData: "Aún no hay reseñas para esta zona.",
+    naverMapView: "Ver en Naver Map", directions: "Cómo llegar", googleMapView: "Ver en Google Maps",
+    summaryTitle: "Resumen rápido", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
+    influencerTitle: "Mencionado por", faqTitle: "Preguntas frecuentes", sourcesTitle: "Fuentes",
+    mentionUnit: "x", dataNote: "Las descripciones se muestran en inglés por ahora.", menuTitle: "Menú", menuHint: "Toca una foto para ver reseñas de ese plato",
+    menuReviewTitle: "Reseñas de este plato",
+    loading: "Cargando…", loadError: "No se pudieron cargar los datos. Verifica que el servidor esté en ejecución.",
+    retry: "Reintentar", mockNotice: "Mostrando datos de ejemplo — añade claves API para ver resultados reales",
+  },
+  fr: {
+    tagline: "Sélection blogs & YouTube", searchPlaceholder: "Rechercher par quartier, resto ou cuisine",
+    myLocationSuffix: " ·Près de moi", locateTitle: "Actualiser ma position",
+    searchResultPrefix: "« ", searchResultSuffix: " » — ", searchResultUnit: " résultats",
+    noResults: "Aucun résultat correspondant.", noRegionData: "Aucun avis collecté pour ce quartier.",
+    naverMapView: "Voir sur Naver Map", directions: "Itinéraire", googleMapView: "Voir sur Google Maps",
+    summaryTitle: "Résumé", mentionedCount: (b, y) => `${b} blogs · ${y} vidéos`,
+    influencerTitle: "Mentionné par", faqTitle: "Questions fréquentes", sourcesTitle: "Sources",
+    mentionUnit: "x", dataNote: "Les descriptions sont affichées en anglais pour l'instant.", menuTitle: "Menu", menuHint: "Touchez une photo pour voir les avis sur ce plat",
+    menuReviewTitle: "Avis sur ce plat",
+    loading: "Chargement…", loadError: "Impossible de charger les données. Vérifiez que le serveur est lancé.",
+    retry: "Réessayer", mockNotice: "Données d'exemple — ajoutez des clés API pour voir les vrais résultats",
+  },
+  de: {
+    tagline: "Blog- & YouTube-Empfehlungen", searchPlaceholder: "Suche nach Gegend, Restaurant oder Küche",
+    myLocationSuffix: " ·In meiner Nähe", locateTitle: "Standort aktualisieren",
+    searchResultPrefix: "„", searchResultSuffix: "“ — ", searchResultUnit: " Ergebnisse",
+    noResults: "Keine passenden Ergebnisse.", noRegionData: "Für diese Gegend liegen noch keine Bewertungen vor.",
+    naverMapView: "Auf Naver Map ansehen", directions: "Route", googleMapView: "Auf Google Maps ansehen",
+    summaryTitle: "Kurzzusammenfassung", mentionedCount: (b, y) => `${b} Blogs · ${y} Videos`,
+    influencerTitle: "Erwähnt von", faqTitle: "Häufige Fragen", sourcesTitle: "Quellen",
+    mentionUnit: "x", dataNote: "Beschreibungen werden derzeit auf Englisch angezeigt.", menuTitle: "Menü", menuHint: "Tippe auf ein Foto, um Bewertungen zu diesem Gericht zu sehen",
+    menuReviewTitle: "Bewertungen zu diesem Gericht",
+    loading: "Wird geladen…", loadError: "Daten konnten nicht geladen werden. Prüfe, ob der Server läuft.",
+    retry: "Erneut versuchen", mockNotice: "Beispieldaten — API-Schlüssel hinzufügen für echte Ergebnisse",
+  },
+  vi: {
+    tagline: "Tổng hợp từ blog & YouTube", searchPlaceholder: "Tìm theo khu vực, quán ăn hoặc món",
+    myLocationSuffix: " ·Gần tôi", locateTitle: "Làm mới vị trí của tôi",
+    searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " kết quả",
+    noResults: "Không có kết quả phù hợp.", noRegionData: "Khu vực này chưa có đánh giá nào.",
+    naverMapView: "Xem trên Naver Map", directions: "Chỉ đường", googleMapView: "Xem trên Google Maps",
+    summaryTitle: "Tóm tắt nhanh", mentionedCount: (b, y) => `${b} blog · ${y} video`,
+    influencerTitle: "Được nhắc đến bởi", faqTitle: "Câu hỏi thường gặp", sourcesTitle: "Nguồn tổng hợp",
+    mentionUnit: " lần", dataNote: "Mô tả quán hiện đang hiển thị bằng tiếng Anh.", menuTitle: "Thực đơn", menuHint: "Nhấn vào ảnh để xem đánh giá về món này",
+    menuReviewTitle: "Đánh giá về món này",
+    loading: "Đang tải…", loadError: "Không tải được dữ liệu. Hãy kiểm tra máy chủ.",
+    retry: "Thử lại", mockNotice: "Đang hiển thị dữ liệu mẫu — thêm khóa API để xem kết quả thật",
+  },
+  th: {
+    tagline: "รวมรีวิวจากบล็อกและ YouTube", searchPlaceholder: "ค้นหาตามพื้นที่ ร้านอาหาร หรือประเภทอาหาร",
+    myLocationSuffix: " ·ใกล้ฉัน", locateTitle: "รีเฟรชตำแหน่งของฉัน",
+    searchResultPrefix: "“", searchResultSuffix: "” — ผลลัพธ์ ", searchResultUnit: " แห่ง",
+    noResults: "ไม่พบผลลัพธ์ที่ตรงกัน", noRegionData: "ยังไม่มีรีวิวที่รวบรวมสำหรับพื้นที่นี้",
+    naverMapView: "ดูใน Naver Map", directions: "นำทาง", googleMapView: "ดูใน Google Maps",
+    summaryTitle: "สรุปโดยย่อ", mentionedCount: (b, y) => `บล็อก ${b} · YouTube ${y}`,
+    influencerTitle: "อินฟลูเอนเซอร์ที่พูดถึง", faqTitle: "คำถามที่พบบ่อย", sourcesTitle: "แหล่งที่มา",
+    mentionUnit: " ครั้ง", dataNote: "คำอธิบายร้านค้าตอนนี้แสดงเป็นภาษาอังกฤษ", menuTitle: "เมนู", menuHint: "แตะรูปเพื่อดูรีวิวเมนูนี้",
+    menuReviewTitle: "รีวิวเมนูนี้",
+    loading: "กำลังโหลด…", loadError: "โหลดข้อมูลไม่สำเร็จ โปรดตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่",
+    retry: "ลองอีกครั้ง", mockNotice: "กำลังแสดงข้อมูลตัวอย่าง — ตั้งค่าคีย์ API เพื่อดูผลลัพธ์จริง",
+  },
+  ru: {
+    tagline: "Подборка из блогов и YouTube", searchPlaceholder: "Поиск по району, ресторану или кухне",
+    myLocationSuffix: " ·Рядом со мной", locateTitle: "Обновить моё местоположение",
+    searchResultPrefix: "«", searchResultSuffix: "» — результатов: ", searchResultUnit: "",
+    noResults: "Совпадений не найдено.", noRegionData: "Для этого района пока нет отзывов.",
+    naverMapView: "Открыть в Naver Map", directions: "Маршрут", googleMapView: "Открыть в Google Maps",
+    summaryTitle: "Краткое описание", mentionedCount: (b, y) => `Блогов: ${b} · Видео: ${y}`,
+    influencerTitle: "Упомянули блогеры", faqTitle: "Частые вопросы", sourcesTitle: "Источники",
+    mentionUnit: " раз", dataNote: "Описания заведений пока отображаются на английском.", menuTitle: "Меню", menuHint: "Нажмите на фото, чтобы увидеть отзывы об этом блюде",
+    menuReviewTitle: "Отзывы об этом блюде",
+    loading: "Загрузка…", loadError: "Не удалось загрузить данные. Убедитесь, что сервер запущен.",
+    retry: "Повторить", mockNotice: "Показаны примеры данных — добавьте API-ключи для реальных результатов",
+  },
+  id: {
+    tagline: "Kumpulan blog & YouTube kuliner", searchPlaceholder: "Cari berdasarkan area, restoran, atau jenis masakan",
+    myLocationSuffix: " ·Dekat saya", locateTitle: "Perbarui lokasi saya",
+    searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " hasil",
+    noResults: "Tidak ada hasil yang cocok.", noRegionData: "Belum ada ulasan yang terkumpul untuk area ini.",
+    naverMapView: "Lihat di Naver Map", directions: "Petunjuk arah", googleMapView: "Lihat di Google Maps",
+    summaryTitle: "Ringkasan singkat", mentionedCount: (b, y) => `${b} blog · ${y} video`,
+    influencerTitle: "Disebut oleh", faqTitle: "Pertanyaan umum", sourcesTitle: "Sumber",
+    mentionUnit: "x", dataNote: "Deskripsi tempat saat ini ditampilkan dalam bahasa Inggris.", menuTitle: "Menu", menuHint: "Ketuk foto untuk melihat ulasan menu ini",
+    menuReviewTitle: "Ulasan untuk menu ini",
+    loading: "Memuat…", loadError: "Gagal memuat data. Pastikan server berjalan.",
+    retry: "Coba lagi", mockNotice: "Menampilkan data contoh — tambahkan kunci API untuk hasil nyata",
+  },
+};
+
+// Coupang Eats–inspired palette: white surfaces, near-black text, vivid magenta accent
+const COLORS = {
+  ink: "#17171A", paper: "#FFFFFF", soft: "#F4F4F6",
+  pink: "#F6296B", pinkSoft: "#FEEBF1", gray: "#8A8A93", border: "#EBEBEE",
+};
+
+// Real search totals can be large (e.g. 34,512), so add thousands separators
+function fmtCount(n) {
+  return typeof n === "number" ? n.toLocaleString() : n;
+}
+
+function openNaverMap(query, mode) {
+  const enc = encodeURIComponent(query);
+  const appScheme =
+    mode === "route"
+      ? `nmap://route/public?dname=${enc}&appname=com.dongnehanip.app`
+      : `nmap://search?query=${enc}&appname=com.dongnehanip.app`;
+  const webFallback = `https://map.naver.com/v5/search/${enc}`;
+  const start = Date.now();
+  window.location.href = appScheme;
+  setTimeout(() => {
+    if (Date.now() - start < 2200 && !document.hidden) {
+      window.open(webFallback, "_blank");
+    }
+  }, 1200);
+}
+
+function StampBadge({ blogCount, ytCount }) {
+  const total = blogCount + ytCount;
+  return (
+    <div className="absolute flex items-center" style={{ top: 10, left: 10, gap: 4, borderRadius: 999, padding: "4px 10px", background: "rgba(23,23,26,0.72)", color: "#FFFFFF" }}>
+      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, fontWeight: 700 }}>{fmtCount(total)}</span>
+      <span style={{ fontSize: 10 }}>언급</span>
+    </div>
+  );
+}
+
+function RatingStars({ rating }) {
+  return (
+    <div className="flex items-center" style={{ gap: 3 }}>
+      <span style={{ color: COLORS.ink, fontSize: 12 }}>★</span>
+      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, fontWeight: 700, color: COLORS.ink }}>{rating.toFixed(1)}</span>
+    </div>
+  );
+}
+
+function SourceChip({ source }) {
+  const isYt = source.type === "youtube";
+  return (
+    <a href={source.url} target="_blank" rel="noopener noreferrer"
+      className="flex items-center shrink-0" style={{ gap: 6, borderRadius: 999, padding: "6px 12px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none", maxWidth: 260 }}>
+      <span style={{ fontSize: 12, color: isYt ? COLORS.pink : COLORS.gray }}>{isYt ? "▶" : "✎"}</span>
+      <span style={{ fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{source.title}</span>
+      <span style={{ fontSize: 10, color: COLORS.gray }}>↗</span>
+    </a>
+  );
+}
+
+function InfluencerChip({ inf, lang }) {
+  const isYt = inf.type === "youtube";
+  return (
+    <a href={inf.url} target="_blank" rel="noopener noreferrer"
+      className="flex items-center shrink-0" style={{ gap: 8, borderRadius: 16, padding: "8px 12px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}>
+      <span style={{ color: COLORS.pink, fontSize: 12 }}>✦</span>
+      <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{inf.name}</span>
+      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink, borderRadius: 999, padding: "2px 6px" }}>{inf.mentionCount}{STRINGS[lang].mentionUnit}</span>
+      <span style={{ fontSize: 11, color: isYt ? COLORS.pink : COLORS.gray }}>{isYt ? "▶" : "✎"}</span>
+      <span style={{ fontSize: 10, color: COLORS.gray }}>↗</span>
+    </a>
+  );
+}
+
+function FaqItem({ faq }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <button onClick={() => setOpen(!open)} className="w-full text-left" style={{ borderRadius: 16, padding: "12px 16px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+      <div className="flex items-center justify-between" style={{ gap: 8 }}>
+        <div className="flex items-start" style={{ gap: 8 }}>
+          <span style={{ color: COLORS.pink, fontSize: 14 }}>❓</span>
+          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 13.5, color: COLORS.ink }}>{faq.q}</span>
+        </div>
+        <span style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.ink, flexShrink: 0 }}>⌄</span>
+      </div>
+      {open && <p style={{ marginTop: 8, paddingLeft: 24, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, color: `${COLORS.ink}CC`, lineHeight: 1.6 }}>{faq.a}</p>}
+    </button>
+  );
+}
+
+function MenuTile({ item, lang, onOpen }) {
+  const useEn = lang !== "ko";
+  const name = useEn && item.nameEn ? item.nameEn : item.name;
+  return (
+    <button onClick={() => onOpen(item)} className="shrink-0 text-left" style={{ width: 128 }}>
+      <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
+        <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "rgba(23,23,26,0.72)" }}>
+          <span style={{ color: COLORS.pink, fontSize: 9 }}>✦</span>
+          <span style={{ color: "#fff", fontSize: 10, fontFamily: "'IBM Plex Mono', monospace" }}>{item.mentionCount}</span>
+        </div>
+      </div>
+      <p style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", lineHeight: 1.3 }}>{name}</p>
+    </button>
+  );
+}
+
+function MenuDetailScreen({ item, restaurant, lang, onClose }) {
+  const useEn = lang !== "ko";
+  const t = STRINGS[lang];
+  const name = useEn && item.nameEn ? item.nameEn : item.name;
+  const summary = useEn && item.summaryEn ? item.summaryEn : item.summary;
+  const restaurantName = useEn && restaurant.nameEn ? restaurant.nameEn : restaurant.name;
+  return (
+    <div className="absolute inset-0" style={{ background: "rgba(23,23,26,0.5)", zIndex: 20 }} onClick={onClose}>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="absolute overflow-y-auto"
+        style={{ left: 0, right: 0, bottom: 0, maxHeight: "82%", background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}
+      >
+        <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 16 }} />
+        <img src={item.image} alt={name} style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
+        <p style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 2 }}>{restaurantName}</p>
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 17, color: COLORS.ink }}>{name}</span>
+          <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{item.mentionCount}{t.mentionUnit}</span>
+        </div>
+        <p style={{ fontSize: 11, fontWeight: 700, color: COLORS.pink, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 8 }}>{t.menuReviewTitle}</p>
+        <p style={{ marginBottom: 16, borderRadius: 16, padding: 14, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, lineHeight: 1.7, color: COLORS.ink, background: COLORS.soft }}>{summary}</p>
+        {item.sources && item.sources.length > 0 && (
+          <div className="flex" style={{ gap: 8, overflowX: "auto", paddingBottom: 4 }}>
+            {item.sources.map((s, i) => <SourceChip key={i} source={s} />)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RestaurantCard({ r, onOpen, showRegion, lang }) {
+  const useEn = lang !== "ko";
+  const displayName = useEn && r.nameEn ? r.nameEn : r.name;
+  const displayCuisine = useEn && r.cuisineEn ? r.cuisineEn : r.cuisine;
+  const displaySummary = useEn && r.summaryEn ? r.summaryEn : r.summary;
+  const displayRegion = useEn ? (REGION_LABELS_EN[r.region] || r.region) : r.region;
+  return (
+    <button onClick={() => onOpen(r)} className="w-full text-left" style={{ marginBottom: 22 }}>
+      <div className="relative">
+        <img src={r.image} alt={displayName} style={{ width: "100%", height: 168, borderRadius: 20, objectFit: "cover" }} />
+        <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} />
+        <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "rgba(255,255,255,0.9)" }}>
+          <span style={{ fontSize: 13 }}>♡</span>
+        </div>
+      </div>
+      <div style={{ padding: "10px 2px 0" }}>
+        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 16, color: COLORS.ink }}>{displayName}</span>
+        <div className="flex items-center" style={{ gap: 6, marginTop: 4, flexWrap: "wrap" }}>
+          <RatingStars rating={r.rating} />
+          <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
+          <span style={{ fontSize: 12, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
+          {showRegion && (
+            <React.Fragment>
+              <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
+              <span style={{ fontSize: 12, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayRegion}</span>
+            </React.Fragment>
+          )}
+        </div>
+        <p style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, lineHeight: 1.5 }}>{displaySummary}</p>
+      </div>
+    </button>
+  );
+}
+
+function DetailScreen({ r, onBack, lang }) {
+  const useEn = lang !== "ko";
+  const displayName = useEn && r.nameEn ? r.nameEn : r.name;
+  const displayCuisine = useEn && r.cuisineEn ? r.cuisineEn : r.cuisine;
+  const displaySummary = useEn && r.summaryEn ? r.summaryEn : r.summary;
+  const t = STRINGS[lang];
+  const [menuItem, setMenuItem] = useState(null);
+  return (
+    <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper }}>
+      <div className="relative">
+        <img src={r.image} alt={displayName} style={{ width: "100%", height: 220, objectFit: "cover" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
+        <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "rgba(255,255,255,0.9)", color: COLORS.ink, border: "none" }}>‹</button>
+        <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
+          <div className="flex items-center justify-between">
+            <div>
+              <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink }}>{displayName}</div>
+              <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
+            </div>
+            <RatingStars rating={r.rating} />
+          </div>
+        </div>
+      </div>
+      <div style={{ paddingTop: 40, paddingLeft: 20, paddingRight: 20, paddingBottom: 32 }}>
+        <div className="flex" style={{ gap: 8, marginBottom: 8 }}>
+          <button
+            onClick={() => openNaverMap(r.name + " " + r.region, "search")}
+            className="flex items-center justify-center"
+            style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
+          >
+            <span style={{ fontSize: 13 }}>📍</span>
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
+          </button>
+          <button
+            onClick={() => openNaverMap(r.name + " " + r.region, "route")}
+            className="flex items-center justify-center"
+            style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
+          >
+            <span style={{ fontSize: 13 }}>🧭</span>
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{t.directions}</span>
+          </button>
+        </div>
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + " " + r.region)}`}
+          target="_blank" rel="noopener noreferrer"
+          style={{ display: "block", textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", marginBottom: 22 }}
+        >
+          {t.googleMapView}
+        </a>
+
+        {r.menu && r.menu.length > 0 && (
+          <React.Fragment>
+            <div className="flex items-center justify-between" style={{ marginBottom: 10 }}>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.menuTitle}</span>
+              <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.menuHint}</span>
+            </div>
+            <div className="flex" style={{ gap: 12, overflowX: "auto", marginBottom: 26, paddingBottom: 4 }}>
+              {r.menu.map((item) => <MenuTile key={item.id} item={item} lang={lang} onOpen={setMenuItem} />)}
+            </div>
+          </React.Fragment>
+        )}
+
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 8 }}>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.summaryTitle}</span>
+          <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{t.mentionedCount(fmtCount(r.blogCount), fmtCount(r.ytCount))}</span>
+        </div>
+        <p style={{ marginBottom: t.dataNote ? 8 : 24, borderRadius: 16, padding: 16, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>{displaySummary}</p>
+        {t.dataNote && (
+          <p style={{ marginBottom: 24, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
+        )}
+
+        {r.influencers && r.influencers.length > 0 && (
+          <React.Fragment>
+            <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+              <span style={{ color: COLORS.pink, fontSize: 13 }}>✦</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.influencerTitle}</span>
+            </div>
+            <div className="flex flex-col" style={{ gap: 8, marginBottom: 24 }}>
+              {r.influencers.map((inf, i) => <InfluencerChip key={i} inf={inf} lang={lang} />)}
+            </div>
+          </React.Fragment>
+        )}
+
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.faqTitle}</span>
+        </div>
+        <div className="flex flex-col" style={{ gap: 8, marginBottom: 24 }}>
+          {r.faqs.map((f, i) => <FaqItem key={i} faq={f} />)}
+        </div>
+
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.sourcesTitle}</span>
+        </div>
+        <div className="flex" style={{ gap: 8, overflowX: "auto", paddingBottom: 8 }}>
+          {r.sources.map((s, i) => <SourceChip key={i} source={s} />)}
+        </div>
+      </div>
+      {menuItem && <MenuDetailScreen item={menuItem} restaurant={r} lang={lang} onClose={() => setMenuItem(null)} />}
+    </div>
+  );
+}
+
+function App() {
+  const [region, setRegion] = useState(REGIONS[0]);
+  const [selected, setSelected] = useState(null);
+  const [query, setQuery] = useState("");
+  const [locating, setLocating] = useState(true);
+  const [lang, setLang] = useState("ko");
+  // Restaurant data now comes from the backend (/api/restaurants).
+  // null = still loading; the backend attaches live blog/YouTube counts when API keys are set.
+  const [restaurants, setRestaurants] = useState(null);
+  const [loadError, setLoadError] = useState(false);
+  const [liveInfo, setLiveInfo] = useState({ blog: false, youtube: false });
+  const t = STRINGS[lang];
+
+  const loadRestaurants = () => {
+    setLoadError(false);
+    setRestaurants(null);
+    fetch("/api/restaurants")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        setRestaurants(data.restaurants);
+        setLiveInfo(data.live);
+      })
+      .catch(() => setLoadError(true));
+  };
+
+  const locate = () => {
+    if (!navigator.geolocation) { setLocating(false); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setRegion(nearestRegion(pos.coords.latitude, pos.coords.longitude));
+        setLocating(false);
+      },
+      () => setLocating(false),
+      { timeout: 5000 }
+    );
+  };
+
+  useEffect(() => { loadRestaurants(); locate(); }, []);
+
+  const trimmed = query.trim();
+  const isSearching = trimmed.length > 0;
+  const allRestaurants = restaurants || [];
+  const searchResults = isSearching
+    ? allRestaurants.filter(
+        (r) =>
+          r.name.includes(trimmed) ||
+          r.cuisine.includes(trimmed) ||
+          r.region.includes(trimmed) ||
+          (r.nameEn && r.nameEn.toLowerCase().includes(trimmed.toLowerCase())) ||
+          (r.cuisineEn && r.cuisineEn.toLowerCase().includes(trimmed.toLowerCase()))
+      )
+    : [];
+  const list = isSearching ? searchResults : allRestaurants.filter((r) => r.region === region);
+  const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
+
+  return (
+    <div className="mx-auto relative overflow-hidden" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
+      <div style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
+        <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
+          <div className="flex items-baseline" style={{ gap: 4 }}>
+            <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.ink }}>동네</span>
+            <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.pink }}>한입</span>
+            <span style={{ fontSize: 10, color: COLORS.gray, marginLeft: 6 }}>{t.tagline}</span>
+          </div>
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            title="Language / 언어"
+            className="shrink-0"
+            style={{ borderRadius: 999, padding: "5px 10px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+          >
+            {LANGS.map((l) => (
+              <option key={l.code} value={l.code}>{l.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 12, background: COLORS.soft, borderRadius: 999, padding: "9px 14px", border: `1px solid ${COLORS.border}` }}>
+          <span style={{ fontSize: 13, color: COLORS.gray }}>⌕</span>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.searchPlaceholder}
+            style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.ink, fontSize: 12.5, fontFamily: "'Noto Sans KR', sans-serif" }}
+          />
+          {query && (
+            <button onClick={() => setQuery("")} style={{ background: "transparent", border: "none", color: COLORS.gray, fontSize: 13 }}>✕</button>
+          )}
+        </div>
+
+        {!isSearching && (
+          <div className="flex items-center" style={{ gap: 8 }}>
+            <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
+              {REGIONS.map((rg) => (
+                <button key={rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? "#fff" : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
+                  {lang === "ko" ? rg : REGION_LABELS_EN[rg]}{!locating && region === rg ? t.myLocationSuffix : ""}
+                </button>
+              ))}
+            </div>
+            <button
+              onClick={locate}
+              title={t.locateTitle}
+              className="shrink-0 flex items-center justify-center"
+              style={{ width: 30, height: 30, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 14 }}
+            >
+              <span style={{ display: "inline-block", animation: locating ? "spin 0.8s linear infinite" : "none" }}>⟳</span>
+            </button>
+          </div>
+        )}
+      </div>
+      <div className="relative overflow-y-auto" style={{ padding: "16px 16px 0", height: "calc(100% - 128px)", background: COLORS.paper }}>
+        {isMockData && (
+          <p style={{ fontSize: 10.5, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 10, padding: "7px 12px", marginBottom: 12, fontFamily: "'Noto Sans KR', sans-serif" }}>
+            {t.mockNotice}
+          </p>
+        )}
+        {loadError ? (
+          <div style={{ textAlign: "center", marginTop: 60 }}>
+            <p style={{ fontSize: 13, color: COLORS.gray, marginBottom: 14, lineHeight: 1.6 }}>{t.loadError}</p>
+            <button onClick={loadRestaurants} style={{ borderRadius: 999, padding: "8px 20px", background: COLORS.pink, color: "#fff", border: "none", fontSize: 13, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.retry}</button>
+          </div>
+        ) : restaurants === null ? (
+          <div style={{ textAlign: "center", marginTop: 60 }}>
+            <span style={{ display: "inline-block", fontSize: 22, color: COLORS.pink, animation: "spin 0.8s linear infinite" }}>⟳</span>
+            <p style={{ fontSize: 13, color: COLORS.gray, marginTop: 10 }}>{t.loading}</p>
+          </div>
+        ) : (
+          <React.Fragment>
+            {isSearching && (
+              <p style={{ fontSize: 11.5, color: COLORS.gray, marginBottom: 10, fontFamily: "'Noto Sans KR', sans-serif" }}>
+                {t.searchResultPrefix}{trimmed}{t.searchResultSuffix}{list.length}{t.searchResultUnit}
+              </p>
+            )}
+            {list.length === 0 ? (
+              <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray }}>
+                {isSearching ? t.noResults : t.noRegionData}
+              </p>
+            ) : (
+              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching} lang={lang} />)
+            )}
+          </React.Fragment>
+        )}
+      </div>
+      {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} />}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>

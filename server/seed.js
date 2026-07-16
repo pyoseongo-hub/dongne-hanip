@@ -1,0 +1,162 @@
+// 식당 기본 정보 (seed 데이터).
+// 이름/지역/메뉴/FAQ처럼 API로 얻을 수 없는 정보는 여기서 관리하고,
+// 블로그·유튜브 언급 횟수와 출처 링크는 서버가 실제 API를 호출해서 채운다.
+// fallback 안의 값들은 API 키가 아직 없을 때만 화면에 표시되는 예시 데이터다.
+export const SEED_RESTAURANTS = [
+  {
+    id: 1, region: "성수동",
+    name: "성수돈까스", nameEn: "Seongsu Donkatsu",
+    cuisine: "돈까스", cuisineEn: "Tonkatsu", rating: 4.6,
+    image: "https://picsum.photos/seed/donkatsu1/700/500",
+    summary: "두꺼운 등심 돈까스와 바삭한 튀김옷이 인기. 대기줄이 길지만 회전이 빨라 15분 내외로 입장 가능하다는 후기가 많음.",
+    summaryEn: "Known for thick pork loin cutlets with a crisp crust. Reviews say the line moves fast, usually about 15 minutes.",
+    faqs: [
+      { q: "웨이팅이 얼마나 되나요?", a: "평일 점심 기준 약 15~20분, 주말은 40분 이상 걸릴 수 있어요." },
+      { q: "혼밥하기 괜찮은가요?", a: "1인석 카운터가 있어 혼자 방문하는 손님도 많다는 후기가 다수예요." },
+    ],
+    influencers: [
+      { name: "푸드튜버 김맛있", type: "youtube", mentionCount: 3, url: "https://youtube.example.com/watch?v=kimmasit" },
+      { name: "먹스타그램 박한입", type: "blog", mentionCount: 2, url: "https://blog.example.com/parkhanip" },
+    ],
+    menu: [
+      { id: "m1-1", name: "두꺼운 등심돈까스", nameEn: "Thick Pork Loin Katsu", image: "https://picsum.photos/seed/menu-donkatsu-a/500/500", mentionCount: 21,
+        summary: "이 집의 시그니처 메뉴. 두께가 2cm 이상으로 두껍고, 육즙이 살아있다는 후기가 많음.",
+        summaryEn: "The signature dish here — over 2cm thick with reviews often praising how juicy it stays.",
+        sources: [{ type: "blog", title: "등심돈까스 실제 후기", url: "https://blog.example.com/donkatsu-loin-review" }] },
+      { id: "m1-2", name: "치즈돈까스", nameEn: "Cheese Katsu", image: "https://picsum.photos/seed/menu-donkatsu-b/500/500", mentionCount: 9,
+        summary: "치즈가 안쪽에서 흘러나오는 메뉴로, 아이들과 함께 온 손님들 후기에 자주 등장.",
+        summaryEn: "Cheese oozes from the center — frequently mentioned in reviews from families with kids.",
+        sources: [{ type: "youtube", title: "치즈돈까스 먹방", url: "https://youtube.example.com/watch?v=cheesekatsu" }] },
+    ],
+    fallback: {
+      blogCount: 34, ytCount: 6,
+      sources: [
+        { type: "blog", title: "성수동 돈까스 맛집 리뷰", url: "https://blog.example.com/seongsu-donkatsu" },
+        { type: "blog", title: "웨이팅 없이 가는 법", url: "https://blog.example.com/donkatsu-waiting" },
+        { type: "youtube", title: "성수 먹방 브이로그 #12", url: "https://youtube.example.com/watch?v=ss12" },
+      ],
+    },
+  },
+  {
+    id: 2, region: "성수동",
+    name: "연무장 커피로스터스", nameEn: "Yeonmujang Coffee Roasters",
+    cuisine: "카페", cuisineEn: "Cafe", rating: 4.4,
+    image: "https://picsum.photos/seed/coffee1/700/500",
+    summary: "직접 로스팅한 원두와 시그니처 크림 라떼로 알려진 카페. 사진 찍기 좋은 창가 자리가 인기라 오픈런 후기가 많음.",
+    summaryEn: "A cafe known for house-roasted beans and a signature cream latte. Window seats are popular for photos, so people show up right at opening.",
+    faqs: [
+      { q: "노트북 작업하기 좋은가요?", a: "콘센트가 일부 자리에만 있어 오래 머무르긴 불편하다는 의견이 있어요." },
+      { q: "포장도 되나요?", a: "네, 원두 소매 판매와 음료 포장 모두 가능하다는 후기가 있어요." },
+    ],
+    influencers: [
+      { name: "카페투어 이커피", type: "youtube", mentionCount: 5, url: "https://youtube.example.com/watch?v=leecoffee" },
+    ],
+    menu: [
+      { id: "m2-1", name: "시그니처 크림라떼", nameEn: "Signature Cream Latte", image: "https://picsum.photos/seed/menu-latte-a/500/500", mentionCount: 33,
+        summary: "이 카페를 대표하는 메뉴로, 부드러운 크림층 때문에 사진 후기가 특히 많음.",
+        summaryEn: "The cafe's flagship drink — the soft cream layer shows up in a lot of photo reviews.",
+        sources: [{ type: "blog", title: "크림라떼 리뷰 모음", url: "https://blog.example.com/cream-latte-review" }] },
+      { id: "m2-2", name: "핸드드립 원두 세트", nameEn: "Hand-drip Bean Set", image: "https://picsum.photos/seed/menu-latte-b/500/500", mentionCount: 7,
+        summary: "원두를 집에서도 마실 수 있게 판매하는 상품. 선물용으로 샀다는 후기가 있음.",
+        summaryEn: "Beans sold to take home. Some reviews mention buying it as a gift.",
+        sources: [{ type: "blog", title: "원두 선물 추천", url: "https://blog.example.com/bean-gift" }] },
+    ],
+    fallback: {
+      blogCount: 51, ytCount: 9,
+      sources: [
+        { type: "blog", title: "성수 카페 투어 브이로그", url: "https://blog.example.com/seongsu-cafe" },
+        { type: "youtube", title: "로스터리 카페 탐방기", url: "https://youtube.example.com/watch?v=roastery1" },
+      ],
+    },
+  },
+  {
+    id: 3, region: "성수동",
+    name: "muhan 라멘", nameEn: "Muhan Ramen",
+    cuisine: "라멘", cuisineEn: "Ramen", rating: 4.3,
+    image: "https://picsum.photos/seed/ramen1/700/500",
+    summary: "돈코츠 육수 베이스에 매콤 변형 메뉴가 있는 라멘집. 곱빼기 무료 이벤트로 화제가 된 적 있다는 언급이 반복적으로 등장.",
+    summaryEn: "A tonkotsu-based ramen shop with a spicy variant. Reviews repeatedly mention a past free-extra-noodles event.",
+    faqs: [{ q: "곱빼기가 무료인가요?", a: "면 추가는 무료지만 국물 곱빼기는 별도 비용이라는 후기가 많아요." }],
+    influencers: [{ name: "누들탐험대 최라멘", type: "blog", mentionCount: 1, url: "https://blog.example.com/choiramen" }],
+    menu: [
+      { id: "m3-1", name: "돈코츠 라멘", nameEn: "Tonkotsu Ramen", image: "https://picsum.photos/seed/menu-ramen-a/500/500", mentionCount: 16,
+        summary: "가장 기본이자 인기 메뉴. 진한 국물 맛에 대한 평가가 갈린다는 후기도 있음.",
+        summaryEn: "The most basic and popular option. Reviews are split on how rich the broth is.",
+        sources: [{ type: "blog", title: "돈코츠 라멘 비교기", url: "https://blog.example.com/tonkotsu-compare" }] },
+      { id: "m3-2", name: "매콤 라멘", nameEn: "Spicy Ramen", image: "https://picsum.photos/seed/menu-ramen-b/500/500", mentionCount: 6,
+        summary: "매운맛 변형 메뉴로, 맵기 조절이 가능하다는 언급이 있음.",
+        summaryEn: "A spicy variant — some reviews mention the spice level can be adjusted.",
+        sources: [{ type: "youtube", title: "매콤라멘 도전기", url: "https://youtube.example.com/watch?v=spicyramen" }] },
+    ],
+    fallback: {
+      blogCount: 22, ytCount: 4,
+      sources: [{ type: "blog", title: "성수 라멘 3대장 비교", url: "https://blog.example.com/seongsu-ramen" }],
+    },
+  },
+  {
+    id: 4, region: "연남동",
+    name: "연트럴파크 분식", nameEn: "Yeontral Park Bunsik",
+    cuisine: "분식", cuisineEn: "Korean street food", rating: 4.2,
+    image: "https://picsum.photos/seed/bunsik1/700/500",
+    summary: "떡볶이와 튀김 조합으로 유명한 노포 분식집. 포장 위주로 방문하는 손님이 많다는 언급이 다수.",
+    summaryEn: "A long-running spot known for tteokbokki and fried snacks. Most reviews mention getting it to go.",
+    faqs: [{ q: "포장 대기 시간은요?", a: "보통 10분 내외로 빠르게 나온다는 후기가 많아요." }],
+    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=jungtteok" }],
+    menu: [
+      { id: "m4-1", name: "즉석 떡볶이", nameEn: "Fresh Tteokbokki", image: "https://picsum.photos/seed/menu-bunsik-a/500/500", mentionCount: 14,
+        summary: "이 집의 메인 메뉴. 튀김을 국물에 찍어 먹는 조합을 추천하는 후기가 많음.",
+        summaryEn: "The main dish here. Many reviews recommend dipping the fried snacks in the sauce.",
+        sources: [{ type: "blog", title: "떡볶이 맛집 리뷰", url: "https://blog.example.com/tteok-review" }] },
+    ],
+    fallback: {
+      blogCount: 18, ytCount: 3,
+      sources: [{ type: "blog", title: "연남동 분식 투어", url: "https://blog.example.com/yeonnam-bunsik" }],
+    },
+  },
+  {
+    id: 5, region: "을지로",
+    name: "을지로 노가리집", nameEn: "Euljiro Nogari House",
+    cuisine: "호프", cuisineEn: "Beer & anju", rating: 4.5,
+    image: "https://picsum.photos/seed/nogari1/700/500",
+    summary: "레트로 감성 인테리어와 노가리 안주로 유명한 노포. 퇴근 후 방문 후기가 많고 저녁엔 대기가 있다는 언급이 반복.",
+    summaryEn: "A retro-styled bar known for dried pollock snacks. Popular after work, with mentions of a wait in the evenings.",
+    faqs: [{ q: "예약이 되나요?", a: "예약은 받지 않고 선착순 입장이라는 후기가 대부분이에요." }],
+    influencers: [
+      { name: "힙지로탐방 한노포", type: "youtube", mentionCount: 4, url: "https://youtube.example.com/watch?v=hannopo" },
+      { name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji" },
+    ],
+    menu: [
+      { id: "m5-1", name: "노가리 구이", nameEn: "Grilled Nogari", image: "https://picsum.photos/seed/menu-nogari-a/500/500", mentionCount: 19,
+        summary: "가게 이름을 딴 대표 안주. 마요네즈 소스 조합이 인기라는 후기가 많음.",
+        summaryEn: "The namesake dish. Reviews often mention pairing it with the mayo-based sauce.",
+        sources: [{ type: "blog", title: "노가리 맛집 리뷰", url: "https://blog.example.com/nogari-review" }] },
+    ],
+    fallback: {
+      blogCount: 27, ytCount: 5,
+      sources: [
+        { type: "blog", title: "을지로 노포 탐방기", url: "https://blog.example.com/euljiro-nopo" },
+        { type: "youtube", title: "을지로 힙지로 브이로그", url: "https://youtube.example.com/watch?v=hipjiro1" },
+      ],
+    },
+  },
+  {
+    id: 6, region: "망원동",
+    name: "망리단길 타코", nameEn: "Mangridan-gil Tacos",
+    cuisine: "멕시칸", cuisineEn: "Mexican", rating: 4.1,
+    image: "https://picsum.photos/seed/taco1/700/500",
+    summary: "정통 멕시칸 타코와 한국식 변형 메뉴를 함께 파는 곳. 소스가 매콤해 호불호가 갈린다는 후기가 있음.",
+    summaryEn: "Serves traditional Mexican tacos alongside Korean-style variations. Reviews say the sauce is spicy enough to divide opinion.",
+    faqs: [{ q: "맵기 조절이 되나요?", a: "순한맛 요청이 가능하다는 후기가 있어요." }],
+    influencers: [{ name: "월드푸드 남타코", type: "blog", mentionCount: 1, url: "https://blog.example.com/namtaco" }],
+    menu: [
+      { id: "m6-1", name: "알 파스토르 타코", nameEn: "Al Pastor Taco", image: "https://picsum.photos/seed/menu-taco-a/500/500", mentionCount: 11,
+        summary: "가장 많이 언급되는 메뉴로, 3개 세트로 주로 주문한다는 후기가 많음.",
+        summaryEn: "The most mentioned item — reviews often say people order it as a set of three.",
+        sources: [{ type: "blog", title: "타코 맛집 리뷰", url: "https://blog.example.com/taco-review" }] },
+    ],
+    fallback: {
+      blogCount: 14, ytCount: 2,
+      sources: [{ type: "blog", title: "망원동 이색 맛집", url: "https://blog.example.com/mangwon-taco" }],
+    },
+  },
+];

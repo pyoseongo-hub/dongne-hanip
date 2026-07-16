@@ -1,0 +1,116 @@
+// 동네한입 백엔드 서버 (Node.js + Express).
+// 역할:
+//   1. public/ 폴더의 프론트엔드(index.html)를 브라우저에 전달
+//   2. 네이버 블로그 검색·유튜브 검색을 대신 호출 (API 키를 브라우저에 숨기기 위함)
+//   3. 식당 목록을 실제 검색 결과(언급 횟수, 출처 링크)로 채워서 제공
+import "dotenv/config";
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { SEED_RESTAURANTS } from "./seed.js";
+import { searchBlog, naverConfigured } from "./naver.js";
+import { searchVideos, youtubeConfigured } from "./youtube.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.static(path.join(__dirname, "..", "public")));
+
+// 서버와 API 키 설정 상태 확인용
+app.get("/api/health", (req, res) => {
+  res.json({
+    ok: true,
+    naverConfigured: naverConfigured(),
+    youtubeConfigured: youtubeConfigured(),
+  });
+});
+
+// 블로그 검색: GET /api/search/blog?query=성수돈까스
+app.get("/api/search/blog", async (req, res) => {
+  const query = (req.query.query || "").trim();
+  if (!query) return res.status(400).json({ error: "query 파라미터가 필요합니다." });
+  if (!naverConfigured()) {
+    return res.status(503).json({ error: ".env에 NAVER_CLIENT_ID / NAVER_CLIENT_SECRET을 설정해주세요." });
+  }
+  try {
+    res.json(await searchBlog(query));
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ error: String(err.message || err) });
+  }
+});
+
+// 유튜브 검색: GET /api/search/youtube?query=성수돈까스
+app.get("/api/search/youtube", async (req, res) => {
+  const query = (req.query.query || "").trim();
+  if (!query) return res.status(400).json({ error: "query 파라미터가 필요합니다." });
+  if (!youtubeConfigured()) {
+    return res.status(503).json({ error: ".env에 YOUTUBE_API_KEY를 설정해주세요." });
+  }
+  try {
+    res.json(await searchVideos(query));
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ error: String(err.message || err) });
+  }
+});
+
+// 식당 하나를 실제 검색 결과로 채운다.
+// API 키가 없거나 호출이 실패하면 seed의 fallback(예시 데이터)을 그대로 쓴다.
+async function enrichRestaurant(seed) {
+  const query = `${seed.region} ${seed.name}`;
+  let blog = null;
+  let yt = null;
+
+  if (naverConfigured()) {
+    try {
+      blog = await searchBlog(query, 5);
+    } catch (err) {
+      console.error(`[블로그 검색 실패] ${query}:`, err.message);
+    }
+  }
+  if (youtubeConfigured()) {
+    try {
+      yt = await searchVideos(query, 5);
+    } catch (err) {
+      console.error(`[유튜브 검색 실패] ${query}:`, err.message);
+    }
+  }
+
+  const sources = [
+    ...(blog ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
+    ...(yt ? yt.items.slice(0, 3).map((it) => ({ type: "youtube", title: it.title, url: it.link })) : []),
+  ];
+
+  const { fallback, ...rest } = seed;
+  return {
+    ...rest,
+    blogCount: blog ? blog.total : fallback.blogCount,
+    ytCount: yt ? yt.total : fallback.ytCount,
+    sources: sources.length > 0 ? sources : fallback.sources,
+    live: { blog: Boolean(blog), youtube: Boolean(yt) },
+  };
+}
+
+// 식당 목록 전체: GET /api/restaurants
+// 첫 호출은 식당마다 블로그·유튜브 검색을 실행하므로 몇 초 걸릴 수 있지만,
+// 이후 24시간은 캐시된 결과를 재사용해 즉시 응답한다.
+app.get("/api/restaurants", async (req, res) => {
+  try {
+    const restaurants = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
+    res.json({
+      restaurants,
+      live: { blog: naverConfigured(), youtube: youtubeConfigured() },
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: String(err.message || err) });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`동네한입 서버 실행 중 → http://localhost:${PORT}`);
+  console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
+  console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
+});
