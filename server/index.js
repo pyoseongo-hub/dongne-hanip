@@ -10,6 +10,7 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
+import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
 import { searchVideos, youtubeConfigured } from "./youtube.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
     naverConfigured: naverConfigured(),
+    kakaoConfigured: kakaoConfigured(),
     youtubeConfigured: youtubeConfigured(),
   });
 });
@@ -36,6 +38,21 @@ app.get("/api/search/blog", async (req, res) => {
   }
   try {
     res.json(await searchBlog(query));
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ error: String(err.message || err) });
+  }
+});
+
+// 다음(카카오) 블로그 검색: GET /api/search/daum?query=소문난성수감자탕
+app.get("/api/search/daum", async (req, res) => {
+  const query = (req.query.query || "").trim();
+  if (!query) return res.status(400).json({ error: "query 파라미터가 필요합니다." });
+  if (!kakaoConfigured()) {
+    return res.status(503).json({ error: ".env에 KAKAO_REST_API_KEY를 설정해주세요." });
+  }
+  try {
+    res.json(await searchDaumBlog(query));
   } catch (err) {
     console.error(err);
     res.status(502).json({ error: String(err.message || err) });
@@ -61,14 +78,22 @@ app.get("/api/search/youtube", async (req, res) => {
 // API 키가 없거나 호출이 실패하면 seed의 fallback(예시 데이터)을 그대로 쓴다.
 async function enrichRestaurant(seed) {
   const query = `${seed.region} ${seed.name}`;
-  let blog = null;
+  let blog = null; // 네이버 블로그
+  let daum = null; // 다음(카카오) 블로그
   let yt = null;
 
   if (naverConfigured()) {
     try {
       blog = await searchBlog(query, 5);
     } catch (err) {
-      console.error(`[블로그 검색 실패] ${query}:`, err.message);
+      console.error(`[네이버 검색 실패] ${query}:`, err.message);
+    }
+  }
+  if (kakaoConfigured()) {
+    try {
+      daum = await searchDaumBlog(query, 5);
+    } catch (err) {
+      console.error(`[다음 검색 실패] ${query}:`, err.message);
     }
   }
   if (youtubeConfigured()) {
@@ -81,16 +106,19 @@ async function enrichRestaurant(seed) {
 
   const sources = [
     ...(blog ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
+    ...(daum ? daum.items.slice(0, 2).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
     ...(yt ? yt.items.slice(0, 3).map((it) => ({ type: "youtube", title: it.title, url: it.link })) : []),
   ];
 
   const { fallback, ...rest } = seed;
+  const anyBlog = Boolean(blog) || Boolean(daum);
   return {
     ...rest,
-    blogCount: blog ? blog.total : fallback.blogCount,
+    // 네이버 + 다음 언급 수를 합산해서 보여준다.
+    blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
     ytCount: yt ? yt.total : fallback.ytCount,
     sources: sources.length > 0 ? sources : fallback.sources,
-    live: { blog: Boolean(blog), youtube: Boolean(yt) },
+    live: { blog: anyBlog, youtube: Boolean(yt) },
   };
 }
 
@@ -132,5 +160,6 @@ app.listen(PORT, () => {
     console.log(`  📱 휴대폰에서 (같은 와이파이): http://${ip}:${PORT}`);
   }
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
+  console.log(`  카카오(다음) 검색 API: ${kakaoConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
 });
