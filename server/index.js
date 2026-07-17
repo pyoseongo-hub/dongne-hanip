@@ -101,7 +101,12 @@ app.get("/api/restaurants", async (req, res) => {
     const restaurants = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
     res.json({
       restaurants,
-      live: { blog: naverConfigured(), youtube: youtubeConfigured() },
+      // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
+      // 예시 데이터 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
+      live: {
+        blog: restaurants.some((r) => r.live.blog),
+        youtube: restaurants.some((r) => r.live.youtube),
+      },
     });
   } catch (err) {
     console.error(err);
