@@ -19,6 +19,21 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, "..", "public")));
 
+// 자리표시 이미지: 외부 사진 대신 서버가 직접 그리는 파스텔 그림 (저작권 안전).
+// 예: /img/gamjatang1?e=🍲 → 씨앗값으로 색을 정하고 이모지를 가운데 그린다.
+const IMG_PALETTE = ["#FBEAF1", "#FFF3E6", "#EAF4EC", "#EDF0FA", "#FDF6DE", "#F3EAF8"];
+app.get("/img/:seed", (req, res) => {
+  let h = 0;
+  for (const ch of req.params.seed) h = (h * 31 + ch.charCodeAt(0)) % 997;
+  const bg = IMG_PALETTE[h % IMG_PALETTE.length];
+  const emoji = (req.query.e || "🍚").slice(0, 4);
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500">` +
+    `<rect width="700" height="500" fill="${bg}"/>` +
+    `<text x="50%" y="55%" text-anchor="middle" font-size="150">${emoji}</text></svg>`;
+  res.set("Content-Type", "image/svg+xml").set("Cache-Control", "public, max-age=86400").send(svg);
+});
+
 // 서버와 API 키 설정 상태 확인용
 app.get("/api/health", (req, res) => {
   res.json({
