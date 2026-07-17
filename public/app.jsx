@@ -398,9 +398,9 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
   const displaySummary = loc(r, "summary", lang);
   const displayRegion = regionLabel(r.region, lang);
   return (
-    <button onClick={() => onOpen(r)} className="w-full text-left" style={{ marginBottom: 22 }}>
+    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16 }}>
       <div className="relative">
-        <img src={r.image} alt={displayName} style={{ width: "100%", height: 168, borderRadius: 20, objectFit: "cover" }} />
+        <img src={r.image} alt={displayName} style={{ width: "100%", height: 168, borderRadius: 14, objectFit: "cover", display: "block" }} />
         <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
         <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "var(--float)" }}>
           <span style={{ fontSize: 13 }}>♡</span>
