@@ -557,6 +557,7 @@ function App() {
   const [region, setRegion] = useState(REGIONS[0]);
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
+  const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
   const [locating, setLocating] = useState(true);
   // 처음엔 휴대폰 언어를 자동 감지하고, 사용자가 직접 고르면 그 선택을 기억한다
   const [lang, setLangState] = useState(detectLang);
@@ -649,16 +650,15 @@ function App() {
             >
               {theme === "dark" ? "☀️" : "🌙"}
             </button>
-            <select
-              value={lang}
-              onChange={(e) => setLang(e.target.value)}
+            {/* 언어 선택: 작은 드롭다운은 휴대폰에서 조작이 어려워 큰 버튼 시트로 연다 */}
+            <button
+              onClick={() => setLangOpen(true)}
               title="Language / 언어"
-              style={{ borderRadius: 999, padding: "5px 10px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+              className="flex items-center"
+              style={{ gap: 5, borderRadius: 999, padding: "5px 11px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
             >
-              {LANGS.map((l) => (
-                <option key={l.code} value={l.code}>{l.label}</option>
-              ))}
-            </select>
+              🌐 {(LANGS.find((l) => l.code === lang) || LANGS[0]).label} <span style={{ fontSize: 8, color: COLORS.gray }}>▼</span>
+            </button>
           </div>
         </div>
 
@@ -729,6 +729,35 @@ function App() {
         )}
       </div>
       {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} />}
+      {langOpen && (
+        <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setLangOpen(false)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute overflow-y-auto"
+            style={{ left: 0, right: 0, bottom: 0, maxHeight: "72%", background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}
+          >
+            <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 14 }} />
+            <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>🌐 Language · 언어</p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+              {LANGS.map((l) => (
+                <button
+                  key={l.code}
+                  onClick={() => { setLang(l.code); setLangOpen(false); }}
+                  style={{
+                    padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, textAlign: "center",
+                    fontFamily: "'Noto Sans KR', sans-serif",
+                    background: lang === l.code ? COLORS.pink : COLORS.soft,
+                    color: lang === l.code ? "#fff" : COLORS.ink,
+                    border: `1px solid ${lang === l.code ? COLORS.pink : COLORS.border}`,
+                  }}
+                >
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
