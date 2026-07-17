@@ -6,6 +6,7 @@
 import "dotenv/config";
 import express from "express";
 import path from "node:path";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
@@ -114,8 +115,22 @@ app.get("/api/restaurants", async (req, res) => {
   }
 });
 
+// 같은 와이파이에 연결된 휴대폰에서 접속할 수 있는 이 컴퓨터의 주소를 찾는다.
+function lanAddresses() {
+  const addrs = [];
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const ni of list || []) {
+      if (ni.family === "IPv4" && !ni.internal) addrs.push(ni.address);
+    }
+  }
+  return addrs;
+}
+
 app.listen(PORT, () => {
   console.log(`K Food 서버 실행 중 → http://localhost:${PORT}`);
+  for (const ip of lanAddresses()) {
+    console.log(`  📱 휴대폰에서 (같은 와이파이): http://${ip}:${PORT}`);
+  }
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
 });

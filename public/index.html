@@ -13,6 +13,18 @@
 <style>
   body { margin: 0; background: #E9E9EC; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Noto Sans KR', sans-serif; }
   ::-webkit-scrollbar { display: none; }
+  /* 실제 휴대폰(좁은 화면)에서는 "폰 모양 틀" 없이 화면을 꽉 채운다.
+     PC 브라우저에서는 기존처럼 가운데 폰 프레임으로 보인다. */
+  @media (max-width: 500px) {
+    body { display: block; background: #FFFFFF; }
+    .app-frame {
+      width: 100vw !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 </style>
 </head>
@@ -556,7 +568,7 @@ function App() {
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
-    <div className="mx-auto relative overflow-hidden" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
+    <div className="app-frame mx-auto relative overflow-hidden" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
       <div style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
         <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
           <div className="flex items-baseline" style={{ gap: 4 }}>
