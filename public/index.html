@@ -54,12 +54,41 @@ function nearestRegion(lat, lng) {
   return best;
 }
 
-const REGION_LABELS_EN = {
-  성수동: "Seongsu-dong",
-  연남동: "Yeonnam-dong",
-  을지로: "Euljiro",
-  망원동: "Mangwon-dong",
+// 지역 이름 다국어 표기 (일본어·중국어는 한자 표기가 더 익숙함)
+const REGION_LABELS = {
+  en: { 성수동: "Seongsu-dong", 연남동: "Yeonnam-dong", 을지로: "Euljiro", 망원동: "Mangwon-dong" },
+  ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞" },
+  zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞" },
+  zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞" },
 };
+function regionLabel(rg, lang) {
+  if (lang === "ko") return rg;
+  return (REGION_LABELS[lang] && REGION_LABELS[lang][rg]) || REGION_LABELS.en[rg] || rg;
+}
+
+// 다국어 필드 선택: nameJa/nameZh처럼 언어별 필드가 있으면 쓰고, 없으면 영어→한국어 순으로 대체
+function loc(obj, field, lang) {
+  if (!obj) return "";
+  if (lang === "ko") return obj[field];
+  const suffix = lang === "ja" ? "Ja" : lang === "zh" || lang === "zhTW" ? "Zh" : "En";
+  return obj[field + suffix] || obj[field + "En"] || obj[field];
+}
+
+// 처음 열 때 휴대폰/브라우저의 언어를 자동 감지 (직접 바꾼 언어는 기억)
+function detectLang() {
+  try {
+    const saved = localStorage.getItem("kfood-lang");
+    if (saved && STRINGS[saved]) return saved;
+  } catch (e) {}
+  const nav = (navigator.language || "en").toLowerCase();
+  if (nav.startsWith("ko")) return "ko";
+  if (nav.startsWith("ja")) return "ja";
+  if (nav.startsWith("zh"))
+    return nav.includes("tw") || nav.includes("hant") || nav.includes("hk") ? "zhTW" : "zh";
+  const two = nav.slice(0, 2);
+  if (STRINGS[two]) return two;
+  return "en";
+}
 
 const LANGS = [
   { code: "ko", label: "한국어" },
@@ -89,6 +118,7 @@ const STRINGS = {
     menuReviewTitle: "이 메뉴 관련 리뷰",
     loading: "불러오는 중…", loadError: "데이터를 불러오지 못했어요. 서버가 실행 중인지 확인해주세요.",
     retry: "다시 시도", mockNotice: "예시 데이터 표시 중 — API 키를 설정하면 실제 검색 결과가 나와요",
+    mentionsLabel: "언급", nearestStation: "가까운 역", transitDirections: "대중교통 길찾기",
   },
   en: {
     tagline: "Blog & YouTube food picks", searchPlaceholder: "Search region, restaurant, or cuisine",
@@ -102,6 +132,7 @@ const STRINGS = {
     menuReviewTitle: "Reviews for this dish",
     loading: "Loading…", loadError: "Couldn't load data. Make sure the server is running.",
     retry: "Retry", mockNotice: "Showing sample data — add API keys to see real results",
+    mentionsLabel: "mentions", nearestStation: "Nearest station", transitDirections: "Get there by transit",
   },
   ja: {
     tagline: "ブログ・YouTubeまとめグルメ", searchPlaceholder: "地域・店名・料理の種類で検索",
@@ -115,6 +146,7 @@ const STRINGS = {
     menuReviewTitle: "このメニューのレビュー",
     loading: "読み込み中…", loadError: "データを読み込めませんでした。サーバーが起動しているか確認してください。",
     retry: "再試行", mockNotice: "サンプルデータ表示中 — APIキーを設定すると実際の結果が表示されます",
+    mentionsLabel: "言及", nearestStation: "最寄り駅", transitDirections: "電車・バスで行く",
   },
   zh: {
     tagline: "博客·YouTube美食精选", searchPlaceholder: "按地区、店名或菜系搜索",
@@ -128,6 +160,7 @@ const STRINGS = {
     menuReviewTitle: "该菜品的评价",
     loading: "加载中…", loadError: "无法加载数据。请确认服务器正在运行。",
     retry: "重试", mockNotice: "正在显示示例数据 — 设置API密钥后可查看真实结果",
+    mentionsLabel: "次提及", nearestStation: "最近地铁站", transitDirections: "乘公共交通前往",
   },
   zhTW: {
     tagline: "部落格·YouTube美食精選", searchPlaceholder: "依地區、店名或料理種類搜尋",
@@ -141,6 +174,7 @@ const STRINGS = {
     menuReviewTitle: "該菜品的評價",
     loading: "載入中…", loadError: "無法載入資料。請確認伺服器正在執行。",
     retry: "重試", mockNotice: "正在顯示範例資料 — 設定API金鑰後可查看真實結果",
+    mentionsLabel: "次提及", nearestStation: "最近地鐵站", transitDirections: "搭大眾運輸前往",
   },
   es: {
     tagline: "Reseñas de blogs y YouTube", searchPlaceholder: "Buscar por zona, restaurante o cocina",
@@ -154,6 +188,7 @@ const STRINGS = {
     menuReviewTitle: "Reseñas de este plato",
     loading: "Cargando…", loadError: "No se pudieron cargar los datos. Verifica que el servidor esté en ejecución.",
     retry: "Reintentar", mockNotice: "Mostrando datos de ejemplo — añade claves API para ver resultados reales",
+    mentionsLabel: "menciones", nearestStation: "Estación más cercana", transitDirections: "Llegar en transporte público",
   },
   fr: {
     tagline: "Sélection blogs & YouTube", searchPlaceholder: "Rechercher par quartier, resto ou cuisine",
@@ -167,6 +202,7 @@ const STRINGS = {
     menuReviewTitle: "Avis sur ce plat",
     loading: "Chargement…", loadError: "Impossible de charger les données. Vérifiez que le serveur est lancé.",
     retry: "Réessayer", mockNotice: "Données d'exemple — ajoutez des clés API pour voir les vrais résultats",
+    mentionsLabel: "mentions", nearestStation: "Station la plus proche", transitDirections: "Y aller en transports",
   },
   de: {
     tagline: "Blog- & YouTube-Empfehlungen", searchPlaceholder: "Suche nach Gegend, Restaurant oder Küche",
@@ -180,6 +216,7 @@ const STRINGS = {
     menuReviewTitle: "Bewertungen zu diesem Gericht",
     loading: "Wird geladen…", loadError: "Daten konnten nicht geladen werden. Prüfe, ob der Server läuft.",
     retry: "Erneut versuchen", mockNotice: "Beispieldaten — API-Schlüssel hinzufügen für echte Ergebnisse",
+    mentionsLabel: "Erwähnungen", nearestStation: "Nächste Station", transitDirections: "Mit Bahn & Bus hinkommen",
   },
   vi: {
     tagline: "Tổng hợp từ blog & YouTube", searchPlaceholder: "Tìm theo khu vực, quán ăn hoặc món",
@@ -193,6 +230,7 @@ const STRINGS = {
     menuReviewTitle: "Đánh giá về món này",
     loading: "Đang tải…", loadError: "Không tải được dữ liệu. Hãy kiểm tra máy chủ.",
     retry: "Thử lại", mockNotice: "Đang hiển thị dữ liệu mẫu — thêm khóa API để xem kết quả thật",
+    mentionsLabel: "lượt nhắc", nearestStation: "Ga gần nhất", transitDirections: "Đi bằng phương tiện công cộng",
   },
   th: {
     tagline: "รวมรีวิวจากบล็อกและ YouTube", searchPlaceholder: "ค้นหาตามพื้นที่ ร้านอาหาร หรือประเภทอาหาร",
@@ -206,6 +244,7 @@ const STRINGS = {
     menuReviewTitle: "รีวิวเมนูนี้",
     loading: "กำลังโหลด…", loadError: "โหลดข้อมูลไม่สำเร็จ โปรดตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่",
     retry: "ลองอีกครั้ง", mockNotice: "กำลังแสดงข้อมูลตัวอย่าง — ตั้งค่าคีย์ API เพื่อดูผลลัพธ์จริง",
+    mentionsLabel: "ครั้ง", nearestStation: "สถานีที่ใกล้ที่สุด", transitDirections: "เดินทางด้วยขนส่งสาธารณะ",
   },
   ru: {
     tagline: "Подборка из блогов и YouTube", searchPlaceholder: "Поиск по району, ресторану или кухне",
@@ -219,6 +258,7 @@ const STRINGS = {
     menuReviewTitle: "Отзывы об этом блюде",
     loading: "Загрузка…", loadError: "Не удалось загрузить данные. Убедитесь, что сервер запущен.",
     retry: "Повторить", mockNotice: "Показаны примеры данных — добавьте API-ключи для реальных результатов",
+    mentionsLabel: "упоминаний", nearestStation: "Ближайшая станция", transitDirections: "Маршрут на транспорте",
   },
   id: {
     tagline: "Kumpulan blog & YouTube kuliner", searchPlaceholder: "Cari berdasarkan area, restoran, atau jenis masakan",
@@ -232,6 +272,7 @@ const STRINGS = {
     menuReviewTitle: "Ulasan untuk menu ini",
     loading: "Memuat…", loadError: "Gagal memuat data. Pastikan server berjalan.",
     retry: "Coba lagi", mockNotice: "Menampilkan data contoh — tambahkan kunci API untuk hasil nyata",
+    mentionsLabel: "sebutan", nearestStation: "Stasiun terdekat", transitDirections: "Naik transportasi umum",
   },
 };
 
@@ -262,12 +303,13 @@ function openNaverMap(query, mode) {
   }, 1200);
 }
 
-function StampBadge({ blogCount, ytCount }) {
+// 언급 수 배지 — 타베로그의 점수처럼 "이 앱의 핵심 숫자"로 크게 강조한다
+function StampBadge({ blogCount, ytCount, lang }) {
   const total = blogCount + ytCount;
   return (
-    <div className="absolute flex items-center" style={{ top: 10, left: 10, gap: 4, borderRadius: 999, padding: "4px 10px", background: "rgba(23,23,26,0.72)", color: "#FFFFFF" }}>
-      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 12, fontWeight: 700 }}>{fmtCount(total)}</span>
-      <span style={{ fontSize: 10 }}>언급</span>
+    <div className="absolute flex items-baseline" style={{ top: 10, left: 10, gap: 5, borderRadius: 999, padding: "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(246,41,107,0.35)" }}>
+      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 15, fontWeight: 700 }}>{fmtCount(total)}</span>
+      <span style={{ fontSize: 10, fontWeight: 700 }}>{STRINGS[lang].mentionsLabel}</span>
     </div>
   );
 }
@@ -324,8 +366,7 @@ function FaqItem({ faq }) {
 }
 
 function MenuTile({ item, lang, onOpen }) {
-  const useEn = lang !== "ko";
-  const name = useEn && item.nameEn ? item.nameEn : item.name;
+  const name = loc(item, "name", lang);
   return (
     <button onClick={() => onOpen(item)} className="shrink-0 text-left" style={{ width: 128 }}>
       <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
@@ -341,11 +382,10 @@ function MenuTile({ item, lang, onOpen }) {
 }
 
 function MenuDetailScreen({ item, restaurant, lang, onClose }) {
-  const useEn = lang !== "ko";
   const t = STRINGS[lang];
-  const name = useEn && item.nameEn ? item.nameEn : item.name;
-  const summary = useEn && item.summaryEn ? item.summaryEn : item.summary;
-  const restaurantName = useEn && restaurant.nameEn ? restaurant.nameEn : restaurant.name;
+  const name = loc(item, "name", lang);
+  const summary = loc(item, "summary", lang);
+  const restaurantName = loc(restaurant, "name", lang);
   return (
     <div className="absolute inset-0" style={{ background: "rgba(23,23,26,0.5)", zIndex: 20 }} onClick={onClose}>
       <div
@@ -373,16 +413,15 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 }
 
 function RestaurantCard({ r, onOpen, showRegion, lang }) {
-  const useEn = lang !== "ko";
-  const displayName = useEn && r.nameEn ? r.nameEn : r.name;
-  const displayCuisine = useEn && r.cuisineEn ? r.cuisineEn : r.cuisine;
-  const displaySummary = useEn && r.summaryEn ? r.summaryEn : r.summary;
-  const displayRegion = useEn ? (REGION_LABELS_EN[r.region] || r.region) : r.region;
+  const displayName = loc(r, "name", lang);
+  const displayCuisine = loc(r, "cuisine", lang);
+  const displaySummary = loc(r, "summary", lang);
+  const displayRegion = regionLabel(r.region, lang);
   return (
     <button onClick={() => onOpen(r)} className="w-full text-left" style={{ marginBottom: 22 }}>
       <div className="relative">
         <img src={r.image} alt={displayName} style={{ width: "100%", height: 168, borderRadius: 20, objectFit: "cover" }} />
-        <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} />
+        <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
         <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "rgba(255,255,255,0.9)" }}>
           <span style={{ fontSize: 13 }}>♡</span>
         </div>
@@ -393,6 +432,12 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
           <RatingStars rating={r.rating} />
           <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
           <span style={{ fontSize: 12, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
+          {r.station && (
+            <React.Fragment>
+              <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
+              <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>🚇 {loc(r.station, "name", lang)}</span>
+            </React.Fragment>
+          )}
           {showRegion && (
             <React.Fragment>
               <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
@@ -407,12 +452,17 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
 }
 
 function DetailScreen({ r, onBack, lang }) {
-  const useEn = lang !== "ko";
-  const displayName = useEn && r.nameEn ? r.nameEn : r.name;
-  const displayCuisine = useEn && r.cuisineEn ? r.cuisineEn : r.cuisine;
-  const displaySummary = useEn && r.summaryEn ? r.summaryEn : r.summary;
+  const displayName = loc(r, "name", lang);
+  const displayCuisine = loc(r, "cuisine", lang);
+  const displaySummary = loc(r, "summary", lang);
   const t = STRINGS[lang];
   const [menuItem, setMenuItem] = useState(null);
+  // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
+  // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
+  const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Seoul`);
+  const gmapsSearch = `https://www.google.com/maps/search/?api=1&query=${gQuery}`;
+  const gmapsTransit = `https://www.google.com/maps/dir/?api=1&destination=${gQuery}&travelmode=transit`;
+  const isKo = lang === "ko";
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper }}>
       <div className="relative">
@@ -430,30 +480,62 @@ function DetailScreen({ r, onBack, lang }) {
         </div>
       </div>
       <div style={{ paddingTop: 40, paddingLeft: 20, paddingRight: 20, paddingBottom: 32 }}>
+        {r.station && (
+          <div className="flex items-center" style={{ gap: 7, marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+            <span style={{ fontSize: 14 }}>🚇</span>
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>
+              {loc(r.station, "name", lang)} <span style={{ color: COLORS.pink }}>({loc(r.station, "line", lang)})</span>
+            </span>
+            <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginLeft: "auto" }}>{t.nearestStation}</span>
+          </div>
+        )}
         <div className="flex" style={{ gap: 8, marginBottom: 8 }}>
-          <button
-            onClick={() => openNaverMap(r.name + " " + r.region, "search")}
-            className="flex items-center justify-center"
-            style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
-          >
-            <span style={{ fontSize: 13 }}>📍</span>
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
-          </button>
-          <button
-            onClick={() => openNaverMap(r.name + " " + r.region, "route")}
-            className="flex items-center justify-center"
-            style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
-          >
-            <span style={{ fontSize: 13 }}>🧭</span>
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{t.directions}</span>
-          </button>
+          {isKo ? (
+            <React.Fragment>
+              <button
+                onClick={() => openNaverMap(r.name + " " + r.region, "search")}
+                className="flex items-center justify-center"
+                style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
+              >
+                <span style={{ fontSize: 13 }}>📍</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
+              </button>
+              <button
+                onClick={() => openNaverMap(r.name + " " + r.region, "route")}
+                className="flex items-center justify-center"
+                style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
+              >
+                <span style={{ fontSize: 13 }}>🧭</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{t.directions}</span>
+              </button>
+            </React.Fragment>
+          ) : (
+            <React.Fragment>
+              <a
+                href={gmapsSearch} target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center"
+                style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
+              >
+                <span style={{ fontSize: 13 }}>📍</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.googleMapView}</span>
+              </a>
+              <a
+                href={gmapsTransit} target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-center"
+                style={{ flex: 1.4, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}`, textDecoration: "none" }}
+              >
+                <span style={{ fontSize: 13 }}>🚇</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{t.transitDirections}</span>
+              </a>
+            </React.Fragment>
+          )}
         </div>
         <a
-          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + " " + r.region)}`}
+          href={isKo ? gmapsTransit : `https://map.naver.com/v5/search/${encodeURIComponent(r.name + " " + r.region)}`}
           target="_blank" rel="noopener noreferrer"
           style={{ display: "block", textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", marginBottom: 22 }}
         >
-          {t.googleMapView}
+          {isKo ? "🚇 " + t.transitDirections + " (구글)" : t.naverMapView}
         </a>
 
         {r.menu && r.menu.length > 0 && (
@@ -513,7 +595,12 @@ function App() {
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [locating, setLocating] = useState(true);
-  const [lang, setLang] = useState("ko");
+  // 처음엔 휴대폰 언어를 자동 감지하고, 사용자가 직접 고르면 그 선택을 기억한다
+  const [lang, setLangState] = useState(detectLang);
+  const setLang = (code) => {
+    setLangState(code);
+    try { localStorage.setItem("kfood-lang", code); } catch (e) {}
+  };
   // Restaurant data now comes from the backend (/api/restaurants).
   // null = still loading; the backend attaches live blog/YouTube counts when API keys are set.
   const [restaurants, setRestaurants] = useState(null);
@@ -561,7 +648,11 @@ function App() {
           r.cuisine.includes(trimmed) ||
           r.region.includes(trimmed) ||
           (r.nameEn && r.nameEn.toLowerCase().includes(trimmed.toLowerCase())) ||
-          (r.cuisineEn && r.cuisineEn.toLowerCase().includes(trimmed.toLowerCase()))
+          (r.cuisineEn && r.cuisineEn.toLowerCase().includes(trimmed.toLowerCase())) ||
+          (r.nameJa && r.nameJa.includes(trimmed)) ||
+          (r.nameZh && r.nameZh.includes(trimmed)) ||
+          (r.cuisineJa && r.cuisineJa.includes(trimmed)) ||
+          (r.cuisineZh && r.cuisineZh.includes(trimmed))
       )
     : [];
   const list = isSearching ? searchResults : allRestaurants.filter((r) => r.region === region);
@@ -607,7 +698,7 @@ function App() {
             <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
               {REGIONS.map((rg) => (
                 <button key={rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? "#fff" : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
-                  {lang === "ko" ? rg : REGION_LABELS_EN[rg]}{!locating && region === rg ? t.myLocationSuffix : ""}
+                  {regionLabel(rg, lang)}{!locating && region === rg ? t.myLocationSuffix : ""}
                 </button>
               ))}
             </div>
