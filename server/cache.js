@@ -18,8 +18,14 @@ try {
 }
 
 function persist() {
-  fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
-  fs.writeFileSync(CACHE_FILE, JSON.stringify(store, null, 2));
+  // 일부 호스팅 환경은 디스크 쓰기가 제한될 수 있다.
+  // 파일 저장에 실패해도 메모리 캐시는 살아있으므로 앱은 계속 동작한다.
+  try {
+    fs.mkdirSync(path.dirname(CACHE_FILE), { recursive: true });
+    fs.writeFileSync(CACHE_FILE, JSON.stringify(store, null, 2));
+  } catch (err) {
+    console.warn("[캐시] 파일 저장 실패 (메모리 캐시로만 동작):", err.message);
+  }
 }
 
 export function getCached(key) {
