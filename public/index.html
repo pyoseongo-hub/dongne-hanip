@@ -11,12 +11,32 @@
 <link rel="stylesheet" href="/vendor/tailwind.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-  body { margin: 0; background: #E9E9EC; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Noto Sans KR', sans-serif; }
+  /* 라이트/다크 테마 색상표. data-theme="dark"가 붙으면 아래 값으로 바뀐다.
+     다크 배경을 거의 검정으로 둔 것은 OLED 화면에서 배터리를 아끼기 위함. */
+  :root {
+    --page-bg: #E9E9EC;
+    --ink: #17171A; --paper: #FFFFFF; --soft: #F4F4F6;
+    --pink: #F6296B; --pink-soft: #FEEBF1; --gray: #8A8A93; --border: #EBEBEE;
+    --ink-dim: rgba(23,23,26,0.8);
+    --overlay: rgba(23,23,26,0.72);
+    --modal-scrim: rgba(23,23,26,0.5);
+    --float: rgba(255,255,255,0.9);
+  }
+  html[data-theme="dark"] {
+    --page-bg: #000000;
+    --ink: #F0F0F3; --paper: #0E0E10; --soft: #1C1C20;
+    --pink: #FF4D85; --pink-soft: #331420; --gray: #9A9AA3; --border: #26262B;
+    --ink-dim: rgba(240,240,243,0.8);
+    --overlay: rgba(0,0,0,0.7);
+    --modal-scrim: rgba(0,0,0,0.6);
+    --float: rgba(28,28,32,0.9);
+  }
+  body { margin: 0; background: var(--page-bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Noto Sans KR', sans-serif; }
   ::-webkit-scrollbar { display: none; }
   /* 실제 휴대폰(좁은 화면)에서는 "폰 모양 틀" 없이 화면을 꽉 채운다.
      PC 브라우저에서는 기존처럼 가운데 폰 프레임으로 보인다. */
   @media (max-width: 500px) {
-    body { display: block; background: #FFFFFF; }
+    body { display: block; background: var(--paper); }
     .app-frame {
       width: 100vw !important;
       height: 100dvh !important;
@@ -280,11 +300,20 @@ const STRINGS = {
   },
 };
 
-// Coupang Eats–inspired palette: white surfaces, near-black text, vivid magenta accent
+// 색상은 CSS 변수를 통해 지정 — 라이트/다크 테마 전환 시 자동으로 바뀐다 (<style> 참고)
 const COLORS = {
-  ink: "#17171A", paper: "#FFFFFF", soft: "#F4F4F6",
-  pink: "#F6296B", pinkSoft: "#FEEBF1", gray: "#8A8A93", border: "#EBEBEE",
+  ink: "var(--ink)", paper: "var(--paper)", soft: "var(--soft)",
+  pink: "var(--pink)", pinkSoft: "var(--pink-soft)", gray: "var(--gray)", border: "var(--border)",
 };
+
+// 테마 자동 감지: 저장된 선택 → 기기의 다크모드 설정 순서
+function detectTheme() {
+  try {
+    const saved = localStorage.getItem("kfood-theme");
+    if (saved === "dark" || saved === "light") return saved;
+  } catch (e) {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
 
 // Real search totals can be large (e.g. 34,512), so add thousands separators
 function fmtCount(n) {
@@ -364,7 +393,7 @@ function FaqItem({ faq }) {
         </div>
         <span style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.ink, flexShrink: 0 }}>⌄</span>
       </div>
-      {open && <p style={{ marginTop: 8, paddingLeft: 24, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, color: `${COLORS.ink}CC`, lineHeight: 1.6 }}>{faq.a}</p>}
+      {open && <p style={{ marginTop: 8, paddingLeft: 24, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, color: "var(--ink-dim)", lineHeight: 1.6 }}>{faq.a}</p>}
     </button>
   );
 }
@@ -375,7 +404,7 @@ function MenuTile({ item, lang, onOpen }) {
     <button onClick={() => onOpen(item)} className="shrink-0 text-left" style={{ width: 128 }}>
       <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
         <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-        <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "rgba(23,23,26,0.72)" }}>
+        <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "var(--overlay)" }}>
           <span style={{ color: COLORS.pink, fontSize: 9 }}>✦</span>
           <span style={{ color: "#fff", fontSize: 10, fontFamily: "'IBM Plex Mono', monospace" }}>{item.mentionCount}</span>
         </div>
@@ -391,7 +420,7 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
   const summary = loc(item, "summary", lang);
   const restaurantName = loc(restaurant, "name", lang);
   return (
-    <div className="absolute inset-0" style={{ background: "rgba(23,23,26,0.5)", zIndex: 20 }} onClick={onClose}>
+    <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 20 }} onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
         className="absolute overflow-y-auto"
@@ -426,7 +455,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
       <div className="relative">
         <img src={r.image} alt={displayName} style={{ width: "100%", height: 168, borderRadius: 20, objectFit: "cover" }} />
         <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
-        <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "rgba(255,255,255,0.9)" }}>
+        <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "var(--float)" }}>
           <span style={{ fontSize: 13 }}>♡</span>
         </div>
       </div>
@@ -471,7 +500,7 @@ function DetailScreen({ r, onBack, lang }) {
       <div className="relative">
         <img src={r.image} alt={displayName} style={{ width: "100%", height: 220, objectFit: "cover" }} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
-        <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "rgba(255,255,255,0.9)", color: COLORS.ink, border: "none" }}>‹</button>
+        <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
           <div className="flex items-center justify-between">
             <div>
@@ -588,6 +617,16 @@ function App() {
     setLangState(code);
     try { localStorage.setItem("kfood-lang", code); } catch (e) {}
   };
+  // 다크모드: 기기 설정을 따르되, 버튼으로 바꾸면 그 선택을 기억한다
+  const [theme, setThemeState] = useState(detectTheme);
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setThemeState(next);
+    try { localStorage.setItem("kfood-theme", next); } catch (e) {}
+  };
   // Restaurant data now comes from the backend (/api/restaurants).
   // null = still loading; the backend attaches live blog/YouTube counts when API keys are set.
   const [restaurants, setRestaurants] = useState(null);
@@ -654,17 +693,26 @@ function App() {
             <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.pink }}>Food</span>
             <span style={{ fontSize: 10, color: COLORS.gray, marginLeft: 6 }}>{t.tagline}</span>
           </div>
-          <select
-            value={lang}
-            onChange={(e) => setLang(e.target.value)}
-            title="Language / 언어"
-            className="shrink-0"
-            style={{ borderRadius: 999, padding: "5px 10px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
-          >
-            {LANGS.map((l) => (
-              <option key={l.code} value={l.code}>{l.label}</option>
-            ))}
-          </select>
+          <div className="flex items-center shrink-0" style={{ gap: 6 }}>
+            <button
+              onClick={toggleTheme}
+              title={theme === "dark" ? "Light mode" : "Dark mode"}
+              className="flex items-center justify-center"
+              style={{ width: 28, height: 28, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, fontSize: 13, padding: 0 }}
+            >
+              {theme === "dark" ? "☀️" : "🌙"}
+            </button>
+            <select
+              value={lang}
+              onChange={(e) => setLang(e.target.value)}
+              title="Language / 언어"
+              style={{ borderRadius: 999, padding: "5px 10px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+            >
+              {LANGS.map((l) => (
+                <option key={l.code} value={l.code}>{l.label}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="flex items-center" style={{ gap: 8, marginBottom: 12, background: COLORS.soft, borderRadius: 999, padding: "9px 14px", border: `1px solid ${COLORS.border}` }}>
@@ -684,7 +732,7 @@ function App() {
           <div className="flex items-center" style={{ gap: 8 }}>
             <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
               {REGIONS.map((rg) => (
-                <button key={rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? "#fff" : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
+                <button key={rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
                   {regionLabel(rg, lang)}{!locating && region === rg ? t.myLocationSuffix : ""}
                 </button>
               ))}
