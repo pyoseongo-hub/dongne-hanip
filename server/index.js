@@ -1,4 +1,4 @@
-// 동네한입 백엔드 서버 (Node.js + Express).
+// K Food 백엔드 서버 (Node.js + Express).
 // 역할:
 //   1. public/ 폴더의 프론트엔드(index.html)를 브라우저에 전달
 //   2. 네이버 블로그 검색·유튜브 검색을 대신 호출 (API 키를 브라우저에 숨기기 위함)
@@ -115,7 +115,7 @@ app.get("/api/restaurants", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`동네한입 서버 실행 중 → http://localhost:${PORT}`);
+  console.log(`K Food 서버 실행 중 → http://localhost:${PORT}`);
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
 });

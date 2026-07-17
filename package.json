@@ -1,9 +1,9 @@
 {
-  "name": "dongne-hanip",
+  "name": "k-food",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "동네한입 — 블로그·유튜브 맛집 정보 모음 앱",
+  "description": "K Food — 블로그·유튜브 맛집 정보 모음 앱",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js"
