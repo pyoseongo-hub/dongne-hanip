@@ -6,3 +6,6 @@ node_modules/
 
 # API 응답 캐시 (자동 생성됨)
 data/
+
+# 빌드 결과물 (npm start 때 app.jsx에서 자동 생성됨)
+public/app.js
