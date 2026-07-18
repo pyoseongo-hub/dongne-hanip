@@ -23,19 +23,20 @@
   /* 브라우저 기본 버튼 스타일 초기화 — 다크모드에서 흰 배경이 비치는 문제 방지 */
   button{cursor:pointer;font-family:inherit;background:none;border:none;padding:0;margin:0;color:inherit;text-align:inherit;font-size:inherit}
   input,select{font-family:inherit}
-  /* 식당 카드: 배경 위에 살짝 떠 있는 층 (소프트 차콜 시안 A) */
-  .app-card{background:var(--card);border:1px solid var(--card-line);border-radius:22px;padding:10px 10px 6px}
+  /* 식당 카드: 라이트(시안 1)는 테두리 없이 그림자로 띄우고, 다크(시안 A)는 밝은 층+경계선 */
+  .app-card{background:var(--card);border:1px solid var(--card-line);border-radius:22px;padding:10px 10px 6px;box-shadow:var(--card-shadow,none)}
 
   /* 라이트/다크 테마 색상표. data-theme="dark"가 붙으면 아래 값으로 바뀐다.
-     다크 배경을 거의 검정으로 둔 것은 OLED 화면에서 배터리를 아끼기 위함. */
+     라이트는 시안 1 "에어비앤비 화이트": 순백 배경, 카드는 테두리 대신 그림자로만 띄운다. */
   :root {
-    --page-bg: #E9E9EC;
-    --ink: #17171A; --paper: #FFFFFF; --soft: #F4F4F6;
-    --pink: #F6296B; --pink-soft: #FEEBF1; --gray: #8A8A93; --border: #EBEBEE;
-    --card: #FFFFFF; --card-line: #F0F0F2;
-    --ink-dim: rgba(23,23,26,0.8);
-    --overlay: rgba(23,23,26,0.72);
-    --modal-scrim: rgba(23,23,26,0.5);
+    --page-bg: #F7F7F7;
+    --ink: #1A1A1A; --paper: #FFFFFF; --soft: #F7F7F7;
+    --pink: #F6296B; --pink-soft: #FFF1F5; --gray: #717171; --border: #E8E8E8;
+    --card: #FFFFFF; --card-line: transparent;
+    --card-shadow: 0 6px 22px rgba(0,0,0,0.11);
+    --ink-dim: rgba(26,26,26,0.8);
+    --overlay: rgba(26,26,26,0.72);
+    --modal-scrim: rgba(26,26,26,0.5);
     --float: rgba(255,255,255,0.9);
   }
   /* 다크모드 "소프트 차콜" 팔레트 — 완전 검정 대신 부드러운 차콜 배경 위에
@@ -45,6 +46,7 @@
     --ink: #EDEDF0; --paper: #1A1A1E; --soft: #26262B;
     --pink: #FF4D85; --pink-soft: #362028; --gray: #A7A7B0; --border: #34343A;
     --card: #26262B; --card-line: #303036;
+    --card-shadow: none;
     --ink-dim: rgba(237,237,240,0.8);
     --overlay: rgba(20,20,24,0.75);
     --modal-scrim: rgba(0,0,0,0.6);
