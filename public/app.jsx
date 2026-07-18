@@ -57,6 +57,31 @@ function detectLang() {
   return "en";
 }
 
+// 음식/디저트 분류 탭. 이모지가 언어와 무관하게 뜻을 전달해 외국인도 바로 알아본다.
+const CATEGORIES = [
+  { key: "all", emoji: "" },
+  { key: "food", emoji: "🍜" },
+  { key: "dessert", emoji: "🍰" },
+];
+const CATEGORY_LABELS = {
+  ko: { all: "전체", food: "음식", dessert: "디저트·카페" },
+  en: { all: "All", food: "Food", dessert: "Dessert & Cafe" },
+  ja: { all: "すべて", food: "食事", dessert: "デザート・カフェ" },
+  zh: { all: "全部", food: "美食", dessert: "甜点·咖啡" },
+  zhTW: { all: "全部", food: "美食", dessert: "甜點·咖啡" },
+  es: { all: "Todo", food: "Comida", dessert: "Postres y café" },
+  fr: { all: "Tout", food: "Plats", dessert: "Desserts & café" },
+  de: { all: "Alle", food: "Essen", dessert: "Dessert & Café" },
+  vi: { all: "Tất cả", food: "Món ăn", dessert: "Tráng miệng & cà phê" },
+  th: { all: "ทั้งหมด", food: "อาหาร", dessert: "ของหวาน & คาเฟ่" },
+  ru: { all: "Все", food: "Еда", dessert: "Десерты и кофе" },
+  id: { all: "Semua", food: "Makanan", dessert: "Dessert & kafe" },
+};
+function categoryLabel(key, lang) {
+  const tbl = CATEGORY_LABELS[lang] || CATEGORY_LABELS.en;
+  return tbl[key] || CATEGORY_LABELS.en[key];
+}
+
 const LANGS = [
   { code: "ko", label: "한국어" },
   { code: "en", label: "English" },
@@ -555,6 +580,7 @@ function DetailScreen({ r, onBack, lang }) {
 
 function App() {
   const [region, setRegion] = useState(REGIONS[0]);
+  const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
@@ -634,12 +660,14 @@ function App() {
           (r.cuisineZh && r.cuisineZh.includes(trimmed))
       )
     : [];
-  const list = isSearching ? searchResults : allRestaurants.filter((r) => r.region === region);
+  // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
+  const byCategory = (r) => category === "all" || (r.category || "food") === category;
+  const list = (isSearching ? searchResults : allRestaurants.filter((r) => r.region === region)).filter(byCategory);
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
-    <div className="app-frame mx-auto relative overflow-hidden" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
-      <div style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
+    <div className="app-frame mx-auto relative overflow-hidden flex flex-col" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
+      <div className="shrink-0" style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
         <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
           <div className="flex items-baseline" style={{ gap: 4 }}>
             <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.ink }}>K</span>
@@ -662,7 +690,8 @@ function App() {
               className="flex items-center"
               style={{ gap: 5, borderRadius: 999, padding: "5px 11px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
             >
-              🌐 {(LANGS.find((l) => l.code === lang) || LANGS[0]).label} <span style={{ fontSize: 8, color: COLORS.gray }}>▼</span>
+              {/* 어느 언어 사용자든 알아보도록 버튼 표기는 영어 "Language"로 고정 */}
+              🌐 Language <span style={{ fontSize: 8, color: COLORS.gray }}>▼</span>
             </button>
           </div>
         </div>
@@ -678,6 +707,27 @@ function App() {
           {query && (
             <button onClick={() => setQuery("")} style={{ background: "transparent", border: "none", color: COLORS.gray, fontSize: 13 }}>✕</button>
           )}
+        </div>
+
+        {/* 음식/디저트 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다 */}
+        <div className="flex" style={{ gap: 8, marginBottom: 12 }}>
+          {CATEGORIES.map((c) => (
+            <button
+              key={c.key}
+              onClick={() => setCategory(c.key)}
+              className="shrink-0 flex items-center justify-center"
+              style={{
+                gap: 5, borderRadius: 999, padding: "7px 15px", fontSize: 12.5, fontWeight: 700,
+                fontFamily: "'Noto Sans KR', sans-serif",
+                background: category === c.key ? COLORS.pink : COLORS.soft,
+                color: category === c.key ? "#fff" : COLORS.gray,
+                border: `1px solid ${category === c.key ? COLORS.pink : COLORS.border}`,
+              }}
+            >
+              {c.emoji && <span style={{ fontSize: 13 }}>{c.emoji}</span>}
+              {categoryLabel(c.key, lang)}
+            </button>
+          ))}
         </div>
 
         {!isSearching && (
@@ -700,7 +750,8 @@ function App() {
           </div>
         )}
       </div>
-      <div className="relative overflow-y-auto" style={{ padding: "16px 16px 0", height: "calc(100% - 128px)", background: COLORS.paper }}>
+      {/* 헤더 줄 수가 바뀌어도 목록이 남은 공간을 자동으로 채우도록 flex 사용 */}
+      <div className="relative overflow-y-auto" style={{ padding: "16px 16px 0", flex: 1, minHeight: 0, background: COLORS.paper }}>
         {isMockData && (
           <p style={{ fontSize: 10.5, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 10, padding: "7px 12px", marginBottom: 12, fontFamily: "'Noto Sans KR', sans-serif" }}>
             {t.mockNotice}

@@ -6,7 +6,7 @@
 // 실제 API 데이터가 채워지기 전까지 쓰는 예시 문구다.
 export const SEED_RESTAURANTS = [
   {
-    id: 1, region: "성수동",
+    id: 1, region: "성수동", category: "food",
     name: "소문난성수감자탕", nameEn: "Somunnan Seongsu Gamjatang",
     nameJa: "ソムンナン聖水カムジャタン", nameZh: "闻名圣水脊骨土豆汤",
     cuisine: "감자탕", cuisineEn: "Gamjatang", cuisineJa: "カムジャタン", cuisineZh: "脊骨土豆汤", rating: 4.6,
@@ -42,7 +42,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 2, region: "성수동",
+    id: 2, region: "성수동", category: "dessert",
     name: "대림창고", nameEn: "Daelim Changgo",
     nameJa: "デリム倉庫(テリムチャンゴ)", nameZh: "大林仓库咖啡馆",
     cuisine: "카페", cuisineEn: "Cafe", cuisineJa: "カフェ", cuisineZh: "咖啡店", rating: 4.4,
@@ -76,7 +76,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 3, region: "성수동",
+    id: 3, region: "성수동", category: "food",
     name: "성수족발", nameEn: "Seongsu Jokbal",
     nameJa: "聖水チョッパル", nameZh: "圣水酱猪蹄",
     cuisine: "족발", cuisineEn: "Jokbal (braised pork trotters)", cuisineJa: "チョッパル(豚足)", cuisineZh: "酱猪蹄", rating: 4.3,
@@ -102,7 +102,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 4, region: "연남동",
+    id: 4, region: "연남동", category: "food",
     name: "툭툭누들타이", nameEn: "Tuk Tuk Noodle Thai",
     nameJa: "トゥクトゥクヌードルタイ", nameZh: "Tuk Tuk泰式面馆",
     cuisine: "태국음식", cuisineEn: "Thai", cuisineJa: "タイ料理", cuisineZh: "泰国菜", rating: 4.2,
@@ -124,7 +124,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 5, region: "을지로",
+    id: 5, region: "을지로", category: "food",
     name: "만선호프", nameEn: "Manseon Hof",
     nameJa: "マンソンホフ", nameZh: "满船啤酒屋",
     cuisine: "호프", cuisineEn: "Beer & anju", cuisineJa: "ビアホール", cuisineZh: "啤酒屋", rating: 4.5,
@@ -152,7 +152,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 6, region: "망원동",
+    id: 6, region: "망원동", category: "food",
     name: "소금집델리", nameEn: "Salt House Deli",
     nameJa: "ソグムチプデリ(塩の家)", nameZh: "盐屋熟食店",
     cuisine: "샌드위치·델리", cuisineEn: "Sandwiches & deli", cuisineJa: "サンドイッチ・デリ", cuisineZh: "三明治·熟食", rating: 4.1,
@@ -171,6 +171,118 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 14, ytCount: 2,
       sources: [{ type: "blog", title: "망원동 델리 맛집", url: "https://blog.example.com/mangwon-deli" }],
+    },
+  },
+  {
+    id: 7, region: "성수동", category: "dessert",
+    name: "어니언 성수", nameEn: "Onion Seongsu",
+    nameJa: "オニオン聖水店", nameZh: "Onion圣水店",
+    cuisine: "베이커리 카페", cuisineEn: "Bakery cafe", cuisineJa: "ベーカリーカフェ", cuisineZh: "烘焙咖啡店", rating: 4.5,
+    station: { name: "성수역", nameEn: "Seongsu Station", nameJa: "聖水駅", nameZh: "圣水站", line: "2호선", lineEn: "Line 2", lineJa: "2号線", lineZh: "2号线" },
+    image: "/img/onion1?e=🥐",
+    summary: "오래된 공장 건물을 개조한 성수동 대표 베이커리 카페. 눈처럼 슈가파우더를 쌓은 팡도르가 상징 메뉴로, 외국인 방문 후기도 특히 많음.",
+    summaryEn: "A former factory turned into Seongsu's landmark bakery cafe. The pandoro buried in powdered sugar is its icon, and it shows up in many international visitors' reviews.",
+    faqs: [
+      { q: "대표 메뉴가 뭔가요?", a: "슈가파우더를 산처럼 쌓은 팡도르가 시그니처라는 후기가 압도적으로 많아요." },
+      { q: "자리가 많은가요?", a: "공간은 넓지만 주말엔 붐벼서 오픈 직후 방문을 추천하는 후기가 많아요." },
+    ],
+    influencers: [
+      { name: "카페투어 이커피", type: "youtube", mentionCount: 4, url: "https://youtube.example.com/watch?v=leecoffee2" },
+    ],
+    menu: [
+      { id: "m7-1", name: "팡도르", nameEn: "Pandoro", image: "/img/menu-onion-a?e=🍞", mentionCount: 28,
+        summary: "슈가파우더가 눈 쌓인 산처럼 올라간 시그니처 빵. 사진과 함께 가장 많이 언급됨.",
+        summaryEn: "The signature bread topped with a snow-like mountain of powdered sugar — the most photographed and mentioned item.",
+        sources: [{ type: "blog", title: "어니언 팡도르 후기", url: "https://blog.example.com/onion-pandoro" }] },
+      { id: "m7-2", name: "아메리카노", nameEn: "Americano", image: "/img/menu-onion-b?e=☕", mentionCount: 8,
+        summary: "빵과 곁들이는 기본 음료로 자주 등장.",
+        summaryEn: "The usual pairing with the breads in reviews.",
+        sources: [{ type: "blog", title: "성수 카페 커피 비교", url: "https://blog.example.com/seongsu-coffee" }] },
+    ],
+    fallback: {
+      blogCount: 41, ytCount: 7,
+      sources: [
+        { type: "blog", title: "성수 베이커리 카페 투어", url: "https://blog.example.com/seongsu-bakery" },
+        { type: "youtube", title: "공장 개조 카페 브이로그", url: "https://youtube.example.com/watch?v=onionvlog" },
+      ],
+    },
+  },
+  {
+    id: 8, region: "연남동", category: "dessert",
+    name: "카페 레이어드 연남", nameEn: "Cafe Layered Yeonnam",
+    nameJa: "カフェ・レイヤード延南店", nameZh: "Cafe Layered延南店",
+    cuisine: "스콘·베이커리", cuisineEn: "Scones & bakery", cuisineJa: "スコーン・ベーカリー", cuisineZh: "司康·烘焙", rating: 4.3,
+    station: { name: "홍대입구역", nameEn: "Hongik Univ. Station", nameJa: "弘大入口駅", nameZh: "弘大入口站", line: "2호선", lineEn: "Line 2", lineJa: "2号線", lineZh: "2号线" },
+    image: "/img/layered1?e=🧁",
+    summary: "진열대 가득 쌓인 영국식 스콘으로 유명한 연남동 인기 카페. 아기자기한 유럽풍 인테리어로 사진 명소로도 자주 언급됨.",
+    summaryEn: "A Yeonnam favorite famous for British-style scones piled high on the counter. Its cozy European interior makes it a frequent photo-spot mention.",
+    faqs: [
+      { q: "스콘 종류가 많나요?", a: "시즌마다 바뀌는 스콘이 십여 종씩 진열된다는 후기가 많아요." },
+    ],
+    influencers: [
+      { name: "먹스타그램 박한입", type: "blog", mentionCount: 2, url: "https://blog.example.com/parkhanip2" },
+    ],
+    menu: [
+      { id: "m8-1", name: "버터 스콘", nameEn: "Butter Scone", image: "/img/menu-layered-a?e=🧈", mentionCount: 17,
+        summary: "가장 기본이자 인기라는 후기가 많은 메뉴. 클로티드 크림·잼 조합 추천이 많음.",
+        summaryEn: "The classic best-seller — reviewers recommend it with clotted cream and jam.",
+        sources: [{ type: "blog", title: "레이어드 스콘 후기", url: "https://blog.example.com/layered-scone" }] },
+    ],
+    fallback: {
+      blogCount: 29, ytCount: 4,
+      sources: [{ type: "blog", title: "연남동 디저트 카페 추천", url: "https://blog.example.com/yeonnam-dessert" }],
+    },
+  },
+  {
+    id: 9, region: "을지로", category: "dessert",
+    name: "커피한약방", nameEn: "Coffee Hanyakbang",
+    nameJa: "コーヒー韓薬房", nameZh: "咖啡韩药房",
+    cuisine: "카페", cuisineEn: "Cafe", cuisineJa: "カフェ", cuisineZh: "咖啡店", rating: 4.4,
+    station: { name: "을지로3가역", nameEn: "Euljiro 3-ga Station", nameJa: "乙支路3街駅", nameZh: "乙支路3街站", line: "2·3호선", lineEn: "Lines 2·3", lineJa: "2・3号線", lineZh: "2·3号线" },
+    image: "/img/hanyakbang1?e=🍵",
+    summary: "좁은 골목 안 옛 한약방 분위기로 꾸민 을지로의 상징적 카페. 핸드드립 커피와 레트로 감성으로 힙지로 코스에 빠지지 않고 언급됨.",
+    summaryEn: "An iconic Euljiro cafe styled like an old herbal-medicine shop, tucked in a narrow alley. Its hand-drip coffee and retro mood make it a staple of every 'Hipjiro' itinerary.",
+    faqs: [
+      { q: "찾기 어렵다던데 사실인가요?", a: "골목 안쪽에 숨어 있어 지도를 켜고 천천히 찾아가야 한다는 후기가 많아요." },
+    ],
+    influencers: [
+      { name: "힙지로탐방 한노포", type: "youtube", mentionCount: 3, url: "https://youtube.example.com/watch?v=hannopo2" },
+    ],
+    menu: [
+      { id: "m9-1", name: "핸드드립 커피", nameEn: "Hand-drip Coffee", image: "/img/menu-hanyak-a?e=☕", mentionCount: 15,
+        summary: "직접 로스팅한 원두로 내리는 대표 메뉴라는 언급이 많음.",
+        summaryEn: "The house specialty, brewed from beans they roast themselves, per many mentions.",
+        sources: [{ type: "blog", title: "커피한약방 방문기", url: "https://blog.example.com/hanyakbang-visit" }] },
+    ],
+    fallback: {
+      blogCount: 24, ytCount: 5,
+      sources: [{ type: "blog", title: "을지로 레트로 카페 투어", url: "https://blog.example.com/euljiro-retro" }],
+    },
+  },
+  {
+    id: 10, region: "망원동", category: "dessert",
+    name: "망원동티라미수", nameEn: "Mangwondong Tiramisu",
+    nameJa: "望遠洞ティラミス", nameZh: "望远洞提拉米苏",
+    cuisine: "디저트", cuisineEn: "Dessert", cuisineJa: "デザート", cuisineZh: "甜点", rating: 4.2,
+    station: { name: "망원역", nameEn: "Mangwon Station", nameJa: "望遠駅", nameZh: "望远站", line: "6호선", lineEn: "Line 6", lineJa: "6号線", lineZh: "6号线" },
+    image: "/img/tiramisu1?e=🍰",
+    summary: "컵에 담아 주는 티라미수로 이름을 알린 망원동 디저트 가게. 망원시장 구경과 함께 들르는 코스로 자주 언급됨.",
+    summaryEn: "A Mangwon dessert shop known for tiramisu served in cups. Often mentioned as a stop paired with a stroll through Mangwon Market.",
+    faqs: [
+      { q: "포장만 되나요?", a: "컵 티라미수라 테이크아웃해서 시장 구경하며 먹는 후기가 많아요." },
+    ],
+    influencers: [
+      { name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip3" },
+    ],
+    menu: [
+      { id: "m10-1", name: "클래식 티라미수", nameEn: "Classic Tiramisu", image: "/img/menu-tiramisu-a?e=🍰", mentionCount: 13,
+        summary: "가장 많이 언급되는 기본 메뉴. 진한 마스카포네 크림에 대한 호평이 많음.",
+        summaryEn: "The most mentioned classic — reviewers praise the rich mascarpone cream.",
+        sources: [{ type: "blog", title: "망원동 티라미수 후기", url: "https://blog.example.com/mangwon-tiramisu" }] },
+    ],
+    fallback: {
+      blogCount: 16, ytCount: 2,
+      sources: [{ type: "blog", title: "망원시장 먹거리 코스", url: "https://blog.example.com/mangwon-market" }],
     },
   },
 ];
