@@ -1,13 +1,23 @@
 const { useEffect, useState } = React;
 
-const REGIONS = ["성수동", "연남동", "을지로", "망원동"];
-
 // Approximate center coordinates, used only to guess the closest region to the user
 const REGION_COORDS = {
   성수동: { lat: 37.5445, lng: 127.0559 },
   연남동: { lat: 37.5658, lng: 126.9257 },
   을지로: { lat: 37.5663, lng: 126.9910 },
   망원동: { lat: 37.5563, lng: 126.9016 },
+  명동: { lat: 37.5636, lng: 126.9838 },
+  종로: { lat: 37.5704, lng: 126.9922 },
+  강남: { lat: 37.5045, lng: 127.0490 },
+  해운대: { lat: 35.1631, lng: 129.1635 },
+  남천동: { lat: 35.1364, lng: 129.1082 },
+  남산동: { lat: 35.8646, lng: 128.5902 },
+  은행동: { lat: 36.3282, lng: 127.4276 },
+  송정동: { lat: 35.1398, lng: 126.7932 },
+  신포동: { lat: 37.4713, lng: 126.6259 },
+  전주: { lat: 35.8150, lng: 127.1530 },
+  속초: { lat: 38.2070, lng: 128.5918 },
+  제주시: { lat: 33.4996, lng: 126.5312 },
 };
 
 function nearestRegion(lat, lng) {
@@ -23,10 +33,22 @@ function nearestRegion(lat, lng) {
 
 // 지역 이름 다국어 표기 (일본어·중국어는 한자 표기가 더 익숙함)
 const REGION_LABELS = {
-  en: { 성수동: "Seongsu-dong", 연남동: "Yeonnam-dong", 을지로: "Euljiro", 망원동: "Mangwon-dong" },
-  ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞" },
-  zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞" },
-  zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞" },
+  en: { 성수동: "Seongsu-dong", 연남동: "Yeonnam-dong", 을지로: "Euljiro", 망원동: "Mangwon-dong",
+    명동: "Myeong-dong", 종로: "Jongno", 강남: "Gangnam", 해운대: "Haeundae", 남천동: "Namcheon-dong",
+    남산동: "Namsan-dong", 은행동: "Eunhaeng-dong", 송정동: "Songjeong-dong", 신포동: "Sinpo-dong",
+    전주: "Jeonju", 속초: "Sokcho", 제주시: "Jeju" },
+  ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
+    명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
+    남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
+    전주: "全州", 속초: "束草", 제주시: "済州市" },
+  zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞",
+    명동: "明洞", 종로: "钟路", 강남: "江南", 해운대: "海云台", 남천동: "南川洞",
+    남산동: "南山洞", 은행동: "银行洞", 송정동: "松汀洞", 신포동: "新浦洞",
+    전주: "全州", 속초: "束草", 제주시: "济州市" },
+  zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
+    명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
+    남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
+    전주: "全州", 속초: "束草", 제주시: "濟州市" },
 };
 function regionLabel(rg, lang) {
   if (lang === "ko") return rg;
@@ -65,25 +87,54 @@ const REGION_TREE = [
     districts: [
       { name: "성동구", nameEn: "Seongdong-gu", nameJa: "城東区", nameZh: "城东区", nameZhTW: "城東區", dongs: ["성수동"] },
       { name: "마포구", nameEn: "Mapo-gu", nameJa: "麻浦区", nameZh: "麻浦区", nameZhTW: "麻浦區", dongs: ["연남동", "망원동"] },
-      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["을지로"] },
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["을지로", "명동"] },
+      { name: "종로구", nameEn: "Jongno-gu", nameJa: "鍾路区", nameZh: "钟路区", nameZhTW: "鍾路區", dongs: ["종로"] },
+      { name: "강남구", nameEn: "Gangnam-gu", nameJa: "江南区", nameZh: "江南区", nameZhTW: "江南區", dongs: ["강남"] },
     ] },
-  { key: "busan", name: "부산", nameEn: "Busan", nameJa: "釜山", nameZh: "釜山", districts: [] },
-  { key: "incheon", name: "인천", nameEn: "Incheon", nameJa: "仁川", nameZh: "仁川", districts: [] },
-  { key: "daegu", name: "대구", nameEn: "Daegu", nameJa: "大邱", nameZh: "大邱", districts: [] },
-  { key: "daejeon", name: "대전", nameEn: "Daejeon", nameJa: "大田", nameZh: "大田", districts: [] },
-  { key: "gwangju", name: "광주", nameEn: "Gwangju", nameJa: "光州", nameZh: "光州", districts: [] },
+  { key: "busan", name: "부산", nameEn: "Busan", nameJa: "釜山", nameZh: "釜山",
+    districts: [
+      { name: "해운대구", nameEn: "Haeundae-gu", nameJa: "海雲台区", nameZh: "海云台区", nameZhTW: "海雲台區", dongs: ["해운대"] },
+      { name: "수영구", nameEn: "Suyeong-gu", nameJa: "水営区", nameZh: "水营区", nameZhTW: "水營區", dongs: ["남천동"] },
+    ] },
+  { key: "incheon", name: "인천", nameEn: "Incheon", nameJa: "仁川", nameZh: "仁川",
+    districts: [
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["신포동"] },
+    ] },
+  { key: "daegu", name: "대구", nameEn: "Daegu", nameJa: "大邱", nameZh: "大邱",
+    districts: [
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["남산동"] },
+    ] },
+  { key: "daejeon", name: "대전", nameEn: "Daejeon", nameJa: "大田", nameZh: "大田",
+    districts: [
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["은행동"] },
+    ] },
+  { key: "gwangju", name: "광주", nameEn: "Gwangju", nameJa: "光州", nameZh: "光州",
+    districts: [
+      { name: "광산구", nameEn: "Gwangsan-gu", nameJa: "光山区", nameZh: "光山区", nameZhTW: "光山區", dongs: ["송정동"] },
+    ] },
   { key: "ulsan", name: "울산", nameEn: "Ulsan", nameJa: "蔚山", nameZh: "蔚山", districts: [] },
   { key: "sejong", name: "세종", nameEn: "Sejong", nameJa: "世宗", nameZh: "世宗", districts: [] },
   { key: "gyeonggi", name: "경기도", nameEn: "Gyeonggi-do", nameJa: "京畿道", nameZh: "京畿道", districts: [] },
-  { key: "gangwon", name: "강원도", nameEn: "Gangwon-do", nameJa: "江原道", nameZh: "江原道", districts: [] },
+  { key: "gangwon", name: "강원도", nameEn: "Gangwon-do", nameJa: "江原道", nameZh: "江原道",
+    districts: [
+      { name: "속초시", nameEn: "Sokcho-si", nameJa: "束草市", nameZh: "束草市", nameZhTW: "束草市", dongs: ["속초"] },
+    ] },
   { key: "chungbuk", name: "충청북도", nameEn: "Chungcheongbuk-do", nameJa: "忠清北道", nameZh: "忠清北道", districts: [] },
   { key: "chungnam", name: "충청남도", nameEn: "Chungcheongnam-do", nameJa: "忠清南道", nameZh: "忠清南道", districts: [] },
-  { key: "jeonbuk", name: "전라북도", nameEn: "Jeollabuk-do", nameJa: "全羅北道", nameZh: "全罗北道", districts: [] },
+  { key: "jeonbuk", name: "전라북도", nameEn: "Jeollabuk-do", nameJa: "全羅北道", nameZh: "全罗北道",
+    districts: [
+      { name: "전주시", nameEn: "Jeonju-si", nameJa: "全州市", nameZh: "全州市", nameZhTW: "全州市", dongs: ["전주"] },
+    ] },
   { key: "jeonnam", name: "전라남도", nameEn: "Jeollanam-do", nameJa: "全羅南道", nameZh: "全罗南道", districts: [] },
   { key: "gyeongbuk", name: "경상북도", nameEn: "Gyeongsangbuk-do", nameJa: "慶尚北道", nameZh: "庆尚北道", districts: [] },
   { key: "gyeongnam", name: "경상남도", nameEn: "Gyeongsangnam-do", nameJa: "慶尚南道", nameZh: "庆尚南道", districts: [] },
-  { key: "jeju", name: "제주도", nameEn: "Jeju", nameJa: "済州島", nameZh: "济州岛", districts: [] },
+  { key: "jeju", name: "제주도", nameEn: "Jeju", nameJa: "済州島", nameZh: "济州岛",
+    districts: [
+      { name: "제주시", nameEn: "Jeju-si", nameJa: "済州市", nameZh: "济州市", nameZhTW: "濟州市", dongs: ["제주시"] },
+    ] },
 ];
+// 활성화된 모든 동 목록 (내위치 감지 등에 사용) — 트리에서 자동 생성
+const REGIONS = REGION_TREE.flatMap((c) => c.districts.flatMap((d) => d.dongs));
 // 시·도/구 이름을 현재 언어로 (일·중은 한자, 그 외는 영문 로마자)
 function areaLabel(area, lang) {
   if (lang === "ko") return area.name;
@@ -707,6 +758,9 @@ function App() {
   // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
   const byCategory = (r) => category === "all" || (r.category || "food") === category;
   const list = (isSearching ? searchResults : allRestaurants.filter((r) => r.region === region)).filter(byCategory);
+  // 현재 선택된 동이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
+  const currentCity = REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0];
+  const cityDongs = currentCity.districts.flatMap((d) => d.dongs);
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
@@ -782,10 +836,10 @@ function App() {
               className="shrink-0 flex items-center"
               style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink }}
             >
-              📍 {areaLabel(REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0], lang)} <span style={{ fontSize: 8 }}>▼</span>
+              📍 {areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
             </button>
             <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
-              {REGIONS.map((rg) => (
+              {cityDongs.map((rg) => (
                 <button key={rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
                   {regionLabel(rg, lang)}{!locating && region === rg ? t.myLocationSuffix : ""}
                 </button>
