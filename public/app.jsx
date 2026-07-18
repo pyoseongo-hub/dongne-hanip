@@ -57,6 +57,48 @@ function detectLang() {
   return "en";
 }
 
+// 전국 지역 트리: 시·도 → 구 → 동 (언어 시트와 같은 큰 버튼 시트로 고른다).
+// districts가 비어 있는 시·도는 아직 맛집 데이터가 없어 "준비 중"으로 표시되고,
+// 나중에 해당 지역 식당을 seed에 추가하고 여기 dongs에 동 이름만 넣으면 자동으로 열린다.
+const REGION_TREE = [
+  { key: "seoul", name: "서울", nameEn: "Seoul", nameJa: "ソウル", nameZh: "首尔", nameZhTW: "首爾",
+    districts: [
+      { name: "성동구", nameEn: "Seongdong-gu", nameJa: "城東区", nameZh: "城东区", nameZhTW: "城東區", dongs: ["성수동"] },
+      { name: "마포구", nameEn: "Mapo-gu", nameJa: "麻浦区", nameZh: "麻浦区", nameZhTW: "麻浦區", dongs: ["연남동", "망원동"] },
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["을지로"] },
+    ] },
+  { key: "busan", name: "부산", nameEn: "Busan", nameJa: "釜山", nameZh: "釜山", districts: [] },
+  { key: "incheon", name: "인천", nameEn: "Incheon", nameJa: "仁川", nameZh: "仁川", districts: [] },
+  { key: "daegu", name: "대구", nameEn: "Daegu", nameJa: "大邱", nameZh: "大邱", districts: [] },
+  { key: "daejeon", name: "대전", nameEn: "Daejeon", nameJa: "大田", nameZh: "大田", districts: [] },
+  { key: "gwangju", name: "광주", nameEn: "Gwangju", nameJa: "光州", nameZh: "光州", districts: [] },
+  { key: "ulsan", name: "울산", nameEn: "Ulsan", nameJa: "蔚山", nameZh: "蔚山", districts: [] },
+  { key: "sejong", name: "세종", nameEn: "Sejong", nameJa: "世宗", nameZh: "世宗", districts: [] },
+  { key: "gyeonggi", name: "경기도", nameEn: "Gyeonggi-do", nameJa: "京畿道", nameZh: "京畿道", districts: [] },
+  { key: "gangwon", name: "강원도", nameEn: "Gangwon-do", nameJa: "江原道", nameZh: "江原道", districts: [] },
+  { key: "chungbuk", name: "충청북도", nameEn: "Chungcheongbuk-do", nameJa: "忠清北道", nameZh: "忠清北道", districts: [] },
+  { key: "chungnam", name: "충청남도", nameEn: "Chungcheongnam-do", nameJa: "忠清南道", nameZh: "忠清南道", districts: [] },
+  { key: "jeonbuk", name: "전라북도", nameEn: "Jeollabuk-do", nameJa: "全羅北道", nameZh: "全罗北道", districts: [] },
+  { key: "jeonnam", name: "전라남도", nameEn: "Jeollanam-do", nameJa: "全羅南道", nameZh: "全罗南道", districts: [] },
+  { key: "gyeongbuk", name: "경상북도", nameEn: "Gyeongsangbuk-do", nameJa: "慶尚北道", nameZh: "庆尚北道", districts: [] },
+  { key: "gyeongnam", name: "경상남도", nameEn: "Gyeongsangnam-do", nameJa: "慶尚南道", nameZh: "庆尚南道", districts: [] },
+  { key: "jeju", name: "제주도", nameEn: "Jeju", nameJa: "済州島", nameZh: "济州岛", districts: [] },
+];
+// 시·도/구 이름을 현재 언어로 (일·중은 한자, 그 외는 영문 로마자)
+function areaLabel(area, lang) {
+  if (lang === "ko") return area.name;
+  if (lang === "ja") return area.nameJa || area.nameEn;
+  if (lang === "zh") return area.nameZh || area.nameEn;
+  if (lang === "zhTW") return area.nameZhTW || area.nameZh || area.nameEn;
+  return area.nameEn;
+}
+// 데이터가 아직 없는 지역의 안내 문구
+const COMING_SOON = {
+  ko: "준비 중", en: "Coming soon", ja: "準備中", zh: "筹备中", zhTW: "籌備中",
+  es: "Próximamente", fr: "Bientôt", de: "Bald verfügbar",
+  vi: "Sắp ra mắt", th: "เร็ว ๆ นี้", ru: "Скоро", id: "Segera hadir",
+};
+
 // 음식/디저트 분류 탭. 이모지가 언어와 무관하게 뜻을 전달해 외국인도 바로 알아본다.
 const CATEGORIES = [
   { key: "all", emoji: "" },
@@ -584,6 +626,8 @@ function App() {
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
+  const [regionOpen, setRegionOpen] = useState(false); // 지역 선택 시트 열림 여부
+  const [regionCity, setRegionCity] = useState(null); // 시트 안에서 고른 시·도 (null이면 시·도 목록 단계)
   const [locating, setLocating] = useState(true);
   // 처음엔 휴대폰 언어를 자동 감지하고, 사용자가 직접 고르면 그 선택을 기억한다
   const [lang, setLangState] = useState(detectLang);
@@ -732,6 +776,14 @@ function App() {
 
         {!isSearching && (
           <div className="flex items-center" style={{ gap: 8 }}>
+            {/* 시·도 선택 버튼 — 언어 시트처럼 큰 버튼 시트가 열린다 */}
+            <button
+              onClick={() => { setRegionOpen(true); setRegionCity(null); }}
+              className="shrink-0 flex items-center"
+              style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink }}
+            >
+              📍 {areaLabel(REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0], lang)} <span style={{ fontSize: 8 }}>▼</span>
+            </button>
             <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
               {REGIONS.map((rg) => (
                 <button key={rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
@@ -785,6 +837,80 @@ function App() {
         )}
       </div>
       {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} />}
+      {regionOpen && (
+        <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setRegionOpen(false)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute overflow-y-auto"
+            style={{ left: 0, right: 0, bottom: 0, maxHeight: "72%", background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}
+          >
+            <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 14 }} />
+            {!regionCity ? (
+              <React.Fragment>
+                {/* 1단계: 시·도 선택. 데이터 없는 곳은 흐리게 + "준비 중" */}
+                <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>📍 Region · 지역</p>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+                  {REGION_TREE.map((c) => {
+                    const ready = c.districts.length > 0;
+                    return (
+                      <button
+                        key={c.key}
+                        onClick={ready ? () => setRegionCity(c.key) : undefined}
+                        style={{
+                          padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, textAlign: "center",
+                          fontFamily: "'Noto Sans KR', sans-serif",
+                          background: COLORS.soft, color: ready ? COLORS.ink : COLORS.gray,
+                          border: `1px solid ${COLORS.border}`,
+                          opacity: ready ? 1 : 0.55, cursor: ready ? "pointer" : "default",
+                        }}
+                      >
+                        {areaLabel(c, lang)}
+                        {!ready && (
+                          <span style={{ display: "block", fontSize: 10, fontWeight: 400, color: COLORS.gray, marginTop: 2 }}>{COMING_SOON[lang] || COMING_SOON.en}</span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </React.Fragment>
+            ) : (
+              (() => {
+                const city = REGION_TREE.find((c) => c.key === regionCity) || REGION_TREE[0];
+                return (
+                  <React.Fragment>
+                    {/* 2단계: 구별로 묶은 동 선택 */}
+                    <button onClick={() => setRegionCity(null)} className="flex items-center" style={{ gap: 6, marginBottom: 12, fontWeight: 800, fontSize: 15, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
+                      <span style={{ fontSize: 17 }}>‹</span> 📍 {areaLabel(city, lang)}
+                    </button>
+                    {city.districts.map((d) => (
+                      <div key={d.name} style={{ marginBottom: 12 }}>
+                        <p style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.gray, margin: "0 0 6px", fontFamily: "'Noto Sans KR', sans-serif" }}>{areaLabel(d, lang)}</p>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                          {d.dongs.map((dong) => (
+                            <button
+                              key={dong}
+                              onClick={() => { setRegion(dong); setRegionOpen(false); setRegionCity(null); }}
+                              style={{
+                                padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, textAlign: "center",
+                                fontFamily: "'Noto Sans KR', sans-serif",
+                                background: region === dong ? COLORS.pink : COLORS.soft,
+                                color: region === dong ? "#fff" : COLORS.ink,
+                                border: `1px solid ${region === dong ? COLORS.pink : COLORS.border}`,
+                              }}
+                            >
+                              {regionLabel(dong, lang)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </React.Fragment>
+                );
+              })()
+            )}
+          </div>
+        </div>
+      )}
       {langOpen && (
         <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setLangOpen(false)}>
           <div
