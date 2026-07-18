@@ -6,7 +6,7 @@
 // 실제 API 데이터가 채워지기 전까지 쓰는 예시 문구다.
 export const SEED_RESTAURANTS = [
   {
-    id: 1, region: "성수동", category: "food",
+    id: 1, region: "성수동", category: "food", solo: true,
     name: "소문난성수감자탕", nameEn: "Somunnan Seongsu Gamjatang",
     nameJa: "ソムンナン聖水カムジャタン", nameZh: "闻名圣水脊骨土豆汤",
     cuisine: "감자탕", cuisineEn: "Gamjatang", cuisineJa: "カムジャタン", cuisineZh: "脊骨土豆汤", rating: 4.6,
@@ -288,7 +288,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 서울 확장: 명동·종로·강남 ─────────
   {
-    id: 11, region: "명동", category: "food",
+    id: 11, region: "명동", category: "food", solo: true,
     name: "명동교자", nameEn: "Myeongdong Kyoja",
     nameJa: "明洞餃子", nameZh: "明洞饺子",
     cuisine: "칼국수·만두", cuisineEn: "Kalguksu & dumplings", cuisineJa: "カルグクス・餃子", cuisineZh: "刀削面·饺子", rating: 4.5,
@@ -310,7 +310,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 12, region: "종로", category: "food",
+    id: 12, region: "종로", category: "food", solo: true,
     name: "토속촌삼계탕", nameEn: "Tosokchon Samgyetang",
     nameJa: "土俗村サムゲタン", nameZh: "土俗村参鸡汤",
     cuisine: "삼계탕", cuisineEn: "Samgyetang (ginseng chicken soup)", cuisineJa: "参鶏湯", cuisineZh: "参鸡汤", rating: 4.4,
@@ -332,7 +332,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 13, region: "종로", category: "food",
+    id: 13, region: "종로", category: "food", solo: true,
     name: "순희네빈대떡", nameEn: "Sunhee-ne Bindaetteok",
     nameJa: "スニネ・ピンデトク", nameZh: "顺熙家绿豆煎饼",
     cuisine: "빈대떡·전", cuisineEn: "Bindaetteok (mung-bean pancake)", cuisineJa: "ピンデトク(緑豆チヂミ)", cuisineZh: "绿豆煎饼", rating: 4.3,
@@ -376,7 +376,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 15, region: "강남", category: "food",
+    id: 15, region: "강남", category: "food", solo: true,
     name: "농민백암순대 본점", nameEn: "Nongmin Baekam Sundae",
     nameJa: "ノンミン白岩スンデ本店", nameZh: "农民白岩血肠本店",
     cuisine: "순대국", cuisineEn: "Sundae-gukbap (blood-sausage soup)", cuisineJa: "スンデクッパ", cuisineZh: "血肠汤饭", rating: 4.4,
@@ -444,7 +444,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 18, region: "남산동", category: "food",
+    id: 18, region: "남산동", category: "food", solo: true,
     name: "미성당 납작만두 본점", nameEn: "Miseongdang Napjak Mandu",
     nameJa: "美誠堂ナプチャクマンドゥ本店", nameZh: "美诚堂扁饺子总店",
     cuisine: "납작만두", cuisineEn: "Napjak mandu (flat dumplings)", cuisineJa: "納作餃子(平たい餃子)", cuisineZh: "扁饺子", rating: 4.2,
@@ -532,7 +532,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 22, region: "전주", category: "food",
+    id: 22, region: "전주", category: "food", solo: true,
     name: "왱이콩나물국밥", nameEn: "Waengi Kongnamul Gukbap",
     nameJa: "ウェンイ豆もやしクッパ", nameZh: "王一豆芽汤饭",
     cuisine: "콩나물국밥", cuisineEn: "Kongnamul gukbap (bean-sprout soup)", cuisineJa: "豆もやしクッパ", cuisineZh: "豆芽汤饭", rating: 4.4,
@@ -553,7 +553,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 23, region: "속초", category: "food",
+    id: 23, region: "속초", category: "food", solo: true,
     name: "만석닭강정", nameEn: "Manseok Dak-gangjeong",
     nameJa: "マンソクタッカンジョン", nameZh: "万石炸鸡块",
     cuisine: "닭강정", cuisineEn: "Dak-gangjeong (sweet crispy chicken)", cuisineJa: "タッカンジョン", cuisineZh: "甜辣炸鸡", rating: 4.3,
@@ -574,7 +574,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 24, region: "제주시", category: "food",
+    id: 24, region: "제주시", category: "food", solo: true,
     name: "우진해장국", nameEn: "Woojin Haejangguk",
     nameJa: "ウジンヘジャングク", nameZh: "又进解酒汤",
     cuisine: "고사리해장국", cuisineEn: "Gosari haejangguk (bracken soup)", cuisineJa: "ワラビの解酲スープ", cuisineZh: "蕨菜解酒汤", rating: 4.4,
@@ -619,7 +619,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 26, region: "여의도", category: "food",
+    id: 26, region: "여의도", category: "food", solo: true,
     name: "진주집", nameEn: "Jinjujip",
     nameJa: "チンジュチプ", nameZh: "晋州家",
     cuisine: "콩국수", cuisineEn: "Kongguksu (soy-milk noodles)", cuisineJa: "コングクス(豆乳麺)", cuisineZh: "豆浆面", rating: 4.3,
@@ -1010,7 +1010,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 44, region: "신포동", category: "food",
+    id: 44, region: "신포동", category: "food", solo: true,
     name: "신포우리만두 본점", nameEn: "Sinpo Woori Mandu",
     nameJa: "新浦ウリ餃子本店", nameZh: "新浦我们的饺子总店",
     cuisine: "만두·분식", cuisineEn: "Mandu & snacks", cuisineJa: "餃子・粉食", cuisineZh: "饺子·小吃", rating: 4.1,
@@ -1053,7 +1053,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 46, region: "동성로", category: "food",
+    id: 46, region: "동성로", category: "food", solo: true,
     name: "국일따로국밥", nameEn: "Kukil Ttaro-gukbap",
     nameJa: "国一タロクッパ", nameZh: "国一分食汤饭",
     cuisine: "따로국밥", cuisineEn: "Ttaro-gukbap (soup & rice apart)", cuisineJa: "タロクッパ", cuisineZh: "汤饭分食", rating: 4.2,
@@ -1141,7 +1141,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 50, region: "태평동", category: "food",
+    id: 50, region: "태평동", category: "food", solo: true,
     name: "태평소국밥", nameEn: "Taepyeong So-gukbap",
     nameJa: "テピョン牛クッパ", nameZh: "太平牛肉汤饭",
     cuisine: "소고기국밥", cuisineEn: "Beef gukbap", cuisineJa: "牛肉クッパ", cuisineZh: "牛肉汤饭", rating: 4.3,
@@ -1271,7 +1271,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 전국 보강 3차: 안성·강릉·속초·병천·전주·군산 ─────────
   {
-    id: 56, region: "안성", category: "food",
+    id: 56, region: "안성", category: "food", solo: true,
     name: "안일옥", nameEn: "Anilok",
     nameJa: "安一屋(アニルオク)", nameZh: "安一屋",
     cuisine: "설렁탕·국밥", cuisineEn: "Seolleongtang & gukbap", cuisineJa: "ソルロンタン・クッパ", cuisineZh: "牛骨汤·汤饭", rating: 4.3,
@@ -1292,7 +1292,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 57, region: "강릉", category: "food",
+    id: 57, region: "강릉", category: "food", solo: true,
     name: "초당할머니순두부", nameEn: "Chodang Halmeoni Sundubu",
     nameJa: "草堂ハルモニ純豆腐", nameZh: "草堂奶奶嫩豆腐",
     cuisine: "초당순두부", cuisineEn: "Chodang sundubu (soft tofu)", cuisineJa: "草堂スンドゥブ", cuisineZh: "草堂嫩豆腐", rating: 4.3,
@@ -1376,7 +1376,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 61, region: "전주", category: "food",
+    id: 61, region: "전주", category: "food", solo: true,
     name: "베테랑칼국수", nameEn: "Veteran Kalguksu",
     nameJa: "ベテランカルグクス", nameZh: "老将刀削面",
     cuisine: "칼국수", cuisineEn: "Kalguksu", cuisineJa: "カルグクス", cuisineZh: "刀削面", rating: 4.2,
@@ -1462,7 +1462,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 65, region: "경주", category: "food",
+    id: 65, region: "경주", category: "food", solo: true,
     name: "교리김밥", nameEn: "Gyori Gimbap",
     nameJa: "校里キンパ", nameZh: "校里紫菜包饭",
     cuisine: "김밥", cuisineEn: "Gimbap", cuisineJa: "キンパ(海苔巻き)", cuisineZh: "紫菜包饭", rating: 4.2,
@@ -1504,7 +1504,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 67, region: "통영", category: "food",
+    id: 67, region: "통영", category: "food", solo: true,
     name: "뚱보할매김밥집", nameEn: "Ttungbo Halmae Gimbap",
     nameJa: "トゥンボハルメキンパ(太っちょばあちゃんの海苔巻き)", nameZh: "胖奶奶紫菜包饭",
     cuisine: "충무김밥", cuisineEn: "Chungmu gimbap", cuisineJa: "忠武キンパ", cuisineZh: "忠武紫菜包饭", rating: 4.1,
@@ -1546,7 +1546,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 69, region: "제주시", category: "food",
+    id: 69, region: "제주시", category: "food", solo: true,
     name: "올래국수", nameEn: "Olle Guksu",
     nameJa: "オルレグクス", nameZh: "偶来面馆",
     cuisine: "고기국수", cuisineEn: "Gogi-guksu (pork noodle soup)", cuisineJa: "コギグクス(豚肉うどん)", cuisineZh: "猪肉面", rating: 4.3,
@@ -1564,6 +1564,93 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 24, ytCount: 4,
       sources: [{ type: "blog", title: "제주 국수 거리 투어", url: "https://blog.example.com/jeju-noodle" }],
+    },
+  },
+
+  // ───────── 비건·사찰음식 카테고리 (category: "vegan") ─────────
+  // booking.note: 전화번호는 바뀔 수 있어 직접 싣지 않고, 네이버 지도 링크에서 확인하도록 안내
+  {
+    id: 70, region: "종로", category: "vegan",
+    name: "발우공양", nameEn: "Balwoo Gongyang",
+    nameJa: "鉢盂供養(バルコンヤン)", nameZh: "钵盂供养",
+    cuisine: "사찰음식", cuisineEn: "Temple cuisine", cuisineJa: "精進料理", cuisineZh: "寺院素食", rating: 4.5,
+    station: { name: "안국역", nameEn: "Anguk Station", nameJa: "安国駅", nameZh: "安国站", line: "3호선", lineEn: "Line 3", lineJa: "3号線", lineZh: "3号线" },
+    image: "/img/balwoo1?e=🥬",
+    summary: "조계사 맞은편에서 사찰음식을 코스로 내는 파인다이닝. 미쉐린 스타에 오른 적 있는 한국 사찰음식의 대표 주자로, 채식·비건 여행자들의 필수 코스로 꼽힘.",
+    summaryEn: "A fine-dining temple-cuisine restaurant across from Jogyesa Temple, once awarded a Michelin star. The flagship of Korean Buddhist cooking and a must for vegan travelers.",
+    faqs: [
+      { q: "전부 비건인가요?", a: "사찰음식은 고기·생선은 물론 오신채(마늘·파 등)도 쓰지 않아요. 유제품 등 세부 사항은 예약할 때 문의하는 걸 추천해요." },
+      { q: "예약이 꼭 필요한가요?", a: "코스만 운영해서 예약이 사실상 필수라는 후기가 많아요." },
+    ],
+    booking: {
+      required: true,
+      note: "코스 요리만 운영해 예약이 사실상 필수예요. 아래 네이버 지도 보기에서 전화번호를 확인해 전화하거나 네이버 예약을 이용하세요.",
+      noteEn: "Course menus only — booking is essentially required. Tap the Naver Map button below to find the phone number, or book via Naver Reservations.",
+    },
+    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-bw" }],
+    menu: [
+      { id: "m70-1", name: "사찰음식 코스", nameEn: "Temple Cuisine Course", image: "/img/menu-balwoo-a?e=🥬", mentionCount: 12,
+        summary: "제철 나물과 장류로 차리는 코스. 계절마다 구성이 바뀐다는 후기가 많음.",
+        summaryEn: "A seasonal course built on wild greens and fermented sauces, changing through the year.",
+        sources: [{ type: "blog", title: "발우공양 코스 후기", url: "https://blog.example.com/balwoo-course" }] },
+    ],
+    fallback: {
+      blogCount: 22, ytCount: 4,
+      sources: [{ type: "blog", title: "서울 사찰음식 다이닝", url: "https://blog.example.com/seoul-temple-dining" }],
+    },
+  },
+  {
+    id: 71, region: "종로", category: "vegan",
+    name: "산촌", nameEn: "Sanchon",
+    nameJa: "山村(サンチョン)", nameZh: "山村",
+    cuisine: "사찰음식", cuisineEn: "Temple cuisine", cuisineJa: "精進料理", cuisineZh: "寺院素食", rating: 4.3,
+    station: { name: "안국역", nameEn: "Anguk Station", nameJa: "安国駅", nameZh: "安国站", line: "3호선", lineEn: "Line 3", lineJa: "3号線", lineZh: "3号线" },
+    image: "/img/sanchon1?e=🌿",
+    summary: "인사동 골목에서 수십 년간 사찰음식을 지켜온 노포. 출가 경험이 있는 창업자가 차리는 산나물 한상으로 유명하고, 저녁에는 전통 공연과 함께하는 코스로 외국인 후기가 특히 많음.",
+    summaryEn: "An Insadong institution serving temple cuisine for decades, founded by a former monk. Famous for its wild-greens spread, with evening courses accompanied by traditional performances — a favorite among international visitors.",
+    faqs: [{ q: "공연은 언제 하나요?", a: "저녁 시간에 전통 공연이 열리는 날이 많아요. 일정은 예약할 때 확인하는 걸 추천해요." }],
+    booking: {
+      required: true,
+      note: "저녁은 공연과 함께하는 코스 위주라 예약을 추천해요. 네이버 지도 보기에서 전화번호를 확인할 수 있어요.",
+      noteEn: "Evenings center on course menus with a traditional performance — booking is recommended. Find the phone number via the Naver Map button.",
+    },
+    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-sc" }],
+    menu: [
+      { id: "m71-1", name: "산촌정식", nameEn: "Sanchon Set", image: "/img/menu-sanchon-a?e=🌿", mentionCount: 9,
+        summary: "산나물 반찬이 한 상 가득 나오는 대표 구성.",
+        summaryEn: "The signature spread of mountain-vegetable dishes filling the table.",
+        sources: [{ type: "blog", title: "인사동 산촌 후기", url: "https://blog.example.com/insadong-sanchon" }] },
+    ],
+    fallback: {
+      blogCount: 14, ytCount: 3,
+      sources: [{ type: "blog", title: "인사동 채식 코스", url: "https://blog.example.com/insadong-vegan" }],
+    },
+  },
+  {
+    id: 72, region: "종로", category: "vegan", solo: true,
+    name: "오세계향", nameEn: "Osegyehyang",
+    nameJa: "五世界香(オセゲヒャン)", nameZh: "五世界香",
+    cuisine: "비건 중식", cuisineEn: "Vegan Chinese", cuisineJa: "ビーガン中華", cuisineZh: "素食中餐", rating: 4.2,
+    station: { name: "안국역", nameEn: "Anguk Station", nameJa: "安国駅", nameZh: "安国站", line: "3호선", lineEn: "Line 3", lineJa: "3号線", lineZh: "3号线" },
+    image: "/img/osegye1?e=🍄",
+    summary: "인사동의 대표 비건 중식당. 고기 없이 버섯과 콩단백으로 내는 탕수·짜장 스타일 요리로 유명해, 서울 비건 맛집 리스트에 빠지지 않고 등장함.",
+    summaryEn: "Insadong's go-to vegan Chinese restaurant. Mushroom and soy-protein takes on tangsu and jjajang dishes have earned it a spot on every Seoul vegan list.",
+    faqs: [{ q: "혼자 가도 되나요?", a: "1인 식사 손님도 많고 단품 주문이 편하다는 후기가 많아요." }],
+    booking: {
+      required: false,
+      note: "예약 없이 방문할 수 있지만 식사 시간대엔 대기가 있을 수 있어요.",
+      noteEn: "Walk-ins are fine, though there can be a wait at mealtimes.",
+    },
+    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-os" }],
+    menu: [
+      { id: "m72-1", name: "버섯탕수", nameEn: "Sweet & Sour Mushroom", image: "/img/menu-osegye-a?e=🍄", mentionCount: 10,
+        summary: "고기 대신 버섯으로 만든 대표 메뉴. 비건 여부를 모르고 먹어도 맛있다는 후기가 많음.",
+        summaryEn: "The signature sweet-and-sour made with mushrooms — delicious whether or not you know it's vegan, reviewers say.",
+        sources: [{ type: "blog", title: "오세계향 버섯탕수 후기", url: "https://blog.example.com/osegye-mushroom" }] },
+    ],
+    fallback: {
+      blogCount: 16, ytCount: 2,
+      sources: [{ type: "blog", title: "서울 비건 맛집 지도", url: "https://blog.example.com/seoul-vegan-map" }],
     },
   },
 ];

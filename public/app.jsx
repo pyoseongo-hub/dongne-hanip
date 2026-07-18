@@ -250,25 +250,40 @@ const CATEGORIES = [
   { key: "all", emoji: "" },
   { key: "food", emoji: "🍜" },
   { key: "dessert", emoji: "🍰" },
+  { key: "vegan", emoji: "🌿" },
 ];
 const CATEGORY_LABELS = {
-  ko: { all: "전체", food: "음식", dessert: "디저트·카페" },
-  en: { all: "All", food: "Food", dessert: "Dessert & Cafe" },
-  ja: { all: "すべて", food: "食事", dessert: "デザート・カフェ" },
-  zh: { all: "全部", food: "美食", dessert: "甜点·咖啡" },
-  zhTW: { all: "全部", food: "美食", dessert: "甜點·咖啡" },
-  es: { all: "Todo", food: "Comida", dessert: "Postres y café" },
-  fr: { all: "Tout", food: "Plats", dessert: "Desserts & café" },
-  de: { all: "Alle", food: "Essen", dessert: "Dessert & Café" },
-  vi: { all: "Tất cả", food: "Món ăn", dessert: "Tráng miệng & cà phê" },
-  th: { all: "ทั้งหมด", food: "อาหาร", dessert: "ของหวาน & คาเฟ่" },
-  ru: { all: "Все", food: "Еда", dessert: "Десерты и кофе" },
-  id: { all: "Semua", food: "Makanan", dessert: "Dessert & kafe" },
+  ko: { all: "전체", food: "음식", dessert: "디저트·카페", vegan: "비건" },
+  en: { all: "All", food: "Food", dessert: "Dessert & Cafe", vegan: "Vegan" },
+  ja: { all: "すべて", food: "食事", dessert: "デザート・カフェ", vegan: "ビーガン" },
+  zh: { all: "全部", food: "美食", dessert: "甜点·咖啡", vegan: "纯素" },
+  zhTW: { all: "全部", food: "美食", dessert: "甜點·咖啡", vegan: "純素" },
+  es: { all: "Todo", food: "Comida", dessert: "Postres y café", vegan: "Vegano" },
+  fr: { all: "Tout", food: "Plats", dessert: "Desserts & café", vegan: "Végane" },
+  de: { all: "Alle", food: "Essen", dessert: "Dessert & Café", vegan: "Vegan" },
+  vi: { all: "Tất cả", food: "Món ăn", dessert: "Tráng miệng & cà phê", vegan: "Thuần chay" },
+  th: { all: "ทั้งหมด", food: "อาหาร", dessert: "ของหวาน & คาเฟ่", vegan: "วีแกน" },
+  ru: { all: "Все", food: "Еда", dessert: "Десерты и кофе", vegan: "Веган" },
+  id: { all: "Semua", food: "Makanan", dessert: "Dessert & kafe", vegan: "Vegan" },
 };
 function categoryLabel(key, lang) {
   const tbl = CATEGORY_LABELS[lang] || CATEGORY_LABELS.en;
   return tbl[key] || CATEGORY_LABELS.en[key];
 }
+
+// 혼밥 여행객용 "1인분 가능" 배지와 예약 안내 제목 — 12개 언어
+const SOLO_LABELS = {
+  ko: "1인분 가능", en: "Solo dining OK", ja: "1人前OK", zh: "可点单人份", zhTW: "可點單人份",
+  es: "Ración individual", fr: "Portion solo OK", de: "Einzelportion OK",
+  vi: "Có phần 1 người", th: "สั่ง 1 ที่ได้", ru: "Порция на одного", id: "Porsi 1 orang",
+};
+const BOOKING_LABELS = {
+  ko: "예약 안내", en: "Reservation", ja: "予約案内", zh: "预约信息", zhTW: "預約資訊",
+  es: "Reservas", fr: "Réservation", de: "Reservierung",
+  vi: "Đặt chỗ", th: "การจอง", ru: "Бронирование", id: "Reservasi",
+};
+function soloLabel(lang) { return SOLO_LABELS[lang] || SOLO_LABELS.en; }
+function bookingLabel(lang) { return BOOKING_LABELS[lang] || BOOKING_LABELS.en; }
 
 const LANGS = [
   { code: "ko", label: "한국어" },
@@ -631,6 +646,9 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
               <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>🚇 {loc(r.station, "name", lang)}</span>
             </React.Fragment>
           )}
+          {r.solo && (
+            <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {soloLabel(lang)}</span>
+          )}
           {showRegion && (
             <React.Fragment>
               <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
@@ -679,6 +697,21 @@ function DetailScreen({ r, onBack, lang }) {
               {loc(r.station, "name", lang)} <span style={{ color: COLORS.pink }}>({loc(r.station, "line", lang)})</span>
             </span>
             <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginLeft: "auto" }}>{t.nearestStation}</span>
+          </div>
+        )}
+        {r.solo && (
+          <div className="flex items-center" style={{ gap: 7, marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+            <span style={{ fontSize: 14 }}>🍽️</span>
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{soloLabel(lang)}</span>
+          </div>
+        )}
+        {r.booking && (
+          <div style={{ marginBottom: 10, borderRadius: 12, padding: "10px 13px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+            <div className="flex items-center" style={{ gap: 6, marginBottom: 3 }}>
+              <span style={{ fontSize: 13 }}>📞</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12, color: COLORS.pink }}>{bookingLabel(lang)}</span>
+            </div>
+            <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, lineHeight: 1.6, color: COLORS.ink }}>{loc(r.booking, "note", lang)}</p>
           </div>
         )}
         {/* 한국 내 장소 정확도는 네이버 지도가 가장 좋으므로 모든 언어에서 네이버가 기본.
