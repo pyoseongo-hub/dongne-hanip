@@ -563,7 +563,12 @@ function App() {
   const [lang, setLangState] = useState(detectLang);
   const setLang = (code) => {
     setLangState(code);
-    try { localStorage.setItem("kfood-lang", code); } catch (e) {}
+    // 직접 고른 언어는 저장하고, "직접 골랐다"는 표시도 남긴다
+    // (데모 등에서 기본 언어를 바꿔도 사용자의 선택은 덮어쓰지 않기 위함)
+    try {
+      localStorage.setItem("kfood-lang", code);
+      localStorage.setItem("kfood-lang-user-set", "1");
+    } catch (e) {}
   };
   // 다크모드: 기기 설정을 따르되, 버튼으로 바꾸면 그 선택을 기억한다
   const [theme, setThemeState] = useState(detectTheme);
