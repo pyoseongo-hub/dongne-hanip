@@ -122,6 +122,30 @@ const ALL_REGION_LABELS = {
 };
 function allRegionLabel(lang) { return ALL_REGION_LABELS[lang] || ALL_REGION_LABELS.en; }
 
+// 인기순 정렬 라벨 (블로그 언급 순 / 유튜브 언급 순) — 12개 언어
+const SORT_OPTIONS = [
+  { key: "blog", emoji: "✎" },
+  { key: "youtube", emoji: "▶" },
+];
+const SORT_LABELS = {
+  ko: { title: "인기순", blog: "블로그순", youtube: "유튜브순" },
+  en: { title: "Sort", blog: "Blogs", youtube: "YouTube" },
+  ja: { title: "並び順", blog: "ブログ順", youtube: "YouTube順" },
+  zh: { title: "排序", blog: "博客热度", youtube: "YouTube热度" },
+  zhTW: { title: "排序", blog: "部落格熱度", youtube: "YouTube熱度" },
+  es: { title: "Orden", blog: "Blogs", youtube: "YouTube" },
+  fr: { title: "Tri", blog: "Blogs", youtube: "YouTube" },
+  de: { title: "Sortierung", blog: "Blogs", youtube: "YouTube" },
+  vi: { title: "Sắp xếp", blog: "Blog", youtube: "YouTube" },
+  th: { title: "จัดเรียง", blog: "บล็อก", youtube: "YouTube" },
+  ru: { title: "Сортировка", blog: "Блоги", youtube: "YouTube" },
+  id: { title: "Urutkan", blog: "Blog", youtube: "YouTube" },
+};
+function sortText(key, lang) {
+  const tbl = SORT_LABELS[lang] || SORT_LABELS.en;
+  return tbl[key] || SORT_LABELS.en[key];
+}
+
 // 다국어 필드 선택: nameJa/nameZh처럼 언어별 필드가 있으면 쓰고, 없으면 영어→한국어 순으로 대체
 function loc(obj, field, lang) {
   if (!obj) return "";
@@ -921,6 +945,7 @@ function App() {
   const [region, setRegion] = useState("all");
   const [locatedRegion, setLocatedRegion] = useState(null); // 내위치 버튼으로 찾은 동네
   const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페 / 테마
+  const [sortBy, setSortBy] = useState("blog"); // 인기순 정렬 기준: 블로그 / 유튜브
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
@@ -1013,13 +1038,14 @@ function App() {
   // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
   const byCategory = (r) =>
     category === "all" || (r.category || "food") === category || (r.themes || []).includes(category);
-  // 전국 전체일 땐 언급 수(블로그) 많은 순으로 보여준다
   const base = isSearching
     ? searchResults
     : region === "all"
-      ? [...allRestaurants].sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0))
+      ? allRestaurants
       : allRestaurants.filter((r) => r.region === region);
-  const list = base.filter(byCategory);
+  // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
+  const sortKey = sortBy === "youtube" ? "ytCount" : "blogCount";
+  const list = base.filter(byCategory).slice().sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
   // 현재 선택된 동이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
   const currentCity = REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0];
   const cityDongs = region === "all" ? [] : currentCity.districts.flatMap((d) => d.dongs);
@@ -1087,6 +1113,28 @@ function App() {
             >
               {c.emoji && <span style={{ fontSize: 13 }}>{c.emoji}</span>}
               {categoryLabel(c.key, lang)}
+            </button>
+          ))}
+        </div>
+
+        {/* 인기순 정렬 토글 — 블로그 언급 많은 순 / 유튜브 언급 많은 순 */}
+        <div className="flex items-center" style={{ gap: 6, marginBottom: 12 }}>
+          <span style={{ fontSize: 10.5, color: COLORS.gray, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{sortText("title", lang)}</span>
+          {SORT_OPTIONS.map((o) => (
+            <button
+              key={o.key}
+              onClick={() => setSortBy(o.key)}
+              className="shrink-0 flex items-center"
+              style={{
+                gap: 4, borderRadius: 999, padding: "5px 11px", fontSize: 11.5, fontWeight: 700,
+                fontFamily: "'Noto Sans KR', sans-serif",
+                background: sortBy === o.key ? COLORS.pink : COLORS.soft,
+                color: sortBy === o.key ? "#fff" : COLORS.gray,
+                border: `1px solid ${sortBy === o.key ? COLORS.pink : COLORS.border}`,
+              }}
+            >
+              <span style={{ fontSize: 10 }}>{o.emoji}</span>
+              {sortText(o.key, lang)}
             </button>
           ))}
         </div>
