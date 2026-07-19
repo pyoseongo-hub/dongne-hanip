@@ -1318,6 +1318,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
   const [guideOpen, setGuideOpen] = useState(false); // ✈️ 공항 도착 가이드 열림 여부
+  const [catOpen, setCatOpen] = useState(false); // 카테고리 격자 시트 열림 여부('전체'를 누르면 열림)
   const [regionOpen, setRegionOpen] = useState(false); // 지역 선택 시트 열림 여부
   const [regionCity, setRegionCity] = useState(null); // 시트 안에서 고른 시·도 (null이면 시·도 목록 단계)
   const [locating, setLocating] = useState(false);
@@ -1480,25 +1481,31 @@ function App() {
         {/* 음식/디저트/테마 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다.
             탭이 많아 가로로 스크롤된다. */}
         <div className="flex" style={{ gap: 8, marginBottom: 12, overflowX: "auto", paddingBottom: 4, WebkitOverflowScrolling: "touch" }}>
-          {/* 카테고리는 이 알약 줄 하나로 고른다 (전체/음식/디저트/…). 이모지가 있어 직관적.
-              예전 ▦ 격자 버튼은 '전체'와 스위치가 겹쳐 보여 제거 (사용자 요청). */}
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.key}
-              onClick={() => setCategory(c.key)}
-              className="shrink-0 flex items-center justify-center"
-              style={{
-                gap: 5, borderRadius: 999, padding: "7px 15px", fontSize: 12.5, fontWeight: 700,
-                fontFamily: "'Noto Sans KR', sans-serif",
-                background: category === c.key ? COLORS.pink : COLORS.soft,
-                color: category === c.key ? "#fff" : COLORS.gray,
-                border: `1px solid ${category === c.key ? COLORS.pink : COLORS.border}`,
-              }}
-            >
-              {c.emoji && <span style={{ fontSize: 13 }}>{c.emoji}</span>}
-              {categoryLabel(c.key, lang)}
-            </button>
-          ))}
+          {/* 별도 ▦ 격자 버튼은 없애고, 그 '큰 아이콘 격자' 기능을 '전체' 알약에 넣었다(사용자 요청).
+              '전체'를 누르면 격자 시트가 열려 카테고리를 한눈에 고른다 — 지역의 📍…▼ 와 같은 방식.
+              나머지 알약(음식·디저트 등)은 눌러서 바로 거르는 빠른 필터. */}
+          {CATEGORIES.map((c) => {
+            const isAll = c.key === "all";
+            return (
+              <button
+                key={c.key}
+                onClick={() => (isAll ? setCatOpen(true) : setCategory(c.key))}
+                className="shrink-0 flex items-center justify-center"
+                style={{
+                  gap: 5, borderRadius: 999, padding: "7px 15px", fontSize: 12.5, fontWeight: 700,
+                  fontFamily: "'Noto Sans KR', sans-serif",
+                  background: category === c.key ? COLORS.pink : COLORS.soft,
+                  color: category === c.key ? "#fff" : COLORS.gray,
+                  border: `1px solid ${category === c.key ? COLORS.pink : COLORS.border}`,
+                }}
+              >
+                {isAll && <span style={{ fontSize: 12 }}>▦</span>}
+                {c.emoji && <span style={{ fontSize: 13 }}>{c.emoji}</span>}
+                {categoryLabel(c.key, lang)}
+                {isAll && <span style={{ fontSize: 8, marginLeft: 1 }}>▼</span>}
+              </button>
+            );
+          })}
         </div>
 
         {/* 인기순 정렬 토글 — 블로그 언급 많은 순 / 유튜브 언급 많은 순 */}
@@ -1680,6 +1687,40 @@ function App() {
                 );
               })()
             )}
+          </div>
+        </div>
+      )}
+      {catOpen && (
+        <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setCatOpen(false)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute overflow-y-auto"
+            style={{ left: 0, right: 0, bottom: 0, maxHeight: "72%", background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}
+          >
+            <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 14 }} />
+            <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>🗂️ Category · 카테고리</p>
+            {/* 큰 이모지 타일 격자 — 글을 몰라도 그림으로 무슨 카테고리인지 알 수 있다 */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, paddingBottom: 8 }}>
+              {CATEGORIES.map((c) => {
+                const active = category === c.key;
+                return (
+                  <button
+                    key={c.key}
+                    onClick={() => { setCategory(c.key); setCatOpen(false); }}
+                    className="flex flex-col items-center justify-center"
+                    style={{
+                      padding: "16px 6px", borderRadius: 16, gap: 7, fontFamily: "'Noto Sans KR', sans-serif",
+                      background: active ? COLORS.pink : COLORS.soft,
+                      color: active ? "#fff" : COLORS.ink,
+                      border: `1px solid ${active ? COLORS.pink : COLORS.border}`,
+                    }}
+                  >
+                    <span style={{ fontSize: 27, lineHeight: 1 }}>{c.emoji || "🗂️"}</span>
+                    <span style={{ fontSize: 11.5, fontWeight: 700, textAlign: "center", lineHeight: 1.25 }}>{categoryLabel(c.key, lang)}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
