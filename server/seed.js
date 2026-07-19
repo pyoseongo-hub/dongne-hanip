@@ -1997,4 +1997,32 @@ export const SEED_RESTAURANTS = [
       sources: [{ type: "blog", title: "광주 1913송정역시장", url: "https://blog.example.com/gwangju-1913" }],
     },
   },
+  {
+    id: 89, region: "통인동", category: "market",
+    name: "통인시장", nameEn: "Tongin Market",
+    nameJa: "通仁市場", nameZh: "通仁市场",
+    cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", rating: 4.3,
+    station: { name: "경복궁역", nameEn: "Gyeongbokgung Station", nameJa: "景福宮駅", nameZh: "景福宫站", line: "3호선", lineEn: "Line 3", lineJa: "3号線", lineZh: "3号线" },
+    image: "/img/market-tongin?e=🪙",
+    summary: "경복궁 서쪽 서촌의 정겨운 골목 시장. 현금을 '엽전'(놋쇠 토큰)으로 바꿔 반찬가게에서 직접 도시락을 채우는 '엽전도시락'으로 유명해 외국인·나들이객에게 특히 인기. 기름떡볶이도 명물.",
+    summaryEn: "A charming alley market in Seochon, west of Gyeongbokgung. Famous for its 'yeopjeon lunchbox': swap cash for brass-coin tokens (yeopjeon) and fill an empty lunchbox at participating side-dish stalls. The oil tteokbokki is a local favorite too.",
+    faqs: [
+      { q: "엽전도시락은 어떻게 이용하나요?", a: "도시락 카페(고객센터)에서 현금을 엽전(놋쇠 토큰)으로 바꾸고, 엽전 사용이 가능한 매대에서 반찬을 담아 빈 도시락을 채우면 돼요. 남은 엽전은 환불된다는 후기가 많아요. 운영 시간·요일은 방문 전 확인을 추천해요." },
+      { q: "엽전 하나에 얼마인가요?", a: "보통 엽전 1개가 500원 단위로 통용된다고 알려져 있어요. 정확한 시세와 운영 방식은 현장 안내를 확인하세요." },
+    ],
+    menu: [
+      { id: "m89-1", name: "엽전도시락", nameEn: "Yeopjeon (Token) Lunchbox", image: "/img/menu-ti-dosirak?e=🪙", mentionCount: 22,
+        summary: "엽전 토큰으로 반찬을 골라 담는 통인시장의 상징. 외국인 체험 후기가 특히 많음.",
+        summaryEn: "The market's icon — fill a lunchbox with side dishes paid for in brass tokens. A favorite hands-on experience for visitors.",
+        sources: [{ type: "blog", title: "통인시장 엽전도시락 후기", url: "https://blog.example.com/tongin-dosirak" }] },
+      { id: "m89-2", name: "기름떡볶이", nameEn: "Oil Tteokbokki", image: "/img/menu-ti-tteok?e=🌶️", mentionCount: 14,
+        summary: "국물 없이 기름에 볶아내는 통인시장 명물 떡볶이.",
+        summaryEn: "Tongin's signature tteokbokki, stir-fried in oil instead of a soupy sauce.",
+        sources: [{ type: "blog", title: "통인시장 기름떡볶이", url: "https://blog.example.com/tongin-tteok" }] },
+    ],
+    fallback: {
+      blogCount: 27, ytCount: 7,
+      sources: [{ type: "blog", title: "통인시장 엽전도시락 체험", url: "https://blog.example.com/tongin-token" }],
+    },
+  },
 ];
