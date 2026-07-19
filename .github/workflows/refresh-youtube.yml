@@ -1,0 +1,52 @@
+# 유튜브 데이터를 매주 한 번(그리고 버튼으로 수동) 미리 받아 저장하는 자동 작업.
+#
+# 준비물(딱 한 번): GitHub 저장소 → Settings → Secrets and variables → Actions
+#   → New repository secret → 이름 YOUTUBE_API_KEY, 값은 유튜브 키
+#
+# 실행:
+#   - 자동: 매주 월요일 (한국시간 오후 3시경)
+#   - 수동: 저장소 → Actions 탭 → "Refresh YouTube data" → Run workflow 버튼
+#
+# 결과: server/youtube-data.json 을 갱신해 배포 브랜치에 커밋 → Render가 자동 재배포.
+name: Refresh YouTube data
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # 매주 월요일 06:00 UTC (한국시간 15:00)
+  workflow_dispatch: {} # Actions 탭에서 수동 실행 버튼
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 갱신한 데이터 파일을 커밋하기 위해
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: claude/new-session-in59ck # 배포 브랜치
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 유튜브 데이터 새로 받기
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node scripts/refresh-youtube.mjs
+
+      - name: 변경분 커밋 & 푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet server/youtube-data.json; then
+            echo "변경 없음 — 커밋 생략"
+          else
+            git add server/youtube-data.json
+            git commit -m "유튜브 데이터 자동 갱신 ($(date -u +%Y-%m-%d))"
+            git push
+          fi

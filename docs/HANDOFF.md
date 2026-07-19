@@ -44,6 +44,8 @@
 - 메뉴 사진·가격: 네이버 사진은 API가 없고 긁어오기는 저작권 위반이라 사용 불가(사용자 합의)
   → 상세 메뉴 아래 "📷 메뉴 사진·가격 네이버에서 보기" 버튼으로 해당 가게 네이버 페이지 연결.
   메뉴별 유튜브 썸네일은 할당량(하루 검색 100회) 초과 위험으로 보류 — 향후 후보
+- 카드 유튜브 썸네일: 저장 방식으로 전환 완료 (위 "유튜브 할당량 문제 해결" 참고).
+  현재 youtube-data.json은 비어 있음({}) — GitHub Secret 등록 후 Action 1회 실행하면 채워짐
 - 썸네일 표시(사용자 결정 '절충안'): 목록 카드는 16:9 통째+흐린 배경(ThumbBox),
   상세 화면은 쇼츠로 추정(제목의 shorts/쇼츠)되면 세로(3:4) 확대 — imageShorts 플래그는 서버가 계산
 - 아직 1~2곳뿐인 곳: 충북(단양 1), 충남(병천 2), 세종(2), 울산(2), 광주(3) 등 —
@@ -59,8 +61,16 @@
   `public/app.jsx` → `npm start` 때 `scripts/compile-frontend.mjs`가 `app.js`로 사전 컴파일
 - 색상·테마는 전부 `public/index.html`의 CSS 변수 한 곳에서 관리
 - 데이터는 `server/seed.js` 한 파일 (식당 정보 + API 실패 시 쓰는 fallback 예시 수치)
-- `server/naver.js`(연결됨) · `server/kakao.js`(코드 완성, 키만 필요) · `server/youtube.js`(코드 완성, 키만 필요)
+- `server/naver.js`·`server/kakao.js`(블로그, 실시간 호출 — 할당량 넉넉함) · `server/youtube.js`(검색 함수)
 - 검색 결과 24시간 파일 캐시 (`server/cache.js`)
+- **유튜브 할당량 문제 해결(중요)**: 유튜브는 하루 검색 100회뿐이라, 손님 요청마다 실시간 검색하면
+  무료 서버가 잠들었다 깰 때마다 전체 재검색 → 금방 한도 초과. 그래서 유튜브는 실시간 호출을 끄고
+  (`YOUTUBE_LIVE=1`일 때만 켜짐) **미리 받아 저장한 `server/youtube-data.json`만 읽는다.**
+  → 앱이 아무리 많이 열려도 유튜브 할당량 소모 0. 블로그(네이버·카카오)는 계속 실시간(할당량 넉넉).
+  - 데이터 갱신: `scripts/refresh-youtube.mjs` (수동) 또는 `.github/workflows/refresh-youtube.yml`
+    (매주 월요일 자동 + Actions 탭 수동 버튼). 이 작업이 youtube-data.json을 커밋하면 자동 재배포.
+  - ⚠️ 자동 작업이 돌려면 **GitHub 저장소 Secret에 `YOUTUBE_API_KEY` 등록 필요**(딱 한 번).
+    Settings → Secrets and variables → Actions → New repository secret
 - 식당 이미지는 `/img/:seed` 라우트가 그리는 파스텔 음식 픽토그램 (저작권 안전)
 - **새 지역 추가 방법**: `server/seed.js`에 식당 추가 + `public/app.jsx`의 `REGION_TREE`에
   동 이름, `REGION_COORDS`에 좌표, `REGION_LABELS`에 4개 언어 표기만 넣으면 자동 활성화

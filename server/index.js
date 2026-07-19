@@ -12,6 +12,13 @@ import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
 import { searchVideos, youtubeConfigured } from "./youtube.js";
+import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
+
+// 미리 받아 저장해 둔 유튜브 데이터를 서버 시작 시 한 번 읽어 둔다.
+loadYoutubeData();
+// YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
+// 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
+const YOUTUBE_LIVE = process.env.YOUTUBE_LIVE === "1";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -46,6 +53,8 @@ app.get("/api/health", (req, res) => {
     naverConfigured: naverConfigured(),
     kakaoConfigured: kakaoConfigured(),
     youtubeConfigured: youtubeConfigured(),
+    youtubeLive: YOUTUBE_LIVE,
+    youtubeStored: youtubeDataCount(), // 미리 저장된 유튜브 데이터 식당 수
     lastSuccess,
     lastErrors,
   });
@@ -122,7 +131,9 @@ async function enrichRestaurant(seed) {
       lastErrors.kakao = `${new Date().toISOString()} ${String(err.message).slice(0, 300)}`;
     }
   }
-  if (youtubeConfigured()) {
+  // 유튜브는 기본적으로 실시간 호출을 하지 않고, 미리 저장한 파일을 쓴다.
+  // (YOUTUBE_LIVE=1 로 켠 경우에만 실시간 검색 — 새 데이터를 만들 때 등 특수 상황용)
+  if (YOUTUBE_LIVE && youtubeConfigured()) {
     try {
       yt = await searchVideos(query, 5);
       lastSuccess.youtube = new Date().toISOString();
@@ -131,31 +142,40 @@ async function enrichRestaurant(seed) {
       lastErrors.youtube = `${new Date().toISOString()} ${String(err.message).slice(0, 300)}`;
     }
   }
+  // 저장 파일에서 이 식당의 유튜브 데이터를 찾는다 (평상시 경로).
+  const stored = getYoutubeData(seed.id);
+
+  // 실시간 결과가 있으면 그것을, 없으면 저장 파일을 쓴다.
+  const ytThumb = (yt && yt.items[0] && yt.items[0].thumbnail) || (stored && stored.thumbnail) || null;
+  const ytCount = yt ? yt.total : stored ? stored.ytCount : null;
+  const ytSources = yt
+    ? yt.items.slice(0, 3).map((it) => ({ type: "youtube", title: it.title, url: it.link }))
+    : stored && stored.sources
+      ? stored.sources
+      : [];
+  // 쇼츠(세로 영상) 추측: 맞으면 상세 화면에서 세로로 크게, 틀려도 사진이 잘릴 뿐이다.
+  const looksShorts = yt
+    ? Boolean(yt.items[0] && /shorts|쇼츠/i.test(yt.items[0].title || ""))
+    : Boolean(stored && stored.isShorts);
 
   const sources = [
     ...(blog ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
     ...(daum ? daum.items.slice(0, 2).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
-    ...(yt ? yt.items.slice(0, 3).map((it) => ({ type: "youtube", title: it.title, url: it.link })) : []),
+    ...ytSources,
   ];
 
   const { fallback, ...rest } = seed;
   const anyBlog = Boolean(blog) || Boolean(daum);
-  // 유튜브 키가 있으면 카드 이미지를 관련 영상의 실제 썸네일로 교체한다.
-  // (영상 원본이 아니라 유튜브가 공개 제공하는 썸네일 주소만 사용)
-  const firstVideo = yt && yt.items.length > 0 ? yt.items[0] : null;
-  const ytThumb = firstVideo ? firstVideo.thumbnail : null;
-  // 쇼츠(세로 영상) 추측: 유튜브가 직접 알려주지 않아 제목의 단서로 판단한다.
-  // 맞으면 상세 화면에서 세로로 크게 보여주고, 틀려도 사진이 잘릴 뿐 오류는 아니다.
-  const looksShorts = firstVideo ? /shorts|쇼츠/i.test(firstVideo.title || "") : false;
+  const hasYt = ytThumb !== null || ytCount !== null;
   return {
     ...rest,
     image: ytThumb || rest.image,
     imageShorts: Boolean(ytThumb) && looksShorts,
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
-    ytCount: yt ? yt.total : fallback.ytCount,
+    ytCount: ytCount !== null ? ytCount : fallback.ytCount,
     sources: sources.length > 0 ? sources : fallback.sources,
-    live: { blog: anyBlog, youtube: Boolean(yt) },
+    live: { blog: anyBlog, youtube: hasYt },
   };
 }
 
