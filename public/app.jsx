@@ -638,16 +638,29 @@ function SourceChip({ source }) {
   );
 }
 
+// 구독자 수를 짧게 표기 (1,200,000 → 1.2M, 12,000 → 12K). 국제적으로 통용되는 M/K 사용.
+function compactSubs(n) {
+  if (!n || n < 1000) return n ? String(n) : "";
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, "") + "M";
+  return Math.round(n / 1e3) + "K";
+}
+
 // 실제 유튜브 영상 한 개를 보여주는 칩 (예전 '인플루언서' 칩 대체).
-// 유튜버 채널 이름을 크게, 영상 제목을 작게, 누르면 실제 유튜브로 이동.
+// 유튜버 채널 이름을 크게, 영상 제목을 작게, 구독자 수 배지, 누르면 실제 유튜브로 이동.
 function VideoChip({ video }) {
+  const subs = compactSubs(video.subscriberCount);
   return (
     <a href={video.url} target="_blank" rel="noopener noreferrer"
       className="flex items-center w-full" style={{ gap: 10, borderRadius: 16, padding: "10px 12px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}>
       <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 13 }}>▶</span>
       <div style={{ minWidth: 0, flex: 1 }}>
         {video.channel && (
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.channel}</div>
+          <div className="flex items-center" style={{ gap: 6 }}>
+            <span style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.channel}</span>
+            {subs && (
+              <span className="shrink-0" style={{ fontSize: 10, fontWeight: 700, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 999, padding: "1px 7px", fontFamily: "'Noto Sans KR', sans-serif" }}>👤 {subs}</span>
+            )}
+          </div>
         )}
         <div style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.title}</div>
       </div>
@@ -916,7 +929,8 @@ function DetailScreen({ r, onBack, lang }) {
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.influencerTitle}</span>
             </div>
             <div className="flex flex-col" style={{ gap: 8, marginBottom: 24 }}>
-              {r.videos.map((v, i) => <VideoChip key={i} video={v} />)}
+              {/* 구독자(팔로워) 많은 채널 순으로 정렬해서 보여준다 (사용자 결정) */}
+              {[...r.videos].sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0)).map((v, i) => <VideoChip key={i} video={v} />)}
             </div>
           </React.Fragment>
         )}

@@ -31,9 +31,40 @@ export async function searchVideos(query, maxResults = 10) {
       link: `https://www.youtube.com/watch?v=${it.id.videoId}`,
       thumbnail: it.snippet.thumbnails?.medium?.url || it.snippet.thumbnails?.default?.url,
       channel: it.snippet.channelTitle,
+      channelId: it.snippet.channelId,
       publishedAt: it.snippet.publishedAt,
     })),
   };
+  setCached(cacheKey, result);
+  return result;
+}
+
+// 채널들의 구독자(팔로워) 수를 한 번에 받아온다.
+// channels.list는 호출 1회에 1유닛(검색의 1/100)이고 한 번에 50개까지 조회 가능.
+// '관련 유튜브 영상'을 구독자 많은 순으로 정렬하는 데 쓴다.
+export async function fetchSubscriberCounts(channelIds) {
+  const ids = [...new Set((channelIds || []).filter(Boolean))];
+  if (ids.length === 0) return {};
+  const cacheKey = `yt-subs:${ids.slice().sort().join(",")}`;
+  const cached = getCached(cacheKey);
+  if (cached) return cached;
+
+  const result = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
+    const url =
+      "https://www.googleapis.com/youtube/v3/channels" +
+      `?part=statistics&id=${batch.join(",")}&key=${process.env.YOUTUBE_API_KEY}`;
+    const res = await fetch(url);
+    if (!res.ok) {
+      throw new Error(`유튜브 채널 API 오류 (HTTP ${res.status}): ${await res.text()}`);
+    }
+    const data = await res.json();
+    for (const ch of data.items || []) {
+      // 일부 채널은 구독자 수 비공개(hiddenSubscriberCount) → 0으로 취급
+      result[ch.id] = Number((ch.statistics && ch.statistics.subscriberCount) || 0);
+    }
+  }
   setCached(cacheKey, result);
   return result;
 }

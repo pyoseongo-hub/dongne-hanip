@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { searchVideos, youtubeConfigured } from "../server/youtube.js";
+import { searchVideos, fetchSubscriberCounts, youtubeConfigured } from "../server/youtube.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
@@ -34,13 +34,26 @@ for (const r of SEED_RESTAURANTS) {
   try {
     const yt = await searchVideos(query, 5);
     const first = yt.items[0] || null;
+    // 채널명·썸네일과 함께 저장. 구독자(팔로워) 수도 받아서 많은 순으로 정렬한다.
+    let videos = yt.items.slice(0, 3).map((it) => ({
+      channel: it.channel, channelId: it.channelId, title: it.title, url: it.link, thumbnail: it.thumbnail,
+    }));
+    try {
+      const subs = await fetchSubscriberCounts(videos.map((v) => v.channelId));
+      videos = videos
+        .map((v) => ({ channel: v.channel, title: v.title, url: v.url, thumbnail: v.thumbnail, subscriberCount: subs[v.channelId] || 0 }))
+        .sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0));
+    } catch (e) {
+      // 구독자 수 조회에 실패해도 영상 자체는 저장 (채널명만, 검색 순서 유지)
+      videos = videos.map((v) => ({ channel: v.channel, title: v.title, url: v.url, thumbnail: v.thumbnail }));
+      console.warn(`    (구독자 수 생략: ${e.message})`);
+    }
     out[r.id] = {
       name: r.name, // 사람이 파일을 열어봤을 때 알아보기 쉽게
       thumbnail: first ? first.thumbnail : null,
       ytCount: yt.total,
       isShorts: first ? /shorts|쇼츠/i.test(first.title || "") : false,
-      // 채널명까지 저장해 '관련 유튜브 영상' 섹션에서 유튜버 이름을 보여준다.
-      videos: yt.items.slice(0, 3).map((it) => ({ channel: it.channel, title: it.title, url: it.link, thumbnail: it.thumbnail })),
+      videos, // '관련 유튜브 영상' — 구독자 많은 순 정렬
       updatedAt: new Date().toISOString(),
     };
     ok++;
