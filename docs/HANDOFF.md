@@ -94,6 +94,7 @@
 - 디자인 시안(다크·라이트): https://claude.ai/code/artifact/7c4767a1-80f7-4cf2-badb-44e7fd346b5f
 - 벤치마킹 리포트: https://claude.ai/code/artifact/7802d5d6-7be6-4c34-b757-b7a8c8e3c3e1
 - 카카오·유튜브 키 발급 그림 안내서: https://claude.ai/code/artifact/dc9b3890-638c-4125-a9d6-2a7a908db33e
+- GitHub Secret 등록·자동 갱신 그림 안내서: https://claude.ai/code/artifact/65bd4740-c8a3-4c9a-b6e2-8cb706218028
 
 ## 바로 다음 할 일 (대기 중)
 
