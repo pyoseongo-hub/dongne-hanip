@@ -348,6 +348,83 @@ const MENU_NAVER_LABELS = {
 };
 function menuNaverLabel(lang) { return MENU_NAVER_LABELS[lang] || MENU_NAVER_LABELS.en; }
 
+// 전통시장 결제·이용 안내 (한국인·외국인 모두에게 유용). 시장(category:"market")에만 표시.
+const MARKET_GUIDE = {
+  ko: { title: "시장 결제·이용 안내", tips: [
+    "💵 소액·노점은 현금이 편해요 — 카드가 안 되는 가게도 있어요",
+    "💳 카드·카카오페이 등 QR 결제가 되는 가게도 점점 늘고 있어요",
+    "🎟️ 온누리상품권(모바일·카드형)으로 전통시장에서 할인 구매·결제 가능",
+    "🏧 현금이 없으면 시장 입구나 주변 편의점 ATM을 이용하세요",
+  ] },
+  en: { title: "Paying at the market", tips: [
+    "💵 Bring cash for small stalls — some vendors don't take cards",
+    "💳 More shops now accept cards and QR pay (KakaoPay, etc.)",
+    "🎟️ Onnuri gift certificates (app/card) give discounts at traditional markets",
+    "🏧 No cash? Use ATMs at the market entrance or nearby convenience stores",
+  ] },
+  ja: { title: "市場での支払い案内", tips: [
+    "💵 屋台や少額は現金が便利 — カード不可の店もあります",
+    "💳 カードやQR決済(カカオペイ等)対応の店も増えています",
+    "🎟️ オンヌリ商品券(アプリ・カード式)で伝統市場をお得に利用",
+    "🏧 現金がなければ市場入口や近くのコンビニATMを利用",
+  ] },
+  zh: { title: "市场支付·使用指南", tips: [
+    "💵 小摊和小额建议用现金 — 有些摊位不收卡",
+    "💳 越来越多店铺支持刷卡和二维码支付(KakaoPay等)",
+    "🎟️ Onnuri商品券(App/卡)可在传统市场折扣消费",
+    "🏧 没现金时可用市场入口或附近便利店的ATM",
+  ] },
+  zhTW: { title: "市場支付·使用指南", tips: [
+    "💵 小攤與小額建議用現金 — 有些攤位不收卡",
+    "💳 越來越多店家支援刷卡與QR支付(KakaoPay等)",
+    "🎟️ Onnuri商品券(App/卡)可在傳統市場折扣消費",
+    "🏧 沒現金時可用市場入口或附近便利商店的ATM",
+  ] },
+  es: { title: "Pagar en el mercado", tips: [
+    "💵 Lleva efectivo para los puestos pequeños; algunos no aceptan tarjeta",
+    "💳 Cada vez más tiendas aceptan tarjeta y pago QR (KakaoPay, etc.)",
+    "🎟️ Los vales Onnuri (app/tarjeta) dan descuentos en mercados tradicionales",
+    "🏧 ¿Sin efectivo? Usa cajeros en la entrada o tiendas cercanas",
+  ] },
+  fr: { title: "Payer au marché", tips: [
+    "💵 Prévoyez du liquide pour les petits stands ; certains refusent la carte",
+    "💳 De plus en plus de boutiques acceptent carte et paiement QR (KakaoPay…)",
+    "🎟️ Les bons Onnuri (appli/carte) offrent des réductions dans les marchés",
+    "🏧 Pas de liquide ? Distributeurs à l'entrée ou en supérette proche",
+  ] },
+  de: { title: "Bezahlen auf dem Markt", tips: [
+    "💵 Bargeld für kleine Stände mitnehmen – manche nehmen keine Karte",
+    "💳 Immer mehr Läden akzeptieren Karte und QR-Zahlung (KakaoPay usw.)",
+    "🎟️ Onnuri-Gutscheine (App/Karte) bieten Rabatte auf traditionellen Märkten",
+    "🏧 Kein Bargeld? Geldautomaten am Eingang oder im nahen Kiosk",
+  ] },
+  vi: { title: "Thanh toán ở chợ", tips: [
+    "💵 Mang tiền mặt cho quầy nhỏ — vài nơi không nhận thẻ",
+    "💳 Ngày càng nhiều cửa hàng nhận thẻ và QR (KakaoPay…)",
+    "🎟️ Phiếu Onnuri (app/thẻ) được giảm giá ở chợ truyền thống",
+    "🏧 Hết tiền mặt? Dùng ATM ở cổng chợ hoặc cửa hàng tiện lợi gần đó",
+  ] },
+  th: { title: "การชำระเงินในตลาด", tips: [
+    "💵 พกเงินสดสำหรับแผงเล็ก — บางร้านไม่รับบัตร",
+    "💳 ร้านค้ารับบัตรและ QR (KakaoPay ฯลฯ) มากขึ้น",
+    "🎟️ คูปอง Onnuri (แอป/บัตร) ลดราคาในตลาดดั้งเดิม",
+    "🏧 ไม่มีเงินสด? ใช้ ATM ที่ทางเข้าตลาดหรือร้านสะดวกซื้อใกล้ๆ",
+  ] },
+  ru: { title: "Оплата на рынке", tips: [
+    "💵 Берите наличные для мелких лавок — карту принимают не везде",
+    "💳 Всё больше лавок принимают карты и QR-оплату (KakaoPay и др.)",
+    "🎟️ Сертификаты Onnuri (прил./карта) дают скидки на традиционных рынках",
+    "🏧 Нет наличных? Банкоматы у входа или в ближайшем магазине",
+  ] },
+  id: { title: "Pembayaran di pasar", tips: [
+    "💵 Bawa uang tunai untuk kios kecil — sebagian tak menerima kartu",
+    "💳 Makin banyak toko menerima kartu dan QR (KakaoPay, dll.)",
+    "🎟️ Kupon Onnuri (app/kartu) memberi diskon di pasar tradisional",
+    "🏧 Tak ada tunai? Pakai ATM di pintu masuk atau minimarket terdekat",
+  ] },
+};
+function marketGuide(lang) { return MARKET_GUIDE[lang] || MARKET_GUIDE.en; }
+
 // 매운맛 강도 (spice: 1~3) — 외국인에게 생소하니 단계와 기준점을 함께 보여준다
 const SPICE_LABELS = {
   ko: ["", "약간 매움", "매움", "아주 매움"],
@@ -892,6 +969,21 @@ function DetailScreen({ r, onBack, lang }) {
         >
           🌐 {t.googleMapView}
         </a>
+
+        {/* 전통시장에만: 결제·이용 안내 (현금·카드·모바일페이·온누리상품권) */}
+        {r.category === "market" && (
+          <div style={{ marginBottom: 22, borderRadius: 16, padding: "14px 16px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+            <div className="flex items-center" style={{ gap: 7, marginBottom: 8 }}>
+              <span style={{ fontSize: 14 }}>🧾</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{marketGuide(lang).title}</span>
+            </div>
+            <div className="flex flex-col" style={{ gap: 7 }}>
+              {marketGuide(lang).tips.map((tip, i) => (
+                <p key={i} style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, lineHeight: 1.55, color: COLORS.ink }}>{tip}</p>
+              ))}
+            </div>
+          </div>
+        )}
 
         {r.menu && r.menu.length > 0 && (
           <React.Fragment>
