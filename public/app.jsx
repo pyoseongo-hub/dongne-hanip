@@ -57,6 +57,8 @@ const REGION_COORDS = {
   순천: { lat: 34.9506, lng: 127.4872 },
   범일동: { lat: 35.1339, lng: 129.0568 },
   부전동: { lat: 35.1580, lng: 129.0595 },
+  서문동: { lat: 36.6360, lng: 127.4870 },
+  원주: { lat: 37.3422, lng: 127.9202 },
   제기동: { lat: 37.5789, lng: 127.0378 },
   통인동: { lat: 37.5797, lng: 126.9700 },
 };
@@ -86,7 +88,8 @@ const REGION_LABELS = {
     충장로: "Chungjang-ro", 신정동: "Sinjeong-dong", 조치원: "Jochiwon", 안성: "Anseong",
     강릉: "Gangneung", 군산: "Gunsan", 여수: "Yeosu", 영도: "Yeongdo", 구룡포: "Guryongpo", 제기동: "Jegi-dong", 통인동: "Tongin-dong",
     춘천: "Chuncheon", 죽도동: "Jukdo-dong", 광양: "Gwangyang", 마산: "Masan", 개금동: "Gaegeum-dong",
-    순천: "Suncheon", 범일동: "Beomil-dong", 부전동: "Bujeon-dong (Seomyeon)" },
+    순천: "Suncheon", 범일동: "Beomil-dong", 부전동: "Bujeon-dong (Seomyeon)",
+    서문동: "Seomun-dong (Cheongju)", 원주: "Wonju" },
   ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -99,7 +102,7 @@ const REGION_LABELS = {
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
     강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦", 제기동: "祭基洞", 통인동: "通仁洞",
     춘천: "春川", 죽도동: "竹島洞", 광양: "光陽", 마산: "馬山", 개금동: "開琴洞",
-    순천: "順天", 범일동: "凡一洞", 부전동: "釜田洞" },
+    순천: "順天", 범일동: "凡一洞", 부전동: "釜田洞", 서문동: "西門洞", 원주: "原州" },
   zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞",
     명동: "明洞", 종로: "钟路", 강남: "江南", 해운대: "海云台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "银行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -112,7 +115,7 @@ const REGION_LABELS = {
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鸟致院", 안성: "安城",
     강릉: "江陵", 군산: "群山", 여수: "丽水", 영도: "影岛", 구룡포: "九龙浦", 제기동: "祭基洞", 통인동: "通仁洞",
     춘천: "春川", 죽도동: "竹岛洞", 광양: "光阳", 마산: "马山", 개금동: "开琴洞",
-    순천: "顺天", 범일동: "凡一洞", 부전동: "釜田洞" },
+    순천: "顺天", 범일동: "凡一洞", 부전동: "釜田洞", 서문동: "西门洞", 원주: "原州" },
   zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -125,7 +128,7 @@ const REGION_LABELS = {
     충장로: "忠壯路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
     강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦", 제기동: "祭基洞", 통인동: "通仁洞",
     춘천: "春川", 죽도동: "竹島洞", 광양: "光陽", 마산: "馬山", 개금동: "開琴洞",
-    순천: "順天", 범일동: "凡一洞", 부전동: "釜田洞" },
+    순천: "順天", 범일동: "凡一洞", 부전동: "釜田洞", 서문동: "西門洞", 원주: "原州" },
 };
 function regionLabel(rg, lang) {
   if (lang === "ko") return rg;
@@ -248,11 +251,13 @@ const REGION_TREE = [
   { key: "gangwon", name: "강원도", nameEn: "Gangwon-do", nameJa: "江原道", nameZh: "江原道",
     districts: [
       { name: "춘천시", nameEn: "Chuncheon-si", nameJa: "春川市", nameZh: "春川市", nameZhTW: "春川市", dongs: ["춘천"] },
+      { name: "원주시", nameEn: "Wonju-si", nameJa: "原州市", nameZh: "原州市", nameZhTW: "原州市", dongs: ["원주"] },
       { name: "속초시", nameEn: "Sokcho-si", nameJa: "束草市", nameZh: "束草市", nameZhTW: "束草市", dongs: ["속초"] },
       { name: "강릉시", nameEn: "Gangneung-si", nameJa: "江陵市", nameZh: "江陵市", nameZhTW: "江陵市", dongs: ["강릉"] },
     ] },
   { key: "chungbuk", name: "충청북도", nameEn: "Chungcheongbuk-do", nameJa: "忠清北道", nameZh: "忠清北道",
     districts: [
+      { name: "청주시", nameEn: "Cheongju-si", nameJa: "清州市", nameZh: "清州市", nameZhTW: "清州市", dongs: ["서문동"] },
       { name: "단양군", nameEn: "Danyang-gun", nameJa: "丹陽郡", nameZh: "丹阳郡", nameZhTW: "丹陽郡", dongs: ["단양"] },
     ] },
   { key: "chungnam", name: "충청남도", nameEn: "Chungcheongnam-do", nameJa: "忠清南道", nameZh: "忠清南道",
@@ -1521,7 +1526,7 @@ function DetailScreen({ r, onBack, lang }) {
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
-  const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Seoul`);
+  const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Korea`);
   const gmapsTransit = `https://www.google.com/maps/dir/?api=1&destination=${gQuery}&travelmode=transit`;
   const isKo = lang === "ko";
   return (
