@@ -68,6 +68,7 @@
 - PC 실행·키 발급·배포 가이드: https://claude.ai/code/artifact/f64cfdf4-d88f-408c-b2ba-d6aff0ca5ced
 - 디자인 시안(다크·라이트): https://claude.ai/code/artifact/7c4767a1-80f7-4cf2-badb-44e7fd346b5f
 - 벤치마킹 리포트: https://claude.ai/code/artifact/7802d5d6-7be6-4c34-b757-b7a8c8e3c3e1
+- 카카오·유튜브 키 발급 그림 안내서: https://claude.ai/code/artifact/dc9b3890-638c-4125-a9d6-2a7a908db33e
 
 ## 바로 다음 할 일 (대기 중)
 
