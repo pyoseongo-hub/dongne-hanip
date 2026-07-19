@@ -485,6 +485,159 @@ function spiceLabel(level, lang) {
 }
 function spiceHint(lang) { return SPICE_HINTS[lang] || SPICE_HINTS.en; }
 
+// "더 보기 / 접기" — 긴 글은 기본으로 접어두고 필요한 사람만 펼쳐 보게 (12개 언어)
+const MORE_LABELS = {
+  ko: "더 보기", en: "Read more", ja: "もっと見る", zh: "查看更多", zhTW: "查看更多",
+  es: "Ver más", fr: "Voir plus", de: "Mehr anzeigen",
+  vi: "Xem thêm", th: "ดูเพิ่มเติม", ru: "Показать ещё", id: "Selengkapnya",
+};
+const LESS_LABELS = {
+  ko: "접기", en: "Show less", ja: "閉じる", zh: "收起", zhTW: "收起",
+  es: "Ver menos", fr: "Voir moins", de: "Weniger",
+  vi: "Thu gọn", th: "ย่อ", ru: "Свернуть", id: "Ciutkan",
+};
+function moreLabel(lang) { return MORE_LABELS[lang] || MORE_LABELS.en; }
+function lessLabel(lang) { return LESS_LABELS[lang] || LESS_LABELS.en; }
+
+// ✈️ 공항 도착 가이드 — 헤더의 ✈️ 버튼으로 여는 전체화면 안내.
+// 버튼·제목 라벨은 12개 언어, 상세 내용은 한/영/일/중 작성 + 영어 폴백(앱의 긴 내용 처리 방식과 동일).
+const ARRIVAL_LABELS = {
+  ko: "도착 가이드", en: "Arrival Guide", ja: "到着ガイド", zh: "到达指南", zhTW: "抵達指南",
+  es: "Guía de llegada", fr: "Guide d'arrivée", de: "Ankunfts-Guide",
+  vi: "Hướng dẫn đến nơi", th: "คู่มือเมื่อมาถึง", ru: "Гид по прилёту", id: "Panduan tiba",
+};
+function arrivalLabel(lang) { return ARRIVAL_LABELS[lang] || ARRIVAL_LABELS.en; }
+
+// 각 섹션: 큰 이모지(icon) + 제목(title) + 한 줄 요약(summary)은 항상 보이고,
+// 자세한 내용(details)은 눌렀을 때만 펼쳐진다 — 글이 길어 생기는 피로감을 줄임.
+const ARRIVAL_GUIDE = {
+  ko: {
+    title: "공항 도착 가이드",
+    intro: "한국에 막 도착했나요? 공항에서 바로 필요한 것만 모았어요. 각 항목을 누르면 자세한 내용이 펼쳐져요.",
+    sections: [
+      { icon: "🚆", title: "공항에서 시내로", summary: "공항철도(AREX)가 가장 쉽고 저렴해요", details: [
+        "인천공항 → 서울역: 공항철도(AREX) 일반열차 약 60분, 직통열차 약 45분",
+        "표지판의 기차 그림과 파란 화살표를 따라 지하로 내려가면 돼요",
+        "짐이 많거나 밤늦게 도착하면 공항 리무진 버스나 택시(카카오 T 앱)도 편해요",
+      ] },
+      { icon: "💳", title: "교통카드 사기 (T-money)", summary: "카드 한 장으로 지하철·버스·편의점까지", details: [
+        "편의점(GS25·CU·세븐일레븐)이나 지하철역 자판기에서 'T-money' 카드 구입 (약 2,500~4,000원)",
+        "카드에 현금을 충전(charge)해서 지하철·버스·택시·편의점에서 사용",
+        "한국을 떠날 때 남은 잔액은 편의점에서 환불받을 수 있어요",
+      ] },
+      { icon: "📱", title: "인터넷 (유심·eSIM·와이파이)", summary: "공항에서 유심이나 eSIM을 바로 개통", details: [
+        "공항 도착층 통신사 부스(SKT·KT·LG U+)에서 여행용 유심(SIM) 구입·개통",
+        "최신 폰이면 eSIM을 도착 전 온라인으로 미리 사두면 더 편해요",
+        "공항·지하철·카페엔 무료 와이파이가 많지만, 지도·번역 앱을 쓰려면 데이터가 있는 게 좋아요",
+      ] },
+      { icon: "💵", title: "돈 (환전·카드·ATM)", summary: "카드가 잘 되지만 약간의 현금도 유용", details: [
+        "대부분의 식당·상점·택시에서 해외 카드(Visa·Mastercard)가 잘 됩니다",
+        "전통시장·노점·작은 가게에서는 현금이 필요할 수 있어요",
+        "'Global ATM' 표시가 있는 기계(편의점·은행)에서 해외 카드로 원화를 뽑을 수 있어요",
+      ] },
+      { icon: "🗺️", title: "꼭 깔아야 할 앱", summary: "지도·번역·택시 3가지면 충분해요", details: [
+        "🗺️ 네이버 지도 / 카카오맵 — 한국은 구글 지도가 부정확해요. 이 앱들이 정확합니다",
+        "💬 파파고(Papago) — 사진·음성·실시간 번역. 메뉴판을 찍으면 바로 번역돼요",
+        "🚕 카카오 T — 택시 부르기. 요금·경로가 투명하고 카드 결제도 돼요",
+      ] },
+    ],
+  },
+  en: {
+    title: "Airport Arrival Guide",
+    intro: "Just landed in Korea? Here's only what you need right at the airport. Tap any item to expand the details.",
+    sections: [
+      { icon: "🚆", title: "From the airport to the city", summary: "The Airport Railroad (AREX) is easiest & cheapest", details: [
+        "Incheon Airport → Seoul Station: AREX all-stop train ~60 min, express ~45 min",
+        "Follow the train icon and blue arrows on the signs, downstairs to the station",
+        "With lots of luggage or a late arrival, an airport limousine bus or taxi (Kakao T app) is also easy",
+      ] },
+      { icon: "💳", title: "Get a transit card (T-money)", summary: "One card for subway, bus, even convenience stores", details: [
+        "Buy a 'T-money' card at a convenience store (GS25·CU·7-Eleven) or a station machine (about ₩2,500–4,000)",
+        "Load cash onto the card (top up = charge) and tap it on subway, bus, taxi, and shops",
+        "When you leave Korea, you can refund the remaining balance at a convenience store",
+      ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activate a SIM or eSIM right at the airport", details: [
+        "Buy and activate a travel SIM at a carrier booth (SKT·KT·LG U+) on the arrivals floor",
+        "On a recent phone, buying an eSIM online before you land is even more convenient",
+        "Airports, subways and cafés have lots of free Wi-Fi, but mobile data helps for maps & translation apps",
+      ] },
+      { icon: "💵", title: "Money (exchange · cards · ATM)", summary: "Cards work well, but a little cash is handy", details: [
+        "Most restaurants, shops and taxis accept foreign cards (Visa·Mastercard)",
+        "Traditional markets, street stalls and small shops may need cash",
+        "Withdraw Korean won with a foreign card at machines marked 'Global ATM' (in stores & banks)",
+      ] },
+      { icon: "🗺️", title: "Apps to install", summary: "Maps, translation and taxi — three is enough", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps is inaccurate in Korea; these are the accurate ones",
+        "💬 Papago — photo, voice and live translation. Snap a menu and it translates instantly",
+        "🚕 Kakao T — call a taxi with clear fares and routes, and pay by card",
+      ] },
+    ],
+  },
+  ja: {
+    title: "空港到着ガイド",
+    intro: "韓国に着いたばかりですか?空港ですぐ必要なものだけまとめました。各項目をタップすると詳細が開きます。",
+    sections: [
+      { icon: "🚆", title: "空港から市内へ", summary: "空港鉄道(AREX)が一番簡単で安いです", details: [
+        "仁川空港 → ソウル駅:空港鉄道(AREX)一般列車 約60分、直通列車 約45分",
+        "案内板の列車マークと青い矢印に従って地下へ降りればOK",
+        "荷物が多い・深夜到着なら空港リムジンバスやタクシー(Kakao Tアプリ)も便利",
+      ] },
+      { icon: "💳", title: "交通カードを買う(T-money)", summary: "1枚で地下鉄・バス・コンビニまで", details: [
+        "コンビニ(GS25・CU・セブン)や駅の券売機で「T-money」カードを購入(約2,500~4,000ウォン)",
+        "カードに現金をチャージして地下鉄・バス・タクシー・コンビニで利用",
+        "韓国を出る時、残額はコンビニで払い戻しできます",
+      ] },
+      { icon: "📱", title: "ネット(SIM・eSIM・Wi-Fi)", summary: "空港でSIMやeSIMをすぐ開通", details: [
+        "空港到着階の通信会社ブース(SKT・KT・LG U+)で旅行用SIMを購入・開通",
+        "最新のスマホならeSIMを到着前にオンラインで買っておくと便利",
+        "空港・地下鉄・カフェは無料Wi-Fiが多いですが、地図・翻訳アプリにはデータがあると安心",
+      ] },
+      { icon: "💵", title: "お金(両替・カード・ATM)", summary: "カードがよく使えますが現金も少し便利", details: [
+        "ほとんどの飲食店・店・タクシーで海外カード(Visa・Mastercard)が使えます",
+        "伝統市場・屋台・小さな店では現金が必要な場合があります",
+        "「Global ATM」表示の機械(コンビニ・銀行)で海外カードからウォンを引き出せます",
+      ] },
+      { icon: "🗺️", title: "入れておくアプリ", summary: "地図・翻訳・タクシーの3つで十分", details: [
+        "🗺️ NAVERマップ / カカオマップ — 韓国ではGoogleマップは不正確。この2つが正確です",
+        "💬 パパゴ(Papago) — 写真・音声・リアルタイム翻訳。メニューを撮ればすぐ翻訳",
+        "🚕 カカオ T — タクシー配車。料金・経路が明確でカード決済も可能",
+      ] },
+    ],
+  },
+  zh: {
+    title: "机场到达指南",
+    intro: "刚到韩国吗?这里只汇总了在机场马上会用到的信息。点击每一项可展开详细内容。",
+    sections: [
+      { icon: "🚆", title: "从机场到市区", summary: "机场铁路(AREX)最简单也最便宜", details: [
+        "仁川机场 → 首尔站:机场铁路(AREX)普通列车约60分钟,直通列车约45分钟",
+        "跟着指示牌上的列车图标和蓝色箭头下到地下即可",
+        "行李多或深夜到达,机场大巴或出租车(Kakao T App)也很方便",
+      ] },
+      { icon: "💳", title: "买交通卡(T-money)", summary: "一张卡搞定地铁·公交·便利店", details: [
+        "在便利店(GS25·CU·7-Eleven)或地铁站自助机购买「T-money」卡(约2,500~4,000韩元)",
+        "往卡里充值现金(充值=charge),即可刷地铁·公交·出租车·便利店",
+        "离开韩国时,剩余余额可在便利店退款",
+      ] },
+      { icon: "📱", title: "上网(SIM·eSIM·WiFi)", summary: "在机场即可开通SIM或eSIM", details: [
+        "在机场到达层的运营商柜台(SKT·KT·LG U+)购买并开通旅行SIM卡",
+        "较新的手机可在到达前网上先买好eSIM,更方便",
+        "机场·地铁·咖啡店有很多免费WiFi,但用地图·翻译App最好有流量",
+      ] },
+      { icon: "💵", title: "钱(换汇·刷卡·ATM)", summary: "刷卡很方便,备点现金也有用", details: [
+        "大多数餐厅·商店·出租车都能刷境外卡(Visa·Mastercard)",
+        "传统市场·路边摊·小店可能需要现金",
+        "在标有「Global ATM」的机器(便利店·银行)可用境外卡取韩元",
+      ] },
+      { icon: "🗺️", title: "必装的App", summary: "地图·翻译·打车三个就够", details: [
+        "🗺️ Naver地图 / KakaoMap — 韩国的谷歌地图不准,这两个才准确",
+        "💬 Papago — 照片·语音·实时翻译,拍下菜单即可翻译",
+        "🚕 Kakao T — 叫出租车,费用·路线透明,可刷卡付款",
+      ] },
+    ],
+  },
+};
+function arrivalGuide(lang) { return ARRIVAL_GUIDE[lang] || ARRIVAL_GUIDE.en; }
+
 const LANGS = [
   { code: "ko", label: "한국어" },
   { code: "en", label: "English" },
@@ -790,6 +943,86 @@ function FaqItem({ faq }) {
   );
 }
 
+// 긴 문단은 기본으로 몇 줄만 보여주고, 길면 "더 보기"로 펼친다 (요청: 텍스트 피로감 줄이기).
+// CSS line-clamp로 자르고, 실제로 잘렸을 때만 버튼을 보여준다.
+function ClampText({ text, lang, lines, style }) {
+  const [open, setOpen] = useState(false);
+  const [truncated, setTruncated] = useState(false);
+  const ref = React.useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) setTruncated(el.scrollHeight > el.clientHeight + 2);
+  }, [text, lines]);
+  const clampStyle = open
+    ? {}
+    : { display: "-webkit-box", WebkitLineClamp: lines || 4, WebkitBoxOrient: "vertical", overflow: "hidden" };
+  return (
+    <div>
+      <p ref={ref} style={{ margin: 0, ...style, ...clampStyle }}>{text}</p>
+      {(truncated || open) && (
+        <button
+          onClick={() => setOpen(!open)}
+          style={{ marginTop: 6, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.pink, background: "none", border: "none", padding: 0 }}
+        >
+          {open ? lessLabel(lang) : moreLabel(lang)} <span style={{ fontSize: 9 }}>{open ? "▲" : "▼"}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+// ✈️ 도착 가이드 한 섹션 — 큰 이모지 + 제목 + 한 줄 요약은 항상 보이고,
+// 누르면 자세한 내용이 펼쳐진다 (글을 몰라도 이모지로 무슨 항목인지 짐작 가능).
+function GuideSection({ section, defaultOpen }) {
+  const [open, setOpen] = useState(Boolean(defaultOpen));
+  return (
+    <button
+      onClick={() => setOpen(!open)}
+      className="w-full text-left"
+      style={{ borderRadius: 18, padding: "14px 16px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, marginBottom: 10 }}
+    >
+      <div className="flex items-center" style={{ gap: 13 }}>
+        <span className="shrink-0" style={{ fontSize: 27, lineHeight: 1 }}>{section.icon}</span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14.5, color: COLORS.ink, lineHeight: 1.3 }}>{section.title}</div>
+          <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, marginTop: 3, lineHeight: 1.45 }}>{section.summary}</div>
+        </div>
+        <span className="shrink-0" style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.gray }}>⌄</span>
+      </div>
+      {open && (
+        <div className="flex flex-col" style={{ gap: 9, marginTop: 13, paddingLeft: 40 }}>
+          {section.details.map((d, i) => (
+            <div key={i} className="flex items-start" style={{ gap: 8 }}>
+              <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 11, marginTop: 4 }}>●</span>
+              <p style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: "var(--ink-dim)" }}>{d}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </button>
+  );
+}
+
+// ✈️ 공항 도착 가이드 전체화면 — 헤더의 ✈️ 버튼으로 열린다.
+function ArrivalGuideScreen({ lang, onClose }) {
+  const g = arrivalGuide(lang);
+  return (
+    <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 30 }}>
+      <div style={{ position: "sticky", top: 0, zIndex: 2, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "15px 16px" }}>
+        <div className="flex items-center" style={{ gap: 10 }}>
+          <button onClick={onClose} className="flex items-center justify-center rounded-full shrink-0" style={{ width: 34, height: 34, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink }}>‹</button>
+          <span style={{ fontSize: 22 }}>✈️</span>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 17, color: COLORS.ink, letterSpacing: 0.5 }}>{g.title}</span>
+        </div>
+      </div>
+      <div style={{ padding: "16px 16px 40px" }}>
+        <p style={{ margin: "0 0 16px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: COLORS.gray }}>{g.intro}</p>
+        {g.sections.map((s, i) => <GuideSection key={i} section={s} defaultOpen={i === 0} />)}
+      </div>
+    </div>
+  );
+}
+
 function MenuTile({ item, lang, onOpen }) {
   const name = loc(item, "name", lang);
   return (
@@ -899,6 +1132,7 @@ function DetailScreen({ r, onBack, lang }) {
   const displaySummary = loc(r, "summary", lang);
   const t = STRINGS[lang];
   const [menuItem, setMenuItem] = useState(null);
+  const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
   const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Seoul`);
@@ -995,19 +1229,23 @@ function DetailScreen({ r, onBack, lang }) {
           🌐 {t.googleMapView}
         </a>
 
-        {/* 전통시장에만: 결제·이용 안내 (현금·카드·모바일페이·온누리상품권) */}
+        {/* 전통시장에만: 결제·이용 안내 (현금·카드·모바일페이·온누리상품권).
+            내용이 6줄로 길어 기본은 접어두고, 필요한 사람이 눌러서 펼쳐 본다. */}
         {r.category === "market" && (
-          <div style={{ marginBottom: 22, borderRadius: 16, padding: "14px 16px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
-            <div className="flex items-center" style={{ gap: 7, marginBottom: 8 }}>
+          <button onClick={() => setMarketOpen(!marketOpen)} className="w-full text-left" style={{ marginBottom: 22, borderRadius: 16, padding: "14px 16px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+            <div className="flex items-center" style={{ gap: 7 }}>
               <span style={{ fontSize: 14 }}>🧾</span>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{marketGuide(lang).title}</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5, flex: 1 }}>{marketGuide(lang).title}</span>
+              <span className="shrink-0" style={{ transform: marketOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.pink }}>⌄</span>
             </div>
-            <div className="flex flex-col" style={{ gap: 7 }}>
-              {marketGuide(lang).tips.map((tip, i) => (
-                <p key={i} style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, lineHeight: 1.55, color: COLORS.ink }}>{tip}</p>
-              ))}
-            </div>
-          </div>
+            {marketOpen && (
+              <div className="flex flex-col" style={{ gap: 7, marginTop: 10 }}>
+                {marketGuide(lang).tips.map((tip, i) => (
+                  <p key={i} style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, lineHeight: 1.55, color: COLORS.ink }}>{tip}</p>
+                ))}
+              </div>
+            )}
+          </button>
         )}
 
         {r.menu && r.menu.length > 0 && (
@@ -1035,7 +1273,9 @@ function DetailScreen({ r, onBack, lang }) {
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.summaryTitle}</span>
           <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{t.mentionedCount(fmtCount(r.blogCount), fmtCount(r.ytCount))}</span>
         </div>
-        <p style={{ marginBottom: t.dataNote ? 8 : 24, borderRadius: 16, padding: 16, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>{displaySummary}</p>
+        <div style={{ marginBottom: t.dataNote ? 8 : 24, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+          <ClampText text={displaySummary} lang={lang} lines={5} style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink }} />
+        </div>
         {t.dataNote && (
           <p style={{ marginBottom: 24, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
         )}
@@ -1083,6 +1323,8 @@ function App() {
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
+  const [guideOpen, setGuideOpen] = useState(false); // ✈️ 공항 도착 가이드 열림 여부
+  const [catOpen, setCatOpen] = useState(false); // 카테고리 격자 시트 열림 여부
   const [regionOpen, setRegionOpen] = useState(false); // 지역 선택 시트 열림 여부
   const [regionCity, setRegionCity] = useState(null); // 시트 안에서 고른 시·도 (null이면 시·도 목록 단계)
   const [locating, setLocating] = useState(false);
@@ -1195,6 +1437,15 @@ function App() {
             <span style={{ fontSize: 10, color: COLORS.gray, marginLeft: 6 }}>{t.tagline}</span>
           </div>
           <div className="flex items-center shrink-0" style={{ gap: 6 }}>
+            {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
+            <button
+              onClick={() => setGuideOpen(true)}
+              title={arrivalLabel(lang)}
+              className="flex items-center"
+              style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+            >
+              ✈️ {arrivalLabel(lang)}
+            </button>
             <button
               onClick={toggleTheme}
               title={theme === "dark" ? "Light mode" : "Dark mode"}
@@ -1232,6 +1483,15 @@ function App() {
         {/* 음식/디저트/테마 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다.
             탭이 많아 가로로 스크롤된다. */}
         <div className="flex" style={{ gap: 8, marginBottom: 12, overflowX: "auto", paddingBottom: 4, WebkitOverflowScrolling: "touch" }}>
+          {/* 큰 아이콘 격자로 카테고리를 한눈에 고르는 시트 열기 (가로 스크롤이 불편한 사람용) */}
+          <button
+            onClick={() => setCatOpen(true)}
+            title={categoryLabel("all", lang)}
+            className="shrink-0 flex items-center justify-center"
+            style={{ width: 34, borderRadius: 999, padding: "7px 0", fontSize: 14, fontWeight: 700, background: COLORS.soft, color: COLORS.gray, border: `1px solid ${COLORS.border}` }}
+          >
+            ▦
+          </button>
           {CATEGORIES.map((c) => (
             <button
               key={c.key}
@@ -1340,6 +1600,7 @@ function App() {
         )}
       </div>
       {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} />}
+      {guideOpen && <ArrivalGuideScreen lang={lang} onClose={() => setGuideOpen(false)} />}
       {regionOpen && (
         <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setRegionOpen(false)}>
           <div
@@ -1424,6 +1685,40 @@ function App() {
                 );
               })()
             )}
+          </div>
+        </div>
+      )}
+      {catOpen && (
+        <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setCatOpen(false)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute overflow-y-auto"
+            style={{ left: 0, right: 0, bottom: 0, maxHeight: "72%", background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}
+          >
+            <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 14 }} />
+            <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>🗂️ Category · 카테고리</p>
+            {/* 큰 이모지 타일 격자 — 글을 몰라도 그림으로 무슨 카테고리인지 알 수 있다 */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, paddingBottom: 8 }}>
+              {CATEGORIES.map((c) => {
+                const active = category === c.key;
+                return (
+                  <button
+                    key={c.key}
+                    onClick={() => { setCategory(c.key); setCatOpen(false); }}
+                    className="flex flex-col items-center justify-center"
+                    style={{
+                      padding: "16px 6px", borderRadius: 16, gap: 7, fontFamily: "'Noto Sans KR', sans-serif",
+                      background: active ? COLORS.pink : COLORS.soft,
+                      color: active ? "#fff" : COLORS.ink,
+                      border: `1px solid ${active ? COLORS.pink : COLORS.border}`,
+                    }}
+                  >
+                    <span style={{ fontSize: 27, lineHeight: 1 }}>{c.emoji || "🗂️"}</span>
+                    <span style={{ fontSize: 11.5, fontWeight: 700, textAlign: "center", lineHeight: 1.25 }}>{categoryLabel(c.key, lang)}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
