@@ -669,6 +669,302 @@ const ARRIVAL_GUIDE = {
       ] },
     ],
   },
+  zhTW: {
+    title: "機場抵達指南",
+    intro: "剛到韓國嗎?這裡只彙整了在機場馬上會用到的資訊。點擊每一項可展開詳細內容和講解影片。",
+    sections: [
+      { icon: "🚆", title: "從機場到市區", summary: "機場鐵路(AREX)最簡單也最便宜", videoQuery: "仁川機場 到 首爾 機場鐵路 搭乘", details: [
+        "仁川機場 → 首爾站:機場鐵路(AREX)普通列車約60分鐘(₩4,150),直達列車約45分鐘(₩11,000)",
+        "跟著指示牌上的列車圖示和藍色箭頭下到地下交通中心(B1)",
+        "普通列車像地鐵一樣中途停靠、可轉乘;直達列車直達首爾站不停站",
+        "行李多或深夜抵達,機場巴士或計程車(Kakao T)也很方便",
+      ] },
+      { icon: "💳", title: "購買·儲值交通卡(T-money)", summary: "一張卡搞定地鐵·公車·便利商店", videoQuery: "韓國 T-money 交通卡 儲值 使用", details: [
+        "購買地點:機場·地鐵站自助機,或便利商店(GS25·CU·7-Eleven·emart24)。卡費約2,500~4,000韓元",
+        "儲值地點:在便利商店收銀台說「charge」,或使用地鐵站藍色儲值機",
+        "儲值多半只收現金 — 每次儲1萬韓元較方便",
+        "搭地鐵·公車時把卡貼近感應機,車資自動扣除",
+        "離開時餘額可在便利商店退款(手續費約500韓元)",
+      ] },
+      { icon: "📱", title: "上網(SIM·eSIM·WiFi)", summary: "在機場即可開通SIM或eSIM", videoQuery: "韓國 旅遊 SIM eSIM 開通", details: [
+        "在機場入境層的電信商櫃台(SKT·KT·LG U+)購買並開通旅遊SIM卡 — 需要護照",
+        "較新的手機可在抵達前先在網路買好eSIM,免排隊",
+        "價格依天數·流量而不同(如5天無限量)。可在櫃台比較後選擇",
+        "機場·地鐵·咖啡廳有很多免費WiFi,但用地圖·翻譯·叫車App最好有行動網路",
+      ] },
+      { icon: "💵", title: "錢(換匯·刷卡·ATM)", summary: "刷卡很方便,備點現金也有用", videoQuery: "韓國 旅遊 換錢 換匯 ATM", details: [
+        "大多數餐廳·商店·計程車都能刷海外卡(Visa·Mastercard)",
+        "市區(如明洞)的私人換錢所通常比機場匯率更好",
+        "傳統市場·路邊攤·小店可能需要現金",
+        "在標有「Global ATM」的機器(便利商店·銀行)可用海外卡提領韓元",
+      ] },
+      { icon: "🗺️", title: "必裝的App(含登入說明)", summary: "地圖·翻譯·叫車三個就夠", videoQuery: "Kakao T 叫車 外國人 註冊 使用", details: [
+        "🗺️ Naver地圖 / KakaoMap — 韓國的Google地圖不準,這兩個才準確。Naver地圖免登入即可搜尋·導航",
+        "💬 Papago — 照片·語音·即時翻譯,拍下菜單即可翻譯(免登入)",
+        "🚕 Kakao T — 叫車需要註冊;可在App中選擇國碼,用「海外手機號碼」接收簡訊驗證(支援英文)",
+        "⚠️ Kakao T:海外號碼審核可能需要幾天,建議抵達韓國前先註冊。接收驗證簡訊需開啟行動網路·WiFi",
+      ] },
+    ],
+  },
+  es: {
+    title: "Guía de llegada al aeropuerto",
+    intro: "¿Acabas de aterrizar en Corea? Aquí tienes solo lo que necesitas nada más llegar al aeropuerto. Toca cada elemento para ver los detalles y un vídeo.",
+    sections: [
+      { icon: "🚆", title: "Del aeropuerto a la ciudad", summary: "El tren del aeropuerto (AREX) es lo más fácil y barato", videoQuery: "Aeropuerto Incheon a Seúl AREX tren guía", details: [
+        "Aeropuerto de Incheon → Estación de Seúl: tren AREX con paradas ~60 min (₩4.150), exprés ~45 min (₩11.000)",
+        "Sigue el icono del tren y las flechas azules hasta el Centro de Transporte (planta B1)",
+        "El tren con paradas funciona como el metro (para en el trayecto, permite transbordos); el exprés va directo a la Estación de Seúl",
+        "Con mucho equipaje o si llegas de noche, el autobús limusina del aeropuerto o un taxi (Kakao T) también son cómodos",
+      ] },
+      { icon: "💳", title: "Compra y recarga una tarjeta de transporte (T-money)", summary: "Una tarjeta para metro, bus e incluso tiendas", videoQuery: "Corea tarjeta T-money cómo usar y recargar", details: [
+        "Dónde comprar: máquinas en el aeropuerto/estaciones o tiendas 24h (GS25·CU·7-Eleven·emart24). Cuesta unos ₩2.500–4.000",
+        "Dónde recargar: di 'charge' en el mostrador de una tienda, o usa las máquinas azules de recarga del metro",
+        "Las recargas suelen ser solo en efectivo — va bien añadir ₩10.000 cada vez",
+        "Al subir al metro/bus, acerca la tarjeta al lector y se descuenta el importe automáticamente",
+        "Al marcharte, puedes reembolsar el saldo restante en una tienda (comisión de unos ₩500)",
+      ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activa una SIM o eSIM en el propio aeropuerto", videoQuery: "Corea viaje SIM eSIM aeropuerto guía", details: [
+        "Compra y activa una SIM de viaje en un puesto de operador (SKT·KT·LG U+) en la planta de llegadas — lleva tu pasaporte",
+        "En un móvil reciente, comprar una eSIM online antes de aterrizar te ahorra la cola",
+        "El precio depende de los días y los datos (p. ej., 5 días ilimitado). Compara opciones en el puesto",
+        "Aeropuertos, metro y cafeterías tienen mucho Wi-Fi gratis, pero los datos ayudan con los mapas, la traducción y el taxi",
+      ] },
+      { icon: "💵", title: "Dinero (cambio · tarjetas · cajeros)", summary: "Las tarjetas funcionan bien, pero algo de efectivo viene bien", videoQuery: "Corea viaje cambio de dinero tarjeta ATM", details: [
+        "La mayoría de restaurantes, tiendas y taxis aceptan tarjetas extranjeras (Visa·Mastercard)",
+        "Las casas de cambio del centro (p. ej., Myeongdong) suelen dar mejor tasa que el aeropuerto",
+        "En mercados tradicionales, puestos callejeros y tiendas pequeñas puede hacer falta efectivo",
+        "Saca wones con una tarjeta extranjera en cajeros marcados como 'Global ATM' (en tiendas y bancos)",
+      ] },
+      { icon: "🗺️", title: "Apps para instalar (con consejos de registro)", summary: "Mapas, traducción y taxi: con tres basta", videoQuery: "Kakao T taxi extranjeros cómo registrarse", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps es impreciso en Corea; estas son las precisas. Naver Map permite buscar y navegar sin iniciar sesión",
+        "💬 Papago — traducción por foto, voz y en directo. Fotografía un menú y lo traduce al instante (sin registro)",
+        "🚕 Kakao T — para pedir taxi hay que registrarse; puedes verificar con un número extranjero eligiendo tu prefijo de país y recibiendo un SMS (con inglés)",
+        "⚠️ Kakao T: con un número extranjero la aprobación puede tardar días, así que regístrate antes de llegar. Mantén datos/Wi-Fi para recibir el SMS de verificación",
+      ] },
+    ],
+  },
+  fr: {
+    title: "Guide d'arrivée à l'aéroport",
+    intro: "Vous venez d'atterrir en Corée ? Voici l'essentiel, directement à l'aéroport. Touchez chaque élément pour voir les détails et une vidéo.",
+    sections: [
+      { icon: "🚆", title: "De l'aéroport au centre-ville", summary: "Le train de l'aéroport (AREX) est le plus simple et le moins cher", videoQuery: "Aéroport Incheon à Séoul AREX train guide", details: [
+        "Aéroport d'Incheon → Gare de Séoul : train AREX omnibus ~60 min (₩4 150), express ~45 min (₩11 000)",
+        "Suivez l'icône du train et les flèches bleues jusqu'au Centre de transport (niveau B1)",
+        "L'omnibus fonctionne comme le métro (arrêts en route, correspondances possibles) ; l'express va sans arrêt jusqu'à la gare de Séoul",
+        "Avec beaucoup de bagages ou une arrivée tardive, le bus limousine de l'aéroport ou un taxi (Kakao T) sont aussi pratiques",
+      ] },
+      { icon: "💳", title: "Acheter et recharger une carte de transport (T-money)", summary: "Une carte pour le métro, le bus et même les supérettes", videoQuery: "Corée carte T-money utilisation recharge", details: [
+        "Où l'acheter : distributeurs à l'aéroport/en gare, ou supérettes (GS25·CU·7-Eleven·emart24). Environ ₩2 500–4 000",
+        "Où la recharger : dites 'charge' à la caisse d'une supérette, ou utilisez les bornes bleues de recharge dans le métro",
+        "Les recharges se font souvent en espèces uniquement — ajouter ₩10 000 à la fois est pratique",
+        "En montant dans le métro/bus, posez la carte sur le lecteur : le tarif est débité automatiquement",
+        "En partant, vous pouvez vous faire rembourser le solde restant dans une supérette (frais d'environ ₩500)",
+      ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activez une SIM ou une eSIM directement à l'aéroport", videoQuery: "Corée voyage SIM eSIM aéroport guide", details: [
+        "Achetez et activez une SIM de voyage à un stand d'opérateur (SKT·KT·LG U+) au niveau des arrivées — munissez-vous de votre passeport",
+        "Sur un téléphone récent, acheter une eSIM en ligne avant d'atterrir évite la file d'attente",
+        "Le prix dépend de la durée et des données (ex. : 5 jours illimité). Comparez au stand",
+        "Aéroports, métro et cafés offrent beaucoup de Wi-Fi gratuit, mais les données aident pour les cartes, la traduction et le taxi",
+      ] },
+      { icon: "💵", title: "Argent (change · cartes · DAB)", summary: "Les cartes marchent bien, mais un peu d'espèces est utile", videoQuery: "Corée voyage change argent carte ATM", details: [
+        "La plupart des restaurants, boutiques et taxis acceptent les cartes étrangères (Visa·Mastercard)",
+        "Les bureaux de change du centre-ville (ex. : Myeongdong) offrent souvent un meilleur taux que l'aéroport",
+        "Marchés traditionnels, stands de rue et petites boutiques peuvent exiger des espèces",
+        "Retirez des wons avec une carte étrangère aux distributeurs marqués 'Global ATM' (en boutique et en banque)",
+      ] },
+      { icon: "🗺️", title: "Applis à installer (avec conseils de connexion)", summary: "Cartes, traduction et taxi — trois suffisent", videoQuery: "Kakao T taxi étrangers comment s'inscrire", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps est imprécis en Corée ; ce sont ces applis qui sont fiables. Naver Map permet la recherche et l'itinéraire sans connexion",
+        "💬 Papago — traduction par photo, voix et en direct. Photographiez un menu, il le traduit aussitôt (sans compte)",
+        "🚕 Kakao T — pour appeler un taxi, il faut s'inscrire ; vous pouvez vérifier avec un numéro étranger en choisissant votre indicatif pays et en recevant un SMS (anglais pris en charge)",
+        "⚠️ Kakao T : avec un numéro étranger, la validation peut prendre quelques jours ; inscrivez-vous avant d'arriver. Gardez data/Wi-Fi pour recevoir le SMS de vérification",
+      ] },
+    ],
+  },
+  de: {
+    title: "Ankunfts-Guide für den Flughafen",
+    intro: "Gerade in Korea gelandet? Hier steht nur das, was du direkt am Flughafen brauchst. Tippe auf einen Punkt für Details und ein Video.",
+    sections: [
+      { icon: "🚆", title: "Vom Flughafen in die Stadt", summary: "Der Flughafen-Express (AREX) ist am einfachsten und günstigsten", videoQuery: "Incheon Flughafen nach Seoul AREX Zug Anleitung", details: [
+        "Flughafen Incheon → Bahnhof Seoul: AREX-Bummelzug ~60 Min (₩4.150), Express ~45 Min (₩11.000)",
+        "Folge dem Zug-Symbol und den blauen Pfeilen hinunter zum Transport-Center (B1)",
+        "Der Bummelzug fährt wie die U-Bahn (Zwischenhalte, Umstieg möglich); der Express fährt ohne Halt bis zum Bahnhof Seoul",
+        "Bei viel Gepäck oder später Ankunft sind auch der Flughafen-Limousinenbus oder ein Taxi (Kakao T) praktisch",
+      ] },
+      { icon: "💳", title: "Verkehrskarte kaufen & aufladen (T-money)", summary: "Eine Karte für U-Bahn, Bus und sogar Kioske", videoQuery: "Korea T-money Karte benutzen aufladen", details: [
+        "Wo kaufen: Automaten am Flughafen/in Stationen oder Convenience-Stores (GS25·CU·7-Eleven·emart24). Karte ca. ₩2.500–4.000",
+        "Wo aufladen: an der Kasse im Store 'charge' sagen oder die blauen Aufladeautomaten in U-Bahn-Stationen nutzen",
+        "Aufladen geht meist nur bar — ₩10.000 auf einmal ist praktisch",
+        "Beim Einsteigen in U-Bahn/Bus die Karte an den Leser halten, der Fahrpreis wird automatisch abgebucht",
+        "Beim Abreisen kannst du das Restguthaben im Store zurückerstatten lassen (ca. ₩500 Gebühr)",
+      ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · WLAN)", summary: "SIM oder eSIM direkt am Flughafen aktivieren", videoQuery: "Korea Reise SIM eSIM Flughafen Anleitung", details: [
+        "Reise-SIM an einem Anbieterstand (SKT·KT·LG U+) in der Ankunftsebene kaufen und aktivieren — Reisepass mitnehmen",
+        "Bei einem neueren Handy spart eine online vorab gekaufte eSIM die Warteschlange",
+        "Der Preis hängt von Tagen und Datenvolumen ab (z. B. 5 Tage unbegrenzt). Am Stand vergleichen",
+        "Flughäfen, U-Bahnen und Cafés haben viel kostenloses WLAN, aber mobile Daten helfen bei Karten-, Übersetzungs- und Taxi-Apps",
+      ] },
+      { icon: "💵", title: "Geld (Wechsel · Karten · Geldautomat)", summary: "Karten funktionieren gut, etwas Bargeld ist aber nützlich", videoQuery: "Korea Reise Geld wechseln Karte ATM", details: [
+        "Die meisten Restaurants, Geschäfte und Taxis akzeptieren ausländische Karten (Visa·Mastercard)",
+        "Wechselstuben in der Innenstadt (z. B. Myeongdong) bieten oft bessere Kurse als der Flughafen",
+        "Auf traditionellen Märkten, an Straßenständen und in kleinen Läden kann Bargeld nötig sein",
+        "Won mit einer ausländischen Karte an Automaten mit 'Global ATM' (in Läden & Banken) abheben",
+      ] },
+      { icon: "🗺️", title: "Apps zum Installieren (mit Login-Tipps)", summary: "Karten, Übersetzung und Taxi — drei reichen", videoQuery: "Kakao T Taxi Ausländer Anmeldung", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps ist in Korea ungenau; diese sind die genauen. Naver Map funktioniert für Suche & Route ohne Login",
+        "💬 Papago — Foto-, Sprach- und Live-Übersetzung. Menü abfotografieren, sofort übersetzt (kein Login nötig)",
+        "🚕 Kakao T — zum Taxirufen musst du dich registrieren; du kannst mit einer ausländischen Nummer verifizieren, indem du deine Ländervorwahl wählst und einen SMS-Code erhältst (Englisch verfügbar)",
+        "⚠️ Kakao T: mit ausländischer Nummer kann die Freigabe einige Tage dauern, also vor der Ankunft registrieren. Daten/WLAN anlassen, um die Bestätigungs-SMS zu erhalten",
+      ] },
+    ],
+  },
+  vi: {
+    title: "Cẩm nang khi đến sân bay",
+    intro: "Vừa hạ cánh ở Hàn Quốc? Đây là những thứ bạn cần ngay tại sân bay. Chạm vào từng mục để xem chi tiết và video.",
+    sections: [
+      { icon: "🚆", title: "Từ sân bay vào thành phố", summary: "Tàu sân bay (AREX) là cách dễ và rẻ nhất", videoQuery: "Sân bay Incheon đi Seoul tàu AREX hướng dẫn", details: [
+        "Sân bay Incheon → Ga Seoul: tàu AREX thường ~60 phút (₩4.150), tàu tốc hành ~45 phút (₩11.000)",
+        "Đi theo biểu tượng tàu và mũi tên xanh xuống Trung tâm Giao thông (tầng B1)",
+        "Tàu thường chạy như tàu điện ngầm (dừng dọc đường, đổi tuyến được); tàu tốc hành chạy thẳng tới Ga Seoul",
+        "Nếu nhiều hành lý hoặc đến muộn, xe buýt limousine sân bay hay taxi (Kakao T) cũng tiện",
+      ] },
+      { icon: "💳", title: "Mua & nạp thẻ giao thông (T-money)", summary: "Một thẻ dùng cho tàu điện, xe buýt, cả cửa hàng tiện lợi", videoQuery: "Hàn Quốc thẻ T-money cách dùng nạp tiền", details: [
+        "Mua ở đâu: máy bán tự động tại sân bay/nhà ga, hoặc cửa hàng tiện lợi (GS25·CU·7-Eleven·emart24). Giá thẻ khoảng ₩2.500–4.000",
+        "Nạp ở đâu: nói 'charge' tại quầy cửa hàng tiện lợi, hoặc dùng máy nạp màu xanh trong ga tàu điện",
+        "Nạp tiền thường chỉ nhận tiền mặt — nạp ₩10.000 mỗi lần cho tiện",
+        "Khi lên tàu/xe buýt, chạm thẻ vào máy đọc, tiền vé tự động bị trừ",
+        "Khi rời đi, có thể hoàn lại số dư còn lại tại cửa hàng tiện lợi (phí khoảng ₩500)",
+      ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Kích hoạt SIM hoặc eSIM ngay tại sân bay", videoQuery: "Hàn Quốc du lịch SIM eSIM sân bay", details: [
+        "Mua và kích hoạt SIM du lịch tại quầy nhà mạng (SKT·KT·LG U+) ở tầng đến — mang theo hộ chiếu",
+        "Nếu dùng điện thoại đời mới, mua eSIM online trước khi hạ cánh sẽ khỏi xếp hàng",
+        "Giá tùy theo số ngày và dung lượng data (ví dụ: 5 ngày không giới hạn). So sánh tại quầy",
+        "Sân bay, tàu điện và quán cà phê có nhiều Wi-Fi miễn phí, nhưng có data sẽ tiện cho app bản đồ, dịch và taxi",
+      ] },
+      { icon: "💵", title: "Tiền (đổi tiền · thẻ · ATM)", summary: "Thẻ dùng tốt, nhưng có ít tiền mặt vẫn tiện", videoQuery: "Hàn Quốc du lịch đổi tiền thẻ ATM", details: [
+        "Đa số nhà hàng, cửa hàng và taxi chấp nhận thẻ nước ngoài (Visa·Mastercard)",
+        "Tiệm đổi tiền trong trung tâm (ví dụ: Myeongdong) thường có tỷ giá tốt hơn sân bay",
+        "Chợ truyền thống, hàng rong và cửa hàng nhỏ có thể cần tiền mặt",
+        "Rút tiền won bằng thẻ nước ngoài tại máy có ghi 'Global ATM' (ở cửa hàng & ngân hàng)",
+      ] },
+      { icon: "🗺️", title: "App nên cài (kèm hướng dẫn đăng nhập)", summary: "Bản đồ, dịch và taxi — ba app là đủ", videoQuery: "Kakao T taxi người nước ngoài cách đăng ký", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps không chính xác ở Hàn Quốc; hai app này mới chuẩn. Naver Map tìm kiếm & chỉ đường được mà không cần đăng nhập",
+        "💬 Papago — dịch bằng ảnh, giọng nói và trực tiếp. Chụp thực đơn là dịch ngay (không cần đăng nhập)",
+        "🚕 Kakao T — muốn gọi taxi phải đăng ký; có thể xác minh bằng số điện thoại nước ngoài, chọn mã quốc gia và nhận mã SMS (hỗ trợ tiếng Anh)",
+        "⚠️ Kakao T: với số nước ngoài, việc duyệt có thể mất vài ngày, nên đăng ký trước khi đến. Bật data/Wi-Fi để nhận SMS xác minh",
+      ] },
+    ],
+  },
+  th: {
+    title: "คู่มือเมื่อมาถึงสนามบิน",
+    intro: "เพิ่งมาถึงเกาหลีใช่ไหม? นี่คือสิ่งที่ต้องใช้ทันทีที่สนามบิน แตะแต่ละหัวข้อเพื่อดูรายละเอียดและวิดีโอ",
+    sections: [
+      { icon: "🚆", title: "จากสนามบินเข้าเมือง", summary: "รถไฟสนามบิน (AREX) ง่ายและถูกที่สุด", videoQuery: "สนามบินอินชอน ไป โซล รถไฟ AREX วิธี", details: [
+        "สนามบินอินชอน → สถานีโซล: รถไฟ AREX แบบจอดทุกสถานี ~60 นาที (₩4,150), แบบด่วน ~45 นาที (₩11,000)",
+        "เดินตามสัญลักษณ์รถไฟและลูกศรสีน้ำเงินลงไปที่ศูนย์คมนาคม (ชั้น B1)",
+        "รถไฟแบบจอดทุกสถานีเหมือนรถไฟใต้ดิน (จอดระหว่างทาง เปลี่ยนสายได้) ส่วนแบบด่วนวิ่งตรงถึงสถานีโซล",
+        "ถ้าสัมภาระเยอะหรือมาถึงดึก รถบัสลีมูซีนสนามบินหรือแท็กซี่ (แอป Kakao T) ก็สะดวก",
+      ] },
+      { icon: "💳", title: "ซื้อและเติมบัตรโดยสาร (T-money)", summary: "บัตรใบเดียวใช้ได้ทั้งรถไฟใต้ดิน รถเมล์ ร้านสะดวกซื้อ", videoQuery: "เกาหลี บัตร T-money วิธีใช้ เติมเงิน", details: [
+        "ซื้อที่ไหน: ตู้จำหน่ายที่สนามบิน/สถานี หรือร้านสะดวกซื้อ (GS25·CU·7-Eleven·emart24) ราคาบัตรประมาณ ₩2,500–4,000",
+        "เติมที่ไหน: บอกว่า 'charge' ที่เคาน์เตอร์ร้านสะดวกซื้อ หรือใช้ตู้เติมเงินสีน้ำเงินในสถานีรถไฟใต้ดิน",
+        "การเติมส่วนใหญ่รับเฉพาะเงินสด — เติมครั้งละ ₩10,000 สะดวกดี",
+        "ตอนขึ้นรถไฟ/รถเมล์ แตะบัตรที่เครื่องอ่าน ค่าโดยสารจะถูกหักอัตโนมัติ",
+        "ตอนกลับ สามารถขอคืนยอดคงเหลือที่ร้านสะดวกซื้อได้ (ค่าธรรมเนียมประมาณ ₩500)",
+      ] },
+      { icon: "📱", title: "อินเทอร์เน็ต (ซิม · eSIM · Wi-Fi)", summary: "เปิดใช้ซิมหรือ eSIM ได้ทันทีที่สนามบิน", videoQuery: "เกาหลี เที่ยว ซิม eSIM สนามบิน", details: [
+        "ซื้อและเปิดใช้ซิมสำหรับนักท่องเที่ยวที่บูธค่ายมือถือ (SKT·KT·LG U+) ที่ชั้นผู้โดยสารขาเข้า — เตรียมพาสปอร์ต",
+        "ถ้าเป็นมือถือรุ่นใหม่ ซื้อ eSIM ออนไลน์ก่อนถึงจะได้ไม่ต้องต่อคิว",
+        "ราคาขึ้นกับจำนวนวันและปริมาณเน็ต (เช่น 5 วันไม่จำกัด) เปรียบเทียบที่บูธได้",
+        "สนามบิน รถไฟใต้ดิน และคาเฟ่มี Wi-Fi ฟรีเยอะ แต่ถ้ามีเน็ตมือถือจะสะดวกสำหรับแอปแผนที่ แปลภาษา และแท็กซี่",
+      ] },
+      { icon: "💵", title: "เงิน (แลกเงิน · บัตร · ATM)", summary: "บัตรใช้ได้ดี แต่มีเงินสดติดตัวไว้บ้างก็ดี", videoQuery: "เกาหลี เที่ยว แลกเงิน บัตร ATM", details: [
+        "ร้านอาหาร ร้านค้า และแท็กซี่ส่วนใหญ่รับบัตรต่างประเทศ (Visa·Mastercard)",
+        "ร้านแลกเงินในเมือง (เช่น เมียงดง) มักให้เรตดีกว่าที่สนามบิน",
+        "ตลาดดั้งเดิม แผงลอย และร้านเล็ก ๆ อาจต้องใช้เงินสด",
+        "ถอนเงินวอนด้วยบัตรต่างประเทศได้ที่ตู้ที่มีป้าย 'Global ATM' (ในร้านสะดวกซื้อและธนาคาร)",
+      ] },
+      { icon: "🗺️", title: "แอปที่ควรติดตั้ง (พร้อมวิธีล็อกอิน)", summary: "แผนที่ แปลภาษา แท็กซี่ — สามแอปก็พอ", videoQuery: "Kakao T แท็กซี่ ชาวต่างชาติ วิธีสมัคร", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps ไม่แม่นในเกาหลี สองแอปนี้แม่นกว่า Naver Map ค้นหาและนำทางได้โดยไม่ต้องล็อกอิน",
+        "💬 Papago — แปลด้วยรูป เสียง และแบบเรียลไทม์ ถ่ายเมนูแล้วแปลได้ทันที (ไม่ต้องล็อกอิน)",
+        "🚕 Kakao T — เรียกแท็กซี่ต้องสมัครสมาชิก ยืนยันด้วยเบอร์ต่างประเทศได้โดยเลือกรหัสประเทศแล้วรับรหัส SMS (รองรับภาษาอังกฤษ)",
+        "⚠️ Kakao T: เบอร์ต่างประเทศอาจใช้เวลาอนุมัติหลายวัน ควรสมัครก่อนมาถึง เปิดเน็ต/Wi-Fi ไว้เพื่อรับ SMS ยืนยัน",
+      ] },
+    ],
+  },
+  ru: {
+    title: "Гид по прилёту в аэропорт",
+    intro: "Только что прилетели в Корею? Здесь только то, что нужно прямо в аэропорту. Нажмите на пункт, чтобы открыть детали и видео.",
+    sections: [
+      { icon: "🚆", title: "Из аэропорта в город", summary: "Аэроэкспресс (AREX) — самый простой и дешёвый способ", videoQuery: "Аэропорт Инчхон до Сеула поезд AREX инструкция", details: [
+        "Аэропорт Инчхон → станция Сеул: поезд AREX со всеми остановками ~60 мин (₩4 150), экспресс ~45 мин (₩11 000)",
+        "Идите по значку поезда и синим стрелкам вниз, к Транспортному центру (этаж B1)",
+        "Поезд со всеми остановками ходит как метро (остановки в пути, пересадки возможны); экспресс идёт без остановок до станции Сеул",
+        "С большим багажом или при позднем прилёте удобны также автобус-лимузин или такси (Kakao T)",
+      ] },
+      { icon: "💳", title: "Купить и пополнить транспортную карту (T-money)", summary: "Одна карта для метро, автобуса и даже магазинов", videoQuery: "Корея карта T-money как пользоваться пополнить", details: [
+        "Где купить: автоматы в аэропорту/на станциях или магазины у дома (GS25·CU·7-Eleven·emart24). Карта стоит около ₩2 500–4 000",
+        "Где пополнить: скажите 'charge' на кассе магазина или используйте синие автоматы пополнения в метро",
+        "Пополнение обычно только наличными — удобно класть по ₩10 000",
+        "При посадке в метро/автобус приложите карту к считывателю — плата спишется автоматически",
+        "При отъезде остаток можно вернуть в магазине (комиссия около ₩500)",
+      ] },
+      { icon: "📱", title: "Интернет (SIM · eSIM · Wi-Fi)", summary: "Активируйте SIM или eSIM прямо в аэропорту", videoQuery: "Корея путешествие SIM eSIM аэропорт", details: [
+        "Купите и активируйте туристическую SIM на стойке оператора (SKT·KT·LG U+) в зоне прилёта — нужен паспорт",
+        "На современном телефоне удобнее купить eSIM онлайн до посадки — не придётся стоять в очереди",
+        "Цена зависит от числа дней и объёма данных (напр., 5 дней безлимит). Сравните на стойке",
+        "В аэропортах, метро и кафе много бесплатного Wi-Fi, но мобильные данные пригодятся для карт, перевода и такси",
+      ] },
+      { icon: "💵", title: "Деньги (обмен · карты · банкоматы)", summary: "Карты работают хорошо, но немного наличных не помешает", videoQuery: "Корея путешествие обмен валюты карта ATM", details: [
+        "Большинство ресторанов, магазинов и такси принимают иностранные карты (Visa·Mastercard)",
+        "Обменники в центре (напр., Мёндон) обычно дают курс лучше, чем в аэропорту",
+        "На традиционных рынках, у уличных лотков и в маленьких лавках могут понадобиться наличные",
+        "Снять воны иностранной картой можно в банкоматах с надписью 'Global ATM' (в магазинах и банках)",
+      ] },
+      { icon: "🗺️", title: "Приложения для установки (с советами по входу)", summary: "Карты, перевод и такси — трёх достаточно", videoQuery: "Kakao T такси иностранцы как зарегистрироваться", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps в Корее неточен; эти приложения точные. Naver Map ищет и строит маршруты без входа в аккаунт",
+        "💬 Papago — перевод по фото, голосу и в реальном времени. Сфотографируйте меню — переведёт сразу (без регистрации)",
+        "🚕 Kakao T — чтобы вызвать такси, нужна регистрация; подтвердить можно иностранным номером, выбрав код страны и получив SMS-код (есть английский)",
+        "⚠️ Kakao T: с иностранным номером одобрение может занять несколько дней, поэтому зарегистрируйтесь до приезда. Держите данные/Wi-Fi включёнными, чтобы получить SMS",
+      ] },
+    ],
+  },
+  id: {
+    title: "Panduan Tiba di Bandara",
+    intro: "Baru mendarat di Korea? Ini hanya hal yang langsung Anda butuhkan di bandara. Ketuk tiap item untuk melihat detail dan video.",
+    sections: [
+      { icon: "🚆", title: "Dari bandara ke kota", summary: "Kereta bandara (AREX) paling mudah & murah", videoQuery: "Bandara Incheon ke Seoul kereta AREX panduan", details: [
+        "Bandara Incheon → Stasiun Seoul: kereta AREX biasa ~60 menit (₩4.150), ekspres ~45 menit (₩11.000)",
+        "Ikuti ikon kereta dan panah biru turun ke Pusat Transportasi (lantai B1)",
+        "Kereta biasa seperti kereta bawah tanah (berhenti di tiap stasiun, bisa transit); ekspres langsung tanpa henti ke Stasiun Seoul",
+        "Jika bagasi banyak atau tiba larut malam, bus limosin bandara atau taksi (aplikasi Kakao T) juga praktis",
+      ] },
+      { icon: "💳", title: "Beli & isi kartu transportasi (T-money)", summary: "Satu kartu untuk kereta, bus, bahkan minimarket", videoQuery: "Korea kartu T-money cara pakai isi ulang", details: [
+        "Beli di mana: mesin otomatis di bandara/stasiun, atau minimarket (GS25·CU·7-Eleven·emart24). Harga kartu sekitar ₩2.500–4.000",
+        "Isi ulang di mana: bilang 'charge' di kasir minimarket, atau pakai mesin isi ulang biru di stasiun kereta",
+        "Isi ulang umumnya hanya tunai — mengisi ₩10.000 sekali cukup praktis",
+        "Saat naik kereta/bus, tempelkan kartu ke pembaca, ongkos terpotong otomatis",
+        "Saat pulang, sisa saldo bisa dikembalikan di minimarket (biaya sekitar ₩500)",
+      ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Aktifkan SIM atau eSIM langsung di bandara", videoQuery: "Korea wisata SIM eSIM bandara panduan", details: [
+        "Beli dan aktifkan SIM wisata di gerai operator (SKT·KT·LG U+) di lantai kedatangan — bawa paspor",
+        "Untuk ponsel terbaru, membeli eSIM online sebelum mendarat menghindari antrean",
+        "Harga tergantung jumlah hari dan kuota (mis. 5 hari unlimited). Bandingkan di gerai",
+        "Bandara, kereta, dan kafe banyak Wi-Fi gratis, tapi data seluler membantu untuk aplikasi peta, terjemahan, dan taksi",
+      ] },
+      { icon: "💵", title: "Uang (tukar · kartu · ATM)", summary: "Kartu berfungsi baik, tapi sedikit tunai tetap berguna", videoQuery: "Korea wisata tukar uang kartu ATM", details: [
+        "Sebagian besar restoran, toko, dan taksi menerima kartu asing (Visa·Mastercard)",
+        "Money changer di pusat kota (mis. Myeongdong) biasanya memberi kurs lebih baik daripada bandara",
+        "Pasar tradisional, pedagang kaki lima, dan toko kecil mungkin butuh tunai",
+        "Tarik won dengan kartu asing di mesin bertanda 'Global ATM' (di toko & bank)",
+      ] },
+      { icon: "🗺️", title: "Aplikasi yang perlu diinstal (dengan tips login)", summary: "Peta, terjemahan, dan taksi — tiga sudah cukup", videoQuery: "Kakao T taksi orang asing cara daftar", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps tidak akurat di Korea; dua ini yang akurat. Naver Map bisa mencari & menunjukkan rute tanpa login",
+        "💬 Papago — terjemahan foto, suara, dan langsung. Foto menu langsung diterjemahkan (tanpa login)",
+        "🚕 Kakao T — untuk memesan taksi harus mendaftar; bisa verifikasi dengan nomor asing dengan memilih kode negara dan menerima kode SMS (mendukung bahasa Inggris)",
+        "⚠️ Kakao T: dengan nomor asing, persetujuan bisa beberapa hari, jadi daftar sebelum tiba. Aktifkan data/Wi-Fi untuk menerima SMS verifikasi",
+      ] },
+    ],
+  },
 };
 function arrivalGuide(lang) { return ARRIVAL_GUIDE[lang] || ARRIVAL_GUIDE.en; }
 
