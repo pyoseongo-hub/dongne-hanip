@@ -1141,15 +1141,9 @@ function DetailScreen({ r, onBack, lang }) {
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper }}>
       <div className="relative">
-        {/* 쇼츠(세로 영상)로 추정되면 가운데 세로 부분을 크게 보여준다 (시안 절충안 — 사용자 결정) */}
-        {r.imageShorts ? (
-          <div className="relative" style={{ width: "100%", aspectRatio: "3 / 4", overflow: "hidden", background: "#17171c" }}>
-            <img src={r.image} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(16px) brightness(0.85)", transform: "scale(1.25)" }} />
-            <img src={r.image} alt={displayName} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.3)" }} />
-          </div>
-        ) : (
-          <img src={r.image} alt={displayName} style={{ width: "100%", height: 220, objectFit: "cover", display: "block" }} />
-        )}
+        {/* 이미지는 항상 정상 비율(16:9)로 통째로 보여준다. 쇼츠(세로)를 확대/잘라
+            깨져 보이던 방식은 없앰(사용자 요청). 남는 공간은 같은 사진을 흐리게 깔아 채운다. */}
+        <ThumbBox src={r.image} alt={displayName} radius={0} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
         <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
@@ -1431,10 +1425,14 @@ function App() {
     <div className="app-frame mx-auto relative overflow-hidden flex flex-col" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
       <div className="shrink-0" style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
         <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
-          <div className="flex items-baseline" style={{ gap: 4 }}>
-            <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.ink }}>K</span>
-            <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.pink }}>Food</span>
-            <span style={{ fontSize: 10, color: COLORS.gray, marginLeft: 6 }}>{t.tagline}</span>
+          {/* 로고 위, 설명 문구 아래로 세로 배치 — ✈️ 버튼과 나란히 둬도 3줄로 깨지지 않게.
+              긴 언어는 한 줄로 자르고 …로 표시 (minWidth:0 + ellipsis) */}
+          <div className="flex flex-col" style={{ minWidth: 0, marginRight: 10 }}>
+            <div className="flex items-baseline" style={{ gap: 4 }}>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.ink }}>K</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.pink }}>Food</span>
+            </div>
+            <span style={{ fontSize: 10, color: COLORS.gray, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", marginTop: 1 }}>{t.tagline}</span>
           </div>
           <div className="flex items-center shrink-0" style={{ gap: 6 }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
@@ -1543,16 +1541,21 @@ function App() {
             >
               📍 {region === "all" ? allRegionLabel(lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
             </button>
+            {/* '전국 전체'일 때는 📍 드롭다운이 이미 '전국 전체'를 보여주므로 칩을 숨겨 중복 제거.
+                지역을 고르면 그때 '🌏 전국 전체(되돌리기) + 동네 칩'을 보여준다. flex:1 자리는 유지해 ⟳ 버튼을 오른쪽에. */}
             <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
-              {/* 전국 전체 칩은 항상 맨 앞 — 누르면 지역 필터 해제 */}
-              <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === "all" ? COLORS.ink : "transparent", color: region === "all" ? COLORS.paper : COLORS.gray, border: `1px solid ${region === "all" ? COLORS.ink : COLORS.border}` }}>
-                🌏 {allRegionLabel(lang)}
-              </button>
-              {cityDongs.map((rg) => (
-                <button key={rg} id={"region-chip-" + rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
-                  {regionLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
-                </button>
-              ))}
+              {region !== "all" && (
+                <React.Fragment>
+                  <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: "transparent", color: COLORS.gray, border: `1px solid ${COLORS.border}` }}>
+                    🌏 {allRegionLabel(lang)}
+                  </button>
+                  {cityDongs.map((rg) => (
+                    <button key={rg} id={"region-chip-" + rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
+                      {regionLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
+                    </button>
+                  ))}
+                </React.Fragment>
+              )}
             </div>
             <button
               onClick={locate}

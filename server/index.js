@@ -155,12 +155,17 @@ async function enrichRestaurant(seed) {
         ? stored.sources.map((s) => ({ channel: null, title: s.title, url: s.url }))
         : [];
 
-  const ytThumb = (videos[0] && videos[0].thumbnail) || (stored && stored.thumbnail) || null;
+  // 쇼츠(세로) 영상의 썸네일은 가로 화면에서 어색하게 잘려 보이므로,
+  // 제목이 쇼츠가 아닌 '정상 비율(가로)' 영상의 썸네일을 우선 고른다.
+  // (유명 채널이 쇼츠뿐이어도, 덜 유명해도 정상 이미지가 있으면 그쪽을 씀 — 사용자 요청)
+  const isShortsTitle = (title) => /shorts|쇼츠/i.test(title || "");
+  const normalVideo = videos.find((v) => v.thumbnail && !isShortsTitle(v.title));
+  const ytThumb =
+    (normalVideo && normalVideo.thumbnail) ||
+    (videos[0] && videos[0].thumbnail) ||
+    (stored && stored.thumbnail) ||
+    null;
   const ytCount = yt ? yt.total : stored ? stored.ytCount : null;
-  // 쇼츠(세로 영상) 추측: 맞으면 상세 화면에서 세로로 크게, 틀려도 사진이 잘릴 뿐이다.
-  const looksShorts = yt
-    ? Boolean(yt.items[0] && /shorts|쇼츠/i.test(yt.items[0].title || ""))
-    : Boolean(stored && stored.isShorts);
 
   // '블로그·유튜브 후기' 칩 목록 = 블로그(네이버·다음) + 유튜브 영상 링크
   const sources = [
@@ -175,7 +180,6 @@ async function enrichRestaurant(seed) {
   return {
     ...rest,
     image: ytThumb || rest.image,
-    imageShorts: Boolean(ytThumb) && looksShorts,
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
