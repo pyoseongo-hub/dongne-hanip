@@ -54,6 +54,9 @@ const REGION_COORDS = {
   광양: { lat: 34.9407, lng: 127.6959 },
   마산: { lat: 35.1998, lng: 128.5756 },
   개금동: { lat: 35.1533, lng: 129.0186 },
+  순천: { lat: 34.9506, lng: 127.4872 },
+  범일동: { lat: 35.1339, lng: 129.0568 },
+  부전동: { lat: 35.1580, lng: 129.0595 },
   제기동: { lat: 37.5789, lng: 127.0378 },
   통인동: { lat: 37.5797, lng: 126.9700 },
 };
@@ -82,7 +85,8 @@ const REGION_LABELS = {
     안지랑: "Anjirang", 선화동: "Seonhwa-dong", 삼성동: "Samseong-dong", 태평동: "Taepyeong-dong",
     충장로: "Chungjang-ro", 신정동: "Sinjeong-dong", 조치원: "Jochiwon", 안성: "Anseong",
     강릉: "Gangneung", 군산: "Gunsan", 여수: "Yeosu", 영도: "Yeongdo", 구룡포: "Guryongpo", 제기동: "Jegi-dong", 통인동: "Tongin-dong",
-    춘천: "Chuncheon", 죽도동: "Jukdo-dong", 광양: "Gwangyang", 마산: "Masan", 개금동: "Gaegeum-dong" },
+    춘천: "Chuncheon", 죽도동: "Jukdo-dong", 광양: "Gwangyang", 마산: "Masan", 개금동: "Gaegeum-dong",
+    순천: "Suncheon", 범일동: "Beomil-dong", 부전동: "Bujeon-dong (Seomyeon)" },
   ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -94,7 +98,8 @@ const REGION_LABELS = {
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
     강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦", 제기동: "祭基洞", 통인동: "通仁洞",
-    춘천: "春川", 죽도동: "竹島洞", 광양: "光陽", 마산: "馬山", 개금동: "開琴洞" },
+    춘천: "春川", 죽도동: "竹島洞", 광양: "光陽", 마산: "馬山", 개금동: "開琴洞",
+    순천: "順天", 범일동: "凡一洞", 부전동: "釜田洞" },
   zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞",
     명동: "明洞", 종로: "钟路", 강남: "江南", 해운대: "海云台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "银行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -106,7 +111,8 @@ const REGION_LABELS = {
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鸟致院", 안성: "安城",
     강릉: "江陵", 군산: "群山", 여수: "丽水", 영도: "影岛", 구룡포: "九龙浦", 제기동: "祭基洞", 통인동: "通仁洞",
-    춘천: "春川", 죽도동: "竹岛洞", 광양: "光阳", 마산: "马山", 개금동: "开琴洞" },
+    춘천: "春川", 죽도동: "竹岛洞", 광양: "光阳", 마산: "马山", 개금동: "开琴洞",
+    순천: "顺天", 범일동: "凡一洞", 부전동: "釜田洞" },
   zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -118,7 +124,8 @@ const REGION_LABELS = {
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壯路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
     강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦", 제기동: "祭基洞", 통인동: "通仁洞",
-    춘천: "春川", 죽도동: "竹島洞", 광양: "光陽", 마산: "馬山", 개금동: "開琴洞" },
+    춘천: "春川", 죽도동: "竹島洞", 광양: "光陽", 마산: "馬山", 개금동: "開琴洞",
+    순천: "順天", 범일동: "凡一洞", 부전동: "釜田洞" },
 };
 function regionLabel(rg, lang) {
   if (lang === "ko") return rg;
@@ -201,7 +208,8 @@ const REGION_TREE = [
       { name: "수영구", nameEn: "Suyeong-gu", nameJa: "水営区", nameZh: "水营区", nameZhTW: "水營區", dongs: ["남천동"] },
       { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["남포동"] },
       { name: "영도구", nameEn: "Yeongdo-gu", nameJa: "影島区", nameZh: "影岛区", nameZhTW: "影島區", dongs: ["영도"] },
-      { name: "부산진구", nameEn: "Busanjin-gu", nameJa: "釜山鎮区", nameZh: "釜山镇区", nameZhTW: "釜山鎮區", dongs: ["개금동"] },
+      { name: "부산진구", nameEn: "Busanjin-gu", nameJa: "釜山鎮区", nameZh: "釜山镇区", nameZhTW: "釜山鎮區", dongs: ["개금동", "부전동"] },
+      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["범일동"] },
     ] },
   { key: "incheon", name: "인천", nameEn: "Incheon", nameJa: "仁川", nameZh: "仁川",
     districts: [
@@ -262,6 +270,7 @@ const REGION_TREE = [
       { name: "담양군", nameEn: "Damyang-gun", nameJa: "潭陽郡", nameZh: "潭阳郡", nameZhTW: "潭陽郡", dongs: ["담양"] },
       { name: "여수시", nameEn: "Yeosu-si", nameJa: "麗水市", nameZh: "丽水市", nameZhTW: "麗水市", dongs: ["여수"] },
       { name: "광양시", nameEn: "Gwangyang-si", nameJa: "光陽市", nameZh: "光阳市", nameZhTW: "光陽市", dongs: ["광양"] },
+      { name: "순천시", nameEn: "Suncheon-si", nameJa: "順天市", nameZh: "顺天市", nameZhTW: "順天市", dongs: ["순천"] },
     ] },
   { key: "gyeongbuk", name: "경상북도", nameEn: "Gyeongsangbuk-do", nameJa: "慶尚北道", nameZh: "庆尚北道",
     districts: [
