@@ -508,130 +508,164 @@ const ARRIVAL_LABELS = {
 };
 function arrivalLabel(lang) { return ARRIVAL_LABELS[lang] || ARRIVAL_LABELS.en; }
 
+// 섹션마다 붙는 유튜브 설명 영상 링크 라벨 (12개 언어). 실제 링크는 각 섹션의 videoQuery로
+// 유튜브 검색 결과 페이지를 열어, 특정 영상이 삭제돼도 항상 관련 최신 영상이 나오게 한다.
+const VIDEO_LABELS = {
+  ko: "관련 설명 영상 보기", en: "Watch a video guide", ja: "解説動画を見る", zh: "观看讲解视频", zhTW: "觀看講解影片",
+  es: "Ver un vídeo guía", fr: "Voir une vidéo guide", de: "Video-Anleitung ansehen",
+  vi: "Xem video hướng dẫn", th: "ดูวิดีโอแนะนำ", ru: "Смотреть видео-гид", id: "Tonton video panduan",
+};
+function videoLabel(lang) { return VIDEO_LABELS[lang] || VIDEO_LABELS.en; }
+function youtubeSearchUrl(query) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); }
+
 // 각 섹션: 큰 이모지(icon) + 제목(title) + 한 줄 요약(summary)은 항상 보이고,
-// 자세한 내용(details)은 눌렀을 때만 펼쳐진다 — 글이 길어 생기는 피로감을 줄임.
+// 자세한 내용(details)·설명 영상(videoQuery)은 눌렀을 때만 펼쳐진다 — 글이 길어 생기는 피로감을 줄임.
 const ARRIVAL_GUIDE = {
   ko: {
     title: "공항 도착 가이드",
-    intro: "한국에 막 도착했나요? 공항에서 바로 필요한 것만 모았어요. 각 항목을 누르면 자세한 내용이 펼쳐져요.",
+    intro: "한국에 막 도착했나요? 공항에서 바로 필요한 것만 모았어요. 각 항목을 누르면 자세한 내용과 설명 영상이 열려요.",
     sections: [
-      { icon: "🚆", title: "공항에서 시내로", summary: "공항철도(AREX)가 가장 쉽고 저렴해요", details: [
-        "인천공항 → 서울역: 공항철도(AREX) 일반열차 약 60분, 직통열차 약 45분",
-        "표지판의 기차 그림과 파란 화살표를 따라 지하로 내려가면 돼요",
-        "짐이 많거나 밤늦게 도착하면 공항 리무진 버스나 택시(카카오 T 앱)도 편해요",
+      { icon: "🚆", title: "공항에서 시내로", summary: "공항철도(AREX)가 가장 쉽고 저렴해요", videoQuery: "인천공항 공항철도 서울역 가는법", details: [
+        "인천공항 → 서울역: 공항철도(AREX) 일반열차 약 60분(₩4,150), 직통열차 약 45분(₩11,000)",
+        "표지판의 기차 그림과 파란 화살표를 따라 지하 1층 교통센터로 내려가면 돼요",
+        "일반열차는 지하철처럼 중간역에 서고 환승 가능, 직통열차는 서울역까지 논스톱",
+        "짐이 많거나 밤늦게 도착하면 공항 리무진 버스나 택시(카카오 T)도 편해요",
       ] },
-      { icon: "💳", title: "교통카드 사기 (T-money)", summary: "카드 한 장으로 지하철·버스·편의점까지", details: [
-        "편의점(GS25·CU·세븐일레븐)이나 지하철역 자판기에서 'T-money' 카드 구입 (약 2,500~4,000원)",
-        "카드에 현금을 충전(charge)해서 지하철·버스·택시·편의점에서 사용",
-        "한국을 떠날 때 남은 잔액은 편의점에서 환불받을 수 있어요",
+      { icon: "💳", title: "교통카드 사기·충전 (T-money)", summary: "카드 한 장으로 지하철·버스·편의점까지", videoQuery: "티머니 카드 사용법 충전 방법", details: [
+        "구입 장소: 공항·지하철역 자판기 또는 편의점(GS25·CU·세븐일레븐·이마트24). 카드값 약 2,500~4,000원",
+        "충전 장소: 편의점 계산대에서 '충전(charge)'이라고 말하거나, 지하철역의 파란 충전 기계 이용",
+        "충전은 현금만 되는 곳이 많아요 — 1만원 단위로 넣으면 편해요",
+        "지하철·버스 탈 때 단말기에 카드를 대면(태그) 요금이 자동으로 빠져요",
+        "떠날 때 남은 잔액은 편의점에서 환불 가능(수수료 약 500원)",
       ] },
-      { icon: "📱", title: "인터넷 (유심·eSIM·와이파이)", summary: "공항에서 유심이나 eSIM을 바로 개통", details: [
-        "공항 도착층 통신사 부스(SKT·KT·LG U+)에서 여행용 유심(SIM) 구입·개통",
-        "최신 폰이면 eSIM을 도착 전 온라인으로 미리 사두면 더 편해요",
-        "공항·지하철·카페엔 무료 와이파이가 많지만, 지도·번역 앱을 쓰려면 데이터가 있는 게 좋아요",
+      { icon: "📱", title: "인터넷 (유심·eSIM·와이파이)", summary: "공항에서 유심이나 eSIM을 바로 개통", videoQuery: "한국 여행 유심 eSIM 추천 개통", details: [
+        "공항 도착층 통신사 부스(SKT·KT·LG U+)에서 여행용 유심(SIM) 구입·개통 — 여권 필요",
+        "최신 폰이면 eSIM을 도착 전 온라인으로 미리 사두면 줄 안 서서 편해요",
+        "요금은 기간·데이터량에 따라 달라요(예: 5일 무제한). 부스에서 비교해 고르세요",
+        "공항·지하철·카페엔 무료 와이파이가 많지만, 지도·번역·택시 앱을 쓰려면 데이터가 있는 게 좋아요",
       ] },
-      { icon: "💵", title: "돈 (환전·카드·ATM)", summary: "카드가 잘 되지만 약간의 현금도 유용", details: [
+      { icon: "💵", title: "돈 (환전·카드·ATM)", summary: "카드가 잘 되지만 약간의 현금도 유용", videoQuery: "한국 여행 환전 방법 카드 ATM", details: [
         "대부분의 식당·상점·택시에서 해외 카드(Visa·Mastercard)가 잘 됩니다",
+        "환전은 공항보다 시내(명동 등) 사설 환전소가 환율이 더 좋은 편이에요",
         "전통시장·노점·작은 가게에서는 현금이 필요할 수 있어요",
         "'Global ATM' 표시가 있는 기계(편의점·은행)에서 해외 카드로 원화를 뽑을 수 있어요",
       ] },
-      { icon: "🗺️", title: "꼭 깔아야 할 앱", summary: "지도·번역·택시 3가지면 충분해요", details: [
-        "🗺️ 네이버 지도 / 카카오맵 — 한국은 구글 지도가 부정확해요. 이 앱들이 정확합니다",
-        "💬 파파고(Papago) — 사진·음성·실시간 번역. 메뉴판을 찍으면 바로 번역돼요",
-        "🚕 카카오 T — 택시 부르기. 요금·경로가 투명하고 카드 결제도 돼요",
+      { icon: "🗺️", title: "꼭 깔아야 할 앱 (로그인 안내 포함)", summary: "지도·번역·택시 3가지면 충분해요", videoQuery: "카카오택시 외국인 사용법 가입", details: [
+        "🗺️ 네이버 지도 / 카카오맵 — 한국은 구글 지도가 부정확해요. 이 앱들이 정확합니다. 네이버 지도는 로그인 없이 검색·길찾기를 바로 쓸 수 있어요",
+        "💬 파파고(Papago) — 사진·음성·실시간 번역. 메뉴판을 찍으면 바로 번역돼요(로그인 불필요)",
+        "🚕 카카오 T — 택시 부르기. 회원가입이 필요하고, 앱에서 국가번호를 골라 '해외 전화번호'로 문자(SMS) 인증할 수 있어요(영어 지원)",
+        "⚠️ 카카오 T: 해외번호는 승인에 며칠 걸릴 수 있어 한국 도착 전에 미리 가입해 두는 걸 추천. 인증 문자를 받으려면 데이터·와이파이가 켜져 있어야 해요",
       ] },
     ],
   },
   en: {
     title: "Airport Arrival Guide",
-    intro: "Just landed in Korea? Here's only what you need right at the airport. Tap any item to expand the details.",
+    intro: "Just landed in Korea? Here's only what you need right at the airport. Tap any item for the details and a video guide.",
     sections: [
-      { icon: "🚆", title: "From the airport to the city", summary: "The Airport Railroad (AREX) is easiest & cheapest", details: [
-        "Incheon Airport → Seoul Station: AREX all-stop train ~60 min, express ~45 min",
-        "Follow the train icon and blue arrows on the signs, downstairs to the station",
-        "With lots of luggage or a late arrival, an airport limousine bus or taxi (Kakao T app) is also easy",
+      { icon: "🚆", title: "From the airport to the city", summary: "The Airport Railroad (AREX) is easiest & cheapest", videoQuery: "Incheon airport to Seoul AREX train guide", details: [
+        "Incheon Airport → Seoul Station: AREX all-stop train ~60 min (₩4,150), express ~45 min (₩11,000)",
+        "Follow the train icon and blue arrows down to the Transportation Center (B1)",
+        "The all-stop train works like a subway (stops en route, transfers OK); the express runs non-stop to Seoul Station",
+        "With lots of luggage or a late arrival, an airport limousine bus or taxi (Kakao T) is also easy",
       ] },
-      { icon: "💳", title: "Get a transit card (T-money)", summary: "One card for subway, bus, even convenience stores", details: [
-        "Buy a 'T-money' card at a convenience store (GS25·CU·7-Eleven) or a station machine (about ₩2,500–4,000)",
-        "Load cash onto the card (top up = charge) and tap it on subway, bus, taxi, and shops",
-        "When you leave Korea, you can refund the remaining balance at a convenience store",
+      { icon: "💳", title: "Buy & top up a transit card (T-money)", summary: "One card for subway, bus, even convenience stores", videoQuery: "Korea T-money card how to use and charge", details: [
+        "Where to buy: vending machines at the airport/stations, or convenience stores (GS25·CU·7-Eleven·emart24). Card costs about ₩2,500–4,000",
+        "Where to top up: say 'charge' at a convenience-store counter, or use the blue top-up machines in subway stations",
+        "Top-ups are usually cash only — adding ₩10,000 at a time is convenient",
+        "Tap the card on the reader when boarding subway/bus and the fare is deducted automatically",
+        "When you leave, refund the remaining balance at a convenience store (about ₩500 fee)",
       ] },
-      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activate a SIM or eSIM right at the airport", details: [
-        "Buy and activate a travel SIM at a carrier booth (SKT·KT·LG U+) on the arrivals floor",
-        "On a recent phone, buying an eSIM online before you land is even more convenient",
-        "Airports, subways and cafés have lots of free Wi-Fi, but mobile data helps for maps & translation apps",
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activate a SIM or eSIM right at the airport", videoQuery: "Korea travel SIM card eSIM airport guide", details: [
+        "Buy and activate a travel SIM at a carrier booth (SKT·KT·LG U+) on the arrivals floor — bring your passport",
+        "On a recent phone, buying an eSIM online before you land saves you the queue",
+        "Prices depend on days and data (e.g., 5-day unlimited). Compare options at the booth",
+        "Airports, subways and cafés have lots of free Wi-Fi, but mobile data helps for map, translation and taxi apps",
       ] },
-      { icon: "💵", title: "Money (exchange · cards · ATM)", summary: "Cards work well, but a little cash is handy", details: [
+      { icon: "💵", title: "Money (exchange · cards · ATM)", summary: "Cards work well, but a little cash is handy", videoQuery: "Korea travel money exchange card ATM guide", details: [
         "Most restaurants, shops and taxis accept foreign cards (Visa·Mastercard)",
+        "Private exchange shops downtown (e.g., Myeongdong) usually give better rates than the airport",
         "Traditional markets, street stalls and small shops may need cash",
         "Withdraw Korean won with a foreign card at machines marked 'Global ATM' (in stores & banks)",
       ] },
-      { icon: "🗺️", title: "Apps to install", summary: "Maps, translation and taxi — three is enough", details: [
-        "🗺️ Naver Map / KakaoMap — Google Maps is inaccurate in Korea; these are the accurate ones",
-        "💬 Papago — photo, voice and live translation. Snap a menu and it translates instantly",
-        "🚕 Kakao T — call a taxi with clear fares and routes, and pay by card",
+      { icon: "🗺️", title: "Apps to install (with login tips)", summary: "Maps, translation and taxi — three is enough", videoQuery: "Kakao T taxi app for foreigners how to sign up", details: [
+        "🗺️ Naver Map / KakaoMap — Google Maps is inaccurate in Korea; these are the accurate ones. Naver Map works for search & directions without any login",
+        "💬 Papago — photo, voice and live translation. Snap a menu and it translates instantly (no login needed)",
+        "🚕 Kakao T — to call a taxi you must sign up; you can verify with a foreign phone number by choosing your country code and getting an SMS code (English supported)",
+        "⚠️ Kakao T: with a foreign number, approval can take a few days, so sign up before you arrive. Keep data/Wi-Fi on to receive the verification SMS",
       ] },
     ],
   },
   ja: {
     title: "空港到着ガイド",
-    intro: "韓国に着いたばかりですか?空港ですぐ必要なものだけまとめました。各項目をタップすると詳細が開きます。",
+    intro: "韓国に着いたばかりですか?空港ですぐ必要なものだけまとめました。各項目をタップすると詳細と解説動画が開きます。",
     sections: [
-      { icon: "🚆", title: "空港から市内へ", summary: "空港鉄道(AREX)が一番簡単で安いです", details: [
-        "仁川空港 → ソウル駅:空港鉄道(AREX)一般列車 約60分、直通列車 約45分",
-        "案内板の列車マークと青い矢印に従って地下へ降りればOK",
-        "荷物が多い・深夜到着なら空港リムジンバスやタクシー(Kakao Tアプリ)も便利",
+      { icon: "🚆", title: "空港から市内へ", summary: "空港鉄道(AREX)が一番簡単で安いです", videoQuery: "仁川空港 ソウル 空港鉄道 行き方", details: [
+        "仁川空港 → ソウル駅:空港鉄道(AREX)一般列車 約60分(₩4,150)、直通列車 約45分(₩11,000)",
+        "案内板の列車マークと青い矢印に従って地下1階の交通センターへ",
+        "一般列車は地下鉄のように途中駅に停まり乗換可、直通列車はソウル駅までノンストップ",
+        "荷物が多い・深夜到着なら空港リムジンバスやタクシー(Kakao T)も便利",
       ] },
-      { icon: "💳", title: "交通カードを買う(T-money)", summary: "1枚で地下鉄・バス・コンビニまで", details: [
-        "コンビニ(GS25・CU・セブン)や駅の券売機で「T-money」カードを購入(約2,500~4,000ウォン)",
-        "カードに現金をチャージして地下鉄・バス・タクシー・コンビニで利用",
-        "韓国を出る時、残額はコンビニで払い戻しできます",
+      { icon: "💳", title: "交通カードの購入・チャージ(T-money)", summary: "1枚で地下鉄・バス・コンビニまで", videoQuery: "韓国 T-money カード 使い方 チャージ", details: [
+        "購入場所:空港・駅の自販機、またはコンビニ(GS25・CU・セブン・emart24)。カード代 約2,500~4,000ウォン",
+        "チャージ場所:コンビニのレジで「チャージ(charge)」と伝える、または駅の青いチャージ機を利用",
+        "チャージは現金のみの所が多い — 1万ウォン単位が便利",
+        "地下鉄・バス乗車時に読み取り機へタッチすると自動で運賃が引かれます",
+        "帰国時、残額はコンビニで払い戻し可(手数料 約500ウォン)",
       ] },
-      { icon: "📱", title: "ネット(SIM・eSIM・Wi-Fi)", summary: "空港でSIMやeSIMをすぐ開通", details: [
-        "空港到着階の通信会社ブース(SKT・KT・LG U+)で旅行用SIMを購入・開通",
-        "最新のスマホならeSIMを到着前にオンラインで買っておくと便利",
-        "空港・地下鉄・カフェは無料Wi-Fiが多いですが、地図・翻訳アプリにはデータがあると安心",
+      { icon: "📱", title: "ネット(SIM・eSIM・Wi-Fi)", summary: "空港でSIMやeSIMをすぐ開通", videoQuery: "韓国 旅行 SIM eSIM 開通", details: [
+        "空港到着階の通信会社ブース(SKT・KT・LG U+)で旅行用SIMを購入・開通 — パスポート必要",
+        "最新のスマホならeSIMを到着前にオンライン購入すると行列を回避できます",
+        "料金は日数・データ量で変わります(例:5日間無制限)。ブースで比較を",
+        "空港・地下鉄・カフェは無料Wi-Fiが多いですが、地図・翻訳・タクシーアプリにはデータがあると安心",
       ] },
-      { icon: "💵", title: "お金(両替・カード・ATM)", summary: "カードがよく使えますが現金も少し便利", details: [
+      { icon: "💵", title: "お金(両替・カード・ATM)", summary: "カードがよく使えますが現金も少し便利", videoQuery: "韓国 旅行 両替 カード ATM", details: [
         "ほとんどの飲食店・店・タクシーで海外カード(Visa・Mastercard)が使えます",
+        "両替は空港より市内(明洞など)の両替所の方がレートが良い傾向",
         "伝統市場・屋台・小さな店では現金が必要な場合があります",
         "「Global ATM」表示の機械(コンビニ・銀行)で海外カードからウォンを引き出せます",
       ] },
-      { icon: "🗺️", title: "入れておくアプリ", summary: "地図・翻訳・タクシーの3つで十分", details: [
-        "🗺️ NAVERマップ / カカオマップ — 韓国ではGoogleマップは不正確。この2つが正確です",
-        "💬 パパゴ(Papago) — 写真・音声・リアルタイム翻訳。メニューを撮ればすぐ翻訳",
-        "🚕 カカオ T — タクシー配車。料金・経路が明確でカード決済も可能",
+      { icon: "🗺️", title: "入れておくアプリ(ログイン案内あり)", summary: "地図・翻訳・タクシーの3つで十分", videoQuery: "カカオタクシー 外国人 使い方 登録", details: [
+        "🗺️ NAVERマップ / カカオマップ — 韓国ではGoogleマップは不正確。この2つが正確です。NAVERマップはログインなしで検索・経路検索が可能",
+        "💬 パパゴ(Papago) — 写真・音声・リアルタイム翻訳。メニューを撮ればすぐ翻訳(ログイン不要)",
+        "🚕 カカオ T — タクシー配車には会員登録が必要。アプリで国番号を選び「海外の電話番号」でSMS認証できます(英語対応)",
+        "⚠️ カカオ T:海外番号は承認に数日かかることがあるため、韓国到着前の登録がおすすめ。認証SMS受信にはデータ・Wi-Fiが必要です",
       ] },
     ],
   },
   zh: {
     title: "机场到达指南",
-    intro: "刚到韩国吗?这里只汇总了在机场马上会用到的信息。点击每一项可展开详细内容。",
+    intro: "刚到韩国吗?这里只汇总了在机场马上会用到的信息。点击每一项可展开详细内容和讲解视频。",
     sections: [
-      { icon: "🚆", title: "从机场到市区", summary: "机场铁路(AREX)最简单也最便宜", details: [
-        "仁川机场 → 首尔站:机场铁路(AREX)普通列车约60分钟,直通列车约45分钟",
-        "跟着指示牌上的列车图标和蓝色箭头下到地下即可",
-        "行李多或深夜到达,机场大巴或出租车(Kakao T App)也很方便",
+      { icon: "🚆", title: "从机场到市区", summary: "机场铁路(AREX)最简单也最便宜", videoQuery: "仁川机场 到 首尔 机场铁路 乘坐", details: [
+        "仁川机场 → 首尔站:机场铁路(AREX)普通列车约60分钟(₩4,150),直通列车约45分钟(₩11,000)",
+        "跟着指示牌上的列车图标和蓝色箭头下到地下1层交通中心",
+        "普通列车像地铁一样中途停靠、可换乘;直通列车直达首尔站不停站",
+        "行李多或深夜到达,机场大巴或出租车(Kakao T)也很方便",
       ] },
-      { icon: "💳", title: "买交通卡(T-money)", summary: "一张卡搞定地铁·公交·便利店", details: [
-        "在便利店(GS25·CU·7-Eleven)或地铁站自助机购买「T-money」卡(约2,500~4,000韩元)",
-        "往卡里充值现金(充值=charge),即可刷地铁·公交·出租车·便利店",
-        "离开韩国时,剩余余额可在便利店退款",
+      { icon: "💳", title: "购买·充值交通卡(T-money)", summary: "一张卡搞定地铁·公交·便利店", videoQuery: "韩国 T-money 交通卡 充值 使用", details: [
+        "购买地点:机场·地铁站自助机,或便利店(GS25·CU·7-Eleven·emart24)。卡费约2,500~4,000韩元",
+        "充值地点:在便利店收银台说「充值(charge)」,或使用地铁站蓝色充值机",
+        "充值多为只收现金 — 每次充1万韩元较方便",
+        "乘地铁·公交时把卡贴近读卡器,车费自动扣除",
+        "离开时余额可在便利店退款(手续费约500韩元)",
       ] },
-      { icon: "📱", title: "上网(SIM·eSIM·WiFi)", summary: "在机场即可开通SIM或eSIM", details: [
-        "在机场到达层的运营商柜台(SKT·KT·LG U+)购买并开通旅行SIM卡",
-        "较新的手机可在到达前网上先买好eSIM,更方便",
-        "机场·地铁·咖啡店有很多免费WiFi,但用地图·翻译App最好有流量",
+      { icon: "📱", title: "上网(SIM·eSIM·WiFi)", summary: "在机场即可开通SIM或eSIM", videoQuery: "韩国 旅行 SIM eSIM 开通", details: [
+        "在机场到达层的运营商柜台(SKT·KT·LG U+)购买并开通旅行SIM卡 — 需要护照",
+        "较新的手机可在到达前网上先买好eSIM,免排队",
+        "价格按天数·流量不同(如5天无限量)。可在柜台比较后选择",
+        "机场·地铁·咖啡店有很多免费WiFi,但用地图·翻译·打车App最好有流量",
       ] },
-      { icon: "💵", title: "钱(换汇·刷卡·ATM)", summary: "刷卡很方便,备点现金也有用", details: [
+      { icon: "💵", title: "钱(换汇·刷卡·ATM)", summary: "刷卡很方便,备点现金也有用", videoQuery: "韩国 旅行 换钱 换汇 ATM", details: [
         "大多数餐厅·商店·出租车都能刷境外卡(Visa·Mastercard)",
+        "换汇通常市区(如明洞)的私人换钱所比机场汇率更好",
         "传统市场·路边摊·小店可能需要现金",
         "在标有「Global ATM」的机器(便利店·银行)可用境外卡取韩元",
       ] },
-      { icon: "🗺️", title: "必装的App", summary: "地图·翻译·打车三个就够", details: [
-        "🗺️ Naver地图 / KakaoMap — 韩国的谷歌地图不准,这两个才准确",
-        "💬 Papago — 照片·语音·实时翻译,拍下菜单即可翻译",
-        "🚕 Kakao T — 叫出租车,费用·路线透明,可刷卡付款",
+      { icon: "🗺️", title: "必装的App(含登录说明)", summary: "地图·翻译·打车三个就够", videoQuery: "Kakao T 打车 外国人 注册 使用", details: [
+        "🗺️ Naver地图 / KakaoMap — 韩国的谷歌地图不准,这两个才准确。Naver地图无需登录即可搜索·导航",
+        "💬 Papago — 照片·语音·实时翻译,拍下菜单即可翻译(无需登录)",
+        "🚕 Kakao T — 叫车需要注册;可在App里选择国家区号,用「境外手机号」接收短信验证(支持英文)",
+        "⚠️ Kakao T:境外号码审核可能需要几天,建议抵达韩国前先注册。接收验证短信需开启数据·WiFi",
       ] },
     ],
   },
@@ -973,33 +1007,45 @@ function ClampText({ text, lang, lines, style }) {
 
 // ✈️ 도착 가이드 한 섹션 — 큰 이모지 + 제목 + 한 줄 요약은 항상 보이고,
 // 누르면 자세한 내용이 펼쳐진다 (글을 몰라도 이모지로 무슨 항목인지 짐작 가능).
-function GuideSection({ section, defaultOpen }) {
+function GuideSection({ section, lang, defaultOpen }) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
+  // 헤더(제목 줄)만 여닫는 버튼으로 두고, 펼친 내용(상세·영상 링크)은 그 아래 별도 영역에 둔다.
+  // (버튼 안에 링크 <a>를 넣으면 안 되므로 분리)
   return (
-    <button
-      onClick={() => setOpen(!open)}
-      className="w-full text-left"
-      style={{ borderRadius: 18, padding: "14px 16px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, marginBottom: 10 }}
-    >
-      <div className="flex items-center" style={{ gap: 13 }}>
-        <span className="shrink-0" style={{ fontSize: 27, lineHeight: 1 }}>{section.icon}</span>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14.5, color: COLORS.ink, lineHeight: 1.3 }}>{section.title}</div>
-          <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, marginTop: 3, lineHeight: 1.45 }}>{section.summary}</div>
+    <div style={{ borderRadius: 18, background: COLORS.soft, border: `1px solid ${COLORS.border}`, marginBottom: 10, overflow: "hidden" }}>
+      <button onClick={() => setOpen(!open)} className="w-full text-left" style={{ padding: "14px 16px", background: "none", border: "none" }}>
+        <div className="flex items-center" style={{ gap: 13 }}>
+          <span className="shrink-0" style={{ fontSize: 27, lineHeight: 1 }}>{section.icon}</span>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14.5, color: COLORS.ink, lineHeight: 1.3 }}>{section.title}</div>
+            <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, marginTop: 3, lineHeight: 1.45 }}>{section.summary}</div>
+          </div>
+          <span className="shrink-0" style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.gray }}>⌄</span>
         </div>
-        <span className="shrink-0" style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.gray }}>⌄</span>
-      </div>
+      </button>
       {open && (
-        <div className="flex flex-col" style={{ gap: 9, marginTop: 13, paddingLeft: 40 }}>
-          {section.details.map((d, i) => (
-            <div key={i} className="flex items-start" style={{ gap: 8 }}>
-              <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 11, marginTop: 4 }}>●</span>
-              <p style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: "var(--ink-dim)" }}>{d}</p>
-            </div>
-          ))}
+        <div style={{ padding: "0 16px 14px" }}>
+          <div className="flex flex-col" style={{ gap: 9, paddingLeft: 40 }}>
+            {section.details.map((d, i) => (
+              <div key={i} className="flex items-start" style={{ gap: 8 }}>
+                <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 11, marginTop: 4 }}>●</span>
+                <p style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: "var(--ink-dim)" }}>{d}</p>
+              </div>
+            ))}
+          </div>
+          {section.videoQuery && (
+            <a
+              href={youtubeSearchUrl(section.videoQuery)}
+              target="_blank" rel="noopener noreferrer"
+              className="flex items-center"
+              style={{ marginTop: 12, marginLeft: 40, gap: 7, width: "fit-content", borderRadius: 999, padding: "7px 13px", background: "#FF0000", color: "#fff", textDecoration: "none", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, fontWeight: 700 }}
+            >
+              <span style={{ fontSize: 12 }}>▶</span>{videoLabel(lang)}<span style={{ fontSize: 10, opacity: 0.85 }}>↗</span>
+            </a>
+          )}
         </div>
       )}
-    </button>
+    </div>
   );
 }
 
@@ -1017,7 +1063,7 @@ function ArrivalGuideScreen({ lang, onClose }) {
       </div>
       <div style={{ padding: "16px 16px 40px" }}>
         <p style={{ margin: "0 0 16px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: COLORS.gray }}>{g.intro}</p>
-        {g.sections.map((s, i) => <GuideSection key={i} section={s} defaultOpen={i === 0} />)}
+        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} />)}
       </div>
     </div>
   );
