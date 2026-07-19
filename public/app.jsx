@@ -304,6 +304,23 @@ const BOOKING_LABELS = {
 function soloLabel(lang) { return SOLO_LABELS[lang] || SOLO_LABELS.en; }
 function bookingLabel(lang) { return BOOKING_LABELS[lang] || BOOKING_LABELS.en; }
 
+// 메뉴 사진·가격은 저작권 때문에 직접 싣지 않고, 그 가게의 네이버 페이지로 안내한다
+const MENU_NAVER_LABELS = {
+  ko: "메뉴 사진·가격 네이버에서 보기",
+  en: "See menu photos & prices on Naver",
+  ja: "メニュー写真・価格をNAVERで見る",
+  zh: "在Naver查看菜单照片和价格",
+  zhTW: "在Naver查看菜單照片和價格",
+  es: "Ver fotos y precios del menú en Naver",
+  fr: "Voir photos et prix du menu sur Naver",
+  de: "Menüfotos & Preise auf Naver ansehen",
+  vi: "Xem ảnh & giá menu trên Naver",
+  th: "ดูรูปเมนูและราคาบน Naver",
+  ru: "Фото меню и цены на Naver",
+  id: "Lihat foto & harga menu di Naver",
+};
+function menuNaverLabel(lang) { return MENU_NAVER_LABELS[lang] || MENU_NAVER_LABELS.en; }
+
 // 매운맛 강도 (spice: 1~3) — 외국인에게 생소하니 단계와 기준점을 함께 보여준다
 const SPICE_LABELS = {
   ko: ["", "약간 매움", "매움", "아주 매움"],
@@ -838,9 +855,18 @@ function DetailScreen({ r, onBack, lang }) {
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.menuTitle}</span>
               <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.menuHint}</span>
             </div>
-            <div className="flex" style={{ gap: 12, overflowX: "auto", marginBottom: 26, paddingBottom: 4 }}>
+            <div className="flex" style={{ gap: 12, overflowX: "auto", marginBottom: 10, paddingBottom: 4 }}>
               {r.menu.map((item) => <MenuTile key={item.id} item={item} lang={lang} onOpen={setMenuItem} />)}
             </div>
+            {/* 실제 메뉴 사진·가격은 저작권 문제 없이 네이버 페이지에서 보도록 안내 (사용자 결정) */}
+            <button
+              onClick={() => openNaverMap(r.name + " " + r.region, "search")}
+              className="flex items-center justify-center w-full"
+              style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginBottom: 26, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
+            >
+              <span style={{ fontSize: 13 }}>📷</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{menuNaverLabel(lang)}</span>
+            </button>
           </React.Fragment>
         )}
 
