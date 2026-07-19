@@ -129,10 +129,15 @@ async function enrichRestaurant(seed) {
   const anyBlog = Boolean(blog) || Boolean(daum);
   // 유튜브 키가 있으면 카드 이미지를 관련 영상의 실제 썸네일로 교체한다.
   // (영상 원본이 아니라 유튜브가 공개 제공하는 썸네일 주소만 사용)
-  const ytThumb = yt && yt.items.length > 0 ? yt.items[0].thumbnail : null;
+  const firstVideo = yt && yt.items.length > 0 ? yt.items[0] : null;
+  const ytThumb = firstVideo ? firstVideo.thumbnail : null;
+  // 쇼츠(세로 영상) 추측: 유튜브가 직접 알려주지 않아 제목의 단서로 판단한다.
+  // 맞으면 상세 화면에서 세로로 크게 보여주고, 틀려도 사진이 잘릴 뿐 오류는 아니다.
+  const looksShorts = firstVideo ? /shorts|쇼츠/i.test(firstVideo.title || "") : false;
   return {
     ...rest,
     image: ytThumb || rest.image,
+    imageShorts: Boolean(ytThumb) && looksShorts,
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
     ytCount: yt ? yt.total : fallback.ytCount,

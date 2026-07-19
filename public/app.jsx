@@ -47,6 +47,8 @@ const REGION_COORDS = {
   강릉: { lat: 37.7519, lng: 128.8761 },
   군산: { lat: 35.9878, lng: 126.7106 },
   여수: { lat: 34.7382, lng: 127.7357 },
+  영도: { lat: 35.0946, lng: 129.0413 },
+  구룡포: { lat: 35.9886, lng: 129.5566 },
 };
 
 function nearestRegion(lat, lng) {
@@ -72,7 +74,7 @@ const REGION_LABELS = {
     남포동: "Nampo-dong", 차이나타운: "Chinatown", 동인동: "Dongin-dong", 동성로: "Dongseongno",
     안지랑: "Anjirang", 선화동: "Seonhwa-dong", 삼성동: "Samseong-dong", 태평동: "Taepyeong-dong",
     충장로: "Chungjang-ro", 신정동: "Sinjeong-dong", 조치원: "Jochiwon", 안성: "Anseong",
-    강릉: "Gangneung", 군산: "Gunsan", 여수: "Yeosu" },
+    강릉: "Gangneung", 군산: "Gunsan", 여수: "Yeosu", 영도: "Yeongdo", 구룡포: "Guryongpo" },
   ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -83,7 +85,7 @@ const REGION_LABELS = {
     남포동: "南浦洞", 차이나타운: "中華街", 동인동: "東仁洞", 동성로: "東城路",
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
-    강릉: "江陵", 군산: "群山", 여수: "麗水" },
+    강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦" },
   zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞",
     명동: "明洞", 종로: "钟路", 강남: "江南", 해운대: "海云台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "银行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -94,7 +96,7 @@ const REGION_LABELS = {
     남포동: "南浦洞", 차이나타운: "中华街", 동인동: "东仁洞", 동성로: "东城路",
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鸟致院", 안성: "安城",
-    강릉: "江陵", 군산: "群山", 여수: "丽水" },
+    강릉: "江陵", 군산: "群山", 여수: "丽水", 영도: "影岛", 구룡포: "九龙浦" },
   zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -105,7 +107,7 @@ const REGION_LABELS = {
     남포동: "南浦洞", 차이나타운: "中華街", 동인동: "東仁洞", 동성로: "東城路",
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壯路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
-    강릉: "江陵", 군산: "群山", 여수: "麗水" },
+    강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦" },
 };
 function regionLabel(rg, lang) {
   if (lang === "ko") return rg;
@@ -154,6 +156,7 @@ const REGION_TREE = [
       { name: "해운대구", nameEn: "Haeundae-gu", nameJa: "海雲台区", nameZh: "海云台区", nameZhTW: "海雲台區", dongs: ["해운대"] },
       { name: "수영구", nameEn: "Suyeong-gu", nameJa: "水営区", nameZh: "水营区", nameZhTW: "水營區", dongs: ["남천동"] },
       { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["남포동"] },
+      { name: "영도구", nameEn: "Yeongdo-gu", nameJa: "影島区", nameZh: "影岛区", nameZhTW: "影島區", dongs: ["영도"] },
     ] },
   { key: "incheon", name: "인천", nameEn: "Incheon", nameJa: "仁川", nameZh: "仁川",
     districts: [
@@ -217,6 +220,7 @@ const REGION_TREE = [
     districts: [
       { name: "경주시", nameEn: "Gyeongju-si", nameJa: "慶州市", nameZh: "庆州市", nameZhTW: "慶州市", dongs: ["경주"] },
       { name: "안동시", nameEn: "Andong-si", nameJa: "安東市", nameZh: "安东市", nameZhTW: "安東市", dongs: ["안동"] },
+      { name: "포항시", nameEn: "Pohang-si", nameJa: "浦項市", nameZh: "浦项市", nameZhTW: "浦項市", dongs: ["구룡포"] },
     ] },
   { key: "gyeongnam", name: "경상남도", nameEn: "Gyeongsangnam-do", nameJa: "慶尚南道", nameZh: "庆尚南道",
     districts: [
@@ -246,25 +250,32 @@ const COMING_SOON = {
 };
 
 // 음식/디저트 분류 탭. 이모지가 언어와 무관하게 뜻을 전달해 외국인도 바로 알아본다.
+// 카테고리(음식/디저트/비건)는 식당마다 하나씩, 테마(전통한식·찻집 등)는
+// themes: ["hansik", ...] 배열로 여러 개 붙일 수 있다. 탭에서는 둘 다 걸러진다.
 const CATEGORIES = [
   { key: "all", emoji: "" },
   { key: "food", emoji: "🍜" },
   { key: "dessert", emoji: "🍰" },
   { key: "vegan", emoji: "🌿" },
+  { key: "hansik", emoji: "🏺" },
+  { key: "tea", emoji: "🍵" },
+  { key: "rooftop", emoji: "🌃" },
+  { key: "kpop", emoji: "🎤" },
+  { key: "film", emoji: "🎬" },
 ];
 const CATEGORY_LABELS = {
-  ko: { all: "전체", food: "음식", dessert: "디저트·카페", vegan: "비건" },
-  en: { all: "All", food: "Food", dessert: "Dessert & Cafe", vegan: "Vegan" },
-  ja: { all: "すべて", food: "食事", dessert: "デザート・カフェ", vegan: "ビーガン" },
-  zh: { all: "全部", food: "美食", dessert: "甜点·咖啡", vegan: "纯素" },
-  zhTW: { all: "全部", food: "美食", dessert: "甜點·咖啡", vegan: "純素" },
-  es: { all: "Todo", food: "Comida", dessert: "Postres y café", vegan: "Vegano" },
-  fr: { all: "Tout", food: "Plats", dessert: "Desserts & café", vegan: "Végane" },
-  de: { all: "Alle", food: "Essen", dessert: "Dessert & Café", vegan: "Vegan" },
-  vi: { all: "Tất cả", food: "Món ăn", dessert: "Tráng miệng & cà phê", vegan: "Thuần chay" },
-  th: { all: "ทั้งหมด", food: "อาหาร", dessert: "ของหวาน & คาเฟ่", vegan: "วีแกน" },
-  ru: { all: "Все", food: "Еда", dessert: "Десерты и кофе", vegan: "Веган" },
-  id: { all: "Semua", food: "Makanan", dessert: "Dessert & kafe", vegan: "Vegan" },
+  ko: { all: "전체", food: "음식", dessert: "디저트·카페", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
+  en: { all: "All", food: "Food", dessert: "Dessert & Cafe", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
+  ja: { all: "すべて", food: "食事", dessert: "デザート・カフェ", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
+  zh: { all: "全部", food: "美食", dessert: "甜点·咖啡", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
+  zhTW: { all: "全部", food: "美食", dessert: "甜點·咖啡", vegan: "純素", hansik: "傳統韓餐", tea: "傳統茶", rooftop: "屋頂夜景", kpop: "愛豆常去", film: "影視取景地" },
+  es: { all: "Todo", food: "Comida", dessert: "Postres y café", vegan: "Vegano", hansik: "Tradicional", tea: "Té coreano", rooftop: "Azotea", kpop: "Sitios K-pop", film: "Locaciones" },
+  fr: { all: "Tout", food: "Plats", dessert: "Desserts & café", vegan: "Végane", hansik: "Traditionnel", tea: "Thé coréen", rooftop: "Rooftop", kpop: "Adresses K-pop", film: "Lieux de tournage" },
+  de: { all: "Alle", food: "Essen", dessert: "Dessert & Café", vegan: "Vegan", hansik: "Traditionell", tea: "Teehaus", rooftop: "Rooftop", kpop: "K-pop-Spots", film: "Drehorte" },
+  vi: { all: "Tất cả", food: "Món ăn", dessert: "Tráng miệng & cà phê", vegan: "Thuần chay", hansik: "Truyền thống", tea: "Trà truyền thống", rooftop: "Sân thượng", kpop: "Quán idol hay ghé", film: "Bối cảnh phim" },
+  th: { all: "ทั้งหมด", food: "อาหาร", dessert: "ของหวาน & คาเฟ่", vegan: "วีแกน", hansik: "อาหารดั้งเดิม", tea: "ชาเกาหลี", rooftop: "รูฟท็อป", kpop: "ร้านโปรดไอดอล", film: "โลเคชั่นถ่ายทำ" },
+  ru: { all: "Все", food: "Еда", dessert: "Десерты и кофе", vegan: "Веган", hansik: "Традиционная", tea: "Чайная", rooftop: "Терраса", kpop: "K-pop места", film: "Места съёмок" },
+  id: { all: "Semua", food: "Makanan", dessert: "Dessert & kafe", vegan: "Vegan", hansik: "Tradisional", tea: "Teh tradisional", rooftop: "Rooftop", kpop: "Langganan idol", film: "Lokasi syuting" },
 };
 function categoryLabel(key, lang) {
   const tbl = CATEGORY_LABELS[lang] || CATEGORY_LABELS.en;
@@ -284,6 +295,41 @@ const BOOKING_LABELS = {
 };
 function soloLabel(lang) { return SOLO_LABELS[lang] || SOLO_LABELS.en; }
 function bookingLabel(lang) { return BOOKING_LABELS[lang] || BOOKING_LABELS.en; }
+
+// 매운맛 강도 (spice: 1~3) — 외국인에게 생소하니 단계와 기준점을 함께 보여준다
+const SPICE_LABELS = {
+  ko: ["", "약간 매움", "매움", "아주 매움"],
+  en: ["", "Mildly spicy", "Spicy", "Very spicy"],
+  ja: ["", "ピリ辛", "辛い", "激辛"],
+  zh: ["", "微辣", "中辣", "特辣"],
+  zhTW: ["", "微辣", "中辣", "特辣"],
+  es: ["", "Poco picante", "Picante", "Muy picante"],
+  fr: ["", "Peu épicé", "Épicé", "Très épicé"],
+  de: ["", "Leicht scharf", "Scharf", "Sehr scharf"],
+  vi: ["", "Hơi cay", "Cay", "Rất cay"],
+  th: ["", "เผ็ดน้อย", "เผ็ด", "เผ็ดมาก"],
+  ru: ["", "Слегка остро", "Остро", "Очень остро"],
+  id: ["", "Sedikit pedas", "Pedas", "Sangat pedas"],
+};
+const SPICE_HINTS = {
+  ko: "기준: 🌶️ 순한 편 · 🌶️🌶️ 신라면 정도 · 🌶️🌶️🌶️ 불닭 수준",
+  en: "Scale: 🌶️ mild kick · 🌶️🌶️ like Shin Ramyun · 🌶️🌶️🌶️ fire-noodle level",
+  ja: "目安: 🌶️ 控えめ · 🌶️🌶️ 辛ラーメン程度 · 🌶️🌶️🌶️ プルダック級",
+  zh: "参考: 🌶️ 微辣 · 🌶️🌶️ 辛拉面程度 · 🌶️🌶️🌶️ 火鸡面级别",
+  zhTW: "參考: 🌶️ 微辣 · 🌶️🌶️ 辛拉麵程度 · 🌶️🌶️🌶️ 火雞麵級別",
+  es: "Guía: 🌶️ suave · 🌶️🌶️ como Shin Ramyun · 🌶️🌶️🌶️ nivel fideos de fuego",
+  fr: "Repère : 🌶️ léger · 🌶️🌶️ niveau Shin Ramyun · 🌶️🌶️🌶️ niveau nouilles de feu",
+  de: "Skala: 🌶️ mild · 🌶️🌶️ wie Shin Ramyun · 🌶️🌶️🌶️ Feuernudel-Level",
+  vi: "Thang: 🌶️ cay nhẹ · 🌶️🌶️ cỡ mì Shin · 🌶️🌶️🌶️ cỡ mì Buldak",
+  th: "ระดับ: 🌶️ เผ็ดน้อย · 🌶️🌶️ ประมาณชินราเมียน · 🌶️🌶️🌶️ ระดับมาม่าเผ็ดไฟ",
+  ru: "Шкала: 🌶️ слегка · 🌶️🌶️ как Shin Ramyun · 🌶️🌶️🌶️ уровень огненной лапши",
+  id: "Skala: 🌶️ ringan · 🌶️🌶️ setara Shin Ramyun · 🌶️🌶️🌶️ level mi Buldak",
+};
+function spiceLabel(level, lang) {
+  const tbl = SPICE_LABELS[lang] || SPICE_LABELS.en;
+  return tbl[level] || SPICE_LABELS.en[level] || "";
+}
+function spiceHint(lang) { return SPICE_HINTS[lang] || SPICE_HINTS.en; }
 
 const LANGS = [
   { code: "ko", label: "한국어" },
@@ -620,6 +666,17 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
   );
 }
 
+// 사진을 자르지 않고 16:9 틀에 통째로 담는다. 남는 공간은 같은 사진을
+// 흐리게 깔아 자연스럽게 채운다 (썸네일 시안 3번 — 사용자 결정).
+function ThumbBox({ src, alt, radius }) {
+  return (
+    <div className="relative" style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
+      <img src={src} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
+      <img src={src} alt={alt} style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+    </div>
+  );
+}
+
 function RestaurantCard({ r, onOpen, showRegion, lang }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
@@ -628,7 +685,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
   return (
     <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16 }}>
       <div className="relative">
-        <img src={r.image} alt={displayName} style={{ width: "100%", height: 168, borderRadius: 14, objectFit: "cover", display: "block" }} />
+        <ThumbBox src={r.image} alt={displayName} radius={14} />
         <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
         <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "var(--float)" }}>
           <span style={{ fontSize: 13 }}>♡</span>
@@ -648,6 +705,9 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
           )}
           {r.solo && (
             <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {soloLabel(lang)}</span>
+          )}
+          {r.spice > 0 && (
+            <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(r.spice)} {spiceLabel(r.spice, lang)}</span>
           )}
           {showRegion && (
             <React.Fragment>
@@ -676,7 +736,15 @@ function DetailScreen({ r, onBack, lang }) {
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper }}>
       <div className="relative">
-        <img src={r.image} alt={displayName} style={{ width: "100%", height: 220, objectFit: "cover" }} />
+        {/* 쇼츠(세로 영상)로 추정되면 가운데 세로 부분을 크게 보여준다 (시안 절충안 — 사용자 결정) */}
+        {r.imageShorts ? (
+          <div className="relative" style={{ width: "100%", aspectRatio: "3 / 4", overflow: "hidden", background: "#17171c" }}>
+            <img src={r.image} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(16px) brightness(0.85)", transform: "scale(1.25)" }} />
+            <img src={r.image} alt={displayName} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.3)" }} />
+          </div>
+        ) : (
+          <img src={r.image} alt={displayName} style={{ width: "100%", height: 220, objectFit: "cover", display: "block" }} />
+        )}
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
         <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
@@ -703,6 +771,15 @@ function DetailScreen({ r, onBack, lang }) {
           <div className="flex items-center" style={{ gap: 7, marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
             <span style={{ fontSize: 14 }}>🍽️</span>
             <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{soloLabel(lang)}</span>
+          </div>
+        )}
+        {r.spice > 0 && (
+          <div style={{ marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+            <div className="flex items-center" style={{ gap: 7 }}>
+              <span style={{ fontSize: 13 }}>{"🌶️".repeat(r.spice)}</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{spiceLabel(r.spice, lang)}</span>
+            </div>
+            <p style={{ margin: "3px 0 0", fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
           </div>
         )}
         {r.booking && (
@@ -889,7 +966,8 @@ function App() {
       )
     : [];
   // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
-  const byCategory = (r) => category === "all" || (r.category || "food") === category;
+  const byCategory = (r) =>
+    category === "all" || (r.category || "food") === category || (r.themes || []).includes(category);
   const list = (isSearching ? searchResults : allRestaurants.filter((r) => r.region === region)).filter(byCategory);
   // 현재 선택된 동이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
   const currentCity = REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0];
@@ -940,8 +1018,9 @@ function App() {
           )}
         </div>
 
-        {/* 음식/디저트 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다 */}
-        <div className="flex" style={{ gap: 8, marginBottom: 12 }}>
+        {/* 음식/디저트/테마 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다.
+            탭이 많아 가로로 스크롤된다. */}
+        <div className="flex" style={{ gap: 8, marginBottom: 12, overflowX: "auto", paddingBottom: 4, WebkitOverflowScrolling: "touch" }}>
           {CATEGORIES.map((c) => (
             <button
               key={c.key}

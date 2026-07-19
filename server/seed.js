@@ -6,7 +6,7 @@
 // 실제 API 데이터가 채워지기 전까지 쓰는 예시 문구다.
 export const SEED_RESTAURANTS = [
   {
-    id: 1, region: "성수동", category: "food", solo: true,
+    id: 1, region: "성수동", category: "food", solo: true, spice: 1,
     name: "소문난성수감자탕", nameEn: "Somunnan Seongsu Gamjatang",
     nameJa: "ソムンナン聖水カムジャタン", nameZh: "闻名圣水脊骨土豆汤",
     cuisine: "감자탕", cuisineEn: "Gamjatang", cuisineJa: "カムジャタン", cuisineZh: "脊骨土豆汤", rating: 4.6,
@@ -288,7 +288,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 서울 확장: 명동·종로·강남 ─────────
   {
-    id: 11, region: "명동", category: "food", solo: true,
+    id: 11, region: "명동", category: "food", solo: true, themes: ["hansik"], spice: 1,
     name: "명동교자", nameEn: "Myeongdong Kyoja",
     nameJa: "明洞餃子", nameZh: "明洞饺子",
     cuisine: "칼국수·만두", cuisineEn: "Kalguksu & dumplings", cuisineJa: "カルグクス・餃子", cuisineZh: "刀削面·饺子", rating: 4.5,
@@ -310,7 +310,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 12, region: "종로", category: "food", solo: true,
+    id: 12, region: "종로", category: "food", solo: true, themes: ["hansik"],
     name: "토속촌삼계탕", nameEn: "Tosokchon Samgyetang",
     nameJa: "土俗村サムゲタン", nameZh: "土俗村参鸡汤",
     cuisine: "삼계탕", cuisineEn: "Samgyetang (ginseng chicken soup)", cuisineJa: "参鶏湯", cuisineZh: "参鸡汤", rating: 4.4,
@@ -332,7 +332,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 13, region: "종로", category: "food", solo: true,
+    id: 13, region: "종로", category: "food", solo: true, themes: ["film"],
     name: "순희네빈대떡", nameEn: "Sunhee-ne Bindaetteok",
     nameJa: "スニネ・ピンデトク", nameZh: "顺熙家绿豆煎饼",
     cuisine: "빈대떡·전", cuisineEn: "Bindaetteok (mung-bean pancake)", cuisineJa: "ピンデトク(緑豆チヂミ)", cuisineZh: "绿豆煎饼", rating: 4.3,
@@ -510,7 +510,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 21, region: "신포동", category: "food",
+    id: 21, region: "신포동", category: "food", spice: 1,
     name: "신포닭강정", nameEn: "Sinpo Dak-gangjeong",
     nameJa: "新浦タッカンジョン", nameZh: "新浦炸鸡块",
     cuisine: "닭강정", cuisineEn: "Dak-gangjeong (sweet crispy chicken)", cuisineJa: "タッカンジョン", cuisineZh: "甜辣炸鸡", rating: 4.2,
@@ -532,7 +532,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 22, region: "전주", category: "food", solo: true,
+    id: 22, region: "전주", category: "food", solo: true, themes: ["hansik"],
     name: "왱이콩나물국밥", nameEn: "Waengi Kongnamul Gukbap",
     nameJa: "ウェンイ豆もやしクッパ", nameZh: "王一豆芽汤饭",
     cuisine: "콩나물국밥", cuisineEn: "Kongnamul gukbap (bean-sprout soup)", cuisineJa: "豆もやしクッパ", cuisineZh: "豆芽汤饭", rating: 4.4,
@@ -553,7 +553,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 23, region: "속초", category: "food", solo: true,
+    id: 23, region: "속초", category: "food", solo: true, spice: 1,
     name: "만석닭강정", nameEn: "Manseok Dak-gangjeong",
     nameJa: "マンソクタッカンジョン", nameZh: "万石炸鸡块",
     cuisine: "닭강정", cuisineEn: "Dak-gangjeong (sweet crispy chicken)", cuisineJa: "タッカンジョン", cuisineZh: "甜辣炸鸡", rating: 4.3,
@@ -641,7 +641,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 27, region: "의정부", category: "food",
+    id: 27, region: "의정부", category: "food", spice: 2,
     name: "오뎅식당", nameEn: "Odeng Sikdang",
     nameJa: "オデン食堂", nameZh: "鱼糕食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4,
@@ -686,7 +686,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 울산·세종·충북·충남 ─────────
   {
-    id: 29, region: "언양", category: "food",
+    id: 29, region: "언양", category: "food", themes: ["hansik"],
     name: "언양기와집불고기", nameEn: "Eonyang Giwajip Bulgogi",
     nameJa: "彦陽瓦屋プルコギ", nameZh: "彦阳瓦房烤肉",
     cuisine: "언양불고기", cuisineEn: "Eonyang bulgogi", cuisineJa: "彦陽プルコギ", cuisineZh: "彦阳烤牛肉", rating: 4.3,
@@ -707,7 +707,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 30, region: "세종", category: "food",
+    id: 30, region: "세종", category: "food", themes: ["hansik"],
     name: "뒤웅박고을", nameEn: "Dwiungbak Goeul",
     nameJa: "ティウンバクコウル", nameZh: "陶瓮村",
     cuisine: "장류 한정식", cuisineEn: "Jang-based Korean set menu", cuisineJa: "醤(ジャン)韓定食", cuisineZh: "酱料韩定食", rating: 4.2,
@@ -749,7 +749,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 32, region: "병천", category: "food",
+    id: 32, region: "병천", category: "food", themes: ["hansik"],
     name: "청화집", nameEn: "Cheonghwajip",
     nameJa: "チョンファチプ", nameZh: "清华家",
     cuisine: "병천순대", cuisineEn: "Byeongcheon sundae", cuisineJa: "並川スンデ", cuisineZh: "并川血肠", rating: 4.2,
@@ -772,7 +772,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 전남·경북·경남 ─────────
   {
-    id: 33, region: "목포", category: "food",
+    id: 33, region: "목포", category: "food", themes: ["hansik"],
     name: "독천식당", nameEn: "Dokcheon Sikdang",
     nameJa: "ドクチョン食堂", nameZh: "犊川食堂",
     cuisine: "낙지요리", cuisineEn: "Nakji (octopus) dishes", cuisineJa: "テナガダコ料理", cuisineZh: "章鱼料理", rating: 4.4,
@@ -835,7 +835,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 36, region: "안동", category: "food",
+    id: 36, region: "안동", category: "food", spice: 2,
     name: "유진찜닭", nameEn: "Yujin Jjimdak",
     nameJa: "ユジンチムタク", nameZh: "有真炖鸡",
     cuisine: "안동찜닭", cuisineEn: "Andong jjimdak", cuisineJa: "安東チムタク", cuisineZh: "安东炖鸡", rating: 4.3,
@@ -877,7 +877,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 38, region: "진주", category: "food",
+    id: 38, region: "진주", category: "food", themes: ["hansik"],
     name: "하연옥", nameEn: "Hayeonok",
     nameJa: "ハヨノク", nameZh: "河莲屋",
     cuisine: "진주냉면", cuisineEn: "Jinju naengmyeon", cuisineJa: "晋州冷麺", cuisineZh: "晋州冷面", rating: 4.3,
@@ -1032,7 +1032,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 45, region: "동인동", category: "food",
+    id: 45, region: "동인동", category: "food", spice: 3,
     name: "벙글벙글찜갈비", nameEn: "Bunggle Bunggle Jjim-galbi",
     nameJa: "ポングルポングルチムカルビ", nameZh: "笑呵呵炖牛排骨",
     cuisine: "동인동찜갈비", cuisineEn: "Dongin-dong jjim-galbi", cuisineJa: "東仁洞チムカルビ", cuisineZh: "东仁洞炖排骨", rating: 4.3,
@@ -1053,7 +1053,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 46, region: "동성로", category: "food", solo: true,
+    id: 46, region: "동성로", category: "food", solo: true, spice: 2,
     name: "국일따로국밥", nameEn: "Kukil Ttaro-gukbap",
     nameJa: "国一タロクッパ", nameZh: "国一分食汤饭",
     cuisine: "따로국밥", cuisineEn: "Ttaro-gukbap (soup & rice apart)", cuisineJa: "タロクッパ", cuisineZh: "汤饭分食", rating: 4.2,
@@ -1075,7 +1075,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 47, region: "안지랑", category: "food",
+    id: 47, region: "안지랑", category: "food", spice: 1,
     name: "충북식당", nameEn: "Chungbuk Sikdang",
     nameJa: "忠北食堂", nameZh: "忠北食堂",
     cuisine: "곱창·막창", cuisineEn: "Gopchang & makchang (grilled offal)", cuisineJa: "コプチャン・マクチャン(ホルモン焼き)", cuisineZh: "烤肥肠·烤肚", rating: 4.2,
@@ -1099,7 +1099,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 전국 보강 2차: 대전·광주·울산·세종·경기 ─────────
   {
-    id: 48, region: "선화동", category: "food",
+    id: 48, region: "선화동", category: "food", spice: 3,
     name: "광천식당", nameEn: "Gwangcheon Sikdang",
     nameJa: "クァンチョン食堂", nameZh: "广川食堂",
     cuisine: "두부두루치기", cuisineEn: "Dubu-duruchigi (spicy tofu)", cuisineJa: "豆腐トゥルチギ(辛口豆腐炒め煮)", cuisineZh: "辣炒豆腐", rating: 4.3,
@@ -1206,7 +1206,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 53, region: "신정동", category: "food",
+    id: 53, region: "신정동", category: "food", themes: ["hansik"],
     name: "함양집", nameEn: "Hamyangjip",
     nameJa: "咸陽家(ハミャンチプ)", nameZh: "咸阳家",
     cuisine: "육회비빔밥", cuisineEn: "Yukhoe bibimbap", cuisineJa: "ユッケビビンバ", cuisineZh: "生牛肉拌饭", rating: 4.3,
@@ -1227,7 +1227,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 54, region: "조치원", category: "food",
+    id: 54, region: "조치원", category: "food", spice: 1,
     name: "왕천파닭", nameEn: "Wangcheon Pa-dak",
     nameJa: "ワンチョンパダク(ネギチキン)", nameZh: "王川葱丝炸鸡",
     cuisine: "파닭", cuisineEn: "Pa-dak (green-onion chicken)", cuisineJa: "パダク(ネギたっぷりチキン)", cuisineZh: "葱丝炸鸡", rating: 4.1,
@@ -1271,7 +1271,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 전국 보강 3차: 안성·강릉·속초·병천·전주·군산 ─────────
   {
-    id: 56, region: "안성", category: "food", solo: true,
+    id: 56, region: "안성", category: "food", solo: true, themes: ["hansik"],
     name: "안일옥", nameEn: "Anilok",
     nameJa: "安一屋(アニルオク)", nameZh: "安一屋",
     cuisine: "설렁탕·국밥", cuisineEn: "Seolleongtang & gukbap", cuisineJa: "ソルロンタン・クッパ", cuisineZh: "牛骨汤·汤饭", rating: 4.3,
@@ -1292,7 +1292,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 57, region: "강릉", category: "food", solo: true,
+    id: 57, region: "강릉", category: "food", solo: true, themes: ["hansik"],
     name: "초당할머니순두부", nameEn: "Chodang Halmeoni Sundubu",
     nameJa: "草堂ハルモニ純豆腐", nameZh: "草堂奶奶嫩豆腐",
     cuisine: "초당순두부", cuisineEn: "Chodang sundubu (soft tofu)", cuisineJa: "草堂スンドゥブ", cuisineZh: "草堂嫩豆腐", rating: 4.3,
@@ -1355,7 +1355,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 60, region: "전주", category: "food",
+    id: 60, region: "전주", category: "food", themes: ["hansik"],
     name: "하숙영가마솥비빔밥", nameEn: "Hasukyoung Gamasot Bibimbap",
     nameJa: "ハスギョン釜飯ビビンバ", nameZh: "河淑英铁锅拌饭",
     cuisine: "전주비빔밥", cuisineEn: "Jeonju bibimbap", cuisineJa: "全州ビビンバ", cuisineZh: "全州拌饭", rating: 4.3,
@@ -1441,7 +1441,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 64, region: "여수", category: "food",
+    id: 64, region: "여수", category: "food", spice: 1,
     name: "두꺼비게장", nameEn: "Dukkeobi Gejang",
     nameJa: "トゥッコビケジャン(カニ醤油漬け)", nameZh: "蟾蜍酱蟹",
     cuisine: "간장게장", cuisineEn: "Ganjang-gejang (soy-marinated crab)", cuisineJa: "カンジャンケジャン", cuisineZh: "酱油腌蟹", rating: 4.2,
@@ -1570,7 +1570,7 @@ export const SEED_RESTAURANTS = [
   // ───────── 비건·사찰음식 카테고리 (category: "vegan") ─────────
   // booking.note: 전화번호는 바뀔 수 있어 직접 싣지 않고, 네이버 지도 링크에서 확인하도록 안내
   {
-    id: 70, region: "종로", category: "vegan",
+    id: 70, region: "종로", category: "vegan", themes: ["hansik"],
     name: "발우공양", nameEn: "Balwoo Gongyang",
     nameJa: "鉢盂供養(バルコンヤン)", nameZh: "钵盂供养",
     cuisine: "사찰음식", cuisineEn: "Temple cuisine", cuisineJa: "精進料理", cuisineZh: "寺院素食", rating: 4.5,
@@ -1600,7 +1600,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 71, region: "종로", category: "vegan",
+    id: 71, region: "종로", category: "vegan", themes: ["hansik"],
     name: "산촌", nameEn: "Sanchon",
     nameJa: "山村(サンチョン)", nameZh: "山村",
     cuisine: "사찰음식", cuisineEn: "Temple cuisine", cuisineJa: "精進料理", cuisineZh: "寺院素食", rating: 4.3,
@@ -1651,6 +1651,115 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 16, ytCount: 2,
       sources: [{ type: "blog", title: "서울 비건 맛집 지도", url: "https://blog.example.com/seoul-vegan-map" }],
+    },
+  },
+
+  // ───────── 테마: 전통차·아이돌 단골·루프탑·촬영지 ─────────
+  {
+    id: 73, region: "종로", category: "dessert", themes: ["tea"],
+    name: "차마시는뜰", nameEn: "Cha Masineun Tteul",
+    nameJa: "チャマシヌントゥル(お茶を飲む庭)", nameZh: "饮茶之庭",
+    cuisine: "전통찻집", cuisineEn: "Traditional tea house", cuisineJa: "伝統茶屋", cuisineZh: "传统茶馆", rating: 4.4,
+    station: { name: "안국역", nameEn: "Anguk Station", nameJa: "安国駅", nameZh: "安国站", line: "3호선", lineEn: "Line 3", lineJa: "3号線", lineZh: "3号线" },
+    image: "/img/chatteul1?e=🍵",
+    summary: "북촌 한옥에서 마당을 바라보며 차를 마시는 전통찻집. 진하게 달인 대추차와 오미자차, 함께 나오는 다과로 유명해 외국인 방문 후기가 특히 많음.",
+    summaryEn: "A hanok tea house in Bukchon where you sip tea gazing over the courtyard. Famous for thick jujube tea, omija tea and the sweets served alongside — a favorite among international visitors.",
+    faqs: [{ q: "뭘 마셔야 하나요?", a: "걸쭉하게 달인 대추차가 대표 메뉴로 꼽히는 후기가 가장 많아요." }],
+    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-ct" }],
+    menu: [
+      { id: "m73-1", name: "대추차", nameEn: "Jujube Tea", image: "/img/menu-chatteul-a?e=🍵", mentionCount: 11,
+        summary: "대추를 오래 고아 죽처럼 진한 대표 메뉴.",
+        summaryEn: "The signature tea, simmered so long it's almost porridge-thick.",
+        sources: [{ type: "blog", title: "북촌 찻집 후기", url: "https://blog.example.com/bukchon-tea" }] },
+    ],
+    fallback: {
+      blogCount: 15, ytCount: 2,
+      sources: [{ type: "blog", title: "북촌 한옥 찻집 산책", url: "https://blog.example.com/bukchon-hanok" }],
+    },
+  },
+  {
+    id: 74, region: "종로", category: "dessert", themes: ["tea"],
+    name: "신옛찻집", nameEn: "Sin Yet Chatjip",
+    nameJa: "シンイェッチャッチプ(昔ながらの茶屋)", nameZh: "新老茶馆",
+    cuisine: "전통찻집", cuisineEn: "Traditional tea house", cuisineJa: "伝統茶屋", cuisineZh: "传统茶馆", rating: 4.3,
+    station: { name: "안국역", nameEn: "Anguk Station", nameJa: "安国駅", nameZh: "安国站", line: "3호선", lineEn: "Line 3", lineJa: "3号線", lineZh: "3号线" },
+    image: "/img/yetchat1?e=🫖",
+    summary: "인사동 골목 안 오래된 전통찻집. 골동품이 가득한 방에 작은 새들이 날아드는 풍경으로 유명해, 시간이 멈춘 곳 같다는 후기가 많음.",
+    summaryEn: "An old tea house tucked in an Insadong alley, famous for the little birds that flit through its antique-filled rooms. Reviewers call it a place where time stands still.",
+    faqs: [{ q: "정말 새가 날아다니나요?", a: "실내에 작은 새들이 자유롭게 드나드는 것으로 유명해요. 조용히 감상하는 게 매너!" }],
+    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-yc" }],
+    menu: [
+      { id: "m74-1", name: "쌍화차", nameEn: "Ssanghwa Tea", image: "/img/menu-yetchat-a?e=🫖", mentionCount: 8,
+        summary: "한약재를 달인 진한 전통차의 대표 메뉴.",
+        summaryEn: "The classic herbal tonic tea, dark and restorative.",
+        sources: [{ type: "blog", title: "인사동 찻집 후기", url: "https://blog.example.com/insadong-tea" }] },
+    ],
+    fallback: {
+      blogCount: 12, ytCount: 1,
+      sources: [{ type: "blog", title: "인사동 전통찻집 지도", url: "https://blog.example.com/insadong-teamap" }],
+    },
+  },
+  {
+    id: 75, region: "강남", category: "food", themes: ["kpop"],
+    name: "유정식당", nameEn: "Yoojung Sikdang",
+    nameJa: "ユジョン食堂", nameZh: "有情食堂",
+    cuisine: "고기·백반", cuisineEn: "Korean BBQ & home-style meals", cuisineJa: "焼肉・韓国式定食", cuisineZh: "烤肉·家常套餐", rating: 4.2,
+    image: "/img/yoojung1?e=🥓",
+    summary: "BTS가 데뷔 전 연습생 시절부터 다닌 단골집으로 세계적으로 유명해진 논현동 식당. 멤버들이 먹던 구성의 '방탄세트'가 있어 전 세계 팬들의 성지순례 코스가 됨.",
+    summaryEn: "The Nonhyeon-dong eatery world-famous as BTS's pre-debut hangout. The 'Bangtan Set' — the meal the members used to order — makes it a pilgrimage stop for fans from around the globe.",
+    faqs: [{ q: "방탄세트가 뭔가요?", a: "멤버들이 연습생 때 즐겨 먹던 구성을 묶은 세트로, 팬들이 가장 많이 주문하는 메뉴예요." }],
+    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-yj" }],
+    menu: [
+      { id: "m75-1", name: "방탄세트", nameEn: "Bangtan Set", image: "/img/menu-yoojung-a?e=🥓", mentionCount: 15,
+        summary: "고기와 찌개가 함께 나오는 팬 필수 코스.",
+        summaryEn: "Grilled pork and stew combo — the fan-favorite order.",
+        sources: [{ type: "blog", title: "BTS 단골집 방문기", url: "https://blog.example.com/bts-yoojung" }] },
+    ],
+    fallback: {
+      blogCount: 33, ytCount: 8,
+      sources: [{ type: "blog", title: "K팝 성지순례 코스", url: "https://blog.example.com/kpop-pilgrimage" }],
+    },
+  },
+  {
+    id: 76, region: "영도", category: "dessert", themes: ["rooftop"],
+    name: "카페 신기산업", nameEn: "Cafe Singi Sanup",
+    nameJa: "カフェ・シンギ産業", nameZh: "新奇产业咖啡馆",
+    cuisine: "루프탑 카페", cuisineEn: "Rooftop cafe", cuisineJa: "ルーフトップカフェ", cuisineZh: "屋顶咖啡馆", rating: 4.3,
+    image: "/img/singi1?e=🌃",
+    summary: "부산 영도의 공장 건물을 개조한 루프탑 카페. 옥상에서 부산항 대교와 항구의 크레인, 노을과 야경이 한눈에 보여 부산 뷰 맛집으로 꼽히는 후기가 많음.",
+    summaryEn: "A factory-turned-rooftop-cafe on Busan's Yeongdo island. From the roof, the harbor bridge, cranes, sunsets and night views spread out in one panorama — one of Busan's best-view cafes.",
+    faqs: [{ q: "야경은 몇 시가 좋나요?", a: "해질녘에 올라가 노을과 야경을 이어 보는 걸 추천하는 후기가 많아요." }],
+    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=leecoffee-sg" }],
+    menu: [
+      { id: "m76-1", name: "아메리카노", nameEn: "Americano", image: "/img/menu-singi-a?e=☕", mentionCount: 9,
+        summary: "옥상 뷰와 함께하는 기본 메뉴.",
+        summaryEn: "The go-to cup to take up to the rooftop view.",
+        sources: [{ type: "blog", title: "영도 루프탑 후기", url: "https://blog.example.com/yeongdo-rooftop" }] },
+    ],
+    fallback: {
+      blogCount: 18, ytCount: 3,
+      sources: [{ type: "blog", title: "부산 야경 카페 지도", url: "https://blog.example.com/busan-nightview" }],
+    },
+  },
+  {
+    id: 77, region: "구룡포", category: "dessert", themes: ["film"],
+    name: "까멜리아", nameEn: "Camellia",
+    nameJa: "カメリア", nameZh: "山茶花咖啡馆",
+    cuisine: "카페", cuisineEn: "Cafe", cuisineJa: "カフェ", cuisineZh: "咖啡店", rating: 4.2,
+    image: "/img/camellia1?e=🎬",
+    summary: "드라마 '동백꽃 필 무렵'의 동백이네 가게로 쓰인 곳이 실제 카페가 된 포항 구룡포의 명소. 일본인 가옥거리 산책과 함께 드라마 팬들의 필수 코스로 꼽힘.",
+    summaryEn: "The Pohang Guryongpo cafe that served as Dongbaek's shop in the drama 'When the Camellia Blooms.' Paired with the historic Japanese-house street, it's a must for drama fans.",
+    faqs: [{ q: "드라마 소품이 남아 있나요?", a: "촬영 당시의 간판과 분위기가 남아 있어 인증 사진 명소라는 후기가 많아요." }],
+    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-cm" }],
+    menu: [
+      { id: "m77-1", name: "동백꽃 라떼", nameEn: "Camellia Latte", image: "/img/menu-camellia-a?e=☕", mentionCount: 7,
+        summary: "드라마 팬들이 인증 사진과 함께 주문하는 대표 메뉴.",
+        summaryEn: "The signature latte fans order alongside their photo op.",
+        sources: [{ type: "blog", title: "구룡포 까멜리아 후기", url: "https://blog.example.com/guryongpo-camellia" }] },
+    ],
+    fallback: {
+      blogCount: 14, ytCount: 2,
+      sources: [{ type: "blog", title: "동백꽃 촬영지 여행", url: "https://blog.example.com/camellia-tour" }],
     },
   },
 ];
