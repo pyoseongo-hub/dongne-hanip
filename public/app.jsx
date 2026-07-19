@@ -49,6 +49,7 @@ const REGION_COORDS = {
   여수: { lat: 34.7382, lng: 127.7357 },
   영도: { lat: 35.0946, lng: 129.0413 },
   구룡포: { lat: 35.9886, lng: 129.5566 },
+  제기동: { lat: 37.5789, lng: 127.0378 },
 };
 
 function nearestRegion(lat, lng) {
@@ -74,7 +75,7 @@ const REGION_LABELS = {
     남포동: "Nampo-dong", 차이나타운: "Chinatown", 동인동: "Dongin-dong", 동성로: "Dongseongno",
     안지랑: "Anjirang", 선화동: "Seonhwa-dong", 삼성동: "Samseong-dong", 태평동: "Taepyeong-dong",
     충장로: "Chungjang-ro", 신정동: "Sinjeong-dong", 조치원: "Jochiwon", 안성: "Anseong",
-    강릉: "Gangneung", 군산: "Gunsan", 여수: "Yeosu", 영도: "Yeongdo", 구룡포: "Guryongpo" },
+    강릉: "Gangneung", 군산: "Gunsan", 여수: "Yeosu", 영도: "Yeongdo", 구룡포: "Guryongpo", 제기동: "Jegi-dong" },
   ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -85,7 +86,7 @@ const REGION_LABELS = {
     남포동: "南浦洞", 차이나타운: "中華街", 동인동: "東仁洞", 동성로: "東城路",
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
-    강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦" },
+    강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦", 제기동: "祭基洞" },
   zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞",
     명동: "明洞", 종로: "钟路", 강남: "江南", 해운대: "海云台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "银行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -96,7 +97,7 @@ const REGION_LABELS = {
     남포동: "南浦洞", 차이나타운: "中华街", 동인동: "东仁洞", 동성로: "东城路",
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壮路", 신정동: "新亭洞", 조치원: "鸟致院", 안성: "安城",
-    강릉: "江陵", 군산: "群山", 여수: "丽水", 영도: "影岛", 구룡포: "九龙浦" },
+    강릉: "江陵", 군산: "群山", 여수: "丽水", 영도: "影岛", 구룡포: "九龙浦", 제기동: "祭基洞" },
   zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -107,7 +108,7 @@ const REGION_LABELS = {
     남포동: "南浦洞", 차이나타운: "中華街", 동인동: "東仁洞", 동성로: "東城路",
     안지랑: "安吉郎", 선화동: "宣化洞", 삼성동: "三省洞", 태평동: "太平洞",
     충장로: "忠壯路", 신정동: "新亭洞", 조치원: "鳥致院", 안성: "安城",
-    강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦" },
+    강릉: "江陵", 군산: "群山", 여수: "麗水", 영도: "影島", 구룡포: "九龍浦", 제기동: "祭基洞" },
 };
 function regionLabel(rg, lang) {
   if (lang === "ko") return rg;
@@ -180,6 +181,7 @@ const REGION_TREE = [
       { name: "마포구", nameEn: "Mapo-gu", nameJa: "麻浦区", nameZh: "麻浦区", nameZhTW: "麻浦區", dongs: ["연남동", "망원동"] },
       { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["을지로", "명동"] },
       { name: "종로구", nameEn: "Jongno-gu", nameJa: "鍾路区", nameZh: "钟路区", nameZhTW: "鍾路區", dongs: ["종로"] },
+      { name: "동대문구", nameEn: "Dongdaemun-gu", nameJa: "東大門区", nameZh: "东大门区", nameZhTW: "東大門區", dongs: ["제기동"] },
       { name: "강남구", nameEn: "Gangnam-gu", nameJa: "江南区", nameZh: "江南区", nameZhTW: "江南區", dongs: ["강남"] },
       { name: "영등포구", nameEn: "Yeongdeungpo-gu", nameJa: "永登浦区", nameZh: "永登浦区", nameZhTW: "永登浦區", dongs: ["영등포", "여의도"] },
     ] },
@@ -288,6 +290,7 @@ const CATEGORIES = [
   { key: "all", emoji: "" },
   { key: "food", emoji: "🍜" },
   { key: "dessert", emoji: "🍰" },
+  { key: "market", emoji: "🏮" },
   { key: "vegan", emoji: "🌿" },
   { key: "hansik", emoji: "🏺" },
   { key: "tea", emoji: "🍵" },
@@ -296,18 +299,18 @@ const CATEGORIES = [
   { key: "film", emoji: "🎬" },
 ];
 const CATEGORY_LABELS = {
-  ko: { all: "전체", food: "음식", dessert: "디저트·카페", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
-  en: { all: "All", food: "Food", dessert: "Dessert & Cafe", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
-  ja: { all: "すべて", food: "食事", dessert: "デザート・カフェ", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
-  zh: { all: "全部", food: "美食", dessert: "甜点·咖啡", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
-  zhTW: { all: "全部", food: "美食", dessert: "甜點·咖啡", vegan: "純素", hansik: "傳統韓餐", tea: "傳統茶", rooftop: "屋頂夜景", kpop: "愛豆常去", film: "影視取景地" },
-  es: { all: "Todo", food: "Comida", dessert: "Postres y café", vegan: "Vegano", hansik: "Tradicional", tea: "Té coreano", rooftop: "Azotea", kpop: "Sitios K-pop", film: "Locaciones" },
-  fr: { all: "Tout", food: "Plats", dessert: "Desserts & café", vegan: "Végane", hansik: "Traditionnel", tea: "Thé coréen", rooftop: "Rooftop", kpop: "Adresses K-pop", film: "Lieux de tournage" },
-  de: { all: "Alle", food: "Essen", dessert: "Dessert & Café", vegan: "Vegan", hansik: "Traditionell", tea: "Teehaus", rooftop: "Rooftop", kpop: "K-pop-Spots", film: "Drehorte" },
-  vi: { all: "Tất cả", food: "Món ăn", dessert: "Tráng miệng & cà phê", vegan: "Thuần chay", hansik: "Truyền thống", tea: "Trà truyền thống", rooftop: "Sân thượng", kpop: "Quán idol hay ghé", film: "Bối cảnh phim" },
-  th: { all: "ทั้งหมด", food: "อาหาร", dessert: "ของหวาน & คาเฟ่", vegan: "วีแกน", hansik: "อาหารดั้งเดิม", tea: "ชาเกาหลี", rooftop: "รูฟท็อป", kpop: "ร้านโปรดไอดอล", film: "โลเคชั่นถ่ายทำ" },
-  ru: { all: "Все", food: "Еда", dessert: "Десерты и кофе", vegan: "Веган", hansik: "Традиционная", tea: "Чайная", rooftop: "Терраса", kpop: "K-pop места", film: "Места съёмок" },
-  id: { all: "Semua", food: "Makanan", dessert: "Dessert & kafe", vegan: "Vegan", hansik: "Tradisional", tea: "Teh tradisional", rooftop: "Rooftop", kpop: "Langganan idol", film: "Lokasi syuting" },
+  ko: { all: "전체", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
+  en: { all: "All", food: "Food", dessert: "Dessert & Cafe", market: "Markets", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
+  ja: { all: "すべて", food: "食事", dessert: "デザート・カフェ", market: "伝統市場", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
+  zh: { all: "全部", food: "美食", dessert: "甜点·咖啡", market: "传统市场", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
+  zhTW: { all: "全部", food: "美食", dessert: "甜點·咖啡", market: "傳統市場", vegan: "純素", hansik: "傳統韓餐", tea: "傳統茶", rooftop: "屋頂夜景", kpop: "愛豆常去", film: "影視取景地" },
+  es: { all: "Todo", food: "Comida", dessert: "Postres y café", market: "Mercados", vegan: "Vegano", hansik: "Tradicional", tea: "Té coreano", rooftop: "Azotea", kpop: "Sitios K-pop", film: "Locaciones" },
+  fr: { all: "Tout", food: "Plats", dessert: "Desserts & café", market: "Marchés", vegan: "Végane", hansik: "Traditionnel", tea: "Thé coréen", rooftop: "Rooftop", kpop: "Adresses K-pop", film: "Lieux de tournage" },
+  de: { all: "Alle", food: "Essen", dessert: "Dessert & Café", market: "Märkte", vegan: "Vegan", hansik: "Traditionell", tea: "Teehaus", rooftop: "Rooftop", kpop: "K-pop-Spots", film: "Drehorte" },
+  vi: { all: "Tất cả", food: "Món ăn", dessert: "Tráng miệng & cà phê", market: "Chợ truyền thống", vegan: "Thuần chay", hansik: "Truyền thống", tea: "Trà truyền thống", rooftop: "Sân thượng", kpop: "Quán idol hay ghé", film: "Bối cảnh phim" },
+  th: { all: "ทั้งหมด", food: "อาหาร", dessert: "ของหวาน & คาเฟ่", market: "ตลาดดั้งเดิม", vegan: "วีแกน", hansik: "อาหารดั้งเดิม", tea: "ชาเกาหลี", rooftop: "รูฟท็อป", kpop: "ร้านโปรดไอดอล", film: "โลเคชั่นถ่ายทำ" },
+  ru: { all: "Все", food: "Еда", dessert: "Десерты и кофе", market: "Рынки", vegan: "Веган", hansik: "Традиционная", tea: "Чайная", rooftop: "Терраса", kpop: "K-pop места", film: "Места съёмок" },
+  id: { all: "Semua", food: "Makanan", dessert: "Dessert & kafe", market: "Pasar tradisional", vegan: "Vegan", hansik: "Tradisional", tea: "Teh tradisional", rooftop: "Rooftop", kpop: "Langganan idol", film: "Lokasi syuting" },
 };
 function categoryLabel(key, lang) {
   const tbl = CATEGORY_LABELS[lang] || CATEGORY_LABELS.en;
