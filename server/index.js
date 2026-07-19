@@ -127,8 +127,12 @@ async function enrichRestaurant(seed) {
 
   const { fallback, ...rest } = seed;
   const anyBlog = Boolean(blog) || Boolean(daum);
+  // 유튜브 키가 있으면 카드 이미지를 관련 영상의 실제 썸네일로 교체한다.
+  // (영상 원본이 아니라 유튜브가 공개 제공하는 썸네일 주소만 사용)
+  const ytThumb = yt && yt.items.length > 0 ? yt.items[0].thumbnail : null;
   return {
     ...rest,
+    image: ytThumb || rest.image,
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
     ytCount: yt ? yt.total : fallback.ytCount,
