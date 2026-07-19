@@ -34,6 +34,11 @@ app.get("/img/:seed", (req, res) => {
   res.set("Content-Type", "image/svg+xml").set("Cache-Control", "public, max-age=86400").send(svg);
 });
 
+// 각 API가 마지막으로 실패한 이유를 기억해 뒀다가 /api/health에서 보여준다.
+// (키는 넣었는데 결과가 안 바뀔 때, 무엇이 문제인지 브라우저에서 바로 확인하기 위함)
+const lastErrors = { naver: null, kakao: null, youtube: null };
+const lastSuccess = { naver: null, kakao: null, youtube: null };
+
 // 서버와 API 키 설정 상태 확인용
 app.get("/api/health", (req, res) => {
   res.json({
@@ -41,6 +46,8 @@ app.get("/api/health", (req, res) => {
     naverConfigured: naverConfigured(),
     kakaoConfigured: kakaoConfigured(),
     youtubeConfigured: youtubeConfigured(),
+    lastSuccess,
+    lastErrors,
   });
 });
 
@@ -100,22 +107,28 @@ async function enrichRestaurant(seed) {
   if (naverConfigured()) {
     try {
       blog = await searchBlog(query, 5);
+      lastSuccess.naver = new Date().toISOString();
     } catch (err) {
       console.error(`[네이버 검색 실패] ${query}:`, err.message);
+      lastErrors.naver = `${new Date().toISOString()} ${String(err.message).slice(0, 300)}`;
     }
   }
   if (kakaoConfigured()) {
     try {
       daum = await searchDaumBlog(query, 5);
+      lastSuccess.kakao = new Date().toISOString();
     } catch (err) {
       console.error(`[다음 검색 실패] ${query}:`, err.message);
+      lastErrors.kakao = `${new Date().toISOString()} ${String(err.message).slice(0, 300)}`;
     }
   }
   if (youtubeConfigured()) {
     try {
       yt = await searchVideos(query, 5);
+      lastSuccess.youtube = new Date().toISOString();
     } catch (err) {
       console.error(`[유튜브 검색 실패] ${query}:`, err.message);
+      lastErrors.youtube = `${new Date().toISOString()} ${String(err.message).slice(0, 300)}`;
     }
   }
 
