@@ -357,6 +357,7 @@ const MARKET_GUIDE = {
     "🎟️ 온누리상품권(모바일·카드형)으로 전통시장에서 할인 구매·결제 가능",
     "🏧 현금이 없으면 시장 입구나 주변 편의점 ATM을 이용하세요",
     "🪙 일부 시장은 현금을 엽전·토큰으로 바꿔 쓰기도 해요 (예: 통인시장 엽전도시락)",
+    "🏦 지역화폐(부산 동백전·대전 온통대전 등)를 충전해 쓰면 시장에서 캐시백·할인을 받아요",
   ] },
   en: { title: "Paying at the market", tips: [
     "💵 Bring cash for small stalls — some vendors don't take cards",
@@ -364,6 +365,7 @@ const MARKET_GUIDE = {
     "🎟️ Onnuri gift certificates (app/card) give discounts at traditional markets",
     "🏧 No cash? Use ATMs at the market entrance or nearby convenience stores",
     "🪙 Some markets swap cash for tokens ('yeopjeon' coins) — e.g., Tongin Market's token lunchbox",
+    "🏦 Regional currency cards/apps (e.g., Busan Dongbaekjeon) give cashback at local markets",
   ] },
   ja: { title: "市場での支払い案内", tips: [
     "💵 屋台や少額は現金が便利 — カード不可の店もあります",
@@ -371,6 +373,7 @@ const MARKET_GUIDE = {
     "🎟️ オンヌリ商品券(アプリ・カード式)で伝統市場をお得に利用",
     "🏧 現金がなければ市場入口や近くのコンビニATMを利用",
     "🪙 現金を「葉銭」トークンに替えて使う市場もあります(例:通仁市場の葉銭弁当)",
+    "🏦 地域通貨(釜山トンベクチョン等)をチャージすると市場でキャッシュバック・割引",
   ] },
   zh: { title: "市场支付·使用指南", tips: [
     "💵 小摊和小额建议用现金 — 有些摊位不收卡",
@@ -378,6 +381,7 @@ const MARKET_GUIDE = {
     "🎟️ Onnuri商品券(App/卡)可在传统市场折扣消费",
     "🏧 没现金时可用市场入口或附近便利店的ATM",
     "🪙 有些市场把现金换成代币'叶钱'使用(如通仁市场的代币便当)",
+    "🏦 地方货币(如釜山冬柏电子钱包)充值后在市场可享返现·折扣",
   ] },
   zhTW: { title: "市場支付·使用指南", tips: [
     "💵 小攤與小額建議用現金 — 有些攤位不收卡",
@@ -385,6 +389,7 @@ const MARKET_GUIDE = {
     "🎟️ Onnuri商品券(App/卡)可在傳統市場折扣消費",
     "🏧 沒現金時可用市場入口或附近便利商店的ATM",
     "🪙 有些市場把現金換成代幣「葉錢」使用(如通仁市場的代幣便當)",
+    "🏦 地方貨幣(如釜山冬柏電子錢包)儲值後在市場可享回饋·折扣",
   ] },
   es: { title: "Pagar en el mercado", tips: [
     "💵 Lleva efectivo para los puestos pequeños; algunos no aceptan tarjeta",
@@ -392,6 +397,7 @@ const MARKET_GUIDE = {
     "🎟️ Los vales Onnuri (app/tarjeta) dan descuentos en mercados tradicionales",
     "🏧 ¿Sin efectivo? Usa cajeros en la entrada o tiendas cercanas",
     "🪙 Algunos mercados cambian efectivo por fichas ('yeopjeon') — p. ej., el mercado Tongin",
+    "🏦 Monedas locales (p. ej., Dongbaekjeon de Busan) dan reembolso en los mercados",
   ] },
   fr: { title: "Payer au marché", tips: [
     "💵 Prévoyez du liquide pour les petits stands ; certains refusent la carte",
@@ -399,6 +405,7 @@ const MARKET_GUIDE = {
     "🎟️ Les bons Onnuri (appli/carte) offrent des réductions dans les marchés",
     "🏧 Pas de liquide ? Distributeurs à l'entrée ou en supérette proche",
     "🪙 Certains marchés échangent l'argent contre des jetons ('yeopjeon') — ex. marché Tongin",
+    "🏦 Les monnaies locales (ex. Dongbaekjeon de Busan) offrent du cashback sur les marchés",
   ] },
   de: { title: "Bezahlen auf dem Markt", tips: [
     "💵 Bargeld für kleine Stände mitnehmen – manche nehmen keine Karte",
@@ -406,6 +413,7 @@ const MARKET_GUIDE = {
     "🎟️ Onnuri-Gutscheine (App/Karte) bieten Rabatte auf traditionellen Märkten",
     "🏧 Kein Bargeld? Geldautomaten am Eingang oder im nahen Kiosk",
     "🪙 Manche Märkte tauschen Bargeld gegen 'Yeopjeon'-Münzen (z. B. Tongin-Markt)",
+    "🏦 Regionalwährungen (z. B. Busan Dongbaekjeon) geben Cashback auf Märkten",
   ] },
   vi: { title: "Thanh toán ở chợ", tips: [
     "💵 Mang tiền mặt cho quầy nhỏ — vài nơi không nhận thẻ",
@@ -413,6 +421,7 @@ const MARKET_GUIDE = {
     "🎟️ Phiếu Onnuri (app/thẻ) được giảm giá ở chợ truyền thống",
     "🏧 Hết tiền mặt? Dùng ATM ở cổng chợ hoặc cửa hàng tiện lợi gần đó",
     "🪙 Vài chợ đổi tiền mặt lấy xu token ('yeopjeon') — vd: chợ Tongin",
+    "🏦 Tiền địa phương (vd: Dongbaekjeon Busan) nạp vào được hoàn tiền tại chợ",
   ] },
   th: { title: "การชำระเงินในตลาด", tips: [
     "💵 พกเงินสดสำหรับแผงเล็ก — บางร้านไม่รับบัตร",
@@ -420,6 +429,7 @@ const MARKET_GUIDE = {
     "🎟️ คูปอง Onnuri (แอป/บัตร) ลดราคาในตลาดดั้งเดิม",
     "🏧 ไม่มีเงินสด? ใช้ ATM ที่ทางเข้าตลาดหรือร้านสะดวกซื้อใกล้ๆ",
     "🪙 บางตลาดแลกเงินสดเป็นเหรียญโทเคน ('ยอบจอน') — เช่น ตลาดทงอิน",
+    "🏦 เงินท้องถิ่น (เช่น Dongbaekjeon ปูซาน) เติมแล้วได้เงินคืนที่ตลาด",
   ] },
   ru: { title: "Оплата на рынке", tips: [
     "💵 Берите наличные для мелких лавок — карту принимают не везде",
@@ -427,6 +437,7 @@ const MARKET_GUIDE = {
     "🎟️ Сертификаты Onnuri (прил./карта) дают скидки на традиционных рынках",
     "🏧 Нет наличных? Банкоматы у входа или в ближайшем магазине",
     "🪙 На некоторых рынках наличные меняют на жетоны ('ёпчон') — напр., рынок Тонин",
+    "🏦 Местные валюты (напр., Dongbaekjeon в Пусане) дают кэшбэк на рынках",
   ] },
   id: { title: "Pembayaran di pasar", tips: [
     "💵 Bawa uang tunai untuk kios kecil — sebagian tak menerima kartu",
@@ -434,6 +445,7 @@ const MARKET_GUIDE = {
     "🎟️ Kupon Onnuri (app/kartu) memberi diskon di pasar tradisional",
     "🏧 Tak ada tunai? Pakai ATM di pintu masuk atau minimarket terdekat",
     "🪙 Beberapa pasar menukar tunai dengan token ('yeopjeon') — mis. Pasar Tongin",
+    "🏦 Mata uang lokal (mis. Dongbaekjeon Busan) beri cashback di pasar",
   ] },
 };
 function marketGuide(lang) { return MARKET_GUIDE[lang] || MARKET_GUIDE.en; }
