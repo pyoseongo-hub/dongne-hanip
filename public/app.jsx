@@ -518,6 +518,23 @@ const VIDEO_LABELS = {
 function videoLabel(lang) { return VIDEO_LABELS[lang] || VIDEO_LABELS.en; }
 function youtubeSearchUrl(query) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); }
 
+// 일부 섹션은 검색 링크 대신 '공식 유튜브 채널'을 고정한다(사용자 요청). 채널은 삭제될 일이 거의 없어 안전.
+// 섹션 순서(0~4)대로: 0 공항→시내(철도)=AREX 공식, 1 교통카드=T-money 공식. 나머지는 null→검색 링크.
+const GUIDE_OFFICIAL_VIDEOS = [
+  "https://www.youtube.com/channel/UCW_kLWMAuHLLcUOzcPH7EYw", // AREX 공항철도 공식 채널
+  "https://www.youtube.com/playtmoney",                       // 티머니(T-money) 공식 채널
+  null, // 유심·eSIM (검색 링크)
+  null, // 환전 (검색 링크)
+  null, // 앱 (검색 링크)
+];
+// 인천공항 공식 채널(참고용): https://www.youtube.com/c/IncheonAirport
+const OFFICIAL_LABELS = {
+  ko: "공식 채널 영상 보기", en: "Official channel video", ja: "公式チャンネルの動画", zh: "官方频道视频", zhTW: "官方頻道影片",
+  es: "Vídeo del canal oficial", fr: "Vidéo de la chaîne officielle", de: "Video des offiziellen Kanals",
+  vi: "Video kênh chính thức", th: "วิดีโอช่องทางการ", ru: "Видео официального канала", id: "Video kanal resmi",
+};
+function officialLabel(lang) { return OFFICIAL_LABELS[lang] || OFFICIAL_LABELS.en; }
+
 // 각 섹션: 큰 이모지(icon) + 제목(title) + 한 줄 요약(summary)은 항상 보이고,
 // 자세한 내용(details)·설명 영상(videoQuery)은 눌렀을 때만 펼쳐진다 — 글이 길어 생기는 피로감을 줄임.
 const ARRIVAL_GUIDE = {
@@ -1303,8 +1320,11 @@ function ClampText({ text, lang, lines, style }) {
 
 // ✈️ 도착 가이드 한 섹션 — 큰 이모지 + 제목 + 한 줄 요약은 항상 보이고,
 // 누르면 자세한 내용이 펼쳐진다 (글을 몰라도 이모지로 무슨 항목인지 짐작 가능).
-function GuideSection({ section, lang, defaultOpen }) {
+function GuideSection({ section, lang, defaultOpen, officialVideo }) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
+  // 공식 채널이 지정돼 있으면 그 링크를, 없으면 검색 링크를 쓴다.
+  const videoHref = officialVideo || (section.videoQuery ? youtubeSearchUrl(section.videoQuery) : null);
+  const videoText = officialVideo ? officialLabel(lang) : videoLabel(lang);
   // 헤더(제목 줄)만 여닫는 버튼으로 두고, 펼친 내용(상세·영상 링크)은 그 아래 별도 영역에 둔다.
   // (버튼 안에 링크 <a>를 넣으면 안 되므로 분리)
   return (
@@ -1329,14 +1349,16 @@ function GuideSection({ section, lang, defaultOpen }) {
               </div>
             ))}
           </div>
-          {section.videoQuery && (
+          {videoHref && (
             <a
-              href={youtubeSearchUrl(section.videoQuery)}
+              href={videoHref}
               target="_blank" rel="noopener noreferrer"
               className="flex items-center"
               style={{ marginTop: 12, marginLeft: 40, gap: 7, width: "fit-content", borderRadius: 999, padding: "7px 13px", background: "#FF0000", color: "#fff", textDecoration: "none", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, fontWeight: 700 }}
             >
-              <span style={{ fontSize: 12 }}>▶</span>{videoLabel(lang)}<span style={{ fontSize: 10, opacity: 0.85 }}>↗</span>
+              <span style={{ fontSize: 12 }}>▶</span>{videoText}
+              {officialVideo && <span style={{ fontSize: 10, background: "rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 6px" }}>✓</span>}
+              <span style={{ fontSize: 10, opacity: 0.85 }}>↗</span>
             </a>
           )}
         </div>
@@ -1359,7 +1381,7 @@ function ArrivalGuideScreen({ lang, onClose }) {
       </div>
       <div style={{ padding: "16px 16px 40px" }}>
         <p style={{ margin: "0 0 16px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: COLORS.gray }}>{g.intro}</p>
-        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} />)}
+        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} officialVideo={GUIDE_OFFICIAL_VIDEOS[i]} />)}
       </div>
     </div>
   );
