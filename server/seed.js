@@ -18,10 +18,6 @@ export const SEED_RESTAURANTS = [
       { q: "웨이팅이 얼마나 되나요?", a: "평일 점심 기준 약 15~20분, 주말은 더 길어질 수 있다는 후기가 많아요." },
       { q: "혼밥하기 괜찮은가요?", a: "1인용 뼈해장국 메뉴가 있어 혼자 방문하는 손님도 많다는 후기가 다수예요." },
     ],
-    influencers: [
-      { name: "푸드튜버 김맛있", type: "youtube", mentionCount: 3, url: "https://youtube.example.com/watch?v=kimmasit" },
-      { name: "먹스타그램 박한입", type: "blog", mentionCount: 2, url: "https://blog.example.com/parkhanip" },
-    ],
     menu: [
       { id: "m1-1", name: "감자탕 (중)", nameEn: "Gamjatang (Medium)", image: "/img/menu-gamjatang-a?e=🍲", mentionCount: 21,
         summary: "이 집의 시그니처 메뉴. 등뼈에 붙은 살이 푸짐하고 국물이 진하다는 후기가 많음.",
@@ -54,9 +50,6 @@ export const SEED_RESTAURANTS = [
       { q: "노트북 작업하기 좋은가요?", a: "카페라기보다 구경하고 사진 찍는 공간에 가까워 오래 머무르긴 애매하다는 의견이 있어요." },
       { q: "빵도 파나요?", a: "베이커리 메뉴와 브런치류를 함께 판다는 후기가 있어요." },
     ],
-    influencers: [
-      { name: "카페투어 이커피", type: "youtube", mentionCount: 5, url: "https://youtube.example.com/watch?v=leecoffee" },
-    ],
     menu: [
       { id: "m2-1", name: "카페라떼", nameEn: "Cafe Latte", image: "/img/menu-latte-a?e=☕", mentionCount: 33,
         summary: "공간 구경과 함께 가장 많이 주문되는 기본 메뉴라는 후기가 많음.",
@@ -85,7 +78,6 @@ export const SEED_RESTAURANTS = [
     summary: "성수동에서 오래된 족발 노포. 쫄깃한 껍질과 잡내 없는 속살로 단골이 많고, 저녁에는 포장 손님이 줄을 선다는 언급이 반복적으로 등장.",
     summaryEn: "A long-standing jokbal spot in Seongsu. Chewy skin and clean-tasting meat keep regulars coming, with repeated mentions of takeout lines in the evening.",
     faqs: [{ q: "포장 주문이 되나요?", a: "포장 손님이 많고, 미리 전화 주문하면 대기를 줄일 수 있다는 후기가 많아요." }],
-    influencers: [{ name: "누들탐험대 최라멘", type: "blog", mentionCount: 1, url: "https://blog.example.com/choiramen" }],
     menu: [
       { id: "m3-1", name: "족발 (중)", nameEn: "Jokbal (Medium)", image: "/img/menu-jokbal-a?e=🍖", mentionCount: 16,
         summary: "가장 기본이자 인기 메뉴. 껍질의 쫄깃함에 대한 호평이 많다는 후기가 있음.",
@@ -111,7 +103,6 @@ export const SEED_RESTAURANTS = [
     summary: "미쉐린 가이드에 이름을 올린 적 있는 연남동의 유명 태국 음식점. 현지 맛에 가깝다는 평가가 많고 식사 시간대 웨이팅 언급이 다수.",
     summaryEn: "A famous Thai restaurant in Yeonnam that has appeared in the Michelin Guide. Reviews call it close to authentic, with frequent mentions of mealtime waits.",
     faqs: [{ q: "웨이팅이 긴가요?", a: "주말 식사 시간대에는 대기가 길어 예약이나 이른 방문을 추천하는 후기가 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=jungtteok" }],
     menu: [
       { id: "m4-1", name: "뿌팟퐁커리", nameEn: "Poo Pad Pong Curry", image: "/img/menu-thai-a?e=🦀", mentionCount: 14,
         summary: "이 집의 대표 메뉴로 꼽히는 게 커리 볶음. 밥과 함께 먹는 조합을 추천하는 후기가 많음.",
@@ -133,10 +124,6 @@ export const SEED_RESTAURANTS = [
     summary: "을지로 노가리골목을 대표하는 노포 호프. 저녁이면 골목 야장 자리가 가득 차고, 퇴근 후 방문 후기가 특히 많음.",
     summaryEn: "An iconic old-school hof on Euljiro's nogari alley. The outdoor alley seats fill up every evening, especially with after-work crowds.",
     faqs: [{ q: "예약이 되나요?", a: "예약은 받지 않고 선착순 입장이라는 후기가 대부분이에요." }],
-    influencers: [
-      { name: "힙지로탐방 한노포", type: "youtube", mentionCount: 4, url: "https://youtube.example.com/watch?v=hannopo" },
-      { name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji" },
-    ],
     menu: [
       { id: "m5-1", name: "노가리 구이", nameEn: "Grilled Nogari", image: "/img/menu-nogari-a?e=🐟", mentionCount: 19,
         summary: "골목의 상징 같은 안주. 마요네즈·고추장 소스 조합이 인기라는 후기가 많음.",
@@ -161,7 +148,6 @@ export const SEED_RESTAURANTS = [
     summary: "직접 만든 수제 햄과 샤퀴테리로 유명해진 망원동 델리. 파스트라미 샌드위치가 대표 메뉴로 꼽히며 주말에는 웨이팅 언급이 있음.",
     summaryEn: "A Mangwon deli famous for house-cured hams and charcuterie. The pastrami sandwich is the standout order, with weekend waits mentioned.",
     faqs: [{ q: "샌드위치 말고 햄만 살 수도 있나요?", a: "수제 햄과 소시지를 따로 판매해 장 보러 방문했다는 후기도 있어요." }],
-    influencers: [{ name: "월드푸드 남타코", type: "blog", mentionCount: 1, url: "https://blog.example.com/namtaco" }],
     menu: [
       { id: "m6-1", name: "파스트라미 샌드위치", nameEn: "Pastrami Sandwich", image: "/img/menu-deli-a?e=🥪", mentionCount: 11,
         summary: "가장 많이 언급되는 대표 메뉴. 두툼한 파스트라미 양에 대한 호평이 많음.",
@@ -185,9 +171,6 @@ export const SEED_RESTAURANTS = [
     faqs: [
       { q: "대표 메뉴가 뭔가요?", a: "슈가파우더를 산처럼 쌓은 팡도르가 시그니처라는 후기가 압도적으로 많아요." },
       { q: "자리가 많은가요?", a: "공간은 넓지만 주말엔 붐벼서 오픈 직후 방문을 추천하는 후기가 많아요." },
-    ],
-    influencers: [
-      { name: "카페투어 이커피", type: "youtube", mentionCount: 4, url: "https://youtube.example.com/watch?v=leecoffee2" },
     ],
     menu: [
       { id: "m7-1", name: "팡도르", nameEn: "Pandoro", image: "/img/menu-onion-a?e=🍞", mentionCount: 28,
@@ -219,9 +202,6 @@ export const SEED_RESTAURANTS = [
     faqs: [
       { q: "스콘 종류가 많나요?", a: "시즌마다 바뀌는 스콘이 십여 종씩 진열된다는 후기가 많아요." },
     ],
-    influencers: [
-      { name: "먹스타그램 박한입", type: "blog", mentionCount: 2, url: "https://blog.example.com/parkhanip2" },
-    ],
     menu: [
       { id: "m8-1", name: "버터 스콘", nameEn: "Butter Scone", image: "/img/menu-layered-a?e=🧈", mentionCount: 17,
         summary: "가장 기본이자 인기라는 후기가 많은 메뉴. 클로티드 크림·잼 조합 추천이 많음.",
@@ -244,9 +224,6 @@ export const SEED_RESTAURANTS = [
     summaryEn: "An iconic Euljiro cafe styled like an old herbal-medicine shop, tucked in a narrow alley. Its hand-drip coffee and retro mood make it a staple of every 'Hipjiro' itinerary.",
     faqs: [
       { q: "찾기 어렵다던데 사실인가요?", a: "골목 안쪽에 숨어 있어 지도를 켜고 천천히 찾아가야 한다는 후기가 많아요." },
-    ],
-    influencers: [
-      { name: "힙지로탐방 한노포", type: "youtube", mentionCount: 3, url: "https://youtube.example.com/watch?v=hannopo2" },
     ],
     menu: [
       { id: "m9-1", name: "핸드드립 커피", nameEn: "Hand-drip Coffee", image: "/img/menu-hanyak-a?e=☕", mentionCount: 15,
@@ -271,9 +248,6 @@ export const SEED_RESTAURANTS = [
     faqs: [
       { q: "포장만 되나요?", a: "컵 티라미수라 테이크아웃해서 시장 구경하며 먹는 후기가 많아요." },
     ],
-    influencers: [
-      { name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip3" },
-    ],
     menu: [
       { id: "m10-1", name: "클래식 티라미수", nameEn: "Classic Tiramisu", image: "/img/menu-tiramisu-a?e=🍰", mentionCount: 13,
         summary: "가장 많이 언급되는 기본 메뉴. 진한 마스카포네 크림에 대한 호평이 많음.",
@@ -297,7 +271,6 @@ export const SEED_RESTAURANTS = [
     summary: "1966년부터 이어진 명동의 칼국수 명가. 진한 닭 육수 칼국수와 왕만두로 미쉐린 빕구르망에 여러 해 이름을 올렸고, 외국인 관광객 후기도 압도적으로 많음.",
     summaryEn: "Myeongdong's kalguksu institution since 1966. Its rich chicken-broth noodles and king dumplings have earned repeated Michelin Bib Gourmand nods, with countless reviews from international visitors.",
     faqs: [{ q: "마늘 김치가 맵다던데요?", a: "마늘이 강한 김치가 유명해서 호불호 언급이 많아요. 매운 게 부담이면 조금씩 맛보길 추천하는 후기가 많습니다." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-md" }],
     menu: [
       { id: "m11-1", name: "칼국수", nameEn: "Kalguksu", image: "/img/menu-kyoja-a?e=🍜", mentionCount: 25,
         summary: "진한 육수와 만두 고명이 올라가는 대표 메뉴. 곱빼기처럼 양이 많다는 후기가 많음.",
@@ -319,7 +292,6 @@ export const SEED_RESTAURANTS = [
     summary: "경복궁 옆 한옥에서 삼계탕 한 그릇으로 전국구가 된 노포. 역대 대통령 단골집으로 유명하고, 여름 복날이면 줄이 골목을 감싼다는 후기가 많음.",
     summaryEn: "A hanok-style institution beside Gyeongbokgung Palace, nationally famous for one dish: samgyetang. Known as a favorite of former presidents, with lines wrapping the alley on summer boknal days.",
     faqs: [{ q: "웨이팅이 긴가요?", a: "복날과 주말 점심은 대기가 길어 오픈 직후나 늦은 오후 방문을 추천하는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 2, url: "https://blog.example.com/parkhanip-ts" }],
     menu: [
       { id: "m12-1", name: "삼계탕", nameEn: "Samgyetang", image: "/img/menu-samgye-a?e=🍲", mentionCount: 22,
         summary: "인삼·찹쌀을 채운 닭 한 마리가 통째로 나오는 대표 메뉴.",
@@ -341,7 +313,6 @@ export const SEED_RESTAURANTS = [
     summary: "광장시장을 대표하는 빈대떡 노포. 즉석에서 갈아 부치는 두툼한 녹두빈대떡으로 시장 구경 코스에 빠지지 않고, 외국 방송에도 여러 번 소개됨.",
     summaryEn: "Gwangjang Market's signature bindaetteok stall, grinding mung beans fresh on the spot. A fixture of every market food tour and featured on international TV more than once.",
     faqs: [{ q: "자리가 있나요?", a: "노점 테이블이라 붐비는 시간엔 합석이 기본이라는 후기가 많아요. 그것도 시장의 재미!" }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 3, url: "https://youtube.example.com/watch?v=kimmasit-gj" }],
     menu: [
       { id: "m13-1", name: "녹두빈대떡", nameEn: "Mung-bean Bindaetteok", image: "/img/menu-bindae-a?e=🥞", mentionCount: 18,
         summary: "기름에 바삭하게 부쳐 나오는 대표 메뉴. 막걸리와의 조합 언급이 많음.",
@@ -363,7 +334,6 @@ export const SEED_RESTAURANTS = [
     summary: "오픈런 문화를 만든 베이글 열풍의 진원지. 영국 감성 인테리어와 쪽파 크림치즈 베이글로 SNS를 뒤덮었고, 평일에도 대기 언급이 이어짐.",
     summaryEn: "Ground zero of Korea's bagel craze and its 'open run' queues. British-styled interiors and the spring-onion cream-cheese bagel took over social media, with waits reported even on weekdays.",
     faqs: [{ q: "웨이팅을 줄이려면?", a: "오픈 전 도착하거나 평일 늦은 오후가 그나마 낫다는 후기가 많아요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 3, url: "https://youtube.example.com/watch?v=leecoffee-lbm" }],
     menu: [
       { id: "m14-1", name: "쪽파 베이글", nameEn: "Spring Onion Bagel", image: "/img/menu-bagel-a?e=🥯", mentionCount: 24,
         summary: "쪽파 크림치즈를 듬뿍 바른 시그니처. SNS 인증 사진 단골 메뉴.",
@@ -385,7 +355,6 @@ export const SEED_RESTAURANTS = [
     summary: "선릉 직장인들의 점심 성지로 불리는 순대국 맛집. 잡내 없이 깔끔한 국물로 점심시간마다 긴 줄이 서고, '강남 순대국 1등' 언급이 자주 등장.",
     summaryEn: "A lunchtime pilgrimage spot for Seolleung office workers. Its clean, rich sundae-gukbap draws long midday lines and frequent 'best in Gangnam' mentions.",
     faqs: [{ q: "점심 줄이 긴가요?", a: "12시 전후는 대기가 길어 11시대 방문을 추천하는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-nm" }],
     menu: [
       { id: "m15-1", name: "순대국", nameEn: "Sundae-gukbap", image: "/img/menu-sundae-a?e=🥣", mentionCount: 19,
         summary: "토렴한 밥과 푸짐한 건더기의 대표 메뉴. 새우젓 간 추천 언급이 많음.",
@@ -409,7 +378,6 @@ export const SEED_RESTAURANTS = [
     summary: "1964년부터 이어진 부산 대표 갈비 노포. 넓은 마당의 숯불 갈비로 부산 방문 필수 코스로 꼽히며, 유명인 방문 후기도 많음.",
     summaryEn: "Busan's landmark galbi house since 1964. Charcoal-grilled beef ribs in a huge garden setting make it a must-visit on any Busan itinerary, with plenty of celebrity-visit mentions.",
     faqs: [{ q: "예약이 되나요?", a: "대기가 길기로 유명해 예약이나 이른 저녁 방문을 추천하는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-bs" }],
     menu: [
       { id: "m16-1", name: "암소갈비", nameEn: "Amso Galbi", image: "/img/menu-galbi-a?e=🥩", mentionCount: 20,
         summary: "숯불에 구워 먹는 대표 메뉴. 마지막 갈비 양념 볶음밥 언급이 많음.",
@@ -431,7 +399,6 @@ export const SEED_RESTAURANTS = [
     summary: "부산을 대표하는 동네 빵집에서 전국구가 된 베이커리. 학원전(옛날 카스텔라)과 슈크림빵이 시그니처로, '부산 3대 빵집' 언급에 빠지지 않음.",
     summaryEn: "A neighborhood bakery that grew into one of Busan's most famous. Its hagwonjeon castella and choux cream buns are signatures, and it never misses a 'top 3 Busan bakeries' list.",
     faqs: [{ q: "대표 빵이 뭔가요?", a: "학원전과 슈크림빵을 기본으로 꼽는 후기가 가장 많아요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=leecoffee-ops" }],
     menu: [
       { id: "m17-1", name: "학원전", nameEn: "Hagwonjeon Castella", image: "/img/menu-ops-a?e=🍮", mentionCount: 15,
         summary: "옛날식 카스텔라 시그니처. 선물용으로 상자째 사간다는 후기가 많음.",
@@ -453,7 +420,6 @@ export const SEED_RESTAURANTS = [
     summary: "1963년 문을 연 대구 납작만두의 원조격 노포. 얇게 부친 만두에 간장·파를 곁들이는 대구 대표 간식으로, 떡볶이 국물 조합 후기가 많음.",
     summaryEn: "The originator of Daegu's napjak mandu, open since 1963. The paper-thin griddled dumplings with soy sauce and scallions are the city's iconic snack — best dipped in tteokbokki sauce, fans say.",
     faqs: [{ q: "납작만두가 뭔가요?", a: "속이 거의 없는 얇은 만두를 구워 간장에 찍어 먹는 대구 향토 간식이에요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=jungtteok-dg" }],
     menu: [
       { id: "m18-1", name: "납작만두", nameEn: "Napjak Mandu", image: "/img/menu-napjak-a?e=🥟", mentionCount: 13,
         summary: "원조 대표 메뉴. 떡볶이와 같이 시키는 조합 언급이 많음.",
@@ -475,7 +441,6 @@ export const SEED_RESTAURANTS = [
     summary: "'대전 = 성심당'이라는 말을 만든 1956년 창업 베이커리. 튀김소보로와 부추빵으로 전국에서 원정 오는 빵집이며, 대전역 경유 여행 코스의 상징.",
     summaryEn: "The 1956-founded bakery that made 'Daejeon = Sungsimdang' a saying. Fans travel from across the country for its fried soboro and chive bread — the symbol of any Daejeon stopover.",
     faqs: [{ q: "튀김소보로 줄이 길다던데요?", a: "주말엔 대기가 아주 길어요. 평일 오전이 그나마 여유롭다는 후기가 많습니다." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 3, url: "https://youtube.example.com/watch?v=kimmasit-dj" }],
     menu: [
       { id: "m19-1", name: "튀김소보로", nameEn: "Fried Soboro", image: "/img/menu-sungsim-a?e=🍩", mentionCount: 30,
         summary: "겉은 튀기고 속은 팥이 든 시그니처. 하루 수만 개가 팔린다는 언급이 많음.",
@@ -497,7 +462,6 @@ export const SEED_RESTAURANTS = [
     summary: "광주 송정 떡갈비골목을 대표하는 노포. 다진 갈비살을 빚어 숯불에 굽는 광주 대표 음식으로, 뼈국물이 함께 나오는 상차림 후기가 많음.",
     summaryEn: "The flagship of Gwangju's Songjeong tteokgalbi alley. Hand-formed rib patties grilled over charcoal — the city's signature dish, served with a bonus bowl of bone soup.",
     faqs: [{ q: "떡갈비에 떡이 들어가나요?", a: "떡은 안 들어가요! 떡처럼 네모나게 빚어서 붙은 이름이라는 설명 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-gj" }],
     menu: [
       { id: "m20-1", name: "떡갈비 정식", nameEn: "Tteokgalbi Set", image: "/img/menu-tteokgalbi-a?e=🍖", mentionCount: 12,
         summary: "떡갈비에 뼈국물과 밑반찬이 함께 나오는 대표 구성.",
@@ -519,7 +483,6 @@ export const SEED_RESTAURANTS = [
     summary: "인천 신포국제시장의 명물 닭강정 원조집. 달콤매콤한 소스에 버무린 닭강정 앞으로 늘 줄이 서 있고, 차이나타운 여행 코스와 묶여 자주 언급됨.",
     summaryEn: "The original dak-gangjeong stall of Incheon's Sinpo International Market. Lines never stop for its sweet-spicy glazed chicken, a fixture of Chinatown day trips.",
     faqs: [{ q: "많이 맵나요?", a: "맵기보다 달콤한 쪽에 가깝지만, 뒷맛이 살짝 알싸하다는 후기가 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=jungtteok-ic" }],
     menu: [
       { id: "m21-1", name: "닭강정 (중)", nameEn: "Dak-gangjeong (Medium)", image: "/img/menu-dakgang-a?e=🍗", mentionCount: 14,
         summary: "포장해서 시장 구경하며 먹는 대표 메뉴.",
@@ -540,7 +503,6 @@ export const SEED_RESTAURANTS = [
     summary: "24시간 불이 꺼지지 않는 전주 콩나물국밥의 대표 노포. 수란과 함께 먹는 남부시장식 국밥으로, 전주 여행 아침 코스 1순위로 꼽히는 후기가 많음.",
     summaryEn: "Jeonju's definitive 24-hour kongnamul gukbap house. The Nambu-market-style soup comes with a poached egg, and reviewers call it the No. 1 breakfast stop on any Jeonju trip.",
     faqs: [{ q: "수란은 어떻게 먹나요?", a: "국물 몇 숟갈과 김을 넣어 먼저 떠먹은 뒤 국밥을 먹는 게 정석이라는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-jj" }],
     menu: [
       { id: "m22-1", name: "콩나물국밥", nameEn: "Kongnamul Gukbap", image: "/img/menu-kongbap-a?e=🍚", mentionCount: 16,
         summary: "수란과 오징어가 들어가는 대표 메뉴. 해장 후기 단골.",
@@ -561,7 +523,6 @@ export const SEED_RESTAURANTS = [
     summary: "속초 중앙시장을 전국에 알린 닭강정의 대명사. 식어도 바삭하다는 특유의 식감으로 관광버스가 정차하는 집이 됐고, 택배 주문 후기도 많음.",
     summaryEn: "The name that put Sokcho's Jungang Market on the map. Famous for staying crispy even cold — tour buses literally stop here, and mail-order reviews abound.",
     faqs: [{ q: "줄이 길다던데요?", a: "주말·휴가철엔 대기가 길지만 회전이 빨라 생각보다 금방 줄어든다는 후기가 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=jungtteok-sc" }],
     menu: [
       { id: "m23-1", name: "닭강정 (보통맛)", nameEn: "Dak-gangjeong (Original)", image: "/img/menu-mansuk-a?e=🍗", mentionCount: 15,
         summary: "달콤한 기본 맛. 식어도 바삭하다는 언급이 가장 많음.",
@@ -582,7 +543,6 @@ export const SEED_RESTAURANTS = [
     summary: "제주 고사리육개장으로 전국에 이름난 노포. 걸쭉한 고사리 국물이 특징으로, 아침 일찍부터 관광객 줄이 서는 제주 여행 필수 코스로 꼽힘.",
     summaryEn: "Jeju's famed gosari-yukgaejang house. Its thick, silky bracken broth is one of a kind, drawing tourist lines from early morning — a staple of every Jeju itinerary.",
     faqs: [{ q: "아침에도 하나요?", a: "이른 아침부터 영업해서 공항 가기 전 마지막 코스로 들르는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-jeju" }],
     menu: [
       { id: "m24-1", name: "고사리육개장", nameEn: "Gosari Yukgaejang", image: "/img/menu-woojin-a?e=🍲", mentionCount: 17,
         summary: "고사리를 갈아 넣어 걸쭉한 대표 메뉴. 보말죽 같은 식감이라는 후기가 많음.",
@@ -606,7 +566,6 @@ export const SEED_RESTAURANTS = [
     summary: "연탄불 닭꼬치로 이름난 영등포의 노포. 미쉐린 빕구르망에 오른 적 있는 집으로, 퇴근길 연기 가득한 가게 앞 줄 서는 풍경 후기가 많음.",
     summaryEn: "A Yeongdeungpo institution famous for briquette-grilled chicken skewers, with past Michelin Bib Gourmand recognition. Reviews paint the smoky storefront line as an after-work ritual.",
     faqs: [{ q: "웨이팅이 있나요?", a: "저녁 시간대엔 줄이 기본이라 일찍 가거나 웨이팅을 각오하라는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-ydp" }],
     menu: [
       { id: "m25-1", name: "닭꼬치", nameEn: "Chicken Skewers", image: "/img/menu-hosu-a?e=🍢", mentionCount: 12,
         summary: "연탄불 향이 밴 대표 메뉴. 닭볶음탕과 같이 시키는 조합 언급이 많음.",
@@ -628,7 +587,6 @@ export const SEED_RESTAURANTS = [
     summary: "여의도 직장인들의 여름 소울푸드로 불리는 콩국수 노포. 걸쭉하고 고소한 콩물로 유명해 점심시간이면 번호표 대기 언급이 많음.",
     summaryEn: "The kongguksu spot Yeouido office workers swear by every summer. Famous for its thick, nutty soy broth — expect numbered-ticket lunch queues, reviewers warn.",
     faqs: [{ q: "겨울에도 하나요?", a: "사계절 영업하지만 역시 여름 콩국수 후기가 압도적으로 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-yid" }],
     menu: [
       { id: "m26-1", name: "콩국수", nameEn: "Kongguksu", image: "/img/menu-jinju-a?e=🍜", mentionCount: 14,
         summary: "걸쭉한 콩물의 대표 메뉴. 소금 간은 취향껏 하라는 팁 후기가 많음.",
@@ -650,7 +608,6 @@ export const SEED_RESTAURANTS = [
     summary: "1960년 문을 연 의정부 부대찌개거리의 원조 노포. 부대찌개라는 음식의 출발점으로 불리며, 미쉐린 빕구르망에도 이름을 올린 전국구 맛집.",
     summaryEn: "The 1960-founded originator of Uijeongbu's budae-jjigae street — often called the birthplace of army stew itself, with Michelin Bib Gourmand recognition to match.",
     faqs: [{ q: "왜 이름이 오뎅식당인가요?", a: "처음엔 오뎅(어묵)을 팔던 포장마차로 시작해서 이름이 남았다는 이야기가 유명해요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-ujb" }],
     menu: [
       { id: "m27-1", name: "부대찌개", nameEn: "Budae-jjigae", image: "/img/menu-odeng-a?e=🍲", mentionCount: 21,
         summary: "원조의 자부심이 담긴 대표 메뉴. 사리 추가와 볶음밥 마무리 언급이 많음.",
@@ -671,7 +628,6 @@ export const SEED_RESTAURANTS = [
     summary: "수원 왕갈비의 대명사로 불리는 대형 갈비 명가. 넉넉한 양념갈비와 한상 가득한 반찬으로 가족 외식 1순위 후기가 많고, 대기 등록은 필수라는 언급이 많음.",
     summaryEn: "The name synonymous with Suwon's famous wang-galbi. Generous marinated ribs and a table-filling banchan spread make it the top family-dinner pick — join the waitlist first, reviewers insist.",
     faqs: [{ q: "예약이 되나요?", a: "규모가 커도 대기가 길어 원격 줄서기 앱을 활용하라는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-sw" }],
     menu: [
       { id: "m28-1", name: "양념왕갈비", nameEn: "Marinated Wang-galbi", image: "/img/menu-gabo-a?e=🥩", mentionCount: 18,
         summary: "달큰한 양념의 대표 메뉴. 냉면과의 조합 언급이 많음.",
@@ -694,7 +650,6 @@ export const SEED_RESTAURANTS = [
     summary: "석쇠에 눌러 굽는 언양불고기의 대표 노포. 한우 언양불고기라는 지역 명물을 전국에 알린 집으로 꼽히며, 울산 여행 필수 코스 언급이 많음.",
     summaryEn: "The flagship of Eonyang's grilled-on-wire-mesh bulgogi. Credited with putting this hanwoo specialty on the national map — a must-stop on any Ulsan trip.",
     faqs: [{ q: "언양불고기가 뭔가요?", a: "다진 한우를 석쇠에 얇게 펴서 숯불에 굽는 울산 언양 지역의 명물 불고기예요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-us" }],
     menu: [
       { id: "m29-1", name: "언양불고기", nameEn: "Eonyang Bulgogi", image: "/img/menu-eonyang-a?e=🥩", mentionCount: 11,
         summary: "석쇠 불향이 배어 나오는 대표 메뉴.",
@@ -715,7 +670,6 @@ export const SEED_RESTAURANTS = [
     summary: "수백 개 장독이 늘어선 정원으로 유명한 세종의 한정식 명소. 직접 담근 된장·간장으로 차리는 시골 밥상으로, 부모님 모시고 가기 좋다는 후기가 많음.",
     summaryEn: "A Sejong destination famous for its garden of hundreds of jang crocks. House-fermented soybean pastes anchor a countryside table — the go-to spot for taking parents, reviewers say.",
     faqs: [{ q: "장독 정원은 뭔가요?", a: "된장·간장을 숙성하는 항아리 수백 개가 마당에 늘어서 있어 산책·사진 코스로 유명해요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-sj" }],
     menu: [
       { id: "m30-1", name: "장맛 한정식", nameEn: "Jang Set Menu", image: "/img/menu-dwiung-a?e=🍱", mentionCount: 8,
         summary: "직접 담근 장으로 차린 대표 한상 차림.",
@@ -736,7 +690,6 @@ export const SEED_RESTAURANTS = [
     summary: "마늘의 고장 단양을 대표하는 마늘정식 명가. 마늘밥·마늘튀김 등 마늘로 차린 한상으로 TV에 여러 번 소개됐고, 단양 여행 코스 단골 언급.",
     summaryEn: "Danyang's signature garlic-cuisine house in Korea's garlic heartland. A full table of garlic rice, fried garlic and more — a TV regular and a staple of Danyang itineraries.",
     faqs: [{ q: "마늘 냄새가 심하지 않나요?", a: "익힌 마늘 위주라 생각보다 순하고 달다는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-dy" }],
     menu: [
       { id: "m31-1", name: "마늘정식", nameEn: "Garlic Set", image: "/img/menu-jangdari-a?e=🧄", mentionCount: 9,
         summary: "마늘 요리가 한 상 가득 나오는 대표 구성.",
@@ -757,7 +710,6 @@ export const SEED_RESTAURANTS = [
     summary: "천안 병천순대거리의 원조로 꼽히는 노포. 당면 대신 채소·선지를 채운 아우내 전통 순대로, 순대국밥 한 그릇을 위해 일부러 들르는 후기가 많음.",
     summaryEn: "Regarded as the originator of Cheonan's Byeongcheon sundae street. The Au-nae-style sausage packed with vegetables and blood (not glass noodles) makes the soup worth a detour.",
     faqs: [{ q: "병천순대는 뭐가 다른가요?", a: "당면 위주가 아니라 채소와 선지를 채워 담백한 게 특징이라는 후기가 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=jungtteok-ca" }],
     menu: [
       { id: "m32-1", name: "순대국밥", nameEn: "Sundae-gukbap", image: "/img/menu-byeong-a?e=🥣", mentionCount: 10,
         summary: "전통 병천순대가 들어간 대표 메뉴.",
@@ -780,7 +732,6 @@ export const SEED_RESTAURANTS = [
     summary: "목포 세발낙지 요리의 대표 노포. 연포탕과 낙지비빔밥으로 전국에 이름났고, 목포 미식 여행 1순위로 꼽는 후기가 많음.",
     summaryEn: "Mokpo's definitive house for sebal-nakji (small octopus). Its yeonpo-tang soup and octopus bibimbap are famous nationwide — the first stop on any Mokpo food trip.",
     faqs: [{ q: "산낙지도 파나요?", a: "탕·비빔밥·볶음 등 익힌 요리 위주로 즐기는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-mp" }],
     menu: [
       { id: "m33-1", name: "연포탕", nameEn: "Yeonpo-tang", image: "/img/menu-mokpo-a?e=🐙", mentionCount: 12,
         summary: "맑은 국물에 낙지가 통째로 들어가는 대표 메뉴.",
@@ -801,7 +752,6 @@ export const SEED_RESTAURANTS = [
     summary: "담양 죽녹원 앞 숯불돼지갈비의 전국구 명가. 연탄불에 미리 구워 나오는 갈비로 웨이팅이 길기로 유명하고, 대통밥과 곁들이는 후기가 많음.",
     summaryEn: "The nationally famous charcoal pork-galbi house near Damyang's bamboo forest. Pre-grilled over briquettes and notorious for its lines — pair it with bamboo rice, reviewers suggest.",
     faqs: [{ q: "웨이팅이 길다던데요?", a: "식사 시간대엔 대기가 길어 오픈 시간에 맞춰 가라는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-dm" }],
     menu: [
       { id: "m34-1", name: "숯불돼지갈비", nameEn: "Charcoal Pork Galbi", image: "/img/menu-damyang-a?e=🍖", mentionCount: 13,
         summary: "연탄 불향이 밴 대표 메뉴. 1인분씩 추가 주문 언급이 많음.",
@@ -822,7 +772,6 @@ export const SEED_RESTAURANTS = [
     summary: "1939년부터 이어진 경주의 상징 간식. 얇은 반죽에 팥소를 가득 채운 황남빵의 원조집으로, 경주 여행 선물 1순위 언급이 많음.",
     summaryEn: "Gyeongju's iconic treat since 1939. The original maker of hwangnam bread — thin dough generously filled with red bean — and the No. 1 souvenir mention on any Gyeongju trip.",
     faqs: [{ q: "유통기한이 짧나요?", a: "보존료 없이 만들어 2~3일 안에 먹는 걸 추천하는 후기가 많아요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-gj" }],
     menu: [
       { id: "m35-1", name: "황남빵", nameEn: "Hwangnam Bread", image: "/img/menu-hwangnam-a?e=🥮", mentionCount: 16,
         summary: "수작업으로 빚는 원조 팥빵. 상자 단위 선물 구매 언급이 많음.",
@@ -843,7 +792,6 @@ export const SEED_RESTAURANTS = [
     summary: "안동 구시장 찜닭골목을 대표하는 원조급 노포. 간장 양념에 당면이 듬뿍 들어간 찜닭의 본고장 맛으로, 골목 앞 대기 후기가 많음.",
     summaryEn: "A flagship of Andong's old-market jjimdak alley. Soy-braised chicken heaped with glass noodles, straight from the dish's hometown — with the alley queues to prove it.",
     faqs: [{ q: "맵기 조절이 되나요?", a: "주문할 때 맵기를 조절해 준다는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-ad" }],
     menu: [
       { id: "m36-1", name: "안동찜닭", nameEn: "Andong Jjimdak", image: "/img/menu-andong-a?e=🍗", mentionCount: 11,
         summary: "당면 가득한 대표 메뉴. 2~3인이 한 마리로 충분하다는 후기가 많음.",
@@ -864,7 +812,6 @@ export const SEED_RESTAURANTS = [
     summary: "통영 꿀빵의 원조로 불리는 노포. 팥소를 튀겨 물엿을 입힌 통영 대표 간식으로, 일찍 매진되어 헛걸음했다는 후기가 자주 등장.",
     summaryEn: "The original of Tongyeong's famous kkulppang — fried red-bean pastry glazed in syrup. Sells out early, as many a disappointed reviewer can attest.",
     faqs: [{ q: "몇 시에 가야 하나요?", a: "이른 오후면 매진되는 날이 많아 오전 방문을 추천하는 후기가 많아요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-ty" }],
     menu: [
       { id: "m37-1", name: "꿀빵", nameEn: "Kkulppang", image: "/img/menu-omisa-a?e=🍩", mentionCount: 10,
         summary: "물엿을 입힌 원조 대표 메뉴. 상자 포장 언급이 많음.",
@@ -885,7 +832,6 @@ export const SEED_RESTAURANTS = [
     summary: "육전을 올려 먹는 진주냉면의 대표 노포. 해물 육수와 육전 고명이라는 독특한 구성으로 전국 냉면 애호가들이 찾아오는 집.",
     summaryEn: "The definitive house of Jinju naengmyeon, topped with pan-fried beef jeon. Its seafood broth and unique toppings draw cold-noodle pilgrims from across the country.",
     faqs: [{ q: "진주냉면은 뭐가 다른가요?", a: "해물 육수에 육전 고명을 올리는 게 평양·함흥냉면과 다른 점이라는 설명 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-jinju" }],
     menu: [
       { id: "m38-1", name: "물냉면", nameEn: "Mul-naengmyeon", image: "/img/menu-jinjucold-a?e=🍜", mentionCount: 12,
         summary: "육전이 올라가는 대표 메뉴. 육전 추가 주문 언급이 많음.",
@@ -909,7 +855,6 @@ export const SEED_RESTAURANTS = [
     summary: "1970년 문을 연 부산 복국의 대명사. 맑고 시원한 복지리 국물로 해장 명소가 됐고, 이른 아침부터 손님이 이어진다는 후기가 많음.",
     summaryEn: "Busan's best-known pufferfish soup house, open since 1970. The clear, restorative bok-jiri broth makes it a legendary hangover stop, busy from early morning.",
     faqs: [{ q: "복어는 안전한가요?", a: "자격을 갖춘 조리사가 손질하는 전문점이라 안심하고 먹었다는 후기가 대부분이에요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-bok" }],
     menu: [
       { id: "m39-1", name: "복지리", nameEn: "Bok-jiri (clear soup)", image: "/img/menu-bokguk-a?e=🐡", mentionCount: 14,
         summary: "콩나물·미나리와 함께 끓여내는 맑은 국물의 대표 메뉴.",
@@ -931,7 +876,6 @@ export const SEED_RESTAURANTS = [
     summary: "1940년대부터 이어진 부산 완당의 원조 노포. 얇은 피가 하늘하늘 풀리는 완당 국물로 유명하고, 부산에서만 맛볼 수 있는 음식으로 자주 소개됨.",
     summaryEn: "The originator of Busan's wandang, going back to the 1940s. Famous for silky paper-thin wonton skins in a light broth — a dish you can really only find in Busan.",
     faqs: [{ q: "완당이 뭔가요?", a: "만두보다 피가 훨씬 얇은 부산식 완탕이에요. 국물과 함께 후루룩 먹는 게 특징이라는 후기가 많아요." }],
-    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-wd" }],
     menu: [
       { id: "m40-1", name: "완당", nameEn: "Wandang", image: "/img/menu-wandang-a?e=🥟", mentionCount: 11,
         summary: "하늘하늘한 피의 대표 메뉴. 메밀국수와 같이 나오는 완당면 조합 언급도 많음.",
@@ -953,7 +897,6 @@ export const SEED_RESTAURANTS = [
     summary: "부산 밀면을 대표하는 광복동의 노포. 한약재 향이 도는 육수와 쫄깃한 밀면으로 여름이면 줄이 길게 늘어서는 집으로 유명함.",
     summaryEn: "A Gwangbok-dong institution for Busan's signature milmyeon. Its herbal-scented broth and chewy wheat noodles draw long summer lines.",
     faqs: [{ q: "밀면과 냉면은 뭐가 다른가요?", a: "메밀 대신 밀가루 면을 써서 더 쫄깃하고 부드러운 게 부산 밀면의 특징이라는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-mm" }],
     menu: [
       { id: "m41-1", name: "물밀면", nameEn: "Mul-milmyeon", image: "/img/menu-milmyeon-a?e=🍜", mentionCount: 13,
         summary: "시원한 육수의 대표 메뉴. 비빔밀면과 반반 주문 언급도 많음.",
@@ -975,7 +918,6 @@ export const SEED_RESTAURANTS = [
     summary: "1946년 문을 연 인천에서 가장 오래된 평양냉면집으로 꼽히는 노포. 3대째 이어지는 슴슴한 육수로 냉면 애호가들의 순례 코스로 자주 언급됨.",
     summaryEn: "Often called Incheon's oldest Pyongyang naengmyeon house, open since 1946. Three generations of the same subtle broth make it a pilgrimage stop for cold-noodle devotees.",
     faqs: [{ q: "냉면이 심심하다던데요?", a: "평양냉면 특유의 슴슴한 맛이라 처음엔 밍밍해도 먹을수록 빠져든다는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-gi" }],
     menu: [
       { id: "m42-1", name: "물냉면", nameEn: "Mul-naengmyeon", image: "/img/menu-gyeongin-a?e=🍜", mentionCount: 10,
         summary: "슴슴한 육수의 대표 메뉴. 녹두전과 함께 먹는 조합 언급이 많음.",
@@ -997,7 +939,6 @@ export const SEED_RESTAURANTS = [
     summary: "짜장면의 발상지로 알려진 인천 차이나타운의 상징적 이름. 옛 공화춘의 이름을 이어받은 중식당으로, 차이나타운 여행 코스에서 빠지지 않고 언급됨.",
     summaryEn: "The symbolic name of Incheon's Chinatown, birthplace of jajangmyeon. Today's restaurant carries on the historic Gonghwachun name and anchors every Chinatown itinerary.",
     faqs: [{ q: "짜장면이 여기서 시작됐나요?", a: "옛 공화춘이 짜장면의 원조로 널리 알려져 있고, 근처에 짜장면박물관도 있어 함께 둘러보는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-gh" }],
     menu: [
       { id: "m43-1", name: "짜장면", nameEn: "Jajangmyeon", image: "/img/menu-gonghwa-a?e=🍜", mentionCount: 16,
         summary: "차이나타운의 상징 메뉴. 탕수육과 같이 시키는 조합 언급이 많음.",
@@ -1019,7 +960,6 @@ export const SEED_RESTAURANTS = [
     summary: "1971년 신포시장 골목에서 시작해 전국으로 퍼진 만두집의 본점. 시장 구경과 함께 쫄면·만두를 먹는 추억의 코스로 자주 언급됨.",
     summaryEn: "The original shop of the mandu brand born in Sinpo Market's alleys in 1971. A nostalgic market stop for dumplings and jjolmyeon noodles.",
     faqs: [{ q: "쫄면도 유명한가요?", a: "만두와 쫄면을 같이 시키는 게 신포동식 국룰이라는 후기가 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=jungtteok-sp" }],
     menu: [
       { id: "m44-1", name: "찐만두", nameEn: "Steamed Mandu", image: "/img/menu-woorimandu-a?e=🥟", mentionCount: 9,
         summary: "본점의 대표 메뉴. 쫄면과 함께 시키는 조합 언급이 많음.",
@@ -1040,7 +980,6 @@ export const SEED_RESTAURANTS = [
     summary: "대구 동인동 찜갈비골목을 대표하는 노포. 마늘과 고춧가루로 맵게 양념한 소갈비찜을 양은냄비에 담아내는 대구 명물로, 밥 비벼 먹는 후기가 많음.",
     summaryEn: "The face of Daegu's Dongin-dong jjim-galbi alley. Spicy garlic-chili braised beef ribs served in a dented tin pot — finish by mixing rice into the sauce, regulars insist.",
     faqs: [{ q: "많이 맵나요?", a: "마늘과 고춧가루가 듬뿍 들어가 매운 편이지만, 맵기 조절이 된다는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-ddi" }],
     menu: [
       { id: "m45-1", name: "찜갈비", nameEn: "Jjim-galbi", image: "/img/menu-jjimgalbi-a?e=🥩", mentionCount: 13,
         summary: "양은냄비에 나오는 매콤한 대표 메뉴. 남은 양념에 밥 비비기 언급이 많음.",
@@ -1062,7 +1001,6 @@ export const SEED_RESTAURANTS = [
     summary: "1946년 창업해 밥과 국을 따로 내는 '따로국밥'이라는 말의 원조로 꼽히는 대구 노포. 얼큰한 소고기 국물로 3대째 이어지는 대구 대표 해장 코스.",
     summaryEn: "Open since 1946 and credited with coining 'ttaro-gukbap' — rice served apart from the soup. Three generations of fiery beef broth make it Daegu's classic hangover stop.",
     faqs: [{ q: "따로국밥이 뭔가요?", a: "국에 밥을 말지 않고 따로 내주는 대구식 국밥이에요. 취향껏 말아 먹으면 된다는 후기가 많아요." }],
-    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-ttaro" }],
     menu: [
       { id: "m46-1", name: "따로국밥", nameEn: "Ttaro-gukbap", image: "/img/menu-ttaro-a?e=🥣", mentionCount: 12,
         summary: "얼큰한 소고기 국물의 대표 메뉴. 선지 추가 언급이 많음.",
@@ -1084,7 +1022,6 @@ export const SEED_RESTAURANTS = [
     summary: "안지랑 곱창골목의 시작으로 꼽히는 노포. 저렴하고 푸짐한 연탄불 곱창으로 골목 전체를 명소로 만든 주인공이며, 저녁이면 골목이 연기로 가득 찬다는 후기가 많음.",
     summaryEn: "Credited as the shop that started Anjirang's famous gopchang alley. Cheap, generous briquette-grilled offal turned the whole street into a destination that fills with smoke every evening.",
     faqs: [{ q: "곱창 초보도 괜찮을까요?", a: "잡내 없이 고소해 곱창 입문으로 추천하는 후기가 많아요. 막창부터 시작해 보세요." }],
-    influencers: [{ name: "힙지로탐방 한노포", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=hannopo-aj" }],
     menu: [
       { id: "m47-1", name: "곱창 모둠", nameEn: "Gopchang Platter", image: "/img/menu-gopchang-a?e=🍖", mentionCount: 11,
         summary: "곱창·막창을 함께 맛보는 대표 구성. 된장 소스 조합 언급이 많음.",
@@ -1107,7 +1044,6 @@ export const SEED_RESTAURANTS = [
     summary: "대전 명물 두부두루치기의 대표 노포. 매콤한 양념에 뭉근히 끓인 두부에 칼국수 면을 넣어 비벼 먹는 대전식 코스로 전국에 이름남.",
     summaryEn: "Daejeon's definitive house of dubu-duruchigi — tofu simmered in fiery sauce, finished by tossing in kalguksu noodles. A local ritual that went national.",
     faqs: [{ q: "어떻게 먹는 건가요?", a: "두부를 먼저 먹고 남은 양념에 칼국수 면(사리)을 비벼 먹는 게 정석이라는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-gc" }],
     menu: [
       { id: "m48-1", name: "두부두루치기", nameEn: "Dubu-duruchigi", image: "/img/menu-duruchigi-a?e=🌶️", mentionCount: 13,
         summary: "매콤한 대표 메뉴. 면사리 추가가 필수라는 언급이 많음.",
@@ -1128,7 +1064,6 @@ export const SEED_RESTAURANTS = [
     summary: "'칼국수의 도시' 대전을 대표하는 물총칼국수 명가. 물총조개가 수북이 올라간 시원한 국물로 유명하고, 수육과 함께 먹는 후기가 많음.",
     summaryEn: "A flagship of Daejeon, Korea's kalguksu capital. Its bowl piled high with multong clams is famous for a clean, briny broth — best with a plate of suyuk pork.",
     faqs: [{ q: "물총이 뭔가요?", a: "동죽조개를 대전에서 부르는 말이에요. 조개가 그릇 가득 나온다는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-os" }],
     menu: [
       { id: "m49-1", name: "물총칼국수", nameEn: "Multong Clam Kalguksu", image: "/img/menu-ossi-a?e=🍜", mentionCount: 12,
         summary: "조개가 수북한 대표 메뉴. 국물까지 다 마신다는 후기가 많음.",
@@ -1149,7 +1084,6 @@ export const SEED_RESTAURANTS = [
     summary: "대전 태평동의 전국구 국밥집. 맑고 진한 소고기 국물과 푸짐한 수육으로 늘 대기가 있는 집으로 유명하고, 원정 방문 후기가 많음.",
     summaryEn: "Daejeon's nationally known beef gukbap house in Taepyeong-dong. Clear yet deep beef broth and generous suyuk keep a line at the door, drawing visitors from far beyond the city.",
     faqs: [{ q: "웨이팅이 있나요?", a: "식사 시간대엔 대기가 흔해서 시간을 피해 가라는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-tp" }],
     menu: [
       { id: "m50-1", name: "수육국밥", nameEn: "Suyuk Gukbap", image: "/img/menu-taepyeong-a?e=🥣", mentionCount: 14,
         summary: "수육이 듬뿍 들어간 대표 메뉴. 부추를 얹어 먹는 언급이 많음.",
@@ -1171,7 +1105,6 @@ export const SEED_RESTAURANTS = [
     summary: "1973년 문을 연 광주의 대표 빵집. 공룡알빵과 나비파이가 시그니처로, '광주에 가면 궁전제과'라는 말이 있을 만큼 지역의 상징이 된 곳.",
     summaryEn: "Gwangju's beloved bakery since 1973. The 'dinosaur egg' bread and butterfly pie are signatures — so iconic that visiting Gwangju means visiting Gungjeon, locals say.",
     faqs: [{ q: "대표 빵이 뭔가요?", a: "공룡알빵과 나비파이를 꼽는 후기가 압도적으로 많아요. 선물 상자로도 인기예요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-gjj" }],
     menu: [
       { id: "m51-1", name: "공룡알빵", nameEn: "Dinosaur Egg Bread", image: "/img/menu-gungjeon-a?e=🥚", mentionCount: 12,
         summary: "소보로 안에 크림과 팥이 든 시그니처. 이름 때문에 아이들에게 인기라는 후기가 많음.",
@@ -1193,7 +1126,6 @@ export const SEED_RESTAURANTS = [
     summary: "충장로에서 수십 년을 이어온 광주의 모밀 노포. 시원한 모밀국수와 유부초밥 조합이 대표 메뉴로, 세대를 이어 찾는 추억의 집으로 자주 언급됨.",
     summaryEn: "A decades-old buckwheat-noodle institution on Chungjang-ro. The classic order is chilled momil with fried-tofu sushi — a nostalgia trip generations of Gwangju locals share.",
     faqs: [{ q: "뭘 시켜야 하나요?", a: "모밀국수에 유부초밥을 곁들이는 게 오랜 단골들의 공식이라는 후기가 많아요." }],
-    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-cw" }],
     menu: [
       { id: "m52-1", name: "모밀국수", nameEn: "Momil Noodles", image: "/img/menu-momil-a?e=🍜", mentionCount: 10,
         summary: "시원한 육수의 대표 메뉴. 유부초밥과의 조합 언급이 많음.",
@@ -1214,7 +1146,6 @@ export const SEED_RESTAURANTS = [
     summary: "100년 넘게 이어져 온 것으로 알려진 울산의 육회비빔밥 명가. 신선한 육회와 정갈한 나물의 비빔밥으로 울산 대표 노포로 꼽힘.",
     summaryEn: "Ulsan's storied yukhoe bibimbap house, said to trace back over a century. Fresh beef tartare over neatly seasoned vegetables makes it the city's signature old-timer.",
     faqs: [{ q: "육회가 부담스러운데요?", a: "육회 대신 익힌 고기를 올린 비빔밥이나 선짓국 메뉴도 있다는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-hy" }],
     menu: [
       { id: "m53-1", name: "육회비빔밥", nameEn: "Yukhoe Bibimbap", image: "/img/menu-hamyang-a?e=🍚", mentionCount: 11,
         summary: "신선한 육회가 올라가는 대표 메뉴. 선짓국과의 조합 언급이 많음.",
@@ -1235,7 +1166,6 @@ export const SEED_RESTAURANTS = [
     summary: "파를 산처럼 올린 '파닭'의 원조로 알려진 조치원의 치킨집. 느끼함을 잡아주는 파 무침과 담백한 치킨 조합으로 전국에 파닭 유행을 퍼뜨린 곳으로 언급됨.",
     summaryEn: "The Jochiwon chicken shop credited as the originator of pa-dak — fried chicken buried under a mountain of green onion. The combo that launched a nationwide trend.",
     faqs: [{ q: "파가 맵지 않나요?", a: "새콤한 소스에 무쳐 나와 생각보다 맵지 않고 치킨과 잘 어울린다는 후기가 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=jungtteok-jc" }],
     menu: [
       { id: "m54-1", name: "파닭", nameEn: "Pa-dak", image: "/img/menu-padak-a?e=🍗", mentionCount: 9,
         summary: "파 무침이 수북이 올라가는 원조 대표 메뉴.",
@@ -1256,7 +1186,6 @@ export const SEED_RESTAURANTS = [
     summary: "수원 팔달문 통닭거리를 대표하는 가마솥 통닭집. 가마솥 기름에 튀긴 옛날 통닭과 푸짐한 닭똥집 서비스로 유명해 주말이면 거리 전체에 줄이 선다는 후기가 많음.",
     summaryEn: "The face of Suwon's famous fried-chicken street by Paldalmun Gate. Old-style whole chicken fried in cauldrons — with a free pile of gizzards — draws weekend lines down the block.",
     faqs: [{ q: "통닭거리가 뭔가요?", a: "팔달문 근처에 옛날 통닭집이 모여 있는 골목이에요. 왕갈비 다음의 수원 명물로 꼽혀요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-jm" }],
     menu: [
       { id: "m55-1", name: "옛날통닭", nameEn: "Old-style Whole Chicken", image: "/img/menu-tongdak-a?e=🍗", mentionCount: 12,
         summary: "가마솥에 튀겨내는 대표 메뉴. 바삭한 껍질 호평이 많음.",
@@ -1279,7 +1208,6 @@ export const SEED_RESTAURANTS = [
     summary: "1920년 문을 연 경기도에서 가장 오래된 식당으로 알려진 안성의 노포. 100년을 이어온 뽀얀 소머리국밥으로 '안성맞춤'의 고장을 대표하는 집.",
     summaryEn: "Known as Gyeonggi-do's oldest restaurant, open since 1920. A century of milky ox-head gukbap has made it the pride of Anseong.",
     faqs: [{ q: "정말 100년이 넘었나요?", a: "1920년 장터 국밥집에서 시작해 4대째 이어지고 있다고 알려져 있어요." }],
-    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-as" }],
     menu: [
       { id: "m56-1", name: "소머리국밥", nameEn: "Ox-head Gukbap", image: "/img/menu-anilok-a?e=🥣", mentionCount: 10,
         summary: "뽀얀 국물의 대표 메뉴. 깍두기와의 조합 언급이 많음.",
@@ -1300,7 +1228,6 @@ export const SEED_RESTAURANTS = [
     summary: "바닷물로 간수를 잡는 강릉 초당두부마을의 원조격 노포. 매일 아침 만드는 몽글몽글한 순두부백반으로 강릉 여행 아침 코스 1순위로 꼽힘.",
     summaryEn: "A founding house of Gangneung's Chodang tofu village, where seawater sets the curd. The soft, cloud-like sundubu breakfast is the No. 1 morning stop on any Gangneung trip.",
     faqs: [{ q: "초당두부가 왜 유명한가요?", a: "간수 대신 동해 바닷물로 두부를 굳혀 고소하고 부드러운 게 특징이라는 후기가 많아요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-cd" }],
     menu: [
       { id: "m57-1", name: "순두부백반", nameEn: "Sundubu Set", image: "/img/menu-sundubu-a?e=🍲", mentionCount: 12,
         summary: "갓 만든 순두부에 양념장을 곁들이는 대표 구성.",
@@ -1321,7 +1248,6 @@ export const SEED_RESTAURANTS = [
     summary: "속초 바닷가의 전국구 물회 명가. 해녀(머구리)가 잡아 올리던 해산물을 살얼음 육수에 말아내는 물회로 유명해 여름철엔 번호표 대기가 기본이라는 후기가 많음.",
     summaryEn: "Sokcho's nationally famous mulhoe house by the sea. Diver-caught seafood in icy broth built its name — expect numbered-ticket waits all summer.",
     faqs: [{ q: "머구리가 무슨 뜻인가요?", a: "잠수부를 뜻하는 강원도 말이에요. 직접 잡은 해산물을 쓰던 데서 온 이름이라고 알려져 있어요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-bp" }],
     menu: [
       { id: "m58-1", name: "모둠물회", nameEn: "Mixed Mulhoe", image: "/img/menu-mulhoe-a?e=🐟", mentionCount: 13,
         summary: "전복·해삼 등이 들어가는 대표 메뉴. 마지막에 소면 말기 언급이 많음.",
@@ -1342,7 +1268,6 @@ export const SEED_RESTAURANTS = [
     summary: "병천순대거리에서 청화집과 함께 자주 언급되는 노포. 담백한 전통 순대와 진한 국밥으로 거리 원조 논쟁의 한 축을 담당하는 집.",
     summaryEn: "One of Byeongcheon sundae street's storied names, often mentioned alongside Cheonghwajip. Its clean-tasting sausage and hearty soup fuel the alley's friendly 'original' rivalry.",
     faqs: [{ q: "청화집과 뭐가 다른가요?", a: "양쪽 다 전통 방식이라 취향 차이라는 후기가 많아요. 두 집을 비교하러 오는 손님도 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=jungtteok-cn" }],
     menu: [
       { id: "m59-1", name: "순대국밥", nameEn: "Sundae-gukbap", image: "/img/menu-chungnam-a?e=🥣", mentionCount: 8,
         summary: "진한 국물의 대표 메뉴. 들깨가루 조합 언급이 많음.",
@@ -1363,7 +1288,6 @@ export const SEED_RESTAURANTS = [
     summary: "가마솥에 지은 밥으로 내는 전주비빔밥의 명가. 육회와 삼십 가지 가까운 고명이 올라가는 정통 전주식으로, 한옥마을 여행의 대표 식사 코스로 꼽힘.",
     summaryEn: "A Jeonju bibimbap house famous for rice cooked in iron cauldrons. Topped with yukhoe and dozens of garnishes in the orthodox Jeonju style — a staple meal on any Hanok Village trip.",
     faqs: [{ q: "전주비빔밥은 뭐가 다른가요?", a: "콩나물밥에 육회·황포묵 등 고명이 유난히 다양하고 정갈한 게 특징이라는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-hb" }],
     menu: [
       { id: "m60-1", name: "가마솥비빔밥", nameEn: "Cauldron Bibimbap", image: "/img/menu-gamasot-a?e=🍚", mentionCount: 12,
         summary: "가마솥 밥으로 비비는 대표 메뉴. 모주와의 조합 언급이 많음.",
@@ -1384,7 +1308,6 @@ export const SEED_RESTAURANTS = [
     summary: "1977년부터 한옥마을 곁을 지켜온 전주의 칼국수 명물. 들깨와 계란, 고춧가루가 어우러진 걸쭉한 국물이 특징으로, 한옥마을 필수 코스로 꼽는 후기가 많음.",
     summaryEn: "Jeonju's beloved kalguksu spot beside the Hanok Village since 1977. The thick broth swirled with perilla seeds, egg and chili powder is one of a kind — a must-stop on every village itinerary.",
     faqs: [{ q: "국물이 특이하다던데요?", a: "들깨가루와 계란이 풀려 걸쭉하고 고소한 게 다른 칼국수와 다른 점이라는 후기가 많아요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=jungtteok-vt" }],
     menu: [
       { id: "m61-1", name: "칼국수", nameEn: "Kalguksu", image: "/img/menu-veteran-a?e=🍜", mentionCount: 14,
         summary: "들깨·계란이 들어간 걸쭉한 대표 메뉴. 만두와의 조합 언급이 많음.",
@@ -1405,7 +1328,6 @@ export const SEED_RESTAURANTS = [
     summary: "1945년 문을 연, 현존하는 한국에서 가장 오래된 빵집으로 알려진 군산의 상징. 단팥빵과 야채빵을 사려는 줄이 하루 종일 이어지고, 전국에서 원정 오는 후기가 많음.",
     summaryEn: "Korea's oldest surviving bakery, open since 1945 and the symbol of Gunsan. Lines for its red-bean and vegetable buns run all day, drawing pilgrims from across the country.",
     faqs: [{ q: "뭘 사야 하나요?", a: "단팥빵과 야채빵이 시그니처예요. 두 가지를 상자로 사가는 후기가 대부분이에요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=leecoffee-ls" }],
     menu: [
       { id: "m62-1", name: "단팥빵", nameEn: "Red-bean Bun", image: "/img/menu-leesungdang-a?e=🍞", mentionCount: 22,
         summary: "얇은 빵피에 팥이 가득 든 시그니처. 하루 수천 개가 팔린다는 언급이 많음.",
@@ -1428,7 +1350,6 @@ export const SEED_RESTAURANTS = [
     summary: "1949년 문을 연 목포의 대표 노포 빵집. 새우바게트와 크림치즈바게트 두 가지가 시그니처로, 목포 여행 선물로 상자째 사간다는 후기가 많음.",
     summaryEn: "Mokpo's storied bakery, open since 1949. The shrimp baguette and cream-cheese baguette are its twin signatures — usually bought by the box as Mokpo souvenirs.",
     faqs: [{ q: "새우바게트가 뭔가요?", a: "바게트에 새우 소스를 채운 코롬방만의 명물이에요. 크림치즈바게트와 함께 양대 시그니처로 꼽혀요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-cb" }],
     menu: [
       { id: "m63-1", name: "새우바게트", nameEn: "Shrimp Baguette", image: "/img/menu-coromband-a?e=🥖", mentionCount: 11,
         summary: "새우 소스를 채운 시그니처. 크림치즈바게트와 반반 구매 언급이 많음.",
@@ -1449,7 +1370,6 @@ export const SEED_RESTAURANTS = [
     summary: "'밥도둑' 간장게장 백반으로 유명한 여수의 게장 명가. 게장·양념게장에 반찬이 한 상 가득 나오는 구성으로, 아침부터 관광객 줄이 선다는 후기가 많음.",
     summaryEn: "Yeosu's famed gejang house, home of the ultimate 'rice thief.' Soy and spicy marinated crab arrive with a table full of banchan — tourist lines form from breakfast time.",
     faqs: [{ q: "게장이 비리지 않나요?", a: "신선한 게로 담가 비린내가 적고, 밥을 비벼 먹으면 순식간이라는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=kimmasit-ys" }],
     menu: [
       { id: "m64-1", name: "간장게장백반", nameEn: "Gejang Set", image: "/img/menu-gejang-a?e=🦀", mentionCount: 13,
         summary: "간장게장·양념게장이 함께 나오는 대표 구성. 밥 추가 언급이 많음.",
@@ -1470,7 +1390,6 @@ export const SEED_RESTAURANTS = [
     summary: "얇게 부친 계란지단을 수북이 채운 김밥으로 전국에 이름난 경주의 명물. 재료가 소진되면 일찍 닫아 오전에 다녀오라는 후기가 많음.",
     summaryEn: "Gyeongju's famous gimbap stuffed with a haystack of thin egg strips. Sells out and closes early — go before noon, veterans warn.",
     faqs: [{ q: "일반 김밥과 뭐가 다른가요?", a: "속 재료 대부분이 가늘게 채 썬 계란지단이라 부드럽고 고소한 게 특징이에요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-gr" }],
     menu: [
       { id: "m65-1", name: "계란김밥", nameEn: "Egg Gimbap", image: "/img/menu-gyori-a?e=🍙", mentionCount: 12,
         summary: "계란지단이 수북한 대표 메뉴. 포장해서 여행 간식으로 인기.",
@@ -1491,7 +1410,6 @@ export const SEED_RESTAURANTS = [
     summary: "1974년 문을 연 안동의 전국구 빵집. 크림치즈빵이 시그니처로, 안동 여행에서 찜닭과 함께 반드시 들르는 코스로 꼽히는 후기가 많음.",
     summaryEn: "Andong's nationally famous bakery since 1974. The cream-cheese bun is its calling card — paired with jjimdak, it completes any Andong day trip.",
     faqs: [{ q: "크림치즈빵 말고 뭐가 맛있나요?", a: "유자파운드 등 다른 빵도 호평이지만 처음이라면 크림치즈빵부터라는 후기가 많아요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-mm" }],
     menu: [
       { id: "m66-1", name: "크림치즈빵", nameEn: "Cream-cheese Bun", image: "/img/menu-mammoth-a?e=🥐", mentionCount: 15,
         summary: "부드러운 크림치즈가 가득한 시그니처. 줄 서서 산다는 언급이 많음.",
@@ -1512,7 +1430,6 @@ export const SEED_RESTAURANTS = [
     summary: "통영 강구안 문화마당 앞 충무김밥의 원조로 꼽히는 노포. 맨김밥에 오징어무침·무김치를 곁들이는 통영식 김밥의 표준을 만든 집으로 언급됨.",
     summaryEn: "Regarded as the originator of Chungmu gimbap by Tongyeong's Gangguan harbor — plain seaweed rolls with spicy squid and radish kimchi, the style that set the standard.",
     faqs: [{ q: "충무김밥은 왜 속이 없나요?", a: "뱃일 나갈 때 쉬지 말라고 밥과 반찬을 따로 싼 데서 유래했다는 이야기가 유명해요." }],
-    influencers: [{ name: "분식러버 정떡볶", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=jungtteok-ty" }],
     menu: [
       { id: "m67-1", name: "충무김밥", nameEn: "Chungmu Gimbap", image: "/img/menu-chungmu-a?e=🍙", mentionCount: 10,
         summary: "오징어무침·무김치와 함께 먹는 대표 구성. 시락국 조합 언급이 많음.",
@@ -1533,7 +1450,6 @@ export const SEED_RESTAURANTS = [
     summary: "제주 흑돼지 근고기 문화를 전국에 알린 대표 맛집. 두툼한 근고기를 연탄불에 구워 멜젓에 찍어 먹는 제주식 삼겹살로, 관광객 필수 코스로 꼽힘.",
     summaryEn: "The restaurant that put Jeju's geun-gogi (thick-cut black pork) on the national map. Briquette-grilled slabs dipped in salted-anchovy sauce — a must for every Jeju visitor.",
     faqs: [{ q: "멜젓이 뭔가요?", a: "제주식 멸치젓이에요. 구운 흑돼지를 찍어 먹으면 감칠맛이 확 올라온다는 후기가 많아요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-ds" }],
     menu: [
       { id: "m68-1", name: "흑돼지 근고기", nameEn: "Black Pork Geun-gogi", image: "/img/menu-donsadon-a?e=🥩", mentionCount: 16,
         summary: "두툼하게 썰어 나오는 대표 메뉴. 직원이 구워주는 서비스 언급이 많음.",
@@ -1554,7 +1470,6 @@ export const SEED_RESTAURANTS = [
     summary: "제주 고기국수를 이야기할 때 빠지지 않는 대표 국수집. 진한 사골 국물에 돔베고기를 수북이 올린 한 그릇으로 늘 줄이 서고, 제주 국수 투어 1순위 언급이 많음.",
     summaryEn: "The name that always comes up for Jeju's gogi-guksu. A rich pork-bone broth piled with dombe pork keeps the line going — the No. 1 stop on any Jeju noodle tour.",
     faqs: [{ q: "고기국수가 뭔가요?", a: "돼지 사골 국물에 중면과 수육을 올린 제주 향토 국수예요. 잔치 때 먹던 음식이라고 알려져 있어요." }],
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-ol" }],
     menu: [
       { id: "m69-1", name: "고기국수", nameEn: "Gogi-guksu", image: "/img/menu-olle-a?e=🍜", mentionCount: 14,
         summary: "돔베고기가 올라가는 대표 메뉴. 비빔국수와 반반 주문 언급이 많음.",
@@ -1587,7 +1502,6 @@ export const SEED_RESTAURANTS = [
       note: "코스 요리만 운영해 예약이 사실상 필수예요. 아래 네이버 지도 보기에서 전화번호를 확인해 전화하거나 네이버 예약을 이용하세요.",
       noteEn: "Course menus only — booking is essentially required. Tap the Naver Map button below to find the phone number, or book via Naver Reservations.",
     },
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-bw" }],
     menu: [
       { id: "m70-1", name: "사찰음식 코스", nameEn: "Temple Cuisine Course", image: "/img/menu-balwoo-a?e=🥬", mentionCount: 12,
         summary: "제철 나물과 장류로 차리는 코스. 계절마다 구성이 바뀐다는 후기가 많음.",
@@ -1614,7 +1528,6 @@ export const SEED_RESTAURANTS = [
       note: "저녁은 공연과 함께하는 코스 위주라 예약을 추천해요. 네이버 지도 보기에서 전화번호를 확인할 수 있어요.",
       noteEn: "Evenings center on course menus with a traditional performance — booking is recommended. Find the phone number via the Naver Map button.",
     },
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-sc" }],
     menu: [
       { id: "m71-1", name: "산촌정식", nameEn: "Sanchon Set", image: "/img/menu-sanchon-a?e=🌿", mentionCount: 9,
         summary: "산나물 반찬이 한 상 가득 나오는 대표 구성.",
@@ -1641,7 +1554,6 @@ export const SEED_RESTAURANTS = [
       note: "예약 없이 방문할 수 있지만 식사 시간대엔 대기가 있을 수 있어요.",
       noteEn: "Walk-ins are fine, though there can be a wait at mealtimes.",
     },
-    influencers: [{ name: "먹스타그램 박한입", type: "blog", mentionCount: 1, url: "https://blog.example.com/parkhanip-os" }],
     menu: [
       { id: "m72-1", name: "버섯탕수", nameEn: "Sweet & Sour Mushroom", image: "/img/menu-osegye-a?e=🍄", mentionCount: 10,
         summary: "고기 대신 버섯으로 만든 대표 메뉴. 비건 여부를 모르고 먹어도 맛있다는 후기가 많음.",
@@ -1665,7 +1577,6 @@ export const SEED_RESTAURANTS = [
     summary: "북촌 한옥에서 마당을 바라보며 차를 마시는 전통찻집. 진하게 달인 대추차와 오미자차, 함께 나오는 다과로 유명해 외국인 방문 후기가 특히 많음.",
     summaryEn: "A hanok tea house in Bukchon where you sip tea gazing over the courtyard. Famous for thick jujube tea, omija tea and the sweets served alongside — a favorite among international visitors.",
     faqs: [{ q: "뭘 마셔야 하나요?", a: "걸쭉하게 달인 대추차가 대표 메뉴로 꼽히는 후기가 가장 많아요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 1, url: "https://youtube.example.com/watch?v=leecoffee-ct" }],
     menu: [
       { id: "m73-1", name: "대추차", nameEn: "Jujube Tea", image: "/img/menu-chatteul-a?e=🍵", mentionCount: 11,
         summary: "대추를 오래 고아 죽처럼 진한 대표 메뉴.",
@@ -1687,7 +1598,6 @@ export const SEED_RESTAURANTS = [
     summary: "인사동 골목 안 오래된 전통찻집. 골동품이 가득한 방에 작은 새들이 날아드는 풍경으로 유명해, 시간이 멈춘 곳 같다는 후기가 많음.",
     summaryEn: "An old tea house tucked in an Insadong alley, famous for the little birds that flit through its antique-filled rooms. Reviewers call it a place where time stands still.",
     faqs: [{ q: "정말 새가 날아다니나요?", a: "실내에 작은 새들이 자유롭게 드나드는 것으로 유명해요. 조용히 감상하는 게 매너!" }],
-    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-yc" }],
     menu: [
       { id: "m74-1", name: "쌍화차", nameEn: "Ssanghwa Tea", image: "/img/menu-yetchat-a?e=🫖", mentionCount: 8,
         summary: "한약재를 달인 진한 전통차의 대표 메뉴.",
@@ -1708,7 +1618,6 @@ export const SEED_RESTAURANTS = [
     summary: "BTS가 데뷔 전 연습생 시절부터 다닌 단골집으로 세계적으로 유명해진 논현동 식당. 멤버들이 먹던 구성의 '방탄세트'가 있어 전 세계 팬들의 성지순례 코스가 됨.",
     summaryEn: "The Nonhyeon-dong eatery world-famous as BTS's pre-debut hangout. The 'Bangtan Set' — the meal the members used to order — makes it a pilgrimage stop for fans from around the globe.",
     faqs: [{ q: "방탄세트가 뭔가요?", a: "멤버들이 연습생 때 즐겨 먹던 구성을 묶은 세트로, 팬들이 가장 많이 주문하는 메뉴예요." }],
-    influencers: [{ name: "푸드튜버 김맛있", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=kimmasit-yj" }],
     menu: [
       { id: "m75-1", name: "방탄세트", nameEn: "Bangtan Set", image: "/img/menu-yoojung-a?e=🥓", mentionCount: 15,
         summary: "고기와 찌개가 함께 나오는 팬 필수 코스.",
@@ -1729,7 +1638,6 @@ export const SEED_RESTAURANTS = [
     summary: "부산 영도의 공장 건물을 개조한 루프탑 카페. 옥상에서 부산항 대교와 항구의 크레인, 노을과 야경이 한눈에 보여 부산 뷰 맛집으로 꼽히는 후기가 많음.",
     summaryEn: "A factory-turned-rooftop-cafe on Busan's Yeongdo island. From the roof, the harbor bridge, cranes, sunsets and night views spread out in one panorama — one of Busan's best-view cafes.",
     faqs: [{ q: "야경은 몇 시가 좋나요?", a: "해질녘에 올라가 노을과 야경을 이어 보는 걸 추천하는 후기가 많아요." }],
-    influencers: [{ name: "카페투어 이커피", type: "youtube", mentionCount: 2, url: "https://youtube.example.com/watch?v=leecoffee-sg" }],
     menu: [
       { id: "m76-1", name: "아메리카노", nameEn: "Americano", image: "/img/menu-singi-a?e=☕", mentionCount: 9,
         summary: "옥상 뷰와 함께하는 기본 메뉴.",
@@ -1750,7 +1658,6 @@ export const SEED_RESTAURANTS = [
     summary: "드라마 '동백꽃 필 무렵'의 동백이네 가게로 쓰인 곳이 실제 카페가 된 포항 구룡포의 명소. 일본인 가옥거리 산책과 함께 드라마 팬들의 필수 코스로 꼽힘.",
     summaryEn: "The Pohang Guryongpo cafe that served as Dongbaek's shop in the drama 'When the Camellia Blooms.' Paired with the historic Japanese-house street, it's a must for drama fans.",
     faqs: [{ q: "드라마 소품이 남아 있나요?", a: "촬영 당시의 간판과 분위기가 남아 있어 인증 사진 명소라는 후기가 많아요." }],
-    influencers: [{ name: "레트로여행 서을지", type: "blog", mentionCount: 1, url: "https://blog.example.com/seoeulji-cm" }],
     menu: [
       { id: "m77-1", name: "동백꽃 라떼", nameEn: "Camellia Latte", image: "/img/menu-camellia-a?e=☕", mentionCount: 7,
         summary: "드라마 팬들이 인증 사진과 함께 주문하는 대표 메뉴.",

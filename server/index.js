@@ -170,8 +170,6 @@ async function enrichRestaurant(seed) {
   ];
 
   const { fallback, ...rest } = seed;
-  // 예전 예시(가짜) 인플루언서 목록은 화면에서 더 이상 쓰지 않으므로 응답에서 제외한다.
-  delete rest.influencers;
   const anyBlog = Boolean(blog) || Boolean(daum);
   const hasYt = ytThumb !== null || ytCount !== null;
   return {
