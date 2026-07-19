@@ -114,6 +114,14 @@ function regionLabel(rg, lang) {
   return (REGION_LABELS[lang] && REGION_LABELS[lang][rg]) || REGION_LABELS.en[rg] || rg;
 }
 
+// "전국 전체" 표기 (기본 지역값 "all") — 12개 언어
+const ALL_REGION_LABELS = {
+  ko: "전국 전체", en: "All Korea", ja: "全国", zh: "全国", zhTW: "全國",
+  es: "Toda Corea", fr: "Toute la Corée", de: "Ganz Korea",
+  vi: "Toàn quốc", th: "ทั่วประเทศ", ru: "Вся Корея", id: "Seluruh Korea",
+};
+function allRegionLabel(lang) { return ALL_REGION_LABELS[lang] || ALL_REGION_LABELS.en; }
+
 // 다국어 필드 선택: nameJa/nameZh처럼 언어별 필드가 있으면 쓰고, 없으면 영어→한국어 순으로 대체
 function loc(obj, field, lang) {
   if (!obj) return "";
@@ -877,14 +885,16 @@ function DetailScreen({ r, onBack, lang }) {
 }
 
 function App() {
-  const [region, setRegion] = useState(REGIONS[0]);
-  const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페
+  // 기본은 "전국 전체" — 비건처럼 지역이 몇 곳뿐인 테마도 바로 보이도록 (사용자 결정)
+  const [region, setRegion] = useState("all");
+  const [locatedRegion, setLocatedRegion] = useState(null); // 내위치 버튼으로 찾은 동네
+  const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페 / 테마
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
   const [regionOpen, setRegionOpen] = useState(false); // 지역 선택 시트 열림 여부
   const [regionCity, setRegionCity] = useState(null); // 시트 안에서 고른 시·도 (null이면 시·도 목록 단계)
-  const [locating, setLocating] = useState(true);
+  const [locating, setLocating] = useState(false);
   // 처음엔 휴대폰 언어를 자동 감지하고, 사용자가 직접 고르면 그 선택을 기억한다
   const [lang, setLangState] = useState(detectLang);
   const setLang = (code) => {
@@ -938,7 +948,9 @@ function App() {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setRegion(nearestRegion(pos.coords.latitude, pos.coords.longitude));
+        const near = nearestRegion(pos.coords.latitude, pos.coords.longitude);
+        setRegion(near);
+        setLocatedRegion(near);
         setLocating(false);
       },
       () => setLocating(false),
@@ -946,7 +958,8 @@ function App() {
     );
   };
 
-  useEffect(() => { loadRestaurants(); locate(); }, []);
+  // 시작 화면은 전국 전체가 기본 — 내위치는 ⟳ 버튼을 눌렀을 때만 찾는다
+  useEffect(() => { loadRestaurants(); }, []);
 
   const trimmed = query.trim();
   const isSearching = trimmed.length > 0;
@@ -968,10 +981,16 @@ function App() {
   // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
   const byCategory = (r) =>
     category === "all" || (r.category || "food") === category || (r.themes || []).includes(category);
-  const list = (isSearching ? searchResults : allRestaurants.filter((r) => r.region === region)).filter(byCategory);
+  // 전국 전체일 땐 언급 수(블로그) 많은 순으로 보여준다
+  const base = isSearching
+    ? searchResults
+    : region === "all"
+      ? [...allRestaurants].sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0))
+      : allRestaurants.filter((r) => r.region === region);
+  const list = base.filter(byCategory);
   // 현재 선택된 동이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
   const currentCity = REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0];
-  const cityDongs = currentCity.districts.flatMap((d) => d.dongs);
+  const cityDongs = region === "all" ? [] : currentCity.districts.flatMap((d) => d.dongs);
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
@@ -1048,12 +1067,16 @@ function App() {
               className="shrink-0 flex items-center"
               style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink }}
             >
-              📍 {areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
+              📍 {region === "all" ? allRegionLabel(lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
             </button>
             <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
+              {/* 전국 전체 칩은 항상 맨 앞 — 누르면 지역 필터 해제 */}
+              <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === "all" ? COLORS.ink : "transparent", color: region === "all" ? COLORS.paper : COLORS.gray, border: `1px solid ${region === "all" ? COLORS.ink : COLORS.border}` }}>
+                🌏 {allRegionLabel(lang)}
+              </button>
               {cityDongs.map((rg) => (
                 <button key={rg} id={"region-chip-" + rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
-                  {regionLabel(rg, lang)}{!locating && region === rg ? t.myLocationSuffix : ""}
+                  {regionLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
                 </button>
               ))}
             </div>
@@ -1097,7 +1120,7 @@ function App() {
                 {isSearching ? t.noResults : t.noRegionData}
               </p>
             ) : (
-              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching} lang={lang} />)
+              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all"} lang={lang} />)
             )}
           </React.Fragment>
         )}
@@ -1115,6 +1138,19 @@ function App() {
               <React.Fragment>
                 {/* 1단계: 시·도 선택. 데이터 없는 곳은 흐리게 + "준비 중" */}
                 <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>📍 Region · 지역</p>
+                {/* 전국 전체 — 기본값이자 지역 필터 해제 버튼 */}
+                <button
+                  onClick={() => { setRegion("all"); setRegionOpen(false); }}
+                  style={{
+                    width: "100%", marginBottom: 8, padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 800,
+                    textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif",
+                    background: region === "all" ? COLORS.pink : COLORS.soft,
+                    color: region === "all" ? "#fff" : COLORS.ink,
+                    border: `1px solid ${region === "all" ? COLORS.pink : COLORS.border}`,
+                  }}
+                >
+                  🌏 {allRegionLabel(lang)}
+                </button>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
                   {REGION_TREE.map((c) => {
                     const ready = c.districts.length > 0;
