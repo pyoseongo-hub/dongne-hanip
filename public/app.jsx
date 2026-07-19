@@ -379,7 +379,7 @@ const STRINGS = {
     noResults: "일치하는 결과가 없어요.", noRegionData: "이 지역은 아직 모은 후기가 없어요.",
     naverMapView: "네이버 지도 보기", directions: "길찾기", googleMapView: "구글 지도로 보기",
     summaryTitle: "한눈에 요약", mentionedCount: (b, y) => `블로그 ${b} · 유튜브 ${y}`,
-    influencerTitle: "언급한 인플루언서", faqTitle: "궁금한 점", sourcesTitle: "모은 출처",
+    influencerTitle: "관련 유튜브 영상", faqTitle: "궁금한 점", sourcesTitle: "블로그·유튜브 후기",
     mentionUnit: "회", dataNote: null, menuTitle: "메뉴", menuHint: "사진을 누르면 이 메뉴의 리뷰를 볼 수 있어요",
     menuReviewTitle: "이 메뉴 관련 리뷰",
     loading: "불러오는 중…", loadError: "데이터를 불러오지 못했어요. 서버가 실행 중인지 확인해주세요.",
@@ -393,7 +393,7 @@ const STRINGS = {
     noResults: "No matching results.", noRegionData: "No reviews collected for this area yet.",
     naverMapView: "View on Naver Map", directions: "Directions", googleMapView: "View on Google Maps",
     summaryTitle: "Quick summary", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
-    influencerTitle: "Mentioned by", faqTitle: "FAQ", sourcesTitle: "Sources",
+    influencerTitle: "Related YouTube videos", faqTitle: "FAQ", sourcesTitle: "Blog & YouTube reviews",
     mentionUnit: "x", dataNote: null, menuTitle: "Menu", menuHint: "Tap a photo to see reviews of that dish",
     menuReviewTitle: "Reviews for this dish",
     loading: "Loading…", loadError: "Couldn't load data. Make sure the server is running.",
@@ -408,7 +408,7 @@ const STRINGS = {
     noResults: "一致する結果がありません。", noRegionData: "この地域の情報はまだありません。",
     naverMapView: "Naverマップで見る", directions: "経路案内", googleMapView: "Googleマップで見る",
     summaryTitle: "要約", mentionedCount: (b, y) => `ブログ${b}件 · YouTube${y}件`,
-    influencerTitle: "紹介したインフルエンサー", faqTitle: "よくある質問", sourcesTitle: "情報源",
+    influencerTitle: "関連YouTube動画", faqTitle: "よくある質問", sourcesTitle: "ブログ・YouTubeレビュー",
     mentionUnit: "回", dataNote: "店舗の説明は英語表示です。", menuTitle: "メニュー", menuHint: "写真をタップするとこのメニューのレビューが見られます",
     menuReviewTitle: "このメニューのレビュー",
     loading: "読み込み中…", loadError: "データを読み込めませんでした。サーバーが起動しているか確認してください。",
@@ -423,7 +423,7 @@ const STRINGS = {
     noResults: "没有匹配的结果。", noRegionData: "该地区暂无收集到的评价。",
     naverMapView: "在Naver地图查看", directions: "路线导航", googleMapView: "在谷歌地图查看",
     summaryTitle: "一览摘要", mentionedCount: (b, y) => `博客${b}篇 · YouTube${y}个`,
-    influencerTitle: "提及的网红", faqTitle: "常见问题", sourcesTitle: "收集的来源",
+    influencerTitle: "相关YouTube视频", faqTitle: "常见问题", sourcesTitle: "博客·YouTube点评",
     mentionUnit: "次", dataNote: "店铺描述目前以英文显示。", menuTitle: "菜单", menuHint: "点击照片查看该菜品的评价",
     menuReviewTitle: "该菜品的评价",
     loading: "加载中…", loadError: "无法加载数据。请确认服务器正在运行。",
@@ -438,7 +438,7 @@ const STRINGS = {
     noResults: "沒有符合的結果。", noRegionData: "此地區尚無收集到的評價。",
     naverMapView: "在Naver地圖查看", directions: "路線導航", googleMapView: "在Google地圖查看",
     summaryTitle: "一覽摘要", mentionedCount: (b, y) => `部落格${b}篇 · YouTube${y}個`,
-    influencerTitle: "提及的網紅", faqTitle: "常見問題", sourcesTitle: "收集的來源",
+    influencerTitle: "相關YouTube影片", faqTitle: "常見問題", sourcesTitle: "部落格·YouTube評論",
     mentionUnit: "次", dataNote: "店家說明目前以英文顯示。", menuTitle: "菜單", menuHint: "點擊照片查看該菜品的評價",
     menuReviewTitle: "該菜品的評價",
     loading: "載入中…", loadError: "無法載入資料。請確認伺服器正在執行。",
@@ -453,7 +453,7 @@ const STRINGS = {
     noResults: "No hay resultados coincidentes.", noRegionData: "Aún no hay reseñas para esta zona.",
     naverMapView: "Ver en Naver Map", directions: "Cómo llegar", googleMapView: "Ver en Google Maps",
     summaryTitle: "Resumen rápido", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
-    influencerTitle: "Mencionado por", faqTitle: "Preguntas frecuentes", sourcesTitle: "Fuentes",
+    influencerTitle: "Vídeos de YouTube relacionados", faqTitle: "Preguntas frecuentes", sourcesTitle: "Reseñas de blogs y YouTube",
     mentionUnit: "x", dataNote: "Las descripciones se muestran en inglés por ahora.", menuTitle: "Menú", menuHint: "Toca una foto para ver reseñas de ese plato",
     menuReviewTitle: "Reseñas de este plato",
     loading: "Cargando…", loadError: "No se pudieron cargar los datos. Verifica que el servidor esté en ejecución.",
@@ -467,7 +467,7 @@ const STRINGS = {
     noResults: "Aucun résultat correspondant.", noRegionData: "Aucun avis collecté pour ce quartier.",
     naverMapView: "Voir sur Naver Map", directions: "Itinéraire", googleMapView: "Voir sur Google Maps",
     summaryTitle: "Résumé", mentionedCount: (b, y) => `${b} blogs · ${y} vidéos`,
-    influencerTitle: "Mentionné par", faqTitle: "Questions fréquentes", sourcesTitle: "Sources",
+    influencerTitle: "Vidéos YouTube liées", faqTitle: "Questions fréquentes", sourcesTitle: "Avis blogs & YouTube",
     mentionUnit: "x", dataNote: "Les descriptions sont affichées en anglais pour l'instant.", menuTitle: "Menu", menuHint: "Touchez une photo pour voir les avis sur ce plat",
     menuReviewTitle: "Avis sur ce plat",
     loading: "Chargement…", loadError: "Impossible de charger les données. Vérifiez que le serveur est lancé.",
@@ -481,7 +481,7 @@ const STRINGS = {
     noResults: "Keine passenden Ergebnisse.", noRegionData: "Für diese Gegend liegen noch keine Bewertungen vor.",
     naverMapView: "Auf Naver Map ansehen", directions: "Route", googleMapView: "Auf Google Maps ansehen",
     summaryTitle: "Kurzzusammenfassung", mentionedCount: (b, y) => `${b} Blogs · ${y} Videos`,
-    influencerTitle: "Erwähnt von", faqTitle: "Häufige Fragen", sourcesTitle: "Quellen",
+    influencerTitle: "Ähnliche YouTube-Videos", faqTitle: "Häufige Fragen", sourcesTitle: "Blog- & YouTube-Bewertungen",
     mentionUnit: "x", dataNote: "Beschreibungen werden derzeit auf Englisch angezeigt.", menuTitle: "Menü", menuHint: "Tippe auf ein Foto, um Bewertungen zu diesem Gericht zu sehen",
     menuReviewTitle: "Bewertungen zu diesem Gericht",
     loading: "Wird geladen…", loadError: "Daten konnten nicht geladen werden. Prüfe, ob der Server läuft.",
@@ -495,7 +495,7 @@ const STRINGS = {
     noResults: "Không có kết quả phù hợp.", noRegionData: "Khu vực này chưa có đánh giá nào.",
     naverMapView: "Xem trên Naver Map", directions: "Chỉ đường", googleMapView: "Xem trên Google Maps",
     summaryTitle: "Tóm tắt nhanh", mentionedCount: (b, y) => `${b} blog · ${y} video`,
-    influencerTitle: "Được nhắc đến bởi", faqTitle: "Câu hỏi thường gặp", sourcesTitle: "Nguồn tổng hợp",
+    influencerTitle: "Video YouTube liên quan", faqTitle: "Câu hỏi thường gặp", sourcesTitle: "Đánh giá blog & YouTube",
     mentionUnit: " lần", dataNote: "Mô tả quán hiện đang hiển thị bằng tiếng Anh.", menuTitle: "Thực đơn", menuHint: "Nhấn vào ảnh để xem đánh giá về món này",
     menuReviewTitle: "Đánh giá về món này",
     loading: "Đang tải…", loadError: "Không tải được dữ liệu. Hãy kiểm tra máy chủ.",
@@ -509,7 +509,7 @@ const STRINGS = {
     noResults: "ไม่พบผลลัพธ์ที่ตรงกัน", noRegionData: "ยังไม่มีรีวิวที่รวบรวมสำหรับพื้นที่นี้",
     naverMapView: "ดูใน Naver Map", directions: "นำทาง", googleMapView: "ดูใน Google Maps",
     summaryTitle: "สรุปโดยย่อ", mentionedCount: (b, y) => `บล็อก ${b} · YouTube ${y}`,
-    influencerTitle: "อินฟลูเอนเซอร์ที่พูดถึง", faqTitle: "คำถามที่พบบ่อย", sourcesTitle: "แหล่งที่มา",
+    influencerTitle: "วิดีโอ YouTube ที่เกี่ยวข้อง", faqTitle: "คำถามที่พบบ่อย", sourcesTitle: "รีวิวบล็อก & YouTube",
     mentionUnit: " ครั้ง", dataNote: "คำอธิบายร้านค้าตอนนี้แสดงเป็นภาษาอังกฤษ", menuTitle: "เมนู", menuHint: "แตะรูปเพื่อดูรีวิวเมนูนี้",
     menuReviewTitle: "รีวิวเมนูนี้",
     loading: "กำลังโหลด…", loadError: "โหลดข้อมูลไม่สำเร็จ โปรดตรวจสอบว่าเซิร์ฟเวอร์ทำงานอยู่",
@@ -523,7 +523,7 @@ const STRINGS = {
     noResults: "Совпадений не найдено.", noRegionData: "Для этого района пока нет отзывов.",
     naverMapView: "Открыть в Naver Map", directions: "Маршрут", googleMapView: "Открыть в Google Maps",
     summaryTitle: "Краткое описание", mentionedCount: (b, y) => `Блогов: ${b} · Видео: ${y}`,
-    influencerTitle: "Упомянули блогеры", faqTitle: "Частые вопросы", sourcesTitle: "Источники",
+    influencerTitle: "Похожие видео на YouTube", faqTitle: "Частые вопросы", sourcesTitle: "Обзоры блогов и YouTube",
     mentionUnit: " раз", dataNote: "Описания заведений пока отображаются на английском.", menuTitle: "Меню", menuHint: "Нажмите на фото, чтобы увидеть отзывы об этом блюде",
     menuReviewTitle: "Отзывы об этом блюде",
     loading: "Загрузка…", loadError: "Не удалось загрузить данные. Убедитесь, что сервер запущен.",
@@ -537,7 +537,7 @@ const STRINGS = {
     noResults: "Tidak ada hasil yang cocok.", noRegionData: "Belum ada ulasan yang terkumpul untuk area ini.",
     naverMapView: "Lihat di Naver Map", directions: "Petunjuk arah", googleMapView: "Lihat di Google Maps",
     summaryTitle: "Ringkasan singkat", mentionedCount: (b, y) => `${b} blog · ${y} video`,
-    influencerTitle: "Disebut oleh", faqTitle: "Pertanyaan umum", sourcesTitle: "Sumber",
+    influencerTitle: "Video YouTube terkait", faqTitle: "Pertanyaan umum", sourcesTitle: "Ulasan blog & YouTube",
     mentionUnit: "x", dataNote: "Deskripsi tempat saat ini ditampilkan dalam bahasa Inggris.", menuTitle: "Menu", menuHint: "Ketuk foto untuk melihat ulasan menu ini",
     menuReviewTitle: "Ulasan untuk menu ini",
     loading: "Memuat…", loadError: "Gagal memuat data. Pastikan server berjalan.",
@@ -614,16 +614,20 @@ function SourceChip({ source }) {
   );
 }
 
-function InfluencerChip({ inf, lang }) {
-  const isYt = inf.type === "youtube";
+// 실제 유튜브 영상 한 개를 보여주는 칩 (예전 '인플루언서' 칩 대체).
+// 유튜버 채널 이름을 크게, 영상 제목을 작게, 누르면 실제 유튜브로 이동.
+function VideoChip({ video }) {
   return (
-    <a href={inf.url} target="_blank" rel="noopener noreferrer"
-      className="flex items-center shrink-0" style={{ gap: 8, borderRadius: 16, padding: "8px 12px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}>
-      <span style={{ color: COLORS.pink, fontSize: 12 }}>✦</span>
-      <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{inf.name}</span>
-      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink, borderRadius: 999, padding: "2px 6px" }}>{inf.mentionCount}{STRINGS[lang].mentionUnit}</span>
-      <span style={{ fontSize: 11, color: isYt ? COLORS.pink : COLORS.gray }}>{isYt ? "▶" : "✎"}</span>
-      <span style={{ fontSize: 10, color: COLORS.gray }}>↗</span>
+    <a href={video.url} target="_blank" rel="noopener noreferrer"
+      className="flex items-center w-full" style={{ gap: 10, borderRadius: 16, padding: "10px 12px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}>
+      <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 13 }}>▶</span>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        {video.channel && (
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.channel}</div>
+        )}
+        <div style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.title}</div>
+      </div>
+      <span className="shrink-0" style={{ fontSize: 11, color: COLORS.gray }}>↗</span>
     </a>
   );
 }
@@ -879,14 +883,16 @@ function DetailScreen({ r, onBack, lang }) {
           <p style={{ marginBottom: 24, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
         )}
 
-        {r.influencers && r.influencers.length > 0 && (
+        {/* 실제 유튜브 영상 목록 (유튜브 키가 연결돼 데이터가 있을 때만 표시).
+            예전의 예시(가짜) 인플루언서 목록을 실제 영상으로 대체. */}
+        {r.videos && r.videos.length > 0 && (
           <React.Fragment>
             <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
-              <span style={{ color: COLORS.pink, fontSize: 13 }}>✦</span>
+              <span style={{ color: COLORS.pink, fontSize: 13 }}>▶</span>
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.influencerTitle}</span>
             </div>
             <div className="flex flex-col" style={{ gap: 8, marginBottom: 24 }}>
-              {r.influencers.map((inf, i) => <InfluencerChip key={i} inf={inf} lang={lang} />)}
+              {r.videos.map((v, i) => <VideoChip key={i} video={v} />)}
             </div>
           </React.Fragment>
         )}

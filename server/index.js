@@ -145,32 +145,40 @@ async function enrichRestaurant(seed) {
   // 저장 파일에서 이 식당의 유튜브 데이터를 찾는다 (평상시 경로).
   const stored = getYoutubeData(seed.id);
 
-  // 실시간 결과가 있으면 그것을, 없으면 저장 파일을 쓴다.
-  const ytThumb = (yt && yt.items[0] && yt.items[0].thumbnail) || (stored && stored.thumbnail) || null;
+  // 실제 유튜브 영상 목록(채널명·제목·링크·썸네일). 실시간 결과 > 저장 파일(videos) >
+  // 옛 저장 형식(sources, 채널 없음) 순으로 고른다. '관련 유튜브 영상' 섹션에 쓰인다.
+  const videos = yt
+    ? yt.items.slice(0, 3).map((it) => ({ channel: it.channel, title: it.title, url: it.link, thumbnail: it.thumbnail }))
+    : stored && stored.videos
+      ? stored.videos
+      : stored && stored.sources
+        ? stored.sources.map((s) => ({ channel: null, title: s.title, url: s.url }))
+        : [];
+
+  const ytThumb = (videos[0] && videos[0].thumbnail) || (stored && stored.thumbnail) || null;
   const ytCount = yt ? yt.total : stored ? stored.ytCount : null;
-  const ytSources = yt
-    ? yt.items.slice(0, 3).map((it) => ({ type: "youtube", title: it.title, url: it.link }))
-    : stored && stored.sources
-      ? stored.sources
-      : [];
   // 쇼츠(세로 영상) 추측: 맞으면 상세 화면에서 세로로 크게, 틀려도 사진이 잘릴 뿐이다.
   const looksShorts = yt
     ? Boolean(yt.items[0] && /shorts|쇼츠/i.test(yt.items[0].title || ""))
     : Boolean(stored && stored.isShorts);
 
+  // '블로그·유튜브 후기' 칩 목록 = 블로그(네이버·다음) + 유튜브 영상 링크
   const sources = [
     ...(blog ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
     ...(daum ? daum.items.slice(0, 2).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
-    ...ytSources,
+    ...videos.map((v) => ({ type: "youtube", title: v.title, url: v.url })),
   ];
 
   const { fallback, ...rest } = seed;
+  // 예전 예시(가짜) 인플루언서 목록은 화면에서 더 이상 쓰지 않으므로 응답에서 제외한다.
+  delete rest.influencers;
   const anyBlog = Boolean(blog) || Boolean(daum);
   const hasYt = ytThumb !== null || ytCount !== null;
   return {
     ...rest,
     image: ytThumb || rest.image,
     imageShorts: Boolean(ytThumb) && looksShorts,
+    videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
     ytCount: ytCount !== null ? ytCount : fallback.ytCount,

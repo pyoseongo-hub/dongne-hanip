@@ -39,7 +39,8 @@ for (const r of SEED_RESTAURANTS) {
       thumbnail: first ? first.thumbnail : null,
       ytCount: yt.total,
       isShorts: first ? /shorts|쇼츠/i.test(first.title || "") : false,
-      sources: yt.items.slice(0, 3).map((it) => ({ type: "youtube", title: it.title, url: it.link })),
+      // 채널명까지 저장해 '관련 유튜브 영상' 섹션에서 유튜버 이름을 보여준다.
+      videos: yt.items.slice(0, 3).map((it) => ({ channel: it.channel, title: it.title, url: it.link, thumbnail: it.thumbnail })),
       updatedAt: new Date().toISOString(),
     };
     ok++;
