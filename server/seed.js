@@ -3350,10 +3350,10 @@ export const SEED_RESTAURANTS = [
     cuisine: "향토 빵집", cuisineEn: "Local bakery", cuisineJa: "郷土ベーカリー", cuisineZh: "本地面包店", rating: 4.3,
     station: { name: "문화전당역", nameEn: "Culture Complex Station", nameJa: "文化殿堂駅", nameZh: "文化殿堂站", line: "1호선", lineEn: "Line 1", lineJa: "1号線", lineZh: "1号线" },
     image: "/img/gungjeon?e=🥐",
-    summary: "1970년대 문을 연 광주의 대표 향토 빵집. 바삭한 '나비파이'와 부드러운 '공룡알(빵)' 같은 오래된 인기 메뉴로 광주 사람들에게 추억의 빵집으로 사랑받아, 대전 성심당·군산 이성당처럼 지역을 대표하는 노포 베이커리로 꼽힘.",
-    summaryEn: "A landmark local bakery in Gwangju, open since the 1970s. Long-loved retro items like the crispy 'nabi-pie' (butterfly pie) and soft 'gongnyongal' (dinosaur-egg bread) make it a nostalgic favorite for Gwangju locals — a regional institution in the vein of Daejeon's Sungsimdang and Gunsan's Lee Sung Dang.",
+    summary: "1973년 문을 연 광주의 대표 향토 빵집. 반죽을 비틀어 구워 나비 모양을 낸 바삭한 '나비파이'와, 하드롤 빵을 갈라 달걀·마요네즈·샐러드로 속을 꽉 채운 짭짤한 '공룡알빵'이 오래된 인기 메뉴로, 광주 사람들에게 추억의 빵집으로 사랑받아 대전 성심당·군산 이성당처럼 지역을 대표하는 노포 베이커리로 꼽힘.",
+    summaryEn: "A landmark local bakery in Gwangju, open since 1973. Longtime favorites include the crispy, butterfly-shaped 'nabi-pie' and the savory 'gongnyongal-ppang' — a split hard roll stuffed with egg, mayo and salad — making it a nostalgic institution for Gwangju locals, in the vein of Daejeon's Sungsimdang and Gunsan's Lee Sung Dang.",
     faqs: [
-      { q: "뭐가 유명한가요?", a: "바삭한 나비파이와 부드러운 공룡알빵이 오래된 인기 메뉴로 자주 언급돼요. 선물·기념 간식으로 많이 산다는 후기가 많아요." },
+      { q: "뭐가 유명한가요?", a: "바삭한 나비파이와, 빵 속을 달걀·샐러드로 채운 짭짤한 공룡알빵이 오래된 인기 메뉴로 자주 언급돼요. 선물·기념 간식으로 많이 산다는 후기가 많아요." },
       { q: "광주 어디에 있나요?", a: "광주 번화가 충장로 인근에 있어 시내 여행과 함께 들르기 좋다는 후기가 많아요." },
     ],
     menu: [
@@ -3361,9 +3361,9 @@ export const SEED_RESTAURANTS = [
         summary: "바삭하고 달콤한 광주 궁전제과의 대표 파이.",
         summaryEn: "Crispy, sweet butterfly pie — Gungjeon's signature.",
         sources: [{ type: "blog", title: "광주 궁전제과 나비파이", url: "https://blog.example.com/gungjeon-nabi" }] },
-      { id: "m137-2", name: "공룡알빵", nameEn: "Gongnyongal-ppang (Dinosaur-egg Bread)", image: "/img/menu-gungjeon-b?e=🥚", mentionCount: 9,
-        summary: "부드러운 반죽의 향토 인기 빵.",
-        summaryEn: "A soft, locally beloved bread.",
+      { id: "m137-2", name: "공룡알빵", nameEn: "Gongnyongal-ppang (Stuffed Hard Roll)", image: "/img/menu-gungjeon-b?e=🥚", mentionCount: 9,
+        summary: "하드롤을 갈라 달걀·마요·샐러드로 속을 채운 짭짤한 인기 빵.",
+        summaryEn: "A split hard roll stuffed with egg, mayo and salad — a savory favorite.",
         sources: [{ type: "blog", title: "공룡알빵 후기", url: "https://blog.example.com/gungjeon-egg" }] },
     ],
     fallback: {
@@ -3407,15 +3407,15 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 139, region: "종로", category: "dessert", themes: ["film"],
-    name: "호텔 세느 (익선동)", nameEn: "Hotel Seine (Ikseon-dong)",
-    nameJa: "ホテル・セーヌ(益善洞)", nameZh: "塞纳酒店(益善洞)",
-    cuisine: "촬영지 카페", cuisineEn: "Filming-location cafe", cuisineJa: "ロケ地カフェ", cuisineZh: "取景地咖啡馆", rating: 4.2,
+    name: "호텔 세느장 (익선동)", nameEn: "Hotel Seine-jang (Ikseon-dong)",
+    nameJa: "ホテル・セーヌジャン(益善洞)", nameZh: "塞纳酒店咖啡(益善洞)",
+    cuisine: "촬영·화보 명소 카페", cuisineEn: "Photo & filming-spot cafe", cuisineJa: "撮影スポットカフェ", cuisineZh: "拍摄取景咖啡馆", rating: 4.2,
     station: { name: "종로3가역", nameEn: "Jongno 3(sam)-ga Station", nameJa: "鍾路3街駅", nameZh: "钟路3街站", line: "1·3·5호선", lineEn: "Line 1·3·5", lineJa: "1・3・5号線", lineZh: "1·3·5号线" },
     image: "/img/hotelseine?e=🎬",
-    summary: "익선동 한옥거리에 있는 여러 층 규모의 복합 카페·라운지로, 드라마 '호텔 델루나' 촬영지로 알려진 곳. 층마다 다른 콘셉트의 공간과 루프탑을 갖춰 사진 명소로 유명하며, 익선동 골목 탐방과 함께 들르기 좋아 외국인 관광객에게 인기.",
-    summaryEn: "A multi-floor cafe-lounge complex in the Ikseon-dong hanok area, known as a filming location for the drama 'Hotel del Luna'. With differently themed floors and a rooftop, it's a popular photo spot — a good stop while exploring Ikseon-dong's alleys, and a favorite with international visitors.",
+    summary: "익선동 한옥거리에 있는 여러 층 규모의 복합 카페·라운지. 지하부터 1~3층 카페(카페 세느), 4~6층 라운지·루프탑까지 층마다 다른 콘셉트를 갖춰 여러 드라마·화보 촬영과 사진 명소로 알려진 곳으로, 익선동 골목 탐방과 함께 들르기 좋아 외국인 관광객에게 인기.",
+    summaryEn: "A multi-floor cafe-lounge complex in the Ikseon-dong hanok area — a basement, Café Seine on floors 1–3, and a lounge and rooftop on floors 4–6. With differently themed floors, it's known as a spot for drama shoots and photo shoots, and a popular stop while exploring Ikseon-dong's alleys, favored by international visitors.",
     faqs: [
-      { q: "어떤 드라마 촬영지인가요?", a: "드라마 '호텔 델루나' 촬영지로 알려져 팬들이 사진을 찍으러 많이 방문한다는 후기가 많아요." },
+      { q: "촬영지로 유명한가요?", a: "여러 드라마·화보 촬영과 사진 명소로 알려져 사진을 찍으러 많이 방문한다는 후기가 많아요." },
       { q: "익선동은 어떤 동네인가요?", a: "좁은 골목에 한옥을 개조한 카페·식당이 모인 서울의 인기 골목이에요. 산책하며 둘러보기 좋다는 후기가 많아요." },
     ],
     menu: [
@@ -3431,7 +3431,7 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 22, ytCount: 6,
       sources: [
-        { type: "blog", title: "익선동 호텔 델루나 촬영지", url: "https://blog.example.com/ikseon-deluna" },
+        { type: "blog", title: "익선동 호텔 세느장 카페 후기", url: "https://blog.example.com/ikseon-seinejang" },
         { type: "youtube", title: "익선동 카페 브이로그", url: "https://youtube.example.com/watch?v=ikseondong" },
       ],
     },
