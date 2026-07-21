@@ -557,6 +557,17 @@ function categoryLabel(key, lang) {
   return tbl[key] || CATEGORY_LABELS.en[key];
 }
 
+// 식당 이름(제목) 옆에 붙는 카테고리 배지 — 카드·상세 화면 공용
+function CategoryBadge({ category, lang }) {
+  const key = category || "food";
+  const emoji = (CATEGORIES.find((c) => c.key === key) || {}).emoji;
+  return (
+    <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
+      {emoji} {categoryLabel(key, lang)}
+    </span>
+  );
+}
+
 // 혼밥 여행객용 "1인분 가능" 배지와 예약 안내 제목 — 12개 언어
 const SOLO_LABELS = {
   ko: "1인분 가능", en: "Solo dining OK", ja: "1人前OK", zh: "可点单人份", zhTW: "可點單人份",
@@ -1734,7 +1745,10 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
         </div>
       </div>
       <div style={{ padding: "10px 2px 0" }}>
-        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 16, color: COLORS.ink }}>{displayName}</span>
+        <div className="flex items-center" style={{ gap: 6, flexWrap: "wrap" }}>
+          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 16, color: COLORS.ink }}>{displayName}</span>
+          <CategoryBadge category={r.category} lang={lang} />
+        </div>
         <div className="flex items-center" style={{ gap: 6, marginTop: 4, flexWrap: "wrap" }}>
           <RatingStars rating={r.rating} />
           <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
@@ -1788,7 +1802,10 @@ function DetailScreen({ r, onBack, lang }) {
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
           <div className="flex items-center justify-between">
             <div>
-              <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink }}>{displayName}</div>
+              <div className="flex items-center" style={{ gap: 6, flexWrap: "wrap" }}>
+                <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink }}>{displayName}</div>
+                <CategoryBadge category={r.category} lang={lang} />
+              </div>
               <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
             </div>
             <RatingStars rating={r.rating} />
