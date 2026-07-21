@@ -3940,7 +3940,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 7, sources: [{ type: "blog", title: "서산 게국지 원조 진국집", url: "https://blog.example.com/seosan-jinguk" }] },
   },
   {
-    id: 169, region: "강경", category: "food",
+    id: 169, region: "강경", category: "food", awards: ["baengnyeon"],
     name: "황산옥", nameEn: "Hwangsanok",
     nameJa: "ファンサンオク", nameZh: "黄山屋",
     cuisine: "복어탕·장어구이", cuisineEn: "Pufferfish stew & grilled eel", cuisineJa: "フグ鍋・ウナギ焼き", cuisineZh: "河豚汤·烤鳗鱼", rating: 4.5,
@@ -3990,7 +3990,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 28, ytCount: 7, sources: [{ type: "blog", title: "생활의달인 보령 짬뽕", url: "https://blog.example.com/daecheon-hwanghaewon" }] },
   },
   {
-    id: 171, region: "부강", category: "food", solo: true,
+    id: 171, region: "부강", category: "food", solo: true, awards: ["baengnyeon"],
     name: "부강옥", nameEn: "Bugangok",
     nameJa: "プガンオク", nameZh: "富江屋",
     cuisine: "순대국밥", cuisineEn: "Sundae (blood sausage) gukbap", cuisineJa: "スンデクッパ", cuisineZh: "血肠汤饭", rating: 4.4,
@@ -4041,7 +4041,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 26, ytCount: 6, sources: [{ type: "blog", title: "전북 10대 음식점 화심순두부", url: "https://blog.example.com/iksan-hwasim" }] },
   },
   {
-    id: 173, region: "남원", category: "food", solo: true,
+    id: 173, region: "남원", category: "food", solo: true, awards: ["baengnyeon"],
     name: "새집추어탕", nameEn: "Saejip Chueotang",
     nameJa: "セジプチュオタン", nameZh: "新家泥鳅汤",
     cuisine: "추어탕", cuisineEn: "Mudfish (loach) soup", cuisineJa: "ドジョウ汁", cuisineZh: "泥鳅汤", rating: 4.5,
@@ -4140,7 +4140,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 28, ytCount: 6, sources: [{ type: "blog", title: "100년 노포 해남 천일식당", url: "https://blog.example.com/haenam-cheonil" }] },
   },
   {
-    id: 177, region: "순천", category: "food", solo: true,
+    id: 177, region: "순천", category: "food", solo: true, awards: ["baengnyeon"],
     name: "건공국밥", nameEn: "Geongong Gukbap",
     nameJa: "コンゴンクッパ", nameZh: "健功汤饭",
     cuisine: "국밥", cuisineEn: "Gukbap (soup with rice)", cuisineJa: "クッパ", cuisineZh: "汤饭", rating: 4.4,
@@ -4286,7 +4286,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 5, sources: [{ type: "blog", title: "창원 48년 노포 옛날영도집", url: "https://blog.example.com/changwon-yeongdojip" }] },
   },
   {
-    id: 183, region: "김해", category: "food", solo: true,
+    id: 183, region: "김해", category: "food", solo: true, awards: ["baengnyeon"],
     name: "대동할매국수", nameEn: "Daedong Halmae Guksu",
     nameJa: "デドンハルメ麺", nameZh: "大同奶奶面",
     cuisine: "잔치국수·비빔국수", cuisineEn: "Wheat noodle soup & spicy noodles", cuisineJa: "ジャンチグクス・ビビングクス", cuisineZh: "喜面·拌面", rating: 4.5,
@@ -4581,7 +4581,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 24, ytCount: 6, sources: [{ type: "blog", title: "포항 환여동 물회", url: "https://blog.example.com/pohang-hwanyeo" }] },
   },
   {
-    id: 195, region: "영주", category: "food", solo: true,
+    id: 195, region: "영주", category: "food", solo: true, awards: ["baengnyeon"],
     name: "동양순대", nameEn: "Dongyang Sundae",
     nameJa: "トンヤンスンデ", nameZh: "东洋血肠",
     cuisine: "순대국밥", cuisineEn: "Sundae (blood sausage) gukbap", cuisineJa: "スンデクッパ", cuisineZh: "血肠汤饭", rating: 4.4,
@@ -4606,7 +4606,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 5, sources: [{ type: "blog", title: "백년가게 영주 동양순대", url: "https://blog.example.com/yeongju-dongyang" }] },
   },
   {
-    id: 196, region: "선산", category: "food",
+    id: 196, region: "선산", category: "food", awards: ["baengnyeon"],
     name: "김태주 선산곱창", nameEn: "Kim Tae-ju Seonsan Gopchang",
     nameJa: "キムテジュ善山ゴプチャン", nameZh: "金泰柱 善山牛肠",
     cuisine: "곱창전골", cuisineEn: "Beef tripe hot pot", cuisineJa: "ゴプチャン鍋", cuisineZh: "牛肠火锅", rating: 4.5,
