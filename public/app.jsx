@@ -143,6 +143,12 @@ const REGION_COORDS = {
   괴정동: { lat: 35.0999, lng: 128.9917 },
   장림동: { lat: 35.0876, lng: 128.9648 },
   다대포: { lat: 35.0491, lng: 128.9701 },
+  // 2026-07-21 전통시장·비건 보강 (id 313~328)
+  정선: { lat: 37.3805, lng: 128.6608 },
+  동대신동: { lat: 35.1053, lng: 129.0189 },
+  운림동: { lat: 35.1290, lng: 126.9564 },
+  청라동: { lat: 37.5346, lng: 126.6294 },
+  구월동: { lat: 37.4477, lng: 126.7043 },
 };
 
 function nearestRegion(lat, lng) {
@@ -190,7 +196,9 @@ const REGION_LABELS = {
     성북동: "Seongbuk-dong", 연희동: "Yeonhui-dong", 신탄진: "Sintanjin", 가양동: "Gayang-dong",
     판암동: "Panam-dong", 대명동: "Daemyeong-dong", 반월당: "Banwoldang", 침산동: "Chimsan-dong",
     대현동: "Daehyeon-dong", 동명동: "Dongmyeong-dong", 첨단동: "Cheomdan-dong", 중앙동: "Jungang-dong",
-    괴정동: "Goejeong-dong", 장림동: "Jangnim-dong", 다대포: "Dadaepo" },
+    괴정동: "Goejeong-dong", 장림동: "Jangnim-dong", 다대포: "Dadaepo",
+    정선: "Jeongseon", 동대신동: "Dongdaesin-dong", 운림동: "Ullim-dong",
+    청라동: "Cheongna-dong", 구월동: "Guwol-dong" },
   ja: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -221,7 +229,9 @@ const REGION_LABELS = {
     성북동: "城北洞", 연희동: "延禧洞", 신탄진: "新灘津", 가양동: "佳陽洞",
     판암동: "板岩洞", 대명동: "大明洞", 반월당: "半月堂", 침산동: "砧山洞",
     대현동: "大賢洞", 동명동: "東明洞", 첨단동: "尖端洞", 중앙동: "中央洞",
-    괴정동: "槐亭洞", 장림동: "長林洞", 다대포: "多大浦" },
+    괴정동: "槐亭洞", 장림동: "長林洞", 다대포: "多大浦",
+    정선: "旌善", 동대신동: "東大新洞", 운림동: "雲林洞",
+    청라동: "青蘿洞", 구월동: "九月洞" },
   zh: { 성수동: "圣水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望远洞",
     명동: "明洞", 종로: "钟路", 강남: "江南", 해운대: "海云台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "银行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -252,7 +262,9 @@ const REGION_LABELS = {
     성북동: "城北洞", 연희동: "延禧洞", 신탄진: "新滩津", 가양동: "佳阳洞",
     판암동: "板岩洞", 대명동: "大明洞", 반월당: "半月堂", 침산동: "砧山洞",
     대현동: "大贤洞", 동명동: "东明洞", 첨단동: "尖端洞", 중앙동: "中央洞",
-    괴정동: "槐亭洞", 장림동: "长林洞", 다대포: "多大浦" },
+    괴정동: "槐亭洞", 장림동: "长林洞", 다대포: "多大浦",
+    정선: "旌善", 동대신동: "东大新洞", 운림동: "云林洞",
+    청라동: "青萝洞", 구월동: "九月洞" },
   zhTW: { 성수동: "聖水洞", 연남동: "延南洞", 을지로: "乙支路", 망원동: "望遠洞",
     명동: "明洞", 종로: "鍾路", 강남: "江南", 해운대: "海雲台", 남천동: "南川洞",
     남산동: "南山洞", 은행동: "銀行洞", 송정동: "松汀洞", 신포동: "新浦洞",
@@ -283,7 +295,9 @@ const REGION_LABELS = {
     성북동: "城北洞", 연희동: "延禧洞", 신탄진: "新灘津", 가양동: "佳陽洞",
     판암동: "板岩洞", 대명동: "大明洞", 반월당: "半月堂", 침산동: "砧山洞",
     대현동: "大賢洞", 동명동: "東明洞", 첨단동: "尖端洞", 중앙동: "中央洞",
-    괴정동: "槐亭洞", 장림동: "長林洞", 다대포: "多大浦" },
+    괴정동: "槐亭洞", 장림동: "長林洞", 다대포: "多大浦",
+    정선: "旌善", 동대신동: "東大新洞", 운림동: "雲林洞",
+    청라동: "青蘿洞", 구월동: "九月洞" },
 };
 function regionLabel(rg, lang) {
   if (lang === "ko") return rg;
@@ -377,10 +391,13 @@ const REGION_TREE = [
       { name: "남구", nameEn: "Nam-gu", nameJa: "南区", nameZh: "南区", nameZhTW: "南區", dongs: ["대연동"] },
       { name: "사상구", nameEn: "Sasang-gu", nameJa: "沙上区", nameZh: "沙上区", nameZhTW: "沙上區", dongs: ["주례동"] },
       { name: "사하구", nameEn: "Saha-gu", nameJa: "沙下区", nameZh: "沙下区", nameZhTW: "沙下區", dongs: ["괴정동", "장림동", "다대포"] },
+      { name: "서구", nameEn: "Seo-gu", nameJa: "西区", nameZh: "西区", nameZhTW: "西區", dongs: ["동대신동"] },
     ] },
   { key: "incheon", name: "인천", nameEn: "Incheon", nameJa: "仁川", nameZh: "仁川",
     districts: [
       { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["신포동", "차이나타운"] },
+      { name: "서구", nameEn: "Seo-gu", nameJa: "西区", nameZh: "西区", nameZhTW: "西區", dongs: ["청라동"] },
+      { name: "남동구", nameEn: "Namdong-gu", nameJa: "南洞区", nameZh: "南洞区", nameZhTW: "南洞區", dongs: ["구월동"] },
     ] },
   { key: "daegu", name: "대구", nameEn: "Daegu", nameJa: "大邱", nameZh: "大邱",
     districts: [
@@ -401,7 +418,7 @@ const REGION_TREE = [
   { key: "gwangju", name: "광주", nameEn: "Gwangju", nameJa: "光州", nameZh: "光州",
     districts: [
       { name: "광산구", nameEn: "Gwangsan-gu", nameJa: "光山区", nameZh: "光山区", nameZhTW: "光山區", dongs: ["송정동", "평동", "첨단동"] },
-      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["충장로", "대인시장", "동명동"] },
+      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["충장로", "대인시장", "동명동", "운림동"] },
       { name: "남구", nameEn: "Nam-gu", nameJa: "南区", nameZh: "南区", nameZhTW: "南區", dongs: ["양림동", "봉선동"] },
       { name: "서구", nameEn: "Seo-gu", nameJa: "西区", nameZh: "西区", nameZhTW: "西區", dongs: ["상무"] },
       { name: "북구", nameEn: "Buk-gu", nameJa: "北区", nameZh: "北区", nameZhTW: "北區", dongs: ["신안동"] },
@@ -431,6 +448,7 @@ const REGION_TREE = [
       { name: "강릉시", nameEn: "Gangneung-si", nameJa: "江陵市", nameZh: "江陵市", nameZhTW: "江陵市", dongs: ["강릉"] },
       { name: "양양군", nameEn: "Yangyang-gun", nameJa: "襄陽郡", nameZh: "襄阳郡", nameZhTW: "襄陽郡", dongs: ["양양"] },
       { name: "고성군", nameEn: "Goseong-gun", nameJa: "高城郡", nameZh: "高城郡", nameZhTW: "高城郡", dongs: ["고성"] },
+      { name: "정선군", nameEn: "Jeongseon-gun", nameJa: "旌善郡", nameZh: "旌善郡", nameZhTW: "旌善郡", dongs: ["정선"] },
     ] },
   { key: "chungbuk", name: "충청북도", nameEn: "Chungcheongbuk-do", nameJa: "忠清北道", nameZh: "忠清北道",
     districts: [
