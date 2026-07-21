@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { searchVideos, fetchSubscriberCounts, youtubeConfigured } from "../server/youtube.js";
+import { searchVideos, fetchSubscriberCounts, fetchVideoDurations, youtubeConfigured } from "../server/youtube.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
@@ -25,39 +25,58 @@ if (!youtubeConfigured()) {
   process.exit(1);
 }
 
+// 기존 저장 데이터를 먼저 읽어, 아직 데이터가 없는 식당을 우선 처리한다.
+// (유튜브 검색은 하루 약 100회뿐 → 식당이 100곳을 넘으면 한 번에 다 못 받는다.
+//  그래서 '새로 추가돼 이미지가 없는 식당'을 먼저 채우고, 기존 식당은 예산이 남는 만큼 갱신한다.)
+let prev = {};
+try { prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8")); } catch {}
+const ordered = [...SEED_RESTAURANTS].sort((a, b) => (prev[a.id] ? 1 : 0) - (prev[b.id] ? 1 : 0));
+
 const out = {};
 let ok = 0;
 let fail = 0;
 
-for (const r of SEED_RESTAURANTS) {
+for (const r of ordered) {
   const query = `${r.region} ${r.name}`;
   try {
     const yt = await searchVideos(query, 5);
-    const first = yt.items[0] || null;
-    // 채널명·썸네일과 함께 저장. 구독자(팔로워) 수도 받아서 많은 순으로 정렬한다.
+    // 상위 3개 영상 후보 (videoId·channelId는 판별용으로 잠시 들고 있는다)
     let videos = yt.items.slice(0, 3).map((it) => ({
-      channel: it.channel, channelId: it.channelId, title: it.title, url: it.link, thumbnail: it.thumbnail,
+      videoId: it.videoId, channel: it.channel, channelId: it.channelId, title: it.title, url: it.link, thumbnail: it.thumbnail,
     }));
+    // ① 영상 길이로 쇼츠(세로 영상) 판별: 60초 이하면 쇼츠로 본다. videos.list는 아주 저렴(1유닛/50개).
+    let durations = {};
+    try {
+      durations = await fetchVideoDurations(videos.map((v) => v.videoId));
+    } catch (e) {
+      console.warn(`    (영상 길이 조회 생략: ${e.message})`);
+    }
+    const isShortVid = (v) => { const d = durations[v.videoId]; return typeof d === "number" && d > 0 && d <= 60; };
+    // ② 구독자(팔로워) 수를 받아 많은 순으로 정렬
     try {
       const subs = await fetchSubscriberCounts(videos.map((v) => v.channelId));
-      videos = videos
-        .map((v) => ({ channel: v.channel, title: v.title, url: v.url, thumbnail: v.thumbnail, subscriberCount: subs[v.channelId] || 0 }))
-        .sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0));
+      videos = videos.map((v) => ({ ...v, subscriberCount: subs[v.channelId] || 0 }));
     } catch (e) {
-      // 구독자 수 조회에 실패해도 영상 자체는 저장 (채널명만, 검색 순서 유지)
-      videos = videos.map((v) => ({ channel: v.channel, title: v.title, url: v.url, thumbnail: v.thumbnail }));
       console.warn(`    (구독자 수 생략: ${e.message})`);
     }
+    videos.sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0));
+    // ③ 카드 썸네일: 쇼츠가 아닌 '가로 영상'을 우선, 없으면 있는 것 사용 (세로가 잘려 보이는 문제 방지)
+    const cardVideo = videos.find((v) => v.thumbnail && !isShortVid(v)) || videos.find((v) => v.thumbnail) || null;
+    // 저장용 videos: 내부용 id는 빼고, 영상별 isShorts 플래그를 붙인다
+    const savedVideos = videos.map((v) => ({
+      channel: v.channel, title: v.title, url: v.url, thumbnail: v.thumbnail,
+      subscriberCount: v.subscriberCount || 0, isShorts: isShortVid(v),
+    }));
     out[r.id] = {
       name: r.name, // 사람이 파일을 열어봤을 때 알아보기 쉽게
-      thumbnail: first ? first.thumbnail : null,
+      thumbnail: cardVideo ? cardVideo.thumbnail : null,
       ytCount: yt.total,
-      isShorts: first ? /shorts|쇼츠/i.test(first.title || "") : false,
-      videos, // '관련 유튜브 영상' — 구독자 많은 순 정렬
+      isShorts: cardVideo ? isShortVid(cardVideo) : false, // 이제 카드 이미지는 가로 영상이라 대부분 false
+      videos: savedVideos, // '관련 유튜브 영상' — 구독자 많은 순 정렬, 영상별 isShorts 포함
       updatedAt: new Date().toISOString(),
     };
     ok++;
-    console.log(`  ✓ ${r.id} ${r.name} — 영상 약 ${yt.total}개`);
+    console.log(`  ✓ ${r.id} ${r.name} — 영상 약 ${yt.total}개${cardVideo && isShortVid(cardVideo) ? " (가로 영상 없어 쇼츠 사용)" : ""}`);
   } catch (err) {
     fail++;
     console.error(`  ✗ ${r.id} ${r.name} — 실패: ${err.message}`);
@@ -65,13 +84,10 @@ for (const r of SEED_RESTAURANTS) {
   }
 }
 
-// 이번에 실패한 식당은 예전 저장값이 있으면 살려 둔다.
-try {
-  const prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
-  for (const [id, val] of Object.entries(prev)) {
-    if (!out[id]) out[id] = val;
-  }
-} catch {}
+// 이번에 실패하거나 예산 부족으로 못 받은 식당은 예전 저장값이 있으면 살려 둔다.
+for (const [id, val] of Object.entries(prev)) {
+  if (!out[id]) out[id] = val;
+}
 
 fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 2) + "\n");
 console.log(`\n저장 완료: 성공 ${ok}곳 · 실패 ${fail}곳 → ${OUT_FILE}`);

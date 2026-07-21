@@ -262,7 +262,7 @@ export const SEED_RESTAURANTS = [
 
   // ───────── 서울 확장: 명동·종로·강남 ─────────
   {
-    id: 11, region: "명동", category: "food", solo: true, themes: ["hansik"], spice: 1,
+    id: 11, region: "명동", category: "food", solo: true, themes: ["hansik"], spice: 1, awards: ["michelin_bib"],
     name: "명동교자", nameEn: "Myeongdong Kyoja",
     nameJa: "明洞餃子", nameZh: "明洞饺子",
     cuisine: "칼국수·만두", cuisineEn: "Kalguksu & dumplings", cuisineJa: "カルグクス・餃子", cuisineZh: "刀削面·饺子", rating: 4.5,
@@ -2205,7 +2205,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 99, region: "군산", category: "food", themes: ["film"],
+    id: 99, region: "군산", category: "food", themes: ["film"], awards: ["heritage"],
     name: "빈해원", nameEn: "Binhaewon",
     nameJa: "ピネウォン", nameZh: "宾海园",
     cuisine: "중화요리", cuisineEn: "Chinese cuisine", cuisineJa: "中華料理", cuisineZh: "中华料理", rating: 4.2,
@@ -3681,7 +3681,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 148, region: "익산", category: "food", solo: true,
+    id: 148, region: "익산", category: "food", solo: true, awards: ["baengnyeon"],
     name: "한일식당", nameEn: "Hanil Restaurant",
     nameJa: "ハニル食堂", nameZh: "韩一食堂",
     cuisine: "황등비빔밥", cuisineEn: "Hwangdeung bibimbap (beef sashimi bibimbap)", cuisineJa: "黄登ビビンバ", cuisineZh: "黄登拌饭", rating: 4.3,
@@ -3740,7 +3740,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 150, region: "을지로", category: "food", solo: true,
+    id: 150, region: "을지로", category: "food", solo: true, awards: ["michelin_bib"],
     name: "우래옥", nameEn: "Woo Lae Oak",
     nameJa: "ウレオク", nameZh: "又来屋",
     cuisine: "평양냉면", cuisineEn: "Pyongyang naengmyeon (cold noodles)", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", rating: 4.4,

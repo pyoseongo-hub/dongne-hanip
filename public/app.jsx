@@ -536,6 +536,17 @@ const LESS_LABELS = {
 function moreLabel(lang) { return MORE_LABELS[lang] || MORE_LABELS.en; }
 function lessLabel(lang) { return LESS_LABELS[lang] || LESS_LABELS.en; }
 
+// 🏅 식당 인증 배지 (미쉐린·블루리본·백년가게·국가등록문화재). seed의 awards: ["michelin_bib", ...] 배열로 지정.
+// 인증은 해마다 바뀔 수 있어 '확실히 검증된 곳만' 표기 (정확도 우선).
+const AWARD_DEFS = {
+  michelin_star: { emoji: "⭐", bg: "#C0392B", ko: "미쉐린 스타", en: "Michelin Star", ja: "ミシュラン星", zh: "米其林星级", zhTW: "米其林星級", es: "Estrella Michelin", fr: "Étoile Michelin", de: "Michelin-Stern", vi: "Sao Michelin", th: "ดาวมิชลิน", ru: "Звезда Michelin", id: "Bintang Michelin" },
+  michelin_bib: { emoji: "🍽️", bg: "#C0392B", ko: "미쉐린 빕구르망", en: "Michelin Bib Gourmand", ja: "ミシュラン ビブグルマン", zh: "米其林必比登", zhTW: "米其林必比登", es: "Bib Gourmand Michelin", fr: "Bib Gourmand Michelin", de: "Michelin Bib Gourmand", vi: "Bib Gourmand Michelin", th: "บิบ กูร์มองด์", ru: "Bib Gourmand", id: "Bib Gourmand" },
+  bluribbon: { emoji: "🎗️", bg: "#2E5FBF", ko: "블루리본", en: "Blue Ribbon", ja: "ブルーリボン", zh: "蓝丝带", zhTW: "藍絲帶", es: "Blue Ribbon", fr: "Blue Ribbon", de: "Blue Ribbon", vi: "Blue Ribbon", th: "บลูริบบอน", ru: "Blue Ribbon", id: "Blue Ribbon" },
+  baengnyeon: { emoji: "🏅", bg: "#B8860B", ko: "백년가게", en: "Centennial Store (gov't-certified)", ja: "百年の店(政府認定)", zh: "百年老店(政府认证)", zhTW: "百年老店(政府認證)", es: "Tienda centenaria (oficial)", fr: "Boutique centenaire (officiel)", de: "Hundertjähriger Laden", vi: "Cửa hàng trăm năm (chứng nhận)", th: "ร้านร้อยปี (รับรองรัฐ)", ru: "Столетний магазин (гос.)", id: "Toko Seabad (resmi)" },
+  heritage: { emoji: "🏛️", bg: "#6B5B4B", ko: "국가등록문화재", en: "Nat'l Registered Heritage", ja: "国家登録文化財", zh: "国家登录文化遗产", zhTW: "國家登錄文化遺產", es: "Patrimonio nacional", fr: "Patrimoine national", de: "Nationales Kulturerbe", vi: "Di sản quốc gia", th: "มรดกชาติ", ru: "Национальное наследие", id: "Warisan Nasional" },
+};
+function awardLabel(key, lang) { const d = AWARD_DEFS[key]; return d ? (d[lang] || d.en) : key; }
+
 // ✈️ 공항 도착 가이드 — 헤더의 ✈️ 버튼으로 여는 전체화면 안내.
 // 버튼·제목 라벨은 12개 언어, 상세 내용은 한/영/일/중 작성 + 영어 폴백(앱의 긴 내용 처리 방식과 동일).
 const ARRIVAL_LABELS = {
@@ -1259,6 +1270,24 @@ function StampBadge({ blogCount, ytCount, lang }) {
   );
 }
 
+// 🏅 인증 배지 줄 (미쉐린·백년가게 등). awards 배열이 있을 때만 렌더. compact=목록 카드용 작게.
+function AwardBadges({ awards, lang, compact }) {
+  if (!awards || awards.length === 0) return null;
+  return (
+    <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", marginTop: compact ? 5 : 0 }}>
+      {awards.map((k) => {
+        const d = AWARD_DEFS[k];
+        if (!d) return null;
+        return (
+          <span key={k} className="flex items-center" style={{ gap: 3, borderRadius: 999, padding: compact ? "2px 8px" : "4px 10px", background: d.bg, color: "#fff", fontSize: compact ? 9.5 : 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
+            <span style={{ fontSize: compact ? 9.5 : 11 }}>{d.emoji}</span>{awardLabel(k, lang)}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 function RatingStars({ rating }) {
   return (
     <div className="flex items-center" style={{ gap: 3 }}>
@@ -1521,6 +1550,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
             </React.Fragment>
           )}
         </div>
+        <AwardBadges awards={r.awards} lang={lang} compact />
         <p style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, lineHeight: 1.5 }}>{displaySummary}</p>
       </div>
     </button>
@@ -1558,6 +1588,9 @@ function DetailScreen({ r, onBack, lang }) {
         </div>
       </div>
       <div style={{ paddingTop: 40, paddingLeft: 20, paddingRight: 20, paddingBottom: 32 }}>
+        {r.awards && r.awards.length > 0 && (
+          <div style={{ marginBottom: 12 }}><AwardBadges awards={r.awards} lang={lang} /></div>
+        )}
         {r.station && (
           <div className="flex items-center" style={{ gap: 7, marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
             <span style={{ fontSize: 14 }}>🚇</span>

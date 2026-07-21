@@ -27,6 +27,7 @@ export async function searchVideos(query, maxResults = 10) {
     // totalResults는 유튜브가 알려주는 대략적인 전체 개수 → ytCount로 사용
     total: data.pageInfo ? data.pageInfo.totalResults : 0,
     items: (data.items || []).map((it) => ({
+      videoId: it.id.videoId,
       title: it.snippet.title,
       link: `https://www.youtube.com/watch?v=${it.id.videoId}`,
       thumbnail: it.snippet.thumbnails?.medium?.url || it.snippet.thumbnails?.default?.url,
@@ -36,6 +37,34 @@ export async function searchVideos(query, maxResults = 10) {
     })),
   };
   setCached(cacheKey, result);
+  return result;
+}
+
+// ISO 8601 길이(예: "PT1M5S", "PT48S")를 초로 바꾼다.
+function parseDurationSec(iso) {
+  const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(iso || "");
+  if (!m) return 0;
+  return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+}
+
+// 영상들의 길이(초)를 한 번에 받아온다. videos.list는 호출 1회 1유닛(검색의 1/100), 50개씩.
+// 길이가 60초 이하면 쇼츠(세로 영상)로 보고, 카드 썸네일에서 제외하는 데 쓴다.
+export async function fetchVideoDurations(videoIds) {
+  const ids = [...new Set((videoIds || []).filter(Boolean))];
+  if (ids.length === 0) return {};
+  const result = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const batch = ids.slice(i, i + 50);
+    const url =
+      "https://www.googleapis.com/youtube/v3/videos" +
+      `?part=contentDetails&id=${batch.join(",")}&key=${process.env.YOUTUBE_API_KEY}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`유튜브 영상 API 오류 (HTTP ${res.status}): ${await res.text()}`);
+    const data = await res.json();
+    for (const v of data.items || []) {
+      result[v.id] = parseDurationSec(v.contentDetails && v.contentDetails.duration);
+    }
+  }
   return result;
 }
 

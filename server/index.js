@@ -156,10 +156,10 @@ async function enrichRestaurant(seed) {
         : [];
 
   // 쇼츠(세로) 영상의 썸네일은 가로 화면에서 어색하게 잘려 보이므로,
-  // 제목이 쇼츠가 아닌 '정상 비율(가로)' 영상의 썸네일을 우선 고른다.
-  // (유명 채널이 쇼츠뿐이어도, 덜 유명해도 정상 이미지가 있으면 그쪽을 씀 — 사용자 요청)
-  const isShortsTitle = (title) => /shorts|쇼츠/i.test(title || "");
-  const normalVideo = videos.find((v) => v.thumbnail && !isShortsTitle(v.title));
+  // '가로 영상'의 썸네일을 우선 고른다. 영상별 isShorts 플래그(갱신 시 영상 길이로 판별)를 우선 쓰고,
+  // 없으면 제목에 shorts/쇼츠가 있는지로 보조 판별한다.
+  const isShortVid = (v) => v.isShorts === true || (v.isShorts === undefined && /shorts|쇼츠/i.test(v.title || ""));
+  const normalVideo = videos.find((v) => v.thumbnail && !isShortVid(v));
   const ytThumb =
     (normalVideo && normalVideo.thumbnail) ||
     (videos[0] && videos[0].thumbnail) ||
