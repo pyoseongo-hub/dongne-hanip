@@ -85,6 +85,25 @@ export function isPoliticalVideo(v) {
   return POLITICAL_WORDS.some((w) => text.includes(w));
 }
 
+// 부정적 내용 영상 판별: 위생 논란·폐업·혹평 같은 제목의 썸네일이 카드에 뜨지 않게 한다.
+// 주의: '후회'(안 가면 후회), '충격'(충격적인 맛)처럼 먹방에서 칭찬으로 쓰이는 낚시성 단어는
+// 넣지 않는다. 실제 데이터로 검사해 오탐이 없는 단어만 골랐다.
+const NEGATIVE_WORDS = [
+  "논란", "위생", "식중독", "바퀴벌레", "곰팡이", "이물질", "불량",
+  "폐업", "영업정지", "문 닫", "철거", "망했",
+  "사망", "사건", "화재", "고발", "사기", "갑질", "불친절",
+  "최악", "실망", "맛없", "노맛", "비추", "환불", "욕설", "혐오",
+];
+export function isNegativeVideo(v) {
+  const text = `${(v && v.title) || ""} ${(v && v.channel) || ""}`;
+  return NEGATIVE_WORDS.some((w) => text.includes(w));
+}
+
+// 카드 썸네일로 쓰면 안 되는 영상: 정치인 등장 또는 부정적 내용.
+export function isBlockedThumbnail(v) {
+  return isPoliticalVideo(v) || isNegativeVideo(v);
+}
+
 // 채널들의 구독자(팔로워) 수를 한 번에 받아온다.
 // channels.list는 호출 1회에 1유닛(검색의 1/100)이고 한 번에 50개까지 조회 가능.
 // '관련 유튜브 영상'을 구독자 많은 순으로 정렬하는 데 쓴다.

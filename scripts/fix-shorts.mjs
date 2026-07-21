@@ -18,7 +18,7 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchVideoDurations, youtubeConfigured, isPoliticalVideo } from "../server/youtube.js";
+import { fetchVideoDurations, youtubeConfigured, isBlockedThumbnail } from "../server/youtube.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
@@ -62,9 +62,9 @@ for (const entry of Object.values(data)) {
     const id = videoIdFromUrl(v.url);
     if (id && typeof durations[id] === "number") v.isShorts = isShort(id);
   }
-  // 카드 썸네일 = 정치인 영상 제외 후, 쇼츠가 아닌 가로 영상 우선 → 없으면 쇼츠라도 사용.
-  // 정치인 영상밖에 없으면 썸네일을 비워(null) 앱이 자리표시 그림을 쓰게 한다.
-  const usable = videos.filter((v) => v.thumbnail && !isPoliticalVideo(v));
+  // 카드 썸네일 = 정치인·부정적 내용 영상 제외 후, 쇼츠가 아닌 가로 영상 우선 → 없으면 쇼츠라도 사용.
+  // 쓸 수 있는 영상이 없으면 썸네일을 비워(null) 앱이 자리표시 그림을 쓰게 한다.
+  const usable = videos.filter((v) => v.thumbnail && !isBlockedThumbnail(v));
   const cardVideo = usable.find((v) => v.isShorts !== true) || usable[0] || null;
   const newThumb = cardVideo ? cardVideo.thumbnail : videos.length === 0 ? entry.thumbnail : null;
   const newIsShorts = cardVideo ? cardVideo.isShorts === true : false;

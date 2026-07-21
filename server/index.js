@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
-import { searchVideos, youtubeConfigured, isPoliticalVideo } from "./youtube.js";
+import { searchVideos, youtubeConfigured, isBlockedThumbnail } from "./youtube.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
 
 // 미리 받아 저장해 둔 유튜브 데이터를 서버 시작 시 한 번 읽어 둔다.
@@ -159,8 +159,8 @@ async function enrichRestaurant(seed) {
   // '가로 영상'의 썸네일을 우선 고른다. 영상별 isShorts 플래그(갱신 시 영상 길이로 판별)를 우선 쓰고,
   // 없으면 제목에 shorts/쇼츠가 있는지로 보조 판별한다.
   const isShortVid = (v) => v.isShorts === true || (v.isShorts === undefined && /shorts|쇼츠/i.test(v.title || ""));
-  // 정치인이 나온 영상(제목·채널명 기준)의 썸네일은 카드에 쓰지 않는다.
-  const usable = videos.filter((v) => v.thumbnail && !isPoliticalVideo(v));
+  // 정치인이 나오거나 부정적 내용인 영상(제목·채널명 기준)의 썸네일은 카드에 쓰지 않는다.
+  const usable = videos.filter((v) => v.thumbnail && !isBlockedThumbnail(v));
   const normalVideo = usable.find((v) => !isShortVid(v));
   const ytThumb =
     (normalVideo && normalVideo.thumbnail) ||
