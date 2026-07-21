@@ -3,11 +3,13 @@
 > 새 세션 첫 메시지로 이렇게 입력하세요:
 > **"K Food 프로젝트 이어서 작업할게. docs/HANDOFF.md 읽고 시작해줘. 나는 프로그래밍을 전혀 모르니 각 단계마다 무슨 일이 일어나는지 짧게 설명해줘."**
 
-마지막 업데이트: 2026-07-21 (실제 음식 사진(Google Places) 코드 준비 세션 — 브랜치 `claude/session-toyqwz`)
+마지막 업데이트: 2026-07-21 (실제 음식 사진(Google Places) 완료 세션 — 브랜치 `claude/session-toyqwz`)
 
-> 🔜 **실제 음식 사진 기능: 코드는 완성, Google API 키 등록만 남음.**
->   사용자가 키를 발급받아 GitHub Secret에 등록하면 바로 켜짐 — 아래 "실제 음식 사진(신규, 대기 중)" 참고.
->   발급 안내(그림): https://claude.ai/code/artifact/e1a783df-2a02-4b63-9c74-c8250ff22937
+> ✅ **실제 음식 사진 기능 완료!** Google Places API 키 등록 → 138곳 전부 성공(실패 0곳)으로
+>   실제 사진을 받아 배포까지 반영됨. `public/photos/*.jpg` + `server/photos-data.json`.
+>   카드 이미지 우선순위: Google 실제 사진 > 유튜브 썸네일 > 픽토그램. 사진 우측 하단에 촬영자 표기.
+>   GOOGLE_PLACES_API_KEY는 GitHub Secret에 등록됨(YOUTUBE_API_KEY와 별개 키 — 서로 안 건드림).
+>   앞으로 새 식당 추가 시 Actions 탭 → "Fetch real food photos" 실행하면 새 식당만 채워짐(비용 거의 0).
 
 > ✅ 카카오·유튜브 API 키 등록·연결 완료 (Render Environment + GitHub Secret 둘 다).
 >   youtube-data.json에 123곳 실제 썸네일·구독자 데이터가 채워져 있고, 매주 월요일 자동 갱신됨.
@@ -132,38 +134,35 @@
 
 ## 바로 다음 할 일 (대기 중)
 
-1. **실제 음식 사진 (식신처럼)** — ⏳ **코드 완성(2026-07-21), API 키 등록만 남음.**
-   유튜브처럼 "스크립트로 한 번 받아 저장" 방식으로 구현 완료:
-   - `server/google-places.js`(Google Places API 호출) · `scripts/fetch-photos.mjs`(138곳 사진을
-     받아 `public/photos/`에 저장 + `server/photos-data.json`에 출처 기록) · `server/photos-store.js`
-   - `server/index.js`: 카드 이미지 우선순위를 **Google 실제 사진 > 유튜브 썸네일(가로) > 픽토그램** 순으로 변경.
-     `photoAttribution` 필드로 촬영자 표기(Google 약관 요구사항, 이미지 우측 하단 작게 표시)
-   - `.github/workflows/fetch-photos.yml`: Actions 탭 수동 버튼(이미 받은 곳은 건너뜀 → 재실행 안전)
-   - `.env.example`·`render.yaml`에 `GOOGLE_PLACES_API_KEY` 항목 추가
-   - **남은 일**: 사용자가 Google Cloud에서 키 발급 → GitHub Secret에 `GOOGLE_PLACES_API_KEY` 등록 →
-     Actions 탭에서 "Fetch real food photos" 실행 (또는 등록 후 이 세션/다음 세션에 "실행해줘"라고 요청).
-     발급 그림 안내서: https://claude.ai/code/artifact/e1a783df-2a02-4b63-9c74-c8250ff22937
-     비용: 138곳 1회 수집(검색 138 + 사진 138회)은 월 무료 한도 안이라 청구 0원 예상
-2. **아직 쇼츠인 13곳** — 다음 월요일 자동 갱신에서 우선 재검색됨(우선순위 로직 반영 완료).
-   갱신 후 fix-shorts 버튼(Actions 탭) 한 번 더 누르면 깔끔. 그래도 가로 영상이 없는 곳은
-   실사진(위 1번)으로 해결하는 게 근본 대책
-3. **배지 확대** — 미쉐린 빕구르망·백년가게·문화재 배지(AWARD_DEFS)는 4곳뿐(명동교자·빈해원·
+1. **아직 쇼츠인 13곳** — 실제 사진(위) 도입으로 카드 이미지는 이미 실제 사진으로 대체돼 우선순위가
+   낮아짐. 유튜브 썸네일 자체는 '관련 유튜브 영상' 목록에는 여전히 쓰이니, 다음 월요일 자동
+   갱신 우선순위 로직은 그대로 둠(급하지 않음)
+2. **배지 확대** — 미쉐린 빕구르망·백년가게·문화재 배지(AWARD_DEFS)는 4곳뿐(명동교자·빈해원·
    한일식당·우래옥). 미쉐린 서울 리스트·백년가게 목록을 웹으로 확인해 해당 식당에
    `awards: ["michelin_bib"|"michelin_star"|"bluribbon"|"baengnyeon"|"heritage"]` 추가.
    ⚠️ 정확도 중요 — 반드시 검증 후 부여
-4. **테마·시장·지역 보강** — 얇은 테마(루프탑 3·아이돌 3·촬영지 4·전통차 5), 시장(수원 못골·
+3. **테마·시장·지역 보강** — 얇은 테마(루프탑 3·아이돌 3·촬영지 4·전통차 5), 시장(수원 못골·
    강릉 중앙 등), 지역(세종·광주·울산 언양·전남/경북 소도시). 전국 고르게가 사용자 방침.
    새 식당은 id 153부터, 같은 이름 중복 확인 필수
-5. 그 외 후보: 찜 리스트, AI 한줄 요약, 협찬 글 거르기, 지역화폐 안내 보강
+4. 그 외 후보: 찜 리스트, AI 한줄 요약, 협찬 글 거르기, 지역화폐 안내 보강
 
-## ✅ 방금(2026-07-21, 실제 사진 준비) 세션에서 완료된 것
+## ✅ 방금(2026-07-21, 실제 음식 사진 완료) 세션에서 완료된 것
 
-- **실제 음식 사진 기능 코드 완성** (위 "바로 다음 할 일 1번" 참고) — Google Places API 연동 모듈·
-  받아오는 스크립트·서버 반영·GitHub Actions 수동 버튼·환경변수 설정까지 전부 준비됨.
-  **API 키만 등록하면 바로 켜짐** (아직 키 없음 → 지금은 기존처럼 유튜브 썸네일/픽토그램으로 정상 동작)
-- 키 발급 그림 안내서 작성: https://claude.ai/code/artifact/e1a783df-2a02-4b63-9c74-c8250ff22937
+- **실제 음식 사진 기능 완성 + 138곳 전부 받기 성공(실패 0곳)** — Google Places API (New) 연동:
+  - `server/google-places.js`(API 호출) · `scripts/fetch-photos.mjs`(수집 스크립트, 재실행 시
+    이미 받은 곳은 건너뜀) · `server/photos-store.js`(서버 로딩) · `public/photos/*.jpg`(138장) ·
+    `server/photos-data.json`(촬영자 표기 포함 메타데이터)
+  - `server/index.js`: 카드 이미지 우선순위를 **Google 실제 사진 > 유튜브 썸네일 > 픽토그램** 순으로 변경.
+    `photoAttribution` 필드로 촬영자 표기(Google 약관 요구사항, 사진 우측 하단에 작게 표시)
+  - `.github/workflows/fetch-photos.yml`: Actions 탭 수동 버튼. 사용자가 Google Cloud에서
+    `GOOGLE_PLACES_API_KEY`를 새로 발급(기존 유튜브 키와 별개)해 GitHub Secret에 등록 →
+    이 세션에서 워크플로 실행 → 138곳 모두 성공적으로 받아 배포 브랜치에 자동 커밋·배포됨
+  - 키 발급 그림 안내서(다음 세션에서 새 식당 추가 시 재사용 가능):
+    https://claude.ai/code/artifact/e1a783df-2a02-4b63-9c74-c8250ff22937
+  - 앞으로 식당을 추가하면(id 153+) Actions 탭 → "Fetch real food photos"만 다시 누르면
+    새로 추가된 곳만 사진을 받아옴(비용 거의 0)
 - (참고) 유튜브 썸네일에 "현지인은 절대 안가요" 같은 부정적 뉘앙스 문구가 있는 사례를 사용자가 발견 —
-  이번엔 필터 수정 대신 실제 사진 작업으로 근본 해결하기로 결정. 필터 자체 보강은 다음 후보로 남음
+  필터 수정 대신 실제 사진 작업으로 근본 해결. 카드 이미지가 이제 실제 사진 우선이라 대부분 해소됨
 
 ## ✅ 이전(2026-07-21, 오전) 세션에서 완료된 것
 
