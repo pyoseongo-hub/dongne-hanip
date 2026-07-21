@@ -1263,7 +1263,7 @@ function openNaverMap(query, mode) {
 function StampBadge({ blogCount, ytCount, lang }) {
   const total = blogCount + ytCount;
   return (
-    <div className="absolute flex items-baseline" style={{ top: 10, left: 10, gap: 5, borderRadius: 999, padding: "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(246,41,107,0.35)" }}>
+    <div className="absolute flex items-baseline" style={{ top: 10, left: 10, gap: 5, borderRadius: 999, padding: "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(218,41,28,0.35)" }}>
       <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 15, fontWeight: 700 }}>{fmtCount(total)}</span>
       <span style={{ fontSize: 10, fontWeight: 700 }}>{STRINGS[lang].mentionsLabel}</span>
     </div>

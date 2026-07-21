@@ -28,15 +28,18 @@
 
   /* 라이트/다크 테마 색상표. data-theme="dark"가 붙으면 아래 값으로 바뀐다.
      라이트는 시안 1 "에어비앤비 화이트": 순백 배경, 카드는 테두리 대신 그림자로만 띄운다. */
+  /* 2026-07 브랜드 리프레시: 메인 컬러를 고춧가루 레드(#DA291C), 배경을 따뜻한 오프화이트(#FCF9F8)로.
+     서브 컬러(스캘리언 그린 #2D4A3E)는 --scallion 토큰으로 추가. 강조색은 전부 --pink 변수를 따라간다. */
   :root {
-    --page-bg: #F7F7F7;
-    --ink: #1A1A1A; --paper: #FFFFFF; --soft: #F7F7F7;
-    --pink: #F6296B; --pink-soft: #FFF1F5; --gray: #717171; --border: #E8E8E8;
+    --page-bg: #FCF9F8;
+    --ink: #1C1B1B; --paper: #FFFFFF; --soft: #F5EEEB;
+    --pink: #DA291C; --pink-soft: #FCEAE7; --gray: #7C7370; --border: #ECE4E1;
+    --scallion: #2D4A3E;
     --card: #FFFFFF; --card-line: transparent;
-    --card-shadow: 0 6px 22px rgba(0,0,0,0.11);
-    --ink-dim: rgba(26,26,26,0.8);
-    --overlay: rgba(26,26,26,0.72);
-    --modal-scrim: rgba(26,26,26,0.5);
+    --card-shadow: 0 6px 22px rgba(28,27,27,0.10);
+    --ink-dim: rgba(28,27,27,0.8);
+    --overlay: rgba(28,27,27,0.72);
+    --modal-scrim: rgba(28,27,27,0.5);
     --float: rgba(255,255,255,0.9);
   }
   /* 다크모드 "소프트 차콜" 팔레트 — 완전 검정 대신 부드러운 차콜 배경 위에
@@ -44,7 +47,8 @@
   html[data-theme="dark"] {
     --page-bg: #131316;
     --ink: #EDEDF0; --paper: #1A1A1E; --soft: #26262B;
-    --pink: #FF4D85; --pink-soft: #362028; --gray: #A7A7B0; --border: #34343A;
+    --pink: #FF5A44; --pink-soft: #3A211D; --gray: #A7A7B0; --border: #34343A;
+    --scallion: #6FA894;
     --card: #26262B; --card-line: #303036;
     --card-shadow: none;
     --ink-dim: rgba(237,237,240,0.8);
