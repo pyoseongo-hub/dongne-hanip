@@ -16,7 +16,18 @@ export function placesConfigured() {
 
 // 식당 이름+지역으로 Google Places를 검색해 첫 번째 사진 정보를 찾는다.
 // 반환: { photoName, authorName, authorUri } 또는 사진이 없으면 null.
+//
+// ⚠️ 주의: Google이 반환하는 photos[0]은 대부분 "매장 대표 사진"(간판·건물 외관)이라
+//   음식 사진이 아닐 확률이 높다. 실제 음식 사진이 필요하면 findPlacePhotoCandidates로
+//   여러 장을 받아 사람이(또는 AI가 이미지를 직접 보고) 골라야 한다.
 export async function findPlacePhoto(query) {
+  const candidates = await findPlacePhotoCandidates(query, 1);
+  return candidates[0] || null;
+}
+
+// 식당 이름+지역으로 Google Places를 검색해 등록된 사진 여러 장의 정보를 받아온다.
+// 반환: [{ photoName, authorName, authorUri }, ...] (사진이 없으면 빈 배열)
+export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
   const key = process.env.GOOGLE_PLACES_API_KEY;
   const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
     method: "POST",
@@ -32,14 +43,15 @@ export async function findPlacePhoto(query) {
   }
   const data = await res.json();
   const place = data.places && data.places[0];
-  const photo = place && place.photos && place.photos[0];
-  if (!photo) return null;
-  const author = photo.authorAttributions && photo.authorAttributions[0];
-  return {
-    photoName: photo.name, // 예: "places/PLACE_ID/photos/PHOTO_REF"
-    authorName: (author && author.displayName) || null,
-    authorUri: (author && author.uri) || null,
-  };
+  const photos = (place && place.photos) || [];
+  return photos.slice(0, maxCandidates).map((photo) => {
+    const author = photo.authorAttributions && photo.authorAttributions[0];
+    return {
+      photoName: photo.name, // 예: "places/PLACE_ID/photos/PHOTO_REF"
+      authorName: (author && author.displayName) || null,
+      authorUri: (author && author.uri) || null,
+    };
+  });
 }
 
 // 사진 실제 이미지 바이트를 받아온다 (Buffer + content-type).
