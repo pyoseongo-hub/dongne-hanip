@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { searchVideos, fetchSubscriberCounts, fetchVideoDurations, youtubeConfigured } from "../server/youtube.js";
+import { searchVideos, fetchSubscriberCounts, fetchVideoDurations, youtubeConfigured, isPoliticalVideo } from "../server/youtube.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
@@ -60,8 +60,9 @@ for (const r of ordered) {
       console.warn(`    (구독자 수 생략: ${e.message})`);
     }
     videos.sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0));
-    // ③ 카드 썸네일: 쇼츠가 아닌 '가로 영상'을 우선, 없으면 있는 것 사용 (세로가 잘려 보이는 문제 방지)
-    const cardVideo = videos.find((v) => v.thumbnail && !isShortVid(v)) || videos.find((v) => v.thumbnail) || null;
+    // ③ 카드 썸네일: 정치인 영상(제목·채널명 기준) 제외 → 쇼츠가 아닌 '가로 영상' 우선 → 없으면 있는 것
+    const usable = videos.filter((v) => v.thumbnail && !isPoliticalVideo(v));
+    const cardVideo = usable.find((v) => !isShortVid(v)) || usable[0] || null;
     // 저장용 videos: 내부용 id는 빼고, 영상별 isShorts 플래그를 붙인다
     const savedVideos = videos.map((v) => ({
       channel: v.channel, title: v.title, url: v.url, thumbnail: v.thumbnail,

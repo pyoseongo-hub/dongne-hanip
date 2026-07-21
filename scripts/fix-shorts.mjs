@@ -18,15 +18,15 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchVideoDurations, youtubeConfigured } from "../server/youtube.js";
+import { fetchVideoDurations, youtubeConfigured, isPoliticalVideo } from "../server/youtube.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
 
-if (!youtubeConfigured()) {
-  console.error("YOUTUBE_API_KEY 환경변수가 없습니다. 예: YOUTUBE_API_KEY=키 node scripts/fix-shorts.mjs");
-  process.exit(1);
-}
+// API 키가 없으면 길이 조회는 건너뛰고, 이미 저장된 isShorts 값으로 썸네일만 다시 고른다.
+// (정치인 필터처럼 '고르는 규칙'만 바뀐 경우엔 키 없이도 재실행 가능)
+const hasKey = youtubeConfigured();
+if (!hasKey) console.log("YOUTUBE_API_KEY 없음 — 길이 조회는 건너뛰고 저장된 쇼츠 표시로 썸네일만 다시 고릅니다.");
 
 const data = JSON.parse(fs.readFileSync(OUT_FILE, "utf8"));
 
@@ -44,10 +44,12 @@ for (const entry of Object.values(data)) {
     if (id) allIds.add(id);
   }
 }
-console.log(`영상 ID ${allIds.size}개의 길이를 조회합니다 (약 ${Math.ceil(allIds.size / 50)}유닛).`);
-
-// 2) 길이를 한꺼번에 조회 (videos.list — 50개씩 묶어 아주 저렴)
-const durations = await fetchVideoDurations([...allIds]);
+// 2) 길이를 한꺼번에 조회 (videos.list — 50개씩 묶어 아주 저렴). 키 없으면 생략.
+let durations = {};
+if (hasKey) {
+  console.log(`영상 ID ${allIds.size}개의 길이를 조회합니다 (약 ${Math.ceil(allIds.size / 50)}유닛).`);
+  durations = await fetchVideoDurations([...allIds]);
+}
 
 // 3) 각 식당별로 영상 isShorts 표시 + 카드 썸네일 재선정
 const isShort = (id) => { const d = durations[id]; return typeof d === "number" && d > 0 && d <= 60; };
@@ -60,13 +62,12 @@ for (const entry of Object.values(data)) {
     const id = videoIdFromUrl(v.url);
     if (id && typeof durations[id] === "number") v.isShorts = isShort(id);
   }
-  // 카드 썸네일 = 쇼츠가 아닌 가로 영상 우선, 없으면 있는 것
-  const cardVideo =
-    videos.find((v) => v.thumbnail && v.isShorts !== true) ||
-    videos.find((v) => v.thumbnail) ||
-    null;
-  const newThumb = cardVideo ? cardVideo.thumbnail : entry.thumbnail;
-  const newIsShorts = cardVideo ? cardVideo.isShorts === true : Boolean(entry.isShorts);
+  // 카드 썸네일 = 정치인 영상 제외 후, 쇼츠가 아닌 가로 영상 우선 → 없으면 쇼츠라도 사용.
+  // 정치인 영상밖에 없으면 썸네일을 비워(null) 앱이 자리표시 그림을 쓰게 한다.
+  const usable = videos.filter((v) => v.thumbnail && !isPoliticalVideo(v));
+  const cardVideo = usable.find((v) => v.isShorts !== true) || usable[0] || null;
+  const newThumb = cardVideo ? cardVideo.thumbnail : videos.length === 0 ? entry.thumbnail : null;
+  const newIsShorts = cardVideo ? cardVideo.isShorts === true : false;
   if (newThumb !== entry.thumbnail) changed++;
   if (newIsShorts) stillShorts++;
   entry.thumbnail = newThumb;
