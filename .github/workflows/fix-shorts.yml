@@ -1,0 +1,50 @@
+# 이미 저장된 유튜브 데이터의 "쇼츠(세로) 썸네일"을 가로 영상 썸네일로 한 번에 교체하는 작업.
+#
+# 왜 별도 작업인가?
+#   전체 갱신(Refresh YouTube data)은 식당마다 검색을 다시 해 비싸고(식당당 100유닛),
+#   식당이 130곳을 넘으면 하루 무료 한도를 넘어 일부만 갱신된다.
+#   이 작업은 '검색' 없이 이미 저장된 영상 ID들의 '길이'만 조회(아주 저렴, 전체 ~10유닛)해
+#   전 식당의 쇼츠 썸네일을 한 번에 가로 썸네일로 교체한다.
+#
+# 실행: 저장소 → Actions 탭 → "Fix shorts thumbnails" → Run workflow 버튼
+# 결과: server/youtube-data.json 을 갱신해 배포 브랜치에 커밋 → Render가 자동 재배포.
+name: Fix shorts thumbnails
+
+on:
+  workflow_dispatch: {} # Actions 탭에서 수동 실행 버튼
+
+jobs:
+  fix-shorts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 갱신한 데이터 파일을 커밋하기 위해
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: claude/new-session-in59ck # 배포 브랜치
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 쇼츠 썸네일 교체
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node scripts/fix-shorts.mjs
+
+      - name: 변경분 커밋 & 푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet server/youtube-data.json; then
+            echo "변경 없음 — 커밋 생략"
+          else
+            git add server/youtube-data.json
+            git commit -m "쇼츠 썸네일을 가로 영상으로 교체 ($(date -u +%Y-%m-%d))"
+            git push
+          fi
