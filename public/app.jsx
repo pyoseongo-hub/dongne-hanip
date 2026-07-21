@@ -395,9 +395,15 @@ const REGION_TREE = [
     ] },
   { key: "incheon", name: "인천", nameEn: "Incheon", nameJa: "仁川", nameZh: "仁川",
     districts: [
-      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["신포동", "차이나타운"] },
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["신포동", "차이나타운", "개항로", "영종도"] },
       { name: "서구", nameEn: "Seo-gu", nameJa: "西区", nameZh: "西区", nameZhTW: "西區", dongs: ["청라동"] },
       { name: "남동구", nameEn: "Namdong-gu", nameJa: "南洞区", nameZh: "南洞区", nameZhTW: "南洞區", dongs: ["구월동"] },
+      { name: "부평구", nameEn: "Bupyeong-gu", nameJa: "富平区", nameZh: "富平区", nameZhTW: "富平區", dongs: ["부평"] },
+      { name: "미추홀구", nameEn: "Michuhol-gu", nameJa: "彌鄒忽区", nameZh: "弥邹忽区", nameZhTW: "彌鄒忽區", dongs: ["주안"] },
+      { name: "연수구", nameEn: "Yeonsu-gu", nameJa: "延壽区", nameZh: "延寿区", nameZhTW: "延壽區", dongs: ["옥련동"] },
+      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["화평동"] },
+      { name: "강화군", nameEn: "Ganghwa-gun", nameJa: "江華郡", nameZh: "江华郡", nameZhTW: "江華郡", dongs: ["강화", "교동도"] },
+      { name: "계양구", nameEn: "Gyeyang-gu", nameJa: "桂陽区", nameZh: "桂阳区", nameZhTW: "桂陽區", dongs: ["계양"] },
     ] },
   { key: "daegu", name: "대구", nameEn: "Daegu", nameJa: "大邱", nameZh: "大邱",
     districts: [
@@ -426,8 +432,9 @@ const REGION_TREE = [
   { key: "ulsan", name: "울산", nameEn: "Ulsan", nameJa: "蔚山", nameZh: "蔚山",
     districts: [
       { name: "울주군", nameEn: "Ulju-gun", nameJa: "蔚州郡", nameZh: "蔚州郡", nameZhTW: "蔚州郡", dongs: ["언양"] },
-      { name: "남구", nameEn: "Nam-gu", nameJa: "南区", nameZh: "南区", nameZhTW: "南區", dongs: ["신정동"] },
+      { name: "남구", nameEn: "Nam-gu", nameJa: "南区", nameZh: "南区", nameZhTW: "南區", dongs: ["신정동", "달동"] },
       { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["태화동", "성남동"] },
+      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["전하동", "주전"] },
     ] },
   { key: "sejong", name: "세종", nameEn: "Sejong", nameJa: "世宗", nameZh: "世宗",
     districts: [
@@ -439,6 +446,17 @@ const REGION_TREE = [
       { name: "수원시", nameEn: "Suwon-si", nameJa: "水原市", nameZh: "水原市", nameZhTW: "水原市", dongs: ["수원"] },
       { name: "안성시", nameEn: "Anseong-si", nameJa: "安城市", nameZh: "安城市", nameZhTW: "安城市", dongs: ["안성"] },
       { name: "용인시", nameEn: "Yongin-si", nameJa: "龍仁市", nameZh: "龙仁市", nameZhTW: "龍仁市", dongs: ["고기동"] },
+      { name: "포천시", nameEn: "Pocheon-si", nameJa: "抱川市", nameZh: "抱川市", nameZhTW: "抱川市", dongs: ["포천"] },
+      { name: "평택시", nameEn: "Pyeongtaek-si", nameJa: "平沢市", nameZh: "平泽市", nameZhTW: "平澤市", dongs: ["평택"] },
+      { name: "광주시", nameEn: "Gwangju-si", nameJa: "広州市", nameZh: "广州市", nameZhTW: "廣州市", dongs: ["곤지암"] },
+      { name: "동두천시", nameEn: "Dongducheon-si", nameJa: "東豆川市", nameZh: "东豆川市", nameZhTW: "東豆川市", dongs: ["동두천"] },
+      { name: "여주시", nameEn: "Yeoju-si", nameJa: "驪州市", nameZh: "骊州市", nameZhTW: "驪州市", dongs: ["여주"] },
+      { name: "이천시", nameEn: "Icheon-si", nameJa: "利川市", nameZh: "利川市", nameZhTW: "利川市", dongs: ["이천"] },
+      { name: "가평군", nameEn: "Gapyeong-gun", nameJa: "加平郡", nameZh: "加平郡", nameZhTW: "加平郡", dongs: ["가평"] },
+      { name: "성남시", nameEn: "Seongnam-si", nameJa: "城南市", nameZh: "城南市", nameZhTW: "城南市", dongs: ["성남"] },
+      { name: "안양시", nameEn: "Anyang-si", nameJa: "安養市", nameZh: "安养市", nameZhTW: "安養市", dongs: ["안양"] },
+      { name: "부천시", nameEn: "Bucheon-si", nameJa: "富川市", nameZh: "富川市", nameZhTW: "富川市", dongs: ["부천"] },
+      { name: "고양시", nameEn: "Goyang-si", nameJa: "高陽市", nameZh: "高阳市", nameZhTW: "高陽市", dongs: ["고양"] },
     ] },
   { key: "gangwon", name: "강원도", nameEn: "Gangwon-do", nameJa: "江原道", nameZh: "江原道",
     districts: [
@@ -455,6 +473,12 @@ const REGION_TREE = [
       { name: "청주시", nameEn: "Cheongju-si", nameJa: "清州市", nameZh: "清州市", nameZhTW: "清州市", dongs: ["서문동", "모충동"] },
       { name: "단양군", nameEn: "Danyang-gun", nameJa: "丹陽郡", nameZh: "丹阳郡", nameZhTW: "丹陽郡", dongs: ["단양"] },
       { name: "충주시", nameEn: "Chungju-si", nameJa: "忠州市", nameZh: "忠州市", nameZhTW: "忠州市", dongs: ["충주"] },
+      { name: "제천시", nameEn: "Jecheon-si", nameJa: "堤川市", nameZh: "堤川市", nameZhTW: "堤川市", dongs: ["제천"] },
+      { name: "옥천군", nameEn: "Okcheon-gun", nameJa: "沃川郡", nameZh: "沃川郡", nameZhTW: "沃川郡", dongs: ["옥천"] },
+      { name: "진천군", nameEn: "Jincheon-gun", nameJa: "鎮川郡", nameZh: "镇川郡", nameZhTW: "鎮川郡", dongs: ["진천"] },
+      { name: "영동군", nameEn: "Yeongdong-gun", nameJa: "永同郡", nameZh: "永同郡", nameZhTW: "永同郡", dongs: ["영동"] },
+      { name: "괴산군", nameEn: "Goesan-gun", nameJa: "槐山郡", nameZh: "槐山郡", nameZhTW: "槐山郡", dongs: ["괴산"] },
+      { name: "보은군", nameEn: "Boeun-gun", nameJa: "報恩郡", nameZh: "报恩郡", nameZhTW: "報恩郡", dongs: ["보은"] },
     ] },
   { key: "chungnam", name: "충청남도", nameEn: "Chungcheongnam-do", nameJa: "忠清南道", nameZh: "忠清南道",
     districts: [
@@ -463,6 +487,13 @@ const REGION_TREE = [
       { name: "서산시", nameEn: "Seosan-si", nameJa: "瑞山市", nameZh: "瑞山市", nameZhTW: "瑞山市", dongs: ["서산"] },
       { name: "논산시", nameEn: "Nonsan-si", nameJa: "論山市", nameZh: "论山市", nameZhTW: "論山市", dongs: ["강경"] },
       { name: "보령시", nameEn: "Boryeong-si", nameJa: "保寧市", nameZh: "保宁市", nameZhTW: "保寧市", dongs: ["대천"] },
+      { name: "아산시", nameEn: "Asan-si", nameJa: "牙山市", nameZh: "牙山市", nameZhTW: "牙山市", dongs: ["아산"] },
+      { name: "당진시", nameEn: "Dangjin-si", nameJa: "唐津市", nameZh: "唐津市", nameZhTW: "唐津市", dongs: ["당진"] },
+      { name: "홍성군", nameEn: "Hongseong-gun", nameJa: "洪城郡", nameZh: "洪城郡", nameZhTW: "洪城郡", dongs: ["홍성"] },
+      { name: "청양군", nameEn: "Cheongyang-gun", nameJa: "青陽郡", nameZh: "青阳郡", nameZhTW: "青陽郡", dongs: ["청양"] },
+      { name: "태안군", nameEn: "Taean-gun", nameJa: "泰安郡", nameZh: "泰安郡", nameZhTW: "泰安郡", dongs: ["태안"] },
+      { name: "부여군", nameEn: "Buyeo-gun", nameJa: "扶餘郡", nameZh: "扶余郡", nameZhTW: "扶餘郡", dongs: ["부여"] },
+      { name: "예산군", nameEn: "Yesan-gun", nameJa: "礼山郡", nameZh: "礼山郡", nameZhTW: "禮山郡", dongs: ["예산"] },
     ] },
   { key: "jeonbuk", name: "전라북도", nameEn: "Jeollabuk-do", nameJa: "全羅北道", nameZh: "全罗北道",
     districts: [
@@ -502,8 +533,8 @@ const REGION_TREE = [
     ] },
   { key: "jeju", name: "제주도", nameEn: "Jeju", nameJa: "済州島", nameZh: "济州岛",
     districts: [
-      { name: "제주시", nameEn: "Jeju-si", nameJa: "済州市", nameZh: "济州市", nameZhTW: "濟州市", dongs: ["제주시", "애월"] },
-      { name: "서귀포시", nameEn: "Seogwipo-si", nameJa: "西帰浦市", nameZh: "西归浦市", nameZhTW: "西歸浦市", dongs: ["성산"] },
+      { name: "제주시", nameEn: "Jeju-si", nameJa: "済州市", nameZh: "济州市", nameZhTW: "濟州市", dongs: ["제주시", "애월", "협재", "함덕", "구좌"] },
+      { name: "서귀포시", nameEn: "Seogwipo-si", nameJa: "西帰浦市", nameZh: "西归浦市", nameZhTW: "西歸浦市", dongs: ["성산", "서귀포", "중문", "표선", "남원읍", "산방산", "모슬포"] },
     ] },
 ];
 // 활성화된 모든 동 목록 (내위치 감지 등에 사용) — 트리에서 자동 생성
