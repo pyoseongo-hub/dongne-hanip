@@ -1502,11 +1502,17 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 
 // 사진을 자르지 않고 16:9 틀에 통째로 담는다. 남는 공간은 같은 사진을
 // 흐리게 깔아 자연스럽게 채운다 (썸네일 시안 3번 — 사용자 결정).
-function ThumbBox({ src, alt, radius }) {
+// attribution: Google 지도 실제 사진일 때 촬영자 표기 (Google Places 이용 약관 요구사항).
+function ThumbBox({ src, alt, radius, attribution }) {
   return (
     <div className="relative" style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
       <img src={src} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
       <img src={src} alt={alt} style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+      {attribution && (
+        <span style={{ position: "absolute", right: 6, bottom: 5, fontSize: 9, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
+          📷 {attribution.name || "Google"}
+        </span>
+      )}
     </div>
   );
 }
@@ -1519,7 +1525,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
   return (
     <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16 }}>
       <div className="relative">
-        <ThumbBox src={r.image} alt={displayName} radius={14} />
+        <ThumbBox src={r.image} alt={displayName} radius={14} attribution={r.photoAttribution} />
         <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
         <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "var(--float)" }}>
           <span style={{ fontSize: 13 }}>♡</span>
@@ -1574,7 +1580,7 @@ function DetailScreen({ r, onBack, lang }) {
       <div className="relative">
         {/* 이미지는 항상 정상 비율(16:9)로 통째로 보여준다. 쇼츠(세로)를 확대/잘라
             깨져 보이던 방식은 없앰(사용자 요청). 남는 공간은 같은 사진을 흐리게 깔아 채운다. */}
-        <ThumbBox src={r.image} alt={displayName} radius={0} />
+        <ThumbBox src={r.image} alt={displayName} radius={0} attribution={r.photoAttribution} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
         <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>

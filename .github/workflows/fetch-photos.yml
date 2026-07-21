@@ -1,0 +1,51 @@
+# 138곳 식당의 "실제 음식·매장 사진"을 Google 지도(Google Places API)에서 받아
+# public/photos/ 에 저장하고 커밋하는 작업.
+#
+# 왜 수동 버튼인가?
+#   사진은 매주 바뀌는 정보가 아니라서(유튜브처럼 자동 갱신할 필요 없음) 수동으로만 실행한다.
+#   이미 사진을 받은 식당은 건너뛰므로, 새 식당을 추가한 뒤 다시 눌러도 안전(중복 비용 없음).
+#
+# 실행: 저장소 → Actions 탭 → "Fetch real food photos" → Run workflow 버튼
+# 사전 준비: 저장소 Settings → Secrets and variables → Actions →
+#            New repository secret 에 GOOGLE_PLACES_API_KEY 등록 (딱 한 번)
+# 결과: public/photos/*.jpg + server/photos-data.json 을 배포 브랜치에 커밋 → Render가 자동 재배포.
+name: Fetch real food photos
+
+on:
+  workflow_dispatch: {} # Actions 탭에서 수동 실행 버튼
+
+jobs:
+  fetch-photos:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 받은 사진·데이터 파일을 커밋하기 위해
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: claude/new-session-in59ck # 배포 브랜치
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 실제 사진 받기
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: node scripts/fetch-photos.mjs
+
+      - name: 변경분 커밋 & 푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/photos server/photos-data.json
+          if git diff --cached --quiet; then
+            echo "변경 없음 — 커밋 생략"
+          else
+            git commit -m "실제 음식·매장 사진 받기 ($(date -u +%Y-%m-%d))"
+            git push
+          fi

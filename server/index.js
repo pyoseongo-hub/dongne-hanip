@@ -13,9 +13,12 @@ import { searchBlog, naverConfigured } from "./naver.js";
 import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail } from "./youtube.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
+import { placesConfigured } from "./google-places.js";
+import { loadPhotosData, getPhotoData, photosDataCount } from "./photos-store.js";
 
-// 미리 받아 저장해 둔 유튜브 데이터를 서버 시작 시 한 번 읽어 둔다.
+// 미리 받아 저장해 둔 유튜브 데이터·실제 음식 사진을 서버 시작 시 한 번 읽어 둔다.
 loadYoutubeData();
+loadPhotosData();
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
 const YOUTUBE_LIVE = process.env.YOUTUBE_LIVE === "1";
@@ -55,6 +58,8 @@ app.get("/api/health", (req, res) => {
     youtubeConfigured: youtubeConfigured(),
     youtubeLive: YOUTUBE_LIVE,
     youtubeStored: youtubeDataCount(), // 미리 저장된 유튜브 데이터 식당 수
+    placesConfigured: placesConfigured(),
+    photosStored: photosDataCount(), // 미리 저장된 Google 실제 사진 식당 수
     lastSuccess,
     lastErrors,
   });
@@ -179,9 +184,13 @@ async function enrichRestaurant(seed) {
   const { fallback, ...rest } = seed;
   const anyBlog = Boolean(blog) || Boolean(daum);
   const hasYt = ytThumb !== null || ytCount !== null;
+  // 카드 이미지 우선순위: Google 지도 실제 사진 > 유튜브 썸네일(가로 영상) > 픽토그램.
+  // 실제 사진은 사람·매장 간판보다 음식이 크게 나오는 경우가 많고 부정적 문구가 박힐 일도 없다.
+  const photo = getPhotoData(seed.id);
   return {
     ...rest,
-    image: ytThumb || rest.image,
+    image: (photo && photo.photo) || ytThumb || rest.image,
+    photoAttribution: photo && photo.authorName ? { name: photo.authorName, uri: photo.authorUri } : null,
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
@@ -231,4 +240,5 @@ app.listen(PORT, () => {
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  카카오(다음) 검색 API: ${kakaoConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
+  console.log(`  Google Places API: ${placesConfigured() ? "연결됨 ✓" : "키 없음"} (저장된 실제 사진 ${photosDataCount()}곳)`);
 });
