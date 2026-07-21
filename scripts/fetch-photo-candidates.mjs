@@ -10,6 +10,7 @@
 //
 // 실행 방법:
 //   GOOGLE_PLACES_API_KEY=키 node scripts/fetch-photo-candidates.mjs
+//   (특정 식당만: PHOTO_IDS=1,2,3 GOOGLE_PLACES_API_KEY=키 node scripts/fetch-photo-candidates.mjs)
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
@@ -29,12 +30,18 @@ if (!placesConfigured()) {
 
 fs.mkdirSync(CANDIDATES_DIR, { recursive: true });
 
+const idFilter = process.env.PHOTO_IDS
+  ? new Set(process.env.PHOTO_IDS.split(",").map((s) => Number(s.trim())).filter(Boolean))
+  : null;
+const targets = idFilter ? SEED_RESTAURANTS.filter((r) => idFilter.has(r.id)) : SEED_RESTAURANTS;
+if (idFilter) console.log(`PHOTO_IDS 지정됨 — ${targets.length}곳만 처리`);
+
 const manifest = {};
 let ok = 0;
 let fail = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-for (const r of SEED_RESTAURANTS) {
+for (const r of targets) {
   const query = `대한민국 ${r.region} ${r.name}`;
   try {
     const candidates = await findPlacePhotoCandidates(query, MAX_CANDIDATES);

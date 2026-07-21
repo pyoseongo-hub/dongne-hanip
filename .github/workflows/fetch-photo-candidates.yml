@@ -6,7 +6,12 @@
 name: Fetch photo candidates
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "특정 식당 id만(쉼표로 구분, 예: 78,79,80). 비워두면 전체."
+        required: false
+        default: ""
 
 jobs:
   fetch-photo-candidates:
@@ -30,6 +35,7 @@ jobs:
       - name: 사진 후보 여러 장 받기
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          PHOTO_IDS: ${{ inputs.ids }}
         run: node scripts/fetch-photo-candidates.mjs
 
       - name: 변경분 커밋 & 푸시
