@@ -514,46 +514,6 @@ export const SEED_RESTAURANTS = [
       sources: [{ type: "blog", title: "전주 한옥마을 먹거리", url: "https://blog.example.com/jeonju-hanok" }],
     },
   },
-  {
-    id: 23, region: "속초", category: "food", solo: true, spice: 1,
-    name: "만석닭강정", nameEn: "Manseok Dak-gangjeong",
-    nameJa: "マンソクタッカンジョン", nameZh: "万石炸鸡块",
-    cuisine: "닭강정", cuisineEn: "Dak-gangjeong (sweet crispy chicken)", cuisineJa: "タッカンジョン", cuisineZh: "甜辣炸鸡", rating: 4.3,
-    image: "/img/mansuk1?e=🍗",
-    summary: "속초 중앙시장을 전국에 알린 닭강정의 대명사. 식어도 바삭하다는 특유의 식감으로 관광버스가 정차하는 집이 됐고, 택배 주문 후기도 많음.",
-    summaryEn: "The name that put Sokcho's Jungang Market on the map. Famous for staying crispy even cold — tour buses literally stop here, and mail-order reviews abound.",
-    faqs: [{ q: "줄이 길다던데요?", a: "주말·휴가철엔 대기가 길지만 회전이 빨라 생각보다 금방 줄어든다는 후기가 많아요." }],
-    menu: [
-      { id: "m23-1", name: "닭강정 (보통맛)", nameEn: "Dak-gangjeong (Original)", image: "/img/menu-mansuk-a?e=🍗", mentionCount: 15,
-        summary: "달콤한 기본 맛. 식어도 바삭하다는 언급이 가장 많음.",
-        summaryEn: "The sweet original — 'still crispy when cold' is the most repeated line.",
-        sources: [{ type: "blog", title: "속초 닭강정 후기", url: "https://blog.example.com/sokcho-dakgang" }] },
-    ],
-    fallback: {
-      blogCount: 22, ytCount: 4,
-      sources: [{ type: "blog", title: "속초 중앙시장 먹거리", url: "https://blog.example.com/sokcho-market" }],
-    },
-  },
-  {
-    id: 24, region: "제주시", category: "food", solo: true,
-    name: "우진해장국", nameEn: "Woojin Haejangguk",
-    nameJa: "ウジンヘジャングク", nameZh: "又进解酒汤",
-    cuisine: "고사리해장국", cuisineEn: "Gosari haejangguk (bracken soup)", cuisineJa: "ワラビの解酲スープ", cuisineZh: "蕨菜解酒汤", rating: 4.4,
-    image: "/img/woojin1?e=🍲",
-    summary: "제주 고사리육개장으로 전국에 이름난 노포. 걸쭉한 고사리 국물이 특징으로, 아침 일찍부터 관광객 줄이 서는 제주 여행 필수 코스로 꼽힘.",
-    summaryEn: "Jeju's famed gosari-yukgaejang house. Its thick, silky bracken broth is one of a kind, drawing tourist lines from early morning — a staple of every Jeju itinerary.",
-    faqs: [{ q: "아침에도 하나요?", a: "이른 아침부터 영업해서 공항 가기 전 마지막 코스로 들르는 후기가 많아요." }],
-    menu: [
-      { id: "m24-1", name: "고사리육개장", nameEn: "Gosari Yukgaejang", image: "/img/menu-woojin-a?e=🍲", mentionCount: 17,
-        summary: "고사리를 갈아 넣어 걸쭉한 대표 메뉴. 보말죽 같은 식감이라는 후기가 많음.",
-        summaryEn: "The signature bowl of ground bracken and pork, famously porridge-like in texture.",
-        sources: [{ type: "blog", title: "제주 해장국 후기", url: "https://blog.example.com/jeju-haejang" }] },
-    ],
-    fallback: {
-      blogCount: 28, ytCount: 5,
-      sources: [{ type: "blog", title: "제주 아침 맛집", url: "https://blog.example.com/jeju-morning" }],
-    },
-  },
 
   // ───────── 서울 추가: 영등포·여의도 / 경기: 의정부·수원 ─────────
   {
@@ -619,26 +579,6 @@ export const SEED_RESTAURANTS = [
       sources: [{ type: "blog", title: "의정부 부대찌개거리 투어", url: "https://blog.example.com/ujb-street" }],
     },
   },
-  {
-    id: 28, region: "수원", category: "food",
-    name: "가보정", nameEn: "Gabojung",
-    nameJa: "カボジョン", nameZh: "家宝亭",
-    cuisine: "수원왕갈비", cuisineEn: "Suwon wang-galbi", cuisineJa: "水原王カルビ", cuisineZh: "水原王排骨", rating: 4.5,
-    image: "/img/gabo1?e=🥩",
-    summary: "수원 왕갈비의 대명사로 불리는 대형 갈비 명가. 넉넉한 양념갈비와 한상 가득한 반찬으로 가족 외식 1순위 후기가 많고, 대기 등록은 필수라는 언급이 많음.",
-    summaryEn: "The name synonymous with Suwon's famous wang-galbi. Generous marinated ribs and a table-filling banchan spread make it the top family-dinner pick — join the waitlist first, reviewers insist.",
-    faqs: [{ q: "예약이 되나요?", a: "규모가 커도 대기가 길어 원격 줄서기 앱을 활용하라는 후기가 많아요." }],
-    menu: [
-      { id: "m28-1", name: "양념왕갈비", nameEn: "Marinated Wang-galbi", image: "/img/menu-gabo-a?e=🥩", mentionCount: 18,
-        summary: "달큰한 양념의 대표 메뉴. 냉면과의 조합 언급이 많음.",
-        summaryEn: "The sweet-marinated signature ribs, best chased with naengmyeon.",
-        sources: [{ type: "blog", title: "수원 갈비 후기", url: "https://blog.example.com/suwon-galbi" }] },
-    ],
-    fallback: {
-      blogCount: 30, ytCount: 5,
-      sources: [{ type: "blog", title: "수원 갈비 명가 비교", url: "https://blog.example.com/suwon-compare" }],
-    },
-  },
 
   // ───────── 울산·세종·충북·충남 ─────────
   {
@@ -679,46 +619,6 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 12, ytCount: 1,
       sources: [{ type: "blog", title: "세종 나들이 맛집", url: "https://blog.example.com/sejong-outing" }],
-    },
-  },
-  {
-    id: 31, region: "단양", category: "food",
-    name: "장다리식당", nameEn: "Jangdari Sikdang",
-    nameJa: "チャンダリ食堂", nameZh: "长桥食堂",
-    cuisine: "마늘정식", cuisineEn: "Garlic set menu", cuisineJa: "ニンニク定食", cuisineZh: "大蒜定食", rating: 4.2,
-    image: "/img/jangdari1?e=🧄",
-    summary: "마늘의 고장 단양을 대표하는 마늘정식 명가. 마늘밥·마늘튀김 등 마늘로 차린 한상으로 TV에 여러 번 소개됐고, 단양 여행 코스 단골 언급.",
-    summaryEn: "Danyang's signature garlic-cuisine house in Korea's garlic heartland. A full table of garlic rice, fried garlic and more — a TV regular and a staple of Danyang itineraries.",
-    faqs: [{ q: "마늘 냄새가 심하지 않나요?", a: "익힌 마늘 위주라 생각보다 순하고 달다는 후기가 많아요." }],
-    menu: [
-      { id: "m31-1", name: "마늘정식", nameEn: "Garlic Set", image: "/img/menu-jangdari-a?e=🧄", mentionCount: 9,
-        summary: "마늘 요리가 한 상 가득 나오는 대표 구성.",
-        summaryEn: "The signature all-garlic spread.",
-        sources: [{ type: "blog", title: "단양 마늘정식 후기", url: "https://blog.example.com/danyang-garlic" }] },
-    ],
-    fallback: {
-      blogCount: 13, ytCount: 2,
-      sources: [{ type: "blog", title: "단양 맛집 코스", url: "https://blog.example.com/danyang-course" }],
-    },
-  },
-  {
-    id: 32, region: "병천", category: "food", themes: ["hansik"],
-    name: "청화집", nameEn: "Cheonghwajip",
-    nameJa: "チョンファチプ", nameZh: "清华家",
-    cuisine: "병천순대", cuisineEn: "Byeongcheon sundae", cuisineJa: "並川スンデ", cuisineZh: "并川血肠", rating: 4.2,
-    image: "/img/byeong1?e=🥣",
-    summary: "천안 병천순대거리의 원조로 꼽히는 노포. 당면 대신 채소·선지를 채운 아우내 전통 순대로, 순대국밥 한 그릇을 위해 일부러 들르는 후기가 많음.",
-    summaryEn: "Regarded as the originator of Cheonan's Byeongcheon sundae street. The Au-nae-style sausage packed with vegetables and blood (not glass noodles) makes the soup worth a detour.",
-    faqs: [{ q: "병천순대는 뭐가 다른가요?", a: "당면 위주가 아니라 채소와 선지를 채워 담백한 게 특징이라는 후기가 많아요." }],
-    menu: [
-      { id: "m32-1", name: "순대국밥", nameEn: "Sundae-gukbap", image: "/img/menu-byeong-a?e=🥣", mentionCount: 10,
-        summary: "전통 병천순대가 들어간 대표 메뉴.",
-        summaryEn: "The signature soup loaded with traditional Byeongcheon sundae.",
-        sources: [{ type: "blog", title: "병천순대거리 후기", url: "https://blog.example.com/byeongcheon-street" }] },
-    ],
-    fallback: {
-      blogCount: 14, ytCount: 2,
-      sources: [{ type: "blog", title: "천안 병천 맛집", url: "https://blog.example.com/cheonan-byeong" }],
     },
   },
 
@@ -804,26 +704,6 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 37, region: "통영", category: "dessert",
-    name: "오미사꿀빵", nameEn: "Omisa Kkulppang",
-    nameJa: "オミサクルパン", nameZh: "五美士蜜面包",
-    cuisine: "꿀빵", cuisineEn: "Kkulppang (honey pastry)", cuisineJa: "クルパン(蜜パン)", cuisineZh: "蜜糖面包", rating: 4.3,
-    image: "/img/omisa1?e=🍩",
-    summary: "통영 꿀빵의 원조로 불리는 노포. 팥소를 튀겨 물엿을 입힌 통영 대표 간식으로, 일찍 매진되어 헛걸음했다는 후기가 자주 등장.",
-    summaryEn: "The original of Tongyeong's famous kkulppang — fried red-bean pastry glazed in syrup. Sells out early, as many a disappointed reviewer can attest.",
-    faqs: [{ q: "몇 시에 가야 하나요?", a: "이른 오후면 매진되는 날이 많아 오전 방문을 추천하는 후기가 많아요." }],
-    menu: [
-      { id: "m37-1", name: "꿀빵", nameEn: "Kkulppang", image: "/img/menu-omisa-a?e=🍩", mentionCount: 10,
-        summary: "물엿을 입힌 원조 대표 메뉴. 상자 포장 언급이 많음.",
-        summaryEn: "The syrup-glazed original, usually packed to go by the box.",
-        sources: [{ type: "blog", title: "통영 꿀빵 후기", url: "https://blog.example.com/tongyeong-kkul" }] },
-    ],
-    fallback: {
-      blogCount: 13, ytCount: 2,
-      sources: [{ type: "blog", title: "통영 간식 투어", url: "https://blog.example.com/tongyeong-snack" }],
-    },
-  },
-  {
     id: 38, region: "진주", category: "food", themes: ["hansik"],
     name: "하연옥", nameEn: "Hayeonok",
     nameJa: "ハヨノク", nameZh: "河莲屋",
@@ -864,27 +744,6 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 24, ytCount: 3,
       sources: [{ type: "blog", title: "부산 해장 맛집 리스트", url: "https://blog.example.com/busan-haejang" }],
-    },
-  },
-  {
-    id: 40, region: "남포동", category: "food",
-    name: "18번완당집", nameEn: "18th Wandang House",
-    nameJa: "18番ワンダン家", nameZh: "18号云吞店",
-    cuisine: "완당", cuisineEn: "Wandang (Busan wonton soup)", cuisineJa: "ワンダン(釜山式ワンタン)", cuisineZh: "釜山式云吞", rating: 4.2,
-    station: { name: "남포역", nameEn: "Nampo Station", nameJa: "南浦駅", nameZh: "南浦站", line: "부산 1호선", lineEn: "Busan Line 1", lineJa: "釜山1号線", lineZh: "釜山1号线" },
-    image: "/img/wandang1?e=🥟",
-    summary: "1940년대부터 이어진 부산 완당의 원조 노포. 얇은 피가 하늘하늘 풀리는 완당 국물로 유명하고, 부산에서만 맛볼 수 있는 음식으로 자주 소개됨.",
-    summaryEn: "The originator of Busan's wandang, going back to the 1940s. Famous for silky paper-thin wonton skins in a light broth — a dish you can really only find in Busan.",
-    faqs: [{ q: "완당이 뭔가요?", a: "만두보다 피가 훨씬 얇은 부산식 완탕이에요. 국물과 함께 후루룩 먹는 게 특징이라는 후기가 많아요." }],
-    menu: [
-      { id: "m40-1", name: "완당", nameEn: "Wandang", image: "/img/menu-wandang-a?e=🥟", mentionCount: 11,
-        summary: "하늘하늘한 피의 대표 메뉴. 메밀국수와 같이 나오는 완당면 조합 언급도 많음.",
-        summaryEn: "The signature silky wontons — many order the wandang-myeon combo with buckwheat noodles.",
-        sources: [{ type: "blog", title: "부산 완당 후기", url: "https://blog.example.com/busan-wandang" }] },
-    ],
-    fallback: {
-      blogCount: 15, ytCount: 2,
-      sources: [{ type: "blog", title: "남포동 노포 탐방", url: "https://blog.example.com/nampo-nopo" }],
     },
   },
   {
@@ -951,27 +810,6 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 44, region: "신포동", category: "food", solo: true,
-    name: "신포우리만두 본점", nameEn: "Sinpo Woori Mandu",
-    nameJa: "新浦ウリ餃子本店", nameZh: "新浦我们的饺子总店",
-    cuisine: "만두·분식", cuisineEn: "Mandu & snacks", cuisineJa: "餃子・粉食", cuisineZh: "饺子·小吃", rating: 4.1,
-    station: { name: "동인천역", nameEn: "Dongincheon Station", nameJa: "東仁川駅", nameZh: "东仁川站", line: "1호선", lineEn: "Line 1", lineJa: "1号線", lineZh: "1号线" },
-    image: "/img/woorimandu1?e=🥟",
-    summary: "1971년 신포시장 골목에서 시작해 전국으로 퍼진 만두집의 본점. 시장 구경과 함께 쫄면·만두를 먹는 추억의 코스로 자주 언급됨.",
-    summaryEn: "The original shop of the mandu brand born in Sinpo Market's alleys in 1971. A nostalgic market stop for dumplings and jjolmyeon noodles.",
-    faqs: [{ q: "쫄면도 유명한가요?", a: "만두와 쫄면을 같이 시키는 게 신포동식 국룰이라는 후기가 많아요." }],
-    menu: [
-      { id: "m44-1", name: "찐만두", nameEn: "Steamed Mandu", image: "/img/menu-woorimandu-a?e=🥟", mentionCount: 9,
-        summary: "본점의 대표 메뉴. 쫄면과 함께 시키는 조합 언급이 많음.",
-        summaryEn: "The flagship steamed dumplings, best alongside spicy jjolmyeon.",
-        sources: [{ type: "blog", title: "신포동 만두 후기", url: "https://blog.example.com/sinpo-mandu" }] },
-    ],
-    fallback: {
-      blogCount: 12, ytCount: 2,
-      sources: [{ type: "blog", title: "신포시장 먹거리 투어", url: "https://blog.example.com/sinpo-tour" }],
-    },
-  },
-  {
     id: 45, region: "동인동", category: "food", spice: 3,
     name: "벙글벙글찜갈비", nameEn: "Bunggle Bunggle Jjim-galbi",
     nameJa: "ポングルポングルチムカルビ", nameZh: "笑呵呵炖牛排骨",
@@ -989,27 +827,6 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 18, ytCount: 3,
       sources: [{ type: "blog", title: "대구 찜갈비골목 투어", url: "https://blog.example.com/daegu-jjim" }],
-    },
-  },
-  {
-    id: 46, region: "동성로", category: "food", solo: true, spice: 2,
-    name: "국일따로국밥", nameEn: "Kukil Ttaro-gukbap",
-    nameJa: "国一タロクッパ", nameZh: "国一分食汤饭",
-    cuisine: "따로국밥", cuisineEn: "Ttaro-gukbap (soup & rice apart)", cuisineJa: "タロクッパ", cuisineZh: "汤饭分食", rating: 4.2,
-    station: { name: "중앙로역", nameEn: "Jungangno Station", nameJa: "中央路駅", nameZh: "中央路站", line: "대구 1호선", lineEn: "Daegu Line 1", lineJa: "大邱1号線", lineZh: "大邱1号线" },
-    image: "/img/ttaro1?e=🥣",
-    summary: "1946년 창업해 밥과 국을 따로 내는 '따로국밥'이라는 말의 원조로 꼽히는 대구 노포. 얼큰한 소고기 국물로 3대째 이어지는 대구 대표 해장 코스.",
-    summaryEn: "Open since 1946 and credited with coining 'ttaro-gukbap' — rice served apart from the soup. Three generations of fiery beef broth make it Daegu's classic hangover stop.",
-    faqs: [{ q: "따로국밥이 뭔가요?", a: "국에 밥을 말지 않고 따로 내주는 대구식 국밥이에요. 취향껏 말아 먹으면 된다는 후기가 많아요." }],
-    menu: [
-      { id: "m46-1", name: "따로국밥", nameEn: "Ttaro-gukbap", image: "/img/menu-ttaro-a?e=🥣", mentionCount: 12,
-        summary: "얼큰한 소고기 국물의 대표 메뉴. 선지 추가 언급이 많음.",
-        summaryEn: "The spicy beef-broth signature — many add extra seonji (blood curd).",
-        sources: [{ type: "blog", title: "대구 따로국밥 후기", url: "https://blog.example.com/daegu-ttaro" }] },
-    ],
-    fallback: {
-      blogCount: 16, ytCount: 2,
-      sources: [{ type: "blog", title: "대구 노포 국밥 기행", url: "https://blog.example.com/daegu-gukbap" }],
     },
   },
   {
@@ -1096,27 +913,6 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 51, region: "충장로", category: "dessert",
-    name: "궁전제과", nameEn: "Gungjeon Bakery",
-    nameJa: "宮殿製菓", nameZh: "宫殿糕点店",
-    cuisine: "베이커리", cuisineEn: "Bakery", cuisineJa: "ベーカリー", cuisineZh: "烘焙店", rating: 4.3,
-    station: { name: "금남로4가역", nameEn: "Geumnamno 4-ga Station", nameJa: "錦南路4街駅", nameZh: "锦南路4街站", line: "광주 1호선", lineEn: "Gwangju Line 1", lineJa: "光州1号線", lineZh: "光州1号线" },
-    image: "/img/gungjeon1?e=🥐",
-    summary: "1973년 문을 연 광주의 대표 빵집. 공룡알빵과 나비파이가 시그니처로, '광주에 가면 궁전제과'라는 말이 있을 만큼 지역의 상징이 된 곳.",
-    summaryEn: "Gwangju's beloved bakery since 1973. The 'dinosaur egg' bread and butterfly pie are signatures — so iconic that visiting Gwangju means visiting Gungjeon, locals say.",
-    faqs: [{ q: "대표 빵이 뭔가요?", a: "공룡알빵과 나비파이를 꼽는 후기가 압도적으로 많아요. 선물 상자로도 인기예요." }],
-    menu: [
-      { id: "m51-1", name: "공룡알빵", nameEn: "Dinosaur Egg Bread", image: "/img/menu-gungjeon-a?e=🥚", mentionCount: 12,
-        summary: "소보로 안에 크림과 팥이 든 시그니처. 이름 때문에 아이들에게 인기라는 후기가 많음.",
-        summaryEn: "The crumb-crusted signature filled with cream and red bean — a hit with kids for the name alone.",
-        sources: [{ type: "blog", title: "궁전제과 공룡알빵 후기", url: "https://blog.example.com/gungjeon-egg" }] },
-    ],
-    fallback: {
-      blogCount: 19, ytCount: 2,
-      sources: [{ type: "blog", title: "광주 충장로 빵집 투어", url: "https://blog.example.com/gwangju-bakery" }],
-    },
-  },
-  {
     id: 52, region: "충장로", category: "food",
     name: "청원모밀", nameEn: "Cheongwon Momil",
     nameJa: "チョンウォンそば", nameZh: "清原荞麦面",
@@ -1135,26 +931,6 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 13, ytCount: 1,
       sources: [{ type: "blog", title: "충장로 노포 산책", url: "https://blog.example.com/chungjang-walk" }],
-    },
-  },
-  {
-    id: 53, region: "신정동", category: "food", themes: ["hansik"],
-    name: "함양집", nameEn: "Hamyangjip",
-    nameJa: "咸陽家(ハミャンチプ)", nameZh: "咸阳家",
-    cuisine: "육회비빔밥", cuisineEn: "Yukhoe bibimbap", cuisineJa: "ユッケビビンバ", cuisineZh: "生牛肉拌饭", rating: 4.3,
-    image: "/img/hamyang1?e=🍚",
-    summary: "100년 넘게 이어져 온 것으로 알려진 울산의 육회비빔밥 명가. 신선한 육회와 정갈한 나물의 비빔밥으로 울산 대표 노포로 꼽힘.",
-    summaryEn: "Ulsan's storied yukhoe bibimbap house, said to trace back over a century. Fresh beef tartare over neatly seasoned vegetables makes it the city's signature old-timer.",
-    faqs: [{ q: "육회가 부담스러운데요?", a: "육회 대신 익힌 고기를 올린 비빔밥이나 선짓국 메뉴도 있다는 후기가 많아요." }],
-    menu: [
-      { id: "m53-1", name: "육회비빔밥", nameEn: "Yukhoe Bibimbap", image: "/img/menu-hamyang-a?e=🍚", mentionCount: 11,
-        summary: "신선한 육회가 올라가는 대표 메뉴. 선짓국과의 조합 언급이 많음.",
-        summaryEn: "The signature bowl topped with fresh yukhoe, served with seonji soup.",
-        sources: [{ type: "blog", title: "울산 육회비빔밥 후기", url: "https://blog.example.com/ulsan-yukhoe" }] },
-    ],
-    fallback: {
-      blogCount: 14, ytCount: 2,
-      sources: [{ type: "blog", title: "울산 노포 맛집", url: "https://blog.example.com/ulsan-nopo" }],
     },
   },
   {
@@ -1300,26 +1076,6 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 61, region: "전주", category: "food", solo: true,
-    name: "베테랑칼국수", nameEn: "Veteran Kalguksu",
-    nameJa: "ベテランカルグクス", nameZh: "老将刀削面",
-    cuisine: "칼국수", cuisineEn: "Kalguksu", cuisineJa: "カルグクス", cuisineZh: "刀削面", rating: 4.2,
-    image: "/img/veteran1?e=🍜",
-    summary: "1977년부터 한옥마을 곁을 지켜온 전주의 칼국수 명물. 들깨와 계란, 고춧가루가 어우러진 걸쭉한 국물이 특징으로, 한옥마을 필수 코스로 꼽는 후기가 많음.",
-    summaryEn: "Jeonju's beloved kalguksu spot beside the Hanok Village since 1977. The thick broth swirled with perilla seeds, egg and chili powder is one of a kind — a must-stop on every village itinerary.",
-    faqs: [{ q: "국물이 특이하다던데요?", a: "들깨가루와 계란이 풀려 걸쭉하고 고소한 게 다른 칼국수와 다른 점이라는 후기가 많아요." }],
-    menu: [
-      { id: "m61-1", name: "칼국수", nameEn: "Kalguksu", image: "/img/menu-veteran-a?e=🍜", mentionCount: 14,
-        summary: "들깨·계란이 들어간 걸쭉한 대표 메뉴. 만두와의 조합 언급이 많음.",
-        summaryEn: "The thick perilla-and-egg signature bowl, often ordered with dumplings.",
-        sources: [{ type: "blog", title: "전주 베테랑 후기", url: "https://blog.example.com/jeonju-veteran" }] },
-    ],
-    fallback: {
-      blogCount: 21, ytCount: 4,
-      sources: [{ type: "blog", title: "한옥마을 간식 지도", url: "https://blog.example.com/hanok-snack" }],
-    },
-  },
-  {
     id: 62, region: "군산", category: "dessert",
     name: "이성당", nameEn: "Lee Sung Dang",
     nameJa: "李盛堂(イソンダン)", nameZh: "李盛堂",
@@ -1362,26 +1118,6 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 64, region: "여수", category: "food", spice: 1,
-    name: "두꺼비게장", nameEn: "Dukkeobi Gejang",
-    nameJa: "トゥッコビケジャン(カニ醤油漬け)", nameZh: "蟾蜍酱蟹",
-    cuisine: "간장게장", cuisineEn: "Ganjang-gejang (soy-marinated crab)", cuisineJa: "カンジャンケジャン", cuisineZh: "酱油腌蟹", rating: 4.2,
-    image: "/img/gejang1?e=🦀",
-    summary: "'밥도둑' 간장게장 백반으로 유명한 여수의 게장 명가. 게장·양념게장에 반찬이 한 상 가득 나오는 구성으로, 아침부터 관광객 줄이 선다는 후기가 많음.",
-    summaryEn: "Yeosu's famed gejang house, home of the ultimate 'rice thief.' Soy and spicy marinated crab arrive with a table full of banchan — tourist lines form from breakfast time.",
-    faqs: [{ q: "게장이 비리지 않나요?", a: "신선한 게로 담가 비린내가 적고, 밥을 비벼 먹으면 순식간이라는 후기가 많아요." }],
-    menu: [
-      { id: "m64-1", name: "간장게장백반", nameEn: "Gejang Set", image: "/img/menu-gejang-a?e=🦀", mentionCount: 13,
-        summary: "간장게장·양념게장이 함께 나오는 대표 구성. 밥 추가 언급이 많음.",
-        summaryEn: "The signature set with both soy and spicy crab — extra rice is inevitable.",
-        sources: [{ type: "blog", title: "여수 게장 후기", url: "https://blog.example.com/yeosu-gejang" }] },
-    ],
-    fallback: {
-      blogCount: 19, ytCount: 3,
-      sources: [{ type: "blog", title: "여수 밤바다 먹거리", url: "https://blog.example.com/yeosu-food" }],
-    },
-  },
-  {
     id: 65, region: "경주", category: "food", solo: true,
     name: "교리김밥", nameEn: "Gyori Gimbap",
     nameJa: "校里キンパ", nameZh: "校里紫菜包饭",
@@ -1419,26 +1155,6 @@ export const SEED_RESTAURANTS = [
     fallback: {
       blogCount: 23, ytCount: 4,
       sources: [{ type: "blog", title: "안동 빵집 순례", url: "https://blog.example.com/andong-bakery" }],
-    },
-  },
-  {
-    id: 67, region: "통영", category: "food", solo: true,
-    name: "뚱보할매김밥집", nameEn: "Ttungbo Halmae Gimbap",
-    nameJa: "トゥンボハルメキンパ(太っちょばあちゃんの海苔巻き)", nameZh: "胖奶奶紫菜包饭",
-    cuisine: "충무김밥", cuisineEn: "Chungmu gimbap", cuisineJa: "忠武キンパ", cuisineZh: "忠武紫菜包饭", rating: 4.1,
-    image: "/img/chungmu1?e=🍙",
-    summary: "통영 강구안 문화마당 앞 충무김밥의 원조로 꼽히는 노포. 맨김밥에 오징어무침·무김치를 곁들이는 통영식 김밥의 표준을 만든 집으로 언급됨.",
-    summaryEn: "Regarded as the originator of Chungmu gimbap by Tongyeong's Gangguan harbor — plain seaweed rolls with spicy squid and radish kimchi, the style that set the standard.",
-    faqs: [{ q: "충무김밥은 왜 속이 없나요?", a: "뱃일 나갈 때 쉬지 말라고 밥과 반찬을 따로 싼 데서 유래했다는 이야기가 유명해요." }],
-    menu: [
-      { id: "m67-1", name: "충무김밥", nameEn: "Chungmu Gimbap", image: "/img/menu-chungmu-a?e=🍙", mentionCount: 10,
-        summary: "오징어무침·무김치와 함께 먹는 대표 구성. 시락국 조합 언급이 많음.",
-        summaryEn: "The classic set with squid and radish kimchi, plus a bowl of sirak soup.",
-        sources: [{ type: "blog", title: "통영 충무김밥 후기", url: "https://blog.example.com/tongyeong-gimbap" }] },
-    ],
-    fallback: {
-      blogCount: 14, ytCount: 2,
-      sources: [{ type: "blog", title: "통영 강구안 먹거리", url: "https://blog.example.com/tongyeong-harbor" }],
     },
   },
   {
@@ -2054,7 +1770,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 94, region: "병천", category: "food", solo: true, spice: 1,
+    id: 94, region: "병천", category: "food", solo: true, spice: 1, themes: ["hansik"],
     name: "청화집", nameEn: "Cheonghwajip",
     nameJa: "チョンファジプ", nameZh: "青华家",
     cuisine: "병천순대국밥", cuisineEn: "Byeongcheon sundae-guk", cuisineJa: "並川スンデクッパ", cuisineZh: "并川血肠汤饭", rating: 4.3,
@@ -2084,7 +1800,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 95, region: "신정동", category: "food", solo: true, spice: 1,
+    id: 95, region: "신정동", category: "food", solo: true, spice: 1, themes: ["hansik"],
     name: "함양집", nameEn: "Hamyangjip",
     nameJa: "ハミャンジプ", nameZh: "咸阳家",
     cuisine: "소고기국밥·육회", cuisineEn: "Beef gukbap & yukhoe", cuisineJa: "牛肉クッパ・ユッケ", cuisineZh: "牛肉汤饭·生牛肉", rating: 4.4,
@@ -2383,7 +2099,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 105, region: "속초", category: "food", spice: 1,
+    id: 105, region: "속초", category: "food", solo: true, spice: 1,
     name: "만석닭강정", nameEn: "Manseok Dakgangjeong",
     nameJa: "マンソクタッカンジョン", nameZh: "万石炸鸡块",
     cuisine: "닭강정", cuisineEn: "Dakgangjeong (sweet crispy chicken)", cuisineJa: "タッカンジョン", cuisineZh: "炸鸡块", rating: 4.3,

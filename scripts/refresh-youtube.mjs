@@ -30,7 +30,9 @@ if (!youtubeConfigured()) {
 //  그래서 '새로 추가돼 이미지가 없는 식당'을 먼저 채우고, 기존 식당은 예산이 남는 만큼 갱신한다.)
 let prev = {};
 try { prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8")); } catch {}
-const ordered = [...SEED_RESTAURANTS].sort((a, b) => (prev[a.id] ? 1 : 0) - (prev[b.id] ? 1 : 0));
+// 우선순위: ① 데이터가 아예 없는 식당 → ② 카드가 아직 쇼츠인 식당(가로 영상을 새로 찾아야 함) → ③ 나머지
+const prio = (r) => { const p = prev[r.id]; if (!p) return 0; if (p.isShorts) return 1; return 2; };
+const ordered = [...SEED_RESTAURANTS].sort((a, b) => prio(a) - prio(b));
 
 const out = {};
 let ok = 0;
