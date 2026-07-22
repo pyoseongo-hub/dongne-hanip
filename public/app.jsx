@@ -448,6 +448,15 @@ const ALL_REGION_LABELS = {
 };
 function allRegionLabel(lang) { return ALL_REGION_LABELS[lang] || ALL_REGION_LABELS.en; }
 
+// 📍 지역 선택 버튼의 기본 표시(아직 지역을 안 골랐을 때) — "전국 전체" 대신 "위치"로 표기
+// (사용자 결정 2026-07-22: 버튼이 '위치를 고르는 버튼'임을 직관적으로 알리기 위함)
+const REGION_BTN_LABELS = {
+  ko: "위치", en: "Location", ja: "場所", zh: "位置", zhTW: "位置",
+  es: "Ubicación", fr: "Lieu", de: "Ort",
+  vi: "Vị trí", th: "ตำแหน่ง", ru: "Место", id: "Lokasi",
+};
+function regionBtnLabel(lang) { return REGION_BTN_LABELS[lang] || REGION_BTN_LABELS.en; }
+
 // 인기순 정렬 라벨 (블로그 언급 순 / 유튜브 언급 순) — 12개 언어
 // 각 정렬 버튼은 해당 서비스의 상징색을 써서 직관적으로 알아보게 한다(사용자 요청):
 // 블로그 = 네이버 초록(#03C75A), 유튜브 = 유튜브 빨강(#FF0000)
@@ -2344,7 +2353,7 @@ function App() {
                 className="shrink-0 flex items-center"
                 style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, whiteSpace: "nowrap" }}
               >
-                📍 {region === "all" ? allRegionLabel(lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
+                📍 {region === "all" ? regionBtnLabel(lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
               </button>
               {/* 내위치 버튼은 지역 기능이라 📍 바로 옆에 둔다 */}
               <button
