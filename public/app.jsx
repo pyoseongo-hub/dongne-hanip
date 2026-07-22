@@ -889,6 +889,143 @@ const GENRE_RE = {
   jungsik: /중식|짜장|짬뽕|중화|탕수육|물짜장|간짜장|반점|통닭.*마늘|딤섬/,
   hoe: /물회|횟집|회국수|회덮밥|가자미|해물|해산물|대게|킹크랩|전복|낙지|곰장어|굴\b|과메기|멍게|해녀|아구|아귀|복국|생선|어묵(?!.*분식)|밀면.*회|참치/,
 };
+// K-치킨 유명 체인 브랜드(사용자 요청 2026-07-22): 치킨 탭 상단에 브랜드 줄을 띄우고,
+// 누르면 간단한 특징 + 가까운 매장 찾기(네이버/구글 지도 검색)를 보여준다.
+// ⚠️ 로고 이미지는 상표권 문제가 있어 쓰지 않고, 브랜드 고유 색 + 워드마크 글자로 표현.
+const CHICKEN_BRANDS = [
+  { key: "kyochon", ko: "교촌치킨", en: "Kyochon", mark: "교촌", bg: "#3D2314", fg: "#F0E1C2", q: "교촌치킨", qEn: "Kyochon chicken" },
+  { key: "bbq", ko: "BBQ치킨", en: "BBQ Chicken", mark: "BBQ", bg: "#E30613", fg: "#FFD200", q: "BBQ치킨", qEn: "BBQ olive chicken" },
+  { key: "bhc", ko: "bhc치킨", en: "bhc", mark: "bhc", bg: "#141414", fg: "#FF3B30", q: "bhc치킨", qEn: "bhc chicken" },
+  { key: "goobne", ko: "굽네치킨", en: "Goobne", mark: "굽네", bg: "#B01116", fg: "#FFFFFF", q: "굽네치킨", qEn: "Goobne chicken" },
+  { key: "nene", ko: "네네치킨", en: "NeNe", mark: "NeNe", bg: "#FFD400", fg: "#D7261E", q: "네네치킨", qEn: "NeNe chicken" },
+  { key: "pelicana", ko: "페리카나", en: "Pelicana", mark: "Peli", bg: "#F26522", fg: "#FFFFFF", q: "페리카나치킨", qEn: "Pelicana chicken" },
+  { key: "cheogajip", ko: "처갓집양념치킨", en: "Cheogajip", mark: "처갓집", bg: "#00843D", fg: "#FFD100", q: "처갓집양념치킨", qEn: "Cheogajip chicken" },
+  { key: "puradak", ko: "푸라닭", en: "Puradak", mark: "PURA", bg: "#000000", fg: "#C9A227", q: "푸라닭", qEn: "Puradak chicken" },
+];
+const CHICKEN_BRAND_SECTION = { ko: "🍗 K-치킨 대표 브랜드", en: "🍗 Famous K-Chicken Brands", ja: "🍗 K-チキン人気ブランド", zh: "🍗 人气韩式炸鸡品牌", zhTW: "🍗 人氣韓式炸雞品牌", es: "🍗 Marcas famosas de K-Chicken", fr: "🍗 Grandes enseignes K-Chicken", de: "🍗 Bekannte K-Chicken-Marken", vi: "🍗 Thương hiệu gà rán Hàn nổi tiếng", th: "🍗 แบรนด์ไก่ทอดเกาหลีชื่อดัง", ru: "🍗 Известные бренды K-Chicken", id: "🍗 Merek K-Chicken terkenal" };
+const CHICKEN_NEARBY = { ko: "가까운 매장 찾기", en: "Find stores near you", ja: "近くの店舗を探す", zh: "查找附近门店", zhTW: "尋找附近門市", es: "Buscar tiendas cercanas", fr: "Trouver un restaurant proche", de: "Filialen in der Nähe finden", vi: "Tìm cửa hàng gần bạn", th: "ค้นหาสาขาใกล้คุณ", ru: "Найти магазины рядом", id: "Cari gerai terdekat" };
+const CHICKEN_BRAND_DESCS = {
+  ko: {
+    kyochon: "1991년 시작한 간장치킨의 원조. 달콤짭짤한 허니콤보가 대표 메뉴로, 미국·일본 등 해외 지점도 많다.",
+    bbq: "올리브유로 튀기는 '황금올리브치킨'으로 유명한 한국 최대 치킨 브랜드. 세계 57개국에 진출했다.",
+    bhc: "치즈 가루를 뿌린 '뿌링클'로 신드롬을 일으킨 브랜드. 유난히 바삭한 튀김옷이 특징.",
+    goobne: "기름에 튀기지 않고 오븐에 굽는 담백한 치킨. 매콤바삭한 고추바사삭이 대표 메뉴.",
+    nene: "눈처럼 치즈를 뿌린 '스노윙치킨'으로 유명한 배달 치킨 강자.",
+    pelicana: "1982년 시작한 양념치킨의 원조 격 브랜드. 달콤매콤한 빨간 양념이 시그니처.",
+    cheogajip: "30년 넘게 사랑받아 온 '슈프림양념치킨'의 브랜드. 진한 양념 맛이 특징.",
+    puradak: "블랙 콘셉트의 프리미엄 치킨 브랜드. 마늘 소스의 블랙알리오가 대표 메뉴.",
+  },
+  en: {
+    kyochon: "The original soy-garlic chicken since 1991. Honey Combo is the must-try; stores in the US, Japan and beyond.",
+    bbq: "Korea's biggest chicken brand, famous for Golden Olive chicken fried in olive oil. In 57 countries worldwide.",
+    bhc: "The brand behind the 'Bburinkle' craze — chicken dusted with sweet cheese powder. Extra-crispy coating.",
+    goobne: "Oven-roasted, not fried — lighter chicken. Spicy-crispy Gochu Basasak is the signature.",
+    nene: "Delivery favorite famous for Snowing Cheese chicken topped with snowy cheese powder.",
+    pelicana: "A pioneer of yangnyeom (sweet-spicy glazed) chicken since 1982.",
+    cheogajip: "Beloved for 30+ years for its Supreme Yangnyeom sauce-coated chicken.",
+    puradak: "Premium black-concept chicken brand; garlicky Black Alio is the signature.",
+  },
+  ja: {
+    kyochon: "1991年創業、醤油チキンの元祖。甘じょっぱいハニーコンボが代表メニューで海外店舗も多い。",
+    bbq: "オリーブオイルで揚げる「黄金オリーブチキン」で有名な韓国最大手。世界57カ国に進出。",
+    bhc: "チーズパウダーの「プリンクル」で大ブームを起こしたブランド。衣のサクサク感が特徴。",
+    goobne: "油で揚げずオーブンで焼くヘルシーチキン。コチュバササクが代表メニュー。",
+    nene: "雪のようにチーズを振った「スノーウィングチキン」で有名なデリバリー強者。",
+    pelicana: "1982年創業、ヤンニョムチキンの元祖格。甘辛い赤いソースがシグネチャー。",
+    cheogajip: "30年以上愛される「シュプリームヤンニョム」のブランド。",
+    puradak: "ブラックコンセプトのプレミアムチキン。ガーリックのブラックアリオが代表。",
+  },
+  zh: {
+    kyochon: "1991年创立的酱油炸鸡鼻祖。招牌是甜咸口味的蜂蜜脆鸡,在美日等海外也有门店。",
+    bbq: "以橄榄油炸制的“黄金橄榄炸鸡”闻名,韩国最大炸鸡品牌,已进驻全球57国。",
+    bhc: "凭撒芝士粉的“扑玲克”掀起热潮的品牌,外皮格外酥脆。",
+    goobne: "不油炸、用烤箱烤制的清爽炸鸡,招牌是香辣酥脆的辣椒烤鸡。",
+    nene: "以撒满雪花芝士粉的“雪花鸡”闻名的外卖强者。",
+    pelicana: "1982年创立,调味炸鸡(甜辣酱)的鼻祖级品牌。",
+    cheogajip: "30多年人气不减的“至尊调味炸鸡”品牌。",
+    puradak: "黑色概念的高端炸鸡品牌,招牌是蒜香黑阿里奥。",
+  },
+  zhTW: {
+    kyochon: "1991年創立的醬油炸雞始祖。招牌是甜鹹口味的蜂蜜脆雞,美日等海外也有門市。",
+    bbq: "以橄欖油炸製的「黃金橄欖炸雞」聞名,韓國最大炸雞品牌,進駐全球57國。",
+    bhc: "憑撒起司粉的「扑玲克」掀起熱潮的品牌,外皮格外酥脆。",
+    goobne: "不油炸、用烤箱烤製的清爽炸雞,招牌是香辣酥脆的辣椒烤雞。",
+    nene: "以撒滿雪花起司粉的「雪花雞」聞名的外送強者。",
+    pelicana: "1982年創立,調味炸雞(甜辣醬)的始祖級品牌。",
+    cheogajip: "30多年人氣不減的「至尊調味炸雞」品牌。",
+    puradak: "黑色概念的高端炸雞品牌,招牌是蒜香黑阿里奧。",
+  },
+  es: {
+    kyochon: "El original del pollo soja-ajo desde 1991. Prueba el Honey Combo; tiene locales en EE. UU. y Japón.",
+    bbq: "La mayor marca de pollo de Corea, famosa por su pollo Golden Olive frito en aceite de oliva.",
+    bhc: "La marca del fenómeno 'Bburinkle', pollo espolvoreado con queso dulce. Rebozado extra crujiente.",
+    goobne: "Pollo al horno, no frito — más ligero. El picante Gochu Basasak es su estrella.",
+    nene: "Favorito a domicilio, famoso por su pollo Snowing con queso en polvo.",
+    pelicana: "Pionero del pollo yangnyeom (glaseado dulce-picante) desde 1982.",
+    cheogajip: "Más de 30 años querido por su salsa Supreme Yangnyeom.",
+    puradak: "Marca premium de concepto negro; su Black Alio al ajo es la especialidad.",
+  },
+  fr: {
+    kyochon: "L'original du poulet soja-ail depuis 1991. Le Honey Combo est incontournable ; présent aux É.-U. et au Japon.",
+    bbq: "La plus grande enseigne de poulet de Corée, célèbre pour son Golden Olive frit à l'huile d'olive.",
+    bhc: "La marque du phénomène « Bburinkle », poulet saupoudré de fromage sucré. Panure ultra croustillante.",
+    goobne: "Poulet rôti au four, non frit — plus léger. Le Gochu Basasak épicé est sa signature.",
+    nene: "Favori de la livraison, célèbre pour son poulet Snowing au fromage en poudre.",
+    pelicana: "Pionnier du poulet yangnyeom (glacé sucré-épicé) depuis 1982.",
+    cheogajip: "Aimé depuis 30 ans pour sa sauce Supreme Yangnyeom.",
+    puradak: "Enseigne premium au concept noir ; le Black Alio à l'ail est sa spécialité.",
+  },
+  de: {
+    kyochon: "Das Original des Soja-Knoblauch-Hähnchens seit 1991. Honey Combo probieren; Filialen in USA und Japan.",
+    bbq: "Koreas größte Hähnchen-Marke, berühmt für Golden Olive Chicken in Olivenöl. In 57 Ländern.",
+    bhc: "Die Marke hinter dem 'Bburinkle'-Hype — Hähnchen mit süßem Käsepulver. Extra knusprig.",
+    goobne: "Aus dem Ofen statt frittiert — leichter. Das scharfe Gochu Basasak ist das Aushängeschild.",
+    nene: "Liefer-Favorit, bekannt für Snowing Cheese Chicken mit Käsepulver.",
+    pelicana: "Pionier des Yangnyeom-Hähnchens (süß-scharf glasiert) seit 1982.",
+    cheogajip: "Seit über 30 Jahren beliebt für die Supreme-Yangnyeom-Sauce.",
+    puradak: "Premium-Marke im Black-Konzept; Knoblauch-Black-Alio ist die Spezialität.",
+  },
+  vi: {
+    kyochon: "Bản gốc gà xì dầu tỏi từ 1991. Honey Combo là món phải thử; có chi nhánh ở Mỹ, Nhật.",
+    bbq: "Thương hiệu gà lớn nhất Hàn Quốc, nổi tiếng với gà Golden Olive chiên dầu ô liu.",
+    bhc: "Thương hiệu tạo cơn sốt 'Bburinkle' — gà rắc phô mai ngọt, lớp vỏ siêu giòn.",
+    goobne: "Gà nướng lò thay vì chiên — thanh nhẹ hơn. Gochu Basasak cay giòn là món đặc trưng.",
+    nene: "Vua giao hàng, nổi tiếng với gà Snowing phủ phô mai như tuyết.",
+    pelicana: "Tiên phong gà yangnyeom (sốt ngọt cay) từ năm 1982.",
+    cheogajip: "Hơn 30 năm được yêu thích với sốt Supreme Yangnyeom.",
+    puradak: "Thương hiệu cao cấp phong cách đen; Black Alio vị tỏi là món đặc trưng.",
+  },
+  th: {
+    kyochon: "ต้นตำรับไก่ซอสถั่วเหลืองตั้งแต่ปี 1991 เมนูเด็ดคือ Honey Combo มีสาขาในสหรัฐฯ และญี่ปุ่น",
+    bbq: "แบรนด์ไก่ทอดใหญ่ที่สุดของเกาหลี ดังจากไก่ Golden Olive ทอดด้วยน้ำมันมะกอก",
+    bhc: "เจ้าของกระแส 'Bburinkle' ไก่โรยผงชีสหวาน แป้งกรอบเป็นพิเศษ",
+    goobne: "ไก่อบเตาแทนการทอด เบากว่า เมนูเด็ดคือ Gochu Basasak เผ็ดกรอบ",
+    nene: "เจ้าดังสายเดลิเวอรี่ กับไก่ Snowing โรยผงชีสเหมือนหิมะ",
+    pelicana: "ผู้บุกเบิกไก่ยังนยอม (เคลือบซอสหวานเผ็ด) ตั้งแต่ปี 1982",
+    cheogajip: "ครองใจมากว่า 30 ปีด้วยซอส Supreme Yangnyeom",
+    puradak: "แบรนด์พรีเมียมคอนเซ็ปต์สีดำ เมนูเด็ดคือ Black Alio กลิ่นกระเทียม",
+  },
+  ru: {
+    kyochon: "Оригинал курицы в соево-чесночном соусе с 1991 года. Honey Combo — визитная карточка; есть филиалы в США и Японии.",
+    bbq: "Крупнейший куриный бренд Кореи, знаменит курицей Golden Olive на оливковом масле. В 57 странах.",
+    bhc: "Бренд, устроивший бум 'Bburinkle' — курица с сладкой сырной пудрой. Особо хрустящая корочка.",
+    goobne: "Запекается в печи, а не жарится — легче. Фирменное блюдо — острый Gochu Basasak.",
+    nene: "Фаворит доставки, знаменит курицей Snowing с сырной пудрой.",
+    pelicana: "Пионер янъём-курицы (сладко-острая глазурь) с 1982 года.",
+    cheogajip: "Более 30 лет любим за соус Supreme Yangnyeom.",
+    puradak: "Премиальный бренд в чёрном стиле; фирменный Black Alio с чесноком.",
+  },
+  id: {
+    kyochon: "Pelopor ayam soy-garlic sejak 1991. Honey Combo wajib dicoba; ada gerai di AS dan Jepang.",
+    bbq: "Merek ayam terbesar Korea, terkenal dengan Golden Olive Chicken yang digoreng minyak zaitun.",
+    bhc: "Merek di balik demam 'Bburinkle' — ayam bertabur bubuk keju manis. Kulitnya ekstra renyah.",
+    goobne: "Dipanggang di oven, bukan digoreng — lebih ringan. Gochu Basasak pedas renyah jadi andalan.",
+    nene: "Favorit pesan-antar, terkenal dengan Snowing Cheese Chicken.",
+    pelicana: "Pelopor ayam yangnyeom (saus manis pedas) sejak 1982.",
+    cheogajip: "Lebih dari 30 tahun dicintai berkat saus Supreme Yangnyeom.",
+    puradak: "Merek premium konsep hitam; Black Alio rasa bawang putih jadi andalan.",
+  },
+};
 // 쿠팡이츠식 2줄 배치(사용자 요청 2026-07-22):
 // 윗줄 = 쿠팡이츠 메뉴 그대로(치킨·찜/탕·구이·한식·분식·족발/보쌈·일식·양식·돈까스·중식·회/해물 —
 //        피자·샐러드 등 우리 데이터에 없는 항목만 제외), 아랫줄 = 테마(기존 아이콘들, '전체'가 첫 자리)
@@ -2455,6 +2592,7 @@ function App() {
   const [region, setRegion] = useState("all");
   const [locatedRegion, setLocatedRegion] = useState(null); // 내위치 버튼으로 찾은 동네
   const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페 / 테마
+  const [brandSheet, setBrandSheet] = useState(null); // 치킨 브랜드 시트 (CHICKEN_BRANDS 항목)
   const [sortBy, setSortBy] = useState("blog"); // 인기순 정렬 기준: 블로그 / 유튜브
   // 찜(즐겨찾기): 휴대폰(localStorage)에 저장돼 앱을 껐다 켜도 유지 — 쿠팡이츠식 (사용자 요청)
   const [favorites, setFavorites] = useState(() => {
@@ -2784,6 +2922,32 @@ function App() {
                 {t.searchResultPrefix}{trimmed}{t.searchResultSuffix}{list.length}{t.searchResultUnit}
               </p>
             )}
+            {/* 치킨 탭 상단 브랜드 줄(사용자 요청 2026-07-22): K-치킨은 세계적 브랜드라
+                유명 체인을 먼저 보여주고, 누르면 특징+가까운 매장 안내 시트가 열린다 */}
+            {category === "chicken" && !isSearching && (
+              <div style={{ marginBottom: 14 }}>
+                <p style={{ fontSize: 12.5, fontWeight: 800, color: COLORS.ink, margin: "2px 0 8px", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                  {CHICKEN_BRAND_SECTION[lang] || CHICKEN_BRAND_SECTION.en}
+                </p>
+                <div className="flex" style={{ gap: 10, overflowX: "auto", WebkitOverflowScrolling: "touch", paddingBottom: 2 }}>
+                  {CHICKEN_BRANDS.map((b) => (
+                    <button
+                      key={b.key}
+                      onClick={() => setBrandSheet(b)}
+                      className="shrink-0 flex flex-col items-center"
+                      style={{ minWidth: 56, gap: 4, background: "transparent", border: "none", padding: 0 }}
+                    >
+                      <div className="flex items-center justify-center" style={{ width: 50, height: 50, borderRadius: 14, background: b.bg, boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }}>
+                        <span style={{ color: b.fg, fontWeight: 900, fontSize: b.mark.length > 3 ? 11 : 13, letterSpacing: 0.2, fontFamily: "'Noto Sans KR', sans-serif" }}>{b.mark}</span>
+                      </div>
+                      <span style={{ fontSize: 9.5, fontWeight: 600, color: COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                        {lang === "ko" ? b.ko : b.en}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {list.length === 0 ? (
               <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray, padding: "0 20px", lineHeight: 1.6 }}>
                 {favOnly ? favEmptyLabel(lang) : isSearching ? t.noResults : t.noRegionData}
@@ -2926,6 +3090,53 @@ function App() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      )}
+      {/* 치킨 브랜드 시트: 특징 한 줄 + 가까운 매장 찾기(네이버 우선, 구글 보조) */}
+      {brandSheet && (
+        <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setBrandSheet(null)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute"
+            style={{ left: 0, right: 0, bottom: 0, background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: "20px 20px 26px" }}
+          >
+            <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 14 }} />
+            <div className="flex items-center" style={{ gap: 12, marginBottom: 10 }}>
+              <div className="flex items-center justify-center shrink-0" style={{ width: 54, height: 54, borderRadius: 15, background: brandSheet.bg }}>
+                <span style={{ color: brandSheet.fg, fontWeight: 900, fontSize: brandSheet.mark.length > 3 ? 12 : 14, fontFamily: "'Noto Sans KR', sans-serif" }}>{brandSheet.mark}</span>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <p style={{ fontWeight: 800, fontSize: 16, color: COLORS.ink, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>
+                  {lang === "ko" ? brandSheet.ko : brandSheet.en}
+                </p>
+                {lang !== "ko" && <p style={{ fontSize: 11, color: COLORS.gray, margin: "2px 0 0" }}>{brandSheet.ko}</p>}
+              </div>
+            </div>
+            <p style={{ fontSize: 12.5, color: COLORS.ink, lineHeight: 1.65, margin: "0 0 14px", fontFamily: "'Noto Sans KR', sans-serif" }}>
+              {(CHICKEN_BRAND_DESCS[lang] || CHICKEN_BRAND_DESCS.en)[brandSheet.key]}
+            </p>
+            <p style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.gray, margin: "0 0 8px", fontFamily: "'Noto Sans KR', sans-serif" }}>
+              📍 {CHICKEN_NEARBY[lang] || CHICKEN_NEARBY.en}
+            </p>
+            <div className="flex" style={{ gap: 8 }}>
+              <a
+                href={"https://map.naver.com/p/search/" + encodeURIComponent(brandSheet.q)}
+                target="_blank" rel="noreferrer"
+                className="flex-1 flex items-center justify-center"
+                style={{ gap: 6, borderRadius: 12, padding: "12px 8px", background: "#03C75A", color: "#fff", fontSize: 12.5, fontWeight: 800, textDecoration: "none", fontFamily: "'Noto Sans KR', sans-serif" }}
+              >
+                N Naver Map
+              </a>
+              <a
+                href={"https://www.google.com/maps/search/" + encodeURIComponent(brandSheet.qEn)}
+                target="_blank" rel="noreferrer"
+                className="flex-1 flex items-center justify-center"
+                style={{ gap: 6, borderRadius: 12, padding: "12px 8px", background: "#4285F4", color: "#fff", fontSize: 12.5, fontWeight: 800, textDecoration: "none", fontFamily: "'Noto Sans KR', sans-serif" }}
+              >
+                G Google Maps
+              </a>
             </div>
           </div>
         </div>
