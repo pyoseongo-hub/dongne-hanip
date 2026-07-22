@@ -457,6 +457,14 @@ const REGION_BTN_LABELS = {
 };
 function regionBtnLabel(lang) { return REGION_BTN_LABELS[lang] || REGION_BTN_LABELS.en; }
 
+// "서울 전체", "경기도 전체"처럼 시·도 단위 전체 선택 라벨 — 12개 언어 (사용자 요청 2026-07-22)
+const CITY_ALL_FMT = {
+  ko: (n) => n + " 전체", en: (n) => "All " + n, ja: (n) => n + "全体", zh: (n) => n + "全部", zhTW: (n) => n + "全部",
+  es: (n) => "Todo " + n, fr: (n) => "Tout " + n, de: (n) => "Ganz " + n,
+  vi: (n) => "Toàn " + n, th: (n) => n + "ทั้งหมด", ru: (n) => "Весь " + n, id: (n) => "Seluruh " + n,
+};
+function cityAllLabel(city, lang) { return (CITY_ALL_FMT[lang] || CITY_ALL_FMT.en)(areaLabel(city, lang)); }
+
 // 찜 목록이 비었을 때 안내 문구 — 12개 언어 (쿠팡이츠식 찜 기능, 사용자 요청 2026-07-22)
 const FAV_EMPTY_LABELS = {
   ko: "아직 찜한 맛집이 없어요. 카드의 ♥를 눌러 저장하세요.",
@@ -2483,17 +2491,25 @@ function App() {
       .sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0))[0];
     return match ? match.image : null;
   };
+  // "city:서울키" 형태면 시·도 전체 선택 — 그 시·도의 모든 동네가 결과에 포함된다 (사용자 요청 2026-07-22)
+  const isCityRegion = typeof region === "string" && region.startsWith("city:");
+  const cityRegionKey = isCityRegion ? region.slice(5) : null;
+  // 현재 선택된 동(또는 시·도)이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
+  const currentCity = isCityRegion
+    ? (REGION_TREE.find((c) => c.key === cityRegionKey) || REGION_TREE[0])
+    : (REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0]);
+  const cityDongs = region === "all" ? [] : currentCity.districts.flatMap((d) => d.dongs);
+  const cityDongSet = new Set(cityDongs);
   const base = isSearching
     ? searchResults
     : region === "all"
       ? allRestaurants
-      : allRestaurants.filter((r) => r.region === region);
+      : isCityRegion
+        ? allRestaurants.filter((r) => cityDongSet.has(r.region))
+        : allRestaurants.filter((r) => r.region === region);
   // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
   const sortKey = sortBy === "youtube" ? "ytCount" : "blogCount";
   const list = base.filter(byCategory).filter((r) => !favOnly || favorites.includes(r.id)).slice().sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
-  // 현재 선택된 동이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
-  const currentCity = REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0];
-  const cityDongs = region === "all" ? [] : currentCity.districts.flatMap((d) => d.dongs);
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
@@ -2687,7 +2703,7 @@ function App() {
                 {favOnly ? favEmptyLabel(lang) : isSearching ? t.noResults : t.noRegionData}
               </p>
             ) : (
-              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all"} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />)
+              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />)
             )}
           </React.Fragment>
         )}
@@ -2751,6 +2767,19 @@ function App() {
                     {/* 2단계: 구별로 묶은 동 선택 */}
                     <button onClick={() => setRegionCity(null)} className="flex items-center" style={{ gap: 6, marginBottom: 12, fontWeight: 800, fontSize: 15, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
                       <span style={{ fontSize: 17 }}>‹</span> 📍 {areaLabel(city, lang)}
+                    </button>
+                    {/* 시·도 전체 선택 — 동까지 안 들어가고 "서울 전체"처럼 통째로 보기 (사용자 요청) */}
+                    <button
+                      onClick={() => { setRegion("city:" + city.key); setRegionOpen(false); setRegionCity(null); }}
+                      style={{
+                        width: "100%", marginBottom: 12, padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 800,
+                        textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif",
+                        background: region === "city:" + city.key ? COLORS.pink : COLORS.soft,
+                        color: region === "city:" + city.key ? "#fff" : COLORS.ink,
+                        border: `1px solid ${region === "city:" + city.key ? COLORS.pink : COLORS.border}`,
+                      }}
+                    >
+                      🌏 {cityAllLabel(city, lang)}
                     </button>
                     {city.districts.map((d) => (
                       <div key={d.name} style={{ marginBottom: 12 }}>
