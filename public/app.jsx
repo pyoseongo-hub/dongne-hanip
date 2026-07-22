@@ -1086,6 +1086,17 @@ const MENU_NAVER_LABELS = {
 };
 function menuNaverLabel(lang) { return MENU_NAVER_LABELS[lang] || MENU_NAVER_LABELS.en; }
 
+// 네이버 플레이스 ID(naverPlaceId)가 있으면 검색 목록을 거치지 않고
+// 그 가게의 메뉴 페이지로 "바로" 간다 (사용자 요청 2026-07-22).
+// 없으면 기존처럼 네이버 지도 검색으로 폴백 — id는 예약 수집이 점진적으로 채운다.
+function openNaverMenuPage(r) {
+  if (r.naverPlaceId) {
+    window.open(`https://m.place.naver.com/restaurant/${r.naverPlaceId}/menu`, "_blank");
+  } else {
+    openNaverMap(r.name + " " + r.region, "search");
+  }
+}
+
 // 메뉴 하나하나의 실제 사진: 네이버 이미지 검색(가게명+메뉴명)으로 연결한다 (사용자 제안 2026-07-22).
 // 사진을 퍼오는 게 아니라 링크만 하므로 저작권 문제가 없다.
 const MENU_PHOTO_LABELS = {
@@ -2587,12 +2598,12 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
             </div>
             {/* 실제 메뉴 사진·가격은 저작권 문제 없이 네이버 페이지에서 보도록 안내 (사용자 결정) */}
             <button
-              onClick={() => openNaverMap(r.name + " " + r.region, "search")}
+              onClick={() => openNaverMenuPage(r)}
               className="flex items-center justify-center w-full"
-              style={{ gap: 7, borderRadius: 14, padding: "11px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
+              style={{ gap: 7, borderRadius: 14, padding: "11px 0", background: r.naverPlaceId ? "#03C75A" : COLORS.soft, border: `1px solid ${r.naverPlaceId ? "#03C75A" : COLORS.border}` }}
             >
               <span style={{ fontSize: 13 }}>📷</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{menuNaverLabel(lang)}</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: r.naverPlaceId ? "#fff" : COLORS.ink }}>{menuNaverLabel(lang)}</span>
             </button>
           </React.Fragment>
         )}
