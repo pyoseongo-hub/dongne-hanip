@@ -1049,6 +1049,77 @@ const OFFICIAL_LABELS = {
 };
 function officialLabel(lang) { return OFFICIAL_LABELS[lang] || OFFICIAL_LABELS.en; }
 
+// 가격 기준 시점 안내 — 요금·가격이 바뀌어도 오해가 없도록 (2026-07-22 점검 반영)
+const PRICE_NOTE_LABELS = {
+  ko: "※ 요금·가격은 2026년 기준이며 달라질 수 있어요",
+  en: "※ Fares and prices are as of 2026 and may change",
+  ja: "※ 料金・価格は2026年基準で、変わることがあります",
+  zh: "※ 费用与价格以2026年为准，可能有变动",
+  zhTW: "※ 費用與價格以2026年為準，可能有變動",
+  es: "※ Tarifas y precios a 2026; pueden cambiar",
+  fr: "※ Tarifs et prix de 2026, susceptibles de changer",
+  de: "※ Preise Stand 2026, Änderungen möglich",
+  vi: "※ Giá cả tính đến năm 2026, có thể thay đổi",
+  th: "※ ราคา ณ ปี 2026 อาจเปลี่ยนแปลงได้",
+  ru: "※ Цены на 2026 год, могут меняться",
+  id: "※ Harga per 2026, dapat berubah",
+};
+function priceNote(lang) { return PRICE_NOTE_LABELS[lang] || PRICE_NOTE_LABELS.en; }
+
+// 🛵 배달 앱 안내(사용자 요청 2026-07-22): 한국은 배달 문화가 유명하므로,
+// 외국인이 가입하기 쉬운 배달 앱을 '필수 앱' 섹션 끝에 덧붙인다 (12개 언어).
+const DELIVERY_TIPS = {
+  ko: [
+    "🛵 쿠팡이츠(Coupang Eats) — 한국은 배달 천국! 영어 화면을 지원하고 전화번호 인증만으로 가입이 쉬워 외국인에게 가장 무난한 배달 앱이에요",
+    "🛵 Shuttle — 외국인을 위해 만든 배달 앱. 영어 화면과 해외 카드 결제를 지원해요(서울 등 일부 지역)",
+  ],
+  en: [
+    "🛵 Coupang Eats — Korea is delivery heaven! An English interface and simple phone-number sign-up make it the easiest delivery app for visitors",
+    "🛵 Shuttle — a delivery app built for foreigners: English interface and foreign cards accepted (Seoul and some areas)",
+  ],
+  ja: [
+    "🛵 クーパンイーツ(Coupang Eats) — 韓国はデリバリー天国!英語表示対応で、電話番号認証だけで登録できる外国人向けに一番使いやすい配達アプリ",
+    "🛵 Shuttle — 外国人向けの配達アプリ。英語表示と海外カード決済に対応(ソウルなど一部地域)",
+  ],
+  zh: [
+    "🛵 Coupang Eats — 韩国是外卖天堂!支持英文界面，只需手机号验证即可注册，对外国人最友好",
+    "🛵 Shuttle — 专为外国人打造的外卖App：英文界面，支持境外银行卡(首尔等部分地区)",
+  ],
+  zhTW: [
+    "🛵 Coupang Eats — 韓國是外送天堂!支援英文介面，只需手機號驗證即可註冊，對外國人最友好",
+    "🛵 Shuttle — 專為外國人打造的外送App：英文介面，支援境外信用卡(首爾等部分地區)",
+  ],
+  es: [
+    "🛵 Coupang Eats — ¡Corea es el paraíso del delivery! Interfaz en inglés y registro sencillo con número de teléfono",
+    "🛵 Shuttle — app de delivery para extranjeros: interfaz en inglés y tarjetas extranjeras (Seúl y algunas zonas)",
+  ],
+  fr: [
+    "🛵 Coupang Eats — la Corée est le paradis de la livraison ! Interface en anglais et inscription simple par numéro de téléphone",
+    "🛵 Shuttle — appli de livraison pensée pour les étrangers : interface en anglais, cartes étrangères acceptées (Séoul et certaines zones)",
+  ],
+  de: [
+    "🛵 Coupang Eats — Korea ist ein Liefer-Paradies! Englische Oberfläche und einfache Anmeldung per Telefonnummer",
+    "🛵 Shuttle — Liefer-App für Ausländer: englische Oberfläche, ausländische Karten akzeptiert (Seoul und einige Gebiete)",
+  ],
+  vi: [
+    "🛵 Coupang Eats — Hàn Quốc là thiên đường giao đồ ăn! Giao diện tiếng Anh, đăng ký dễ bằng số điện thoại",
+    "🛵 Shuttle — app giao đồ ăn cho người nước ngoài: tiếng Anh, nhận thẻ quốc tế (Seoul và một số khu vực)",
+  ],
+  th: [
+    "🛵 Coupang Eats — เกาหลีคือสวรรค์แห่งเดลิเวอรี! มีภาษาอังกฤษ สมัครง่ายด้วยเบอร์โทร",
+    "🛵 Shuttle — แอปส่งอาหารสำหรับชาวต่างชาติ: ภาษาอังกฤษ รับบัตรต่างประเทศ (โซลและบางพื้นที่)",
+  ],
+  ru: [
+    "🛵 Coupang Eats — Корея — рай доставки! Английский интерфейс и простая регистрация по номеру телефона",
+    "🛵 Shuttle — приложение доставки для иностранцев: английский интерфейс, зарубежные карты (Сеул и некоторые районы)",
+  ],
+  id: [
+    "🛵 Coupang Eats — Korea surganya delivery! Antarmuka Inggris, daftar mudah dengan nomor HP",
+    "🛵 Shuttle — aplikasi antar makanan untuk orang asing: bahasa Inggris, kartu luar negeri diterima (Seoul dan beberapa area)",
+  ],
+};
+function deliveryTips(lang) { return DELIVERY_TIPS[lang] || DELIVERY_TIPS.en; }
+
 // 각 섹션: 큰 이모지(icon) + 제목(title) + 한 줄 요약(summary)은 항상 보이고,
 // 자세한 내용(details)·설명 영상(videoQuery)은 눌렀을 때만 펼쳐진다 — 글이 길어 생기는 피로감을 줄임.
 const ARRIVAL_GUIDE = {
@@ -1062,7 +1133,7 @@ const ARRIVAL_GUIDE = {
         "일반열차는 지하철처럼 중간역에 서고 환승 가능, 직통열차는 서울역까지 논스톱",
         "짐이 많거나 밤늦게 도착하면 공항 리무진 버스나 택시(카카오 T)도 편해요",
       ] },
-      { icon: "💳", title: "교통카드 사기·충전 (T-money)", summary: "카드 한 장으로 지하철·버스·편의점까지", videoQuery: "티머니 카드 사용법 충전 방법", details: [
+      { icon: "💳", title: "교통카드 구입·충전 (T-money)", summary: "카드 한 장으로 지하철·버스·편의점까지", videoQuery: "티머니 카드 사용법 충전 방법", details: [
         "구입 장소: 공항·지하철역 자판기 또는 편의점(GS25·CU·세븐일레븐·이마트24). 카드값 약 2,500~4,000원",
         "충전 장소: 편의점 계산대에서 '충전(charge)'이라고 말하거나, 지하철역의 파란 충전 기계 이용",
         "충전은 현금만 되는 곳이 많아요 — 1만원 단위로 넣으면 편해요",
@@ -1852,11 +1923,13 @@ function ClampText({ text, lang, lines, style }) {
 
 // ✈️ 도착 가이드 한 섹션 — 큰 이모지 + 제목 + 한 줄 요약은 항상 보이고,
 // 누르면 자세한 내용이 펼쳐진다 (글을 몰라도 이모지로 무슨 항목인지 짐작 가능).
-function GuideSection({ section, lang, defaultOpen, officialVideo }) {
+function GuideSection({ section, lang, defaultOpen, officialVideo, extraDetails }) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
   // 공식 채널이 지정돼 있으면 그 링크를, 없으면 검색 링크를 쓴다.
   const videoHref = officialVideo || (section.videoQuery ? youtubeSearchUrl(section.videoQuery) : null);
   const videoText = officialVideo ? officialLabel(lang) : videoLabel(lang);
+  // 섹션 본문 뒤에 덧붙일 추가 항목(예: 필수 앱 섹션의 배달 앱 안내)
+  const allDetails = extraDetails ? section.details.concat(extraDetails) : section.details;
   // 헤더(제목 줄)만 여닫는 버튼으로 두고, 펼친 내용(상세·영상 링크)은 그 아래 별도 영역에 둔다.
   // (버튼 안에 링크 <a>를 넣으면 안 되므로 분리)
   return (
@@ -1874,7 +1947,7 @@ function GuideSection({ section, lang, defaultOpen, officialVideo }) {
       {open && (
         <div style={{ padding: "0 16px 14px" }}>
           <div className="flex flex-col" style={{ gap: 9, paddingLeft: 40 }}>
-            {section.details.map((d, i) => (
+            {allDetails.map((d, i) => (
               <div key={i} className="flex items-start" style={{ gap: 8 }}>
                 <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 11, marginTop: 4 }}>●</span>
                 <p style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: "var(--ink-dim)" }}>{d}</p>
@@ -1888,8 +1961,8 @@ function GuideSection({ section, lang, defaultOpen, officialVideo }) {
               className="flex items-center"
               style={{ marginTop: 12, marginLeft: 40, gap: 7, width: "fit-content", borderRadius: 999, padding: "7px 13px", background: "#FF0000", color: "#fff", textDecoration: "none", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, fontWeight: 700 }}
             >
+              {/* ✓ 배지는 의미가 불명확해 제거(2026-07-22 점검) — '공식 채널' 문구가 이미 신뢰를 전달 */}
               <span style={{ fontSize: 12 }}>▶</span>{videoText}
-              {officialVideo && <span style={{ fontSize: 10, background: "rgba(255,255,255,0.25)", borderRadius: 999, padding: "1px 6px" }}>✓</span>}
               <span style={{ fontSize: 10, opacity: 0.85 }}>↗</span>
             </a>
           )}
@@ -1912,8 +1985,11 @@ function ArrivalGuideScreen({ lang, onClose }) {
         </div>
       </div>
       <div style={{ padding: "16px 16px 40px" }}>
-        <p style={{ margin: "0 0 16px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: COLORS.gray }}>{g.intro}</p>
-        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} officialVideo={GUIDE_OFFICIAL_VIDEOS[i]} />)}
+        <p style={{ margin: "0 0 6px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: COLORS.gray }}>{g.intro}</p>
+        {/* 가격 기준 시점 표시(2026-07-22 점검) — 작게 한 줄 */}
+        <p style={{ margin: "0 0 14px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10.5, color: COLORS.gray, opacity: 0.85 }}>{priceNote(lang)}</p>
+        {/* 마지막(필수 앱) 섹션에는 배달 앱 안내를 덧붙인다 (사용자 요청) */}
+        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} officialVideo={GUIDE_OFFICIAL_VIDEOS[i]} extraDetails={i === g.sections.length - 1 ? deliveryTips(lang) : null} />)}
       </div>
     </div>
   );
