@@ -2277,36 +2277,6 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 111, region: "경주", category: "dessert",
-    name: "황남빵", nameEn: "Hwangnam-ppang",
-    nameJa: "ファンナムパン", nameZh: "皇南面包",
-    cuisine: "경주빵", cuisineEn: "Gyeongju red-bean pastry", cuisineJa: "慶州パン(あんパン)", cuisineZh: "庆州红豆饼", rating: 4.4,
-    image: "/img/hwangnam?e=🥮",
-    summary: "1939년 경주 황남동에서 시작한 경주 대표 명물 빵. 얇은 반죽 안에 팥앙금을 가득 채우고 국화 문양을 찍어 구워내며, 경주 여행 기념 간식·선물로 전국적으로 유명해 첨성대·대릉원 인근에서 자주 찾음.",
-    summaryEn: "Gyeongju's iconic pastry, first made in Hwangnam-dong in 1939. A thin dough packed with sweet red-bean paste, stamped with a chrysanthemum pattern — nationally famous as a Gyeongju travel snack and gift, often bought near Cheomseongdae and Daereungwon.",
-    faqs: [
-      { q: "어떤 맛인가요?", a: "얇은 빵 안에 팥앙금이 꽉 차 있어 촉촉하고 달콤하다는 후기가 많아요. 따뜻할 때 특히 맛있다는 이야기가 많아요." },
-      { q: "선물용으로 좋나요?", a: "낱개·박스 포장으로 여행 선물·기념 간식으로 많이 사 간다는 후기가 많아요." },
-    ],
-    menu: [
-      { id: "m111-1", name: "황남빵", nameEn: "Hwangnam-ppang", image: "/img/menu-hwangnam-a?e=🥮", mentionCount: 22,
-        summary: "팥앙금을 가득 채운 국화 문양의 경주 명물 빵.",
-        summaryEn: "Gyeongju's famous red-bean pastry with a chrysanthemum stamp.",
-        sources: [{ type: "blog", title: "경주 황남빵 후기", url: "https://blog.example.com/hwangnam-ppang" }] },
-      { id: "m111-2", name: "찰보리빵", nameEn: "Barley Bread", image: "/img/menu-hwangnam-b?e=🫓", mentionCount: 8,
-        summary: "경주에서 함께 유명한 쫄깃한 찰보리빵.",
-        summaryEn: "Chewy barley bread, another Gyeongju favorite.",
-        sources: [{ type: "blog", title: "경주 찰보리빵 후기", url: "https://blog.example.com/gyeongju-barley" }] },
-    ],
-    fallback: {
-      blogCount: 25, ytCount: 5,
-      sources: [
-        { type: "blog", title: "경주 명물 황남빵", url: "https://blog.example.com/gyeongju-hwangnam" },
-        { type: "youtube", title: "경주 황남빵 브이로그", url: "https://youtube.example.com/watch?v=gyeongjubbang" },
-      ],
-    },
-  },
-  {
     id: 112, region: "남포동", category: "dessert", solo: true,
     name: "BIFF광장 씨앗호떡", nameEn: "BIFF Square Seed Hotteok",
     nameJa: "BIFF広場 種ホットク", nameZh: "BIFF广场坚果糖饼",
