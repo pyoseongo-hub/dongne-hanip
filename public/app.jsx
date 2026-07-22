@@ -769,10 +769,11 @@ const CATEGORIES = [
   { key: "kpop", emoji: "🎤" },
   { key: "film", emoji: "🎬" },
 ];
-// 쿠팡이츠식 2줄 배치(사용자 요청 2026-07-22): 윗줄 = 분류(메뉴), 아랫줄 = 테마
+// 쿠팡이츠식 2줄 배치(사용자 요청 2026-07-22): 쿠팡이츠 차림을 따라
+// 윗줄 = 음식 장르(치킨·찜탕·구이…에 해당), 아랫줄 = 특수·테마(슈퍼딜·줄서는맛집…에 해당, '전체'가 첫 자리)
 const CATEGORY_ROWS = [
-  ["all", "food", "dessert", "market", "vegan"],
-  ["hansik", "tea", "rooftop", "kpop", "film"],
+  ["food", "hansik", "dessert", "market", "vegan"],
+  ["all", "kpop", "film", "rooftop", "tea"],
 ];
 const CATEGORY_LABELS = {
   ko: { all: "전체", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
@@ -2458,7 +2459,9 @@ function App() {
               {row.map((key) => {
                 const c = CATEGORIES.find((x) => x.key === key);
                 const sel = category === key;
-                const img = categoryTileImage(key);
+                // 실제 사진은 배경이 있어 누끼 아이콘 느낌이 안 남(사용자 피드백) →
+                // 커스텀 아이콘이 준비되면 /caticons/<key>.png 를 쓰고, 그 전까지는 이모지.
+                const img = null;
                 return (
                   <button
                     key={key}
