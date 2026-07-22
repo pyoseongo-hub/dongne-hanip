@@ -904,6 +904,9 @@ const CHICKEN_BRANDS = [
 ];
 const CHICKEN_BRAND_SECTION = { ko: "🍗 K-치킨 대표 브랜드", en: "🍗 Famous K-Chicken Brands", ja: "🍗 K-チキン人気ブランド", zh: "🍗 人气韩式炸鸡品牌", zhTW: "🍗 人氣韓式炸雞品牌", es: "🍗 Marcas famosas de K-Chicken", fr: "🍗 Grandes enseignes K-Chicken", de: "🍗 Bekannte K-Chicken-Marken", vi: "🍗 Thương hiệu gà rán Hàn nổi tiếng", th: "🍗 แบรนด์ไก่ทอดเกาหลีชื่อดัง", ru: "🍗 Известные бренды K-Chicken", id: "🍗 Merek K-Chicken terkenal" };
 const CHICKEN_NEARBY = { ko: "가까운 매장 찾기", en: "Find stores near you", ja: "近くの店舗を探す", zh: "查找附近门店", zhTW: "尋找附近門市", es: "Buscar tiendas cercanas", fr: "Trouver un restaurant proche", de: "Filialen in der Nähe finden", vi: "Tìm cửa hàng gần bạn", th: "ค้นหาสาขาใกล้คุณ", ru: "Найти магазины рядом", id: "Cari gerai terdekat" };
+// 상세 페이지 사진 갤러리 제목(사용자 요청 2026-07-22) — Google 지도 이용자 사진 3장
+const GALLERY_LABELS = { ko: "사진", en: "Photos", ja: "写真", zh: "照片", zhTW: "照片", es: "Fotos", fr: "Photos", de: "Fotos", vi: "Ảnh", th: "รูปภาพ", ru: "Фото", id: "Foto" };
+const GALLERY_HINTS = { ko: "Google 지도 이용자 사진", en: "Photos by Google Maps users", ja: "Googleマップ利用者の写真", zh: "谷歌地图用户照片", zhTW: "Google地圖用戶照片", es: "Fotos de usuarios de Google Maps", fr: "Photos d'utilisateurs Google Maps", de: "Fotos von Google-Maps-Nutzern", vi: "Ảnh từ người dùng Google Maps", th: "รูปจากผู้ใช้ Google Maps", ru: "Фото пользователей Google Карт", id: "Foto pengguna Google Maps" };
 const CHICKEN_BRAND_DESCS = {
   ko: {
     kyochon: "1991년 시작한 간장치킨의 원조. 달콤짭짤한 허니콤보가 대표 메뉴로, 미국·일본 등 해외 지점도 많다.",
@@ -2379,6 +2382,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
   const t = STRINGS[lang];
   const [menuItem, setMenuItem] = useState(null);
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
+  const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
   const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Korea`);
@@ -2388,7 +2392,10 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
   const blogSources = (r.sources || []).filter((s) => s.type === "blog");
   const naverBlogSearch = `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${encodeURIComponent(r.name + " " + r.region)}`;
   return (
-    <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper }}>
+    // 바깥 틀은 고정, 안쪽만 스크롤 — 팝업(메뉴·갤러리)이 스크롤 위치와 무관하게
+    // 항상 화면 전체를 덮도록 바깥 틀의 자식으로 둔다 (2026-07-22 구조 수정)
+    <div className="absolute inset-0" style={{ background: COLORS.paper }}>
+    <div className="absolute inset-0 overflow-y-auto">
       <div className="relative">
         {/* 이미지는 항상 정상 비율(16:9)로 통째로 보여준다. 쇼츠(세로)를 확대/잘라
             깨져 보이던 방식은 없앰(사용자 요청). 남는 공간은 같은 사진을 흐리게 깔아 채운다. */}
@@ -2499,6 +2506,25 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
           </button>
         )}
 
+        {/* 사진 갤러리(사용자 요청 2026-07-22): Google 지도 이용자 사진 3장을 옆으로 넘겨 본다.
+            메뉴별 1:1 매칭은 아니지만 실제 음식·매장 분위기를 보여준다. 데이터 없으면 섹션 숨김. */}
+        {r.gallery && r.gallery.length > 0 && (
+          <React.Fragment>
+            <SectionGap />
+            <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>📸 {GALLERY_LABELS[lang] || GALLERY_LABELS.en}</span>
+              <span style={{ fontSize: 10, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{GALLERY_HINTS[lang] || GALLERY_HINTS.en}</span>
+            </div>
+            <div className="flex" style={{ gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch", marginBottom: 12 }}>
+              {r.gallery.map((g, i) => (
+                <button key={i} onClick={() => setGalleryView(i)} className="shrink-0" style={{ padding: 0, border: "none", background: "transparent" }}>
+                  <img src={g.src} alt="" loading="lazy" style={{ width: 132, height: 96, objectFit: "cover", borderRadius: 12, display: "block", background: COLORS.soft }} />
+                </button>
+              ))}
+            </div>
+          </React.Fragment>
+        )}
+
         {r.menu && r.menu.length > 0 && (
           <React.Fragment>
             <SectionGap />
@@ -2582,7 +2608,27 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
         {/* '블로그·유튜브 후기' 모음 섹션은 삭제(2026-07-22 사용자 결정) —
             유튜브 영상은 ▶ 섹션, 블로그 글은 ✎ 섹션이 각각 보여주므로 중복이었음 */}
       </div>
+      </div>
       {menuItem && <MenuDetailScreen item={menuItem} restaurant={r} lang={lang} onClose={() => setMenuItem(null)} />}
+      {/* 갤러리 크게 보기: 탭하면 닫힘, ‹ › 로 이전·다음 사진 */}
+      {galleryView !== null && r.gallery && r.gallery[galleryView] && (
+        <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(0,0,0,0.88)", zIndex: 50 }} onClick={() => setGalleryView(null)}>
+          <img src={r.gallery[galleryView].src} alt="" style={{ maxWidth: "94%", maxHeight: "76%", borderRadius: 14, objectFit: "contain" }} onClick={(e) => e.stopPropagation()} />
+          <button onClick={() => setGalleryView(null)} className="absolute flex items-center justify-center rounded-full" style={{ top: 18, right: 18, width: 34, height: 34, background: "rgba(255,255,255,0.16)", color: "#fff", border: "none", fontSize: 15 }}>✕</button>
+          {r.gallery.length > 1 && (
+            <React.Fragment>
+              <button onClick={(e) => { e.stopPropagation(); setGalleryView((galleryView - 1 + r.gallery.length) % r.gallery.length); }} className="absolute flex items-center justify-center rounded-full" style={{ left: 12, top: "50%", transform: "translateY(-50%)", width: 36, height: 36, background: "rgba(255,255,255,0.16)", color: "#fff", border: "none", fontSize: 17 }}>‹</button>
+              <button onClick={(e) => { e.stopPropagation(); setGalleryView((galleryView + 1) % r.gallery.length); }} className="absolute flex items-center justify-center rounded-full" style={{ right: 12, top: "50%", transform: "translateY(-50%)", width: 36, height: 36, background: "rgba(255,255,255,0.16)", color: "#fff", border: "none", fontSize: 17 }}>›</button>
+            </React.Fragment>
+          )}
+          <div className="absolute" style={{ bottom: 22, left: 0, right: 0, textAlign: "center" }}>
+            <span style={{ fontSize: 10.5, color: "rgba(255,255,255,0.75)", fontFamily: "'Noto Sans KR', sans-serif" }}>
+              {galleryView + 1} / {r.gallery.length}
+              {r.gallery[galleryView].authorName ? " · © " + r.gallery[galleryView].authorName : ""}
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

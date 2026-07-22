@@ -32,3 +32,22 @@ export function getPhotoData(id) {
 export function photosDataCount() {
   return Object.keys(store).length;
 }
+
+// ─── 상세 페이지 사진 갤러리(곳당 3장, scripts/fetch-photo-gallery.mjs로 수집) ───
+const GALLERY_FILE = path.join(__dirname, "photo-gallery.json");
+let galleryStore = {};
+
+export function loadGalleryData() {
+  try {
+    galleryStore = JSON.parse(fs.readFileSync(GALLERY_FILE, "utf8"));
+  } catch {
+    galleryStore = {}; // 아직 수집 전이면 빈 채로 — 상세 화면에서 갤러리 섹션이 숨겨진다
+  }
+  return galleryStore;
+}
+
+// 식당 id로 갤러리 사진 목록을 찾는다. 없으면 빈 배열.
+export function getGalleryPhotos(id) {
+  const entry = galleryStore[String(id)];
+  return entry && Array.isArray(entry.photos) ? entry.photos : [];
+}

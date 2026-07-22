@@ -14,11 +14,12 @@ import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
 import { placesConfigured } from "./google-places.js";
-import { loadPhotosData, getPhotoData, photosDataCount } from "./photos-store.js";
+import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
 
 // 미리 받아 저장해 둔 유튜브 데이터·실제 음식 사진을 서버 시작 시 한 번 읽어 둔다.
 loadYoutubeData();
 loadPhotosData();
+loadGalleryData();
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
 const YOUTUBE_LIVE = process.env.YOUTUBE_LIVE === "1";
@@ -194,6 +195,7 @@ async function enrichRestaurant(seed) {
     ...rest,
     image: (photo && photo.photo) || ytThumb || rest.image,
     photoAttribution: photo && photo.authorName ? { name: photo.authorName, uri: photo.authorUri } : null,
+    gallery: getGalleryPhotos(seed.id), // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
