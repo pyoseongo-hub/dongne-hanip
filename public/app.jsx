@@ -2244,13 +2244,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
           {r.faqs.map((f, i) => <FaqItem key={i} faq={f} />)}
         </div>
 
-        <SectionGap />
-        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
-          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.sourcesTitle}</span>
-        </div>
-        <div className="flex" style={{ gap: 8, overflowX: "auto", paddingBottom: 8 }}>
-          {r.sources.map((s, i) => <SourceChip key={i} source={s} />)}
-        </div>
+        {/* '블로그·유튜브 후기' 모음 섹션은 삭제(2026-07-22 사용자 결정) —
+            유튜브 영상은 ▶ 섹션, 블로그 글은 ✎ 섹션이 각각 보여주므로 중복이었음 */}
       </div>
       {menuItem && <MenuDetailScreen item={menuItem} restaurant={r} lang={lang} onClose={() => setMenuItem(null)} />}
     </div>
