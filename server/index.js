@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
-import { searchVideos, youtubeConfigured, isBlockedThumbnail } from "./youtube.js";
+import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount } from "./photos-store.js";
@@ -152,13 +152,16 @@ async function enrichRestaurant(seed) {
 
   // 실제 유튜브 영상 목록(채널명·제목·링크·썸네일). 실시간 결과 > 저장 파일(videos) >
   // 옛 저장 형식(sources, 채널 없음) 순으로 고른다. '관련 유튜브 영상' 섹션에 쓰인다.
-  const videos = yt
+  const rawVideos = yt
     ? yt.items.slice(0, 3).map((it) => ({ channel: it.channel, title: it.title, url: it.link, thumbnail: it.thumbnail }))
     : stored && stored.videos
       ? stored.videos
       : stored && stored.sources
         ? stored.sources.map((s) => ({ channel: null, title: s.title, url: s.url }))
         : [];
+  // 정치인·대통령 등이 나오는 영상은 '관련 유튜브 영상' 목록과 후기 칩에서도 뺀다
+  // (2026-07-22 사용자 결정 — 이전에는 카드 썸네일에서만 제외했음)
+  const videos = rawVideos.filter((v) => !isPoliticalVideo(v));
 
   // 쇼츠(세로) 영상의 썸네일은 가로 화면에서 어색하게 잘려 보이므로,
   // '가로 영상'의 썸네일을 우선 고른다. 영상별 isShorts 플래그(갱신 시 영상 길이로 판별)를 우선 쓰고,
