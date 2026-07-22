@@ -2459,9 +2459,9 @@ function App() {
               {row.map((key) => {
                 const c = CATEGORIES.find((x) => x.key === key);
                 const sel = category === key;
-                // 실제 사진은 배경이 있어 누끼 아이콘 느낌이 안 남(사용자 피드백) →
-                // 커스텀 아이콘이 준비되면 /caticons/<key>.png 를 쓰고, 그 전까지는 이모지.
-                const img = null;
+                // 누끼(투명 배경) 3D 아이콘 사용 — MS 플루언트 이모지(MIT, 상업적 사용 가능).
+                // 교체하려면 public/caticons/<key>.png 파일만 바꾸면 됨 (2026-07-22 사용자 선택 1안)
+                const img = "/caticons/" + key + ".png";
                 return (
                   <button
                     key={key}
@@ -2469,8 +2469,8 @@ function App() {
                     className="shrink-0 flex flex-col items-center"
                     style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
-                    <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: img ? "transparent" : COLORS.soft, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
-                      {img ? <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : c.emoji}
+                    <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: "transparent", border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
+                      {img ? <img src={img} alt="" style={{ width: "86%", height: "86%", objectFit: "contain" }} /> : c.emoji}
                     </div>
                     <span style={{ fontSize: 10, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
