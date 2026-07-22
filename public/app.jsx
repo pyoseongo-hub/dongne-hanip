@@ -1426,7 +1426,7 @@ const LANGS = [
 
 const STRINGS = {
   ko: {
-    tagline: "블로그·유튜브 근거 맛집", searchPlaceholder: "지역, 음식점, 음식 종류로 검색",
+    tagline: "블로그·유튜브 근거", searchPlaceholder: "지역, 음식점, 음식 종류로 검색",
     myLocationSuffix: " ·내위치", locateTitle: "내 위치로 새로고침",
     searchResultPrefix: "'", searchResultSuffix: "' 검색 결과 ", searchResultUnit: "곳",
     noResults: "일치하는 결과가 없어요.", noRegionData: "이 지역은 아직 모은 후기가 없어요.",
@@ -2331,17 +2331,40 @@ function App() {
           <div style={{ position: "absolute", top: 0, right: 0, bottom: 4, width: 28, pointerEvents: "none", background: `linear-gradient(90deg, transparent, ${COLORS.paper})` }} />
         </div>
 
-        {/* 인기순 정렬 토글 — 블로그 언급 많은 순 / 유튜브 언급 많은 순 */}
-        <div className="flex items-center" style={{ gap: 6, marginBottom: 12 }}>
-          <span style={{ fontSize: 10.5, color: COLORS.gray, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{sortText("title", lang)}</span>
+        {/* 지역 선택(📍+⟳)과 인기순 정렬을 한 줄로 정돈 — 왼쪽·오른쪽으로 나눠 배치해
+            줄 수를 줄이고 위아래 리듬을 맞춘다(사용자 요청: 헤더 정돈). 좁은 언어에선 가로 스크롤. */}
+        <div className="flex items-center" style={{ gap: 6, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+          {!isSearching && (
+            <React.Fragment>
+              {/* 시·도 선택 버튼 — 언어 시트처럼 큰 버튼 시트가 열린다 */}
+              <button
+                onClick={() => { setRegionOpen(true); setRegionCity(null); }}
+                className="shrink-0 flex items-center"
+                style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, whiteSpace: "nowrap" }}
+              >
+                📍 {region === "all" ? allRegionLabel(lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
+              </button>
+              {/* 내위치 버튼은 지역 기능이라 📍 바로 옆에 둔다 */}
+              <button
+                onClick={locate}
+                title={t.locateTitle}
+                className="shrink-0 flex items-center justify-center"
+                style={{ width: 30, height: 30, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 14 }}
+              >
+                <span style={{ display: "inline-block", animation: locating ? "spin 0.8s linear infinite" : "none" }}>⟳</span>
+              </button>
+            </React.Fragment>
+          )}
+          <div style={{ flex: 1, minWidth: 8 }} />
+          {/* '인기순' 라벨은 한 줄 폭을 아끼려고 생략 — 알약 이름(블로그순·유튜브순)만으로 의미 전달 */}
           {SORT_OPTIONS.map((o) => (
             <button
               key={o.key}
               onClick={() => setSortBy(o.key)}
               className="shrink-0 flex items-center"
               style={{
-                gap: 4, borderRadius: 999, padding: "5px 11px", fontSize: 11.5, fontWeight: 700,
-                fontFamily: "'Noto Sans KR', sans-serif",
+                gap: 4, borderRadius: 999, padding: "6px 11px", fontSize: 11.5, fontWeight: 700,
+                fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap",
                 background: sortBy === o.key ? COLORS.pink : COLORS.soft,
                 color: sortBy === o.key ? "#fff" : COLORS.gray,
                 border: `1px solid ${sortBy === o.key ? COLORS.pink : COLORS.border}`,
@@ -2353,40 +2376,17 @@ function App() {
           ))}
         </div>
 
-        {!isSearching && (
-          <div className="flex items-center" style={{ gap: 8 }}>
-            {/* 시·도 선택 버튼 — 언어 시트처럼 큰 버튼 시트가 열린다 */}
-            <button
-              onClick={() => { setRegionOpen(true); setRegionCity(null); }}
-              className="shrink-0 flex items-center"
-              style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink }}
-            >
-              📍 {region === "all" ? allRegionLabel(lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
+        {/* 지역을 고른 경우에만 동네 칩 줄이 따로 나타난다 — 한 줄 전체를 써서 칩이 넉넉히 보임 */}
+        {!isSearching && region !== "all" && (
+          <div className="flex" style={{ gap: 8, overflowX: "auto", marginTop: 10, WebkitOverflowScrolling: "touch" }}>
+            <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: "transparent", color: COLORS.gray, border: `1px solid ${COLORS.border}` }}>
+              🌏 {allRegionLabel(lang)}
             </button>
-            {/* '전국 전체'일 때는 📍 드롭다운이 이미 '전국 전체'를 보여주므로 칩을 숨겨 중복 제거.
-                지역을 고르면 그때 '🌏 전국 전체(되돌리기) + 동네 칩'을 보여준다. flex:1 자리는 유지해 ⟳ 버튼을 오른쪽에. */}
-            <div className="flex" style={{ gap: 8, overflowX: "auto", flex: 1 }}>
-              {region !== "all" && (
-                <React.Fragment>
-                  <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: "transparent", color: COLORS.gray, border: `1px solid ${COLORS.border}` }}>
-                    🌏 {allRegionLabel(lang)}
-                  </button>
-                  {cityDongs.map((rg) => (
-                    <button key={rg} id={"region-chip-" + rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
-                      {regionLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
-                    </button>
-                  ))}
-                </React.Fragment>
-              )}
-            </div>
-            <button
-              onClick={locate}
-              title={t.locateTitle}
-              className="shrink-0 flex items-center justify-center"
-              style={{ width: 30, height: 30, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 14 }}
-            >
-              <span style={{ display: "inline-block", animation: locating ? "spin 0.8s linear infinite" : "none" }}>⟳</span>
-            </button>
+            {cityDongs.map((rg) => (
+              <button key={rg} id={"region-chip-" + rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
+                {regionLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
+              </button>
+            ))}
           </div>
         )}
       </div>
