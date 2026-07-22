@@ -712,7 +712,7 @@ const COMING_SOON = {
 // 카테고리(음식/디저트/비건)는 식당마다 하나씩, 테마(전통한식·찻집 등)는
 // themes: ["hansik", ...] 배열로 여러 개 붙일 수 있다. 탭에서는 둘 다 걸러진다.
 const CATEGORIES = [
-  { key: "all", emoji: "" },
+  { key: "all", emoji: "🍽️" },
   { key: "food", emoji: "🍜" },
   { key: "dessert", emoji: "🍰" },
   { key: "market", emoji: "🏮" },
@@ -722,6 +722,11 @@ const CATEGORIES = [
   { key: "rooftop", emoji: "🌃" },
   { key: "kpop", emoji: "🎤" },
   { key: "film", emoji: "🎬" },
+];
+// 쿠팡이츠식 2줄 배치(사용자 요청 2026-07-22): 윗줄 = 분류(메뉴), 아랫줄 = 테마
+const CATEGORY_ROWS = [
+  ["all", "food", "dessert", "market", "vegan"],
+  ["hansik", "tea", "rooftop", "kpop", "film"],
 ];
 const CATEGORY_LABELS = {
   ko: { all: "전체", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
@@ -2310,36 +2315,33 @@ function App() {
 
         {/* 음식/디저트/테마 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다.
             탭이 많아 가로로 스크롤된다. */}
-        <div className="relative" style={{ marginBottom: 12 }}>
-          <div className="flex" style={{ gap: 8, overflowX: "auto", paddingBottom: 4, WebkitOverflowScrolling: "touch" }}>
-            {/* 별도 ▦ 격자 버튼은 없애고, 그 '큰 아이콘 격자' 기능을 '전체' 알약에 넣었다(사용자 요청).
-                '전체'를 누르면 격자 시트가 열려 카테고리를 한눈에 고른다 — 지역의 📍…▼ 와 같은 방식.
-                나머지 알약(음식·디저트 등)은 눌러서 바로 거르는 빠른 필터. */}
-            {CATEGORIES.map((c) => {
-              const isAll = c.key === "all";
-              return (
-                <button
-                  key={c.key}
-                  onClick={() => (isAll ? setCatOpen(true) : setCategory(c.key))}
-                  className="shrink-0 flex items-center justify-center"
-                  style={{
-                    gap: 5, borderRadius: 999, padding: "7px 15px", fontSize: 12.5, fontWeight: 700,
-                    fontFamily: "'Noto Sans KR', sans-serif",
-                    background: category === c.key ? COLORS.pink : COLORS.soft,
-                    color: category === c.key ? "#fff" : COLORS.gray,
-                    border: `1px solid ${category === c.key ? COLORS.pink : COLORS.border}`,
-                  }}
-                >
-                  {isAll && <span style={{ fontSize: 12 }}>▦</span>}
-                  {c.emoji && <span style={{ fontSize: 13 }}>{c.emoji}</span>}
-                  {categoryLabel(c.key, lang)}
-                  {isAll && <span style={{ fontSize: 8, marginLeft: 1 }}>▼</span>}
-                </button>
-              );
-            })}
-          </div>
-          {/* 오른쪽 끝 흐림 — 탭이 더 있어 스크롤된다는 시각적 힌트 */}
-          <div style={{ position: "absolute", top: 0, right: 0, bottom: 4, width: 28, pointerEvents: "none", background: `linear-gradient(90deg, transparent, ${COLORS.paper})` }} />
+        {/* 쿠팡이츠식 2줄 카테고리(사용자 요청 2026-07-22): 아이콘 위·이름 아래 타일.
+            윗줄 = 분류(전체·음식·디저트·시장·비건), 아랫줄 = 테마(전통한식·전통차·루프탑·아이돌·촬영지).
+            모든 카테고리가 스크롤 없이 한눈에 보여 이전 '전체▼ 격자 시트'는 더 이상 열지 않는다. */}
+        <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 9 }}>
+          {CATEGORY_ROWS.map((row, ri) => (
+            <div key={ri} className="flex" style={{ gap: 2, overflowX: "auto", WebkitOverflowScrolling: "touch", justifyContent: "space-between" }}>
+              {row.map((key) => {
+                const c = CATEGORIES.find((x) => x.key === key);
+                const sel = category === key;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setCategory(key)}
+                    className="shrink-0 flex flex-col items-center"
+                    style={{ minWidth: 64, gap: 3, background: "transparent", border: "none", padding: 0 }}
+                  >
+                    <div className="flex items-center justify-center" style={{ width: 44, height: 44, borderRadius: 15, fontSize: 21, background: sel ? COLORS.pinkSoft : COLORS.soft, border: `1.5px solid ${sel ? COLORS.pink : COLORS.border}` }}>
+                      {c.emoji}
+                    </div>
+                    <span style={{ fontSize: 10, fontWeight: sel ? 800 : 600, color: sel ? COLORS.pink : COLORS.gray, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                      {categoryLabel(key, lang)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </div>
 
         {/* 지역 선택(📍+⟳)과 인기순 정렬을 한 줄로 정돈 — 왼쪽·오른쪽으로 나눠 배치해
