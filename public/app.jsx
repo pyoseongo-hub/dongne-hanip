@@ -2364,6 +2364,17 @@ function App() {
   // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
   const byCategory = (r) =>
     category === "all" || (r.category || "food") === category || (r.themes || []).includes(category);
+  // 카테고리 타일 사진(쿠팡이츠 벤치마킹, 사용자 요청 2026-07-22):
+  // 각 분류·테마에서 블로그 언급 1위 가게의 실제 사진을 타일 아이콘으로 쓴다.
+  // 픽토그램(/img/…)뿐인 경우는 제외하고, 사진이 없으면 이모지로 폴백.
+  const categoryTileImage = (key) => {
+    if (!allRestaurants || key === "all") return null;
+    const match = allRestaurants
+      .filter((r) => (r.category || "food") === key || (r.themes || []).includes(key))
+      .filter((r) => r.image && !r.image.startsWith("/img/"))
+      .sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0))[0];
+    return match ? match.image : null;
+  };
   const base = isSearching
     ? searchResults
     : region === "all"
@@ -2439,21 +2450,24 @@ function App() {
         {/* 쿠팡이츠식 2줄 카테고리(사용자 요청 2026-07-22): 아이콘 위·이름 아래 타일.
             윗줄 = 분류(전체·음식·디저트·시장·비건), 아랫줄 = 테마(전통한식·전통차·루프탑·아이돌·촬영지).
             모든 카테고리가 스크롤 없이 한눈에 보여 이전 '전체▼ 격자 시트'는 더 이상 열지 않는다. */}
-        <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 9 }}>
+        {/* 쿠팡이츠 벤치마킹(사용자 요청): 타일을 실제 음식 사진으로 채우고, 줄이 화면보다
+            넓어 옆으로 미는 '슬라이드'가 되게 한다. 1줄=메뉴(분류) 슬라이드, 2줄=테마 슬라이드 */}
+        <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 10 }}>
           {CATEGORY_ROWS.map((row, ri) => (
-            <div key={ri} className="flex" style={{ gap: 2, overflowX: "auto", WebkitOverflowScrolling: "touch", justifyContent: "space-between" }}>
+            <div key={ri} className="flex" style={{ gap: 10, overflowX: "auto", WebkitOverflowScrolling: "touch", paddingBottom: 2 }}>
               {row.map((key) => {
                 const c = CATEGORIES.find((x) => x.key === key);
                 const sel = category === key;
+                const img = categoryTileImage(key);
                 return (
                   <button
                     key={key}
                     onClick={() => setCategory(key)}
                     className="shrink-0 flex flex-col items-center"
-                    style={{ minWidth: 64, gap: 3, background: "transparent", border: "none", padding: 0 }}
+                    style={{ width: 72, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
-                    <div className="flex items-center justify-center" style={{ width: 44, height: 44, borderRadius: 15, fontSize: 21, background: sel ? COLORS.pinkSoft : COLORS.soft, border: `1.5px solid ${sel ? COLORS.pink : COLORS.border}` }}>
-                      {c.emoji}
+                    <div className="flex items-center justify-center" style={{ width: 58, height: 58, borderRadius: 16, overflow: "hidden", fontSize: 24, background: sel ? COLORS.pinkSoft : COLORS.soft, border: `2px solid ${sel ? COLORS.pink : COLORS.border}` }}>
+                      {img ? <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : c.emoji}
                     </div>
                     <span style={{ fontSize: 10, fontWeight: sel ? 800 : 600, color: sel ? COLORS.pink : COLORS.gray, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
