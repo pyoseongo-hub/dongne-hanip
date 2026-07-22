@@ -2682,16 +2682,59 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
   );
 }
 
+// ── 매장 등급제 (사용자 결정 2026-07-22, 디자인 A+D 조합) ──
+// red   = 찾아가서 먹을 가치가 있는 맛집 (미쉐린 '여행할 가치' 개념) — 지금까지 검증한 전 매장
+// green = 근처에 있다면 자주 갈 집, black = 평균 이상 — 예약 수집이 채워 나감
+// 등급 없음(수집 중) = 사진 없는 컴팩트 줄 카드로 표시 (동네 밀도용)
+const GRADE_COLORS = { red: "#E03131", green: "#2F9E44", black: "#1A1A1A" };
+const GRADE_LABELS = {
+  red: { ko: "레드 · 찾아갈 맛집", en: "RED · Worth the trip", ja: "レッド · 行く価値あり", zh: "红级 · 值得专程", zhTW: "紅級 · 值得專程", es: "ROJO · Merece el viaje", fr: "ROUGE · Vaut le voyage", de: "ROT · Eine Reise wert", vi: "ĐỎ · Đáng tìm đến", th: "แดง · ควรค่าแก่การไป", ru: "КРАСНЫЙ · Стоит поездки", id: "MERAH · Layak diburu" },
+  green: { ko: "그린 · 근처면 단골감", en: "GREEN · Great if nearby", ja: "グリーン · 近くなら通いたい", zh: "绿级 · 在附近就常去", zhTW: "綠級 · 在附近就常去", es: "VERDE · Ideal si estás cerca", fr: "VERT · Idéal à proximité", de: "GRÜN · Top in der Nähe", vi: "XANH · Gần thì nên ghé", th: "เขียว · อยู่ใกล้ต้องแวะ", ru: "ЗЕЛЁНЫЙ · Отлично рядом", id: "HIJAU · Mampir jika dekat" },
+  black: { ko: "블랙 · 평균 이상", en: "BLACK · Above average", ja: "ブラック · 平均以上", zh: "黑级 · 高于平均", zhTW: "黑級 · 高於平均", es: "NEGRO · Sobre la media", fr: "NOIR · Au-dessus de la moyenne", de: "SCHWARZ · Überdurchschnittlich", vi: "ĐEN · Trên trung bình", th: "ดำ · เหนือค่าเฉลี่ย", ru: "ЧЁРНЫЙ · Выше среднего", id: "HITAM · Di atas rata-rata" },
+  none: { ko: "리뷰 수집 중", en: "Reviews pending", ja: "レビュー収集中", zh: "收集评价中", zhTW: "收集評價中", es: "Reseñas en curso", fr: "Avis en cours", de: "Bewertungen folgen", vi: "Đang thu thập đánh giá", th: "กำลังรวบรวมรีวิว", ru: "Собираем отзывы", id: "Mengumpulkan ulasan" },
+};
+function gradeLabel(grade, lang) {
+  const g = GRADE_LABELS[grade] || GRADE_LABELS.none;
+  return g[lang] || g.en;
+}
+// 등급 정렬 가중치: 레드 > 그린 > 블랙 > 수집 중 (같은 등급 안에서는 언급 수 순)
+const GRADE_WEIGHT = { red: 3, green: 2, black: 1 };
+
+// 등급 없는(리뷰 수집 중) 매장용 컴팩트 줄 카드 — 사진 없이 이름·종류만.
+// 동네에 매장이 1~2곳뿐이라 허술해 보이는 문제를 밀도로 해결한다 (시안 D).
+function CompactCard({ r, onOpen, showRegion, lang }) {
+  const displayName = loc(r, "name", lang);
+  const displayCuisine = loc(r, "cuisine", lang);
+  return (
+    <button onClick={() => onOpen(r)} className="w-full text-left flex items-center" style={{ gap: 10, marginBottom: 8, borderRadius: 13, padding: "11px 13px", background: COLORS.paper, border: `1px solid ${COLORS.border}` }}>
+      <span className="flex items-center justify-center shrink-0" style={{ width: 36, height: 36, borderRadius: 10, background: COLORS.soft, fontSize: 17 }}>🍽️</span>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontWeight: 800, fontSize: 13.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{displayName}</span>
+        <span style={{ display: "block", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {displayCuisine}{showRegion ? " · " + regionLabel(r.region, lang) : ""} · {gradeLabel(null, lang)}
+        </span>
+      </span>
+      <span className="shrink-0" style={{ color: COLORS.gray, fontSize: 13 }}>›</span>
+    </button>
+  );
+}
+
 function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
   const displayRegion = regionLabel(r.region, lang);
   return (
-    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16 }}>
+    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16, ...(GRADE_COLORS[r.grade] ? { border: `3.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
       <div className="relative">
         <ThumbBox src={r.image} alt={displayName} radius={14} attribution={r.photoAttribution} />
         <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
+        {/* 등급 칩 — 사진 좌하단 (좌상단은 언급 수, 우상단은 찜 버튼이 차지) */}
+        {GRADE_COLORS[r.grade] && (
+          <span className="absolute" style={{ bottom: 10, left: 10, borderRadius: 999, padding: "3px 10px", fontSize: 10, fontWeight: 900, background: GRADE_COLORS[r.grade], color: "#fff", fontFamily: "'Noto Sans KR', sans-serif", boxShadow: "0 2px 6px rgba(0,0,0,0.25)" }}>
+            {gradeLabel(r.grade, lang)}
+          </span>
+        )}
         {/* 찜 버튼 — 카드 열기와 겹치지 않게 클릭 전파를 막는다 (카드가 button이라 span으로 처리) */}
         <span
           role="button"
@@ -3151,7 +3194,9 @@ function App() {
         : allRestaurants.filter((r) => r.region === region);
   // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
   const sortKey = sortBy === "youtube" ? "ytCount" : "blogCount";
-  const list = base.filter(byCategory).filter((r) => !favOnly || favorites.includes(r.id)).slice().sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
+  // 등급 우선 정렬(레드>그린>블랙>수집 중), 같은 등급 안에서는 인기순
+  const list = base.filter(byCategory).filter((r) => !favOnly || favorites.includes(r.id)).slice().sort((a, b) =>
+    ((GRADE_WEIGHT[b.grade] || 0) - (GRADE_WEIGHT[a.grade] || 0)) || ((b[sortKey] || 0) - (a[sortKey] || 0)));
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
@@ -3366,12 +3411,25 @@ function App() {
                 </div>
               </div>
             )}
+            {/* 등급 범례 — 색 테두리가 무슨 뜻인지 한 줄로 (가로 스크롤, 12개 언어) */}
+            {!isSearching && list.length > 0 && (
+              <div className="flex items-center" style={{ gap: 6, overflowX: "auto", WebkitOverflowScrolling: "touch", marginBottom: 12, paddingBottom: 2 }}>
+                {["red", "green", "black"].map((g) => (
+                  <span key={g} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 9.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
+                    <span style={{ width: 8, height: 8, borderRadius: 999, background: GRADE_COLORS[g], display: "inline-block" }} />
+                    {gradeLabel(g, lang)}
+                  </span>
+                ))}
+              </div>
+            )}
             {list.length === 0 ? (
               <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray, padding: "0 20px", lineHeight: 1.6 }}>
                 {favOnly ? favEmptyLabel(lang) : isSearching ? t.noResults : t.noRegionData}
               </p>
             ) : (
-              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />)
+              list.map((r) => GRADE_COLORS[r.grade]
+                ? <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
+                : <CompactCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion} lang={lang} />)
             )}
           </React.Fragment>
         )}
