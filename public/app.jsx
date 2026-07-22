@@ -449,9 +449,11 @@ const ALL_REGION_LABELS = {
 function allRegionLabel(lang) { return ALL_REGION_LABELS[lang] || ALL_REGION_LABELS.en; }
 
 // 인기순 정렬 라벨 (블로그 언급 순 / 유튜브 언급 순) — 12개 언어
+// 각 정렬 버튼은 해당 서비스의 상징색을 써서 직관적으로 알아보게 한다(사용자 요청):
+// 블로그 = 네이버 초록(#03C75A), 유튜브 = 유튜브 빨강(#FF0000)
 const SORT_OPTIONS = [
-  { key: "blog", emoji: "✎" },
-  { key: "youtube", emoji: "▶" },
+  { key: "blog", emoji: "✎", brand: "#03C75A" },
+  { key: "youtube", emoji: "▶", brand: "#FF0000" },
 ];
 const SORT_LABELS = {
   ko: { title: "인기순", blog: "블로그순", youtube: "유튜브순" },
@@ -2365,12 +2367,13 @@ function App() {
               style={{
                 gap: 4, borderRadius: 999, padding: "6px 11px", fontSize: 11.5, fontWeight: 700,
                 fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap",
-                background: sortBy === o.key ? COLORS.pink : COLORS.soft,
+                background: sortBy === o.key ? o.brand : COLORS.soft,
                 color: sortBy === o.key ? "#fff" : COLORS.gray,
-                border: `1px solid ${sortBy === o.key ? COLORS.pink : COLORS.border}`,
+                border: `1px solid ${sortBy === o.key ? o.brand : COLORS.border}`,
               }}
             >
-              <span style={{ fontSize: 10 }}>{o.emoji}</span>
+              {/* 미선택 상태에서도 아이콘은 상징색을 유지해 어느 서비스인지 바로 보이게 */}
+              <span style={{ fontSize: 10, color: sortBy === o.key ? "#fff" : o.brand }}>{o.emoji}</span>
               {sortText(o.key, lang)}
             </button>
           ))}
