@@ -474,6 +474,35 @@ const FAV_EMPTY_LABELS = {
 };
 function favEmptyLabel(lang) { return FAV_EMPTY_LABELS[lang] || FAV_EMPTY_LABELS.en; }
 
+// 상세 화면 '블로그 후기' 섹션 라벨 — 12개 언어 (사용자 요청 2026-07-22)
+const BLOG_SECTION_LABELS = {
+  ko: { title: "블로그 후기", more: "네이버 블로그에서 더 보기" },
+  en: { title: "Blog Reviews", more: "See more on Naver Blog" },
+  ja: { title: "ブログレビュー", more: "NAVERブログでもっと見る" },
+  zh: { title: "博客评价", more: "在NAVER博客查看更多" },
+  zhTW: { title: "部落格評價", more: "在NAVER部落格查看更多" },
+  es: { title: "Reseñas de blogs", more: "Ver más en Naver Blog" },
+  fr: { title: "Avis de blogs", more: "Voir plus sur Naver Blog" },
+  de: { title: "Blog-Bewertungen", more: "Mehr auf Naver Blog" },
+  vi: { title: "Đánh giá blog", more: "Xem thêm trên Naver Blog" },
+  th: { title: "รีวิวบล็อก", more: "ดูเพิ่มเติมใน Naver Blog" },
+  ru: { title: "Обзоры блогов", more: "Ещё в Naver Blog" },
+  id: { title: "Ulasan blog", more: "Lihat lainnya di Naver Blog" },
+};
+function blogSection(lang) { return BLOG_SECTION_LABELS[lang] || BLOG_SECTION_LABELS.en; }
+
+// 블로그 글 한 줄 링크 (VideoChip과 같은 행 스타일, 네이버 초록 ✎ 아이콘)
+function BlogChip({ source }) {
+  return (
+    <a href={source.url} target="_blank" rel="noopener noreferrer"
+      className="flex items-center w-full" style={{ gap: 10, borderRadius: 16, padding: "10px 12px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}>
+      <span className="shrink-0" style={{ color: "#03C75A", fontSize: 13 }}>✎</span>
+      <span style={{ minWidth: 0, flex: 1, fontSize: 12, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{source.title}</span>
+      <span className="shrink-0" style={{ fontSize: 10, color: COLORS.gray }}>↗</span>
+    </a>
+  );
+}
+
 // 인기순 정렬 라벨 (블로그 언급 순 / 유튜브 언급 순) — 12개 언어
 // 각 정렬 버튼은 해당 서비스의 상징색을 써서 직관적으로 알아보게 한다(사용자 요청):
 // 블로그 = 네이버 초록(#03C75A), 유튜브 = 유튜브 빨강(#FF0000)
@@ -2020,6 +2049,9 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
   const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Korea`);
   const gmapsTransit = `https://www.google.com/maps/dir/?api=1&destination=${gQuery}&travelmode=transit`;
   const isKo = lang === "ko";
+  // 블로그 후기 섹션(유튜브 아래): 모은 출처 중 블로그 글만 골라 목록으로, 더 보기는 네이버 블로그 검색으로
+  const blogSources = (r.sources || []).filter((s) => s.type === "blog");
+  const naverBlogSearch = `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${encodeURIComponent(r.name + " " + r.region)}`;
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper }}>
       <div className="relative">
@@ -2182,6 +2214,27 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
             </div>
           </React.Fragment>
         )}
+
+        {/* 블로그 후기 — 유튜브 영상 바로 아래 (사용자 요청 2026-07-22) */}
+        <SectionGap />
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+          <span style={{ color: "#03C75A", fontSize: 13 }}>✎</span>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{blogSection(lang).title}</span>
+        </div>
+        {blogSources.length > 0 && (
+          <div className="flex flex-col" style={{ gap: 8, marginBottom: 10 }}>
+            {blogSources.slice(0, 5).map((s, i) => <BlogChip key={i} source={s} />)}
+          </div>
+        )}
+        <a
+          href={naverBlogSearch}
+          target="_blank" rel="noopener noreferrer"
+          className="flex items-center justify-center w-full"
+          style={{ gap: 7, borderRadius: 14, padding: "11px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
+        >
+          <span style={{ color: "#03C75A", fontWeight: 900, fontSize: 13, fontFamily: "sans-serif" }}>N</span>
+          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{blogSection(lang).more}</span>
+        </a>
 
         <SectionGap />
         <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
