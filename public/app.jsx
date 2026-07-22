@@ -2450,11 +2450,11 @@ function App() {
         {/* 쿠팡이츠식 2줄 카테고리(사용자 요청 2026-07-22): 아이콘 위·이름 아래 타일.
             윗줄 = 분류(전체·음식·디저트·시장·비건), 아랫줄 = 테마(전통한식·전통차·루프탑·아이돌·촬영지).
             모든 카테고리가 스크롤 없이 한눈에 보여 이전 '전체▼ 격자 시트'는 더 이상 열지 않는다. */}
-        {/* 쿠팡이츠 벤치마킹(사용자 요청): 타일을 실제 음식 사진으로 채우고, 줄이 화면보다
-            넓어 옆으로 미는 '슬라이드'가 되게 한다. 1줄=메뉴(분류) 슬라이드, 2줄=테마 슬라이드 */}
+        {/* 쿠팡이츠 벤치마킹(사용자 요청): 작은 사진 + 아래 잔잔한 이름. 테두리 상자 없이
+            사진만 살짝 둥글게 — 선택된 것만 가는 링과 빨간 글씨로 표시. 1줄=메뉴, 2줄=테마 */}
         <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 10 }}>
           {CATEGORY_ROWS.map((row, ri) => (
-            <div key={ri} className="flex" style={{ gap: 10, overflowX: "auto", WebkitOverflowScrolling: "touch", paddingBottom: 2 }}>
+            <div key={ri} className="flex" style={{ gap: 6, overflowX: "auto", WebkitOverflowScrolling: "touch", justifyContent: "space-between" }}>
               {row.map((key) => {
                 const c = CATEGORIES.find((x) => x.key === key);
                 const sel = category === key;
@@ -2464,12 +2464,12 @@ function App() {
                     key={key}
                     onClick={() => setCategory(key)}
                     className="shrink-0 flex flex-col items-center"
-                    style={{ width: 72, gap: 4, background: "transparent", border: "none", padding: 0 }}
+                    style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
-                    <div className="flex items-center justify-center" style={{ width: 58, height: 58, borderRadius: 16, overflow: "hidden", fontSize: 24, background: sel ? COLORS.pinkSoft : COLORS.soft, border: `2px solid ${sel ? COLORS.pink : COLORS.border}` }}>
+                    <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: img ? "transparent" : COLORS.soft, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
                       {img ? <img src={img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : c.emoji}
                     </div>
-                    <span style={{ fontSize: 10, fontWeight: sel ? 800 : 600, color: sel ? COLORS.pink : COLORS.gray, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                    <span style={{ fontSize: 10, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
                     </span>
                   </button>
