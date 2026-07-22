@@ -1426,7 +1426,7 @@ const LANGS = [
 
 const STRINGS = {
   ko: {
-    tagline: "블로그·유튜브 맛집 모음", searchPlaceholder: "지역, 음식점, 음식 종류로 검색",
+    tagline: "블로그·유튜브 근거 맛집", searchPlaceholder: "지역, 음식점, 음식 종류로 검색",
     myLocationSuffix: " ·내위치", locateTitle: "내 위치로 새로고침",
     searchResultPrefix: "'", searchResultSuffix: "' 검색 결과 ", searchResultUnit: "곳",
     noResults: "일치하는 결과가 없어요.", noRegionData: "이 지역은 아직 모은 후기가 없어요.",
@@ -1440,7 +1440,7 @@ const STRINGS = {
     mentionsLabel: "언급", nearestStation: "가까운 역", transitDirections: "대중교통 길찾기",
   },
   en: {
-    tagline: "Blog & YouTube food picks", searchPlaceholder: "Search region, restaurant, or cuisine",
+    tagline: "Blog·YouTube picks", searchPlaceholder: "Search region, restaurant, or cuisine",
     myLocationSuffix: " ·Near me", locateTitle: "Refresh my location",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " results",
     noResults: "No matching results.", noRegionData: "No reviews collected for this area yet.",
@@ -1455,7 +1455,7 @@ const STRINGS = {
     naverTip: "Naver Map is the most accurate map in Korea — the app supports English · 日本語 · 中文",
   },
   ja: {
-    tagline: "ブログ・YouTubeまとめグルメ", searchPlaceholder: "地域・店名・料理の種類で検索",
+    tagline: "ブログ·YouTube厳選", searchPlaceholder: "地域・店名・料理の種類で検索",
     myLocationSuffix: " ・現在地", locateTitle: "現在地を更新",
     searchResultPrefix: "「", searchResultSuffix: "」の検索結果 ", searchResultUnit: "件",
     noResults: "一致する結果がありません。", noRegionData: "この地域の情報はまだありません。",
@@ -1470,7 +1470,7 @@ const STRINGS = {
     naverTip: "韓国ではNaverマップが最も正確です — アプリは日本語に対応しています",
   },
   zh: {
-    tagline: "博客·YouTube美食精选", searchPlaceholder: "按地区、店名或菜系搜索",
+    tagline: "博客·YouTube精选", searchPlaceholder: "按地区、店名或菜系搜索",
     myLocationSuffix: " ·我的位置", locateTitle: "刷新我的位置",
     searchResultPrefix: "“", searchResultSuffix: "” 的搜索结果 ", searchResultUnit: "家",
     noResults: "没有匹配的结果。", noRegionData: "该地区暂无收集到的评价。",
@@ -1485,7 +1485,7 @@ const STRINGS = {
     naverTip: "在韩国，Naver地图最为精准 — 应用支持中文界面",
   },
   zhTW: {
-    tagline: "部落格·YouTube美食精選", searchPlaceholder: "依地區、店名或料理種類搜尋",
+    tagline: "部落格·YouTube精選", searchPlaceholder: "依地區、店名或料理種類搜尋",
     myLocationSuffix: " ·我的位置", locateTitle: "重新整理我的位置",
     searchResultPrefix: "“", searchResultSuffix: "” 的搜尋結果 ", searchResultUnit: "間",
     noResults: "沒有符合的結果。", noRegionData: "此地區尚無收集到的評價。",
@@ -1500,7 +1500,7 @@ const STRINGS = {
     naverTip: "在韓國，Naver地圖最為精準 — 應用程式支援中文介面",
   },
   es: {
-    tagline: "Reseñas de blogs y YouTube", searchPlaceholder: "Buscar por zona, restaurante o cocina",
+    tagline: "Blogs y YouTube", searchPlaceholder: "Buscar por zona, restaurante o cocina",
     myLocationSuffix: " ·Cerca de mí", locateTitle: "Actualizar mi ubicación",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " resultados",
     noResults: "No hay resultados coincidentes.", noRegionData: "Aún no hay reseñas para esta zona.",
@@ -1514,7 +1514,7 @@ const STRINGS = {
     mentionsLabel: "menciones", nearestStation: "Estación más cercana", transitDirections: "Llegar en transporte público",
   },
   fr: {
-    tagline: "Sélection blogs & YouTube", searchPlaceholder: "Rechercher par quartier, resto ou cuisine",
+    tagline: "Blogs & YouTube", searchPlaceholder: "Rechercher par quartier, resto ou cuisine",
     myLocationSuffix: " ·Près de moi", locateTitle: "Actualiser ma position",
     searchResultPrefix: "« ", searchResultSuffix: " » — ", searchResultUnit: " résultats",
     noResults: "Aucun résultat correspondant.", noRegionData: "Aucun avis collecté pour ce quartier.",
@@ -1528,7 +1528,7 @@ const STRINGS = {
     mentionsLabel: "mentions", nearestStation: "Station la plus proche", transitDirections: "Y aller en transports",
   },
   de: {
-    tagline: "Blog- & YouTube-Empfehlungen", searchPlaceholder: "Suche nach Gegend, Restaurant oder Küche",
+    tagline: "Blog & YouTube", searchPlaceholder: "Suche nach Gegend, Restaurant oder Küche",
     myLocationSuffix: " ·In meiner Nähe", locateTitle: "Standort aktualisieren",
     searchResultPrefix: "„", searchResultSuffix: "“ — ", searchResultUnit: " Ergebnisse",
     noResults: "Keine passenden Ergebnisse.", noRegionData: "Für diese Gegend liegen noch keine Bewertungen vor.",
@@ -1542,7 +1542,7 @@ const STRINGS = {
     mentionsLabel: "Erwähnungen", nearestStation: "Nächste Station", transitDirections: "Mit Bahn & Bus hinkommen",
   },
   vi: {
-    tagline: "Tổng hợp từ blog & YouTube", searchPlaceholder: "Tìm theo khu vực, quán ăn hoặc món",
+    tagline: "Blog & YouTube", searchPlaceholder: "Tìm theo khu vực, quán ăn hoặc món",
     myLocationSuffix: " ·Gần tôi", locateTitle: "Làm mới vị trí của tôi",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " kết quả",
     noResults: "Không có kết quả phù hợp.", noRegionData: "Khu vực này chưa có đánh giá nào.",
@@ -1556,7 +1556,7 @@ const STRINGS = {
     mentionsLabel: "lượt nhắc", nearestStation: "Ga gần nhất", transitDirections: "Đi bằng phương tiện công cộng",
   },
   th: {
-    tagline: "รวมรีวิวจากบล็อกและ YouTube", searchPlaceholder: "ค้นหาตามพื้นที่ ร้านอาหาร หรือประเภทอาหาร",
+    tagline: "บล็อกและ YouTube", searchPlaceholder: "ค้นหาตามพื้นที่ ร้านอาหาร หรือประเภทอาหาร",
     myLocationSuffix: " ·ใกล้ฉัน", locateTitle: "รีเฟรชตำแหน่งของฉัน",
     searchResultPrefix: "“", searchResultSuffix: "” — ผลลัพธ์ ", searchResultUnit: " แห่ง",
     noResults: "ไม่พบผลลัพธ์ที่ตรงกัน", noRegionData: "ยังไม่มีรีวิวที่รวบรวมสำหรับพื้นที่นี้",
@@ -1570,7 +1570,7 @@ const STRINGS = {
     mentionsLabel: "ครั้ง", nearestStation: "สถานีที่ใกล้ที่สุด", transitDirections: "เดินทางด้วยขนส่งสาธารณะ",
   },
   ru: {
-    tagline: "Подборка из блогов и YouTube", searchPlaceholder: "Поиск по району, ресторану или кухне",
+    tagline: "Блоги и YouTube", searchPlaceholder: "Поиск по району, ресторану или кухне",
     myLocationSuffix: " ·Рядом со мной", locateTitle: "Обновить моё местоположение",
     searchResultPrefix: "«", searchResultSuffix: "» — результатов: ", searchResultUnit: "",
     noResults: "Совпадений не найдено.", noRegionData: "Для этого района пока нет отзывов.",
@@ -1584,7 +1584,7 @@ const STRINGS = {
     mentionsLabel: "упоминаний", nearestStation: "Ближайшая станция", transitDirections: "Маршрут на транспорте",
   },
   id: {
-    tagline: "Kumpulan blog & YouTube kuliner", searchPlaceholder: "Cari berdasarkan area, restoran, atau jenis masakan",
+    tagline: "Blog & YouTube", searchPlaceholder: "Cari berdasarkan area, restoran, atau jenis masakan",
     myLocationSuffix: " ·Dekat saya", locateTitle: "Perbarui lokasi saya",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " hasil",
     noResults: "Tidak ada hasil yang cocok.", noRegionData: "Belum ada ulasan yang terkumpul untuk area ini.",
@@ -1833,10 +1833,12 @@ function MenuTile({ item, lang, onOpen }) {
   const name = loc(item, "name", lang);
   return (
     <button onClick={() => onOpen(item)} className="shrink-0 text-left" style={{ width: 128 }}>
-      <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
+      {/* 눌러서 리뷰를 보는 타일임을 알리는 시각 요소: 그림자 + 우상단 › 화살표 + 💬 언급 수 배지 */}
+      <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}`, boxShadow: "0 2px 8px rgba(23,23,26,0.12)" }}>
         <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <div className="absolute flex items-center justify-center" style={{ top: 6, right: 6, width: 20, height: 20, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 12, lineHeight: 1 }}>›</div>
         <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "var(--overlay)" }}>
-          <span style={{ color: COLORS.pink, fontSize: 9 }}>✦</span>
+          <span style={{ fontSize: 9 }}>💬</span>
           <span style={{ color: "#fff", fontSize: 10, fontFamily: "'IBM Plex Mono', monospace" }}>{item.mentionCount}</span>
         </div>
       </div>
@@ -1879,13 +1881,16 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 // 사진을 자르지 않고 16:9 틀에 통째로 담는다. 남는 공간은 같은 사진을
 // 흐리게 깔아 자연스럽게 채운다 (썸네일 시안 3번 — 사용자 결정).
 // attribution: Google 지도 실제 사진일 때 촬영자 표기 (Google Places 이용 약관 요구사항).
-function ThumbBox({ src, alt, radius, attribution }) {
+function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
+  // attributionPos "top": 상세 화면처럼 사진 아래쪽에 다른 요소(제목 카드)가 겹칠 때
+  // 촬영자 표기를 사진 위쪽으로 올려 가려지지 않게 한다.
+  const posStyle = attributionPos === "top" ? { top: 12 } : { bottom: 5 };
   return (
     <div className="relative" style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
       <img src={src} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
       <img src={src} alt={alt} style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       {attribution && (
-        <span style={{ position: "absolute", right: 6, bottom: 5, fontSize: 9, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
+        <span style={{ position: "absolute", right: 6, ...posStyle, fontSize: 9, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
           📷 {attribution.name || "Google"}
         </span>
       )}
@@ -1910,8 +1915,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
       <div style={{ padding: "10px 2px 0" }}>
         <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 16, color: COLORS.ink }}>{displayName}</span>
         <div className="flex items-center" style={{ gap: 6, marginTop: 4, flexWrap: "wrap" }}>
-          <RatingStars rating={r.rating} />
-          <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
+          {/* 별점은 실제 데이터가 아니라서 표시하지 않는다(예시 수치 노출 방지 — 언급 수만 근거로 보여줌) */}
           <span style={{ fontSize: 12, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
           {r.station && (
             <React.Fragment>
@@ -1956,7 +1960,7 @@ function DetailScreen({ r, onBack, lang }) {
       <div className="relative">
         {/* 이미지는 항상 정상 비율(16:9)로 통째로 보여준다. 쇼츠(세로)를 확대/잘라
             깨져 보이던 방식은 없앰(사용자 요청). 남는 공간은 같은 사진을 흐리게 깔아 채운다. */}
-        <ThumbBox src={r.image} alt={displayName} radius={0} attribution={r.photoAttribution} />
+        <ThumbBox src={r.image} alt={displayName} radius={0} attribution={r.photoAttribution} attributionPos="top" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
         <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
@@ -1965,7 +1969,6 @@ function DetailScreen({ r, onBack, lang }) {
               <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink }}>{displayName}</div>
               <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
             </div>
-            <RatingStars rating={r.rating} />
           </div>
         </div>
       </div>
@@ -2296,32 +2299,36 @@ function App() {
 
         {/* 음식/디저트/테마 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다.
             탭이 많아 가로로 스크롤된다. */}
-        <div className="flex" style={{ gap: 8, marginBottom: 12, overflowX: "auto", paddingBottom: 4, WebkitOverflowScrolling: "touch" }}>
-          {/* 별도 ▦ 격자 버튼은 없애고, 그 '큰 아이콘 격자' 기능을 '전체' 알약에 넣었다(사용자 요청).
-              '전체'를 누르면 격자 시트가 열려 카테고리를 한눈에 고른다 — 지역의 📍…▼ 와 같은 방식.
-              나머지 알약(음식·디저트 등)은 눌러서 바로 거르는 빠른 필터. */}
-          {CATEGORIES.map((c) => {
-            const isAll = c.key === "all";
-            return (
-              <button
-                key={c.key}
-                onClick={() => (isAll ? setCatOpen(true) : setCategory(c.key))}
-                className="shrink-0 flex items-center justify-center"
-                style={{
-                  gap: 5, borderRadius: 999, padding: "7px 15px", fontSize: 12.5, fontWeight: 700,
-                  fontFamily: "'Noto Sans KR', sans-serif",
-                  background: category === c.key ? COLORS.pink : COLORS.soft,
-                  color: category === c.key ? "#fff" : COLORS.gray,
-                  border: `1px solid ${category === c.key ? COLORS.pink : COLORS.border}`,
-                }}
-              >
-                {isAll && <span style={{ fontSize: 12 }}>▦</span>}
-                {c.emoji && <span style={{ fontSize: 13 }}>{c.emoji}</span>}
-                {categoryLabel(c.key, lang)}
-                {isAll && <span style={{ fontSize: 8, marginLeft: 1 }}>▼</span>}
-              </button>
-            );
-          })}
+        <div className="relative" style={{ marginBottom: 12 }}>
+          <div className="flex" style={{ gap: 8, overflowX: "auto", paddingBottom: 4, WebkitOverflowScrolling: "touch" }}>
+            {/* 별도 ▦ 격자 버튼은 없애고, 그 '큰 아이콘 격자' 기능을 '전체' 알약에 넣었다(사용자 요청).
+                '전체'를 누르면 격자 시트가 열려 카테고리를 한눈에 고른다 — 지역의 📍…▼ 와 같은 방식.
+                나머지 알약(음식·디저트 등)은 눌러서 바로 거르는 빠른 필터. */}
+            {CATEGORIES.map((c) => {
+              const isAll = c.key === "all";
+              return (
+                <button
+                  key={c.key}
+                  onClick={() => (isAll ? setCatOpen(true) : setCategory(c.key))}
+                  className="shrink-0 flex items-center justify-center"
+                  style={{
+                    gap: 5, borderRadius: 999, padding: "7px 15px", fontSize: 12.5, fontWeight: 700,
+                    fontFamily: "'Noto Sans KR', sans-serif",
+                    background: category === c.key ? COLORS.pink : COLORS.soft,
+                    color: category === c.key ? "#fff" : COLORS.gray,
+                    border: `1px solid ${category === c.key ? COLORS.pink : COLORS.border}`,
+                  }}
+                >
+                  {isAll && <span style={{ fontSize: 12 }}>▦</span>}
+                  {c.emoji && <span style={{ fontSize: 13 }}>{c.emoji}</span>}
+                  {categoryLabel(c.key, lang)}
+                  {isAll && <span style={{ fontSize: 8, marginLeft: 1 }}>▼</span>}
+                </button>
+              );
+            })}
+          </div>
+          {/* 오른쪽 끝 흐림 — 탭이 더 있어 스크롤된다는 시각적 힌트 */}
+          <div style={{ position: "absolute", top: 0, right: 0, bottom: 4, width: 28, pointerEvents: "none", background: `linear-gradient(90deg, transparent, ${COLORS.paper})` }} />
         </div>
 
         {/* 인기순 정렬 토글 — 블로그 언급 많은 순 / 유튜브 언급 많은 순 */}
