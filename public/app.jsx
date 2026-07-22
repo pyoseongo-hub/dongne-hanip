@@ -2294,16 +2294,176 @@ function menuPriceText(price, lang) {
 }
 const MENU_SOLO_LABELS = { ko: "1인분 가능", en: "Solo OK", ja: "一人前OK", zh: "可点一人份", zhTW: "可點一人份", es: "1 ración OK", fr: "Portion solo OK", de: "Einzelportion OK", vi: "Gọi 1 phần OK", th: "สั่ง 1 ที่ได้", ru: "Порция на 1", id: "Porsi 1 OK" };
 const MENU_PRICE_NOTES = { ko: "· 가격은 변동될 수 있어요", en: "· Prices may vary", ja: "· 価格は変動する場合があります", zh: "· 价格可能变动", zhTW: "· 價格可能變動", es: "· Los precios pueden variar", fr: "· Les prix peuvent varier", de: "· Preise können variieren", vi: "· Giá có thể thay đổi", th: "· ราคาอาจเปลี่ยนแปลง", ru: "· Цены могут меняться", id: "· Harga dapat berubah" };
-// 매움·1인분 작은 칩 묶음 — 목록 줄과 팝업에서 함께 쓴다
+// 음식 이해 가이드(사용자 요청 2026-07-22): 외국인은 한국의 주문 단위(대·중·소,
+// 인분, 한 마리)를 모르므로, 메뉴 이름에서 음식 종류를 알아내 몇 명이 먹는 양인지 알려준다.
+// 식당별 데이터가 아니라 한국 공통 상식이라 전 메뉴에 자동 적용된다. 순서 = 우선순위.
+const SERVING_GUIDES = [
+  { key: "gamjatang", re: /감자탕/ },
+  { key: "dakgalbi", re: /닭갈비/ },
+  { key: "dakhanmari", re: /닭한마리|백숙|닭볶음탕|토종닭/ },
+  { key: "chicken", re: /치킨|통닭|후라이드/ },
+  { key: "jokbal", re: /족발|보쌈/ },
+  { key: "hoe", re: /모둠회|모듬회/ },
+  { key: "jeongol", re: /전골|해물탕|매운탕|아구찜|아귀찜|조개찜|갈비찜|묵은지찜|김치찜|찜닭/ },
+  { key: "gogi", re: /갈비(?!탕)|삼겹|목살|불고기(?!.*버거)|곱창|막창|양념구이|소금구이|석쇠|생고기|모둠 ?고기/ },
+  { key: "bingsu", re: /빙수|설빙/ },
+];
+const SERVING_TEXTS = {
+  ko: {
+    gamjatang: "감자탕은 대·중·소 냄비 단위로 주문해요 — 소(小)가 성인 2명 기준이에요. 1인분이 필요하면 '뼈해장국'(뚝배기)을 찾으세요.",
+    dakgalbi: "닭갈비는 1인분 단위로 계산하지만 보통 2인분부터 주문을 받아요. 성인 2명이면 2~3인분이 적당해요.",
+    dakhanmari: "닭 한 마리를 통째로 끓이는 냄비 요리라 성인 2~3명이 나눠 먹는 메뉴예요.",
+    chicken: "치킨 한 마리는 성인 1~2명이 먹는 양이에요. 반반(두 가지 맛 반씩)도 주문할 수 있어요.",
+    jokbal: "족발·보쌈은 대·중·소로 주문해요 — 중(中)이 성인 2~3명 기준이에요.",
+    hoe: "모둠회는 접시 크기(대·중·소)로 주문하고 중(中)이 성인 2~3명 기준이에요.",
+    jeongol: "탕·전골·찜 종류는 대·중·소 냄비 단위가 많아요 — 소(小)가 성인 2명 기준인 곳이 많아요.",
+    gogi: "고기는 1인분(150~200g) 단위로 주문하고 보통 2인분부터 받아요. 배부르려면 1명당 1.5인분 정도가 적당해요.",
+    bingsu: "빙수 한 그릇은 크고 달아서 1~2명이 나눠 먹기 좋아요.",
+  },
+  en: {
+    gamjatang: "Gamjatang comes in one shared pot: L / M / S — Small feeds 2 adults. For a single serving, order 'ppyeo-haejangguk' (individual hot pot) instead.",
+    dakgalbi: "Dak-galbi is priced per portion but most places require a 2-portion minimum. For 2 adults, 2–3 portions is right.",
+    dakhanmari: "A whole chicken simmered in one pot — meant for 2–3 adults to share.",
+    chicken: "One whole Korean fried chicken feeds 1–2 adults. You can order 'half & half' (two flavors).",
+    jokbal: "Jokbal/bossam comes in L / M / S — Medium feeds 2–3 adults.",
+    hoe: "Sashimi platters come in L / M / S — Medium serves 2–3 adults.",
+    jeongol: "Stews and braised dishes often come in shared L / M / S pots — Small usually feeds 2 adults.",
+    gogi: "Korean BBQ is ordered per portion (150–200g), usually with a 2-portion minimum. Plan ~1.5 portions per person.",
+    bingsu: "One bingsu is big and sweet — best shared by 1–2 people.",
+  },
+  ja: {
+    gamjatang: "カムジャタンは大・中・小の鍋単位で注文します — 小が大人2人分です。1人前なら「ピョヘジャングク」(土鍋)を選んでください。",
+    dakgalbi: "タッカルビは1人前単位ですが、多くの店で2人前からの注文です。大人2人なら2〜3人前が適量。",
+    dakhanmari: "鶏を丸ごと煮る鍋料理で、大人2〜3人でシェアするメニューです。",
+    chicken: "チキン1羽は大人1〜2人分です。半々(2つの味)も注文できます。",
+    jokbal: "チョッパル・ポッサムは大・中・小 — 中が大人2〜3人分です。",
+    hoe: "刺身盛り合わせは大・中・小 — 中が2〜3人分です。",
+    jeongol: "鍋・チゲ・チムは大・中・小の鍋単位が多く、小が大人2人分の店が多いです。",
+    gogi: "肉は1人前(150〜200g)単位で、通常2人前から。1人あたり1.5人前が目安です。",
+    bingsu: "ピンス1杯は大きくて甘いので、1〜2人でシェアがおすすめ。",
+  },
+  zh: {
+    gamjatang: "脊骨土豆汤按大/中/小锅点 — 小锅够2名成人。想吃单人份请点“脊骨解酒汤”(砂锅)。",
+    dakgalbi: "铁板鸡排按份计价,但多数店2份起点。2名成人点2~3份合适。",
+    dakhanmari: "整只鸡炖一锅,适合2~3名成人分享。",
+    chicken: "一只韩式炸鸡够1~2名成人。可以点“半半”(两种口味各一半)。",
+    jokbal: "猪蹄/包肉按大/中/小点 — 中份够2~3名成人。",
+    hoe: "生鱼片拼盘按大/中/小点 — 中份适合2~3人。",
+    jeongol: "汤锅/炖菜多按大/中/小锅点 — 小锅通常够2名成人。",
+    gogi: "烤肉按份(150~200g)点,通常2份起。每人约1.5份为宜。",
+    bingsu: "一碗刨冰量大且甜,适合1~2人分享。",
+  },
+  zhTW: {
+    gamjatang: "馬鈴薯排骨湯按大/中/小鍋點 — 小鍋夠2名成人。想吃單人份請點「排骨解酒湯」(砂鍋)。",
+    dakgalbi: "鐵板雞排按份計價,但多數店2份起點。2名成人點2~3份合適。",
+    dakhanmari: "整隻雞燉一鍋,適合2~3名成人分享。",
+    chicken: "一隻韓式炸雞夠1~2名成人。可以點「半半」(兩種口味各一半)。",
+    jokbal: "豬腳/菜包肉按大/中/小點 — 中份夠2~3名成人。",
+    hoe: "生魚片拼盤按大/中/小點 — 中份適合2~3人。",
+    jeongol: "湯鍋/燉菜多按大/中/小鍋點 — 小鍋通常夠2名成人。",
+    gogi: "烤肉按份(150~200g)點,通常2份起。每人約1.5份為宜。",
+    bingsu: "一碗刨冰量大且甜,適合1~2人分享。",
+  },
+  es: {
+    gamjatang: "El gamjatang se pide por olla: G / M / P — la pequeña alcanza para 2 adultos. Para una ración individual pide 'ppyeo-haejangguk'.",
+    dakgalbi: "El dak-galbi se cobra por ración, con mínimo de 2. Para 2 adultos, 2–3 raciones.",
+    dakhanmari: "Un pollo entero cocido en olla — para compartir entre 2–3 adultos.",
+    chicken: "Un pollo frito coreano alcanza para 1–2 adultos. Puedes pedir 'mitad y mitad'.",
+    jokbal: "El jokbal/bossam viene en G / M / P — la mediana sirve para 2–3 adultos.",
+    hoe: "Las tablas de sashimi vienen en G / M / P — la mediana para 2–3 personas.",
+    jeongol: "Guisos y estofados suelen venir en olla G / M / P — la pequeña para 2 adultos.",
+    gogi: "La parrilla se pide por ración (150–200 g), mínimo 2. Calcula 1,5 raciones por persona.",
+    bingsu: "Un bingsu es grande y dulce — ideal para compartir entre 1–2.",
+  },
+  fr: {
+    gamjatang: "Le gamjatang se commande à la marmite : G / M / P — la petite nourrit 2 adultes. Pour une portion individuelle, prenez le 'ppyeo-haejangguk'.",
+    dakgalbi: "Le dak-galbi se facture à la portion, minimum 2. Pour 2 adultes : 2–3 portions.",
+    dakhanmari: "Un poulet entier mijoté en marmite — à partager entre 2–3 adultes.",
+    chicken: "Un poulet frit coréen nourrit 1–2 adultes. Le 'moitié-moitié' (deux saveurs) est possible.",
+    jokbal: "Jokbal/bossam en G / M / P — la moyenne pour 2–3 adultes.",
+    hoe: "Les plateaux de sashimi en G / M / P — le moyen pour 2–3 personnes.",
+    jeongol: "Ragoûts et marmites souvent en G / M / P — la petite pour 2 adultes.",
+    gogi: "La viande se commande à la portion (150–200 g), minimum 2. Comptez 1,5 portion par personne.",
+    bingsu: "Un bingsu est grand et sucré — à partager à 1–2.",
+  },
+  de: {
+    gamjatang: "Gamjatang wird als Topf bestellt: L / M / S — S reicht für 2 Erwachsene. Für eine Einzelportion 'Ppyeo-Haejangguk' bestellen.",
+    dakgalbi: "Dak-Galbi wird pro Portion berechnet, meist ab 2 Portionen. Für 2 Erwachsene: 2–3 Portionen.",
+    dakhanmari: "Ein ganzes Huhn im Topf — zum Teilen für 2–3 Erwachsene.",
+    chicken: "Ein ganzes Brathähnchen reicht für 1–2 Erwachsene. 'Half & Half' (zwei Sorten) ist möglich.",
+    jokbal: "Jokbal/Bossam gibt es in L / M / S — M reicht für 2–3 Erwachsene.",
+    hoe: "Sashimi-Platten in L / M / S — M für 2–3 Personen.",
+    jeongol: "Eintöpfe kommen oft im L / M / S-Topf — S meist für 2 Erwachsene.",
+    gogi: "Fleisch wird pro Portion (150–200 g) bestellt, meist ab 2. Rechne 1,5 Portionen pro Person.",
+    bingsu: "Ein Bingsu ist groß und süß — ideal für 1–2 zum Teilen.",
+  },
+  vi: {
+    gamjatang: "Gamjatang gọi theo nồi: To / Vừa / Nhỏ — nồi nhỏ đủ 2 người lớn. Muốn suất riêng hãy gọi 'ppyeo-haejangguk'.",
+    dakgalbi: "Dak-galbi tính theo suất, thường tối thiểu 2 suất. 2 người lớn nên gọi 2–3 suất.",
+    dakhanmari: "Cả con gà ninh trong nồi — dành cho 2–3 người ăn chung.",
+    chicken: "Một con gà rán Hàn đủ cho 1–2 người lớn. Có thể gọi 'nửa nửa' (2 vị).",
+    jokbal: "Jokbal/bossam có cỡ To / Vừa / Nhỏ — cỡ vừa đủ 2–3 người.",
+    hoe: "Sashimi thập cẩm theo đĩa To / Vừa / Nhỏ — đĩa vừa cho 2–3 người.",
+    jeongol: "Lẩu/món om thường theo nồi To / Vừa / Nhỏ — nồi nhỏ đủ 2 người lớn.",
+    gogi: "Thịt nướng gọi theo suất (150–200g), thường từ 2 suất. Tính ~1,5 suất mỗi người.",
+    bingsu: "Một bát bingsu to và ngọt — nên chia cho 1–2 người.",
+  },
+  th: {
+    gamjatang: "คัมจาทังสั่งเป็นหม้อ ใหญ่/กลาง/เล็ก — หม้อเล็กพอสำหรับผู้ใหญ่ 2 คน ถ้าอยากกินคนเดียวให้สั่ง 'พโยแฮจังกุก' (หม้อเดี่ยว)",
+    dakgalbi: "ทัคคาลบีคิดราคาต่อที่ แต่ส่วนใหญ่ต้องสั่งขั้นต่ำ 2 ที่ ผู้ใหญ่ 2 คนสั่ง 2–3 ที่กำลังดี",
+    dakhanmari: "ไก่ทั้งตัวต้มในหม้อเดียว — เหมาะแบ่งกัน 2–3 คน",
+    chicken: "ไก่ทอดเกาหลี 1 ตัวพอสำหรับ 1–2 คน สั่ง 'ครึ่งๆ' (2 รสชาติ) ได้",
+    jokbal: "ชกบัล/พอสซัมมีไซซ์ ใหญ่/กลาง/เล็ก — ไซซ์กลางพอ 2–3 คน",
+    hoe: "ปลาดิบรวมสั่งตามจาน ใหญ่/กลาง/เล็ก — จานกลางสำหรับ 2–3 คน",
+    jeongol: "หม้อไฟ/ตุ๋นมักสั่งเป็นหม้อ ใหญ่/กลาง/เล็ก — หม้อเล็กมักพอ 2 คน",
+    gogi: "หมู/เนื้อย่างสั่งต่อที่ (150–200 กรัม) ขั้นต่ำมัก 2 ที่ เผื่อคนละ 1.5 ที่",
+    bingsu: "บิงซู 1 ถ้วยใหญ่และหวาน — แบ่งกิน 1–2 คนกำลังดี",
+  },
+  ru: {
+    gamjatang: "Камджатхан заказывают котлом: L / M / S — маленький на 2 взрослых. Для одной порции берите 'пё-хэджангук' (индивидуальный горшочек).",
+    dakgalbi: "Так-кальби считают по порциям, обычно минимум 2. На двоих взрослых — 2–3 порции.",
+    dakhanmari: "Целая курица, тушённая в одном котле — на 2–3 человек.",
+    chicken: "Одной жареной курицы хватает на 1–2 взрослых. Можно заказать 'половина-половина' (два вкуса).",
+    jokbal: "Чокпаль/поссам бывают L / M / S — средний на 2–3 взрослых.",
+    hoe: "Сашими-ассорти подают тарелками L / M / S — средняя на 2–3 человек.",
+    jeongol: "Супы и тушёные блюда часто идут котлом L / M / S — маленький обычно на двоих.",
+    gogi: "Мясо заказывают порциями (150–200 г), обычно от 2 порций. Считайте ~1,5 порции на человека.",
+    bingsu: "Одна порция бинсу большая и сладкая — лучше делить на 1–2 человек.",
+  },
+  id: {
+    gamjatang: "Gamjatang dipesan per panci: B / S / K — panci kecil cukup untuk 2 dewasa. Untuk porsi sendiri, pesan 'ppyeo-haejangguk'.",
+    dakgalbi: "Dak-galbi dihitung per porsi, biasanya minimal 2 porsi. Untuk 2 dewasa: 2–3 porsi.",
+    dakhanmari: "Seekor ayam utuh direbus dalam satu panci — untuk 2–3 orang berbagi.",
+    chicken: "Satu ekor ayam goreng Korea cukup untuk 1–2 dewasa. Bisa pesan 'setengah-setengah' (2 rasa).",
+    jokbal: "Jokbal/bossam ada ukuran B / S / K — ukuran sedang untuk 2–3 dewasa.",
+    hoe: "Sashimi campur dipesan per piring B / S / K — sedang untuk 2–3 orang.",
+    jeongol: "Sup/rebusan sering per panci B / S / K — kecil biasanya untuk 2 dewasa.",
+    gogi: "Daging dipesan per porsi (150–200g), biasanya minimal 2. Hitung ~1,5 porsi per orang.",
+    bingsu: "Satu mangkuk bingsu besar dan manis — enak dibagi 1–2 orang.",
+  },
+};
+function servingGuide(item, lang) {
+  const nm = (item.name || "") + " " + (item.nameEn || "");
+  for (const g of SERVING_GUIDES) {
+    if (g.re.test(nm)) return (SERVING_TEXTS[lang] || SERVING_TEXTS.en)[g.key];
+  }
+  return null;
+}
+
+// 매움·1인분·몇 명이 먹는 양인지 작은 칩 묶음 — 목록 줄과 팝업에서 함께 쓴다
+const MENU_SERVES_FMT = { ko: (s) => "👥 " + s + "인 기준", en: (s) => "👥 Serves " + s, ja: (s) => "👥 " + s + "人前", zh: (s) => "👥 " + s + "人份", zhTW: (s) => "👥 " + s + "人份", es: (s) => "👥 Para " + s, fr: (s) => "👥 Pour " + s, de: (s) => "👥 Für " + s, vi: (s) => "👥 Cho " + s + " người", th: (s) => "👥 สำหรับ " + s + " คน", ru: (s) => "👥 На " + s, id: (s) => "👥 Untuk " + s + " orang" };
 function MenuChips({ item, lang }) {
-  if (!item.spice && !item.solo) return null;
+  if (!item.spice && !item.solo && !item.serves) return null;
   return (
-    <span className="inline-flex items-center" style={{ gap: 5, marginTop: 4 }}>
+    <span className="inline-flex items-center" style={{ gap: 5, marginTop: 4, flexWrap: "wrap" }}>
       {item.spice > 0 && (
         <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: "rgba(224,49,73,0.08)", color: "#E03149", fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(Math.min(item.spice, 3))}</span>
       )}
       {item.solo && (
         <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {MENU_SOLO_LABELS[lang] || MENU_SOLO_LABELS.en}</span>
+      )}
+      {item.serves && (
+        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{(MENU_SERVES_FMT[lang] || MENU_SERVES_FMT.en)(item.serves)}</span>
       )}
     </span>
   );
@@ -2376,6 +2536,13 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
           )}
         </div>
         <div style={{ marginBottom: 12 }}><MenuChips item={item} lang={lang} /></div>
+        {/* 음식 이해 가이드: 대·중·소, 인분, 한 마리 같은 한국식 주문 단위를 설명 */}
+        {servingGuide(item, lang) && (
+          <div className="flex" style={{ gap: 8, marginBottom: 14, borderRadius: 14, padding: "11px 13px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+            <span style={{ fontSize: 13, flexShrink: 0 }}>💡</span>
+            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.6, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{servingGuide(item, lang)}</p>
+          </div>
+        )}
         {summary && (
           <React.Fragment>
             <p style={{ fontSize: 11, fontWeight: 700, color: COLORS.pink, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 8 }}>{t.menuReviewTitle}</p>
