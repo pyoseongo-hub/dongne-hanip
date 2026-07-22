@@ -1086,6 +1086,27 @@ const MENU_NAVER_LABELS = {
 };
 function menuNaverLabel(lang) { return MENU_NAVER_LABELS[lang] || MENU_NAVER_LABELS.en; }
 
+// 메뉴 하나하나의 실제 사진: 네이버 이미지 검색(가게명+메뉴명)으로 연결한다 (사용자 제안 2026-07-22).
+// 사진을 퍼오는 게 아니라 링크만 하므로 저작권 문제가 없다.
+const MENU_PHOTO_LABELS = {
+  ko: "이 메뉴 사진 네이버에서 보기",
+  en: "See photos of this dish on Naver",
+  ja: "この料理の写真をNAVERで見る",
+  zh: "在Naver查看这道菜的照片",
+  zhTW: "在Naver查看這道菜的照片",
+  es: "Ver fotos de este plato en Naver",
+  fr: "Voir des photos de ce plat sur Naver",
+  de: "Fotos dieses Gerichts auf Naver ansehen",
+  vi: "Xem ảnh món này trên Naver",
+  th: "ดูรูปเมนูนี้บน Naver",
+  ru: "Фото этого блюда на Naver",
+  id: "Lihat foto hidangan ini di Naver",
+};
+function menuPhotoLabel(lang) { return MENU_PHOTO_LABELS[lang] || MENU_PHOTO_LABELS.en; }
+function naverImageSearchUrl(restaurantName, menuName) {
+  return "https://search.naver.com/search.naver?where=image&query=" + encodeURIComponent(restaurantName + " " + menuName);
+}
+
 // 전통시장 결제·이용 안내 (한국인·외국인 모두에게 유용). 시장(category:"market")에만 표시.
 const MARKET_GUIDE = {
   ko: { title: "시장 결제·이용 안내", tips: [
@@ -2306,6 +2327,17 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
         </div>
         <p style={{ fontSize: 11, fontWeight: 700, color: COLORS.pink, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 8 }}>{t.menuReviewTitle}</p>
         <p style={{ marginBottom: 16, borderRadius: 16, padding: 14, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, lineHeight: 1.7, color: COLORS.ink, background: COLORS.soft }}>{summary}</p>
+        {/* 이 메뉴의 실제 사진: 네이버 이미지 검색으로 연결 (검색은 한국어 이름이 정확해서
+            화면 언어와 무관하게 한국어 가게명+메뉴명으로 검색한다) */}
+        <a
+          href={naverImageSearchUrl(restaurant.name, item.name)}
+          target="_blank" rel="noopener noreferrer"
+          className="flex items-center justify-center"
+          style={{ gap: 7, marginBottom: 16, borderRadius: 14, padding: "12px 8px", background: "#03C75A", textDecoration: "none" }}
+        >
+          <span style={{ fontSize: 13 }}>📷</span>
+          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12.5, color: "#fff" }}>{menuPhotoLabel(lang)}</span>
+        </a>
         {item.sources && item.sources.length > 0 && (
           <div className="flex" style={{ gap: 8, overflowX: "auto", paddingBottom: 4 }}>
             {item.sources.map((s, i) => <SourceChip key={i} source={s} />)}
