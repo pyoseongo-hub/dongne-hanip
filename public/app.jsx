@@ -2248,9 +2248,16 @@ function MenuTile({ item, lang, onOpen }) {
 }
 
 // 쿠팡이츠식 메뉴 행: 왼쪽 이름·설명·💬언급 수, 오른쪽 정사각 사진 (상세 화면용, 사용자 요청 2026-07-22)
+// 이모지 픽토그램(/img/…)은 "미완성 앱" 느낌을 줘서 표시하지 않는다(사용자 결정 2026-07-22).
+// 실제 사진 URL일 때만 메뉴 옆 썸네일을 보여준다.
+function isPictogram(src) {
+  return !src || src.startsWith("/img/");
+}
+
 function MenuRow({ item, lang, onOpen }) {
   const name = loc(item, "name", lang);
   const summary = loc(item, "summary", lang);
+  const hasPhoto = !isPictogram(item.image);
   return (
     <button onClick={() => onOpen(item)} className="w-full text-left flex items-center" style={{ gap: 12, padding: "12px 0", background: "transparent", border: "none", borderBottom: `1px solid ${COLORS.border}` }}>
       <div style={{ flex: 1, minWidth: 0 }}>
@@ -2258,10 +2265,14 @@ function MenuRow({ item, lang, onOpen }) {
         <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontFamily: "'Noto Sans KR', sans-serif" }}>{summary}</p>
         <span className="flex items-center" style={{ gap: 3, marginTop: 5, fontSize: 10, color: COLORS.gray, fontFamily: "'IBM Plex Mono', monospace" }}>💬 {item.mentionCount}</span>
       </div>
-      <div className="relative shrink-0" style={{ width: 84, height: 84, borderRadius: 14, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
-        <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-        <div className="absolute flex items-center justify-center" style={{ bottom: 5, right: 5, width: 18, height: 18, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 11, lineHeight: 1 }}>›</div>
-      </div>
+      {hasPhoto ? (
+        <div className="relative shrink-0" style={{ width: 84, height: 84, borderRadius: 14, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
+          <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <div className="absolute flex items-center justify-center" style={{ bottom: 5, right: 5, width: 18, height: 18, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 11, lineHeight: 1 }}>›</div>
+        </div>
+      ) : (
+        <span className="shrink-0 flex items-center justify-center" style={{ width: 22, height: 22, borderRadius: 999, background: COLORS.soft, color: COLORS.gray, fontSize: 12, lineHeight: 1 }}>›</span>
+      )}
     </button>
   );
 }
@@ -2284,7 +2295,10 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
         style={{ left: 0, right: 0, bottom: 0, maxHeight: "82%", background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 20 }}
       >
         <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 16 }} />
-        <img src={item.image} alt={name} style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
+        {/* 이모지 픽토그램이면 큰 이미지 칸을 통째로 숨긴다 — 글 중심의 깔끔한 팝업 */}
+        {!isPictogram(item.image) && (
+          <img src={item.image} alt={name} style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
+        )}
         <p style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 2 }}>{restaurantName}</p>
         <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
           <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 17, color: COLORS.ink }}>{name}</span>
@@ -2530,7 +2544,10 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
             <SectionGap />
             <div className="flex items-center justify-between" style={{ marginBottom: 2 }}>
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.menuTitle}</span>
-              <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.menuHint}</span>
+              {/* "사진을 누르면…" 안내는 실제 사진이 있는 메뉴가 있을 때만 표시 */}
+              {r.menu.some((m) => !isPictogram(m.image)) && (
+                <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.menuHint}</span>
+              )}
             </div>
             {/* 쿠팡이츠식 메뉴 목록: 왼쪽 이름·설명, 오른쪽 사진 (사용자 요청) */}
             <div className="flex flex-col" style={{ marginBottom: 12 }}>
