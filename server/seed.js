@@ -7,6 +7,7 @@
 export const SEED_RESTAURANTS = [
   {
     id: 1, region: "성수동", category: "food", solo: true, spice: 1,
+    naverPlaceId: "11721256",
     name: "소문난성수감자탕", nameEn: "Somunnan Seongsu Gamjatang",
     nameJa: "ソムンナン聖水カムジャタン", nameZh: "闻名圣水脊骨土豆汤",
     cuisine: "감자탕", cuisineEn: "Gamjatang", cuisineJa: "カムジャタン", cuisineZh: "脊骨土豆汤", rating: 4.6,
@@ -39,6 +40,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 2, region: "성수동", category: "dessert",
+    naverPlaceId: "37910590",
     name: "대림창고", nameEn: "Daelim Changgo",
     nameJa: "デリム倉庫(テリムチャンゴ)", nameZh: "大林仓库咖啡馆",
     cuisine: "카페", cuisineEn: "Cafe", cuisineJa: "カフェ", cuisineZh: "咖啡店", rating: 4.4,
@@ -161,6 +163,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 7, region: "성수동", category: "dessert",
+    naverPlaceId: "38561949",
     name: "어니언 성수", nameEn: "Onion Seongsu",
     nameJa: "オニオン聖水店", nameZh: "Onion圣水店",
     cuisine: "베이커리 카페", cuisineEn: "Bakery cafe", cuisineJa: "ベーカリーカフェ", cuisineZh: "烘焙咖啡店", rating: 4.5,
@@ -192,6 +195,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 8, region: "연남동", category: "dessert",
+    naverPlaceId: "1500504643",
     name: "카페 레이어드 연남", nameEn: "Cafe Layered Yeonnam",
     nameJa: "カフェ・レイヤード延南店", nameZh: "Cafe Layered延南店",
     cuisine: "스콘·베이커리", cuisineEn: "Scones & bakery", cuisineJa: "スコーン・ベーカリー", cuisineZh: "司康·烘焙", rating: 4.3,
@@ -263,6 +267,7 @@ export const SEED_RESTAURANTS = [
   // ───────── 서울 확장: 명동·종로·강남 ─────────
   {
     id: 11, region: "명동", category: "food", solo: true, themes: ["hansik"], spice: 1, awards: ["michelin_bib"],
+    naverPlaceId: "11592650",
     name: "명동교자", nameEn: "Myeongdong Kyoja",
     nameJa: "明洞餃子", nameZh: "明洞饺子",
     cuisine: "칼국수·만두", cuisineEn: "Kalguksu & dumplings", cuisineJa: "カルグクス・餃子", cuisineZh: "刀削面·饺子", rating: 4.5,
@@ -284,6 +289,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 12, region: "종로", category: "food", solo: true, themes: ["hansik"],
+    naverPlaceId: "35597924",
     name: "토속촌삼계탕", nameEn: "Tosokchon Samgyetang",
     nameJa: "土俗村サムゲタン", nameZh: "土俗村参鸡汤",
     cuisine: "삼계탕", cuisineEn: "Samgyetang (ginseng chicken soup)", cuisineJa: "参鶏湯", cuisineZh: "参鸡汤", rating: 4.4,
@@ -305,6 +311,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 13, region: "종로", category: "food", solo: true, themes: ["film"],
+    naverPlaceId: "11619260",
     name: "순희네빈대떡", nameEn: "Sunhee-ne Bindaetteok",
     nameJa: "スニネ・ピンデトク", nameZh: "顺熙家绿豆煎饼",
     cuisine: "빈대떡·전", cuisineEn: "Bindaetteok (mung-bean pancake)", cuisineJa: "ピンデトク(緑豆チヂミ)", cuisineZh: "绿豆煎饼", rating: 4.3,
@@ -326,6 +333,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 14, region: "종로", category: "dessert",
+    naverPlaceId: "1466975947",
     name: "런던베이글뮤지엄 안국점", nameEn: "London Bagel Museum Anguk",
     nameJa: "ロンドンベーグルミュージアム安国店", nameZh: "伦敦贝果博物馆安国店",
     cuisine: "베이글", cuisineEn: "Bagels", cuisineJa: "ベーグル", cuisineZh: "贝果", rating: 4.2,
@@ -370,6 +378,7 @@ export const SEED_RESTAURANTS = [
   // ───────── 전국: 부산·대구·대전·광주·인천·전주·속초·제주 ─────────
   {
     id: 16, region: "해운대", category: "food",
+    naverPlaceId: "11672261",
     name: "해운대암소갈비집", nameEn: "Haeundae Amso Galbi",
     nameJa: "海雲台韓牛カルビ店", nameZh: "海云台韩牛排骨店",
     cuisine: "소갈비", cuisineEn: "Beef galbi", cuisineJa: "牛カルビ", cuisineZh: "牛排骨", rating: 4.5,
@@ -433,6 +442,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 19, region: "은행동", category: "dessert",
+    naverPlaceId: "11871325",
     name: "성심당 본점", nameEn: "Sungsimdang",
     nameJa: "聖心堂本店", nameZh: "圣心堂总店",
     cuisine: "베이커리", cuisineEn: "Bakery", cuisineJa: "ベーカリー", cuisineZh: "烘焙店", rating: 4.7,
@@ -560,6 +570,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 27, region: "의정부", category: "food", spice: 2,
+    naverPlaceId: "11717884",
     name: "오뎅식당", nameEn: "Odeng Sikdang",
     nameJa: "オデン食堂", nameZh: "鱼糕食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4,
@@ -1077,6 +1088,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 62, region: "군산", category: "dessert",
+    naverPlaceId: "12011606",
     name: "이성당", nameEn: "Lee Sung Dang",
     nameJa: "李盛堂(イソンダン)", nameZh: "李盛堂",
     cuisine: "베이커리", cuisineEn: "Bakery", cuisineJa: "ベーカリー", cuisineZh: "烘焙店", rating: 4.5,
@@ -1159,6 +1171,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 68, region: "제주시", category: "food",
+    naverPlaceId: "11840561",
     name: "돈사돈", nameEn: "Donsadon",
     nameJa: "トンサドン", nameZh: "豚亲家烤肉",
     cuisine: "제주흑돼지", cuisineEn: "Jeju black pork BBQ", cuisineJa: "済州黒豚焼肉", cuisineZh: "济州黑猪烤肉", rating: 4.4,
@@ -1540,6 +1553,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 85, region: "제주시", category: "market",
+    naverPlaceId: "11616005",
     name: "동문시장", nameEn: "Dongmun Market",
     nameJa: "東門市場", nameZh: "东门市场",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", rating: 4.3,
@@ -1650,6 +1664,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 90, region: "강남", category: "food",
+    naverPlaceId: "11718583",
     name: "삼원가든", nameEn: "Samwon Garden",
     nameJa: "サムウォンガーデン", nameZh: "三园花园烤肉",
     cuisine: "한우 갈비", cuisineEn: "Korean BBQ (galbi)", cuisineJa: "韓牛カルビ", cuisineZh: "韩牛烤排骨", rating: 4.4,
@@ -1681,6 +1696,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 91, region: "강남", category: "food", solo: true, spice: 1,
+    naverPlaceId: "20694317",
     name: "농민백암순대 강남본점", nameEn: "Nongmin Baegam Sundae",
     nameJa: "ノンミン白岩スンデ", nameZh: "农民白岩血肠汤",
     cuisine: "순대국밥", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクッパ", cuisineZh: "血肠汤饭", rating: 4.3,
@@ -1801,6 +1817,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 95, region: "신정동", category: "food", solo: true, spice: 1, themes: ["hansik"],
+    naverPlaceId: "11725097",
     name: "함양집", nameEn: "Hamyangjip",
     nameJa: "ハミャンジプ", nameZh: "咸阳家",
     cuisine: "소고기국밥·육회", cuisineEn: "Beef gukbap & yukhoe", cuisineJa: "牛肉クッパ・ユッケ", cuisineZh: "牛肉汤饭·生牛肉", rating: 4.4,
@@ -2100,6 +2117,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 105, region: "속초", category: "food", solo: true, spice: 1,
+    naverPlaceId: "31329578",
     name: "만석닭강정", nameEn: "Manseok Dakgangjeong",
     nameJa: "マンソクタッカンジョン", nameZh: "万石炸鸡块",
     cuisine: "닭강정", cuisineEn: "Dakgangjeong (sweet crispy chicken)", cuisineJa: "タッカンジョン", cuisineZh: "炸鸡块", rating: 4.3,
@@ -2189,6 +2207,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 108, region: "강릉", category: "food", solo: true, spice: 2,
+    naverPlaceId: "11859878",
     name: "동화가든", nameEn: "Donghwa Garden",
     nameJa: "トンファガーデン", nameZh: "东华花园",
     cuisine: "짬뽕순두부", cuisineEn: "Jjamppong sundubu (spicy seafood tofu stew)", cuisineJa: "チャンポンスンドゥブ", cuisineZh: "什锦海鲜嫩豆腐", rating: 4.4,
@@ -2458,6 +2477,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 118, region: "춘천", category: "food", spice: 2,
+    naverPlaceId: "15044682",
     name: "춘천 명동 닭갈비골목", nameEn: "Chuncheon Myeongdong Dakgalbi Alley",
     nameJa: "春川明洞タッカルビ横丁", nameZh: "春川明洞辣炒鸡排街",
     cuisine: "춘천 닭갈비", cuisineEn: "Chuncheon dak-galbi", cuisineJa: "春川タッカルビ", cuisineZh: "春川辣炒鸡排", rating: 4.3,
@@ -2518,6 +2538,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 120, region: "속초", category: "food", solo: true, spice: 1,
+    naverPlaceId: "12028621",
     name: "청초수물회", nameEn: "Cheongchosu Mulhoe",
     nameJa: "チョンチョス水膾(ムルフェ)", nameZh: "青草水凉拌生鱼",
     cuisine: "물회", cuisineEn: "Mulhoe (cold raw-fish soup)", cuisineJa: "ムルフェ(水膾)", cuisineZh: "凉拌生鱼汤", rating: 4.4,
@@ -3427,6 +3448,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 150, region: "을지로", category: "food", solo: true, awards: ["michelin_bib"],
+    naverPlaceId: "11679381",
     name: "우래옥", nameEn: "Woo Lae Oak",
     nameJa: "ウレオク", nameZh: "又来屋",
     cuisine: "평양냉면", cuisineEn: "Pyongyang naengmyeon (cold noodles)", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", rating: 4.4,
@@ -4062,6 +4084,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 175, region: "나주", category: "food",
+    naverPlaceId: "12777945",
     name: "나주곰탕 하얀집", nameEn: "Naju Gomtang Hayanjip",
     nameJa: "羅州コムタン ハヤンチプ", nameZh: "罗州牛骨汤 白家",
     cuisine: "나주곰탕", cuisineEn: "Naju gomtang (clear beef-bone soup)", cuisineJa: "羅州コムタン", cuisineZh: "罗州牛骨汤", rating: 4.6,
@@ -5385,6 +5408,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 229, region: "종로", category: "food", solo: true,
+    naverPlaceId: "1707416833",
     name: "을지면옥", nameEn: "Euljimyeonok",
     nameJa: "ウルジミョノク", nameZh: "乙支面屋",
     cuisine: "평양냉면", cuisineEn: "Pyongyang-style cold noodles", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", rating: 4.5,
@@ -6971,6 +6995,7 @@ export const SEED_RESTAURANTS = [
   // ───────── 원래부터 얇던 지역 보강 3차: 수도권·충청·인천 (2026-07-21, 6차) ─────────
   {
     id: 293, region: "명동", category: "food", solo: true, awards: ["baengnyeon", "michelin_bib"],
+    naverPlaceId: "11679353",
     name: "하동관 명동본점", nameEn: "Hadongkwan Myeongdong",
     nameJa: "河東館 明洞本店", nameZh: "河东馆 明洞本店",
     cuisine: "곰탕", cuisineEn: "Gomtang (beef bone & brisket soup)", cuisineJa: "コムタン", cuisineZh: "牛骨牛肉汤", rating: 4.6,
