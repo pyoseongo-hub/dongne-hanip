@@ -1863,6 +1863,30 @@ function MenuTile({ item, lang, onOpen }) {
   );
 }
 
+// 쿠팡이츠식 메뉴 행: 왼쪽 이름·설명·💬언급 수, 오른쪽 정사각 사진 (상세 화면용, 사용자 요청 2026-07-22)
+function MenuRow({ item, lang, onOpen }) {
+  const name = loc(item, "name", lang);
+  const summary = loc(item, "summary", lang);
+  return (
+    <button onClick={() => onOpen(item)} className="w-full text-left flex items-center" style={{ gap: 12, padding: "12px 0", background: "transparent", border: "none", borderBottom: `1px solid ${COLORS.border}` }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13.5, fontWeight: 800, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{name}</div>
+        <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontFamily: "'Noto Sans KR', sans-serif" }}>{summary}</p>
+        <span className="flex items-center" style={{ gap: 3, marginTop: 5, fontSize: 10, color: COLORS.gray, fontFamily: "'IBM Plex Mono', monospace" }}>💬 {item.mentionCount}</span>
+      </div>
+      <div className="relative shrink-0" style={{ width: 84, height: 84, borderRadius: 14, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
+        <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <div className="absolute flex items-center justify-center" style={{ bottom: 5, right: 5, width: 18, height: 18, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 11, lineHeight: 1 }}>›</div>
+      </div>
+    </button>
+  );
+}
+
+// 쿠팡이츠식 섹션 구분 띠 — 좌우 여백(20px)을 뚫고 화면 끝까지 이어지는 옅은 띠
+function SectionGap() {
+  return <div aria-hidden="true" style={{ height: 8, background: COLORS.soft, margin: "22px -20px" }} />;
+}
+
 function MenuDetailScreen({ item, restaurant, lang, onClose }) {
   const t = STRINGS[lang];
   const name = loc(item, "name", lang);
@@ -1992,30 +2016,66 @@ function DetailScreen({ r, onBack, lang }) {
         {r.awards && r.awards.length > 0 && (
           <div style={{ marginBottom: 12 }}><AwardBadges awards={r.awards} lang={lang} /></div>
         )}
-        {r.station && (
-          <div className="flex items-center" style={{ gap: 7, marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
-            <span style={{ fontSize: 14 }}>🚇</span>
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>
-              {loc(r.station, "name", lang)} <span style={{ color: COLORS.pink }}>({loc(r.station, "line", lang)})</span>
-            </span>
-            <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginLeft: "auto" }}>{t.nearestStation}</span>
-          </div>
-        )}
-        {r.solo && (
-          <div className="flex items-center" style={{ gap: 7, marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
-            <span style={{ fontSize: 14 }}>🍽️</span>
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{soloLabel(lang)}</span>
-          </div>
-        )}
-        {r.spice > 0 && (
-          <div style={{ marginBottom: 10, borderRadius: 12, padding: "9px 13px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
-            <div className="flex items-center" style={{ gap: 7 }}>
-              <span style={{ fontSize: 13 }}>{"🌶️".repeat(r.spice)}</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{spiceLabel(r.spice, lang)}</span>
+        {/* 쿠팡이츠식 정보 카드(사용자 요청 2026-07-22): 역·혼밥·매운맛 정보와 지도 버튼을
+            한 카드에 모으고, 항목 사이는 얇은 구분선으로 정돈 */}
+        <div style={{ marginBottom: 12, borderRadius: 16, padding: "2px 14px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+          {r.station && (
+            <div className="flex items-center" style={{ gap: 8, padding: "11px 0", borderBottom: `1px solid ${COLORS.border}` }}>
+              <span style={{ fontSize: 14 }}>🚇</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>
+                {loc(r.station, "name", lang)} <span style={{ color: COLORS.pink }}>({loc(r.station, "line", lang)})</span>
+              </span>
+              <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginLeft: "auto" }}>{t.nearestStation}</span>
             </div>
-            <p style={{ margin: "3px 0 0", fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
+          )}
+          {r.solo && (
+            <div className="flex items-center" style={{ gap: 8, padding: "11px 0", borderBottom: `1px solid ${COLORS.border}` }}>
+              <span style={{ fontSize: 14 }}>🍽️</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{soloLabel(lang)}</span>
+            </div>
+          )}
+          {r.spice > 0 && (
+            <div style={{ padding: "11px 0", borderBottom: `1px solid ${COLORS.border}` }}>
+              <div className="flex items-center" style={{ gap: 8 }}>
+                <span style={{ fontSize: 13 }}>{"🌶️".repeat(r.spice)}</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{spiceLabel(r.spice, lang)}</span>
+              </div>
+              <p style={{ margin: "3px 0 0", fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
+            </div>
+          )}
+          {/* 한국 내 장소 정확도는 네이버 지도가 가장 좋으므로 모든 언어에서 네이버가 기본.
+              구글 지도는 네이버 앱이 없는 사용자를 위한 보조 링크로 제공한다. */}
+          <div className="flex" style={{ gap: 8, padding: "11px 0 4px" }}>
+            <button
+              onClick={() => openNaverMap(r.name + " " + r.region, "search")}
+              className="flex items-center justify-center"
+              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.paper, border: `1px solid ${COLORS.border}` }}
+            >
+              <span style={{ fontSize: 13 }}>📍</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
+            </button>
+            <button
+              onClick={() => openNaverMap(r.name + " " + r.region, "route")}
+              className="flex items-center justify-center"
+              style={{ flex: 1.3, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
+            >
+              <span style={{ fontSize: 13 }}>🚇</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? t.directions : t.transitDirections}</span>
+            </button>
           </div>
-        )}
+          {!isKo && (
+            <p style={{ textAlign: "center", fontSize: 10, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", margin: "2px 0 4px" }}>
+              {t.naverTip || STRINGS.en.naverTip}
+            </p>
+          )}
+          <a
+            href={gmapsTransit}
+            target="_blank" rel="noopener noreferrer"
+            style={{ display: "block", textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", padding: "2px 0 10px" }}
+          >
+            🌐 {t.googleMapView}
+          </a>
+        </div>
         {r.booking && (
           <div style={{ marginBottom: 10, borderRadius: 12, padding: "10px 13px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
             <div className="flex items-center" style={{ gap: 6, marginBottom: 3 }}>
@@ -2025,38 +2085,6 @@ function DetailScreen({ r, onBack, lang }) {
             <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, lineHeight: 1.6, color: COLORS.ink }}>{loc(r.booking, "note", lang)}</p>
           </div>
         )}
-        {/* 한국 내 장소 정확도는 네이버 지도가 가장 좋으므로 모든 언어에서 네이버가 기본.
-            구글 지도는 네이버 앱이 없는 사용자를 위한 보조 링크로 제공한다. */}
-        <div className="flex" style={{ gap: 8, marginBottom: 8 }}>
-          <button
-            onClick={() => openNaverMap(r.name + " " + r.region, "search")}
-            className="flex items-center justify-center"
-            style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
-          >
-            <span style={{ fontSize: 13 }}>📍</span>
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
-          </button>
-          <button
-            onClick={() => openNaverMap(r.name + " " + r.region, "route")}
-            className="flex items-center justify-center"
-            style={{ flex: 1.3, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
-          >
-            <span style={{ fontSize: 13 }}>🚇</span>
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? t.directions : t.transitDirections}</span>
-          </button>
-        </div>
-        {!isKo && (
-          <p style={{ textAlign: "center", fontSize: 10, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 6 }}>
-            {t.naverTip || STRINGS.en.naverTip}
-          </p>
-        )}
-        <a
-          href={gmapsTransit}
-          target="_blank" rel="noopener noreferrer"
-          style={{ display: "block", textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", marginBottom: 22 }}
-        >
-          🌐 {t.googleMapView}
-        </a>
 
         {/* 전통시장에만: 결제·이용 안내 (현금·카드·모바일페이·온누리상품권).
             내용이 6줄로 길어 기본은 접어두고, 필요한 사람이 눌러서 펼쳐 본다. */}
@@ -2079,18 +2107,20 @@ function DetailScreen({ r, onBack, lang }) {
 
         {r.menu && r.menu.length > 0 && (
           <React.Fragment>
-            <div className="flex items-center justify-between" style={{ marginBottom: 10 }}>
+            <SectionGap />
+            <div className="flex items-center justify-between" style={{ marginBottom: 2 }}>
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.menuTitle}</span>
               <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.menuHint}</span>
             </div>
-            <div className="flex" style={{ gap: 12, overflowX: "auto", marginBottom: 10, paddingBottom: 4 }}>
-              {r.menu.map((item) => <MenuTile key={item.id} item={item} lang={lang} onOpen={setMenuItem} />)}
+            {/* 쿠팡이츠식 메뉴 목록: 왼쪽 이름·설명, 오른쪽 사진 (사용자 요청) */}
+            <div className="flex flex-col" style={{ marginBottom: 12 }}>
+              {r.menu.map((item) => <MenuRow key={item.id} item={item} lang={lang} onOpen={setMenuItem} />)}
             </div>
             {/* 실제 메뉴 사진·가격은 저작권 문제 없이 네이버 페이지에서 보도록 안내 (사용자 결정) */}
             <button
               onClick={() => openNaverMap(r.name + " " + r.region, "search")}
               className="flex items-center justify-center w-full"
-              style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginBottom: 26, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
+              style={{ gap: 7, borderRadius: 14, padding: "11px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
             >
               <span style={{ fontSize: 13 }}>📷</span>
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{menuNaverLabel(lang)}</span>
@@ -2098,39 +2128,43 @@ function DetailScreen({ r, onBack, lang }) {
           </React.Fragment>
         )}
 
+        <SectionGap />
         <div className="flex items-center" style={{ gap: 8, marginBottom: 8 }}>
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.summaryTitle}</span>
           <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{t.mentionedCount(fmtCount(r.blogCount), fmtCount(r.ytCount))}</span>
         </div>
-        <div style={{ marginBottom: t.dataNote ? 8 : 24, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+        <div style={{ marginBottom: t.dataNote ? 8 : 0, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
           <ClampText text={displaySummary} lang={lang} lines={5} style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink }} />
         </div>
         {t.dataNote && (
-          <p style={{ marginBottom: 24, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
+          <p style={{ marginBottom: 0, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
         )}
 
         {/* 실제 유튜브 영상 목록 (유튜브 키가 연결돼 데이터가 있을 때만 표시).
             예전의 예시(가짜) 인플루언서 목록을 실제 영상으로 대체. */}
         {r.videos && r.videos.length > 0 && (
           <React.Fragment>
+            <SectionGap />
             <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
               <span style={{ color: COLORS.pink, fontSize: 13 }}>▶</span>
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.influencerTitle}</span>
             </div>
-            <div className="flex flex-col" style={{ gap: 8, marginBottom: 24 }}>
+            <div className="flex flex-col" style={{ gap: 8 }}>
               {/* 구독자(팔로워) 많은 채널 순으로 정렬해서 보여준다 (사용자 결정) */}
               {[...r.videos].sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0)).map((v, i) => <VideoChip key={i} video={v} />)}
             </div>
           </React.Fragment>
         )}
 
+        <SectionGap />
         <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.faqTitle}</span>
         </div>
-        <div className="flex flex-col" style={{ gap: 8, marginBottom: 24 }}>
+        <div className="flex flex-col" style={{ gap: 8 }}>
           {r.faqs.map((f, i) => <FaqItem key={i} faq={f} />)}
         </div>
 
+        <SectionGap />
         <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.sourcesTitle}</span>
         </div>
