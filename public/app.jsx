@@ -2286,16 +2286,50 @@ function isPictogram(src) {
   return !src || src.startsWith("/img/");
 }
 
+// 메뉴 항목의 가격·매움·1인분 표시 (사용자 요청 2026-07-22)
+function menuPriceText(price, lang) {
+  if (price == null) return null;
+  if (typeof price !== "number") return price; // "시가" 같은 문자열 그대로
+  return lang === "ko" ? price.toLocaleString() + "원" : "₩" + price.toLocaleString();
+}
+const MENU_SOLO_LABELS = { ko: "1인분 가능", en: "Solo OK", ja: "一人前OK", zh: "可点一人份", zhTW: "可點一人份", es: "1 ración OK", fr: "Portion solo OK", de: "Einzelportion OK", vi: "Gọi 1 phần OK", th: "สั่ง 1 ที่ได้", ru: "Порция на 1", id: "Porsi 1 OK" };
+const MENU_PRICE_NOTES = { ko: "· 가격은 변동될 수 있어요", en: "· Prices may vary", ja: "· 価格は変動する場合があります", zh: "· 价格可能变动", zhTW: "· 價格可能變動", es: "· Los precios pueden variar", fr: "· Les prix peuvent varier", de: "· Preise können variieren", vi: "· Giá có thể thay đổi", th: "· ราคาอาจเปลี่ยนแปลง", ru: "· Цены могут меняться", id: "· Harga dapat berubah" };
+// 매움·1인분 작은 칩 묶음 — 목록 줄과 팝업에서 함께 쓴다
+function MenuChips({ item, lang }) {
+  if (!item.spice && !item.solo) return null;
+  return (
+    <span className="inline-flex items-center" style={{ gap: 5, marginTop: 4 }}>
+      {item.spice > 0 && (
+        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: "rgba(224,49,73,0.08)", color: "#E03149", fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(Math.min(item.spice, 3))}</span>
+      )}
+      {item.solo && (
+        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {MENU_SOLO_LABELS[lang] || MENU_SOLO_LABELS.en}</span>
+      )}
+    </span>
+  );
+}
+
 function MenuRow({ item, lang, onOpen }) {
   const name = loc(item, "name", lang);
   const summary = loc(item, "summary", lang);
   const hasPhoto = !isPictogram(item.image);
+  const priceText = menuPriceText(item.price, lang);
   return (
     <button onClick={() => onOpen(item)} className="w-full text-left flex items-center" style={{ gap: 12, padding: "12px 0", background: "transparent", border: "none", borderBottom: `1px solid ${COLORS.border}` }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13.5, fontWeight: 800, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{name}</div>
-        <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontFamily: "'Noto Sans KR', sans-serif" }}>{summary}</p>
-        <span className="flex items-center" style={{ gap: 3, marginTop: 5, fontSize: 10, color: COLORS.gray, fontFamily: "'IBM Plex Mono', monospace" }}>💬 {item.mentionCount}</span>
+        <div className="flex items-baseline justify-between" style={{ gap: 8 }}>
+          <span style={{ fontSize: 13.5, fontWeight: 800, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", minWidth: 0 }}>{name}</span>
+          {priceText && <span className="shrink-0" style={{ fontSize: 12.5, fontWeight: 800, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{priceText}</span>}
+        </div>
+        {summary && (
+          <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, lineHeight: 1.5, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", fontFamily: "'Noto Sans KR', sans-serif" }}>{summary}</p>
+        )}
+        <div className="flex items-center" style={{ gap: 7 }}>
+          <MenuChips item={item} lang={lang} />
+          {item.mentionCount > 0 && (
+            <span className="flex items-center" style={{ gap: 3, marginTop: 4, fontSize: 10, color: COLORS.gray, fontFamily: "'IBM Plex Mono', monospace" }}>💬 {item.mentionCount}</span>
+          )}
+        </div>
       </div>
       {hasPhoto ? (
         <div className="relative shrink-0" style={{ width: 84, height: 84, borderRadius: 14, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
@@ -2332,12 +2366,22 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
           <img src={item.image} alt={name} style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
         )}
         <p style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 2 }}>{restaurantName}</p>
-        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
           <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 17, color: COLORS.ink }}>{name}</span>
-          <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{item.mentionCount}{t.mentionUnit}</span>
+          {menuPriceText(item.price, lang) && (
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14, color: COLORS.pink }}>{menuPriceText(item.price, lang)}</span>
+          )}
+          {item.mentionCount > 0 && (
+            <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{item.mentionCount}{t.mentionUnit}</span>
+          )}
         </div>
-        <p style={{ fontSize: 11, fontWeight: 700, color: COLORS.pink, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 8 }}>{t.menuReviewTitle}</p>
-        <p style={{ marginBottom: 16, borderRadius: 16, padding: 14, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, lineHeight: 1.7, color: COLORS.ink, background: COLORS.soft }}>{summary}</p>
+        <div style={{ marginBottom: 12 }}><MenuChips item={item} lang={lang} /></div>
+        {summary && (
+          <React.Fragment>
+            <p style={{ fontSize: 11, fontWeight: 700, color: COLORS.pink, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 8 }}>{t.menuReviewTitle}</p>
+            <p style={{ marginBottom: 16, borderRadius: 16, padding: 14, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, lineHeight: 1.7, color: COLORS.ink, background: COLORS.soft }}>{summary}</p>
+          </React.Fragment>
+        )}
         {/* 이 메뉴의 실제 사진: 네이버 이미지 검색으로 연결 (검색은 한국어 이름이 정확해서
             화면 언어와 무관하게 한국어 가게명+메뉴명으로 검색한다) */}
         <a
@@ -2593,9 +2637,13 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
               )}
             </div>
             {/* 쿠팡이츠식 메뉴 목록: 왼쪽 이름·설명, 오른쪽 사진 (사용자 요청) */}
-            <div className="flex flex-col" style={{ marginBottom: 12 }}>
+            <div className="flex flex-col" style={{ marginBottom: 4 }}>
               {r.menu.map((item) => <MenuRow key={item.id} item={item} lang={lang} onOpen={setMenuItem} />)}
             </div>
+            {/* 가격이 표시된 메뉴가 있으면 변동 가능 안내 (가격은 수집 시점 기준) */}
+            {r.menu.some((m) => m.price != null) && (
+              <p style={{ margin: "0 0 12px", fontSize: 10, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textAlign: "right" }}>{MENU_PRICE_NOTES[lang] || MENU_PRICE_NOTES.en}</p>
+            )}
             {/* 실제 메뉴 사진·가격은 저작권 문제 없이 네이버 페이지에서 보도록 안내 (사용자 결정) */}
             <button
               onClick={() => openNaverMenuPage(r)}
