@@ -457,6 +457,23 @@ const REGION_BTN_LABELS = {
 };
 function regionBtnLabel(lang) { return REGION_BTN_LABELS[lang] || REGION_BTN_LABELS.en; }
 
+// 찜 목록이 비었을 때 안내 문구 — 12개 언어 (쿠팡이츠식 찜 기능, 사용자 요청 2026-07-22)
+const FAV_EMPTY_LABELS = {
+  ko: "아직 찜한 맛집이 없어요. 카드의 ♥를 눌러 저장하세요.",
+  en: "No favorites yet — tap ♥ on a card to save it.",
+  ja: "まだお気に入りがありません。カードの♥をタップして保存。",
+  zh: "还没有收藏。点击卡片上的♥即可保存。",
+  zhTW: "還沒有收藏。點擊卡片上的♥即可儲存。",
+  es: "Aún no hay favoritos. Toca ♥ en una tarjeta para guardar.",
+  fr: "Aucun favori. Touchez ♥ sur une carte pour l'enregistrer.",
+  de: "Noch keine Favoriten. Tippe auf ♥, um zu speichern.",
+  vi: "Chưa có mục yêu thích. Nhấn ♥ trên thẻ để lưu.",
+  th: "ยังไม่มีรายการโปรด แตะ ♥ บนการ์ดเพื่อบันทึก",
+  ru: "Пока нет избранного. Нажмите ♥ на карточке.",
+  id: "Belum ada favorit. Ketuk ♥ pada kartu untuk menyimpan.",
+};
+function favEmptyLabel(lang) { return FAV_EMPTY_LABELS[lang] || FAV_EMPTY_LABELS.en; }
+
 // 인기순 정렬 라벨 (블로그 언급 순 / 유튜브 언급 순) — 12개 언어
 // 각 정렬 버튼은 해당 서비스의 상징색을 써서 직관적으로 알아보게 한다(사용자 요청):
 // 블로그 = 네이버 초록(#03C75A), 유튜브 = 유튜브 빨강(#FF0000)
@@ -1924,7 +1941,8 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
   // attributionPos "top": 상세 화면처럼 사진 아래쪽에 다른 요소(제목 카드)가 겹칠 때
   // 촬영자 표기를 사진 위쪽으로 올려 가려지지 않게 한다.
-  const posStyle = attributionPos === "top" ? { top: 12 } : { bottom: 5 };
+  // "top"일 때는 상세 화면 우상단 ♥ 버튼과 겹치지 않게 왼쪽으로 비켜 놓는다
+  const posStyle = attributionPos === "top" ? { top: 21, right: 58 } : { bottom: 5 };
   return (
     <div className="relative" style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
       <img src={src} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
@@ -1938,7 +1956,7 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
   );
 }
 
-function RestaurantCard({ r, onOpen, showRegion, lang }) {
+function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
@@ -1948,9 +1966,16 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
       <div className="relative">
         <ThumbBox src={r.image} alt={displayName} radius={14} attribution={r.photoAttribution} />
         <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
-        <div className="absolute flex items-center justify-center" style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: "var(--float)" }}>
-          <span style={{ fontSize: 13 }}>♡</span>
-        </div>
+        {/* 찜 버튼 — 카드 열기와 겹치지 않게 클릭 전파를 막는다 (카드가 button이라 span으로 처리) */}
+        <span
+          role="button"
+          aria-label="favorite"
+          onClick={(e) => { e.stopPropagation(); onToggleFav(r.id); }}
+          className="absolute flex items-center justify-center"
+          style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: fav ? COLORS.pink : "var(--float)", cursor: "pointer" }}
+        >
+          <span style={{ fontSize: 13, color: fav ? "#fff" : COLORS.ink }}>{fav ? "♥" : "♡"}</span>
+        </span>
       </div>
       <div style={{ padding: "10px 2px 0" }}>
         <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 16, color: COLORS.ink }}>{displayName}</span>
@@ -1983,7 +2008,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang }) {
   );
 }
 
-function DetailScreen({ r, onBack, lang }) {
+function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
@@ -2003,6 +2028,8 @@ function DetailScreen({ r, onBack, lang }) {
         <ThumbBox src={r.image} alt={displayName} radius={0} attribution={r.photoAttribution} attributionPos="top" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
         <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
+        {/* 찜 버튼 — 쿠팡이츠처럼 사진 우상단 (사용자 요청) */}
+        <button onClick={() => onToggleFav(r.id)} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 16, width: 34, height: 34, background: fav ? COLORS.pink : "var(--float)", color: fav ? "#fff" : COLORS.ink, border: "none", fontSize: 15 }}>{fav ? "♥" : "♡"}</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
           <div className="flex items-center justify-between">
             <div>
@@ -2183,6 +2210,18 @@ function App() {
   const [locatedRegion, setLocatedRegion] = useState(null); // 내위치 버튼으로 찾은 동네
   const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페 / 테마
   const [sortBy, setSortBy] = useState("blog"); // 인기순 정렬 기준: 블로그 / 유튜브
+  // 찜(즐겨찾기): 휴대폰(localStorage)에 저장돼 앱을 껐다 켜도 유지 — 쿠팡이츠식 (사용자 요청)
+  const [favorites, setFavorites] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("kfood-favorites") || "[]"); } catch (e) { return []; }
+  });
+  const [favOnly, setFavOnly] = useState(false); // ♥ 버튼: 찜한 곳만 모아보기
+  const toggleFavorite = (id) => {
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try { localStorage.setItem("kfood-favorites", JSON.stringify(next)); } catch (e) {}
+      return next;
+    });
+  };
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
@@ -2284,7 +2323,7 @@ function App() {
       : allRestaurants.filter((r) => r.region === region);
   // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
   const sortKey = sortBy === "youtube" ? "ytCount" : "blogCount";
-  const list = base.filter(byCategory).slice().sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
+  const list = base.filter(byCategory).filter((r) => !favOnly || favorites.includes(r.id)).slice().sort((a, b) => (b[sortKey] || 0) - (a[sortKey] || 0));
   // 현재 선택된 동이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
   const currentCity = REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0];
   const cityDongs = region === "all" ? [] : currentCity.districts.flatMap((d) => d.dongs);
@@ -2403,6 +2442,15 @@ function App() {
             </React.Fragment>
           )}
           <div style={{ flex: 1, minWidth: 8 }} />
+          {/* ♥ 찜 모아보기 — 누르면 찜한 곳만 목록에 표시 (쿠팡이츠식) */}
+          <button
+            onClick={() => setFavOnly(!favOnly)}
+            title="♥"
+            className="shrink-0 flex items-center justify-center"
+            style={{ width: 30, height: 30, borderRadius: 999, background: favOnly ? COLORS.pink : COLORS.soft, border: `1px solid ${favOnly ? COLORS.pink : COLORS.border}`, color: favOnly ? "#fff" : COLORS.pink, fontSize: 14, padding: 0 }}
+          >
+            {favOnly ? "♥" : "♡"}
+          </button>
           {/* '인기순' 라벨은 한 줄 폭을 아끼려고 생략 — 알약 이름(블로그순·유튜브순)만으로 의미 전달 */}
           {SORT_OPTIONS.map((o) => (
             <button
@@ -2463,16 +2511,16 @@ function App() {
               </p>
             )}
             {list.length === 0 ? (
-              <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray }}>
-                {isSearching ? t.noResults : t.noRegionData}
+              <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray, padding: "0 20px", lineHeight: 1.6 }}>
+                {favOnly ? favEmptyLabel(lang) : isSearching ? t.noResults : t.noRegionData}
               </p>
             ) : (
-              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all"} lang={lang} />)
+              list.map((r) => <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all"} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />)
             )}
           </React.Fragment>
         )}
       </div>
-      {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} />}
+      {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} fav={favorites.includes(selected.id)} onToggleFav={toggleFavorite} />}
       {guideOpen && <ArrivalGuideScreen lang={lang} onClose={() => setGuideOpen(false)} />}
       {regionOpen && (
         <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setRegionOpen(false)}>
