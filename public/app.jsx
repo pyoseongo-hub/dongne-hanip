@@ -2238,6 +2238,7 @@ const STRINGS = {
 const COLORS = {
   ink: "var(--ink)", paper: "var(--paper)", soft: "var(--soft)",
   pink: "var(--pink)", pinkSoft: "var(--pink-soft)", gray: "var(--gray)", border: "var(--border)",
+  scallion: "var(--scallion)",
 };
 
 // 테마 자동 감지: 저장된 선택 → 기기의 다크모드 설정 순서
@@ -3343,9 +3344,16 @@ function App() {
           {/* 로고 위, 설명 문구 아래로 세로 배치 — ✈️ 버튼과 나란히 둬도 3줄로 깨지지 않게.
               긴 언어는 한 줄로 자르고 …로 표시 (minWidth:0 + ellipsis) */}
           <div className="flex flex-col" style={{ minWidth: 0, marginRight: 10 }}>
-            <div className="flex items-baseline" style={{ gap: 4 }}>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.ink }}>K</span>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.pink }}>Food</span>
+            {/* 제목 디자인(2026-07-23): 고춧가루 레드 도장(둥근 사각) 안 흰 K + "Food" 먹색,
+                끝에 스캘리언 그린 점 — 브랜드 3색(레드·먹·파 초록)을 한 줄에 담은 워드마크 */}
+            <div className="flex items-center" style={{ gap: 7 }}>
+              <span
+                className="flex items-center justify-center shrink-0"
+                style={{ width: 27, height: 27, borderRadius: 9, background: COLORS.pink, color: "#FFF", fontFamily: "'Black Han Sans', sans-serif", fontSize: 17, lineHeight: 1, paddingTop: 2, boxShadow: "0 3px 8px rgba(218,41,28,0.35)" }}
+              >K</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.ink, letterSpacing: 0.5, lineHeight: 1 }}>
+                Food<span style={{ color: COLORS.scallion }}>.</span>
+              </span>
             </div>
             <span style={{ fontSize: 10, color: COLORS.gray, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", marginTop: 1 }}>{t.tagline}</span>
           </div>
