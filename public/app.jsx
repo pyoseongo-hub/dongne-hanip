@@ -305,6 +305,10 @@ const REGION_COORDS = {
   양산: { lat: 35.4870, lng: 129.0640 },
   진해: { lat: 35.1470, lng: 128.6580 },
   우도: { lat: 33.4940, lng: 126.9650 },
+  보광동: { lat: 37.5265, lng: 126.9997 },
+  신사동: { lat: 37.5203, lng: 127.0203 },
+  원서동: { lat: 37.5797, lng: 126.9880 },
+  장성: { lat: 35.3019, lng: 126.7847 },
   삼산동: { lat: 35.5384, lng: 129.3114 },
   장생포: { lat: 35.5019, lng: 129.3874 },
   일산동: { lat: 35.4966, lng: 129.4310 },
@@ -391,6 +395,7 @@ const REGION_LABELS = {
     지례: "Jirye", 금오산: "Geumosan", 상주: "Sangju", 밀양: "Miryang", 하동: "Hadong",
     남해: "Namhae", 함안: "Haman", 거제: "Geoje", 창녕: "Changnyeong", 양산: "Yangsan",
     진해: "Jinhae", 우도: "Udo Island", 남대문: "Namdaemun", 한남동: "Hannam-dong",
+        보광동: "Bogwang-dong", 신사동: "Sinsa-dong", 원서동: "Wonseo-dong", 장성: "Jangseong",
     삼산동: "Samsan-dong", 장생포: "Jangsaengpo", 일산동: "Ilsan-dong", 의령: "Uiryeong", 함양: "Hamyang", 산청: "Sancheong", 합천: "Hapcheon", "고성(경남)": "Goseong (Gyeongnam)", 거창: "Geochang", 나성동: "Naseong-dong", 용현동: "Yonghyeon-dong", 숭의동: "Sungui-dong", 소래포구: "Soraepogu", 백령도: "Baengnyeongdo",
     개항로: "Gaehang-ro", 영종도: "Yeongjongdo", 부평: "Bupyeong", 주안: "Juan", 옥련동: "Ongnyeon-dong",
     화평동: "Hwapyeong-dong", 강화: "Ganghwa", 교동도: "Gyodongdo", 계양: "Gyeyang", 달동: "Dal-dong",
@@ -461,6 +466,7 @@ const REGION_LABELS = {
     지례: "知礼", 금오산: "金烏山", 상주: "尚州", 밀양: "密陽", 하동: "河東",
     남해: "南海", 함안: "咸安", 거제: "巨済", 창녕: "昌寧", 양산: "梁山",
     진해: "鎮海", 우도: "牛島", 남대문: "南大門", 한남동: "漢南洞",
+        보광동: "普光洞", 신사동: "新沙洞", 원서동: "苑西洞", 장성: "長城",
     삼산동: "三山洞", 장생포: "長生浦", 일산동: "日山洞", 의령: "宜寧", 함양: "咸陽", 산청: "山清", 합천: "陝川", "고성(경남)": "固城", 거창: "居昌", 나성동: "羅城洞", 용현동: "龍現洞", 숭의동: "崇義洞", 소래포구: "蘇萊浦口", 백령도: "白翎島",
     개항로: "開港路", 영종도: "永宗島", 부평: "富平", 주안: "朱安", 옥련동: "玉蓮洞",
     화평동: "花平洞", 강화: "江華", 교동도: "喬桐島", 계양: "桂陽", 달동: "達洞",
@@ -531,6 +537,7 @@ const REGION_LABELS = {
     지례: "知礼", 금오산: "金乌山", 상주: "尚州", 밀양: "密阳", 하동: "河东",
     남해: "南海", 함안: "咸安", 거제: "巨济", 창녕: "昌宁", 양산: "梁山",
     진해: "镇海", 우도: "牛岛", 남대문: "南大门", 한남동: "汉南洞",
+        보광동: "普光洞", 신사동: "新沙洞", 원서동: "苑西洞", 장성: "长城",
     삼산동: "三山洞", 장생포: "长生浦", 일산동: "日山洞", 의령: "宜宁", 함양: "咸阳", 산청: "山清", 합천: "陕川", "고성(경남)": "固城", 거창: "居昌", 나성동: "罗城洞", 용현동: "龙现洞", 숭의동: "崇义洞", 소래포구: "苏莱浦口", 백령도: "白翎岛",
     개항로: "开港路", 영종도: "永宗岛", 부평: "富平", 주안: "朱安", 옥련동: "玉莲洞",
     화평동: "花平洞", 강화: "江华", 교동도: "乔桐岛", 계양: "桂阳", 달동: "达洞",
@@ -601,6 +608,7 @@ const REGION_LABELS = {
     지례: "知禮", 금오산: "金烏山", 상주: "尚州", 밀양: "密陽", 하동: "河東",
     남해: "南海", 함안: "咸安", 거제: "巨濟", 창녕: "昌寧", 양산: "梁山",
     진해: "鎮海", 우도: "牛島", 남대문: "南大門", 한남동: "漢南洞",
+        보광동: "普光洞", 신사동: "新沙洞", 원서동: "苑西洞", 장성: "長城",
     삼산동: "三山洞", 장생포: "長生浦", 일산동: "日山洞", 의령: "宜寧", 함양: "咸陽", 산청: "山清", 합천: "陝川", "고성(경남)": "固城", 거창: "居昌", 나성동: "羅城洞", 용현동: "龍現洞", 숭의동: "崇義洞", 소래포구: "蘇萊浦口", 백령도: "白翎島",
     개항로: "開港路", 영종도: "永宗島", 부평: "富平", 주안: "朱安", 옥련동: "玉蓮洞",
     화평동: "花平洞", 강화: "江華", 교동도: "喬桐島", 계양: "桂陽", 달동: "達洞",
@@ -837,10 +845,10 @@ const REGION_TREE = [
       { name: "성동구", nameEn: "Seongdong-gu", nameJa: "城東区", nameZh: "城东区", nameZhTW: "城東區", dongs: ["성수동"] },
       { name: "마포구", nameEn: "Mapo-gu", nameJa: "麻浦区", nameZh: "麻浦区", nameZhTW: "麻浦區", dongs: ["연남동", "망원동", "홍대", "공덕", "성산동", "용강동"] },
       { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["을지로", "명동", "남대문", "남산", "신당동", "장충동", "오장동", "다동", "필동"] },
-      { name: "종로구", nameEn: "Jongno-gu", nameJa: "鍾路区", nameZh: "钟路区", nameZhTW: "鍾路區", dongs: ["종로", "통인동", "삼청동", "동대문", "독립문"] },
+      { name: "종로구", nameEn: "Jongno-gu", nameJa: "鍾路区", nameZh: "钟路区", nameZhTW: "鍾路區", dongs: ["종로", "통인동", "삼청동", "원서동", "동대문", "독립문"] },
       { name: "동대문구", nameEn: "Dongdaemun-gu", nameJa: "東大門区", nameZh: "东大门区", nameZhTW: "東大門區", dongs: ["제기동", "용두동"] },
-      { name: "강남구", nameEn: "Gangnam-gu", nameJa: "江南区", nameZh: "江南区", nameZhTW: "江南區", dongs: ["강남", "청담", "압구정", "논현동"] },
-      { name: "용산구", nameEn: "Yongsan-gu", nameJa: "龍山区", nameZh: "龙山区", nameZhTW: "龍山區", dongs: ["이태원", "한남동", "서울역", "삼각지", "남영동", "용문동"] },
+      { name: "강남구", nameEn: "Gangnam-gu", nameJa: "江南区", nameZh: "江南区", nameZhTW: "江南區", dongs: ["강남", "청담", "압구정", "논현동", "신사동"] },
+      { name: "용산구", nameEn: "Yongsan-gu", nameJa: "龍山区", nameZh: "龙山区", nameZhTW: "龍山區", dongs: ["이태원", "한남동", "서울역", "삼각지", "남영동", "용문동", "보광동"] },
       { name: "송파구", nameEn: "Songpa-gu", nameJa: "松坡区", nameZh: "松坡区", nameZhTW: "松坡區", dongs: ["잠실"] },
       { name: "영등포구", nameEn: "Yeongdeungpo-gu", nameJa: "永登浦区", nameZh: "永登浦区", nameZhTW: "永登浦區", dongs: ["영등포", "여의도", "양평동"] },
       { name: "서대문구", nameEn: "Seodaemun-gu", nameJa: "西大門区", nameZh: "西大门区", nameZhTW: "西大門區", dongs: ["신촌", "연희동"] },
@@ -1019,6 +1027,7 @@ const REGION_TREE = [
       { name: "진도군", nameEn: "Jindo-gun", nameJa: "珍島郡", nameZh: "珍岛郡", nameZhTW: "珍島郡", dongs: ["진도"] },
       { name: "고흥군", nameEn: "Goheung-gun", nameJa: "高興郡", nameZh: "高兴郡", nameZhTW: "高興郡", dongs: ["과역"] },
       { name: "완도군", nameEn: "Wando-gun", nameJa: "莞島郡", nameZh: "莞岛郡", nameZhTW: "莞島郡", dongs: ["완도"] },
+      { name: "장성군", nameEn: "Jangseong-gun", nameJa: "長城郡", nameZh: "长城郡", nameZhTW: "長城郡", dongs: ["장성"] },
     ] },
   { key: "gyeongbuk", name: "경상북도", nameEn: "Gyeongsangbuk-do", nameJa: "慶尚北道", nameZh: "庆尚北道",
     districts: [
@@ -2369,12 +2378,12 @@ function compactSubs(n) {
 
 // 실제 유튜브 영상 한 개를 보여주는 칩 (예전 '인플루언서' 칩 대체).
 // 유튜버 채널 이름을 크게, 영상 제목을 작게, 구독자 수 배지, 누르면 실제 유튜브로 이동.
-function VideoChip({ video }) {
+function VideoChip({ video, featured }) {
   const subs = compactSubs(video.subscriberCount);
   return (
     <a href={video.url} target="_blank" rel="noopener noreferrer"
-      className="flex items-center w-full" style={{ gap: 10, borderRadius: 16, padding: "10px 12px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}>
-      <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 13 }}>▶</span>
+      className="flex items-center w-full" style={{ gap: 10, borderRadius: 16, padding: "10px 12px", background: featured ? COLORS.pinkSoft : COLORS.paper, border: featured ? `2px solid ${COLORS.pink}` : `1px solid ${COLORS.border}`, textDecoration: "none" }}>
+      <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 13 }}>{featured ? "📺" : "▶"}</span>
       <div style={{ minWidth: 0, flex: 1 }}>
         {video.channel && (
           <div className="flex items-center" style={{ gap: 6 }}>
@@ -3135,7 +3144,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
 
         {/* 실제 유튜브 영상 목록 (유튜브 키가 연결돼 데이터가 있을 때만 표시).
             예전의 예시(가짜) 인플루언서 목록을 실제 영상으로 대체. */}
-        {r.videos && r.videos.length > 0 && (
+        {(r.featuredVideo || (r.videos && r.videos.length > 0)) && (
           <React.Fragment>
             <SectionGap />
             <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
@@ -3143,8 +3152,12 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.influencerTitle}</span>
             </div>
             <div className="flex flex-col" style={{ gap: 8 }}>
+              {/* 방송(어서와 한국은 처음이지 등) 공식 클립은 항상 맨 위에 고정 (사용자 요청 2026-07-23) */}
+              {r.featuredVideo && (
+                <VideoChip featured video={{ url: r.featuredVideo.url, title: r.featuredVideo.title, channel: r.featuredVideo.show || "어서와 한국은 처음이지?" }} />
+              )}
               {/* 구독자(팔로워) 많은 채널 순으로 정렬해서 보여준다 (사용자 결정) */}
-              {[...r.videos].sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0)).map((v, i) => <VideoChip key={i} video={v} />)}
+              {r.videos && [...r.videos].sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0)).filter((v) => !r.featuredVideo || v.url !== r.featuredVideo.url).map((v, i) => <VideoChip key={i} video={v} />)}
             </div>
           </React.Fragment>
         )}
