@@ -2400,6 +2400,37 @@ function VideoChip({ video, featured }) {
   );
 }
 
+// 유튜브 URL에서 영상 ID를 뽑는다 (watch?v=, youtu.be, shorts 형태 지원)
+function ytVideoId(url) {
+  const m = String(url || "").match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+  return m ? m[1] : null;
+}
+
+// 방송('어서와 한국은 처음이지' 등) 공식 클립 배너 — 유튜브 목록 맨 위 고정 (시안 B, 2026-07-23 사용자 결정)
+// 썸네일은 영상 ID로 유튜브 공식 썸네일 주소를 만들어 쓰므로 별도 저장이 필요 없다.
+function FeaturedVideoBanner({ video, lang }) {
+  const vid = ytVideoId(video.url);
+  const thumb = vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : null;
+  return (
+    <a href={video.url} target="_blank" rel="noopener noreferrer" className="relative w-full"
+      style={{ display: "block", borderRadius: 16, overflow: "hidden", border: `2px solid ${COLORS.pink}`, textDecoration: "none", background: "#2A2726", minHeight: 64 }}>
+      {thumb && (
+        <img src={thumb} alt="" loading="lazy"
+          style={{ width: "100%", aspectRatio: "16/7", objectFit: "cover", display: "block" }}
+          onError={(e) => { e.currentTarget.style.display = "none"; }} />
+      )}
+      <div className="absolute" style={{ inset: 0, background: "linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.75))" }} />
+      <span className="absolute" style={{ top: 10, left: 12, background: "rgba(218,41,28,0.95)", color: "#fff", fontSize: 10, fontWeight: 900, borderRadius: 999, padding: "3px 10px", fontFamily: "'Noto Sans KR', sans-serif" }}>
+        ▶ {lang === "ko" ? "방송 클립" : "TV CLIP"}
+      </span>
+      <div className="absolute" style={{ left: 12, right: 12, bottom: 9, color: "#fff" }}>
+        <div style={{ fontSize: 12.5, fontWeight: 900, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.show || "어서와 한국은 처음이지?"}</div>
+        <div style={{ fontSize: 11, opacity: 0.85, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontFamily: "'Noto Sans KR', sans-serif" }}>{video.title}</div>
+      </div>
+    </a>
+  );
+}
+
 function FaqItem({ faq }) {
   const [open, setOpen] = useState(false);
   return (
@@ -3153,9 +3184,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             </div>
             <div className="flex flex-col" style={{ gap: 8 }}>
               {/* 방송(어서와 한국은 처음이지 등) 공식 클립은 항상 맨 위에 고정 (사용자 요청 2026-07-23) */}
-              {r.featuredVideo && (
-                <VideoChip featured video={{ url: r.featuredVideo.url, title: r.featuredVideo.title, channel: r.featuredVideo.show || "어서와 한국은 처음이지?" }} />
-              )}
+              {r.featuredVideo && <FeaturedVideoBanner video={r.featuredVideo} lang={lang} />}
               {/* 구독자(팔로워) 많은 채널 순으로 정렬해서 보여준다 (사용자 결정) */}
               {r.videos && [...r.videos].sort((a, b) => (b.subscriberCount || 0) - (a.subscriberCount || 0)).filter((v) => !r.featuredVideo || v.url !== r.featuredVideo.url).map((v, i) => <VideoChip key={i} video={v} />)}
             </div>
