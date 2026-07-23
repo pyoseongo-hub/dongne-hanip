@@ -671,6 +671,60 @@ function sortText(key, lang) {
   return tbl[key] || SORT_LABELS.en[key];
 }
 
+// 언급 수(✎블로그·▶유튜브)가 무슨 뜻인지 설명하는 ⓘ 시트 내용 — 12개 언어.
+// 실제 코드 기준: blogCount=네이버+다음 블로그 검색 결과 개수, ytCount=유튜브 검색 결과 개수.
+const MENTION_INFO = {
+  ko: { title: "언급 수란?", intro: "각 가게가 온라인에서 얼마나 많이 다뤄졌는지 보여주는 참고 지표예요. 우리가 매긴 점수가 아니라, 검색 서비스가 알려주는 대략적인 개수입니다.",
+    blog: "네이버·다음 블로그에서 그 가게 이름으로 검색했을 때 나오는 블로그 글의 대략적인 전체 개수예요.",
+    youtube: "유튜브에서 그 가게 이름으로 검색했을 때 나오는 관련 영상의 대략적인 전체 개수예요. (정치인·대통령이 나온 영상은 목록에서 제외돼요.)",
+    note: "정확한 개수가 아닌 대략치라 순위 비교용으로만 참고하세요. 새로 추가된 동네 식당은 아직 집계 전이라 0으로 보일 수 있어요." },
+  en: { title: "What are mention counts?", intro: "A rough reference for how much each place is talked about online. Not our own rating — these are approximate counts reported by search services.",
+    blog: "The approximate total number of blog posts that appear when the place name is searched on Naver and Daum blogs.",
+    youtube: "The approximate total number of related videos that appear when the place name is searched on YouTube. (Videos featuring politicians are excluded from the list.)",
+    note: "These are approximations, not exact counts — use them only for rough ranking. Newly added local spots may show 0 before they're tallied." },
+  ja: { title: "言及数とは?", intro: "各店がオンラインでどれだけ話題になっているかの参考指標です。当アプリの評価ではなく、検索サービスが示すおおよその件数です。",
+    blog: "NAVER・Daumのブログで店名を検索したときに出るブログ記事のおおよその総件数です。",
+    youtube: "YouTubeで店名を検索したときに出る関連動画のおおよその総数です。(政治家が映る動画はリストから除外されます。)",
+    note: "正確な件数ではなく概算なので、順位の目安としてご参照ください。新規追加した店は集計前で0と表示される場合があります。" },
+  zh: { title: "提及数是什么?", intro: "反映每家店在网上被讨论程度的参考指标。这不是我们的评分,而是搜索服务提供的大致数量。",
+    blog: "在Naver和Daum博客搜索该店名时出现的博客文章的大致总数。",
+    youtube: "在YouTube搜索该店名时出现的相关视频的大致总数。(含政治人物的视频会从列表中排除。)",
+    note: "这是大致数量而非精确值,仅供排名参考。新增的社区小店在统计前可能显示为0。" },
+  zhTW: { title: "提及數是什麼?", intro: "反映每家店在網路上被討論程度的參考指標。這不是我們的評分,而是搜尋服務提供的大致數量。",
+    blog: "在Naver和Daum部落格搜尋該店名時出現的部落格文章的大致總數。",
+    youtube: "在YouTube搜尋該店名時出現的相關影片的大致總數。(含政治人物的影片會從清單中排除。)",
+    note: "這是大致數量而非精確值,僅供排名參考。新增的社區小店在統計前可能顯示為0。" },
+  es: { title: "¿Qué son las menciones?", intro: "Una referencia aproximada de cuánto se habla de cada lugar en internet. No es nuestra valoración: son cifras aproximadas de los buscadores.",
+    blog: "El número total aproximado de publicaciones de blog que aparecen al buscar el nombre del local en los blogs de Naver y Daum.",
+    youtube: "El número total aproximado de vídeos relacionados que aparecen al buscar el nombre en YouTube. (Se excluyen de la lista los vídeos con políticos.)",
+    note: "Son aproximaciones, no cifras exactas; úsalas solo como referencia de ranking. Los sitios recién añadidos pueden mostrar 0." },
+  fr: { title: "Que sont les mentions ?", intro: "Un repère approximatif de la popularité en ligne de chaque adresse. Ce n'est pas notre note : ce sont des chiffres approximatifs des moteurs de recherche.",
+    blog: "Le nombre total approximatif d'articles de blog qui apparaissent en cherchant le nom du lieu sur les blogs Naver et Daum.",
+    youtube: "Le nombre total approximatif de vidéos liées qui apparaissent en cherchant le nom sur YouTube. (Les vidéos avec des politiciens sont exclues de la liste.)",
+    note: "Ce sont des approximations, pas des chiffres exacts ; à utiliser comme repère de classement. Les nouvelles adresses peuvent afficher 0." },
+  de: { title: "Was sind Erwähnungen?", intro: "Ein grober Anhaltspunkt, wie viel online über einen Ort gesprochen wird. Keine eigene Bewertung – es sind ungefähre Zahlen der Suchdienste.",
+    blog: "Die ungefähre Gesamtzahl der Blogbeiträge, die bei der Suche nach dem Namen in Naver- und Daum-Blogs erscheinen.",
+    youtube: "Die ungefähre Gesamtzahl verwandter Videos, die bei der Suche nach dem Namen auf YouTube erscheinen. (Videos mit Politikern werden aus der Liste ausgeschlossen.)",
+    note: "Es sind Näherungswerte, keine exakten Zahlen – nur zur groben Einordnung. Neu hinzugefügte Orte können 0 anzeigen." },
+  vi: { title: "Lượt nhắc là gì?", intro: "Chỉ số tham khảo về mức độ được nói đến của mỗi quán trên mạng. Không phải điểm của chúng tôi mà là số lượng ước tính từ dịch vụ tìm kiếm.",
+    blog: "Tổng số bài blog ước tính hiện ra khi tìm tên quán trên blog Naver và Daum.",
+    youtube: "Tổng số video liên quan ước tính hiện ra khi tìm tên quán trên YouTube. (Video có chính trị gia bị loại khỏi danh sách.)",
+    note: "Đây là số ước tính, không chính xác tuyệt đối — chỉ dùng để so sánh thứ hạng. Quán mới thêm có thể hiển thị 0." },
+  th: { title: "จำนวนการกล่าวถึงคืออะไร?", intro: "ตัวชี้วัดคร่าว ๆ ว่าร้านนั้นถูกพูดถึงบนออนไลน์มากแค่ไหน ไม่ใช่คะแนนของเรา แต่เป็นจำนวนโดยประมาณจากบริการค้นหา",
+    blog: "จำนวนโพสต์บล็อกโดยประมาณที่ปรากฏเมื่อค้นชื่อร้านบนบล็อก Naver และ Daum",
+    youtube: "จำนวนวิดีโอที่เกี่ยวข้องโดยประมาณที่ปรากฏเมื่อค้นชื่อร้านบน YouTube (วิดีโอที่มีนักการเมืองจะถูกคัดออกจากรายการ)",
+    note: "เป็นค่าประมาณ ไม่ใช่ตัวเลขที่แม่นยำ ใช้เพื่อเทียบอันดับเท่านั้น ร้านที่เพิ่งเพิ่มอาจแสดง 0" },
+  ru: { title: "Что такое упоминания?", intro: "Примерный ориентир того, насколько о заведении говорят в сети. Это не наша оценка, а приблизительные числа от поисковых сервисов.",
+    blog: "Примерное общее число блог-постов, которые появляются при поиске названия в блогах Naver и Daum.",
+    youtube: "Примерное общее число связанных видео при поиске названия на YouTube. (Видео с политиками исключаются из списка.)",
+    note: "Это приблизительные, а не точные числа — используйте только для сравнения рейтинга. Новые места могут показывать 0." },
+  id: { title: "Apa itu jumlah sebutan?", intro: "Acuan kasar seberapa banyak setiap tempat dibicarakan online. Bukan penilaian kami, melainkan perkiraan jumlah dari layanan pencarian.",
+    blog: "Perkiraan total postingan blog yang muncul saat nama tempat dicari di blog Naver dan Daum.",
+    youtube: "Perkiraan total video terkait yang muncul saat nama tempat dicari di YouTube. (Video berisi politisi dikecualikan dari daftar.)",
+    note: "Ini perkiraan, bukan angka pasti — gunakan hanya untuk perbandingan peringkat. Tempat yang baru ditambahkan mungkin menampilkan 0." },
+};
+function mentionInfoText(lang) { return MENTION_INFO[lang] || MENTION_INFO.en; }
+
 // 다국어 필드 선택: nameJa/nameZh처럼 언어별 필드가 있으면 쓰고, 없으면 영어→한국어 순으로 대체
 function loc(obj, field, lang) {
   if (!obj) return "";
@@ -3071,6 +3125,7 @@ function App() {
   const [selected, setSelected] = useState(null);
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
+  const [mentionInfo, setMentionInfo] = useState(false); // 언급 수 설명 시트 (ⓘ)
   const [guideOpen, setGuideOpen] = useState(false); // ✈️ 공항 도착 가이드 열림 여부
   const [catOpen, setCatOpen] = useState(false); // 카테고리 격자 시트 열림 여부('전체'를 누르면 열림)
   const [regionOpen, setRegionOpen] = useState(false); // 지역 선택 시트 열림 여부
@@ -3348,6 +3403,15 @@ function App() {
               {sortText(o.key, lang)}
             </button>
           ))}
+          {/* ⓘ 언급 수(블로그·유튜브) 설명 — 정렬 기준 옆에 두어 맥락이 맞음 */}
+          <button
+            onClick={() => setMentionInfo(true)}
+            title="?"
+            className="shrink-0 flex items-center justify-center"
+            style={{ width: 30, height: 30, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontSize: 13, fontWeight: 700, padding: 0 }}
+          >
+            ⓘ
+          </button>
         </div>
 
         {/* 지역을 고른 경우에만 동네 칩 줄이 따로 나타난다 — 한 줄 전체를 써서 칩이 넉넉히 보임 */}
@@ -3616,6 +3680,32 @@ function App() {
               >
                 G Google Maps
               </a>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* 언급 수 설명 시트 (ⓘ) — 블로그·유튜브 기준을 12개 언어로 안내 */}
+      {mentionInfo && (
+        <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setMentionInfo(false)}>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute overflow-y-auto"
+            style={{ left: 0, right: 0, bottom: 0, maxHeight: "82%", background: COLORS.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: "20px 20px 28px" }}
+          >
+            <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 16 }} />
+            <p style={{ fontWeight: 800, fontSize: 16, color: COLORS.ink, margin: "0 0 8px", fontFamily: "'Noto Sans KR', sans-serif" }}>ⓘ {mentionInfoText(lang).title}</p>
+            <p style={{ fontSize: 12.5, color: COLORS.gray, lineHeight: 1.65, margin: "0 0 16px", fontFamily: "'Noto Sans KR', sans-serif" }}>{mentionInfoText(lang).intro}</p>
+            <div style={{ borderRadius: 14, padding: "13px 15px", background: COLORS.soft, marginBottom: 10 }}>
+              <p style={{ fontWeight: 800, fontSize: 13, color: "#03C75A", margin: "0 0 5px", fontFamily: "'Noto Sans KR', sans-serif" }}>✎ {sortText("blog", lang)}</p>
+              <p style={{ fontSize: 12.5, color: COLORS.ink, lineHeight: 1.6, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>{mentionInfoText(lang).blog}</p>
+            </div>
+            <div style={{ borderRadius: 14, padding: "13px 15px", background: COLORS.soft, marginBottom: 14 }}>
+              <p style={{ fontWeight: 800, fontSize: 13, color: "#FF0000", margin: "0 0 5px", fontFamily: "'Noto Sans KR', sans-serif" }}>▶ {sortText("youtube", lang)}</p>
+              <p style={{ fontSize: 12.5, color: COLORS.ink, lineHeight: 1.6, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>{mentionInfoText(lang).youtube}</p>
+            </div>
+            <div className="flex" style={{ gap: 8, borderRadius: 14, padding: "12px 14px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+              <span style={{ fontSize: 13, flexShrink: 0 }}>💡</span>
+              <p style={{ fontSize: 11.5, color: COLORS.ink, lineHeight: 1.6, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>{mentionInfoText(lang).note}</p>
             </div>
           </div>
         </div>
