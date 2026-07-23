@@ -675,13 +675,13 @@ function sortText(key, lang) {
 // 실제 코드 기준: blogCount=네이버+다음 블로그 검색 결과 개수, ytCount=유튜브 검색 결과 개수.
 const MENTION_INFO = {
   ko: { title: "언급 수란?", intro: "각 가게가 온라인에서 얼마나 많이 다뤄졌는지 보여주는 참고 지표예요. 우리가 매긴 점수가 아니라, 검색 서비스가 알려주는 대략적인 개수입니다.",
-    blog: "네이버·다음 블로그에서 그 가게 이름으로 검색했을 때 나오는 블로그 글의 대략적인 전체 개수예요.",
+    blog: "네이버·다음 블로그 글 개수예요. 협찬·체험단 글이 섞이므로 '일반'과 '협찬 추정'으로 나눠 보여줘요. 협찬 추정은 글 제목·요약에서 '협찬·제공받아' 같은 표시를 찾아 추정한 값이라 정확하진 않고, 계속 정교해집니다. 순위 정렬은 '일반' 수 기준이라 광고로 순위가 부풀지 않아요.",
     youtube: "유튜브에서 그 가게 이름으로 검색했을 때 나오는 관련 영상의 대략적인 전체 개수예요. (정치인·대통령이 나온 영상은 목록에서 제외돼요.)",
-    note: "정확한 개수가 아닌 대략치라 순위 비교용으로만 참고하세요. 새로 추가된 동네 식당은 아직 집계 전이라 0으로 보일 수 있어요." },
+    note: "정확한 개수가 아닌 대략치라 순위 비교용으로만 참고하세요. 광고에 흔들리지 않는 가장 믿을 지표는 우리가 직접 교차검증한 🔴🟢⚫ 등급입니다. 새로 추가된 동네 식당은 아직 집계 전이라 0으로 보일 수 있어요." },
   en: { title: "What are mention counts?", intro: "A rough reference for how much each place is talked about online. Not our own rating — these are approximate counts reported by search services.",
-    blog: "The approximate total number of blog posts that appear when the place name is searched on Naver and Daum blogs.",
+    blog: "The number of Naver/Daum blog posts. Since sponsored posts are mixed in, we split it into 'Organic' and 'Est. sponsored'. The sponsored estimate comes from ad-disclosure keywords in post titles/snippets, so it's approximate and keeps improving. Ranking uses the Organic count so ads don't inflate it.",
     youtube: "The approximate total number of related videos that appear when the place name is searched on YouTube. (Videos featuring politicians are excluded from the list.)",
-    note: "These are approximations, not exact counts — use them only for rough ranking. Newly added local spots may show 0 before they're tallied." },
+    note: "These are approximations, not exact counts — use them only for rough ranking. The most ad-proof signal is our own cross-verified 🔴🟢⚫ grade. Newly added local spots may show 0 before they're tallied." },
   ja: { title: "言及数とは?", intro: "各店がオンラインでどれだけ話題になっているかの参考指標です。当アプリの評価ではなく、検索サービスが示すおおよその件数です。",
     blog: "NAVER・Daumのブログで店名を検索したときに出るブログ記事のおおよその総件数です。",
     youtube: "YouTubeで店名を検索したときに出る関連動画のおおよその総数です。(政治家が映る動画はリストから除外されます。)",
@@ -724,6 +724,35 @@ const MENTION_INFO = {
     note: "Ini perkiraan, bukan angka pasti — gunakan hanya untuk perbandingan peringkat. Tempat yang baru ditambahkan mungkin menampilkan 0." },
 };
 function mentionInfoText(lang) { return MENTION_INFO[lang] || MENTION_INFO.en; }
+
+// 블로그 언급을 "일반 / 협찬(추정)"으로 나눠 보여주는 라벨 — 12개 언어.
+const BLOG_SPLIT_LABELS = {
+  ko: { organic: "일반", sponsored: "협찬 추정" }, en: { organic: "Organic", sponsored: "Est. sponsored" },
+  ja: { organic: "一般", sponsored: "PR推定" }, zh: { organic: "普通", sponsored: "疑似广告" },
+  zhTW: { organic: "一般", sponsored: "疑似廣告" }, es: { organic: "Orgánico", sponsored: "Patroc. est." },
+  fr: { organic: "Naturel", sponsored: "Sponso. est." }, de: { organic: "Organisch", sponsored: "Gesponsert (gesch.)" },
+  vi: { organic: "Tự nhiên", sponsored: "PR ước tính" }, th: { organic: "ทั่วไป", sponsored: "คาดว่าสปอนเซอร์" },
+  ru: { organic: "Обычные", sponsored: "Реклама (оц.)" }, id: { organic: "Organik", sponsored: "Perkiraan bersponsor" },
+};
+function blogSplitLabel(lang) { return BLOG_SPLIT_LABELS[lang] || BLOG_SPLIT_LABELS.en; }
+// 블로그 언급을 일반/협찬으로 쪼갠 칩 묶음. blogSponsored가 null이면(추정 불가) 일반만 표시.
+function BlogSplitChips({ r, lang }) {
+  const organic = r.blogOrganic != null ? r.blogOrganic : r.blogCount;
+  const sponsored = r.blogSponsored;
+  const L = blogSplitLabel(lang);
+  return (
+    <span className="inline-flex items-center" style={{ gap: 5, flexWrap: "wrap" }}>
+      <span style={{ borderRadius: 999, padding: "2px 8px", fontSize: 10, fontWeight: 700, background: "rgba(3,199,90,0.12)", color: "#03836A", fontFamily: "'Noto Sans KR', sans-serif" }}>
+        ✎ {L.organic} {fmtCount(organic)}
+      </span>
+      {sponsored != null && sponsored > 0 && (
+        <span style={{ borderRadius: 999, padding: "2px 8px", fontSize: 10, fontWeight: 700, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>
+          {L.sponsored} ~{fmtCount(sponsored)}
+        </span>
+      )}
+    </span>
+  );
+}
 
 // 다국어 필드 선택: nameJa/nameZh처럼 언어별 필드가 있으면 쓰고, 없으면 영어→한국어 순으로 대체
 function loc(obj, field, lang) {
@@ -2785,7 +2814,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
     <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16, ...(GRADE_COLORS[r.grade] ? { border: `3.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
       <div className="relative">
         <ThumbBox src={r.image} alt={displayName} radius={14} attribution={r.photoAttribution} />
-        <StampBadge blogCount={r.blogCount} ytCount={r.ytCount} lang={lang} />
+        <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} />
         {/* 등급 칩 — 사진 좌하단 (좌상단은 언급 수, 우상단은 찜 버튼이 차지) */}
         {GRADE_COLORS[r.grade] && (
           <span className="absolute" style={{ bottom: 10, left: 10, borderRadius: 999, padding: "3px 10px", fontSize: 10, fontWeight: 900, background: GRADE_COLORS[r.grade], color: "#fff", fontFamily: "'Noto Sans KR', sans-serif", boxShadow: "0 2px 6px rgba(0,0,0,0.25)" }}>
@@ -2835,7 +2864,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
   );
 }
 
-function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
+function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
@@ -3019,9 +3048,12 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav }) {
         )}
 
         <SectionGap />
-        <div className="flex items-center" style={{ gap: 8, marginBottom: 8 }}>
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.summaryTitle}</span>
-          <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{t.mentionedCount(fmtCount(r.blogCount), fmtCount(r.ytCount))}</span>
+          {/* 블로그는 일반/협찬(추정)으로 나눠 표시, 유튜브는 그대로 (사용자 요청 2026-07-23) */}
+          <BlogSplitChips r={r} lang={lang} />
+          <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: "rgba(255,0,0,0.08)", color: "#FF0000" }}>▶ {fmtCount(r.ytCount)}</span>
+          <button onClick={onShowMentionInfo} style={{ width: 20, height: 20, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontSize: 11, fontWeight: 700, padding: 0 }}>ⓘ</button>
         </div>
         <div style={{ marginBottom: t.dataNote ? 8 : 0, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
           <ClampText text={displaySummary} lang={lang} lines={5} style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink }} />
@@ -3251,10 +3283,11 @@ function App() {
         ? allRestaurants.filter((r) => cityDongSet.has(r.region))
         : allRestaurants.filter((r) => r.region === region);
   // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
-  const sortKey = sortBy === "youtube" ? "ytCount" : "blogCount";
+  // 블로그순 정렬은 협찬을 뺀 '일반 언급 수'(blogOrganic) 기준 — 광고로 순위가 부풀지 않게 (사용자 요청)
+  const sortVal = (x) => sortBy === "youtube" ? (x.ytCount || 0) : (x.blogOrganic != null ? x.blogOrganic : (x.blogCount || 0));
   // 등급 우선 정렬(레드>그린>블랙>수집 중), 같은 등급 안에서는 인기순
   const list = base.filter(byCategory).filter((r) => !favOnly || favorites.includes(r.id)).slice().sort((a, b) =>
-    ((GRADE_WEIGHT[b.grade] || 0) - (GRADE_WEIGHT[a.grade] || 0)) || ((b[sortKey] || 0) - (a[sortKey] || 0)));
+    ((GRADE_WEIGHT[b.grade] || 0) - (GRADE_WEIGHT[a.grade] || 0)) || (sortVal(b) - sortVal(a)));
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
@@ -3501,7 +3534,7 @@ function App() {
           </React.Fragment>
         )}
       </div>
-      {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} fav={favorites.includes(selected.id)} onToggleFav={toggleFavorite} />}
+      {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} fav={favorites.includes(selected.id)} onToggleFav={toggleFavorite} onShowMentionInfo={() => setMentionInfo(true)} />}
       {guideOpen && <ArrivalGuideScreen lang={lang} onClose={() => setGuideOpen(false)} />}
       {regionOpen && (
         <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setRegionOpen(false)}>

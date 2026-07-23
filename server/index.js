@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
+import { sponsoredRatio, splitCounts } from "./blog-ads.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
 import { placesConfigured } from "./google-places.js";
@@ -119,9 +120,11 @@ async function enrichRestaurant(seed) {
   let daum = null; // 다음(카카오) 블로그
   let yt = null;
 
+  // 협찬 비율 추정을 위해 표본을 넉넉히(각 25건) 받는다 — API 호출 수는 그대로(1회),
+  // 응답만 커진다. sort는 sim/accuracy라 상위 관련 글 위주 표본이라 협찬 비율 추정에 적합.
   if (naverConfigured()) {
     try {
-      blog = await searchBlog(query, 5);
+      blog = await searchBlog(query, 25);
       lastSuccess.naver = new Date().toISOString();
     } catch (err) {
       console.error(`[네이버 검색 실패] ${query}:`, err.message);
@@ -130,7 +133,7 @@ async function enrichRestaurant(seed) {
   }
   if (kakaoConfigured()) {
     try {
-      daum = await searchDaumBlog(query, 5);
+      daum = await searchDaumBlog(query, 25);
       lastSuccess.kakao = new Date().toISOString();
     } catch (err) {
       console.error(`[다음 검색 실패] ${query}:`, err.message);
@@ -199,6 +202,15 @@ async function enrichRestaurant(seed) {
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
     blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
+    // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
+    // ratio를 못 구하면(표본 부족·API 없음) blogSponsored=null → 화면에서 협찬 수 미표시.
+    ...(() => {
+      if (!anyBlog) return { blogOrganic: fallback.blogCount, blogSponsored: null };
+      const sample = [...(blog ? blog.items : []), ...(daum ? daum.items : [])];
+      const ratio = sponsoredRatio(sample);
+      const { organic, sponsored } = splitCounts((blog ? blog.total : 0) + (daum ? daum.total : 0), ratio);
+      return { blogOrganic: organic, blogSponsored: sponsored };
+    })(),
     ytCount: ytCount !== null ? ytCount : fallback.ytCount,
     sources: sources.length > 0 ? sources : fallback.sources,
     live: { blog: anyBlog, youtube: hasYt },
