@@ -128,6 +128,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 5, grade: "red", region: "을지로", category: "food",
+    naverPlaceId: "13492518",
     name: "만선호프", nameEn: "Manseon Hof",
     nameJa: "マンソンホフ", nameZh: "满船啤酒屋",
     cuisine: "호프", cuisineEn: "Beer & anju", cuisineJa: "ビアホール", cuisineZh: "啤酒屋", rating: 4.5,
@@ -1581,6 +1582,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 83, grade: "red", region: "동성로", category: "market",
+    naverPlaceId: "12764360",
     name: "서문시장", nameEn: "Seomun Market",
     nameJa: "西門市場", nameZh: "西门市场",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", rating: 4.3,
@@ -1865,6 +1867,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 94, grade: "red", region: "병천", category: "food", solo: true, spice: 1, themes: ["hansik"],
+    naverPlaceId: "11711553",
     name: "청화집", nameEn: "Cheonghwajip",
     nameJa: "チョンファジプ", nameZh: "青华家",
     cuisine: "병천순대국밥", cuisineEn: "Byeongcheon sundae-guk", cuisineJa: "並川スンデクッパ", cuisineZh: "并川血肠汤饭", rating: 4.3,
@@ -2139,6 +2142,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 103, grade: "red", region: "여수", category: "food", solo: true, spice: 1,
+    naverPlaceId: "11814567",
     name: "두꺼비게장", nameEn: "Dukkeobi Gejang",
     nameJa: "トゥッコビ・ケジャン", nameZh: "蟾蜍蟹酱",
     cuisine: "게장백반", cuisineEn: "Gejang (marinated crab) set", cuisineJa: "カンジャンケジャン定食", cuisineZh: "蟹酱套餐", rating: 4.3,
@@ -2415,6 +2419,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 113, grade: "red", region: "수원", category: "food",
+    naverPlaceId: "11567981",
     bigThree: [{ title: "수원 3대 왕갈비", titleEn: "Suwon's Big 3 King Galbi" }],
     name: "가보정", nameEn: "Gabojeong",
     nameJa: "カボジョン", nameZh: "佳宝亭",
@@ -3330,6 +3335,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 143, grade: "red", region: "고기동", category: "food", solo: true, spice: 1,
+    naverPlaceId: "31186578",
     name: "고기리막국수", nameEn: "Gogiri Makguksu",
     nameJa: "コギリマッククス", nameZh: "古基里荞麦面",
     cuisine: "들기름막국수", cuisineEn: "Perilla-oil buckwheat noodles", cuisineJa: "エゴマ油マッククス", cuisineZh: "紫苏油荞麦面", rating: 4.5,
@@ -3425,6 +3431,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 146, grade: "red", region: "제주시", category: "food", solo: true, spice: 1,
+    naverPlaceId: "13418405",
     name: "우진해장국", nameEn: "Woojin Haejangguk",
     nameJa: "ウジンヘジャンクク", nameZh: "友珍解酒汤",
     cuisine: "고사리육개장", cuisineEn: "Gosari yukgaejang (bracken beef soup)", cuisineJa: "ワラビユッケジャン", cuisineZh: "蕨菜牛肉汤", rating: 4.4,
@@ -3516,6 +3523,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     id: 149, grade: "red", region: "강릉", category: "food", spice: 2,
+    naverPlaceId: "15305467",
     name: "엄지네포장마차", nameEn: "Eomjinae Pojangmacha",
     nameJa: "オムジネ屋台", nameZh: "拇指大排档",
     cuisine: "꼬막비빔밥", cuisineEn: "Cockle bibimbap", cuisineJa: "赤貝ビビンバ", cuisineZh: "血蛤拌饭", rating: 4.4,
