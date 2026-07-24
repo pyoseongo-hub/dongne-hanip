@@ -17491,10 +17491,6 @@ export const SEED_RESTAURANTS = [
     summaryEn: "One of the last keepers of Ganghwa's jeotguk-galbi — pork ribs simmered clear with the island's famous salted shrimp — in an old local diner by Yongheunggung Park.",
     menu: [], fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 대전·충북·전북 (5)
-  { id: 1007, grade: "red", region: "신성동", category: "food", name: "숯골원냉면", nameEn: "Sutgol Won Naengmyeon", cuisine: "평양식 꿩냉면", cuisineEn: "Pyongyang-style cold noodles", rating: 4.2, station: "대덕연구단지", image: "/img/sutgol-won?e=🍜",
-    summary: "숯골원냉면은 실향민이 대전 숯골에 정착하며 뿌리내린 닭육수·동치미 기반의 평양식 냉면으로, 대전의 향토음식으로 꼽힌다. 평양 모란봉냉면에서 이어져 1954년 대전에 자리 잡은 뒤 4대째 가업을 잇는 70년 노포다.",
-    summaryEn: "A fourth-generation Pyongyang naengmyeon house rooted in Daejeon's Sutgol since 1954, tracing its recipe to Moranbong in Pyongyang — chicken-and-dongchimi broth in the refugee tradition.",
-    menu: [], fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1008, grade: "green", region: "서문동", category: "food", name: "상주올갱이집", nameEn: "Sangju Olgaengijip", cuisine: "올갱이해장국", cuisineEn: "Freshwater snail hangover soup", rating: 4.2, station: "청주 서문시장", image: "/img/sangju-olgaengi?e=🍲",
     summary: "올갱이국은 무심천과 대청호 일대 맑은 물에서 잡은 다슬기를 된장과 부추·아욱에 끓여내는 충북의 대표 향토음식이다. 상주올갱이집은 1977년 경향신문에도 언급된 서문시장 올갱이국의 중심으로, 2대째 잇는 청주 최고참 노포다.",
     summaryEn: "The senior house of Cheongju's olgaengi-guk scene at Seomun Market, mentioned in newspapers as far back as 1977 and now run by the founder's daughter.",
