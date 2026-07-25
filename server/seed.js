@@ -18935,4 +18935,36 @@ export const SEED_RESTAURANTS = [
     summary: "이름 그대로 갈비를 직접 재워 내는 고산지구 갈빗집. 새로 생긴 가게가 많은 동네에서 갈비 한 종목으로 자리 잡아 추천.",
     summaryEn: "A Gosan-district rib house that marinates its own galbi — a single-focus spot in a neighborhood full of new openings.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ═════ 메뉴별 채우기 3회차 · 순댓국 × 의정부 (2026-07-25) ═════
+  //  cuisine의 "순대국"이 app.jsx GENRE_RE.tang에 걸려 🍲찜·탕 탭으로 분류된다
+  //  (이번에 '순대국|순댓국'을 정규식에 추가함 — 전에는 "순대국"만 쓴 곳이 어느 탭에도 안 걸렸다).
+  //  순댓국은 1인분이 기본이라 solo: true.
+  { id: 1357, grade: "green", region: "호원동", category: "food", solo: true, name: "회룡전통순대국", nameEn: "Hoeryong Jeontong Sundae-guk", nameJa: "回龍伝統スンデクク", nameZh: "回龙传统血肠汤",
+    cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", rating: 4.8, image: "/img/hoeryong-sundae?e=🍲",
+    summary: "회룡역 쪽 호원동에서 순댓국 하나로 평이 가장 단단한 집. 아침부터 국물 한 그릇 하기 좋아 근처면 단골 삼기 좋다. 추천.",
+    summaryEn: "The steadiest-reviewed sundae-guk in Howon-dong near Hoeryong Station — a bowl of broth that works from morning on.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1358, grade: "green", region: "호원동", category: "food", solo: true, name: "우거지품은순대국 회룡역점", nameEn: "Ugeoji Pumeun Sundae-guk Hoeryong", nameJa: "ウゴジ包みスンデクク 回龍駅店", nameZh: "干白菜血肠汤 回龙站店",
+    cuisine: "우거지 순대국, 피순대", cuisineEn: "Sundae-guk with ugeoji & blood sundae", cuisineJa: "ウゴジスンデクク・血スンデ", cuisineZh: "干白菜血肠汤·血肠", image: "/img/ugeoji-sundae?e=🍲",
+    summary: "회룡역에서 1분 거리. 우거지를 넉넉히 넣은 순댓국에 피순대까지 내는 집이라 순대 좋아하면 추천. 화요일은 쉰다.",
+    summaryEn: "A minute from Hoeryong Station — sundae-guk loaded with ugeoji greens, plus blood sundae on the side. Closed Tuesdays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1359, grade: "black", region: "의정부", category: "food", solo: true, name: "장수순대국", nameEn: "Jangsu Sundae-guk", nameJa: "長寿スンデクク", nameZh: "长寿血肠汤",
+    cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", image: "/img/jangsu-sundae?e=🍲",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1360, grade: "black", region: "의정부", category: "food", solo: true, name: "다믄순대국", nameEn: "Dameun Sundae-guk", nameJa: "タムンスンデクク", nameZh: "多蕴血肠汤",
+    cuisine: "사골 순대국", cuisineEn: "Ox-bone sundae-guk", cuisineJa: "牛骨スンデクク", cuisineZh: "牛骨血肠汤", image: "/img/dameun-sundae?e=🍲",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 옛 상호 '그집순대국'에서 바뀐 곳 — 검색할 때 두 이름이 같이 나온다.
+  { id: 1361, grade: "green", region: "금오동", category: "food", solo: true, name: "그대 그리고 나 순대국", nameEn: "Geudae Geurigo Na Sundae-guk", nameJa: "クデクリゴナ スンデクク", nameZh: "你和我 血肠汤",
+    cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", rating: 5.0, image: "/img/geudae-sundae?e=🍲",
+    summary: "금오동에서 오래 '그집순대국'으로 불리다 상호를 바꾼 집. 이름이 바뀐 뒤에도 평점이 그대로라 근처면 단골 삼기 좋아 추천.",
+    summaryEn: "Long known in Geumo-dong as Geujip Sundae-guk before the rename — the ratings held steady after the sign changed.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1362, grade: "green", region: "녹양동", category: "food", solo: true, name: "우막산순대국", nameEn: "Umaksan Sundae-guk", nameJa: "ウマクサン スンデクク", nameZh: "牛幕山血肠汤",
+    cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", image: "/img/umaksan-sundae?e=🍲",
+    summary: "녹양동에서 40년 가까이 국밥을 끓여 온 노포. 동네에 고깃집은 많아도 이만큼 오래된 국밥집은 드물어 추천.",
+    summaryEn: "A Nokyang-dong old-timer that has been simmering the same soup for close to 40 years.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
