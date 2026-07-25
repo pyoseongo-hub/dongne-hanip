@@ -18836,4 +18836,14 @@ export const SEED_RESTAURANTS = [
   { id: 1343, grade: "black", region: "가능동", category: "food", name: "대패상회 가능점", nameEn: "Daepae Sanghoe Ganeung", nameJa: "テペ商会 可能店", nameZh: "薄切商会 可能店",
     cuisine: "대패삼겹살", cuisineEn: "Shaved pork belly", cuisineJa: "薄切りサムギョプサル", cuisineZh: "薄切五花肉", image: "/img/daepae-ganeung?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 삼겹살 3차: 사용자가 상호를 바로잡아 준 곳(제복이네 ✗ → 재복이네 ✓) + 같은 동오마을 한 곳 ──
+  { id: 1344, grade: "green", region: "신곡동", category: "food", name: "재복이네 솥뚜껑생삼겹살", nameEn: "Jaebogine Sotttukkeong Saeng Samgyeopsal", nameJa: "チェボギネ 釜蓋生サムギョプサル", nameZh: "在福家锅盖鲜五花肉",
+    cuisine: "솥뚜껑 생삼겹살", cuisineEn: "Cauldron-lid fresh pork belly", cuisineJa: "釜蓋生サムギョプサル", cuisineZh: "锅盖鲜五花肉", image: "/img/jaebogine?e=🥩",
+    summary: "신곡2동 동오마을의 솥뚜껑 생삼겹살집. 사장 이름을 그대로 내건 동네 가게로, 2017년부터 해마다 이웃돕기 성금을 내 온 것이 지역 신문에 실릴 만큼 동네에 뿌리내린 집이다. 근처면 단골 삼기 좋아 추천.",
+    summaryEn: "A cauldron-lid pork belly joint in Singok-dong's Dongo village, named after its owner — a fixture local enough that its yearly charity donations since 2017 make the town paper.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1345, grade: "black", region: "신곡동", category: "food", name: "동오생고기", nameEn: "Dongo Saenggogi", nameJa: "トンオ生肉", nameZh: "东梧鲜肉",
+    cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", rating: 4.3, image: "/img/dongo?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
