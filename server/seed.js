@@ -18867,4 +18867,40 @@ export const SEED_RESTAURANTS = [
   { id: 1345, grade: "black", region: "신곡동", category: "food", name: "동오생고기", nameEn: "Dongo Saenggogi", nameJa: "トンオ生肉", nameZh: "东梧鲜肉",
     cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", rating: 4.3, image: "/img/dongo?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 삼겹살 4차: 얇은 동네 메우기(2026-07-25). 고산동 1→5, 녹양동 1→2, 용현동 3→4.
+  //    ⚠️ 자일동·산곡동·낙양동은 이번에도 못 채웠다. 셋 다 시 외곽 산자락이라 상권이 없고,
+  //       검색에 걸리는 건 백숙·오리집(산곡동 545-1, 낙양동 125)뿐이라 삼겹살 회차에선 뺐다.
+  //       다른 메뉴(백숙·오리) 회차 때 이 동네들을 채우면 된다.
+
+  // ── 고산동(고산지구) ──
+  { id: 1346, grade: "green", region: "고산동", category: "food", name: "인생돼지 의정부고산점", nameEn: "Insaeng Dwaeji Uijeongbu Gosan", nameJa: "インセンドェジ 議政府高山店", nameZh: "人生猪 议政府高山店",
+    cuisine: "숙성 삼겹살, 항정살", cuisineEn: "Dry-aged pork belly & pork jowl", cuisineJa: "熟成サムギョプサル・豚トロ", cuisineZh: "熟成五花肉·猪颈肉", image: "/img/insaengdwaeji?e=🥩",
+    summary: "고산지구에서 숙성 삼겹살과 항정살을 내세운 고깃집. 평일은 저녁부터, 주말은 낮부터 연다. 신도시라 새 가게가 많은 동네에서 부위별로 고른 재미가 있어 추천.",
+    summaryEn: "A Gosan-district grill built on dry-aged pork belly and jowl — weekday evenings, weekend afternoons.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1347, grade: "green", region: "고산동", category: "food", name: "횡성생고기 고산점", nameEn: "Hoengseong Saenggogi Gosan", nameJa: "横城生肉 高山店", nameZh: "横城鲜肉 高山店",
+    cuisine: "삼겹살, 소갈비살", cuisineEn: "Pork belly & beef short rib", cuisineJa: "サムギョプサル・カルビサル", cuisineZh: "五花肉·牛肋条", image: "/img/hoengseong-gosan?e=🥩",
+    summary: "삼겹살과 소갈비살을 같이 내는 고산동 생고기집. 돼지만으로 아쉬울 때 소고기까지 한 상에 놓을 수 있어 추천.",
+    summaryEn: "A Gosan-dong grill serving pork belly alongside beef short rib — handy when pork alone won't do.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1348, grade: "black", region: "고산동", category: "food", name: "한마음정육식당 의정부고산점", nameEn: "Hanmaeum Jeongyuk Sikdang Uijeongbu Gosan", nameJa: "ハンマウム精肉食堂 議政府高山店", nameZh: "同心肉铺食堂 议政府高山店",
+    cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/hanmaeum-gosan?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 무한리필 체인이라 redExempt — 유튜브에 많이 나와도 '찾아갈 맛집'은 아니다(엉터리생고기와 같은 이유).
+  { id: 1349, grade: "black", redExempt: true, region: "고산동", category: "food", name: "화로상회 의정부고산점", nameEn: "Hwaro Sanghoe Uijeongbu Gosan", nameJa: "火炉商会 議政府高山店", nameZh: "炭炉商会 议政府高山店",
+    cuisine: "참숯 화로구이 무한리필", cuisineEn: "All-you-can-eat charcoal grill", cuisineJa: "炭火焼き食べ放題", cuisineZh: "炭火烤肉自助", image: "/img/hwaro-sanghoe?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 녹양동 ──
+  { id: 1350, grade: "black", region: "녹양동", category: "food", name: "싹쓰리솥뚜껑김치삼겹살 녹양점", nameEn: "Ssaksseuri Sotttukkeong Kimchi Samgyeopsal Nokyang", nameJa: "サクスリ 釜蓋キムチサムギョプサル 緑楊店", nameZh: "扫光锅盖泡菜五花肉 绿杨店",
+    cuisine: "김치삼겹살", cuisineEn: "Kimchi pork belly", cuisineJa: "キムチサムギョプサル", cuisineZh: "泡菜五花肉", image: "/img/ssaksseuri-nokyang?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 용현동(의정부) ──
+  { id: 1351, grade: "green", region: "용현동(의정부)", category: "food", name: "철원생고기", nameEn: "Cheorwon Saenggogi", nameJa: "鉄原生肉", nameZh: "铁原鲜肉",
+    cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", image: "/img/cheorwon?e=🥩",
+    summary: "용현동 골목의 생고기집. 이름처럼 강원 철원 쪽 고기를 내세운다. 오래 자리를 지킨 동네 고깃집이라 근처면 단골 삼기 좋아 추천.",
+    summaryEn: "A long-standing Yonghyeon-dong grill leaning on pork from Cheorwon in Gangwon.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
