@@ -58,6 +58,13 @@
   }
   body { margin: 0; background: var(--page-bg); display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: 'Noto Sans KR', sans-serif; }
   ::-webkit-scrollbar { display: none; }
+  /* 헤더 로고 — 라이트/다크용 이미지를 둘 다 넣어 두고 테마에 따라 하나만 보여준다.
+     (다크용은 짙은 갈색 잉크만 크림색으로 바꾼 것. 단청의 빨강·초록·금색은 그대로 살아 있다.)
+     JS 상태를 안 거치므로 테마를 토글하는 즉시 바뀐다. */
+  .logo-light { display: block; }
+  .logo-dark { display: none; }
+  html[data-theme="dark"] .logo-light { display: none; }
+  html[data-theme="dark"] .logo-dark { display: block; }
   /* 실제 휴대폰(좁은 화면)에서는 "폰 모양 틀" 없이 화면을 꽉 채운다.
      PC 브라우저에서는 기존처럼 가운데 폰 프레임으로 보인다. */
   @media (max-width: 500px) {

@@ -3484,10 +3484,12 @@ function App() {
           {/* 로고 위, 설명 문구 아래로 세로 배치 — ✈️ 버튼과 나란히 둬도 3줄로 깨지지 않게.
               긴 언어는 한 줄로 자르고 …로 표시 (minWidth:0 + ellipsis) */}
           <div className="flex flex-col" style={{ minWidth: 0, marginRight: 10 }}>
-            <div className="flex items-baseline" style={{ gap: 4 }}>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.ink }}>K</span>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 21, color: COLORS.pink }}>Food</span>
-            </div>
+            {/* 로고 이미지 (사용자 제공 2026-07-25) — 기와지붕 + 단청 띠 + Kfood 워드마크.
+                라이트/다크 두 장을 넣고 index.html의 CSS가 테마에 따라 하나만 보여준다. */}
+            {/* ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
+                다크 모드에서 두 장이 겹쳐 보인다. 표시 여부는 CSS(.logo-light/.logo-dark)에 맡긴다. */}
+            <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 44, width: "auto" }} />
+            <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 44, width: "auto" }} />
             <span style={{ fontSize: 10, color: COLORS.gray, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", marginTop: 1 }}>{t.tagline}</span>
           </div>
           <div className="flex items-center shrink-0" style={{ gap: 6 }}>
