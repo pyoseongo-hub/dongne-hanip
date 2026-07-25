@@ -1,0 +1,102 @@
+// 🔴🟢⚫ 등급 자동 재분류 스크립트 (2026-07-25 신설).
+//
+// 새 등급 기준(server/grade-rules.js)을 실제 데이터에 대고 돌려서,
+// 지금 seed.js에 박힌 등급이 맞는지 검사하고 필요하면 고쳐 준다.
+//
+// 무엇을 보나?
+//   · 유튜브 → server/youtube-data.json (미리 받아 둔 파일. 채널 구독자 수가 들어 있다)
+//   · 블로그 → 네이버·카카오 검색 API를 그 자리에서 호출 (협찬 글은 blog-ads.js가 걸러 낸다)
+//
+// 실행 방법:
+//   보기만 (아무것도 안 고침):
+//     NAVER_CLIENT_ID=.. NAVER_CLIENT_SECRET=.. KAKAO_REST_API_KEY=.. node scripts/regrade.mjs
+//   특정 지역만:
+//     node scripts/regrade.mjs --region 의정부,신곡동,민락동(의정부)
+//   실제로 seed.js의 grade를 고치기:
+//     node scripts/regrade.mjs --apply
+//
+// ⚠️ 블로그 키가 없으면 판정이 불가능하다(유튜브만으로는 등급을 못 정함).
+//    키는 Render 대시보드에 있고 GitHub Secrets에는 없다 — 자동화하려면 Secret 등록이 먼저다.
+//    유튜브 데이터가 비어 있으면 레드 승격만 막히고 그린·블랙 판정은 정상 동작한다.
+import "dotenv/config";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { SEED_RESTAURANTS } from "../server/seed.js";
+import { searchBlog, naverConfigured } from "../server/naver.js";
+import { searchDaumBlog, kakaoConfigured } from "../server/kakao.js";
+import { sponsoredRatio, splitCounts } from "../server/blog-ads.js";
+import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SEED_FILE = path.join(__dirname, "..", "server", "seed.js");
+const YT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
+
+const args = process.argv.slice(2);
+const APPLY = args.includes("--apply");
+const regionArg = args.includes("--region") ? args[args.indexOf("--region") + 1] : null;
+const regions = regionArg ? regionArg.split(",").map((s) => s.trim()) : null;
+
+if (!naverConfigured() && !kakaoConfigured()) {
+  console.error("❌ 블로그 검색 키가 없습니다 (NAVER_CLIENT_ID/SECRET 또는 KAKAO_REST_API_KEY).");
+  console.error("   등급은 블로그 언급 수가 있어야 정해집니다. 키를 넣고 다시 실행해 주세요.");
+  process.exit(1);
+}
+
+let ytData = {};
+try { ytData = JSON.parse(fs.readFileSync(YT_FILE, "utf8")); } catch {}
+
+const targets = SEED_RESTAURANTS.filter((r) => !regions || regions.includes(r.region));
+console.log(`대상 ${targets.length}곳 / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
+
+const changes = [];
+const undecided = [];
+
+for (const r of targets) {
+  const query = `${r.region} ${r.name}`;
+  let naver = null;
+  let daum = null;
+  try { if (naverConfigured()) naver = await searchBlog(query, 25); } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
+  try { if (kakaoConfigured()) daum = await searchDaumBlog(query, 25); } catch (e) { console.error(`  [다음 실패] ${query}: ${e.message}`); }
+
+  if (!naver && !daum) { undecided.push({ r, why: "블로그 검색 실패" }); continue; }
+
+  const blogTotal = (naver ? naver.total : 0) + (daum ? daum.total : 0);
+  const sample = [...(naver ? naver.items : []), ...(daum ? daum.items : [])];
+  const ratio = sponsoredRatio(sample);
+  const { organic } = splitCounts(blogTotal, ratio);
+
+  const yt = youtubeSignal(ytData[r.id]);
+  const next = decideGrade({ blogOrganic: organic, blogTotal, yt });
+  const cur = r.grade;
+
+  if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); continue; }
+  const same = (cur || undefined) === (next || undefined);
+  const line = `${same ? "  " : "→ "}${r.region} ${r.name}: ${cur || "수집중"}${same ? "" : ` ⇒ ${next || "수집중"}`}  |  ${explainGrade(next, { blogOrganic: organic, blogTotal, yt })}`;
+  console.log(line);
+  if (!same) changes.push({ id: r.id, name: r.name, region: r.region, from: cur, to: next });
+}
+
+console.log(`\n판정 완료 — 바뀔 등급 ${changes.length}건 / 판정 불가 ${undecided.length}건`);
+for (const c of changes) console.log(`  ${c.region} ${c.name}: ${c.from || "수집중"} → ${c.to || "수집중"}`);
+for (const u of undecided) console.log(`  ? ${u.r.region} ${u.r.name} (${u.why})`);
+
+if (!APPLY) {
+  console.log("\n(보기만 했습니다. 실제로 고치려면 --apply 를 붙여 다시 실행하세요.)");
+  process.exit(0);
+}
+
+// --apply: seed.js의 grade 값을 바꾼다. id로 항목을 찾아 그 줄의 grade만 교체한다.
+let src = fs.readFileSync(SEED_FILE, "utf8");
+let applied = 0;
+for (const c of changes) {
+  // `id: 1311, grade: "red"` 또는 `id: 1311,` (grade 없음) 두 모양을 모두 다룬다.
+  const withGrade = new RegExp(`(id:\\s*${c.id},\\s*)grade:\\s*"[a-z]+",\\s*`);
+  const idOnly = new RegExp(`(id:\\s*${c.id},\\s*)`);
+  const replacement = c.to ? `$1grade: "${c.to}", ` : "$1";
+  if (withGrade.test(src)) { src = src.replace(withGrade, replacement); applied++; }
+  else if (idOnly.test(src)) { src = src.replace(idOnly, replacement); applied++; }
+  else console.error(`  ⚠️ id ${c.id}(${c.name})를 seed.js에서 못 찾았습니다 — 손으로 고쳐 주세요.`);
+}
+fs.writeFileSync(SEED_FILE, src);
+console.log(`\n✅ seed.js에 ${applied}건 반영했습니다. git diff로 확인한 뒤 커밋하세요.`);
