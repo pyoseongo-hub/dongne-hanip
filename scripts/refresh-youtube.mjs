@@ -32,7 +32,26 @@ let prev = {};
 try { prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8")); } catch {}
 // 우선순위: ① 데이터가 아예 없는 식당 → ② 카드가 아직 쇼츠인 식당(가로 영상을 새로 찾아야 함) → ③ 나머지
 const prio = (r) => { const p = prev[r.id]; if (!p) return 0; if (p.isShorts) return 1; return 2; };
-const ordered = [...SEED_RESTAURANTS].sort((a, b) => prio(a) - prio(b));
+
+// ⚠️ 하루 검색 한도(약 100회)가 있어, 데이터 없는 식당이 1000곳 넘으면 seed 뒤쪽(최근 추가분)은
+//    영영 순서가 안 온다. 그래서 특정 지역만 콕 집어 받을 수 있게 옵션을 뒀다 (2026-07-25).
+//      node scripts/refresh-youtube.mjs --region 의정부,신곡동,민락동(의정부)
+//      node scripts/refresh-youtube.mjs --limit 80
+const argv = process.argv.slice(2);
+const argVal = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
+const regionArg = argVal("--region");
+const limitArg = Number(argVal("--limit")) || 0;
+const regions = regionArg ? regionArg.split(",").map((s) => s.trim()).filter(Boolean) : null;
+
+let ordered = [...SEED_RESTAURANTS].sort((a, b) => prio(a) - prio(b));
+if (regions) {
+  ordered = ordered.filter((r) => regions.includes(r.region));
+  console.log(`지역 한정: ${regions.join(" · ")} → ${ordered.length}곳`);
+}
+if (limitArg > 0) {
+  ordered = ordered.slice(0, limitArg);
+  console.log(`처리 개수 제한: ${limitArg}곳`);
+}
 
 const out = {};
 let ok = 0;
@@ -42,8 +61,10 @@ for (const r of ordered) {
   const query = `${r.region} ${r.name}`;
   try {
     const yt = await searchVideos(query, 5);
-    // 상위 3개 영상 후보 (videoId·channelId는 판별용으로 잠시 들고 있는다)
-    let videos = yt.items.slice(0, 3).map((it) => ({
+    // 상위 5개 영상 후보 (videoId·channelId는 판별용으로 잠시 들고 있는다).
+    // 3개 → 5개로 늘림(2026-07-25): 등급 판정이 "실버(10만+) 채널이 몇 개냐"를 보는데
+    // 표본이 3개뿐이면 실버 2개를 넘기기가 지나치게 빡빡했다. 검색 1회는 그대로라 할당량 추가 소모 없음.
+    let videos = yt.items.slice(0, 5).map((it) => ({
       videoId: it.videoId, channel: it.channel, channelId: it.channelId, title: it.title, url: it.link, thumbnail: it.thumbnail,
     }));
     // ① 영상 길이로 쇼츠(세로 영상) 판별: 60초 이하면 쇼츠로 본다. videos.list는 아주 저렴(1유닛/50개).

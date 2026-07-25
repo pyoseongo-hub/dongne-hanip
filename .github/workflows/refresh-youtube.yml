@@ -13,7 +13,16 @@ name: Refresh YouTube data
 on:
   schedule:
     - cron: "0 6 * * 1" # 매주 월요일 06:00 UTC (한국시간 15:00)
-  workflow_dispatch: {} # Actions 탭에서 수동 실행 버튼
+  workflow_dispatch: # Actions 탭에서 수동 실행 버튼
+    inputs:
+      region:
+        description: "특정 동네만 받기 (쉼표로 구분, 비우면 전체). 예: 의정부,신곡동,민락동(의정부)"
+        required: false
+        default: ""
+      limit:
+        description: "몇 곳까지만 처리할지 (비우면 제한 없음). 유튜브 하루 검색 한도는 약 100회"
+        required: false
+        default: ""
 
 jobs:
   refresh:
@@ -37,7 +46,14 @@ jobs:
       - name: 유튜브 데이터 새로 받기
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: node scripts/refresh-youtube.mjs
+          REGION: ${{ github.event.inputs.region }}
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: |
+          ARGS=""
+          if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          echo "실행: node scripts/refresh-youtube.mjs $ARGS"
+          node scripts/refresh-youtube.mjs $ARGS
 
       - name: 변경분 커밋 & 푸시
         run: |

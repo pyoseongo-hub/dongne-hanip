@@ -18637,9 +18637,13 @@ export const SEED_RESTAURANTS = [
   { id: 1298, grade: "black", region: "의정부", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "Geojin Dongtae-tang", nameZh: "Geojin Dongtae-tang",
     cuisine: "동태탕", cuisineEn: "Alaska Pollock Stew", cuisineJa: "Alaska Pollock Stew", cuisineZh: "Alaska Pollock Stew", rating: 4.6, image: "/img/?e=🍜",
     summary: "방송 출연(토요일은 밥이 좋아)", summaryEn: "방송 출연(토요일은 밥이 좋아)", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1299, grade: "green", region: "의정부", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "Kyungwon Sikdang", nameZh: "Kyungwon Sikdang",
-    cuisine: "부대찌개", cuisineEn: "Army Stew", cuisineJa: "Army Stew", cuisineZh: "Army Stew", rating: 4.4, image: "/img/?e=🍜",
-    summary: "의정부 부대찌개 전문", summaryEn: "의정부 부대찌개 전문", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 🔴 승격(2026-07-25): 성시경 '먹을텐데'에 「경원식당 부대찌개」 편이 통째로 올라와 있고 조회수 180만.
+  //    새 등급 기준의 레드 유튜브 조건(연예인 먹방 1개+)을 넘어선다. 블로그 수치는 regrade.mjs로 재확인 예정.
+  { id: 1299, grade: "red", region: "의정부", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "キョンウォン食堂", nameZh: "京园食堂",
+    cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4, image: "/img/kyungwon?e=🍲",
+    summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 부대찌개집. 그 영상만 180만 회가 넘게 돌았다. 부대찌개거리에서 오뎅식당과 함께 이름이 오르내리는 집이라 강추.",
+    summaryEn: "The Uijeongbu army-stew house that singer Sung Si-kyung devoted a full episode to — that one video passed 1.8 million views.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1300, grade: "green", region: "의정부", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "Piece of Cheese", nameZh: "Piece of Cheese",
     cuisine: "치즈 디저트", cuisineEn: "Cheese Dessert", cuisineJa: "Cheese Dessert", cuisineZh: "Cheese Dessert", rating: 4.8, image: "/img/--?e=☕🍰",
     summary: "디저트 카페", summaryEn: "디저트 카페", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
