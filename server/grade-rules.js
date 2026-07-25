@@ -43,11 +43,27 @@ export function isCelebChannel(channelName) {
   return CELEB_CHANNELS.some((c) => name.includes(c));
 }
 
+// 뉴스·보도 채널은 '음식 소개 유튜버'가 아니라서 실버 집계에서 뺀다 (2026-07-25).
+// 실제로 호원동 '맛쪼아'에 MBCNEWS(619만)·KBC 뉴스(51만)가 잡혀 레드 후보로 올라왔는데,
+// 검색이 엉뚱한 뉴스 영상을 물어 온 것이었다. 지역 뉴스에 한 번 나온 걸로 레드가 되면 안 된다.
+const NEWS_CHANNEL = /(뉴스|NEWS|News|연합뉴스|YTN|MBN|JTBC|TV조선|채널A|SBS\s?Ent)/;
+export function isNewsChannel(channelName) {
+  return NEWS_CHANNEL.test(String(channelName || ""));
+}
+
 // 저장된 유튜브 데이터(server/youtube-data.json의 한 항목)에서 유튜브 신호를 뽑는다.
 export function youtubeSignal(ytEntry, th = THRESHOLDS) {
   const videos = (ytEntry && ytEntry.videos) || [];
-  const silver = videos.filter((v) => Number(v.subscriberCount || 0) >= th.silverSubscribers);
-  const celeb = videos.filter((v) => isCelebChannel(v.channel));
+  // 같은 채널이 영상을 여러 개 올렸어도 '한 곳'으로 센다 — 채널 수가 곧 '여러 곳에서 언급됐다'는 뜻이라
+  // 영상 수로 세면 한 채널이 2편만 올려도 실버 2개가 돼 버린다 (2026-07-25 수정).
+  const byChannel = (list) => {
+    const seen = new Set();
+    return list.filter((v) => { const k = v.channel || ""; if (seen.has(k)) return false; seen.add(k); return true; });
+  };
+  const silver = byChannel(
+    videos.filter((v) => Number(v.subscriberCount || 0) >= th.silverSubscribers && !isNewsChannel(v.channel))
+  );
+  const celeb = byChannel(videos.filter((v) => isCelebChannel(v.channel)));
   // ⚠️ ytCount는 '검색 결과 총 개수'라 이름이 흔하면 부풀려진다
   // (예: 의정부 '골목식당' 344,773건 — 백종원 프로그램 때문). 그래서 단독 조건으로는 절대 쓰지 않고,
   // 실버 채널이 최소 1개 확인된 곳에 한해 보조 근거로만 더한다.

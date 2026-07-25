@@ -18708,8 +18708,12 @@ export const SEED_RESTAURANTS = [
   { id: 1313, grade: "black", region: "의정부", category: "food", name: "육삼식당 의정부역점", nameEn: "Yuksam Sikdang Uijeongbu Station", nameJa: "ユクサム食堂 議政府駅店", nameZh: "肉三食堂 议政府站店",
     cuisine: "삼겹살, 한우", cuisineEn: "Pork belly & Korean beef", cuisineJa: "サムギョプサル・韓牛", cuisineZh: "五花肉·韩牛", image: "/img/yuksam?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1314, grade: "black", region: "의정부", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
+  // 🔴 승격(2026-07-25, 표본 15개로 재측정): 실버 음식 채널 3곳(이희태 45만 · 미니로운생활 34만 ·
+  //    살림연구소 오클 32만)이 다녀갔다 → 레드 유튜브 조건 통과.
+  { id: 1314, grade: "red", region: "의정부", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
     cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/naengsam-super?e=🥩",
+    summary: "구독자 30~45만짜리 음식 채널 여러 곳이 연달아 찾아간 의정부 냉동삼겹살집. 동네 냉삼집치고 유튜브에서 유독 많이 불린 곳이라 강추.",
+    summaryEn: "A Uijeongbu frozen-pork-belly joint that a string of 300k–450k-subscriber food channels went out of their way to film.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 가능동 ──
@@ -18836,8 +18840,13 @@ export const SEED_RESTAURANTS = [
     summary: "삼겹살에 파김치를 얹어 먹는 구성으로 이름이 붙은 의정부동 고깃집. 새벽까지 열어 늦은 시간에 기대기 좋아 추천.",
     summaryEn: "A Uijeongbu-dong grill built around pork belly wrapped with scallion kimchi, open into the early hours.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1340, grade: "black", region: "의정부", category: "food", name: "엉터리생고기 의정부중앙점", nameEn: "Eongteori Saenggogi Uijeongbu Jungang", nameJa: "オントリ生肉 議政府中央店", nameZh: "엉터리鲜肉 议政府中央店",
+  // 🔴 승격(2026-07-25): 실버 음식 채널 2곳(맛집남자 foodman 51만 · 쩝쩝박사 25만) → 규칙상 레드 조건 통과.
+  // ⚠️ 다만 무한리필 프랜차이즈라 '찾아갈 맛집'이라는 레드 성격과는 어긋난다. 규칙을 기계적으로
+  //    적용한 결과이니, 사용자가 어색하다고 하면 블랙으로 되돌릴 것.
+  { id: 1340, grade: "red", region: "의정부", category: "food", name: "엉터리생고기 의정부중앙점", nameEn: "Eongteori Saenggogi Uijeongbu Jungang", nameJa: "オントリ生肉 議政府中央店", nameZh: "本色鲜肉 议政府中央店",
     cuisine: "생삼겹살 무한리필", cuisineEn: "All-you-can-eat fresh pork belly", cuisineJa: "生サムギョプサル食べ放題", cuisineZh: "鲜五花肉自助", image: "/img/eongteori?e=🥩",
+    summary: "의정부중앙역 쪽 생삼겹살 무한리필집. 맛집남자(51만)·쩝쩝박사(25만) 같은 먹방 채널이 다녀갔다. 양으로 승부하는 자리라면 강추.",
+    summaryEn: "All-you-can-eat fresh pork belly near Uijeongbu Jungang Station, covered by food channels like Foodman (510k) and Jjeopjjeop Doctor (250k).",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1341, grade: "green", region: "호원동", category: "food", name: "대원식당 (의정부)", nameEn: "Daewon Sikdang (Uijeongbu)", nameJa: "テウォン食堂(議政府)", nameZh: "大元食堂(议政府)",
     cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/daewon-ujb?e=🥩",
