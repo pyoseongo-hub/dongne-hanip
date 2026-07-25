@@ -37,6 +37,10 @@ const prio = (r) => { const p = prev[r.id]; if (!p) return 0; if (p.isShorts) re
 //    영영 순서가 안 온다. 그래서 특정 지역만 콕 집어 받을 수 있게 옵션을 뒀다 (2026-07-25).
 //      node scripts/refresh-youtube.mjs --region 의정부,신곡동,민락동(의정부)
 //      node scripts/refresh-youtube.mjs --limit 80
+// 한 곳당 저장할 영상 개수. 등급 판정(실버 채널이 몇 개냐)의 표본이라 넉넉해야 한다.
+// search.list는 maxResults와 무관하게 호출당 100유닛이므로 늘려도 할당량 부담이 없다.
+const VIDEOS_PER_PLACE = 15;
+
 const argv = process.argv.slice(2);
 const argVal = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
 const regionArg = argVal("--region");
@@ -60,11 +64,13 @@ let fail = 0;
 for (const r of ordered) {
   const query = `${r.region} ${r.name}`;
   try {
-    const yt = await searchVideos(query, 5);
-    // 상위 5개 영상 후보 (videoId·channelId는 판별용으로 잠시 들고 있는다).
-    // 3개 → 5개로 늘림(2026-07-25): 등급 판정이 "실버(10만+) 채널이 몇 개냐"를 보는데
-    // 표본이 3개뿐이면 실버 2개를 넘기기가 지나치게 빡빡했다. 검색 1회는 그대로라 할당량 추가 소모 없음.
-    let videos = yt.items.slice(0, 5).map((it) => ({
+    const yt = await searchVideos(query, VIDEOS_PER_PLACE);
+    // 상위 15개 영상 후보 (videoId·channelId는 판별용으로 잠시 들고 있는다).
+    // 3개 → 5개 → 15개로 늘림(2026-07-25, 사용자 요청). 등급 판정이 "실버(10만+) 채널이 몇 개냐"를
+    // 보는데 표본이 좁으면 실버 채널을 놓친다. **search.list는 maxResults와 무관하게 호출당 100유닛**
+    // 이라 15개를 받아도 할당량은 5개일 때와 똑같다. 구독자 수·영상 길이 조회는 1유닛/50개라 무시 가능.
+    // 화면에 내려주는 개수는 server/index.js에서 따로 잘라 응답이 커지지 않게 막아 뒀다.
+    let videos = yt.items.slice(0, VIDEOS_PER_PLACE).map((it) => ({
       videoId: it.videoId, channel: it.channel, channelId: it.channelId, title: it.title, url: it.link, thumbnail: it.thumbnail,
     }));
     // ① 영상 길이로 쇼츠(세로 영상) 판별: 60초 이하면 쇼츠로 본다. videos.list는 아주 저렴(1유닛/50개).

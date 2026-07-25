@@ -159,7 +159,9 @@ async function enrichRestaurant(seed) {
   const rawVideos = yt
     ? yt.items.slice(0, 3).map((it) => ({ channel: it.channel, title: it.title, url: it.link, thumbnail: it.thumbnail }))
     : stored && stored.videos
-      ? stored.videos
+      // 저장은 등급 판정용으로 15개까지 하지만(scripts/refresh-youtube.mjs), 화면 목록에는
+      // 8개만 내린다 — 응답이 커지고 상세 화면이 지나치게 길어지는 걸 막는다 (2026-07-25).
+      ? stored.videos.slice(0, 8)
       : stored && stored.sources
         ? stored.sources.map((s) => ({ channel: null, title: s.title, url: s.url }))
         : [];
