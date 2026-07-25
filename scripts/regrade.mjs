@@ -66,7 +66,10 @@ for (const r of targets) {
   const ratio = sponsoredRatio(sample);
   const { organic } = splitCounts(blogTotal, ratio);
 
-  const yt = youtubeSignal(ytData[r.id]);
+  // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
+  if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
+
+  const yt = youtubeSignal(ytData[r.id], undefined, r.name);
   // redExempt가 켜진 항목(무한리필·프랜차이즈 등)은 조건을 넘어도 레드로 안 올린다
   const next = decideGrade({ blogOrganic: organic, blogTotal, yt, redExempt: r.redExempt });
   const cur = r.grade;

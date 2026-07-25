@@ -120,6 +120,11 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null) {
 // 🚩 redExempt는 무한리필·프랜차이즈처럼 **유튜브에 많이 나오지만 '찾아가서 먹을 집'은 아닌** 곳에 쓴다.
 //    (2026-07-25 사용자 확인 — 엉터리생고기 의정부중앙점이 첫 사례.)
 //    숫자만으로는 못 거르는 성격 문제라, 규칙을 흔드는 대신 항목에 플래그를 달아 예외로 둔다.
+//
+// 🔒 반대 방향 플래그도 있다 — seed의 `gradeLocked: true`는 **사용자가 직접 정한 등급**이라는 뜻이라
+//    regrade.mjs가 아예 건너뛴다(여기 decideGrade까지 오지 않는다). 숫자로는 미달이어도 사람이
+//    판단해 올린 곳을 자동 재분류가 끌어내리지 않게 하는 장치다.
+//    예: 평양면옥 (의정부) — 을지면옥·필동면옥의 본가 / 수락산 숯불닭갈비 — 토밥 '의정부 3미'.
 export function decideGrade({ blogOrganic, blogTotal, yt, redExempt, ytVerified }, th = THRESHOLDS) {
   if (blogTotal == null) return null;
   const organic = blogOrganic == null ? blogTotal : blogOrganic;

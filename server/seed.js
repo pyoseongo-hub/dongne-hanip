@@ -624,7 +624,7 @@ export const SEED_RESTAURANTS = [
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4,
     station: { name: "의정부역", nameEn: "Uijeongbu Station", nameJa: "議政府駅", nameZh: "议政府站", line: "1호선", lineEn: "Line 1", lineJa: "1号線", lineZh: "1号线" },
     image: "/img/odeng1?e=🍲",
-    summary: "1960년 문을 연 의정부 부대찌개거리의 원조 노포. 부대찌개라는 음식의 출발점으로 불리며, 미쉐린 빕구르망에도 이름을 올린 전국구 맛집.",
+    summary: "1960년 문을 연 의정부 부대찌개거리의 원조 노포. 부대찌개라는 음식의 출발점으로 불리며, 미쉐린 빕구르망에도 이름을 올린 전국구 맛집이라 강력추천.",
     summaryEn: "The 1960-founded originator of Uijeongbu's budae-jjigae street — often called the birthplace of army stew itself, with Michelin Bib Gourmand recognition to match.",
     faqs: [{ q: "왜 이름이 오뎅식당인가요?", a: "처음엔 오뎅(어묵)을 팔던 포장마차로 시작해서 이름이 남았다는 이야기가 유명해요." }],
     menu: [
@@ -18982,18 +18982,21 @@ export const SEED_RESTAURANTS = [
   //  E채널 '토요일은 밥이 좋아'가 꼽은 **의정부 3미** = 경원식당 김치부대찌개(id 1299 🔴 등록됨) ·
   //  거진동태탕 동태내장전골(id 1298 🔴 등록됨) · **수락산 숯불닭갈비**(아래, 미등록이었음).
   //  ➜ 방송·인증 이력은 할당량을 안 쓰면서도 근거가 세다. 유튜브가 막힌 날의 주력 경로로 쓸 것.
-  { id: 1364, grade: "green", region: "장암동", category: "food", name: "수락산 숯불닭갈비", nameEn: "Suraksan Sutbul Dak-galbi", nameJa: "水落山 炭火タッカルビ", nameZh: "水落山炭火鸡排",
+  // 🔴 레드 — **사용자가 직접 지정(2026-07-25)**. gradeLocked로 자동 재분류에서 보호한다.
+  //    근거: E채널 '토요일은 밥이 좋아'가 경원식당·거진동태탕과 함께 **의정부 3미**로 꼽은 집.
+  { id: 1364, grade: "red", gradeLocked: true, region: "장암동", category: "food", name: "수락산 숯불닭갈비", nameEn: "Suraksan Sutbul Dak-galbi", nameJa: "水落山 炭火タッカルビ", nameZh: "水落山炭火鸡排",
     cuisine: "숯불닭갈비, 닭계장", cuisineEn: "Charcoal chicken galbi & dak-gyejang", cuisineJa: "炭火タッカルビ・タッケジャン", cuisineZh: "炭火鸡排·鸡肉羹汤", image: "/img/suraksan-dakgalbi?e=🍗",
-    summary: "장암역에서 100m, 수락산 자락에 있는 숯불닭갈비집. '토요일은 밥이 좋아'가 의정부 3미로 꼽은 곳으로 양념·소금 숯불닭갈비에 더덕구이·닭계장·얼큰칼국수까지 낸다. 산 다녀오는 길이면 추천.",
+    summary: "장암역에서 100m, 수락산 자락에 있는 숯불닭갈비집. '토요일은 밥이 좋아'가 의정부 3미로 꼽은 곳으로 양념·소금 숯불닭갈비에 더덕구이·닭계장·얼큰칼국수까지 낸다. 수락산 다녀오는 길이라면 강력추천.",
     summaryEn: "A charcoal chicken-galbi house 100m from Jangam Station at the foot of Suraksan, picked by TV as one of Uijeongbu's three signature tastes.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ⚠️ 큰 누락이었다 — 의정부 평양면옥은 **을지면옥·필동면옥의 본가**인데 통째로 빠져 있었다.
   //    (id 11066 부근 다른 항목 소개글에 "의정부 평양면옥 계열"이라고 언급까지 해 놓고 정작 본점이 없었다.)
-  //    등급은 일단 그린 — 사용자 규칙상 레드는 확실한 검증 뒤에 이유를 보고하고 올려야 한다.
-  //    유튜브 할당량이 차면 확인해 레드 승격을 제안할 것(전국구 명성이라 통과 가능성 높음).
-  { id: 1366, grade: "green", region: "의정부", category: "food", solo: true, name: "평양면옥 (의정부)", nameEn: "Pyeongyang Myeonok (Uijeongbu)", nameJa: "平壌麺屋(議政府)", nameZh: "平壤面屋(议政府)",
+  // 🔴 레드 — **사용자가 직접 지정(2026-07-25)**. 숫자 판정이 아니라 사람 판단이므로 gradeLocked를 걸어
+  //    regrade.mjs 같은 자동 재분류가 끌어내리지 못하게 막는다. 근거: 을지면옥·필동면옥이 모두 이 집에서
+  //    갈라져 나온 한국 평양냉면 계보의 본가, 1969년 창업(1987년 의정부 이전), 수요미식회 등 방송 다수.
+  { id: 1366, grade: "red", gradeLocked: true, region: "의정부", category: "food", solo: true, name: "평양면옥 (의정부)", nameEn: "Pyeongyang Myeonok (Uijeongbu)", nameJa: "平壌麺屋(議政府)", nameZh: "平壤面屋(议政府)",
     cuisine: "평양냉면", cuisineEn: "Pyeongyang naengmyeon", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", image: "/img/pyeongyang-ujb?e=🍜",
-    summary: "1·4후퇴 때 내려온 평양 출신 노장이 1969년 연천에서 열고 1987년 의정부로 옮겨 온 1세대 평양냉면집. 서울의 을지면옥·필동면옥이 모두 이 집 가족이 나가 차린 곳이라, 한국 평양냉면 계보의 본가로 꼽힌다. 의정부역에서 걸어갈 수 있다. 일·월요일은 쉰다.",
+    summary: "1·4후퇴 때 내려온 평양 출신 노장이 1969년 연천에서 열고 1987년 의정부로 옮겨 온 1세대 평양냉면집. 서울의 을지면옥·필동면옥이 모두 이 집 가족이 나가 차린 곳이라, 한국 평양냉면 계보의 본가로 꼽힌다. 의정부에서 딱 한 곳만 간다면 여기를 강력추천. 의정부역에서 걸어갈 수 있고 일·월요일은 쉰다.",
     summaryEn: "The first-generation Pyeongyang naengmyeon house behind Seoul's Euljimyeonok and Pildongmyeonok — opened in 1969 and moved to Uijeongbu in 1987. Closed Sundays and Mondays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1367, grade: "green", region: "금오동", category: "food", name: "금오식당", nameEn: "Geumo Sikdang", nameJa: "金梧食堂", nameZh: "金梧食堂",
