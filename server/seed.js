@@ -18909,4 +18909,30 @@ export const SEED_RESTAURANTS = [
     summary: "용현동 골목의 생고기집. 이름처럼 강원 철원 쪽 고기를 내세운다. 오래 자리를 지킨 동네 고깃집이라 근처면 단골 삼기 좋아 추천.",
     summaryEn: "A long-standing Yonghyeon-dong grill leaning on pork from Cheorwon in Gangwon.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ═════ 메뉴별 채우기 2회차 · 돼지갈비 × 의정부 (2026-07-25) ═════
+  //  cuisine에 "갈비"가 들어가면 app.jsx의 CATEGORY_PATTERNS가 자동으로 🥩구이 탭에 넣는다.
+  //  이미 등록돼 있던 갈비집: 용호갈비·대박골(용현동), 골목식당(의정부) — 삼겹살 회차에 들어갔다.
+  //  등급은 유튜브·블로그 확인 전이라 보수적으로 잡았다. refresh-youtube → regrade로 확정할 것.
+  { id: 1352, grade: "green", region: "의정부", category: "food", name: "만포갈비", nameEn: "Manpo Galbi", nameJa: "マンポカルビ", nameZh: "满浦排骨",
+    cuisine: "수제 양념 돼지갈비, 냉면", cuisineEn: "House-marinated pork ribs & naengmyeon", cuisineJa: "自家製ヤンニョム豚カルビ・冷麺", cuisineZh: "手工腌制猪排骨·冷面", rating: 4.4, image: "/img/manpo-galbi?e=🥩",
+    summary: "의정부동 범골로 골목에서 '의정부 대표 수제양념갈비'를 내걸고 홈페이지까지 따로 둔 갈비집. 갈비 뒤에 냉면으로 마무리하는 구성이라 추천.",
+    summaryEn: "A Uijeongbu-dong rib house that bills itself as the city's signature house-marinated galbi, with naengmyeon to finish.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1353, grade: "black", region: "의정부", category: "food", name: "최가네숯불왕갈비", nameEn: "Choeganae Sutbul Wang Galbi", nameJa: "チェガネ炭火王カルビ", nameZh: "崔家炭火王排骨",
+    cuisine: "숯불 돼지갈비", cuisineEn: "Charcoal-grilled pork ribs", cuisineJa: "炭火豚カルビ", cuisineZh: "炭烤猪排骨", image: "/img/choeganae?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1354, grade: "green", region: "가능동", category: "food", name: "솔밭갈비", nameEn: "Solbat Galbi", nameJa: "ソルバッカルビ", nameZh: "松林排骨",
+    cuisine: "숯불 돼지갈비, 이동갈비", cuisineEn: "Charcoal pork ribs & Idong-style ribs", cuisineJa: "炭火豚カルビ・二東カルビ", cuisineZh: "炭烤猪排骨·二东排骨", image: "/img/solbat-galbi?e=🥩",
+    summary: "가능동 의정로변 숯불갈빗집. 돼지갈비·돼지왕갈비에 포천 이동갈비까지 같이 내 골라 먹는 재미가 있다. 근처면 단골 삼기 좋아 추천.",
+    summaryEn: "A charcoal rib house on Uijeong-ro in Ganeung-dong, offering pork ribs, king-cut ribs and Pocheon-style Idong galbi side by side.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1355, grade: "black", region: "금오동", category: "food", name: "왕가네숯불구이", nameEn: "Wangganae Sutbul Gui", nameJa: "ワンガネ炭火焼き", nameZh: "王家炭火烤肉",
+    cuisine: "돼지갈비, 숯불갈비", cuisineEn: "Pork ribs & charcoal galbi", cuisineJa: "豚カルビ・炭火カルビ", cuisineZh: "猪排骨·炭烤排骨", image: "/img/wangganae?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1356, grade: "green", region: "고산동", category: "food", name: "고산수제갈비", nameEn: "Gosan Sujae Galbi", nameJa: "高山手作りカルビ", nameZh: "高山手工排骨",
+    cuisine: "수제 돼지갈비", cuisineEn: "House-made pork ribs", cuisineJa: "自家製豚カルビ", cuisineZh: "手工猪排骨", image: "/img/gosan-galbi?e=🥩",
+    summary: "이름 그대로 갈비를 직접 재워 내는 고산지구 갈빗집. 새로 생긴 가게가 많은 동네에서 갈비 한 종목으로 자리 잡아 추천.",
+    summaryEn: "A Gosan-district rib house that marinates its own galbi — a single-focus spot in a neighborhood full of new openings.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
