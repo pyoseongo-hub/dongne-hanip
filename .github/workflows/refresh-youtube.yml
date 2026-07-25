@@ -45,6 +45,19 @@ jobs:
         with:
           node-version: "20"
 
+      # 🔑 검색 결과 캐시를 실행 사이에 이어 준다 (2026-07-25 추가).
+      #   server/cache.js가 data/cache.json에 24시간 캐시를 쓰는데, data/는 .gitignore라
+      #   워크플로가 돌 때마다 **빈 캐시로 시작**했다. 그래서 같은 가게를 다시 받으면
+      #   그대로 100유닛을 또 썼다(하루 100회 한도). 날짜별로 캐시를 물려 주면
+      #   같은 날 재실행은 캐시에 걸려 **할당량을 한 푼도 안 쓴다.**
+      - name: 검색 캐시 복원
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: yt-cache-${{ github.run_id }}
+          restore-keys: |
+            yt-cache-
+
       - name: 의존성 설치
         run: npm ci || npm install
 
