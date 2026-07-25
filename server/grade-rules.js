@@ -51,9 +51,34 @@ export function isNewsChannel(channelName) {
   return NEWS_CHANNEL.test(String(channelName || ""));
 }
 
+// 🚨 그 영상이 '이 가게'를 다룬 게 맞는지 확인한다 (2026-07-25 추가, 매우 중요).
+//
+// 유튜브 검색은 가게 이름의 낱말만 걸려도 엉뚱한 영상을 물어 온다. 실제로 겪은 것들 —
+//   · 용현동(의정부) '철원생고기' → 시사포커스TV "윤석열 막걸리", Berry TV "포천 이동갈비촌"
+//     ('철원'·'포천'이 걸림)
+//   · '하정식당' → 애주가TV참PD "간장게장 1등", 인천맛집 "**인천** 용현동 육회낙지탕탕이"
+//   · '피스 오브 치즈' → 딜라이트 "치즈케이크 만드는 법" (레시피 영상)
+//   · '의정부냉삼슈퍼' → 이희태 "삼겹살 상대법", 미니로운생활 "태양슈퍼 리뷰" (다른 가게)
+// 이걸 그대로 세면 구독자 100만 채널이 붙어 레드가 돼 버린다. 그래서 **제목에 상호가
+// 들어간 영상만** '언급'으로 인정한다. 띄어쓰기와 지점명(○○점)은 무시하고 비교한다.
+//
+// 한계: 상호를 제목에 안 쓴 진짜 소개 영상은 놓친다(예: 육식맨 "부대찌개 순례길 : 경기북부편").
+// 그런 곳은 seed 항목에 ytVerified: true를 달아 손으로 인정해 주면 된다 — 근거를 주석에 남길 것.
+export function titleMentions(video, placeName) {
+  const norm = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
+  const title = norm(video && video.title);
+  if (!title || !placeName) return false;
+  // "싹쓰리삼겹살 신곡본점" → "싹쓰리삼겹살"처럼 지점·괄호 표기를 떼고도 한 번 본다
+  const full = norm(placeName);
+  const base = norm(String(placeName).replace(/\(.*?\)/g, "").replace(/\s*\S*(본점|지점|점)$/, ""));
+  return title.includes(full) || (base.length >= 3 && title.includes(base));
+}
+
 // 저장된 유튜브 데이터(server/youtube-data.json의 한 항목)에서 유튜브 신호를 뽑는다.
-export function youtubeSignal(ytEntry, th = THRESHOLDS) {
-  const videos = (ytEntry && ytEntry.videos) || [];
+// placeName을 넘기면 '제목에 상호가 있는 영상'만 언급으로 센다 (권장).
+export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null) {
+  const all = (ytEntry && ytEntry.videos) || [];
+  const videos = placeName ? all.filter((v) => titleMentions(v, placeName)) : all;
   // 같은 채널이 영상을 여러 개 올렸어도 '한 곳'으로 센다 — 채널 수가 곧 '여러 곳에서 언급됐다'는 뜻이라
   // 영상 수로 세면 한 채널이 2편만 올려도 실버 2개가 돼 버린다 (2026-07-25 수정).
   const byChannel = (list) => {
@@ -95,9 +120,11 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS) {
 // 🚩 redExempt는 무한리필·프랜차이즈처럼 **유튜브에 많이 나오지만 '찾아가서 먹을 집'은 아닌** 곳에 쓴다.
 //    (2026-07-25 사용자 확인 — 엉터리생고기 의정부중앙점이 첫 사례.)
 //    숫자만으로는 못 거르는 성격 문제라, 규칙을 흔드는 대신 항목에 플래그를 달아 예외로 둔다.
-export function decideGrade({ blogOrganic, blogTotal, yt, redExempt }, th = THRESHOLDS) {
+export function decideGrade({ blogOrganic, blogTotal, yt, redExempt, ytVerified }, th = THRESHOLDS) {
   if (blogTotal == null) return null;
   const organic = blogOrganic == null ? blogTotal : blogOrganic;
+  // ytVerified: 제목에 상호가 없어 자동 판별이 놓치지만 사람이 확인한 곳 (근거를 seed 주석에 남길 것)
+  if (ytVerified && yt) yt = { ...yt, passesRed: true };
   if (redExempt) {
     // 레드만 막고 그린·블랙 판정은 평소대로
     return blogTotal >= th.greenBlogTotal ? "green" : blogTotal >= th.blackBlogTotal ? "black" : undefined;

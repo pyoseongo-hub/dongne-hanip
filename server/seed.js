@@ -18636,8 +18636,11 @@ export const SEED_RESTAURANTS = [
   { id: 1297, grade: "black", region: "고창", category: "food", solo: true, name: "오성장어", nameEn: "Osung Eel", nameJa: "Osung Eel", nameZh: "Osung Eel",
     cuisine: "풍천장어구이, 장어탕", cuisineEn: "Pungcheon eel grilled, eel soup", cuisineJa: "Pungcheon eel grilled, eel soup", cuisineZh: "Pungcheon eel grilled, eel soup", rating: 4.3, image: "/img/?e=🍜",
     summary: "고창 풍천장어거리의 유명 식당. 장어 전문점", summaryEn: "고창 풍천장어거리의 유명 식당. 장어 전문점", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  // 🔴 승격(2026-07-25): 실버 채널 2개(술맛여행놈 21만 · 저녁하다쯩빵 11만) 확인 → 레드 유튜브 조건 통과.
-  { id: 1298, grade: "red", region: "의정부", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "コジン ドンテタン", nameZh: "巨津冻明太鱼汤",
+  // 🔴 레드 유지 + ytVerified(2026-07-25 재검증): 자동 판별은 제목에 상호가 있는 영상만 세는데
+  //    이 집은 저녁하다쯩빵(11만) 한 편만 상호를 적었다. 그런데 그 영상 제목이 "많은 유튜버들이 왔다간"
+  //    이라고 쓰고 있고, E채널(59만) '토요일은 밥이 좋아' EP.118이 동태내장전골 편이라 이 집이 맞다.
+  //    술맛여행놈(21만)도 "이 동네 최고수준의 1등 동태탕"으로 다뤘다. 사람이 확인해 레드를 유지한다.
+  { id: 1298, grade: "red", ytVerified: true, region: "의정부", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "コジン ドンテタン", nameZh: "巨津冻明太鱼汤",
     cuisine: "동태탕", cuisineEn: "Dongtae-tang (pollock stew)", cuisineJa: "ドンテタン(スケトウダラ鍋)", cuisineZh: "冻明太鱼汤", rating: 4.6, image: "/img/geojin?e=🍲",
     summary: "'토요일은 밥이 좋아'에 나온 뒤 유튜브 먹방 채널들이 줄줄이 다녀간 동태탕집. 부대찌개에 가려진 의정부에서 국물 한 그릇 하려면 여기를 강추.",
     summaryEn: "The pollock-stew house that TV put on the map and food YouTubers followed — the soup answer in a town known for army stew.",
@@ -18649,10 +18652,11 @@ export const SEED_RESTAURANTS = [
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 부대찌개집. 그 영상만 180만 회가 넘게 돌았다. 부대찌개거리에서 오뎅식당과 함께 이름이 오르내리는 집이라 강추.",
     summaryEn: "The Uijeongbu army-stew house that singer Sung Si-kyung devoted a full episode to — that one video passed 1.8 million views.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  // 🔴 승격(2026-07-25): 실버 채널 2개(딜라이트 221만 · 푸글 13만) 확인 → 레드 유튜브 조건 통과.
-  { id: 1300, grade: "red", region: "의정부", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "ピース・オブ・チーズ", nameZh: "一块奶酪",
+  // 🟢 강등(2026-07-25 재검증, red→green): 실버로 잡혔던 푸글(13만)은 "피자헛 망한게 여기때문일지도"라는
+  //    무관한 영상이었다. 진짜는 딜라이트(221만) 한 곳뿐이고 유튜브 언급도 40건이라 레드 조건에 못 미친다.
+  { id: 1300, grade: "green", region: "의정부", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "ピース・オブ・チーズ", nameZh: "一块奶酪",
     cuisine: "치즈 디저트", cuisineEn: "Cheese dessert", cuisineJa: "チーズデザート", cuisineZh: "芝士甜点", rating: 4.8, image: "/img/piece-of-cheese?e=☕🍰",
-    summary: "구독자 221만 딜라이트를 비롯해 대형 디저트 채널들이 찾아온 의정부 치즈 디저트 가게. 동네 카페 수준을 넘어선 곳이라 디저트 좋아하면 강추.",
+    summary: "구독자 221만 딜라이트가 찾아와 한 편을 만든 의정부 치즈 디저트 가게. 동네 카페 수준을 넘어선 곳이라 디저트 좋아하면 추천.",
     summaryEn: "A Uijeongbu cheese-dessert shop that pulled in big dessert channels including 2.2M-subscriber Delight — well past neighborhood-cafe level.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1301, grade: "green", region: "의정부", category: "dessert", solo: true, name: "라이크림", nameEn: "Rai Cream", nameJa: "Rai Cream", nameZh: "Rai Cream",
@@ -18708,12 +18712,11 @@ export const SEED_RESTAURANTS = [
   { id: 1313, grade: "black", region: "의정부", category: "food", name: "육삼식당 의정부역점", nameEn: "Yuksam Sikdang Uijeongbu Station", nameJa: "ユクサム食堂 議政府駅店", nameZh: "肉三食堂 议政府站店",
     cuisine: "삼겹살, 한우", cuisineEn: "Pork belly & Korean beef", cuisineJa: "サムギョプサル・韓牛", cuisineZh: "五花肉·韩牛", image: "/img/yuksam?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  // 🔴 승격(2026-07-25, 표본 15개로 재측정): 실버 음식 채널 3곳(이희태 45만 · 미니로운생활 34만 ·
-  //    살림연구소 오클 32만)이 다녀갔다 → 레드 유튜브 조건 통과.
-  { id: 1314, grade: "red", region: "의정부", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
+  // ⚫ 강등(2026-07-25 재검증, red→black): 실버 3곳으로 봤던 게 전부 이 가게 영상이 아니었다.
+  //    이희태 "삼겹살 상대법"(일반 영상) · 미니로운생활 "태양슈퍼 리뷰"(다른 가게) ·
+  //    살림연구소 "마트 삼겹살 고르는 법". 상호가 제목에 들어간 영상은 0곳이라 원래 등급으로 되돌린다.
+  { id: 1314, grade: "black", region: "의정부", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
     cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/naengsam-super?e=🥩",
-    summary: "구독자 30~45만짜리 음식 채널 여러 곳이 연달아 찾아간 의정부 냉동삼겹살집. 동네 냉삼집치고 유튜브에서 유독 많이 불린 곳이라 강추.",
-    summaryEn: "A Uijeongbu frozen-pork-belly joint that a string of 300k–450k-subscriber food channels went out of their way to film.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 가능동 ──
@@ -18779,9 +18782,12 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 용현동(의정부) ──
-  { id: 1327, grade: "red", region: "용현동(의정부)", category: "food", name: "하정식당", nameEn: "Hajeong Sikdang", nameJa: "ハジョン食堂", nameZh: "河正食堂",
+  // 🟢 강등(2026-07-25 재검증, red→green): 실버로 잡혔던 애주가TV참PD(153만)는 "간장게장 1등",
+  //    인천맛집(15만)은 "**인천** 용현동 육회낙지탕탕이" — 둘 다 이 집과 무관했다('용현동'이 걸린 것).
+  //    상호가 제목에 들어간 영상 0곳. 40년 노포라는 평판은 그대로라 그린으로 둔다.
+  { id: 1327, grade: "green", region: "용현동(의정부)", category: "food", name: "하정식당", nameEn: "Hajeong Sikdang", nameJa: "ハジョン食堂", nameZh: "河正食堂",
     cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", image: "/img/hajeong?e=🥩",
-    summary: "40년 넘게 한자리를 지켜 온 용현동 삼겹살 노포. 유행 타는 냉삼집이 늘어나는 동네에서 생삼겹살 하나로 버틴 집이라, 의정부에서 고기 한 번이면 여기를 강추.",
+    summary: "40년 넘게 한자리를 지켜 온 용현동 삼겹살 노포. 유행 타는 냉삼집이 늘어나는 동네에서 생삼겹살 하나로 버텼다. 근처면 단골 삼기 좋아 추천.",
     summaryEn: "A 40-year-old pork belly institution in Yonghyeon-dong that has stuck to fresh-cut belly while frozen-belly trends came and went.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1328, grade: "black", region: "용현동(의정부)", category: "food", name: "대박골", nameEn: "Daebakgol", nameJa: "テバッコル", nameZh: "大发谷",
