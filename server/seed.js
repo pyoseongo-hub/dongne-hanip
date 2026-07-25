@@ -18987,6 +18987,25 @@ export const SEED_RESTAURANTS = [
     summary: "장암역에서 100m, 수락산 자락에 있는 숯불닭갈비집. '토요일은 밥이 좋아'가 의정부 3미로 꼽은 곳으로 양념·소금 숯불닭갈비에 더덕구이·닭계장·얼큰칼국수까지 낸다. 산 다녀오는 길이면 추천.",
     summaryEn: "A charcoal chicken-galbi house 100m from Jangam Station at the foot of Suraksan, picked by TV as one of Uijeongbu's three signature tastes.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // ⚠️ 큰 누락이었다 — 의정부 평양면옥은 **을지면옥·필동면옥의 본가**인데 통째로 빠져 있었다.
+  //    (id 11066 부근 다른 항목 소개글에 "의정부 평양면옥 계열"이라고 언급까지 해 놓고 정작 본점이 없었다.)
+  //    등급은 일단 그린 — 사용자 규칙상 레드는 확실한 검증 뒤에 이유를 보고하고 올려야 한다.
+  //    유튜브 할당량이 차면 확인해 레드 승격을 제안할 것(전국구 명성이라 통과 가능성 높음).
+  { id: 1366, grade: "green", region: "의정부", category: "food", solo: true, name: "평양면옥 (의정부)", nameEn: "Pyeongyang Myeonok (Uijeongbu)", nameJa: "平壌麺屋(議政府)", nameZh: "平壤面屋(议政府)",
+    cuisine: "평양냉면", cuisineEn: "Pyeongyang naengmyeon", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", image: "/img/pyeongyang-ujb?e=🍜",
+    summary: "1·4후퇴 때 내려온 평양 출신 노장이 1969년 연천에서 열고 1987년 의정부로 옮겨 온 1세대 평양냉면집. 서울의 을지면옥·필동면옥이 모두 이 집 가족이 나가 차린 곳이라, 한국 평양냉면 계보의 본가로 꼽힌다. 의정부역에서 걸어갈 수 있다. 일·월요일은 쉰다.",
+    summaryEn: "The first-generation Pyeongyang naengmyeon house behind Seoul's Euljimyeonok and Pildongmyeonok — opened in 1969 and moved to Uijeongbu in 1987. Closed Sundays and Mondays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1367, grade: "green", region: "금오동", category: "food", name: "금오식당", nameEn: "Geumo Sikdang", nameJa: "金梧食堂", nameZh: "金梧食堂",
+    cuisine: "소곱창전골, 부대찌개", cuisineEn: "Beef tripe hot pot & budae-jjigae", cuisineJa: "牛ホルモン鍋・プデチゲ", cuisineZh: "牛肠火锅·部队锅", image: "/img/geumo-sikdang?e=🍲",
+    summary: "금오동 호국로 안쪽의 전골집. 생생정보통에 나왔고 수요미식회 의정부 편에서도 이름이 오르내린다. 소곱창전골에 부대찌개·막국수까지 있어 여럿이 가기 좋아 추천.",
+    summaryEn: "A Geumo-dong hot-pot house featured on TV — beef tripe hot pot alongside budae-jjigae and makguksu, easy for a group.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1368, grade: "green", region: "신곡동", category: "food", solo: true, name: "이유간백년칼국수", nameEn: "Iyugan Baengnyeon Kal-guksu", nameJa: "イユガン百年カルグクス", nameZh: "李有干百年刀削面",
+    cuisine: "칼국수", cuisineEn: "Kal-guksu (knife-cut noodles)", cuisineJa: "カルグクス", cuisineZh: "刀削面", image: "/img/iyugan?e=🍜",
+    summary: "경기도청 북부청사 쪽 신곡동 칼국수집. 생방송투데이·생생정보 등 방송에 여러 번 소개됐다. 고깃집이 많은 동네에서 국수 한 그릇 하기 좋아 추천.",
+    summaryEn: "A Singok-dong kal-guksu shop near the northern provincial office, featured on several TV food programs.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1365, grade: "green", region: "호원동", category: "food", solo: true, name: "고향 가정식백반", nameEn: "Gohyang Gajeongsik Baekban", nameJa: "コヒャン 家庭式定食", nameZh: "故乡家常套餐",
     cuisine: "가정식 백반", cuisineEn: "Home-style set meal", cuisineJa: "家庭式定食", cuisineZh: "家常套餐", image: "/img/gohyang-baekban?e=🍚",
     summary: "호원2동의 가정식 백반집. '백반의 달인'으로 소개된 곳으로 엄마 밥상 같은 구성을 내세운다. 고깃집이 많은 동네에서 혼자 한 끼 하기 좋아 추천.",
