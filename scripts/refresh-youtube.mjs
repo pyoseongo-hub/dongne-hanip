@@ -45,12 +45,21 @@ const argv = process.argv.slice(2);
 const argVal = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
 const regionArg = argVal("--region");
 const limitArg = Number(argVal("--limit")) || 0;
+const missingOnly = argv.includes("--missing-only");
 const regions = regionArg ? regionArg.split(",").map((s) => s.trim()).filter(Boolean) : null;
 
 let ordered = [...SEED_RESTAURANTS].sort((a, b) => prio(a) - prio(b));
 if (regions) {
   ordered = ordered.filter((r) => regions.includes(r.region));
   console.log(`지역 한정: ${regions.join(" · ")} → ${ordered.length}곳`);
+}
+// --missing-only: 이미 데이터가 있는 곳은 건너뛴다. 메뉴 회차마다 몇 곳씩 추가하면서
+// --region만 쓰면 그 동네 전체를 매번 다시 받아 하루 100회 한도를 금방 태운다.
+// (실제로 2026-07-25에 순댓국 6곳 받으려다 30곳을 재조회해 한도를 넘겨 전부 실패했다.)
+if (missingOnly) {
+  const before = ordered.length;
+  ordered = ordered.filter((r) => !prev[r.id]);
+  console.log(`데이터 없는 곳만: ${before} → ${ordered.length}곳 (${before - ordered.length}곳 건너뜀)`);
 }
 if (limitArg > 0) {
   ordered = ordered.slice(0, limitArg);

@@ -23,6 +23,11 @@ on:
         description: "몇 곳까지만 처리할지 (비우면 제한 없음). 유튜브 하루 검색 한도는 약 100회"
         required: false
         default: ""
+      missing_only:
+        description: "이미 데이터가 있는 곳은 건너뛰기 (신규 추가분만 받을 때 켜면 할당량을 아낀다)"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   refresh:
@@ -48,10 +53,12 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           REGION: ${{ github.event.inputs.region }}
           LIMIT: ${{ github.event.inputs.limit }}
+          MISSING_ONLY: ${{ github.event.inputs.missing_only }}
         run: |
           ARGS=""
           if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
           if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          if [ "$MISSING_ONLY" = "true" ]; then ARGS="$ARGS --missing-only"; fi
           echo "실행: node scripts/refresh-youtube.mjs $ARGS"
           node scripts/refresh-youtube.mjs $ARGS
 
