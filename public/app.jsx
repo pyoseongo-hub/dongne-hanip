@@ -2149,6 +2149,9 @@ const LANGS = [
   { code: "id", label: "Bahasa Indonesia" },
 ];
 
+// ℹ️ tagline(로고 아래 한 줄 설명)은 2026-07-25 사용자 요청으로 화면에서 뺐다.
+//    12개 언어 번역은 지우지 않고 남겨 둔다 — 다시 넣고 싶을 때 바로 쓰라고.
+//    지금은 어디서도 참조하지 않으니, 없애려면 각 언어의 tagline 줄만 지우면 된다.
 const STRINGS = {
   ko: {
     tagline: "블로그·유튜브 근거", searchPlaceholder: "지역, 음식점, 음식 종류로 검색",
@@ -3481,16 +3484,15 @@ function App() {
     <div className="app-frame mx-auto relative overflow-hidden flex flex-col" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
       <div className="shrink-0" style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
         <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
-          {/* 로고 위, 설명 문구 아래로 세로 배치 — ✈️ 버튼과 나란히 둬도 3줄로 깨지지 않게.
-              긴 언어는 한 줄로 자르고 …로 표시 (minWidth:0 + ellipsis) */}
+          {/* 로고만 둔다 — 아래 설명 문구(t.tagline)는 사용자 요청으로 뺐고(2026-07-25),
+              그 자리를 로고에 줘서 Kfood 글씨가 더 크게 보이도록 높이를 44 → 64로 키웠다. */}
           <div className="flex flex-col" style={{ minWidth: 0, marginRight: 10 }}>
             {/* 로고 이미지 (사용자 제공 2026-07-25) — 기와지붕 + 단청 띠 + Kfood 워드마크.
                 라이트/다크 두 장을 넣고 index.html의 CSS가 테마에 따라 하나만 보여준다. */}
             {/* ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
                 다크 모드에서 두 장이 겹쳐 보인다. 표시 여부는 CSS(.logo-light/.logo-dark)에 맡긴다. */}
-            <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 44, width: "auto" }} />
-            <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 44, width: "auto" }} />
-            <span style={{ fontSize: 10, color: COLORS.gray, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%", marginTop: 1 }}>{t.tagline}</span>
+            <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 64, width: "auto" }} />
+            <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 64, width: "auto" }} />
           </div>
           <div className="flex items-center shrink-0" style={{ gap: 6 }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
