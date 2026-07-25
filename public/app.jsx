@@ -3331,6 +3331,9 @@ function App() {
   const [catOpen, setCatOpen] = useState(false); // 카테고리 격자 시트 열림 여부('전체'를 누르면 열림)
   const [regionOpen, setRegionOpen] = useState(false); // 지역 선택 시트 열림 여부
   const [regionCity, setRegionCity] = useState(null); // 시트 안에서 고른 시·도 (null이면 시·도 목록 단계)
+  // 시트 안에서 고른 시·군·구 (null이면 시·군·구 목록 단계). 지역 고르기는 4단계다 —
+  // 📍 위치 → 시·도 → 시·군·구 → 동네 (사용자 요청 2026-07-25).
+  const [regionDistrict, setRegionDistrict] = useState(null);
   const [locating, setLocating] = useState(false);
   // 처음엔 휴대폰 언어를 자동 감지하고, 사용자가 직접 고르면 그 선택을 기억한다
   const [lang, setLangState] = useState(detectLang);
@@ -3559,7 +3562,7 @@ function App() {
             <React.Fragment>
               {/* 시·도 선택 버튼 — 언어 시트처럼 큰 버튼 시트가 열린다 */}
               <button
-                onClick={() => { setRegionOpen(true); setRegionCity(null); }}
+                onClick={() => { setRegionOpen(true); setRegionCity(null); setRegionDistrict(null); }}
                 className="shrink-0 flex items-center"
                 style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, whiteSpace: "nowrap" }}
               >
@@ -3757,15 +3760,44 @@ function App() {
             ) : (
               (() => {
                 const city = REGION_TREE.find((c) => c.key === regionCity) || REGION_TREE[0];
+                const district = regionDistrict ? city.districts.find((d) => d.name === regionDistrict) : null;
+                const closeWith = (rg) => { setRegion(rg); setRegionOpen(false); setRegionCity(null); setRegionDistrict(null); };
+                // 3단계: 고른 시·군·구의 동네만 보여준다
+                if (district) {
+                  return (
+                    <React.Fragment>
+                      <button onClick={() => setRegionDistrict(null)} className="flex items-center" style={{ gap: 6, marginBottom: 12, fontWeight: 800, fontSize: 15, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
+                        <span style={{ fontSize: 17 }}>‹</span> 📍 {areaLabel(district, lang)}
+                      </button>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+                        {district.dongs.map((dong) => (
+                          <button
+                            key={dong}
+                            onClick={() => closeWith(dong)}
+                            style={{
+                              padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, textAlign: "center",
+                              fontFamily: "'Noto Sans KR', sans-serif",
+                              background: region === dong ? COLORS.pink : COLORS.soft,
+                              color: region === dong ? "#fff" : COLORS.ink,
+                              border: `1px solid ${region === dong ? COLORS.pink : COLORS.border}`,
+                            }}
+                          >
+                            {regionLabel(dong, lang)}
+                          </button>
+                        ))}
+                      </div>
+                    </React.Fragment>
+                  );
+                }
+                // 2단계: 시·군·구 선택. 지금 고른 동네가 속한 시·군·구는 색으로 표시한다.
                 return (
                   <React.Fragment>
-                    {/* 2단계: 구별로 묶은 동 선택 */}
                     <button onClick={() => setRegionCity(null)} className="flex items-center" style={{ gap: 6, marginBottom: 12, fontWeight: 800, fontSize: 15, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
                       <span style={{ fontSize: 17 }}>‹</span> 📍 {areaLabel(city, lang)}
                     </button>
                     {/* 시·도 전체 선택 — 동까지 안 들어가고 "서울 전체"처럼 통째로 보기 (사용자 요청) */}
                     <button
-                      onClick={() => { setRegion("city:" + city.key); setRegionOpen(false); setRegionCity(null); }}
+                      onClick={() => closeWith("city:" + city.key)}
                       style={{
                         width: "100%", marginBottom: 12, padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 800,
                         textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif",
@@ -3776,28 +3808,26 @@ function App() {
                     >
                       🌏 {cityAllLabel(city, lang)}
                     </button>
-                    {city.districts.map((d) => (
-                      <div key={d.name} style={{ marginBottom: 12 }}>
-                        <p style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.gray, margin: "0 0 6px", fontFamily: "'Noto Sans KR', sans-serif" }}>{areaLabel(d, lang)}</p>
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                          {d.dongs.map((dong) => (
-                            <button
-                              key={dong}
-                              onClick={() => { setRegion(dong); setRegionOpen(false); setRegionCity(null); }}
-                              style={{
-                                padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, textAlign: "center",
-                                fontFamily: "'Noto Sans KR', sans-serif",
-                                background: region === dong ? COLORS.pink : COLORS.soft,
-                                color: region === dong ? "#fff" : COLORS.ink,
-                                border: `1px solid ${region === dong ? COLORS.pink : COLORS.border}`,
-                              }}
-                            >
-                              {regionLabel(dong, lang)}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+                      {city.districts.map((d) => {
+                        const here = d.dongs.includes(region);
+                        return (
+                          <button
+                            key={d.name}
+                            onClick={() => setRegionDistrict(d.name)}
+                            style={{
+                              padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 700, textAlign: "center",
+                              fontFamily: "'Noto Sans KR', sans-serif",
+                              background: here ? COLORS.pink : COLORS.soft,
+                              color: here ? "#fff" : COLORS.ink,
+                              border: `1px solid ${here ? COLORS.pink : COLORS.border}`,
+                            }}
+                          >
+                            {areaLabel(d, lang)}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </React.Fragment>
                 );
               })()
