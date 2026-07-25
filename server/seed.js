@@ -7204,7 +7204,9 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 5, sources: [{ type: "blog", title: "남천동 도모헌 모모스커피", url: "https://blog.example.com/namcheon-momos" }] },
   },
   {
-    id: 296, grade: "red", region: "의정부", category: "food",
+    // 🟢 강등(2026-07-25, red→green): 유튜브 실데이터에 실버 채널 0개·연예인 0개(언급 806건)로
+    //    새 등급 기준의 레드 유튜브 조건 미달. 45년 노포라는 평판은 그대로라 그린으로 내린다.
+    id: 296, grade: "green", region: "의정부", category: "food",
     name: "보영식당", nameEn: "Boyeong Sikdang",
     nameJa: "ポヨン食堂", nameZh: "宝荣食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队火锅", rating: 4.4,
@@ -18634,9 +18636,12 @@ export const SEED_RESTAURANTS = [
   { id: 1297, grade: "black", region: "고창", category: "food", solo: true, name: "오성장어", nameEn: "Osung Eel", nameJa: "Osung Eel", nameZh: "Osung Eel",
     cuisine: "풍천장어구이, 장어탕", cuisineEn: "Pungcheon eel grilled, eel soup", cuisineJa: "Pungcheon eel grilled, eel soup", cuisineZh: "Pungcheon eel grilled, eel soup", rating: 4.3, image: "/img/?e=🍜",
     summary: "고창 풍천장어거리의 유명 식당. 장어 전문점", summaryEn: "고창 풍천장어거리의 유명 식당. 장어 전문점", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1298, grade: "black", region: "의정부", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "Geojin Dongtae-tang", nameZh: "Geojin Dongtae-tang",
-    cuisine: "동태탕", cuisineEn: "Alaska Pollock Stew", cuisineJa: "Alaska Pollock Stew", cuisineZh: "Alaska Pollock Stew", rating: 4.6, image: "/img/?e=🍜",
-    summary: "방송 출연(토요일은 밥이 좋아)", summaryEn: "방송 출연(토요일은 밥이 좋아)", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 🔴 승격(2026-07-25): 실버 채널 2개(술맛여행놈 21만 · 저녁하다쯩빵 11만) 확인 → 레드 유튜브 조건 통과.
+  { id: 1298, grade: "red", region: "의정부", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "コジン ドンテタン", nameZh: "巨津冻明太鱼汤",
+    cuisine: "동태탕", cuisineEn: "Dongtae-tang (pollock stew)", cuisineJa: "ドンテタン(スケトウダラ鍋)", cuisineZh: "冻明太鱼汤", rating: 4.6, image: "/img/geojin?e=🍲",
+    summary: "'토요일은 밥이 좋아'에 나온 뒤 유튜브 먹방 채널들이 줄줄이 다녀간 동태탕집. 부대찌개에 가려진 의정부에서 국물 한 그릇 하려면 여기를 강추.",
+    summaryEn: "The pollock-stew house that TV put on the map and food YouTubers followed — the soup answer in a town known for army stew.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🔴 승격(2026-07-25): 성시경 '먹을텐데'에 「경원식당 부대찌개」 편이 통째로 올라와 있고 조회수 180만.
   //    새 등급 기준의 레드 유튜브 조건(연예인 먹방 1개+)을 넘어선다. 블로그 수치는 regrade.mjs로 재확인 예정.
   { id: 1299, grade: "red", region: "의정부", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "キョンウォン食堂", nameZh: "京园食堂",
@@ -18644,9 +18649,12 @@ export const SEED_RESTAURANTS = [
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 부대찌개집. 그 영상만 180만 회가 넘게 돌았다. 부대찌개거리에서 오뎅식당과 함께 이름이 오르내리는 집이라 강추.",
     summaryEn: "The Uijeongbu army-stew house that singer Sung Si-kyung devoted a full episode to — that one video passed 1.8 million views.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1300, grade: "green", region: "의정부", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "Piece of Cheese", nameZh: "Piece of Cheese",
-    cuisine: "치즈 디저트", cuisineEn: "Cheese Dessert", cuisineJa: "Cheese Dessert", cuisineZh: "Cheese Dessert", rating: 4.8, image: "/img/--?e=☕🍰",
-    summary: "디저트 카페", summaryEn: "디저트 카페", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 🔴 승격(2026-07-25): 실버 채널 2개(딜라이트 221만 · 푸글 13만) 확인 → 레드 유튜브 조건 통과.
+  { id: 1300, grade: "red", region: "의정부", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "ピース・オブ・チーズ", nameZh: "一块奶酪",
+    cuisine: "치즈 디저트", cuisineEn: "Cheese dessert", cuisineJa: "チーズデザート", cuisineZh: "芝士甜点", rating: 4.8, image: "/img/piece-of-cheese?e=☕🍰",
+    summary: "구독자 221만 딜라이트를 비롯해 대형 디저트 채널들이 찾아온 의정부 치즈 디저트 가게. 동네 카페 수준을 넘어선 곳이라 디저트 좋아하면 강추.",
+    summaryEn: "A Uijeongbu cheese-dessert shop that pulled in big dessert channels including 2.2M-subscriber Delight — well past neighborhood-cafe level.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1301, grade: "green", region: "의정부", category: "dessert", solo: true, name: "라이크림", nameEn: "Rai Cream", nameJa: "Rai Cream", nameZh: "Rai Cream",
     cuisine: "크로플", cuisineEn: "Croffle", cuisineJa: "Croffle", cuisineZh: "Croffle", rating: 4.4, image: "/img/?e=☕🍰",
     summary: "신개념 디저트", summaryEn: "신개념 디저트", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
@@ -18685,10 +18693,12 @@ export const SEED_RESTAURANTS = [
   // ⚠️ 자일동·산곡동·낙양동은 인구가 적은 지역이라 삼겹살 전문점을 확인하지 못해 비워 뒀다.
 
   // ── 의정부동(칩 "의정부") ──
-  { id: 1311, grade: "red", region: "의정부", category: "food", name: "그때그집", nameEn: "Geuttae Geujip", nameJa: "クッテグジプ", nameZh: "那时那家",
+  // 🟢 강등(2026-07-25, red→green): 유튜브 실데이터를 받아 보니 실버 채널 0개·연예인 0개에
+  //    언급 223건뿐 — 새 등급 기준의 레드 유튜브 조건에 못 미친다. 블로그 평은 여전히 좋아 그린 유지.
+  { id: 1311, grade: "green", region: "의정부", category: "food", name: "그때그집", nameEn: "Geuttae Geujip", nameJa: "クッテグジプ", nameZh: "那时那家",
     cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 5.0, image: "/img/geuttae?e=🥩",
-    summary: "의정부 삼겹살을 검색하면 늘 첫 줄에 걸리는 집. 부대찌개에 가려져 있던 의정부 고깃집 중 평이 가장 단단하다. 삼겹살 한 끼라면 여기부터 가보길 강추.",
-    summaryEn: "The name that tops every Uijeongbu pork-belly search — the city's strongest grill house behind its famous army-stew street. Start here.",
+    summary: "의정부 삼겹살을 검색하면 늘 첫 줄에 걸리는 집. 블로그 평은 단단한데 유튜브 쪽은 아직 조용하다. 근처면 단골 삼기 좋아 추천.",
+    summaryEn: "The name that tops every Uijeongbu pork-belly search on blogs, though YouTube has yet to catch on — a solid local regular.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1312, grade: "green", region: "의정부", category: "food", name: "골목식당", nameEn: "Golmok Sikdang", nameJa: "コルモク食堂", nameZh: "胡同食堂",
     cuisine: "삼겹살, 돼지갈비", cuisineEn: "Pork belly & pork ribs", cuisineJa: "サムギョプサル・豚カルビ", cuisineZh: "五花肉·猪排骨", rating: 4.7, image: "/img/golmok-ujb?e=🥩",

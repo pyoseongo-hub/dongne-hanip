@@ -16,6 +16,11 @@ export const THRESHOLDS = {
   // 레드: 유튜브 조건과 블로그 조건을 모두 만족해야 한다
   redSilverVideos: 2, // 구독자 10만(실버) 이상 채널의 영상이 몇 개 이상이면 "다수 언급"인지
   redCelebVideos: 1, // 연예인 먹방 채널은 1개만 잡혀도 인정
+  // 저장 영상 표본이 상위 5개뿐이라 실버 2개 조건이 지나치게 빡빡할 때가 있다(예: 오뎅식당은
+  // 실버 1개인데 유튜브 언급이 22,787건). 그래서 "실버 1개 + 언급 다수"도 통과로 인정한다.
+  // (2026-07-25 사용자 결정)
+  redSilverWithBuzz: 1,
+  redYtCountForBuzz: 1000,
   redBlogOrganic: 30, // 협찬 제외한 '일반' 블로그 언급 수
   // 그린: 블로그만 본다 (광고 포함 전체 수)
   greenBlogTotal: 20,
@@ -43,15 +48,24 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS) {
   const videos = (ytEntry && ytEntry.videos) || [];
   const silver = videos.filter((v) => Number(v.subscriberCount || 0) >= th.silverSubscribers);
   const celeb = videos.filter((v) => isCelebChannel(v.channel));
+  // ⚠️ ytCount는 '검색 결과 총 개수'라 이름이 흔하면 부풀려진다
+  // (예: 의정부 '골목식당' 344,773건 — 백종원 프로그램 때문). 그래서 단독 조건으로는 절대 쓰지 않고,
+  // 실버 채널이 최소 1개 확인된 곳에 한해 보조 근거로만 더한다.
+  const ytCount = Number((ytEntry && ytEntry.ytCount) || 0);
   return {
     hasData: Boolean(ytEntry),
     videoCount: videos.length,
+    ytCount,
     silverCount: silver.length,
     celebCount: celeb.length,
     silverChannels: silver.map((v) => `${v.channel}(${Math.round((v.subscriberCount || 0) / 10000)}만)`),
     celebChannels: celeb.map((v) => v.channel),
-    // 레드의 유튜브 조건: 실버 이상이 여러 개거나, 연예인 먹방이 하나라도 잡히면 통과
-    passesRed: silver.length >= th.redSilverVideos || celeb.length >= th.redCelebVideos,
+    // 레드의 유튜브 조건 — 셋 중 하나면 통과
+    //   ① 실버 이상 채널 2개+  ② 연예인 먹방 1개+  ③ 실버 1개+ 이면서 언급이 아주 많음
+    passesRed:
+      silver.length >= th.redSilverVideos ||
+      celeb.length >= th.redCelebVideos ||
+      (silver.length >= th.redSilverWithBuzz && ytCount >= th.redYtCountForBuzz),
   };
 }
 
