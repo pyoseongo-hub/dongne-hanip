@@ -2936,14 +2936,17 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
 }
 
 // ── 매장 등급제 (사용자 결정 2026-07-22, 디자인 A+D 조합) ──
-// red   = 찾아가서 먹을 가치가 있는 맛집 (미쉐린 '여행할 가치' 개념) — 지금까지 검증한 전 매장
-// green = 근처에 있다면 자주 갈 집, black = 평균 이상 — 예약 수집이 채워 나감
+// 등급 문구를 2026-07-25에 사용자 지시로 단순화했다 — 손님이 한눈에 알아보게 '추천 강도'로만 말한다.
+//   red = 강력추천 / green = 추천 / black = 설명 없이 색 이름만 (멘트 없음)
+// 이 문구는 상세·카드 소개글 규칙과도 짝을 이룬다(레드 "강추" 문구, 그린 "추천" 문구, 블랙 문구 없음).
 // 등급 없음(수집 중) = 사진 없는 컴팩트 줄 카드로 표시 (동네 밀도용)
+// ⚠️ 판정 기준 자체는 server/grade-rules.js에 있다 — 여기는 표기만 담당한다.
 const GRADE_COLORS = { red: "#E03131", green: "#2F9E44", black: "#1A1A1A" };
 const GRADE_LABELS = {
-  red: { ko: "레드 · 찾아갈 맛집", en: "RED · Worth the trip", ja: "レッド · 行く価値あり", zh: "红级 · 值得专程", zhTW: "紅級 · 值得專程", es: "ROJO · Merece el viaje", fr: "ROUGE · Vaut le voyage", de: "ROT · Eine Reise wert", vi: "ĐỎ · Đáng tìm đến", th: "แดง · ควรค่าแก่การไป", ru: "КРАСНЫЙ · Стоит поездки", id: "MERAH · Layak diburu" },
-  green: { ko: "그린 · 근처면 단골감", en: "GREEN · Great if nearby", ja: "グリーン · 近くなら通いたい", zh: "绿级 · 在附近就常去", zhTW: "綠級 · 在附近就常去", es: "VERDE · Ideal si estás cerca", fr: "VERT · Idéal à proximité", de: "GRÜN · Top in der Nähe", vi: "XANH · Gần thì nên ghé", th: "เขียว · อยู่ใกล้ต้องแวะ", ru: "ЗЕЛЁНЫЙ · Отлично рядом", id: "HIJAU · Mampir jika dekat" },
-  black: { ko: "블랙 · 평균 이상", en: "BLACK · Above average", ja: "ブラック · 平均以上", zh: "黑级 · 高于平均", zhTW: "黑級 · 高於平均", es: "NEGRO · Sobre la media", fr: "NOIR · Au-dessus de la moyenne", de: "SCHWARZ · Überdurchschnittlich", vi: "ĐEN · Trên trung bình", th: "ดำ · เหนือค่าเฉลี่ย", ru: "ЧЁРНЫЙ · Выше среднего", id: "HITAM · Di atas rata-rata" },
+  red: { ko: "레드 · 강력추천", en: "RED · Highly recommended", ja: "レッド · 強くおすすめ", zh: "红级 · 强烈推荐", zhTW: "紅級 · 強烈推薦", es: "ROJO · Muy recomendado", fr: "ROUGE · Vivement recommandé", de: "ROT · Sehr empfohlen", vi: "ĐỎ · Rất nên thử", th: "แดง · แนะนำอย่างยิ่ง", ru: "КРАСНЫЙ · Очень рекомендуем", id: "MERAH · Sangat direkomendasikan" },
+  green: { ko: "그린 · 추천", en: "GREEN · Recommended", ja: "グリーン · おすすめ", zh: "绿级 · 推荐", zhTW: "綠級 · 推薦", es: "VERDE · Recomendado", fr: "VERT · Recommandé", de: "GRÜN · Empfohlen", vi: "XANH · Nên thử", th: "เขียว · แนะนำ", ru: "ЗЕЛЁНЫЙ · Рекомендуем", id: "HIJAU · Direkomendasikan" },
+  // 블랙은 설명을 붙이지 않는다 (사용자 지시 2026-07-25) — 색 이름만 남긴다.
+  black: { ko: "블랙", en: "BLACK", ja: "ブラック", zh: "黑级", zhTW: "黑級", es: "NEGRO", fr: "NOIR", de: "SCHWARZ", vi: "ĐEN", th: "ดำ", ru: "ЧЁРНЫЙ", id: "HITAM" },
   none: { ko: "리뷰 수집 중", en: "Reviews pending", ja: "レビュー収集中", zh: "收集评价中", zhTW: "收集評價中", es: "Reseñas en curso", fr: "Avis en cours", de: "Bewertungen folgen", vi: "Đang thu thập đánh giá", th: "กำลังรวบรวมรีวิว", ru: "Собираем отзывы", id: "Mengumpulkan ulasan" },
 };
 function gradeLabel(grade, lang) {
