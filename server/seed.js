@@ -18840,13 +18840,11 @@ export const SEED_RESTAURANTS = [
     summary: "삼겹살에 파김치를 얹어 먹는 구성으로 이름이 붙은 의정부동 고깃집. 새벽까지 열어 늦은 시간에 기대기 좋아 추천.",
     summaryEn: "A Uijeongbu-dong grill built around pork belly wrapped with scallion kimchi, open into the early hours.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  // 🔴 승격(2026-07-25): 실버 음식 채널 2곳(맛집남자 foodman 51만 · 쩝쩝박사 25만) → 규칙상 레드 조건 통과.
-  // ⚠️ 다만 무한리필 프랜차이즈라 '찾아갈 맛집'이라는 레드 성격과는 어긋난다. 규칙을 기계적으로
-  //    적용한 결과이니, 사용자가 어색하다고 하면 블랙으로 되돌릴 것.
-  { id: 1340, grade: "red", region: "의정부", category: "food", name: "엉터리생고기 의정부중앙점", nameEn: "Eongteori Saenggogi Uijeongbu Jungang", nameJa: "オントリ生肉 議政府中央店", nameZh: "本色鲜肉 议政府中央店",
+  // ⚫ 유지(2026-07-25, 사용자 확인): 실버 음식 채널 2곳(맛집남자 51만·쩝쩝박사 25만)이 잡혀
+  //    규칙상으로는 레드 조건을 넘지만, **무한리필 프랜차이즈는 '찾아가서 먹을 집'이 아니다.**
+  //    redExempt로 레드 승격을 막아 둔다 — regrade.mjs가 나중에 다시 올리는 것도 함께 막힌다.
+  { id: 1340, grade: "black", redExempt: true, region: "의정부", category: "food", name: "엉터리생고기 의정부중앙점", nameEn: "Eongteori Saenggogi Uijeongbu Jungang", nameJa: "オントリ生肉 議政府中央店", nameZh: "本色鲜肉 议政府中央店",
     cuisine: "생삼겹살 무한리필", cuisineEn: "All-you-can-eat fresh pork belly", cuisineJa: "生サムギョプサル食べ放題", cuisineZh: "鲜五花肉自助", image: "/img/eongteori?e=🥩",
-    summary: "의정부중앙역 쪽 생삼겹살 무한리필집. 맛집남자(51만)·쩝쩝박사(25만) 같은 먹방 채널이 다녀갔다. 양으로 승부하는 자리라면 강추.",
-    summaryEn: "All-you-can-eat fresh pork belly near Uijeongbu Jungang Station, covered by food channels like Foodman (510k) and Jjeopjjeop Doctor (250k).",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1341, grade: "green", region: "호원동", category: "food", name: "대원식당 (의정부)", nameEn: "Daewon Sikdang (Uijeongbu)", nameJa: "テウォン食堂(議政府)", nameZh: "大元食堂(议政府)",
     cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/daewon-ujb?e=🥩",

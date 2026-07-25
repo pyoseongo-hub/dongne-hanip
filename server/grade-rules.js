@@ -89,10 +89,19 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS) {
 //   blogOrganic : 협찬 제외 추정 언급 수 (모르면 null)
 //   blogTotal   : 광고 포함 전체 언급 수 (모르면 null)
 //   yt          : youtubeSignal() 결과
+//   redExempt   : seed 항목의 redExempt 플래그 — 켜져 있으면 아무리 조건을 넘어도 레드로 안 올린다
 // 판정에 쓸 블로그 수치가 없으면 null을 돌려준다 → 호출한 쪽이 "판정 불가"로 남겨 둔다.
-export function decideGrade({ blogOrganic, blogTotal, yt }, th = THRESHOLDS) {
+//
+// 🚩 redExempt는 무한리필·프랜차이즈처럼 **유튜브에 많이 나오지만 '찾아가서 먹을 집'은 아닌** 곳에 쓴다.
+//    (2026-07-25 사용자 확인 — 엉터리생고기 의정부중앙점이 첫 사례.)
+//    숫자만으로는 못 거르는 성격 문제라, 규칙을 흔드는 대신 항목에 플래그를 달아 예외로 둔다.
+export function decideGrade({ blogOrganic, blogTotal, yt, redExempt }, th = THRESHOLDS) {
   if (blogTotal == null) return null;
   const organic = blogOrganic == null ? blogTotal : blogOrganic;
+  if (redExempt) {
+    // 레드만 막고 그린·블랙 판정은 평소대로
+    return blogTotal >= th.greenBlogTotal ? "green" : blogTotal >= th.blackBlogTotal ? "black" : undefined;
+  }
 
   if (yt && yt.passesRed && organic >= th.redBlogOrganic) return "red";
   if (blogTotal >= th.greenBlogTotal) return "green";

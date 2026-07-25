@@ -67,7 +67,8 @@ for (const r of targets) {
   const { organic } = splitCounts(blogTotal, ratio);
 
   const yt = youtubeSignal(ytData[r.id]);
-  const next = decideGrade({ blogOrganic: organic, blogTotal, yt });
+  // redExempt가 켜진 항목(무한리필·프랜차이즈 등)은 조건을 넘어도 레드로 안 올린다
+  const next = decideGrade({ blogOrganic: organic, blogTotal, yt, redExempt: r.redExempt });
   const cur = r.grade;
 
   if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); continue; }
