@@ -18962,6 +18962,15 @@ export const SEED_RESTAURANTS = [
     summary: "금오동에서 오래 '그집순대국'으로 불리다 상호를 바꾼 집. 이름이 바뀐 뒤에도 평점이 그대로라 근처면 단골 삼기 좋아 추천.",
     summaryEn: "Long known in Geumo-dong as Geujip Sundae-guk before the rename — the ratings held steady after the sign changed.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 🔴 레드 — 성시경 '먹을텐데'에 「의정부 별미순대국」 편이 통째로 올라와 있고 조회수 163만.
+  //    새 등급 기준의 레드 유튜브 조건(연예인 먹방 1개+)을 넘는다.
+  //    ⚠️ 이 집은 3회차 조사에서 이름까지 찾아 놓고 "동네 미확인"이라며 보류했다가 놓쳤다.
+  //       사용자가 유튜브에서 직접 찾아 알려 줬다. 같은 실수를 막으려고 §6-1 규칙을 만들었다.
+  { id: 1363, grade: "red", region: "의정부", category: "food", solo: true, name: "수제 별미순대국", nameEn: "Suje Byeolmi Sundae-guk", nameJa: "手作りピョルミ スンデクク", nameZh: "手工别味血肠汤",
+    cuisine: "수제 순대국", cuisineEn: "House-made sundae-guk", cuisineJa: "自家製スンデクク", cuisineZh: "手工血肠汤", rating: 4.5, image: "/img/byeolmi-sundae?e=🍲",
+    summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 순댓국집. 그 영상만 163만 회가 넘게 돌았다. 신흥로 주택가 사이에 있고 신발을 벗고 들어가며, 순대를 직접 만들어 육수가 깔끔하다. 의정부에서 국밥 한 그릇이면 여기를 강력추천. 일요일은 쉰다.",
+    summaryEn: "The Uijeongbu sundae-guk house singer Sung Si-kyung devoted a full episode to — that video alone passed 1.6 million views. Shoes off at the door, sundae made in-house. Closed Sundays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1362, grade: "green", region: "녹양동", category: "food", solo: true, name: "우막산순대국", nameEn: "Umaksan Sundae-guk", nameJa: "ウマクサン スンデクク", nameZh: "牛幕山血肠汤",
     cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", image: "/img/umaksan-sundae?e=🍲",
     summary: "녹양동에서 40년 가까이 국밥을 끓여 온 노포. 동네에 고깃집은 많아도 이만큼 오래된 국밥집은 드물어 추천.",
