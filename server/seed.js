@@ -19009,6 +19009,22 @@ export const SEED_RESTAURANTS = [
     summary: "경기도청 북부청사 쪽 신곡동 칼국수집. 생방송투데이·생생정보 등 방송에 여러 번 소개됐다. 고깃집이 많은 동네에서 국수 한 그릇 하기 좋아 추천.",
     summaryEn: "A Singok-dong kal-guksu shop near the northern provincial office, featured on several TV food programs.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // ── 방송·인증 훑기 2차 (2026-07-25 밤) ──
+  { id: 1369, grade: "green", region: "용현동(의정부)", category: "food", name: "솔뫼집", nameEn: "Solmoejip", nameJa: "ソルメジプ", nameZh: "松丘家",
+    cuisine: "들깨오리주물럭, 능이오리백숙, 꿩", cuisineEn: "Perilla duck stir-fry, neungi mushroom duck soup, pheasant", cuisineJa: "エゴマ鴨炒め・ノウタケ鴨白熟・キジ", cuisineZh: "紫苏鸭·能栮蘑菇鸭汤·野鸡", image: "/img/solmoejip?e=🍲",
+    summary: "용현동에서 40년을 이어 온 오리·백숙집. '6시 내고향'에 들깨오리주물럭과 능이오리백숙으로 소개됐고 꿩요리까지 낸다. 보양 한 끼가 필요하면 추천.",
+    summaryEn: "A 40-year-old duck and baeksuk house in Yonghyeon-dong, featured on TV for its perilla duck stir-fry and neungi-mushroom duck soup.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1370, grade: "black", region: "용현동(의정부)", category: "food", name: "능이마을 용현점", nameEn: "Neungi Maeul Yonghyeon", nameJa: "ノウタケ村 龍峴店", nameZh: "能栮村 龙岘店",
+    cuisine: "능이버섯오리백숙", cuisineEn: "Neungi mushroom duck baeksuk", cuisineJa: "ノウタケ鴨白熟", cuisineZh: "能栮蘑菇鸭汤", image: "/img/neungi-yonghyeon?e=🍲",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // ⚠️ 동네 미확정 — 주소가 '용민로'인데 용현동과 민락동을 잇는 길이라 어느 쪽인지 못 정했다.
+  //    §6-1 규칙대로 버리지 않고 시 대표 칩 "의정부"에 넣어 둔다. 주소가 확실해지면 옮길 것.
+  { id: 1371, grade: "green", region: "의정부", category: "food", name: "차이나퀴진", nameEn: "China Cuisine", nameJa: "チャイナキュイジーヌ", nameZh: "中华料理",
+    cuisine: "유니짜장, 탕수육", cuisineEn: "Yuni-jjajang & sweet-and-sour pork", cuisineJa: "ユニジャージャー麺・酢豚", cuisineZh: "肉末炸酱面·糖醋肉", image: "/img/china-cuisine-ujb?e=🥡",
+    summary: "블루리본 서베이에 오른 의정부 중식당. 양파를 듬뿍 넣은 유니짜장과 겉바속촉 탕수육이 간판이고 양도 값도 부담이 없다. 중식 한 끼면 추천.",
+    summaryEn: "A Blue Ribbon Survey–listed Chinese restaurant in Uijeongbu, known for onion-heavy yuni-jjajang and crisp sweet-and-sour pork.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1365, grade: "green", region: "호원동", category: "food", solo: true, name: "고향 가정식백반", nameEn: "Gohyang Gajeongsik Baekban", nameJa: "コヒャン 家庭式定食", nameZh: "故乡家常套餐",
     cuisine: "가정식 백반", cuisineEn: "Home-style set meal", cuisineJa: "家庭式定食", cuisineZh: "家常套餐", image: "/img/gohyang-baekban?e=🍚",
     summary: "호원2동의 가정식 백반집. '백반의 달인'으로 소개된 곳으로 엄마 밥상 같은 구성을 내세운다. 고깃집이 많은 동네에서 혼자 한 끼 하기 좋아 추천.",
