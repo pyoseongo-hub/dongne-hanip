@@ -3025,7 +3025,10 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
         </div>
         <BigThreeBadges bigThree={r.bigThree} lang={lang} compact />
         <AwardBadges awards={r.awards} lang={lang} compact />
-        <p style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, lineHeight: 1.5 }}>{displaySummary}</p>
+        {/* 멘트 없는 곳(블랙 등급)은 빈 줄이 생기지 않도록 아예 안 그린다 */}
+        {displaySummary && (
+          <p style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, lineHeight: 1.5 }}>{displaySummary}</p>
+        )}
       </div>
     </button>
   );
@@ -3222,9 +3225,12 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: "rgba(255,0,0,0.08)", color: "#FF0000" }}>▶ {fmtCount(r.ytCount)}</span>
           <button onClick={onShowMentionInfo} style={{ width: 20, height: 20, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontSize: 11, fontWeight: 700, padding: 0 }}>ⓘ</button>
         </div>
-        <div style={{ marginBottom: t.dataNote ? 8 : 0, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
-          <ClampText text={displaySummary} lang={lang} lines={5} style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink }} />
-        </div>
+        {/* 멘트 없는 곳(블랙 등급)은 빈 상자가 뜨지 않도록 소개 칸 자체를 접는다 */}
+        {displaySummary && (
+          <div style={{ marginBottom: t.dataNote ? 8 : 0, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+            <ClampText text={displaySummary} lang={lang} lines={5} style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink }} />
+          </div>
+        )}
         {t.dataNote && (
           <p style={{ marginBottom: 0, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
         )}
@@ -3268,13 +3274,19 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{blogSection(lang).more}</span>
         </a>
 
-        <SectionGap />
-        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
-          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.faqTitle}</span>
-        </div>
-        <div className="flex flex-col" style={{ gap: 8 }}>
-          {r.faqs.map((f, i) => <FaqItem key={i} faq={f} />)}
-        </div>
+        {/* ⚠️ faqs가 없는 곳(간단 등록분)에서 r.faqs.map이 터져 상세 화면이 통째로 하얘지던 문제 —
+            메뉴 섹션처럼 있을 때만 그린다 (2026-07-25 수정) */}
+        {r.faqs && r.faqs.length > 0 && (
+          <React.Fragment>
+            <SectionGap />
+            <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.faqTitle}</span>
+            </div>
+            <div className="flex flex-col" style={{ gap: 8 }}>
+              {r.faqs.map((f, i) => <FaqItem key={i} faq={f} />)}
+            </div>
+          </React.Fragment>
+        )}
 
         {/* '블로그·유튜브 후기' 모음 섹션은 삭제(2026-07-22 사용자 결정) —
             유튜브 영상은 ▶ 섹션, 블로그 글은 ✎ 섹션이 각각 보여주므로 중복이었음 */}

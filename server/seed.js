@@ -18673,4 +18673,131 @@ export const SEED_RESTAURANTS = [
   { id: 1310, grade: "green", region: "세종", category: "dessert", solo: true, name: "카페 노호", nameEn: "Cafe Noho", nameJa: "Cafe Noho", nameZh: "Cafe Noho",
     cuisine: "베이커리", cuisineEn: "Bakery Cafe", cuisineJa: "Bakery Cafe", cuisineZh: "Bakery Cafe", rating: 4.3, image: "/img/-?e=☕🍰",
     summary: "세종 카페", summaryEn: "세종 카페", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ───────── 의정부 전 동네 · 삼겹살 (2026-07-25, 메뉴별 채우기 1회차) ─────────
+  // 사용자 지시: 메뉴 하나씩 의정부 전 동네에 적용. 멘트 규칙 —
+  //   레드(찾아갈 맛집) = "강추" 멘트 / 그린(근처면 단골감) = "추천" 멘트 / 블랙(평균 이상) = 멘트 없음.
+  // cuisine에 "삼겹"이 들어가면 app.jsx의 CATEGORY_PATTERNS가 자동으로 🥩구이 탭에 넣는다.
+  // ⚠️ 자일동·산곡동·낙양동은 인구가 적은 지역이라 삼겹살 전문점을 확인하지 못해 비워 뒀다.
+
+  // ── 의정부동(칩 "의정부") ──
+  { id: 1311, grade: "red", region: "의정부", category: "food", name: "그때그집", nameEn: "Geuttae Geujip", nameJa: "クッテグジプ", nameZh: "那时那家",
+    cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 5.0, image: "/img/geuttae?e=🥩",
+    summary: "의정부 삼겹살을 검색하면 늘 첫 줄에 걸리는 집. 부대찌개에 가려져 있던 의정부 고깃집 중 평이 가장 단단하다. 삼겹살 한 끼라면 여기부터 가보길 강추.",
+    summaryEn: "The name that tops every Uijeongbu pork-belly search — the city's strongest grill house behind its famous army-stew street. Start here.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1312, grade: "green", region: "의정부", category: "food", name: "골목식당", nameEn: "Golmok Sikdang", nameJa: "コルモク食堂", nameZh: "胡同食堂",
+    cuisine: "삼겹살, 돼지갈비", cuisineEn: "Pork belly & pork ribs", cuisineJa: "サムギョプサル・豚カルビ", cuisineZh: "五花肉·猪排骨", rating: 4.7, image: "/img/golmok-ujb?e=🥩",
+    summary: "삼겹살과 돼지갈비를 같이 하는 동네 고깃집. 평이 꾸준해 근처 산다면 단골 삼을 만한 집으로 추천.",
+    summaryEn: "A neighborhood grill doing both pork belly and ribs, with steady reviews — an easy regular if you live nearby.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1313, grade: "black", region: "의정부", category: "food", name: "육삼식당 의정부역점", nameEn: "Yuksam Sikdang Uijeongbu Station", nameJa: "ユクサム食堂 議政府駅店", nameZh: "肉三食堂 议政府站店",
+    cuisine: "삼겹살, 한우", cuisineEn: "Pork belly & Korean beef", cuisineJa: "サムギョプサル・韓牛", cuisineZh: "五花肉·韩牛", image: "/img/yuksam?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1314, grade: "black", region: "의정부", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
+    cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/naengsam-super?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 가능동 ──
+  { id: 1315, grade: "green", region: "가능동", category: "food", name: "화로구이 고기명가", nameEn: "Hwaro Gui Gogi Myeongga", nameJa: "火炉焼き コギミョンガ", nameZh: "炭炉烤肉名家",
+    cuisine: "삼겹살, 뒷고기", cuisineEn: "Pork belly & butcher's cuts", cuisineJa: "サムギョプサル・希少部位", cuisineZh: "五花肉·特殊部位", image: "/img/gogimyeongga?e=🥩",
+    summary: "호국로변 가능동 화로구이집. 삼겹살에 뒷고기 같은 특수부위를 곁들일 수 있어, 가능동 사는 사람에게 단골집으로 추천.",
+    summaryEn: "A charcoal grill on Hoguk-ro pairing pork belly with butcher's cuts — a solid local regular in Ganeung-dong.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1316, grade: "black", region: "가능동", category: "food", name: "정이네솥뚜껑삼겹살", nameEn: "Jeongine Sotttukkeong Samgyeopsal", nameJa: "ジョンイネ 釜蓋サムギョプサル", nameZh: "正伊家锅盖五花肉",
+    cuisine: "솥뚜껑 삼겹살", cuisineEn: "Cauldron-lid pork belly", cuisineJa: "釜蓋サムギョプサル", cuisineZh: "锅盖五花肉", image: "/img/jeongine?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1317, grade: "black", region: "가능동", category: "food", name: "철뚝집 가능역점", nameEn: "Cheolttukjip Ganeung Station", nameJa: "チョルトゥクチプ 可能駅店", nameZh: "铁道家 可能站店",
+    cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/cheolttuk?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 녹양동 ──
+  { id: 1318, grade: "green", region: "녹양동", category: "food", name: "최돼지부락촌 녹양점", nameEn: "Choe Dwaeji Burakchon Nokyang", nameJa: "チェ豚部落村 緑楊店", nameZh: "崔猪部落村 绿杨店",
+    cuisine: "삼겹살, 오겹살", cuisineEn: "Pork belly & five-layer belly", cuisineJa: "サムギョプサル・オギョプサル", cuisineZh: "五花肉·五层肉", image: "/img/choedwaeji?e=🥩",
+    summary: "의정부종합운동장 근처 녹양동 고깃집. 삼겹살·오겹살을 값 부담 없이 먹을 수 있어 동네 회식 자리로 추천.",
+    summaryEn: "A Nokyang-dong grill near the city sports complex, easy on the wallet — a go-to for neighborhood get-togethers.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 호원동 ──
+  { id: 1319, grade: "green", region: "호원동", category: "food", name: "맛쪼아", nameEn: "Matjjoa", nameJa: "マッチョア", nameZh: "美味哉",
+    cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", image: "/img/matjjoa?e=🥩",
+    summary: "회룡역 쪽 호원동 생삼겹살집. 고기만 하는 게 아니라 탕·생선구이도 같이 해 끼니로도 붙는다. 근처면 단골 삼기 좋아 추천.",
+    summaryEn: "Fresh pork belly near Hoeryong Station, with stews and grilled fish on the same menu — handy as an everyday meal spot.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1320, grade: "green", region: "호원동", category: "food", name: "본냉삼집 호원점", nameEn: "Bon Naengsamjip Howon", nameJa: "ボン冷サム家 好院店", nameZh: "本冷冻五花肉 虎院店",
+    cuisine: "냉동삼겹살, 차돌박이", cuisineEn: "Frozen pork belly & beef brisket", cuisineJa: "冷凍サムギョプサル・チャドルバギ", cuisineZh: "冷冻五花肉·牛胸肉", image: "/img/bonnaengsam?e=🥩",
+    summary: "회룡로 골목의 냉동삼겹살 전문점. 저녁에만 여는 동네 술상용 고깃집이라 근처 산다면 추천.",
+    summaryEn: "An evening-only frozen pork belly specialist on a Hoeryong-ro side street — a neighborhood drinking-and-grilling pick.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1321, grade: "black", region: "호원동", category: "food", name: "한모임", nameEn: "Hanmoim", nameJa: "ハンモイム", nameZh: "韩聚",
+    cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/hanmoim?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 장암동 ──
+  { id: 1322, grade: "black", region: "장암동", category: "food", name: "한마음정육식당 장암점", nameEn: "Hanmaeum Jeongyuk Sikdang Jangam", nameJa: "ハンマウム精肉食堂 長岩店", nameZh: "同心肉铺食堂 长岩店",
+    cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/hanmaeum-jangam?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 신곡동 ──
+  { id: 1323, grade: "green", region: "신곡동", category: "food", name: "싹쓰리삼겹살 신곡본점", nameEn: "Ssaksseuri Samgyeopsal Singok", nameJa: "サクスリサムギョプサル 新谷本店", nameZh: "扫光五花肉 新谷本店",
+    cuisine: "솥뚜껑 삼겹살", cuisineEn: "Cauldron-lid pork belly", cuisineJa: "釜蓋サムギョプサル", cuisineZh: "锅盖五花肉", rating: 5.0, image: "/img/ssaksseuri-singok?e=🥩",
+    summary: "국내산 삼겹살만 솥뚜껑에 굽는 신곡동 본점. 김치를 같이 눌러 구워 내는 방식으로 평이 좋아 단골집으로 추천.",
+    summaryEn: "The Singok-dong flagship grilling only domestic pork belly on a cauldron lid, kimchi pressed alongside — a well-reviewed local regular.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1324, grade: "green", region: "신곡동", category: "food", name: "간판없는삼겹살 의정부신곡점", nameEn: "Ganpan Eomneun Samgyeopsal Singok", nameJa: "看板のないサムギョプサル 新谷店", nameZh: "无招牌五花肉 新谷店",
+    cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", image: "/img/ganpan-singok?e=🥩",
+    summary: "저녁에만 문을 여는 신곡동 삼겹살집. 일요일은 쉬니 요일만 확인하고 가면 되는, 근처 사람에게 추천할 만한 집.",
+    summaryEn: "An evening-only pork belly spot in Singok-dong, closed Sundays — check the day and it's a reliable local pick.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 금오동 ──
+  { id: 1325, grade: "green", region: "금오동", category: "food", name: "하남돼지집 의정부금오점", nameEn: "Hanam Dwaejijip Uijeongbu Geumo", nameJa: "河南豚家 議政府金梧店", nameZh: "河南猪家 议政府金梧店",
+    cuisine: "삼겹살, 목살", cuisineEn: "Pork belly & pork neck", cuisineJa: "サムギョプサル・肩ロース", cuisineZh: "五花肉·梅花肉", image: "/img/hanam-geumo?e=🥩",
+    summary: "경기도청 북부청사 쪽 금오동에서 가장 알려진 고깃집. 어디서든 맛이 고른 프랜차이즈라 회식 잡기 편해 추천.",
+    summaryEn: "The best-known grill in Geumo-dong near the northern provincial office — a dependable chain, easy to book for a group.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1326, grade: "black", region: "금오동", category: "food", name: "의정부고기삼겹 금오점", nameEn: "Uijeongbu Gogi Samgyeop Geumo", nameJa: "議政府コギサムギョプ 金梧店", nameZh: "议政府肉五花 金梧店",
+    cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", image: "/img/gogisamgyeop?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 용현동(의정부) ──
+  { id: 1327, grade: "red", region: "용현동(의정부)", category: "food", name: "하정식당", nameEn: "Hajeong Sikdang", nameJa: "ハジョン食堂", nameZh: "河正食堂",
+    cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", image: "/img/hajeong?e=🥩",
+    summary: "40년 넘게 한자리를 지켜 온 용현동 삼겹살 노포. 유행 타는 냉삼집이 늘어나는 동네에서 생삼겹살 하나로 버틴 집이라, 의정부에서 고기 한 번이면 여기를 강추.",
+    summaryEn: "A 40-year-old pork belly institution in Yonghyeon-dong that has stuck to fresh-cut belly while frozen-belly trends came and went.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1328, grade: "black", region: "용현동(의정부)", category: "food", name: "대박골", nameEn: "Daebakgol", nameJa: "テバッコル", nameZh: "大发谷",
+    cuisine: "참숯화로구이, 돼지갈비", cuisineEn: "Charcoal grill & pork ribs", cuisineJa: "炭火焼き・豚カルビ", cuisineZh: "炭火烤肉·猪排骨", image: "/img/daebakgol?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1329, grade: "black", region: "용현동(의정부)", category: "food", name: "용호갈비", nameEn: "Yongho Galbi", nameJa: "ヨンホカルビ", nameZh: "龙虎排骨",
+    cuisine: "돼지갈비, 삼겹살", cuisineEn: "Pork ribs & pork belly", cuisineJa: "豚カルビ・サムギョプサル", cuisineZh: "猪排骨·五花肉", image: "/img/yonghogalbi?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 민락동(의정부) ──
+  { id: 1330, grade: "green", region: "민락동(의정부)", category: "food", solo: true, name: "자갈집 민락점", nameEn: "Jagaljip Millak", nameJa: "チャガルチプ 民楽店", nameZh: "石子屋 民乐店",
+    cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 4.5, image: "/img/jagaljip?e=🥩",
+    summary: "민락지구에서 가성비로 이름난 고깃집. 1인분씩 주문할 수 있어 혼자여도 부담이 없다. 근처면 단골 삼기 좋아 추천.",
+    summaryEn: "A value-first grill in the Millak district that lets you order single portions — no problem dining solo.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1331, grade: "green", region: "민락동(의정부)", category: "food", name: "맛찬들왕소금구이", nameEn: "Matchandeul Wang Sogeum Gui", nameJa: "マッチャンドゥル 王塩焼き", nameZh: "美餐王盐烤",
+    cuisine: "소금구이 삼겹살", cuisineEn: "Salt-grilled pork belly", cuisineJa: "塩焼きサムギョプサル", cuisineZh: "盐烤五花肉", rating: 4.9, image: "/img/matchandeul?e=🥩",
+    summary: "민락동 삼겹살 평점 상위권을 지키는 소금구이집. 양념 없이 소금만으로 구워 고기 맛으로 승부하는 쪽이라 추천.",
+    summaryEn: "One of Millak-dong's top-rated grills, seasoning with nothing but salt and letting the pork speak.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1332, grade: "black", region: "민락동(의정부)", category: "food", name: "싹쓰리솥뚜껑김치삼겹살 민락점", nameEn: "Ssaksseuri Sotttukkeong Kimchi Samgyeopsal Millak", nameJa: "サクスリ 釜蓋キムチサムギョプサル 民楽店", nameZh: "扫光锅盖泡菜五花肉 民乐店",
+    cuisine: "김치삼겹살", cuisineEn: "Kimchi pork belly", cuisineJa: "キムチサムギョプサル", cuisineZh: "泡菜五花肉", image: "/img/ssaksseuri-millak?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1333, grade: "black", region: "민락동(의정부)", category: "food", name: "88로타리집", nameEn: "88 Rotary Jip", nameJa: "88ロータリー家", nameZh: "88环岛家",
+    cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 5.0, image: "/img/88rotary?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1334, grade: "black", region: "민락동(의정부)", category: "food", name: "육터", nameEn: "Yukteo", nameJa: "ユクト", nameZh: "肉场",
+    cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 4.2, image: "/img/yukteo?e=🥩",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ── 고산동 ──
+  { id: 1335, grade: "green", region: "고산동", category: "food", name: "욱이네냉삼", nameEn: "Ukine Naengsam", nameJa: "ウギネ冷サム", nameZh: "旭家冷冻五花肉",
+    cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/ukine?e=🥩",
+    summary: "당일 도축한 국내산 무항생제 생삼겹살을 급냉해 직접 썰어 내는 고산지구 냉삼집. 찌개도 같이 잘해 추천.",
+    summaryEn: "Gosan-dong's frozen-belly spot, flash-freezing and hand-slicing same-day antibiotic-free domestic pork — the stews are good too.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
