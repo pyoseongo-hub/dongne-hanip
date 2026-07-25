@@ -18976,4 +18976,20 @@ export const SEED_RESTAURANTS = [
     summary: "녹양동에서 40년 가까이 국밥을 끓여 온 노포. 동네에 고깃집은 많아도 이만큼 오래된 국밥집은 드물어 추천.",
     summaryEn: "A Nokyang-dong old-timer that has been simmering the same soup for close to 40 years.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ═════ 방송 이력으로 발굴 (2026-07-25 밤) ═════
+  //  유튜브 할당량이 떨어진 날, 유튜브를 안 쓰고도 되는 경로로 찾은 것들.
+  //  E채널 '토요일은 밥이 좋아'가 꼽은 **의정부 3미** = 경원식당 김치부대찌개(id 1299 🔴 등록됨) ·
+  //  거진동태탕 동태내장전골(id 1298 🔴 등록됨) · **수락산 숯불닭갈비**(아래, 미등록이었음).
+  //  ➜ 방송·인증 이력은 할당량을 안 쓰면서도 근거가 세다. 유튜브가 막힌 날의 주력 경로로 쓸 것.
+  { id: 1364, grade: "green", region: "장암동", category: "food", name: "수락산 숯불닭갈비", nameEn: "Suraksan Sutbul Dak-galbi", nameJa: "水落山 炭火タッカルビ", nameZh: "水落山炭火鸡排",
+    cuisine: "숯불닭갈비, 닭계장", cuisineEn: "Charcoal chicken galbi & dak-gyejang", cuisineJa: "炭火タッカルビ・タッケジャン", cuisineZh: "炭火鸡排·鸡肉羹汤", image: "/img/suraksan-dakgalbi?e=🍗",
+    summary: "장암역에서 100m, 수락산 자락에 있는 숯불닭갈비집. '토요일은 밥이 좋아'가 의정부 3미로 꼽은 곳으로 양념·소금 숯불닭갈비에 더덕구이·닭계장·얼큰칼국수까지 낸다. 산 다녀오는 길이면 추천.",
+    summaryEn: "A charcoal chicken-galbi house 100m from Jangam Station at the foot of Suraksan, picked by TV as one of Uijeongbu's three signature tastes.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1365, grade: "green", region: "호원동", category: "food", solo: true, name: "고향 가정식백반", nameEn: "Gohyang Gajeongsik Baekban", nameJa: "コヒャン 家庭式定食", nameZh: "故乡家常套餐",
+    cuisine: "가정식 백반", cuisineEn: "Home-style set meal", cuisineJa: "家庭式定食", cuisineZh: "家常套餐", image: "/img/gohyang-baekban?e=🍚",
+    summary: "호원2동의 가정식 백반집. '백반의 달인'으로 소개된 곳으로 엄마 밥상 같은 구성을 내세운다. 고깃집이 많은 동네에서 혼자 한 끼 하기 좋아 추천.",
+    summaryEn: "A home-style baekban spot in Howon-dong, introduced on TV as a master of the everyday Korean set meal.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
