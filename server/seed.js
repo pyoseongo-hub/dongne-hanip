@@ -19052,8 +19052,8 @@ export const SEED_RESTAURANTS = [
   //       앞으로 이런 건은 발굴 단계에서 자동으로 풀린다.
   { id: 1371, grade: "green", region: "민락동(의정부)", category: "food", name: "차이나퀴진", nameEn: "China Cuisine", nameJa: "チャイナキュイジーヌ", nameZh: "中华料理",
     cuisine: "유니짜장, 탕수육", cuisineEn: "Yuni-jjajang & sweet-and-sour pork", cuisineJa: "ユニジャージャー麺・酢豚", cuisineZh: "肉末炸酱面·糖醋肉", image: "/img/china-cuisine-ujb?e=🥡",
-    summary: "블루리본 서베이에 오른 민락동 중식당. 양파를 듬뿍 넣은 유니짜장과 겉바속촉 탕수육이 간판이고 양도 값도 부담이 없다. 중식당 같지 않은 깔끔한 실내라 처음 오면 카페인 줄 아는 사람도 있다. 평일 점심 세트가 따로 있어 중식 한 끼면 추천.",
-    summaryEn: "A Blue Ribbon Survey–listed Chinese restaurant in Millak-dong, known for onion-heavy yuni-jjajang and crisp sweet-and-sour pork. The room is bright enough that first-timers mistake it for a cafe. There's a separate weekday lunch set.",
+    summary: "블루리본 서베이에 오른 민락동 중식당. 양파를 듬뿍 넣은 유니짜장과 겉바속촉 탕수육이 간판이고 양도 값도 부담이 없다. 평일 점심 세트가 따로 있어 중식 한 끼면 추천.",
+    summaryEn: "A Blue Ribbon Survey–listed Chinese restaurant in Millak-dong, known for onion-heavy yuni-jjajang and crisp sweet-and-sour pork. There's a separate weekday lunch set.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1365, grade: "green", region: "호원동", category: "food", solo: true, name: "고향 가정식백반", nameEn: "Gohyang Gajeongsik Baekban", nameJa: "コヒャン 家庭式定食", nameZh: "故乡家常套餐",
     cuisine: "가정식 백반", cuisineEn: "Home-style set meal", cuisineJa: "家庭式定食", cuisineZh: "家常套餐", image: "/img/gohyang-baekban?e=🍚",
@@ -19419,6 +19419,11 @@ export const SEED_RESTAURANTS = [
     image: "/img/yangil?e=🍲",
     summary: "부대찌개거리의 오래된 집 가운데 하나로, 의정부 사람들이 먼저 꼽는 쪽에 가깝다. 찌개와 부대볶음을 다 하고 가게 앞에 공영주차장이 있다. 관광객보다 동네 손님이 많은 분위기를 찾으면 추천.",
     summaryEn: "One of the street's long-standing houses, and the one locals tend to name first. Does both the stew and the stir-fried version, with a public car park right out front — the choice if you'd rather sit among regulars than tourists.",
+    // 💰 값 확인 2026-07-26 (다이닝코드·식신). ⚠️ 값은 바뀐다 — 앱이 "가격은 변동될 수 있어요"를 함께 띄운다.
+    menu: [
+      { id: "m1394-1", name: "부대찌개", nameEn: "Budae-jjigae (army stew)", price: 11000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1394-2", name: "부대볶음", nameEn: "Stir-fried budae (per person)", spice: 1, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -19583,6 +19588,12 @@ export const SEED_RESTAURANTS = [
     image: "/img/ssangdungine?e=🍢",
     summary: "제일시장 떡볶이 골목에서 가장 이름이 오르내리는 집. 떡볶이 한 접시가 4천 원대라 혼자 들러 서서 먹기 좋고, 순대·튀김을 같이 시키는 게 이 골목 방식이다. 시장 안 서46호라 처음이면 상인에게 물어보면 바로 알려 준다. 추천.",
     summaryEn: "The most-named stall in the market's tteokbokki alley. A plate runs about 4,000 won, so it's an easy solo stop — order sundae and fritters alongside, the way the alley does it. It's stall 46 on the west side; any vendor can point you there.",
+    // 💰 값 확인 2026-07-26. 시장 떡볶이 골목 값이라 한 접시가 4천 원대다.
+    menu: [
+      { id: "m1407-1", name: "떡볶이", nameEn: "Tteokbokki", price: 4000, spice: 2, solo: true, mentionCount: 0 },
+      { id: "m1407-2", name: "순대", nameEn: "Sundae (blood sausage)", solo: true, mentionCount: 0 },
+      { id: "m1407-3", name: "튀김", nameEn: "Assorted fritters", solo: true, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1408, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "먹거리장터", nameEn: "Meokgeori Jangteo", nameJa: "モッコリチャント", nameZh: "美食集市",
@@ -19622,6 +19633,13 @@ export const SEED_RESTAURANTS = [
     image: "/img/seongwon-tongdak?e=🍗",
     summary: "제일시장 통닭골목에서 33년 튀겨 온 집. 한 마리나 한 마리 반을 시키면 마늘·염통·똥집이 서비스로 딸려 나오고, 주문 뒤 바로 튀겨 준다. 여러 방송에 나온 집이라 골목에서 줄이 가장 먼저 생긴다. 통닭골목을 한 곳만 골라 가야 한다면 여기를 추천. 수요일은 쉰다.",
     summaryEn: "Thirty-three years of frying in Jeil Market's chicken alley. Order a whole bird (or one and a half) and garlic, hearts and gizzards come free alongside, fried to order. The alley's most televised address, and the first to grow a queue. Closed Wednesdays.",
+    // 💰 값 확인 2026-07-26. 한 마리·한 마리 반을 시키면 마늘·염통·똥집이 서비스로 딸려 온다.
+    menu: [
+      { id: "m1410-1", name: "후라이드", nameEn: "Whole fried chicken", price: 15000, mentionCount: 0 },
+      { id: "m1410-2", name: "양념통닭", nameEn: "Sweet-spicy glazed whole chicken", price: 17000, spice: 1, mentionCount: 0 },
+      { id: "m1410-3", name: "스페셜모듬", nameEn: "Special mixed platter (half chicken, gizzard, heart, neck, garlic)", price: 17000, mentionCount: 0 },
+      { id: "m1410-4", name: "한마리반", nameEn: "One and a half chickens", price: 23000, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1411, grade: "green", region: "의정부동", category: "food",
     name: "용천통닭 본점", nameEn: "Yongcheon Tongdak Main", nameJa: "ヨンチョン トンダク 本店", nameZh: "龙泉炸整鸡 本店",
@@ -19775,6 +19793,11 @@ export const SEED_RESTAURANTS = [
     image: "/img/oeyanggan?e=🐄",
     summary: "고산동에서 37년째인 한우 전문점. 경매에서 직접 골라 300시간 넘게 숙성시킨 투플러스만 쓴다고 한다. **점심에 가면 한우생고기정식이 1만 3천 원대**라 한우를 처음 먹어 보는 사람에게 부담이 적어 추천 — 평일은 오후 3시, 주말은 2시까지다. 한국관광공사 '대한민국 구석구석'에도 올라 있고 주차는 15대쯤 된다.",
     summaryEn: "Thirty-seven years of Hanwoo in Gosan-dong, from cuts the owner selects at auction and ages over 300 hours — 1++ grade only. **At lunch the raw-beef set runs about 13,000 won**, which makes it a low-risk first taste of Hanwoo; served until 3pm on weekdays, 2pm at weekends. Listed on the Korea Tourism Organization's official guide. Parking for about 15 cars.",
+    // 💰 값 확인 2026-07-26. **점심에만 되는 값이다** — 평일 오후 3시, 주말 2시까지.
+    menu: [
+      { id: "m1423-1", name: "한우생고기정식 (점심)", nameEn: "Hanwoo raw-beef set lunch", price: 13000, solo: true, mentionCount: 0 },
+      { id: "m1423-2", name: "고기추가", nameEn: "Extra beef portion", price: 13000, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1424, grade: "green", region: "가능동", category: "food",
     name: "대박정육식당", nameEn: "Daebak Jeongyuk Sikdang", nameJa: "テバク精肉食堂", nameZh: "大发精肉食堂",
@@ -19821,6 +19844,12 @@ export const SEED_RESTAURANTS = [
     image: "/img/pujimhan-gopchang?e=🥘",
     summary: "의정부역 7번 출구 쪽 가구거리에 있는 소곱창집. 구이는 직원이 구워서 내주고, **전골은 1인분도 받는다** — 곱창집은 보통 2인분부터라 혼자 여행하면 여기가 답이 된다. 소곱창구이·소막창구이가 1만 8천 원대라 값도 정직해 추천. 일요일은 쉰다.",
     summaryEn: "A beef-intestine house on the furniture street by Uijeongbu Station exit 7. Staff grill it for you, and **the hot pot is served in single portions** — most gopchang places start at two, so this is the answer for solo travellers. Grilled intestine or abomasum runs about 18,000 won. Closed Sundays.",
+    // 💰 값 확인 2026-07-26. 전골은 1인분도 받는다 — 곱창집은 보통 2인분부터라 이 집이 답이 된다.
+    menu: [
+      { id: "m1428-1", name: "소곱창구이", nameEn: "Grilled beef small intestine", price: 18000, mentionCount: 0 },
+      { id: "m1428-2", name: "소막창구이", nameEn: "Grilled beef abomasum", price: 18000, mentionCount: 0 },
+      { id: "m1428-3", name: "곱창전골", nameEn: "Gopchang hot pot", spice: 1, solo: true, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -19883,6 +19912,10 @@ export const SEED_RESTAURANTS = [
     image: "/img/dasoni?e=🍵",
     summary: "낙양동의 한옥 찻집. 대추차와 쌍화차가 간판이고 대추쌍화차를 시키면 한과가 함께 나온다. 온돌방이 있어 따뜻한 방바닥에 앉아 마실 수 있고, 야외에 텐트 자리도 있다. **한국 전통차를 한옥에서 마셔 보고 싶을 때 추천** — 시내 카페와는 아주 다른 자리다. 주차가 넉넉하다.",
     summaryEn: "A hanok tea house in Nakyang-dong. Jujube tea and ssanghwa-cha lead the list, and the jujube version comes with traditional sweets. There are ondol rooms where you sit on a warm floor, plus tented seats outside. **The place to try Korean tea in a hanok** — nothing like the cafes downtown. Plenty of parking.",
+    // 💰 값 확인 2026-07-26. 대추쌍화차를 시키면 한과가 함께 나온다.
+    menu: [
+      { id: "m1434-1", name: "대추쌍화차", nameEn: "Jujube ssanghwa-cha (with traditional sweets)", price: 9000, solo: true, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1435, grade: "green", region: "낙양동", category: "dessert",
     name: "정직한제빵소", nameEn: "Jeongjikhan Bakery", nameJa: "正直な製パン所", nameZh: "正直烘焙坊",
@@ -19919,6 +19952,10 @@ export const SEED_RESTAURANTS = [
     image: "/img/munyeongbu?e=🍣",
     summary: "민락2지구의 회전초밥집. **한 접시가 전부 1,690원 한 가격**이라 계산이 쉽고, 말을 하지 않아도 접시만 집으면 되니 한국어가 안 되는 손님에게 특히 편해서 추천. 종류도 적지 않다. 매일 밤 10시까지.",
     summaryEn: "A conveyor-belt sushi bar in the Millak district. **Every plate is the same price — 1,690 won** — so the bill is easy to predict, and you order by simply taking a plate, which makes it one of the least language-dependent meals in town. Open daily until 10pm.",
+    // 💰 값 확인 2026-07-26. **전 접시 한 가격**이라 계산이 미리 된다 — 외국인에게 이게 가장 큰 값이다.
+    menu: [
+      { id: "m1437-1", name: "회전초밥 (접시당)", nameEn: "Conveyor sushi — flat price per plate", price: 1690, solo: true, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1438, grade: "green", region: "가능동", category: "food",
     name: "새벽어시장", nameEn: "Saebyeok Fish Market", nameJa: "明け方魚市場", nameZh: "拂晓鱼市场",
@@ -19940,6 +19977,11 @@ export const SEED_RESTAURANTS = [
     image: "/img/hotter?e=🍕",
     summary: "의정부역 6·7번 출구에서 걸어 10분, 골목 안쪽의 화덕피자집. 1층이 바(다찌) 자리라 **혼자 와서 피자 한 판에 맥주 한 잔 하기 좋고**, 2층은 테이블이라 여럿도 된다. 평일 점심에는 피자+샐러드 세트가 따로 있다. 금·토는 자정까지. 추천.",
     summaryEn: "Ten minutes on foot from Uijeongbu Station exits 6–7, tucked into a side lane. The ground floor is bar seating — **an easy place to eat a whole pizza alone with a beer** — and the second floor has tables for groups. Weekday lunch sets pair pizza with salad. Open to midnight Fri–Sat.",
+    // 💰 값 확인 2026-07-26. **평일 점심에만 되는 세트**다.
+    menu: [
+      { id: "m1440-1", name: "런치세트 — 피자+샐러드", nameEn: "Lunch set — pizza + salad", price: 24000, serves: 2, mentionCount: 0 },
+      { id: "m1440-2", name: "런치세트 — 피자+파스타+음료", nameEn: "Lunch set — pizza + pasta + drinks", price: 33000, serves: 2, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1441, grade: "green", region: "의정부동", category: "food", solo: true,
     name: "임어전씨 수제버거", nameEn: "Imeojeonssi Burger", nameJa: "イモジョンさん手作りバーガー", nameZh: "林御典手工汉堡",
