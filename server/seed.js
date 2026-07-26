@@ -617,11 +617,12 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    // 📍 주소 확인(2026-07-26): 호국로1309번길 7 = **의정부동**.
-    //    ⚠️ region은 "의정부"를 그대로 둔다 — 앱의 칩 목록에 "의정부동"은 없고,
-    //       칩 "의정부"가 법정동 의정부동을 대표한다(app.jsx의 의정부시 dongs 주석).
-    //       "의정부동"으로 바꾸면 칩이 없어 화면에서 사라진다(2026-07-26에 실제로 겪었다).
-    id: 27, grade: "red", region: "의정부", category: "food", spice: 2,
+    // 📍 주소 확인(2026-07-26): 호국로1309번길 7 = 의정부동.
+    //    ⚠️ 이 칩은 한때 이름이 "의정부"였다. 2026-07-26에 '구·군 전체'가 생기면서
+    //       "의정부시 전체"와 헷갈려 **"의정부동"으로 바로잡았다**(사용자 지적).
+    //       region 값은 반드시 app.jsx의 dongs 목록에 있는 이름이어야 한다 —
+    //       없는 이름을 쓰면 칩이 없어 화면에서 그냥 사라진다. audit-seed.mjs의 B3가 잡는다.
+    id: 27, grade: "red", region: "의정부동", category: "food", spice: 2,
     naverPlaceId: "11717884",
     name: "오뎅식당", nameEn: "Odeng Sikdang",
     nameJa: "オデン食堂", nameZh: "鱼糕食堂",
@@ -7212,8 +7213,8 @@ export const SEED_RESTAURANTS = [
   {
     // 🟢 강등(2026-07-25, red→green): 유튜브 실데이터에 실버 채널 0개·연예인 0개(언급 806건)로
     //    새 등급 기준의 레드 유튜브 조건 미달. 45년 노포라는 평판은 그대로라 그린으로 내린다.
-    // 📍 주소 확인(2026-07-26): 부대찌개거리 호국로1309번길 = 의정부동. 칩은 "의정부"가 대표한다.
-    id: 296, grade: "green", region: "의정부", category: "food",
+    // 📍 주소 확인(2026-07-26): 부대찌개거리 호국로1309번길 = 의정부동.
+    id: 296, grade: "green", region: "의정부동", category: "food",
     name: "보영식당", nameEn: "Boyeong Sikdang",
     nameJa: "ポヨン食堂", nameZh: "宝荣食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队火锅", rating: 4.4,
@@ -18649,30 +18650,30 @@ export const SEED_RESTAURANTS = [
   //    이 집은 저녁하다쯩빵(11만) 한 편만 상호를 적었다. 그런데 그 영상 제목이 "많은 유튜버들이 왔다간"
   //    이라고 쓰고 있고, E채널(59만) '토요일은 밥이 좋아' EP.118이 동태내장전골 편이라 이 집이 맞다.
   //    술맛여행놈(21만)도 "이 동네 최고수준의 1등 동태탕"으로 다뤘다. 사람이 확인해 레드를 유지한다.
-  { id: 1298, grade: "red", ytVerified: true, region: "의정부", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "コジン ドンテタン", nameZh: "巨津冻明太鱼汤",
+  { id: 1298, grade: "red", ytVerified: true, region: "의정부동", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "コジン ドンテタン", nameZh: "巨津冻明太鱼汤",
     cuisine: "동태탕", cuisineEn: "Dongtae-tang (pollock stew)", cuisineJa: "ドンテタン(スケトウダラ鍋)", cuisineZh: "冻明太鱼汤", rating: 4.6, image: "/img/geojin?e=🍲",
     summary: "'토요일은 밥이 좋아'에 나온 뒤 유튜브 먹방 채널들이 줄줄이 다녀간 동태탕집. 부대찌개에 가려진 의정부에서 국물 한 그릇 하려면 여기를 강추.",
     summaryEn: "The pollock-stew house that TV put on the map and food YouTubers followed — the soup answer in a town known for army stew.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🔴 승격(2026-07-25): 성시경 '먹을텐데'에 「경원식당 부대찌개」 편이 통째로 올라와 있고 조회수 180만.
   //    새 등급 기준의 레드 유튜브 조건(연예인 먹방 1개+)을 넘어선다. 블로그 수치는 regrade.mjs로 재확인 예정.
-  // 📍 주소 확인(2026-07-26): 본점 둔야로49번길 21(의정부동), 역전점 의정부동 498. 칩은 "의정부".
-  { id: 1299, grade: "red", region: "의정부", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "キョンウォン食堂", nameZh: "京园食堂",
+  // 📍 주소 확인(2026-07-26): 본점 둔야로49번길 21(의정부동), 역전점 의정부동 498.
+  { id: 1299, grade: "red", region: "의정부동", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "キョンウォン食堂", nameZh: "京园食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4, image: "/img/kyungwon?e=🍲",
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 부대찌개집. 그 영상만 180만 회가 넘게 돌았다. 부대찌개거리에서 오뎅식당과 함께 이름이 오르내리는 집이라 강추.",
     summaryEn: "The Uijeongbu army-stew house that singer Sung Si-kyung devoted a full episode to — that one video passed 1.8 million views.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🟢 강등(2026-07-25 재검증, red→green): 실버로 잡혔던 푸글(13만)은 "피자헛 망한게 여기때문일지도"라는
   //    무관한 영상이었다. 진짜는 딜라이트(221만) 한 곳뿐이고 유튜브 언급도 40건이라 레드 조건에 못 미친다.
-  { id: 1300, grade: "green", region: "의정부", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "ピース・オブ・チーズ", nameZh: "一块奶酪",
+  { id: 1300, grade: "green", region: "의정부동", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "ピース・オブ・チーズ", nameZh: "一块奶酪",
     cuisine: "치즈 디저트", cuisineEn: "Cheese dessert", cuisineJa: "チーズデザート", cuisineZh: "芝士甜点", rating: 4.8, image: "/img/piece-of-cheese?e=☕🍰",
     summary: "구독자 221만 딜라이트가 찾아와 한 편을 만든 의정부 치즈 디저트 가게. 동네 카페 수준을 넘어선 곳이라 디저트 좋아하면 추천.",
     summaryEn: "A Uijeongbu cheese-dessert shop that pulled in big dessert channels including 2.2M-subscriber Delight — well past neighborhood-cafe level.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1301, grade: "green", region: "의정부", category: "dessert", solo: true, name: "라이크림", nameEn: "Rai Cream", nameJa: "Rai Cream", nameZh: "Rai Cream",
+  { id: 1301, grade: "green", region: "의정부동", category: "dessert", solo: true, name: "라이크림", nameEn: "Rai Cream", nameJa: "Rai Cream", nameZh: "Rai Cream",
     cuisine: "크로플", cuisineEn: "Croffle", cuisineJa: "Croffle", cuisineZh: "Croffle", rating: 4.4, image: "/img/?e=☕🍰",
     summary: "신개념 디저트", summaryEn: "신개념 디저트", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1302, grade: "green", region: "의정부", category: "dessert", solo: true, name: "조밀제과", nameEn: "Jomil Bakery", nameJa: "Jomil Bakery", nameZh: "Jomil Bakery",
+  { id: 1302, grade: "green", region: "의정부동", category: "dessert", solo: true, name: "조밀제과", nameEn: "Jomil Bakery", nameJa: "Jomil Bakery", nameZh: "Jomil Bakery",
     cuisine: "베이커리", cuisineEn: "Bakery", cuisineJa: "Bakery", cuisineZh: "Bakery", rating: 5, image: "/img/?e=☕🍰",
     summary: "전통 제과", summaryEn: "전통 제과", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1303, grade: "black", region: "천안", category: "food", solo: true, name: "박순자 아우내순대", nameEn: "Park Sunja Aunae Sundae", nameJa: "Park Sunja Aunae Sundae", nameZh: "Park Sunja Aunae Sundae",
@@ -18709,23 +18710,23 @@ export const SEED_RESTAURANTS = [
   // ── 의정부동(칩 "의정부") ──
   // 🟢 강등(2026-07-25, red→green): 유튜브 실데이터를 받아 보니 실버 채널 0개·연예인 0개에
   //    언급 223건뿐 — 새 등급 기준의 레드 유튜브 조건에 못 미친다. 블로그 평은 여전히 좋아 그린 유지.
-  { id: 1311, grade: "green", region: "의정부", category: "food", name: "그때그집", nameEn: "Geuttae Geujip", nameJa: "クッテグジプ", nameZh: "那时那家",
+  { id: 1311, grade: "green", region: "의정부동", category: "food", name: "그때그집", nameEn: "Geuttae Geujip", nameJa: "クッテグジプ", nameZh: "那时那家",
     cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 5.0, image: "/img/geuttae?e=🥩",
     summary: "의정부 삼겹살을 검색하면 늘 첫 줄에 걸리는 집. 블로그 평은 단단한데 유튜브 쪽은 아직 조용하다. 근처면 단골 삼기 좋아 추천.",
     summaryEn: "The name that tops every Uijeongbu pork-belly search on blogs, though YouTube has yet to catch on — a solid local regular.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1312, grade: "green", region: "의정부", category: "food", name: "골목식당", nameEn: "Golmok Sikdang", nameJa: "コルモク食堂", nameZh: "胡同食堂",
+  { id: 1312, grade: "green", region: "의정부동", category: "food", name: "골목식당", nameEn: "Golmok Sikdang", nameJa: "コルモク食堂", nameZh: "胡同食堂",
     cuisine: "삼겹살, 돼지갈비", cuisineEn: "Pork belly & pork ribs", cuisineJa: "サムギョプサル・豚カルビ", cuisineZh: "五花肉·猪排骨", rating: 4.7, image: "/img/golmok-ujb?e=🥩",
     summary: "삼겹살과 돼지갈비를 같이 하는 동네 고깃집. 평이 꾸준해 근처 산다면 단골 삼을 만한 집으로 추천.",
     summaryEn: "A neighborhood grill doing both pork belly and ribs, with steady reviews — an easy regular if you live nearby.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1313, grade: "green", region: "의정부", category: "food", name: "육삼식당 의정부역점", nameEn: "Yuksam Sikdang Uijeongbu Station", nameJa: "ユクサム食堂 議政府駅店", nameZh: "肉三食堂 议政府站店",
+  { id: 1313, grade: "green", region: "의정부동", category: "food", name: "육삼식당 의정부역점", nameEn: "Yuksam Sikdang Uijeongbu Station", nameJa: "ユクサム食堂 議政府駅店", nameZh: "肉三食堂 议政府站店",
     cuisine: "삼겹살, 한우", cuisineEn: "Pork belly & Korean beef", cuisineJa: "サムギョプサル・韓牛", cuisineZh: "五花肉·韩牛", image: "/img/yuksam?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ⚫ 강등(2026-07-25 재검증, red→black): 실버 3곳으로 봤던 게 전부 이 가게 영상이 아니었다.
   //    이희태 "삼겹살 상대법"(일반 영상) · 미니로운생활 "태양슈퍼 리뷰"(다른 가게) ·
   //    살림연구소 "마트 삼겹살 고르는 법". 상호가 제목에 들어간 영상은 0곳이라 원래 등급으로 되돌린다.
-  { id: 1314, grade: "green", region: "의정부", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
+  { id: 1314, grade: "green", region: "의정부동", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
     cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/naengsam-super?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
@@ -18856,7 +18857,7 @@ export const SEED_RESTAURANTS = [
   { id: 1338, grade: "green", region: "신곡동", category: "food", name: "숙이네 집밥", nameEn: "Sugine Jipbap", nameJa: "スギネ家庭料理", nameZh: "淑家家常饭",
     cuisine: "삼겹살, 백반", cuisineEn: "Pork belly & home-style set meal", cuisineJa: "サムギョプサル・定食", cuisineZh: "五花肉·家常套餐", image: "/img/sugine?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1339, grade: "black", region: "의정부", category: "food", name: "란이네삼겹살", nameEn: "Ranine Samgyeopsal", nameJa: "ラニネ サムギョプサル", nameZh: "兰家五花肉",
+  { id: 1339, grade: "black", region: "의정부동", category: "food", name: "란이네삼겹살", nameEn: "Ranine Samgyeopsal", nameJa: "ラニネ サムギョプサル", nameZh: "兰家五花肉",
     cuisine: "삼겹살, 파김치", cuisineEn: "Pork belly with scallion kimchi", cuisineJa: "サムギョプサル・ネギキムチ", cuisineZh: "五花肉·葱泡菜", image: "/img/ranine?e=🥩",
     summary: "삼겹살에 파김치를 얹어 먹는 구성으로 이름이 붙은 의정부동 고깃집. 새벽까지 열어 늦은 시간에 기대기 좋아 추천.",
     summaryEn: "A Uijeongbu-dong grill built around pork belly wrapped with scallion kimchi, open into the early hours.",
@@ -18864,7 +18865,7 @@ export const SEED_RESTAURANTS = [
   // ⚫ 유지(2026-07-25, 사용자 확인): 실버 음식 채널 2곳(맛집남자 51만·쩝쩝박사 25만)이 잡혀
   //    규칙상으로는 레드 조건을 넘지만, **무한리필 프랜차이즈는 '찾아가서 먹을 집'이 아니다.**
   //    redExempt로 레드 승격을 막아 둔다 — regrade.mjs가 나중에 다시 올리는 것도 함께 막힌다.
-  { id: 1340, grade: "black", redExempt: true, region: "의정부", category: "food", name: "엉터리생고기 의정부중앙점", nameEn: "Eongteori Saenggogi Uijeongbu Jungang", nameJa: "オントリ生肉 議政府中央店", nameZh: "本色鲜肉 议政府中央店",
+  { id: 1340, grade: "black", redExempt: true, region: "의정부동", category: "food", name: "엉터리생고기 의정부중앙점", nameEn: "Eongteori Saenggogi Uijeongbu Jungang", nameJa: "オントリ生肉 議政府中央店", nameZh: "本色鲜肉 议政府中央店",
     cuisine: "생삼겹살 무한리필", cuisineEn: "All-you-can-eat fresh pork belly", cuisineJa: "生サムギョプサル食べ放題", cuisineZh: "鲜五花肉自助", image: "/img/eongteori?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1341, grade: "green", region: "호원동", category: "food", name: "대원식당 (의정부)", nameEn: "Daewon Sikdang (Uijeongbu)", nameJa: "テウォン食堂(議政府)", nameZh: "大元食堂(议政府)",
@@ -18929,12 +18930,12 @@ export const SEED_RESTAURANTS = [
   //  cuisine에 "갈비"가 들어가면 app.jsx의 CATEGORY_PATTERNS가 자동으로 🥩구이 탭에 넣는다.
   //  이미 등록돼 있던 갈비집: 용호갈비·대박골(용현동), 골목식당(의정부) — 삼겹살 회차에 들어갔다.
   //  등급은 유튜브·블로그 확인 전이라 보수적으로 잡았다. refresh-youtube → regrade로 확정할 것.
-  { id: 1352, grade: "green", region: "의정부", category: "food", name: "만포갈비", nameEn: "Manpo Galbi", nameJa: "マンポカルビ", nameZh: "满浦排骨",
+  { id: 1352, grade: "green", region: "의정부동", category: "food", name: "만포갈비", nameEn: "Manpo Galbi", nameJa: "マンポカルビ", nameZh: "满浦排骨",
     cuisine: "수제 양념 돼지갈비, 냉면", cuisineEn: "House-marinated pork ribs & naengmyeon", cuisineJa: "自家製ヤンニョム豚カルビ・冷麺", cuisineZh: "手工腌制猪排骨·冷面", rating: 4.4, image: "/img/manpo-galbi?e=🥩",
     summary: "의정부동 범골로 골목에서 '의정부 대표 수제양념갈비'를 내걸고 홈페이지까지 따로 둔 갈비집. 갈비 뒤에 냉면으로 마무리하는 구성이라 추천.",
     summaryEn: "A Uijeongbu-dong rib house that bills itself as the city's signature house-marinated galbi, with naengmyeon to finish.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1353, grade: "black", region: "의정부", category: "food", name: "최가네숯불왕갈비", nameEn: "Choeganae Sutbul Wang Galbi", nameJa: "チェガネ炭火王カルビ", nameZh: "崔家炭火王排骨",
+  { id: 1353, grade: "black", region: "의정부동", category: "food", name: "최가네숯불왕갈비", nameEn: "Choeganae Sutbul Wang Galbi", nameJa: "チェガネ炭火王カルビ", nameZh: "崔家炭火王排骨",
     cuisine: "숯불 돼지갈비", cuisineEn: "Charcoal-grilled pork ribs", cuisineJa: "炭火豚カルビ", cuisineZh: "炭烤猪排骨", image: "/img/choeganae?e=🥩",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1354, grade: "green", region: "가능동", category: "food", name: "솔밭갈비", nameEn: "Solbat Galbi", nameJa: "ソルバッカルビ", nameZh: "松林排骨",
@@ -18965,10 +18966,10 @@ export const SEED_RESTAURANTS = [
     summary: "회룡역에서 1분 거리. 우거지를 넉넉히 넣은 순댓국에 피순대까지 내는 집이라 순대 좋아하면 추천. 화요일은 쉰다.",
     summaryEn: "A minute from Hoeryong Station — sundae-guk loaded with ugeoji greens, plus blood sundae on the side. Closed Tuesdays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1359, grade: "green", region: "의정부", category: "food", solo: true, name: "장수순대국", nameEn: "Jangsu Sundae-guk", nameJa: "長寿スンデクク", nameZh: "长寿血肠汤",
+  { id: 1359, grade: "green", region: "의정부동", category: "food", solo: true, name: "장수순대국", nameEn: "Jangsu Sundae-guk", nameJa: "長寿スンデクク", nameZh: "长寿血肠汤",
     cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", image: "/img/jangsu-sundae?e=🍲",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1360, grade: "black", region: "의정부", category: "food", solo: true, name: "다믄순대국", nameEn: "Dameun Sundae-guk", nameJa: "タムンスンデクク", nameZh: "多蕴血肠汤",
+  { id: 1360, grade: "black", region: "의정부동", category: "food", solo: true, name: "다믄순대국", nameEn: "Dameun Sundae-guk", nameJa: "タムンスンデクク", nameZh: "多蕴血肠汤",
     cuisine: "사골 순대국", cuisineEn: "Ox-bone sundae-guk", cuisineJa: "牛骨スンデクク", cuisineZh: "牛骨血肠汤", image: "/img/dameun-sundae?e=🍲",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 옛 상호 '그집순대국'에서 바뀐 곳 — 검색할 때 두 이름이 같이 나온다.
@@ -18985,7 +18986,7 @@ export const SEED_RESTAURANTS = [
   //    사장님이 "왜 자꾸 빠지지"라며 직접 짚어 주신 집이다. 자동 판별은 유튜브 조건을 못 넘겨
   //    그린으로 내리려 했지만, 블로그 언급이 531건으로 그린 기준(100)의 5배라 근거도 충분하다.
   //    자동 재분류가 다시 끌어내리지 않도록 잠근다.
-  { id: 1363, grade: "red", region: "의정부", category: "food", solo: true, gradeLocked: true, name: "수제 별미순대국", nameEn: "Suje Byeolmi Sundae-guk", nameJa: "手作りピョルミ スンデクク", nameZh: "手工别味血肠汤",
+  { id: 1363, grade: "red", region: "의정부동", category: "food", solo: true, gradeLocked: true, name: "수제 별미순대국", nameEn: "Suje Byeolmi Sundae-guk", nameJa: "手作りピョルミ スンデクク", nameZh: "手工别味血肠汤",
     cuisine: "수제 순대국", cuisineEn: "House-made sundae-guk", cuisineJa: "自家製スンデクク", cuisineZh: "手工血肠汤", rating: 4.5, image: "/img/byeolmi-sundae?e=🍲",
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 순댓국집. 그 영상만 163만 회가 넘게 돌았다. 신흥로 주택가 사이에 있고 신발을 벗고 들어가며, 순대를 직접 만들어 육수가 깔끔하다. 의정부에서 국밥 한 그릇이면 여기를 강력추천. 일요일은 쉰다.",
     summaryEn: "The Uijeongbu sundae-guk house singer Sung Si-kyung devoted a full episode to — that video alone passed 1.6 million views. Shoes off at the door, sundae made in-house. Closed Sundays.",
@@ -19013,7 +19014,7 @@ export const SEED_RESTAURANTS = [
   // 🔴 레드 — **사용자가 직접 지정(2026-07-25)**. 숫자 판정이 아니라 사람 판단이므로 gradeLocked를 걸어
   //    regrade.mjs 같은 자동 재분류가 끌어내리지 못하게 막는다. 근거: 을지면옥·필동면옥이 모두 이 집에서
   //    갈라져 나온 한국 평양냉면 계보의 본가, 1969년 창업(1987년 의정부 이전), 수요미식회 등 방송 다수.
-  { id: 1366, grade: "red", gradeLocked: true, region: "의정부", category: "food", solo: true, name: "평양면옥 (의정부)", nameEn: "Pyeongyang Myeonok (Uijeongbu)", nameJa: "平壌麺屋(議政府)", nameZh: "平壤面屋(议政府)",
+  { id: 1366, grade: "red", gradeLocked: true, region: "의정부동", category: "food", solo: true, name: "평양면옥 (의정부)", nameEn: "Pyeongyang Myeonok (Uijeongbu)", nameJa: "平壌麺屋(議政府)", nameZh: "平壤面屋(议政府)",
     cuisine: "평양냉면", cuisineEn: "Pyeongyang naengmyeon", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", image: "/img/pyeongyang-ujb?e=🍜",
     summary: "1·4후퇴 때 내려온 평양 출신 노장이 1969년 연천에서 열고 1987년 의정부로 옮겨 온 1세대 평양냉면집. 서울의 을지면옥·필동면옥이 모두 이 집 가족이 나가 차린 곳이라, 한국 평양냉면 계보의 본가로 꼽힌다. 의정부에서 딱 한 곳만 간다면 여기를 강력추천. 의정부역에서 걸어갈 수 있고 일·월요일은 쉰다.",
     summaryEn: "The first-generation Pyeongyang naengmyeon house behind Seoul's Euljimyeonok and Pildongmyeonok — opened in 1969 and moved to Uijeongbu in 1987. Closed Sundays and Mondays.",
@@ -19037,13 +19038,25 @@ export const SEED_RESTAURANTS = [
   { id: 1370, grade: "black", region: "용현동(의정부)", category: "food", name: "능이마을 용현점", nameEn: "Neungi Maeul Yonghyeon", nameJa: "ノウタケ村 龍峴店", nameZh: "能栮村 龙岘店",
     cuisine: "능이버섯오리백숙", cuisineEn: "Neungi mushroom duck baeksuk", cuisineJa: "ノウタケ鴨白熟", cuisineZh: "能栮蘑菇鸭汤", image: "/img/neungi-yonghyeon?e=🍲",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  // ⚠️ 동네 미확정 — 주소가 '용민로'인데 용현동과 민락동을 잇는 길이라 어느 쪽인지 못 정했다.
-  //    §6-1 규칙대로 버리지 않고 시 대표 칩 "의정부"에 넣어 둔다. 주소가 확실해지면 옮길 것.
-  { id: 1371, grade: "green", region: "의정부", category: "food", name: "차이나퀴진", nameEn: "China Cuisine", nameJa: "チャイナキュイジーヌ", nameZh: "中华料理",
-    cuisine: "유니짜장, 탕수육", cuisineEn: "Yuni-jjajang & sweet-and-sour pork", cuisineJa: "ユニジャージャー麺・酢豚", cuisineZh: "肉末炸酱面·糖醋肉", image: "/img/china-cuisine-ujb?e=🥡",
-    summary: "블루리본 서베이에 오른 의정부 중식당. 양파를 듬뿍 넣은 유니짜장과 겉바속촉 탕수육이 간판이고 양도 값도 부담이 없다. 중식 한 끼면 추천.",
-    summaryEn: "A Blue Ribbon Survey–listed Chinese restaurant in Uijeongbu, known for onion-heavy yuni-jjajang and crisp sweet-and-sour pork.",
-    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // ⛔ **차이나퀴진(옛 id 1371) — 2026-07-26 잠시 뺐다. 동네를 확정하면 바로 되살릴 것.**
+  //
+  //    무슨 일이었나: 이 집은 주소가 '용민로'인데 그 길이 **용현동과 민락동을 잇는다.**
+  //    어느 쪽인지 못 정해서 그동안 시 대표 칩 "의정부"에 넣어 뒀었다.
+  //    그런데 오늘 그 칩 이름을 **"의정부동"으로 바로잡으면서**(사용자 지적: "의정부 전체 /
+  //    의정부동 따로") 이 집이 **가 본 적도 없는 의정부동에 있다고 주장하게 됐다.**
+  //    용민로는 의정부동에서 한참 떨어져 있다 — 외국인이 그 말을 믿고 엉뚱한 동네로 간다.
+  //    뚝섬한강공원을 성수동에 넣었던 것과 같은 종류의 사고라, 틀린 동네를 붙이느니 뺐다.
+  //    (CLAUDE.md: 확인 못 한 것은 넣지 않는다. 빈 칸이 틀린 정보보다 낫다.)
+  //
+  //    ✅ **확인된 사실은 그대로 남겨 둔다 — 동네만 알면 아래를 그대로 되살리면 된다:**
+  //      { id: 1371, grade: "green", region: "민락동(의정부) 또는 용현동(의정부)", category: "food",
+  //        name: "차이나퀴진", nameEn: "China Cuisine", nameJa: "チャイナキュイジーヌ", nameZh: "中华料理",
+  //        cuisine: "유니짜장, 탕수육", image: "/img/china-cuisine-ujb?e=🥡",
+  //        summary: "블루리본 서베이에 오른 의정부 중식당. 양파를 듬뿍 넣은 유니짜장과
+  //                  겉바속촉 탕수육이 간판이고 양도 값도 부담이 없다. 무료 주차가 된다. 중식 한 끼면 추천." }
+  //
+  //    📌 사장님이나 동네 사람에게 한 번만 물으면 끝나는 문제다. 사용자가 의정부 주민이므로
+  //       "용민로 몇 번지인지"만 확인되면 즉시 복구할 것.
   { id: 1365, grade: "green", region: "호원동", category: "food", solo: true, name: "고향 가정식백반", nameEn: "Gohyang Gajeongsik Baekban", nameJa: "コヒャン 家庭式定食", nameZh: "故乡家常套餐",
     cuisine: "가정식 백반", cuisineEn: "Home-style set meal", cuisineJa: "家庭式定食", cuisineZh: "家常套餐", image: "/img/gohyang-baekban?e=🍚",
     summary: "호원2동의 가정식 백반집. '백반의 달인'으로 소개된 곳으로 엄마 밥상 같은 구성을 내세운다. 고깃집이 많은 동네에서 혼자 한 끼 하기 좋아 추천.",
@@ -19056,12 +19069,12 @@ export const SEED_RESTAURANTS = [
   //  ⚠️ 등급(레드·그린·블랙)은 주지 않는다 — 블로그·유튜브 언급으로 줄 세우는 기준이
   //     프랜차이즈 매장에는 의미가 없다. 지도로 찾아가는 용도다.
   //  ⚠️ 주소는 저장하지 않는다. 앱은 '이름 + 동네'로 네이버 지도를 검색하므로 그게 더 정확하다.
-  { id: 1372, region: "의정부", category: "oliveyoung", name: "올리브영 의정부역점", nameEn: "Olive Young Uijeongbu Station", nameJa: "オリーブヤング 議政府駅店", nameZh: "Olive Young 议政府站店",
+  { id: 1372, region: "의정부동", category: "oliveyoung", name: "올리브영 의정부역점", nameEn: "Olive Young Uijeongbu Station", nameJa: "オリーブヤング 議政府駅店", nameZh: "Olive Young 议政府站店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-uijeongbu-station?e=💄",
     summary: "의정부역 바로 앞. K-뷰티 제품을 한자리에서 살 수 있는 국내 최대 화장품 편집숍이다.",
     summaryEn: "Right by Uijeongbu Station — Korea's biggest beauty chain, the easiest one-stop for K-beauty products.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1373, region: "의정부", category: "oliveyoung", name: "올리브영 의정부중앙로점", nameEn: "Olive Young Uijeongbu Jungang-ro", nameJa: "オリーブヤング 議政府中央路店", nameZh: "Olive Young 议政府中央路店",
+  { id: 1373, region: "의정부동", category: "oliveyoung", name: "올리브영 의정부중앙로점", nameEn: "Olive Young Uijeongbu Jungang-ro", nameJa: "オリーブヤング 議政府中央路店", nameZh: "Olive Young 议政府中央路店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-jungangro?e=💄",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1374, region: "민락동(의정부)", category: "oliveyoung", name: "올리브영 의정부민락점", nameEn: "Olive Young Uijeongbu Millak", nameJa: "オリーブヤング 議政府民楽店", nameZh: "Olive Young 议政府民乐店",
@@ -19076,7 +19089,7 @@ export const SEED_RESTAURANTS = [
 
   // 다이소는 지점명을 확실히 확인한 두 곳만 넣었다. 의정부에 지점이 더 있지만
   // 정확한 지점명을 못 찾아 추측으로 넣지 않았다 (§6-6과 같은 원칙 — 틀리면 손님이 헛걸음한다).
-  { id: 1377, region: "의정부", category: "daiso", name: "다이소 의정부역점", nameEn: "Daiso Uijeongbu Station", nameJa: "ダイソー 議政府駅店", nameZh: "大创 议政府站店",
+  { id: 1377, region: "의정부동", category: "daiso", name: "다이소 의정부역점", nameEn: "Daiso Uijeongbu Station", nameJa: "ダイソー 議政府駅店", nameZh: "大创 议政府站店",
     cuisine: "생활용품 균일가 매장", cuisineEn: "Variety & household goods store", cuisineJa: "生活雑貨・均一ショップ", cuisineZh: "生活用品均一价店", image: "/img/daiso-station?e=🛍️",
     summary: "의정부역 앞 광장타워. 여행 중 빠뜨린 물건을 싸게 채우기 좋고, 한국 과자·문구 기념품도 여기서 많이 산다.",
     summaryEn: "In the tower by Uijeongbu Station — cheap travel essentials, and where many pick up Korean snacks and stationery souvenirs.",
@@ -19091,7 +19104,7 @@ export const SEED_RESTAURANTS = [
   //           → 정원·통창·노을처럼 **사진이 남는 요소**가 확인된 곳만 넣는다.
   //           category는 dessert(디저트·카페)로 두고 themes에 prettycafe를 단다.
   //           그래야 '디저트·카페' 탭에도 나오고 '예쁜카페' 테마에도 걸린다.
-  { id: 1379, grade: "green", region: "의정부", category: "market", name: "의정부제일시장", nameEn: "Uijeongbu Jeil Market", nameJa: "議政府第一市場", nameZh: "议政府第一市场",
+  { id: 1379, grade: "green", region: "의정부동", category: "market", name: "의정부제일시장", nameEn: "Uijeongbu Jeil Market", nameJa: "議政府第一市場", nameZh: "议政府第一市场",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", image: "/img/uijeongbu-jeil-market?e=🏮",
     // 📌 보강(2026-07-26, 분식 회차): 경기도 공식 뉴스포털이 "40년 전통시장에서 맛보는
     //    추억의 떡볶이"로 이 시장의 **떡볶이 골목**을 다뤘다. 서울 신당동과 견주는 표현까지 나온다.
@@ -19364,7 +19377,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ─────────────────────────────────────────────────────────────────────────
-  // 🍲 부대찌개 회차 (2026-07-26) — 의정부동 부대찌개거리 (칩은 "의정부")
+  // 🍲 부대찌개 회차 (2026-07-26) — 의정부동 부대찌개거리
   //
   // 왜 이 회차를 했나: 의정부는 **부대찌개가 태어난 도시**인데 seed에는 4곳뿐이었다.
   //   삼겹살에 39곳을 채우면서 이 도시를 대표하는 메뉴는 메뉴 회차를 한 번도 안 돌렸다.
@@ -19381,28 +19394,28 @@ export const SEED_RESTAURANTS = [
   //
   // ⚠️ 등급은 전부 그린으로 시작한다. 레드는 사용자 보고가 필요하고(CLAUDE.md),
   //   블로그 실측값은 네이버 키로 `regrade.mjs --city 의정부`를 돌려 확정한다.
-  { id: 1391, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+  { id: 1391, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "형네식당", nameEn: "Hyeongne Sikdang", nameJa: "ヒョンネ食堂", nameZh: "兄家食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅",
     image: "/img/hyeongne?e=🍲",
     summary: "1972년에 문을 연 부대찌개거리에서 가장 오래된 집. 오뎅식당 바로 옆이고, 창업주 할머니가 아직 카운터를 지킨다. 다진 마늘과 후춧가루를 넉넉히 써서 국물이 걸쭉하고 칼칼하다. 초창기 방식대로 햄·소시지를 더 다양하게 넣은 '1972 부대찌개'를 따로 고를 수 있어 추천.",
     summaryEn: "Opened in 1972 — the oldest house on the budae-jjigae street, right next door to Odeng Sikdang, with the founding grandmother still at the counter. Heavy on minced garlic and black pepper, so the broth runs thick and sharp. Ask for the '1972 Budae-jjigae' to get the early-days version with a wider spread of ham and sausage.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1392, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+  { id: 1392, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "진미식당", nameEn: "Jinmi Sikdang", nameJa: "チンミ食堂", nameZh: "珍味食堂",
     cuisine: "부대찌개, 부대볶음", cuisineEn: "Budae-jjigae & stir-fried budae", cuisineJa: "プデチゲ・プデ炒め", cuisineZh: "部队锅·部队炒",
     image: "/img/jinmi-budae?e=🍲",
     summary: "부대찌개거리에서 국물보다 '부대볶음'으로 더 알려진 집. 같은 재료를 국물 자작하게 매콤하게 볶아내는데, 밀키트로도 팔릴 만큼 이 집 간판 메뉴다. 국물 요리가 부담스러운 사람에게 추천.",
     summaryEn: "Better known on the street for budae-bokkeum than for the soup — the same ingredients stir-fried down into a spicy, barely-saucy pan, popular enough to be sold as a meal kit. A good pick if a bubbling pot feels like too much.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1393, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+  { id: 1393, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "홍이부대찌개", nameEn: "Hongi Budae-jjigae", nameJa: "ホンイ プデチゲ", nameZh: "洪伊部队锅",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅",
     image: "/img/hongi-budae?e=🍲",
     summary: "부대찌개거리 안쪽에 있는 집. 공깃밥을 무한리필로 주는 곳으로 알려져 있어 국물에 밥을 여러 번 말아 먹고 싶으면 추천.",
     summaryEn: "Tucked inside the budae-jjigae street, and known for free rice refills — the pick if you want to keep spooning broth over another bowl.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1394, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+  { id: 1394, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "양일식당", nameEn: "Yangil Sikdang", nameJa: "ヤンイル食堂", nameZh: "阳日食堂",
     cuisine: "부대찌개, 부대볶음", cuisineEn: "Budae-jjigae & stir-fried budae", cuisineJa: "プデチゲ・プデ炒め", cuisineZh: "部队锅·部队炒",
     image: "/img/yangil?e=🍲",
@@ -19428,7 +19441,7 @@ export const SEED_RESTAURANTS = [
     summary: "민락2지구에서 닭갈비로 평이 가장 좋은 집. 뼈 없는 닭갈비에 치즈와 우동사리를 넣어 먹는 조합을 다들 시킨다. 다 먹고 볶음밥으로 마무리하는 철판 방식이라 처음 먹는 사람도 편하고, 건물 지하주차장을 쓸 수 있어 추천.",
     summaryEn: "The best-reviewed dakgalbi in the Millak district. Almost everyone orders the boneless version with cheese and udon noodles stirred in, then finishes with fried rice on the same hot plate — an easy first dakgalbi. Parking in the building's basement.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1396, grade: "green", region: "의정부", category: "food", spice: 2,
+  { id: 1396, grade: "green", region: "의정부동", category: "food", spice: 2,
     name: "춘천골닭갈비 의정부본점", nameEn: "Chuncheongol Dakgalbi Main", nameJa: "春川ゴル タッカルビ 本店", nameZh: "春川谷鸡排 议政府本店",
     cuisine: "철판 닭갈비", cuisineEn: "Iron-plate dakgalbi (stir-fried chicken)", cuisineJa: "鉄板タッカルビ", cuisineZh: "铁板鸡排",
     image: "/img/chuncheongol-main?e=🍗",
@@ -19462,7 +19475,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 📌 동네 미확인 — 주소 의정로22번길 7까지는 확인했지만 법정동을 못 찾았다.
   //    HANDOFF §6-1 규칙대로 버리지 않고 시 대표 칩 "의정부"에 넣고 나중에 옮긴다.
-  { id: 1399, grade: "green", region: "의정부", category: "food",
+  { id: 1399, grade: "green", region: "의정부동", category: "food",
     name: "지토리 의정부본점", nameEn: "Jitori Main", nameJa: "チトリ 議政府本店", nameZh: "知土里 议政府本店",
     cuisine: "칡냉면", cuisineEn: "Chik-naengmyeon (arrowroot cold noodles)", cuisineJa: "葛冷麺", cuisineZh: "葛根冷面",
     image: "/img/jitori?e=🍜",
@@ -19498,14 +19511,14 @@ export const SEED_RESTAURANTS = [
     summaryEn: "The kalguksu name that comes up most often in Singok-dong — a generous load of mussels makes the broth clean and briny, and multigrain rice comes with it.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 📌 동네 미확인 — 주소 시민로122번길 45까지 확인. 시 대표 칩에 넣고 나중에 옮긴다.
-  { id: 1402, grade: "green", region: "의정부", category: "food",
+  { id: 1402, grade: "green", region: "의정부동", category: "food",
     name: "김해자손칼국수", nameEn: "Kim Hae-ja Son Kalguksu", nameJa: "キムヘジャ 手打ちカルグクス", nameZh: "金海子手工刀切面",
     cuisine: "바지락칼국수, 손만두", cuisineEn: "Clam kalguksu & hand-made dumplings", cuisineJa: "アサリカルグクス・手作り餃子", cuisineZh: "蛤蜊刀切面·手工饺子",
     image: "/img/kimhaeja?e=🥟",
     summary: "칼국수보다 만두를 먼저 꼽는 사람이 많은 노포. 만두를 매일 아침 직접 빚고, 찐만두·바지락칼만두·사골떡만두국까지 만두 갈래가 넓다. 얼큰한 쪽을 원하면 얼큰바지락칼국수가 있어 추천.",
     summaryEn: "An old-timer where regulars name the dumplings before the noodles — folded fresh every morning, served steamed, dropped into the clam noodles, or in an ox-bone rice-cake soup. There's a spicy clam version if you want heat.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1403, grade: "green", region: "의정부", category: "food",
+  { id: 1403, grade: "green", region: "의정부동", category: "food",
     name: "대대칼국수 의정부본점", nameEn: "Daedae Kalguksu Main", nameJa: "テデ カルグクス 議政府本店", nameZh: "代代刀切面 议政府本店",
     cuisine: "해물모듬전골, 해물칼국수", cuisineEn: "Seafood hot pot & seafood kalguksu", cuisineJa: "海鮮寄せ鍋・海鮮カルグクス", cuisineZh: "海鲜什锦火锅·海鲜刀切面",
     image: "/img/daedae?e=🍲",
@@ -19527,7 +19540,7 @@ export const SEED_RESTAURANTS = [
   // 📌 **지동관은 레드 후보다**(사용자 보고용). 3대·50년 넘는 화교 요리사 중식당이고
   //    중부일보가 '향토 브랜드를 찾아서' 기사로 다뤘다. 다만 레드는 유튜브·블로그
   //    실측이 있어야 하므로 이번엔 그린으로 두고 regrade에서 판정한다.
-  { id: 1404, grade: "green", region: "의정부", category: "food",
+  { id: 1404, grade: "green", region: "의정부동", category: "food",
     name: "지동관", nameEn: "Jidonggwan", nameJa: "チドングァン", nameZh: "智东馆",
     cuisine: "짜장면, 깐풍기, 팔보채", cuisineEn: "Jjajangmyeon, ganpunggi, palbochae", cuisineJa: "ジャージャー麺・カンプンギ・八宝菜", cuisineZh: "炸酱面·干烹鸡·八宝菜",
     image: "/img/jidonggwan?e=🥡",
@@ -19566,21 +19579,21 @@ export const SEED_RESTAURANTS = [
   //
   // ⚠️ 쌍둥이네의 '전통 연수'는 자료가 엇갈린다(20년 / 50년). 숫자를 적지 않았다.
   //    같은 이름의 가게가 압구정 신사시장에도 있어 검색할 때 주의.
-  { id: 1407, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+  { id: 1407, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "쌍둥이네", nameEn: "Ssangdungine", nameJa: "サンドゥンイネ", nameZh: "双胞胎家",
     cuisine: "떡볶이, 순대, 튀김", cuisineEn: "Tteokbokki, sundae, fritters", cuisineJa: "トッポッキ・スンデ・天ぷら", cuisineZh: "炒年糕·血肠·天妇罗",
     image: "/img/ssangdungine?e=🍢",
     summary: "제일시장 떡볶이 골목에서 가장 이름이 오르내리는 집. 떡볶이 한 접시가 4천 원대라 혼자 들러 서서 먹기 좋고, 순대·튀김을 같이 시키는 게 이 골목 방식이다. 시장 안 서46호라 처음이면 상인에게 물어보면 바로 알려 준다. 추천.",
     summaryEn: "The most-named stall in the market's tteokbokki alley. A plate runs about 4,000 won, so it's an easy solo stop — order sundae and fritters alongside, the way the alley does it. It's stall 46 on the west side; any vendor can point you there.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1408, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+  { id: 1408, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "먹거리장터", nameEn: "Meokgeori Jangteo", nameJa: "モッコリチャント", nameZh: "美食集市",
     cuisine: "쌀떡볶이, 김밥, 순대", cuisineEn: "Rice-cake tteokbokki, gimbap, sundae", cuisineJa: "米トッポッキ・キンパ・スンデ", cuisineZh: "米年糕炒年糕·紫菜卷饭·血肠",
     image: "/img/meokgeori?e=🍢",
     summary: "제일시장 안, 떡볶이와 김밥 같은 기본 분식만 하는 집. 밀떡이 아닌 쌀떡을 써서 씹는 맛이 묵직하다. 여러 가지 시켜 나눠 먹기 좋아 추천. 화요일은 쉰다.",
     summaryEn: "Inside Jeil Market, sticking to the basics — tteokbokki and gimbap. Made with rice cakes rather than wheat ones, so the chew is heavier. Good for ordering a few things to share. Closed Tuesdays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1409, grade: "green", region: "의정부", category: "food", solo: true, spice: 1,
+  { id: 1409, grade: "green", region: "의정부동", category: "food", solo: true, spice: 1,
     name: "제일푸드", nameEn: "Jeil Food", nameJa: "チェイルフード", nameZh: "第一食品",
     cuisine: "짜장떡볶이, 떡볶이", cuisineEn: "Black-bean tteokbokki & classic tteokbokki", cuisineJa: "ジャジャントッポッキ・トッポッキ", cuisineZh: "炸酱炒年糕·炒年糕",
     image: "/img/jeilfood?e=🍢",
@@ -19605,21 +19618,21 @@ export const SEED_RESTAURANTS = [
   //
   // ⚠️ 다이닝코드에만 있어 비워 둔 후보: 1번지통닭·일번지통닭 가능점·금계통닭 신곡점·
   //    영천가마솥통닭·의정부통닭. 가능동·신곡동 커버리지에는 아쉽지만 근거가 한 곳뿐이다.
-  { id: 1410, grade: "green", region: "의정부", category: "food",
+  { id: 1410, grade: "green", region: "의정부동", category: "food",
     name: "성원통닭", nameEn: "Seongwon Tongdak", nameJa: "ソンウォン トンダク", nameZh: "成元炸整鸡",
     cuisine: "옛날통닭, 마늘통닭", cuisineEn: "Old-style whole fried chicken with garlic", cuisineJa: "昔風丸鶏唐揚げ・ニンニクトンダク", cuisineZh: "旧式炸整鸡·蒜香炸鸡",
     image: "/img/seongwon-tongdak?e=🍗",
     summary: "제일시장 통닭골목에서 33년 튀겨 온 집. 한 마리나 한 마리 반을 시키면 마늘·염통·똥집이 서비스로 딸려 나오고, 주문 뒤 바로 튀겨 준다. 여러 방송에 나온 집이라 골목에서 줄이 가장 먼저 생긴다. 통닭골목을 한 곳만 골라 가야 한다면 여기를 추천. 수요일은 쉰다.",
     summaryEn: "Thirty-three years of frying in Jeil Market's chicken alley. Order a whole bird (or one and a half) and garlic, hearts and gizzards come free alongside, fried to order. The alley's most televised address, and the first to grow a queue. Closed Wednesdays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1411, grade: "green", region: "의정부", category: "food",
+  { id: 1411, grade: "green", region: "의정부동", category: "food",
     name: "용천통닭 본점", nameEn: "Yongcheon Tongdak Main", nameJa: "ヨンチョン トンダク 本店", nameZh: "龙泉炸整鸡 本店",
     cuisine: "옛날통닭", cuisineEn: "Old-style whole fried chicken", cuisineJa: "昔風丸鶏唐揚げ", cuisineZh: "旧式炸整鸡",
     image: "/img/yongcheon-tongdak?e=🍗",
     summary: "통닭골목 안쪽에서 가장 자주 이름이 불리는 통닭집 가운데 하나. 후라이드를 시키면 똥집과 마늘 튀김까지 같이 나오고, 한 마리 양이 많아 둘이 다 먹기 어려울 정도다. 여럿이 나눠 먹을 거면 추천. 화요일은 쉰다.",
     summaryEn: "One of the alley's most-named fry houses. Order the plain fried and gizzards and fried garlic arrive with it; a single bird is big enough that two people struggle to finish. Best shared. Closed Tuesdays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1412, grade: "green", region: "의정부", category: "food",
+  { id: 1412, grade: "green", region: "의정부동", category: "food",
     name: "장가네통닭", nameEn: "Janggane Tongdak", nameJa: "チャンガネ トンダク", nameZh: "张家炸整鸡",
     cuisine: "마늘통닭", cuisineEn: "Garlic whole fried chicken", cuisineJa: "ニンニク丸鶏唐揚げ", cuisineZh: "蒜香炸整鸡",
     image: "/img/janggane?e=🍗",
@@ -19647,7 +19660,7 @@ export const SEED_RESTAURANTS = [
     summary: "가능동 구도심 주택가 골목에 40년 넘게 있는 노포. 삶은 돼지고기를 김치·쌈에 싸 먹는 보쌈정식 한 상이 나오고 된장찌개가 함께 붙는다. **매운 음식이 힘든 손님에게 특히 추천** — 고기 자체는 안 맵다. 주차장이 없어 걸어가는 게 편하다.",
     summaryEn: "Forty-plus years in a residential back lane of the old town. A full bossam set — boiled pork you wrap in kimchi and leaves — arrives with a soybean stew on the side. **A good answer if chili has been wearing you down**: the pork itself isn't spicy at all. No car park, so come on foot.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1414, grade: "green", region: "의정부", category: "food",
+  { id: 1414, grade: "green", region: "의정부동", category: "food",
     name: "족대장", nameEn: "Jokdaejang", nameJa: "チョクデジャン", nameZh: "猪蹄大将",
     cuisine: "족발, 닭발편육", cuisineEn: "Jokbal & pressed chicken-feet terrine", cuisineJa: "豚足・鶏足の煮こごり", cuisineZh: "猪蹄·鸡爪冻肉",
     image: "/img/jokdaejang?e=🥩",
@@ -19683,7 +19696,7 @@ export const SEED_RESTAURANTS = [
     summary: "유튜브 '또간집'에 나온 뒤 줄이 길어진 가능동 돈까스집. 간판은 킹돈까스·치킨까스·생선까스가 한 접시에 나오는 모듬까스이고, 수제버거도 같이 한다. 한국식 경양식 돈까스가 일본식 돈카츠와 어떻게 다른지 한 번에 보여 주는 집이라 강력추천. 점심 장사만 하고 일요일과 첫째·셋째 토요일은 쉰다. 주차장이 없어 근처 공영주차장을 써야 한다.",
     summaryEn: "The Ganeung-dong cutlet house that grew a queue after the YouTube show 'Ttoganjip'. The signature is the assorted platter — king pork, chicken and fish katsu on one plate — with house burgers alongside. The clearest single lesson in how Korean-style *gyeongyangsik* cutlet differs from Japanese tonkatsu. Lunch hours only; closed Sundays and the 1st and 3rd Saturdays. No car park — use the public one nearby.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1417, grade: "green", region: "의정부", category: "food", solo: true,
+  { id: 1417, grade: "green", region: "의정부동", category: "food", solo: true,
     name: "우애돈카츠 의정부점", nameEn: "Uae Donkatsu Uijeongbu", nameJa: "ウエ トンカツ 議政府店", nameZh: "友爱炸猪排 议政府店",
     cuisine: "히레카츠, 돈카츠", cuisineEn: "Hirekatsu (tenderloin) & tonkatsu", cuisineJa: "ヒレカツ・トンカツ", cuisineZh: "里脊炸猪排·炸猪排",
     image: "/img/uae-donkatsu?e=🍤",
@@ -19712,14 +19725,14 @@ export const SEED_RESTAURANTS = [
     summary: "산곡동에 있는 지상 5층 대형 베이커리 카페. 빵과 커피만 파는 곳이 아니라 층마다 전시와 공연이 열리는 복합 공간이고, 유러피안 인테리어라 사진이 잘 남는다. 주차장이 네 개 층이고 2시간 30분 무료라 차로 오기 편하다. **빵을 먹으려면 낮에 가야 한다** — 평일 저녁에는 빠지는 종류가 많다. 추천.",
     summaryEn: "A five-storey bakery cafe in Sangok-dong that is as much an arts venue as a coffee shop — exhibitions and performances run on the upper floors, and the European interior photographs well. Four levels of parking, free for 2.5 hours. **Come in the daytime for the bread**: many varieties are gone by a weekday evening.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1419, grade: "green", region: "의정부", category: "dessert", themes: ["tea"],
+  { id: 1419, grade: "green", region: "의정부동", category: "dessert", themes: ["tea"],
     name: "다시, 여름", nameEn: "Dasi, Yeoreum", nameJa: "また、夏 (タシヨルム)", nameZh: "再一次，夏天",
     cuisine: "전통차, 화과자", cuisineEn: "Korean leaf teas & hwagwaja sweets", cuisineJa: "伝統茶・和菓子", cuisineZh: "传统茶·和果子",
     image: "/img/dasi-yeoreum?e=🍵",
     summary: "의정부역 4번 출구에서 걸어 5분, 건물 2층에 있는 찻집. 계단을 올라가면 바깥 소리가 끊긴다. 잎차를 우려 내고 화과자·찹쌀떡을 곁들이는데, 화과자는 당일 포장 예약이 되니 선물로 사 가도 된다. 커피 말고 **한국 차를 마셔 보고 싶을 때 추천**. 주차는 안 되고 의정부1동 지하주차장을 쓰면 된다.",
     summaryEn: "Five minutes on foot from Uijeongbu Station exit 4, up one flight of stairs — the street noise stops at the door. Leaf teas brewed to order with hwagwaja and mochi alongside; the sweets can be boxed the same day if you want a gift. **The place to go if you'd rather try Korean tea than coffee.** No parking; use the Uijeongbu 1-dong underground lot.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1420, grade: "green", region: "의정부", category: "dessert",
+  { id: 1420, grade: "green", region: "의정부동", category: "dessert",
     name: "칵투스 베이커리", nameEn: "Cactus Bakery", nameJa: "カクタス ベーカリー", nameZh: "Cactus 面包店",
     cuisine: "르방 발효빵, 바게트", cuisineEn: "Levain sourdough & baguettes", cuisineJa: "ルヴァン発酵パン・バゲット", cuisineZh: "天然酵种面包·法棍",
     image: "/img/cactus-bakery?e=🥖",
@@ -19728,14 +19741,14 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ⚠️ '이가네제빵소'와 '빵이가'는 **다른 집이다.** 이름이 비슷해 섞기 쉽다.
   //    이가네제빵소 = 태평로 30 / 빵이가 = 부용로 105.
-  { id: 1421, grade: "green", region: "의정부", category: "dessert",
+  { id: 1421, grade: "green", region: "의정부동", category: "dessert",
     name: "이가네제빵소", nameEn: "Igane Bakery", nameJa: "イガネ製パン所", nameZh: "李家面包坊",
     cuisine: "동네 빵집", cuisineEn: "Neighbourhood bakery", cuisineJa: "町のパン屋", cuisineZh: "街坊面包店",
     image: "/img/igane?e=🍞",
     summary: "태평로에 있는 동네 빵집인데 빵 종류가 100가지쯤 된다. 매일 굽고 홀케이크도 1만 원대라 값이 눅다. 시장 구경하다 들러 몇 개 집어 가기 좋아 추천.",
     summaryEn: "A neighbourhood bakery on Taepyeong-ro carrying something like a hundred kinds of bread, baked daily, with whole cakes in the ten-thousand-won range. An easy stop to grab a few things while walking the market.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1422, grade: "green", region: "의정부", category: "dessert",
+  { id: 1422, grade: "green", region: "의정부동", category: "dessert",
     name: "빵이가", nameEn: "Ppangiga", nameJa: "パンイガ", nameZh: "面包家",
     cuisine: "가성비 빵집", cuisineEn: "Budget bakery", cuisineJa: "格安パン屋", cuisineZh: "平价面包店",
     image: "/img/ppangiga?e=🍞",
@@ -19772,7 +19785,7 @@ export const SEED_RESTAURANTS = [
     summary: "옆 정육점에서 고기를 사 와 자리에서 굽는 정육식당. 한우와 한돈을 다 하고 **상차림 비용을 따로 받지 않는다.** 행정안전부가 지정한 '착한가격업소'라 값이 정직한 편이고, 광고가 아닌 공식 지정이라 믿을 만해서 추천. 건너편 공영주차장을 쓰면 된다.",
     summaryEn: "A butcher-shop grill: you buy the meat next door and cook it at your table. Both Hanwoo beef and Korean pork, and **no separate table-setting charge.** Designated a 'Good Price' establishment by the Ministry of the Interior — an official listing, not paid promotion. Use the public car park opposite.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1425, grade: "green", region: "의정부", category: "food",
+  { id: 1425, grade: "green", region: "의정부동", category: "food",
     name: "먹심", nameEn: "Meoksim", nameJa: "モクシム", nameZh: "食心",
     cuisine: "한우, 소갈비살", cuisineEn: "Hanwoo beef & rib finger", cuisineJa: "韓牛・カルビ芯", cuisineZh: "韩牛·牛肋条",
     image: "/img/meoksim?e=🐄",
@@ -19797,14 +19810,14 @@ export const SEED_RESTAURANTS = [
   // ⚠️ 넣지 않은 후보: 곱창나라(태평로63번길 18, 새벽 2시까지 — 근거가 다이닝코드뿐)·
   //    우락소곱창·쎄미막창곱창. 불난막창 의정부점·왕십리불난막창·곱네한우곱창 의정부점·
   //    곱끌림 의정부점은 프랜차이즈 지점.
-  { id: 1427, grade: "green", region: "의정부", category: "food",
+  { id: 1427, grade: "green", region: "의정부동", category: "food",
     name: "깡통돌곱창", nameEn: "Kkangtong Dolgopchang", nameJa: "カントン石コプチャン", nameZh: "铁桶石烤牛肠",
     cuisine: "한우 생곱창구이", cuisineEn: "Grilled fresh Hanwoo beef intestine", cuisineJa: "韓牛生コプチャン焼き", cuisineZh: "韩牛鲜牛肠烤",
     image: "/img/kkangtong-gopchang?e=🥘",
     summary: "의정부역에서 걸어 3분, 곱창으로 이 도시에서 가장 자주 줄이 서는 집. 당일 도축한 한우 생곱창을 도축장에서 바로 받아 쓴다. 평일 저녁에도 네다섯 팀은 기다리니 문 여는 4시 반에 맞춰 가는 게 낫다. 곱창을 처음 먹어 볼 거면 여기를 추천. 일요일은 쉰다.",
     summaryEn: "Three minutes' walk from Uijeongbu Station, and the city's most reliably queued intestine house — fresh Hanwoo offal delivered straight from the abattoir the same day. Four or five parties wait even on a weekday evening, so aim for the 4:30pm opening. The place to start if you've never had gopchang. Closed Sundays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1428, grade: "green", region: "의정부", category: "food", solo: true,
+  { id: 1428, grade: "green", region: "의정부동", category: "food", solo: true,
     name: "푸짐한곱창", nameEn: "Pujimhan Gopchang", nameJa: "プジムハン コプチャン", nameZh: "丰盛牛肠",
     cuisine: "소곱창구이, 곱창전골", cuisineEn: "Grilled beef intestine & gopchang hot pot", cuisineJa: "牛コプチャン焼き・コプチャン鍋", cuisineZh: "烤牛肠·牛肠火锅",
     image: "/img/pujimhan-gopchang?e=🥘",
@@ -19916,35 +19929,35 @@ export const SEED_RESTAURANTS = [
     summary: "가능역 바로 앞 횟집. 회를 시키면 곁들이 반찬(스끼다시)이 줄줄이 나오는 방식이라 한 상 가득 받는 경험 자체가 값이다. 밤 11시까지 하고 월요일은 쉰다. 근처면 추천.",
     summaryEn: "A sashimi house right by Ganeung Station. Order raw fish and a procession of free side dishes follows — the full-table experience is half the point. Open until 11pm, closed Mondays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1439, grade: "green", region: "의정부", category: "food",
+  { id: 1439, grade: "green", region: "의정부동", category: "food",
     name: "국민활어수산", nameEn: "Gukmin Hwareo Susan", nameJa: "国民活魚水産", nameZh: "国民活鱼水产",
     cuisine: "활어회, 대방어", cuisineEn: "Live-fish sashimi & giant yellowtail", cuisineJa: "活魚刺身・寒ブリ", cuisineZh: "活鱼生鱼片·大鰤鱼",
     image: "/img/gukmin-hwareo?e=🐟",
     summary: "의정부중앙역에서 5분 거리 횟집. 겨울에 대방어를 찾는 손님이 몰리는 집이다. 오후 1시 반에 열어 밤 11시 반까지 하니 늦은 저녁에도 추천.",
     summaryEn: "Five minutes from Uijeongbu Jungang Station. In winter this is where people come for giant yellowtail. Opens at 1:30pm and runs to 11:30pm, so it works late.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1440, grade: "green", region: "의정부", category: "food",
+  { id: 1440, grade: "green", region: "의정부동", category: "food",
     name: "핫터", nameEn: "HOTTER", nameJa: "ホッター", nameZh: "HOTTER 窑烤披萨",
     cuisine: "화덕피자, 파스타", cuisineEn: "Wood-fired pizza & pasta", cuisineJa: "薪窯ピザ・パスタ", cuisineZh: "窑烤披萨·意面",
     image: "/img/hotter?e=🍕",
     summary: "의정부역 6·7번 출구에서 걸어 10분, 골목 안쪽의 화덕피자집. 1층이 바(다찌) 자리라 **혼자 와서 피자 한 판에 맥주 한 잔 하기 좋고**, 2층은 테이블이라 여럿도 된다. 평일 점심에는 피자+샐러드 세트가 따로 있다. 금·토는 자정까지. 추천.",
     summaryEn: "Ten minutes on foot from Uijeongbu Station exits 6–7, tucked into a side lane. The ground floor is bar seating — **an easy place to eat a whole pizza alone with a beer** — and the second floor has tables for groups. Weekday lunch sets pair pizza with salad. Open to midnight Fri–Sat.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1441, grade: "green", region: "의정부", category: "food", solo: true,
+  { id: 1441, grade: "green", region: "의정부동", category: "food", solo: true,
     name: "임어전씨 수제버거", nameEn: "Imeojeonssi Burger", nameJa: "イモジョンさん手作りバーガー", nameZh: "林御典手工汉堡",
     cuisine: "수제버거", cuisineEn: "Handmade burgers", cuisineJa: "自家製バーガー", cuisineZh: "手工汉堡",
     image: "/img/imeojeon-burger?e=🍔",
     summary: "패티를 100% 소고기로 쓰는 수제버거집. 프랜차이즈 버거와 값이 크게 다르지 않은데 굽는 정도가 달라서, 한국에서 버거를 먹을 일이 생기면 여기를 추천. 혼자 먹기도 편하다.",
     summaryEn: "A burger shop working with 100% beef patties. Priced close to the chains but cooked to a different standard — the one to pick if a burger day happens in Korea. Easy to eat alone.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1442, grade: "green", region: "의정부", category: "dessert", solo: true,
+  { id: 1442, grade: "green", region: "의정부동", category: "dessert", solo: true,
     name: "달코소미 샌드위치", nameEn: "Dalkosomi Sandwich", nameJa: "タルコソミ サンドイッチ", nameZh: "Dalkosomi 三明治",
     cuisine: "샌드위치", cuisineEn: "Sandwiches", cuisineJa: "サンドイッチ", cuisineZh: "三明治",
     image: "/img/dalkosomi?e=🥪",
     summary: "샌드위치 전담 셰프를 따로 두고 소스까지 직접 배합해 만드는 집. 아침에 뭘 먹을지 막막하거나 이동하면서 한 끼를 때워야 할 때 추천.",
     summaryEn: "A sandwich shop with a dedicated sandwich chef and sauces blended in-house. The answer for a breakfast you didn't plan, or a meal eaten on the move.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1443, grade: "green", region: "의정부", category: "food", spice: 1,
+  { id: 1443, grade: "green", region: "의정부동", category: "food", spice: 1,
     name: "오타코", nameEn: "Oh! Taco", nameJa: "オタコ", nameZh: "Oh! Taco 墨西哥菜",
     cuisine: "타코, 부리또, 화이타", cuisineEn: "Tacos, burritos, fajitas", cuisineJa: "タコス・ブリトー・ファヒータ", cuisineZh: "塔可·墨西哥卷饼·铁板法士达",
     image: "/img/ohtaco?e=🌮",
