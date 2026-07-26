@@ -19038,25 +19038,23 @@ export const SEED_RESTAURANTS = [
   { id: 1370, grade: "black", region: "용현동(의정부)", category: "food", name: "능이마을 용현점", nameEn: "Neungi Maeul Yonghyeon", nameJa: "ノウタケ村 龍峴店", nameZh: "能栮村 龙岘店",
     cuisine: "능이버섯오리백숙", cuisineEn: "Neungi mushroom duck baeksuk", cuisineJa: "ノウタケ鴨白熟", cuisineZh: "能栮蘑菇鸭汤", image: "/img/neungi-yonghyeon?e=🍲",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  // ⛔ **차이나퀴진(옛 id 1371) — 2026-07-26 잠시 뺐다. 동네를 확정하면 바로 되살릴 것.**
+  // ✅ **복구(2026-07-26) — 차이나퀴진은 민락동이다.**
   //
-  //    무슨 일이었나: 이 집은 주소가 '용민로'인데 그 길이 **용현동과 민락동을 잇는다.**
-  //    어느 쪽인지 못 정해서 그동안 시 대표 칩 "의정부"에 넣어 뒀었다.
-  //    그런데 오늘 그 칩 이름을 **"의정부동"으로 바로잡으면서**(사용자 지적: "의정부 전체 /
-  //    의정부동 따로") 이 집이 **가 본 적도 없는 의정부동에 있다고 주장하게 됐다.**
-  //    용민로는 의정부동에서 한참 떨어져 있다 — 외국인이 그 말을 믿고 엉뚱한 동네로 간다.
-  //    뚝섬한강공원을 성수동에 넣었던 것과 같은 종류의 사고라, 틀린 동네를 붙이느니 뺐다.
-  //    (CLAUDE.md: 확인 못 한 것은 넣지 않는다. 빈 칸이 틀린 정보보다 낫다.)
+  //    잠깐 뺐던 이유: 주소가 '용민로'인데 그 길이 용현동과 민락동을 잇는다. 어느 쪽인지 못 정해
+  //    시 대표 칩에 넣어 뒀었는데, 그 칩 이름을 "의정부동"으로 바로잡으면서 이 집이
+  //    가 본 적 없는 의정부동에 있다고 주장하게 돼 틀린 동네를 붙이느니 뺐다.
   //
-  //    ✅ **확인된 사실은 그대로 남겨 둔다 — 동네만 알면 아래를 그대로 되살리면 된다:**
-  //      { id: 1371, grade: "green", region: "민락동(의정부) 또는 용현동(의정부)", category: "food",
-  //        name: "차이나퀴진", nameEn: "China Cuisine", nameJa: "チャイナキュイジーヌ", nameZh: "中华料理",
-  //        cuisine: "유니짜장, 탕수육", image: "/img/china-cuisine-ujb?e=🥡",
-  //        summary: "블루리본 서베이에 오른 의정부 중식당. 양파를 듬뿍 넣은 유니짜장과
-  //                  겉바속촉 탕수육이 간판이고 양도 값도 부담이 없다. 무료 주차가 된다. 중식 한 끼면 추천." }
-  //
-  //    📌 사장님이나 동네 사람에게 한 번만 물으면 끝나는 문제다. 사용자가 의정부 주민이므로
-  //       "용민로 몇 번지인지"만 확인되면 즉시 복구할 것.
+  //    📌 **사용자가 네이버 지도 화면을 보내 한 번에 끝났다** — 도로명 '용민로 493'의
+  //       **지번이 "의정부시 민락동 905"** 였다. 웹 검색으로 네 번 시도해도 안 나오던 것이다.
+  //    💡 **다음부터 쓸 방법: 네이버 지도의 주소를 펼치면 '지번'에 법정동이 그대로 나온다.**
+  //       도로명만 보고 동네를 추측하지 말 것 — 도로는 여러 동을 가로지른다.
+  //       `discover-local.mjs`가 쓰는 네이버 지역검색 API도 같은 지번을 돌려주므로,
+  //       앞으로 이런 건은 발굴 단계에서 자동으로 풀린다.
+  { id: 1371, grade: "green", region: "민락동(의정부)", category: "food", name: "차이나퀴진", nameEn: "China Cuisine", nameJa: "チャイナキュイジーヌ", nameZh: "中华料理",
+    cuisine: "유니짜장, 탕수육", cuisineEn: "Yuni-jjajang & sweet-and-sour pork", cuisineJa: "ユニジャージャー麺・酢豚", cuisineZh: "肉末炸酱面·糖醋肉", image: "/img/china-cuisine-ujb?e=🥡",
+    summary: "블루리본 서베이에 오른 민락동 중식당. 양파를 듬뿍 넣은 유니짜장과 겉바속촉 탕수육이 간판이고 양도 값도 부담이 없다. 중식당 같지 않은 깔끔한 실내라 처음 오면 카페인 줄 아는 사람도 있다. 평일 점심 세트가 따로 있어 중식 한 끼면 추천.",
+    summaryEn: "A Blue Ribbon Survey–listed Chinese restaurant in Millak-dong, known for onion-heavy yuni-jjajang and crisp sweet-and-sour pork. The room is bright enough that first-timers mistake it for a cafe. There's a separate weekday lunch set.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1365, grade: "green", region: "호원동", category: "food", solo: true, name: "고향 가정식백반", nameEn: "Gohyang Gajeongsik Baekban", nameJa: "コヒャン 家庭式定食", nameZh: "故乡家常套餐",
     cuisine: "가정식 백반", cuisineEn: "Home-style set meal", cuisineJa: "家庭式定食", cuisineZh: "家常套餐", image: "/img/gohyang-baekban?e=🍚",
     summary: "호원2동의 가정식 백반집. '백반의 달인'으로 소개된 곳으로 엄마 밥상 같은 구성을 내세운다. 고깃집이 많은 동네에서 혼자 한 끼 하기 좋아 추천.",
