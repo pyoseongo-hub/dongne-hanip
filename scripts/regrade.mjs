@@ -55,6 +55,20 @@ if (naverConfigured() && !kakaoConfigured()) {
 let ytData = {};
 try { ytData = JSON.parse(fs.readFileSync(YT_FILE, "utf8")); } catch {}
 
+const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+// 속도 제한(429)처럼 '잠깐 뒤면 되는' 실패는 쉬었다 다시 부른다. 세 번까지.
+async function withRetry(fn, label, tries = 3) {
+  let wait = 600;
+  for (let i = 1; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i >= tries) throw e;
+      console.error(`  [재시도 ${i}/${tries - 1}] ${label}: ${e.message.slice(0, 60)}`);
+      await sleep(wait);
+      wait *= 3;
+    }
+  }
+}
+
 const targets = SEED_RESTAURANTS.filter((r) => !regions || regions.includes(r.region));
 console.log(`대상 ${targets.length}곳 / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
 
@@ -74,7 +88,12 @@ for (const r of targets) {
   const query = `${CITY || bareRegion} ${r.name}`;
   let naver = null;
   let daum = null;
-  try { if (naverConfigured()) naver = await searchBlog(query, 25); } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
+  // 네이버는 짧은 시간에 많이 부르면 HTTP 429(속도 제한)를 낸다. 2026-07-26 첫 실행에서
+  // 왕가네숯불구이 한 곳이 이걸로 통째로 빠졌다 — 한 곳이라도 빠지면 등급이 비는 셈이라
+  // 잠깐 쉬었다 다시 부른다 (0.6초 → 1.8초 → 5.4초). 캐시에 걸리면 어차피 호출도 안 한다.
+  try {
+    if (naverConfigured()) naver = await withRetry(() => searchBlog(query, 25), query);
+  } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
   try { if (kakaoConfigured()) daum = await searchDaumBlog(query, 25); } catch (e) { console.error(`  [다음 실패] ${query}: ${e.message}`); }
 
   if (!naver && !daum) { undecided.push({ r, why: "블로그 검색 실패" }); continue; }

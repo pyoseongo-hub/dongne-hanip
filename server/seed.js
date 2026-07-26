@@ -18975,7 +18975,11 @@ export const SEED_RESTAURANTS = [
   //    새 등급 기준의 레드 유튜브 조건(연예인 먹방 1개+)을 넘는다.
   //    ⚠️ 이 집은 3회차 조사에서 이름까지 찾아 놓고 "동네 미확인"이라며 보류했다가 놓쳤다.
   //       사용자가 유튜브에서 직접 찾아 알려 줬다. 같은 실수를 막으려고 §6-1 규칙을 만들었다.
-  { id: 1363, grade: "red", region: "의정부", category: "food", solo: true, name: "수제 별미순대국", nameEn: "Suje Byeolmi Sundae-guk", nameJa: "手作りピョルミ スンデクク", nameZh: "手工别味血肠汤",
+  // 🔒 gradeLocked — 사용자가 직접 정한 레드 (2026-07-26 확인).
+  //    사장님이 "왜 자꾸 빠지지"라며 직접 짚어 주신 집이다. 자동 판별은 유튜브 조건을 못 넘겨
+  //    그린으로 내리려 했지만, 블로그 언급이 531건으로 그린 기준(100)의 5배라 근거도 충분하다.
+  //    자동 재분류가 다시 끌어내리지 않도록 잠근다.
+  { id: 1363, grade: "red", region: "의정부", category: "food", solo: true, gradeLocked: true, name: "수제 별미순대국", nameEn: "Suje Byeolmi Sundae-guk", nameJa: "手作りピョルミ スンデクク", nameZh: "手工别味血肠汤",
     cuisine: "수제 순대국", cuisineEn: "House-made sundae-guk", cuisineJa: "自家製スンデクク", cuisineZh: "手工血肠汤", rating: 4.5, image: "/img/byeolmi-sundae?e=🍲",
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 순댓국집. 그 영상만 163만 회가 넘게 돌았다. 신흥로 주택가 사이에 있고 신발을 벗고 들어가며, 순대를 직접 만들어 육수가 깔끔하다. 의정부에서 국밥 한 그릇이면 여기를 강력추천. 일요일은 쉰다.",
     summaryEn: "The Uijeongbu sundae-guk house singer Sung Si-kyung devoted a full episode to — that video alone passed 1.6 million views. Shoes off at the door, sundae made in-house. Closed Sundays.",
