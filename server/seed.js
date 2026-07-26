@@ -19096,10 +19096,10 @@ export const SEED_RESTAURANTS = [
     // 📌 보강(2026-07-26, 분식 회차): 경기도 공식 뉴스포털이 "40년 전통시장에서 맛보는
     //    추억의 떡볶이"로 이 시장의 **떡볶이 골목**을 다뤘다. 서울 신당동과 견주는 표현까지 나온다.
     //    시장 안 가게 3곳(쌍둥이네·먹거리장터·제일푸드)을 따로 등록했다.
-    summary: "의정부역 옆 대표 전통시장. 부대찌개 거리와 이어져 있어 시장 구경과 한 끼를 같이 해결하기 좋다. 안쪽에 떡볶이 가게가 줄지어 있는 '떡볶이 골목'이 있어 서울 신당동과 견줄 만하다고 소개될 정도다. 방송·유튜브에도 여러 번 나왔다.",
-    summaryEn: "Uijeongbu's main traditional market, right by the station and connected to the budae-jjigae street — browse the stalls and eat in one trip. Inside is a row of tteokbokki stalls locals compare to Seoul's Sindang-dong.",
-    summaryJa: "議政府駅横の代表的な伝統市場。プデチゲ通りとつながっており、市場見物と食事を一度に楽しめる。奥にはトッポッキの店が並ぶ「トッポッキ横丁」があり、ソウルの新堂洞と比べられるほど。",
-    summaryZh: "议政府站旁的代表性传统市场，与部队汤一条街相连，逛市场和吃饭可一次解决。市场深处有一整排炒年糕店组成的「炒年糕巷」，常被拿来与首尔新堂洞相比。",
+    summary: "의정부역 옆 대표 전통시장. 부대찌개 거리와 이어져 있어 시장 구경과 한 끼를 같이 해결하기 좋다. 골목이 두 갈래로 유명한데, 떡볶이 가게가 줄지어 있는 '떡볶이 골목'은 서울 신당동과 견줄 만하다고 소개되고, 태평로89번길 쪽 '통닭골목'은 시에서 특화거리로 키우는 구간이다. 방송·유튜브에도 여러 번 나왔다.",
+    summaryEn: "Uijeongbu's main traditional market, right by the station and connected to the budae-jjigae street — browse the stalls and eat in one trip. Two alleys carry its name: a row of tteokbokki stalls locals compare to Seoul's Sindang-dong, and a whole-fried-chicken alley along Taepyeong-ro 89-gil that the city is developing as a food street.",
+    summaryJa: "議政府駅横の代表的な伝統市場。プデチゲ通りとつながっており、市場見物と食事を一度に楽しめる。有名な路地が二つあり、トッポッキ店が並ぶ「トッポッキ横丁」はソウルの新堂洞と比べられ、太平路89キル側の「トンダク(丸鶏唐揚げ)横丁」は市が特化通りとして整備している。",
+    summaryZh: "议政府站旁的代表性传统市场，与部队汤一条街相连，逛市场和吃饭可一次解决。有两条出名的小巷：一整排炒年糕店组成的「炒年糕巷」，常被拿来与首尔新堂洞相比；太平路89街一侧的「炸整鸡巷」则是市政府正在培育的美食特色街。",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1380, grade: "green", region: "호원동", category: "dessert", themes: ["prettycafe"], name: "나크타", nameEn: "Nakta", nameJa: "ナクタ", nameZh: "Nakta 咖啡",
     cuisine: "정원 베이커리 카페", cuisineEn: "Garden bakery cafe", cuisineJa: "庭園ベーカリーカフェ", cuisineZh: "花园烘焙咖啡厅", image: "/img/nakta-cafe?e=🌸",
@@ -19586,5 +19586,79 @@ export const SEED_RESTAURANTS = [
     image: "/img/jeilfood?e=🍢",
     summary: "제일시장 안에서 **짜장떡볶이**를 하는 집. 빨간 떡볶이가 매워 못 먹는 사람에게 특히 추천 — 짜장 쪽은 달달해서 아이도 먹는다. 두 가지를 반반으로 시키는 손님이 많고, 밀떡과 쌀떡이 섞여 나온다. 사장님 부부가 지킨다.",
     summaryEn: "The stall in Jeil Market that does **black-bean tteokbokki** — the one to point at if the red kind is too hot for you, since the jjajang version is sweet enough for children. Many order half-and-half; the rice cakes come mixed, wheat and rice. Run by the owner couple.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🍗 치킨 회차 (2026-07-26) — 3곳 추가 (이전에는 0곳이었다)
+  //
+  // 이번 회차의 발견은 **의정부제일시장 통닭골목**이다. 경기일보가 다뤘고
+  //   시가 특화거리로 정비하는 구간이다(태평로89번길, 너비 8m·길이 200~300m,
+  //   제일시장 입구에서 녹색거리 육거리까지). 시장 항목(id 1379)에도 반영했다.
+  //
+  // 여기서 파는 건 프랜차이즈 양념치킨이 아니라 **옛날통닭** — 한 마리를 통째로
+  //   튀겨 마늘·똥집·염통을 곁들여 내는 방식이다. 외국인이 아는 'K-치킨'과
+  //   전혀 다른 갈래라서 이 앱이 줄 정보가 분명하다.
+  //
+  // ⚠️ **거북통닭은 넣지 않았다.** "30년 노포 + 편스토랑 이영자" 설명이 여러 글에
+  //    돌지만, 같은 방송을 성원통닭에도 붙이는 글이 있고 주소를 확인할 수 없었다.
+  //    넷플릭스 배지 5곳 중 3곳이 틀렸던 일과 같은 구조다 — 확인되면 넣는다.
+  //
+  // ⚠️ 다이닝코드에만 있어 비워 둔 후보: 1번지통닭·일번지통닭 가능점·금계통닭 신곡점·
+  //    영천가마솥통닭·의정부통닭. 가능동·신곡동 커버리지에는 아쉽지만 근거가 한 곳뿐이다.
+  { id: 1410, grade: "green", region: "의정부", category: "food",
+    name: "성원통닭", nameEn: "Seongwon Tongdak", nameJa: "ソンウォン トンダク", nameZh: "成元炸整鸡",
+    cuisine: "옛날통닭, 마늘통닭", cuisineEn: "Old-style whole fried chicken with garlic", cuisineJa: "昔風丸鶏唐揚げ・ニンニクトンダク", cuisineZh: "旧式炸整鸡·蒜香炸鸡",
+    image: "/img/seongwon-tongdak?e=🍗",
+    summary: "제일시장 통닭골목에서 33년 튀겨 온 집. 한 마리나 한 마리 반을 시키면 마늘·염통·똥집이 서비스로 딸려 나오고, 주문 뒤 바로 튀겨 준다. 여러 방송에 나온 집이라 골목에서 줄이 가장 먼저 생긴다. 통닭골목을 한 곳만 골라 가야 한다면 여기를 추천. 수요일은 쉰다.",
+    summaryEn: "Thirty-three years of frying in Jeil Market's chicken alley. Order a whole bird (or one and a half) and garlic, hearts and gizzards come free alongside, fried to order. The alley's most televised address, and the first to grow a queue. Closed Wednesdays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1411, grade: "green", region: "의정부", category: "food",
+    name: "용천통닭 본점", nameEn: "Yongcheon Tongdak Main", nameJa: "ヨンチョン トンダク 本店", nameZh: "龙泉炸整鸡 本店",
+    cuisine: "옛날통닭", cuisineEn: "Old-style whole fried chicken", cuisineJa: "昔風丸鶏唐揚げ", cuisineZh: "旧式炸整鸡",
+    image: "/img/yongcheon-tongdak?e=🍗",
+    summary: "통닭골목 안쪽에서 가장 자주 이름이 불리는 통닭집 가운데 하나. 후라이드를 시키면 똥집과 마늘 튀김까지 같이 나오고, 한 마리 양이 많아 둘이 다 먹기 어려울 정도다. 여럿이 나눠 먹을 거면 추천. 화요일은 쉰다.",
+    summaryEn: "One of the alley's most-named fry houses. Order the plain fried and gizzards and fried garlic arrive with it; a single bird is big enough that two people struggle to finish. Best shared. Closed Tuesdays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1412, grade: "green", region: "의정부", category: "food",
+    name: "장가네통닭", nameEn: "Janggane Tongdak", nameJa: "チャンガネ トンダク", nameZh: "张家炸整鸡",
+    cuisine: "마늘통닭", cuisineEn: "Garlic whole fried chicken", cuisineJa: "ニンニク丸鶏唐揚げ", cuisineZh: "蒜香炸整鸡",
+    image: "/img/janggane?e=🍗",
+    summary: "통닭골목에서 마늘통닭을 간판으로 내건 집. 튀긴 통닭에 마늘을 듬뿍 얹는 방식이라 매운 양념 없이도 맛이 세다. 밤 11시까지 하니 늦게 도착한 날에도 추천. 월요일은 쉰다.",
+    summaryEn: "The alley stall that puts garlic chicken on the sign — a fried bird buried in garlic, big on flavour without any chili. Open until 11pm, so it works on a late arrival. Closed Mondays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🥩 족발·보쌈 회차 (2026-07-26) — 3곳 추가 (이전에는 0곳이었다)
+  //
+  // 보쌈은 **매운 음식을 못 먹는 손님에게 줄 수 있는 답**이라 외국인 대상으로 값이 크다.
+  //   개성보쌈이 그 자리를 채운다. 족대장의 닭발편육은 다른 도시에서 보기 어려운 메뉴다.
+  //
+  // ⚠️ 넣지 않은 후보:
+  //   · 이장군족발 본점 / 장군족발 / 성수족발 / 최고족발 / 녹두이모네 — 근거가 다이닝코드 한 곳
+  //   · 가장맛있는족발 민락점 / 호랭이족발 — 프랜차이즈 지점
+  //
+  // ⚠️ **족대장에 방송 이력을 붙이지 않았다.** 편스토랑에 의정부 시장 '닭발편육' 집이
+  //    나온 건 맞지만(사장님이 강릉 시아버지에게 비법을 배웠다는 내용), 그 집이 족대장인지
+  //    확인하지 못했다. 닭발편육을 한다는 사실만 적는다.
+  { id: 1413, grade: "green", region: "가능동", category: "food",
+    name: "개성보쌈", nameEn: "Gaeseong Bossam", nameJa: "開城ポッサム", nameZh: "开城包肉",
+    cuisine: "보쌈정식", cuisineEn: "Bossam set meal (boiled pork wraps)", cuisineJa: "ポッサム定食", cuisineZh: "包肉套餐",
+    image: "/img/gaeseong-bossam?e=🥩",
+    summary: "가능동 구도심 주택가 골목에 40년 넘게 있는 노포. 삶은 돼지고기를 김치·쌈에 싸 먹는 보쌈정식 한 상이 나오고 된장찌개가 함께 붙는다. **매운 음식이 힘든 손님에게 특히 추천** — 고기 자체는 안 맵다. 주차장이 없어 걸어가는 게 편하다.",
+    summaryEn: "Forty-plus years in a residential back lane of the old town. A full bossam set — boiled pork you wrap in kimchi and leaves — arrives with a soybean stew on the side. **A good answer if chili has been wearing you down**: the pork itself isn't spicy at all. No car park, so come on foot.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1414, grade: "green", region: "의정부", category: "food",
+    name: "족대장", nameEn: "Jokdaejang", nameJa: "チョクデジャン", nameZh: "猪蹄大将",
+    cuisine: "족발, 닭발편육", cuisineEn: "Jokbal & pressed chicken-feet terrine", cuisineJa: "豚足・鶏足の煮こごり", cuisineZh: "猪蹄·鸡爪冻肉",
+    image: "/img/jokdaejang?e=🥩",
+    summary: "제일시장 안에서 족발과 함께 **닭발편육**을 하는 집. 닭발을 삶아 굳혀 눌러 썰어 내는 음식인데 다른 도시에서는 거의 못 본다. 시장 먹거리를 하나만 특별하게 골라 보고 싶으면 추천.",
+    summaryEn: "A Jeil Market stall doing jokbal alongside **pressed chicken-feet terrine** — the feet simmered, set, then sliced. You will not find this in most Korean cities. Worth it if you want one genuinely unusual market bite.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1415, grade: "green", region: "신곡동", category: "food", spice: 2,
+    name: "돼지발자국", nameEn: "Dwaeji Baljaguk", nameJa: "テジパルジャグク", nameZh: "猪脚印",
+    cuisine: "불족발", cuisineEn: "Bul-jokbal (fire-grilled pig's trotters)", cuisineJa: "火炙り豚足", cuisineZh: "火烤猪蹄",
+    image: "/img/dwaeji-baljaguk?e=🥩",
+    summary: "신곡동 족발집. 삶기만 하는 게 아니라 화덕에 통째로 구워 껍질이 바삭한 불족발을 한다. 새벽 1시까지 열어 늦게 한잔할 때 쓰기 좋아 추천. 일요일 휴무가 들쭉날쭉하니 가기 전에 확인하는 게 좋다.",
+    summaryEn: "A Singok-dong jokbal house that doesn't stop at boiling — the trotters go whole into a wood oven, so the skin crisps. Open until 1am, which makes it a late-night option. Sunday closing is irregular, so check before going.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
