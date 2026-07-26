@@ -40,6 +40,34 @@ const regions = regionArg ? regionArg.split(",").map((s) => s.trim()) : null;
 // 이유는 아래 query 만드는 곳의 주석 참고 — 낱말을 더할수록 결과가 줄어들어 가게마다 기준이 달라진다.
 const CITY = args.includes("--city") ? args[args.indexOf("--city") + 1] : null;
 
+// 🏙️ **동 이름이 아니라 시 이름으로 검색해야 하는 도시들** (2026-07-26 신설).
+//
+//   왜 필요한가 — 오늘 실제로 데인 일:
+//     `--city 의정부`로 131곳을 잘 재 놨는데, 그 뒤 **전국 실행을 --city 없이** 돌렸더니
+//     같은 가게를 "용현동 대박골"처럼 동 이름으로 다시 재면서 **좋은 수치를 덮어썼다.**
+//     그때그집 1,873건 → 113건, 은비네생고기집 34건 → 0건. 등급 기준이 통째로 흔들린다.
+//
+//   왜 도시마다 다른가 — 사람들이 블로그에 실제로 쓰는 말이 다르기 때문이다:
+//     · 서울은 **동**으로 쓴다 — "성수동 맛집", "연남동 카페". 동 이름이 맞다.
+//     · 의정부 같은 위성도시는 **시**로 쓴다 — "의정부 맛집". 동을 넣으면 결과가 확 준다.
+//   그래서 규칙 하나로 자동 판별하지 않는다. **확인한 도시만 여기 적는다.**
+//   새 도시를 채울 때 "○○동 상호"로 검색해 결과가 눈에 띄게 적으면 여기에 추가할 것.
+const CITY_AS_QUERY = {
+  의정부시: "의정부",
+};
+// 동 이름 → 그 도시의 검색어. REGION_TREE에서 만들어 둔다.
+const dongToCityQuery = new Map();
+{
+  const { REGION_TREE } = await import("./lib/app-consts.mjs");
+  for (const prov of REGION_TREE) {
+    for (const d of prov.districts || []) {
+      const q = CITY_AS_QUERY[d.name];
+      if (!q) continue;
+      for (const dong of d.dongs || []) dongToCityQuery.set(dong, q);
+    }
+  }
+}
+
 // ⚠️ 카카오(다음)는 블로그 서비스 종료로 쓰지 않는다(2026-07-25 사용자 확인).
 //    네이버 키 2개(NAVER_CLIENT_ID·NAVER_CLIENT_SECRET)만 있으면 정상 동작한다.
 if (!naverConfigured() && !kakaoConfigured()) {
@@ -94,8 +122,11 @@ for (const r of targets) {
   //   2차(현재): `--city 의정부`를 주면 동은 빼고 **"시 이름 + 상호"**로만 검색한다.
   //             사람들이 블로그에 실제로 쓰는 말투("의정부 맛집 하정식당")와 같아서 수치가 고르게 나온다.
   //             --city를 안 주면 예전처럼 region을 쓰되 괄호만 떼고 쓴다.
+  //   3차(2026-07-26): --city를 안 줘도 **그 동네가 속한 도시를 알면 시 이름으로** 검색한다.
+  //             전국 실행이 의정부 수치를 동 이름으로 덮어써 버린 사고를 구조적으로 막는다.
+  //             CITY_AS_QUERY에 없는 도시는 예전대로 동 이름을 쓴다(서울이 그 쪽이 맞다).
   const bareRegion = r.region.replace(/\(.*?\)/g, "").trim();
-  const query = `${CITY || bareRegion} ${r.name}`;
+  const query = `${CITY || dongToCityQuery.get(r.region) || bareRegion} ${r.name}`;
   let naver = null;
   let daum = null;
   // 네이버는 짧은 시간에 많이 부르면 HTTP 429(속도 제한)를 낸다. 2026-07-26 첫 실행에서
@@ -133,6 +164,10 @@ for (const r of targets) {
     blogTotal, blogOrganic: organic, blogSponsored: sponsored, at: TODAY,
     // 표본 기준 '최근 5년 글 비율'과 가장 최근 글 날짜. 등급에는 안 쓰고 사람이 보라고 남긴다.
     sampleSize: sample.length, recentRatio, latestPost,
+    // 🔍 **어떤 검색어로 센 수치인지**를 같이 적는다 (2026-07-26 신설).
+    //    같은 가게라도 "의정부 그때그집"과 "의정부동 그때그집"은 수치가 열 배 넘게 갈린다.
+    //    수치만 남기면 나중에 왜 갑자기 줄었는지 아무도 알 수 없다 — 오늘 실제로 그랬다.
+    query,
   };
   // ⚠️ '최근 글 비율'보다 **마지막 글이 언제냐**가 폐업을 더 잘 짚는다.
   //    (2026-07-26 실측: 비율+언급수 기준으로는 0건이 잡혔는데, 실제로 4년째 글이 없는
