@@ -681,6 +681,21 @@ function regionLabel(rg, lang) {
   if (lang === "ko") return rg;
   return (REGION_LABELS[lang] && REGION_LABELS[lang][rg]) || REGION_LABELS.en[rg] || rg;
 }
+// 📍 **괄호를 뗀 짧은 표시** — "민락동(의정부)" → "민락동" (사용자 요청 2026-07-26)
+//
+//   왜 괄호가 붙어 있나: region 값은 앱 전체에서 쓰는 **열쇠(key)** 라 이름이 겹치면 안 된다.
+//   부산에도 민락동, 인천에도 용현동이 있어서 의정부 것에 "(의정부)"를 붙여 구분했다.
+//   👉 **열쇠는 그대로 두고 보여주는 글자만 뗀다.** 이름을 진짜로 바꾸면 부산·인천 것과 섞인다.
+//
+//   어디에 쓰나 — **이미 어느 시·군인지 아는 자리**에서만 쓴다:
+//     · 위치 고르기의 동네 격자 (방금 '의정부시'를 눌러서 들어온 화면)
+//     · 동네 칩 줄 (한 시·도 안의 동네만 늘어놓는 줄)
+//     · 위치 버튼 (그 고르기로 정한 값을 그대로 보여주는 자리)
+//   ⚠️ **가게 카드에는 쓰지 않는다.** 전국 목록·검색 결과에서는 부산 민락동과
+//      의정부 민락동이 한 화면에 같이 나올 수 있어 괄호가 있어야 구별된다.
+function regionShortLabel(rg, lang) {
+  return String(regionLabel(rg, lang)).replace(/\s*[(（][^)）]*[)）]\s*$/, "");
+}
 
 // "전국 전체" 표기 (기본 지역값 "all") — 12개 언어
 const ALL_REGION_LABELS = {
@@ -4064,7 +4079,7 @@ function App() {
                       ? regionBtnLabel(lang)
                       : currentDistrict ? areaLabel(currentDistrict, lang)
                       : isCityRegion ? areaLabel(currentCity, lang)
-                      : regionLabel(region, lang)} <span style={{ fontSize: 8 }}>▼</span>
+                      : regionShortLabel(region, lang)} <span style={{ fontSize: 8 }}>▼</span>
               </button>
               {/* 내위치 버튼은 지역 기능이라 📍 바로 옆에 둔다 */}
               <button
@@ -4125,7 +4140,7 @@ function App() {
             </button>
             {cityDongs.map((rg) => (
               <button key={rg} id={"region-chip-" + rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
-                {regionLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
+                {regionShortLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
               </button>
             ))}
           </div>
@@ -4296,7 +4311,7 @@ function App() {
                               border: `1px solid ${region === dong ? COLORS.pink : COLORS.border}`,
                             }}
                           >
-                            {regionLabel(dong, lang)}
+                            {regionShortLabel(dong, lang)}
                           </button>
                         ))}
                       </div>
