@@ -23,7 +23,7 @@
 import "dotenv/config";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchVideos, fetchSubscriberCounts, youtubeConfigured } from "../server/youtube.js";
-import { THRESHOLDS, isCelebChannel, isNewsChannel } from "../server/grade-rules.js";
+import { THRESHOLDS, isCelebChannel, isNewsChannel, isTrustedFoodChannel } from "../server/grade-rules.js";
 
 if (!youtubeConfigured()) {
   console.error("YOUTUBE_API_KEY가 없습니다. 예: YOUTUBE_API_KEY=키 node scripts/discover-youtube.mjs --region 의정부 --menu 순대국");
@@ -60,10 +60,12 @@ for (const menu of menus) {
   const missing = new Map();
   for (const it of items) {
     const sub = subs[it.channelId] || 0;
-    const silver = sub >= THRESHOLDS.silverSubscribers;
+    // 사용자가 지정한 믿는 맛집 채널은 구독자 수와 무관하게 실버로 친다 (2026-07-26)
+    const trusted = isTrustedFoodChannel(it.channel);
+    const silver = sub >= THRESHOLDS.silverSubscribers || trusted;
     const celeb = isCelebChannel(it.channel);
     const news = isNewsChannel(it.channel);
-    const tag = celeb ? "★연예인" : news ? "  (뉴스)" : silver ? `▶실버 ${Math.round(sub / 10000)}만` : `  ${Math.round(sub / 1000)}천`;
+    const tag = celeb ? "★연예인" : news ? "  (뉴스)" : trusted ? `⭐지정 ${Math.round(sub / 10000)}만` : silver ? `▶실버 ${Math.round(sub / 10000)}만` : `  ${Math.round(sub / 1000)}천`;
     console.log(`  ${tag.padEnd(12)} ${it.channel} | ${it.title.slice(0, 60)}`);
 
     // 제목에서 상호 후보를 뽑아 seed와 대조

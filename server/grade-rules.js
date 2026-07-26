@@ -36,11 +36,39 @@ export const CELEB_CHANNELS = [
   "풍자", "또간집",
   "최자", "최자로드",
   "쯔양", "히밥", "입짧은햇님", "백종원", "이영자", "정지선", "김풍", "허영만",
+  // 2026-07-26 사용자가 참고 유튜버로 추가. 박세리(골프 선수)는 '연예인 먹방' 쪽에 넣는다.
+  // 채널명 확인: "박세리의 속사정" (youtube.com/@박세리의속사정, BAZ Creative 제작)
+  "박세리",
 ];
 
 export function isCelebChannel(channelName) {
   const name = String(channelName || "");
   return CELEB_CHANNELS.some((c) => name.includes(c));
+}
+
+// 🍚 사용자가 직접 지정한 '믿는 맛집 채널' (2026-07-26 저장).
+//
+// 왜 따로 두나? 이들은 연예인이 아니라 **맛집 소개 유튜버**다. CELEB_CHANNELS에 넣으면
+// 영상 1편만으로 레드의 유튜브 조건이 통과돼 버려서 너무 세다. 그래서 여기 있는 채널은
+// **구독자 수와 무관하게 '실버 채널'로 쳐 준다** → 레드가 되려면 여전히 2곳 이상(또는
+// 1곳 + 언급 다수)이 필요하다. 기존 문턱값 규율을 그대로 유지하면서 신뢰도만 얹는 방식이다.
+//
+// 확인한 것 (2026-07-26):
+//   · 맛집남자 foodman  — youtube.com/@맛집남자foodman. **광고·스폰서 없음**을 채널이 명시. 영어 자막 있음
+//   · 푸디랜드 FoodieLand — 누적 조회 12.9억. 길거리 음식 중심 (표기 주의: Foody 아니라 **Foodie**)
+//   · 백년해방            — youtube.com/channel/UCSW_W-SE71e9OhZwPEkEDLA. **"맛집 광고가 없다"**고 채널이 명시
+//   · 맛있겠다 Yummy      — 웹 검색으론 못 찾았는데 **이미 받아 둔 youtube-data.json 안에 있었다**.
+//                          정식 채널명은 "맛있겠다 Yummy"(영어 자막 제공). 대전 진로집·포천 해장국 영상 확인
+//
+// ⚠️ 이름이 흔한 말이면 조심할 것. 채널명 **부분 일치**로 걸러서 "맛있겠다"처럼 흔한 표현은
+//    엉뚱한 채널까지 딸려 올 수 있다. 새로 넣을 땐 가급적 고유한 낱말을 쓴다.
+export const TRUSTED_FOOD_CHANNELS = [
+  "맛집남자", "푸디랜드", "백년해방", "맛있겠다",
+];
+
+export function isTrustedFoodChannel(channelName) {
+  const name = String(channelName || "");
+  return TRUSTED_FOOD_CHANNELS.some((c) => name.includes(c));
 }
 
 // 뉴스·보도 채널은 '음식 소개 유튜버'가 아니라서 실버 집계에서 뺀다 (2026-07-25).
@@ -85,8 +113,14 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null) {
     const seen = new Set();
     return list.filter((v) => { const k = v.channel || ""; if (seen.has(k)) return false; seen.add(k); return true; });
   };
+  // '실버'로 치는 조건: 구독자 10만 이상 **또는** 사용자가 지정한 믿는 맛집 채널.
+  // 뉴스 채널은 어느 쪽이든 제외한다.
   const silver = byChannel(
-    videos.filter((v) => Number(v.subscriberCount || 0) >= th.silverSubscribers && !isNewsChannel(v.channel))
+    videos.filter(
+      (v) =>
+        (Number(v.subscriberCount || 0) >= th.silverSubscribers || isTrustedFoodChannel(v.channel)) &&
+        !isNewsChannel(v.channel)
+    )
   );
   const celeb = byChannel(videos.filter((v) => isCelebChannel(v.channel)));
   // ⚠️ ytCount는 '검색 결과 총 개수'라 이름이 흔하면 부풀려진다
@@ -99,7 +133,10 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null) {
     ytCount,
     silverCount: silver.length,
     celebCount: celeb.length,
-    silverChannels: silver.map((v) => `${v.channel}(${Math.round((v.subscriberCount || 0) / 10000)}만)`),
+    // 로그에서 "왜 실버로 쳤나"가 바로 보이게 — 지정 채널이면 ⭐를 붙인다
+    silverChannels: silver.map(
+      (v) => `${v.channel}(${Math.round((v.subscriberCount || 0) / 10000)}만${isTrustedFoodChannel(v.channel) ? "⭐지정" : ""})`
+    ),
     celebChannels: celeb.map((v) => v.channel),
     // 레드의 유튜브 조건 — 셋 중 하나면 통과
     //   ① 실버 이상 채널 2개+  ② 연예인 먹방 1개+  ③ 실버 1개+ 이면서 언급이 아주 많음
