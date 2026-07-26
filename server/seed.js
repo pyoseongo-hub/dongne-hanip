@@ -19406,4 +19406,107 @@ export const SEED_RESTAURANTS = [
     summary: "부대찌개거리의 오래된 집 가운데 하나로, 의정부 사람들이 먼저 꼽는 쪽에 가깝다. 찌개와 부대볶음을 다 하고 가게 앞에 공영주차장이 있다. 관광객보다 동네 손님이 많은 분위기를 찾으면 추천.",
     summaryEn: "One of the street's long-standing houses, and the one locals tend to name first. Does both the stew and the stir-fried version, with a public car park right out front — the choice if you'd rather sit among regulars than tourists.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🍗 닭갈비 회차 (2026-07-26)
+  //
+  // 솔직한 결론: **의정부는 닭갈비의 본가가 아니다**(춘천이다). 억지로 채우지 않고
+  //   근거가 두 곳 이상에서 확인된 3곳만 넣는다. 기존 수락산 숯불닭갈비(장암동 🔒레드)를
+  //   합쳐 4곳이 된다.
+  //
+  // ⚠️ 넣지 않은 후보:
+  //   · 닭이봉 춘천닭갈비 의정부점 — 다이닝코드 한 곳에만 있고 평점도 낮다(3.9)
+  //   · "난 닭 숯불닭갈비" — 목록 요약에만 나오고 상호·주소를 확인 못 했다
+  //   · 유가네닭갈비 — 전국 프랜차이즈라 이 앱이 줄 정보가 없다
+  { id: 1395, grade: "green", region: "민락동(의정부)", category: "food", spice: 2,
+    name: "춘천골닭갈비 민락점", nameEn: "Chuncheongol Dakgalbi Millak", nameJa: "春川ゴル タッカルビ 民楽店", nameZh: "春川谷鸡排 民乐店",
+    cuisine: "철판 닭갈비", cuisineEn: "Iron-plate dakgalbi (stir-fried chicken)", cuisineJa: "鉄板タッカルビ", cuisineZh: "铁板鸡排",
+    image: "/img/chuncheongol-millak?e=🍗",
+    summary: "민락2지구에서 닭갈비로 평이 가장 좋은 집. 뼈 없는 닭갈비에 치즈와 우동사리를 넣어 먹는 조합을 다들 시킨다. 다 먹고 볶음밥으로 마무리하는 철판 방식이라 처음 먹는 사람도 편하고, 건물 지하주차장을 쓸 수 있어 추천.",
+    summaryEn: "The best-reviewed dakgalbi in the Millak district. Almost everyone orders the boneless version with cheese and udon noodles stirred in, then finishes with fried rice on the same hot plate — an easy first dakgalbi. Parking in the building's basement.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1396, grade: "green", region: "의정부", category: "food", spice: 2,
+    name: "춘천골닭갈비 의정부본점", nameEn: "Chuncheongol Dakgalbi Main", nameJa: "春川ゴル タッカルビ 本店", nameZh: "春川谷鸡排 议政府本店",
+    cuisine: "철판 닭갈비", cuisineEn: "Iron-plate dakgalbi (stir-fried chicken)", cuisineJa: "鉄板タッカルビ", cuisineZh: "铁板鸡排",
+    image: "/img/chuncheongol-main?e=🍗",
+    summary: "민락점의 본점으로 의정부 시내 쪽에 있다. 같은 철판 닭갈비를 내고 의정부역에서 걸어갈 만해서, 부대찌개거리를 보고 저녁에 하나 더 먹을 곳을 찾는다면 추천.",
+    summaryEn: "The original branch, in the downtown side of Uijeongbu and walkable from Uijeongbu Station — a practical second stop if you spent the afternoon on the budae-jjigae street.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1397, grade: "green", region: "민락동(의정부)", category: "food", spice: 2,
+    name: "거시기닭갈비", nameEn: "Geosigi Dakgalbi", nameJa: "コシギ タッカルビ", nameZh: "巨匙鸡排",
+    cuisine: "닭갈비", cuisineEn: "Dakgalbi (stir-fried chicken)", cuisineJa: "タッカルビ", cuisineZh: "鸡排",
+    image: "/img/geosigi?e=🍗",
+    summary: "민락동에서 춘천골 다음으로 이름이 오르내리는 닭갈비집. 관광객 손님은 거의 없고 동네에서 오래 도는 집이라 조용히 먹기 좋아 추천.",
+    summaryEn: "The other dakgalbi name that comes up in Millak-dong. Almost no tourist traffic — a quiet neighbourhood table.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🍜 냉면 회차 (2026-07-26)
+  //
+  // 🎉 **산곡동이 채워졌다.** 삼겹살 회차에서 "인구가 적어 확인하지 못했다"며 비워 둔
+  //   세 동네(자일동·산곡동·낙양동) 중 하나다. 당고개냉면이 송산로 903 산곡동에 있다.
+  //   다른 메뉴 회차에서 다시 확인하자고 적어 둔 게 실제로 맞아떨어진 첫 사례다.
+  //
+  // 기존 평양면옥(의정부, 🔒레드, 1969년·경기도지정 대물림 향토음식점)과 합쳐 3곳.
+  //
+  // ⚠️ 넣지 않은 후보: 한국관(칡냉면) — 다이닝코드에만 있어 근거가 한 곳뿐이다.
+  { id: 1398, grade: "green", region: "산곡동", category: "food",
+    name: "당고개냉면", nameEn: "Danggogae Naengmyeon", nameJa: "タンゴゲ 冷麺", nameZh: "堂古介冷面",
+    cuisine: "함흥냉면, 평양냉면", cuisineEn: "Hamhung & Pyongyang cold noodles", cuisineJa: "咸興冷麺・平壌冷麺", cuisineZh: "咸兴冷面·平壤冷面",
+    image: "/img/danggogae?e=🍜",
+    summary: "의정부 북쪽 산곡동, 시내에서 조금 떨어진 곳에 있는 냉면집. 쫄깃한 함흥냉면과 심심한 평양냉면을 다 하고 면을 골라 시킬 수 있어서, 어느 쪽이 입에 맞는지 모르겠는 사람에게 특히 추천. 뒤편 주차장이 넓다.",
+    summaryEn: "A cold-noodle house in Sangok-dong, a little outside the town centre. It serves both the chewy Hamhung style and the mild Pyongyang style and lets you choose your noodle — the easiest place to find out which one suits you. Wide car park at the back.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 📌 동네 미확인 — 주소 의정로22번길 7까지는 확인했지만 법정동을 못 찾았다.
+  //    HANDOFF §6-1 규칙대로 버리지 않고 시 대표 칩 "의정부"에 넣고 나중에 옮긴다.
+  { id: 1399, grade: "green", region: "의정부", category: "food",
+    name: "지토리 의정부본점", nameEn: "Jitori Main", nameJa: "チトリ 議政府本店", nameZh: "知土里 议政府本店",
+    cuisine: "칡냉면", cuisineEn: "Chik-naengmyeon (arrowroot cold noodles)", cuisineJa: "葛冷麺", cuisineZh: "葛根冷面",
+    image: "/img/jitori?e=🍜",
+    summary: "칡을 넣어 반죽한 갈색 면을 쓰는 냉면집. 일반 냉면보다 면이 구수하고 툭툭 끊어지는 맛이 달라서, 한국에서 냉면을 여러 번 먹어 본 사람에게 새로 권할 만해 추천. 점심 장사만 하고 월요일은 쉰다.",
+    summaryEn: "Cold noodles made with arrowroot, so the strands come out brown, nuttier and shorter-bitten than usual — worth a try if you've already had regular naengmyeon. Lunch hours only, closed Mondays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🍲 칼국수 회차 (2026-07-26) — 4곳 추가, 기존 이유간백년칼국수와 합쳐 5곳
+  //
+  // 의정부 칼국수는 **바지락**이 기본이다. 네 곳 다 바지락을 대표로 걸고 있고
+  // 대대칼국수만 해물전골 쪽이다. 동네가 호원동·신곡동·의정부동으로 갈려서
+  // 칩 커버리지 면에서도 남는 회차였다.
+  //
+  // ⚠️ 이름이 비슷해 헷갈리기 쉬운 두 집을 구별해 둔다 —
+  //   · **의정부칼국수 본점** = 범골로35번길 66 (호원동 381-8), 망월사역 아님
+  //   · "의정부생칼국수 본점" = 평화로 186-3, 망월사역 5번 출구 → **다른 집이다.**
+  //     최근 개업이라 근거가 SNS 한 곳뿐이어서 이번에는 넣지 않았다.
+  //
+  // ⚠️ 넣지 않은 후보: 아빠손칼국수 — 다이닝코드에만 있어 근거가 한 곳뿐이다.
+  { id: 1400, grade: "green", region: "호원동", category: "food",
+    name: "의정부칼국수 본점", nameEn: "Uijeongbu Kalguksu Main", nameJa: "議政府カルグクス 本店", nameZh: "议政府刀切面 本店",
+    cuisine: "바지락칼국수", cuisineEn: "Clam knife-cut noodle soup", cuisineJa: "アサリカルグクス", cuisineZh: "蛤蜊刀切面",
+    image: "/img/ujb-kalguksu?e=🍲",
+    summary: "호원동 범골 쪽에 있는 바지락칼국수집. 처음 온 사람은 그냥 바지락칼국수를 시키면 되고, 봄에는 매생이칼국수가 따로 나온다. 국물이 맑아 매운 음식이 부담스러운 손님에게 추천. 월요일은 쉰다.",
+    summaryEn: "A clam-broth kalguksu house in the Beomgol area of Howon-dong. First-timers just order the plain clam version; in spring there's a seaweed (maesaengi) one too. Clear, unspicy broth — a safe stop if chili is wearing you down. Closed Mondays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1401, grade: "green", region: "신곡동", category: "food",
+    name: "최고집칼국수", nameEn: "Choegojip Kalguksu", nameJa: "チェゴジプ カルグクス", nameZh: "崔家刀切面",
+    cuisine: "해물칼국수, 바지락칼국수", cuisineEn: "Seafood & clam knife-cut noodle soup", cuisineJa: "海鮮・アサリカルグクス", cuisineZh: "海鲜·蛤蜊刀切面",
+    image: "/img/choegojip?e=🍲",
+    summary: "신곡동에서 칼국수로 가장 자주 불리는 집. 홍합이 넉넉히 들어가 국물이 시원하고, 잡곡밥이 함께 나온다. 신곡동 쪽에 묵는다면 추천.",
+    summaryEn: "The kalguksu name that comes up most often in Singok-dong — a generous load of mussels makes the broth clean and briny, and multigrain rice comes with it.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 📌 동네 미확인 — 주소 시민로122번길 45까지 확인. 시 대표 칩에 넣고 나중에 옮긴다.
+  { id: 1402, grade: "green", region: "의정부", category: "food",
+    name: "김해자손칼국수", nameEn: "Kim Hae-ja Son Kalguksu", nameJa: "キムヘジャ 手打ちカルグクス", nameZh: "金海子手工刀切面",
+    cuisine: "바지락칼국수, 손만두", cuisineEn: "Clam kalguksu & hand-made dumplings", cuisineJa: "アサリカルグクス・手作り餃子", cuisineZh: "蛤蜊刀切面·手工饺子",
+    image: "/img/kimhaeja?e=🥟",
+    summary: "칼국수보다 만두를 먼저 꼽는 사람이 많은 노포. 만두를 매일 아침 직접 빚고, 찐만두·바지락칼만두·사골떡만두국까지 만두 갈래가 넓다. 얼큰한 쪽을 원하면 얼큰바지락칼국수가 있어 추천.",
+    summaryEn: "An old-timer where regulars name the dumplings before the noodles — folded fresh every morning, served steamed, dropped into the clam noodles, or in an ox-bone rice-cake soup. There's a spicy clam version if you want heat.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1403, grade: "green", region: "의정부", category: "food",
+    name: "대대칼국수 의정부본점", nameEn: "Daedae Kalguksu Main", nameJa: "テデ カルグクス 議政府本店", nameZh: "代代刀切面 议政府本店",
+    cuisine: "해물모듬전골, 해물칼국수", cuisineEn: "Seafood hot pot & seafood kalguksu", cuisineJa: "海鮮寄せ鍋・海鮮カルグクス", cuisineZh: "海鲜什锦火锅·海鲜刀切面",
+    image: "/img/daedae?e=🍲",
+    summary: "의정부동 시내에 있는 집으로 칼국수 단품보다 해물모듬전골이 주력이다. 전골을 먹다가 칼국수를 넣고 마지막에 볶음밥으로 끝내는 순서라 여럿이 갈 때 추천. 화요일은 쉰다.",
+    summaryEn: "A downtown house where the mixed-seafood hot pot leads and the noodles follow — hot pot, then kalguksu dropped in, then fried rice to finish. Best with a group. Closed Tuesdays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
