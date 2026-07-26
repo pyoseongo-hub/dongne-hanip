@@ -143,25 +143,68 @@ for (const chip of dongs) {
 
 let list = [...found.values()];
 
-// 음식·카페가 아닌 것(부동산·학원 등)은 걸러낸다. 지역검색은 업종을 category로 준다.
+// ── 걸러내기 (1차 실행 결과를 보고 고친 것들) ────────────────────────────────
+//
+// 2026-07-26 첫 실행에서 447곳이 나왔는데 상위권이 이런 꼴이었다:
+//   1. 가능한 (2,036,380건) · 3. 옵션 (114,040건) · 5. 아이스토리 키즈카페 (81,862건)
+// 세 가지가 깨져 있었다. 아래가 그 세 가지 수리다.
+
+// 🔧 수리 ① **음식점이 아닌데 '카페'라는 낱말 때문에 들어온 것들.**
+//    `/카페/`가 "키즈카페·실내놀이터"까지 잡았다. 스터디카페·만화카페·밀키트·반찬가게도 같다.
 const FOOD_CAT = /음식점|카페|제과|베이커리|디저트|술집|주점/;
-const dropped = list.filter((c) => !FOOD_CAT.test(c.naverCategory));
-list = list.filter((c) => FOOD_CAT.test(c.naverCategory));
+const NOT_FOOD_CAT = /키즈카페|실내놀이터|스터디카페|만화카페|애견카페|룸카페|밀키트|반찬|정육점(?!식당)|식료품|편의점|마트/;
+const isFood = (c) => FOOD_CAT.test(c.naverCategory) && !NOT_FOOD_CAT.test(c.naverCategory);
+const dropped = list.filter((c) => !isFood(c));
+list = list.filter(isFood);
+
+// 🔧 수리 ② **프랜차이즈 지점.** 이 앱이 따로 줄 정보가 없어 그동안 손으로 걸러 왔는데
+//    첫 실행 상위 30곳에 설빙·크리스피크림·청년다방·팔각도·밥맛나는세상이 그대로 올라왔다.
+//    두 가지로 잡는다: (가) 알려진 브랜드 이름 (나) "○○점"으로 끝나는 지점 표기.
+//    ⚠️ 버리지 않고 **표시만 한다** — 지역 브랜드의 '본점'은 넣을 값이 있기 때문이다
+//       (춘천골닭갈비 의정부본점처럼).
+const FRANCHISE_BRANDS = [
+  "설빙", "크리스피크림", "청년다방", "팔각도", "밥맛나는세상", "스시생각", "유가네", "죠스떡볶이",
+  "우리할매떡볶이", "사보텐", "가장맛있는족발", "호랭이족발", "불난막창", "곱네한우곱창", "곱끌림",
+  "배스킨", "스타벅스", "투썸", "이디야", "메가커피", "컴포즈", "빽다방", "커피빈", "탐앤탐스",
+  "파리바게", "뚜레쥬르", "던킨", "롯데리아", "맥도날드", "버거킹", "KFC", "서브웨이", "맘스터치",
+  "BHC", "bhc", "BBQ", "교촌", "굽네", "페리카나", "네네치킨", "처갓집", "노랑통닭", "60계",
+  "김밥천국", "본죽", "홍콩반점", "새마을식당", "역전우동", "한신포차", "포차천국", "미분당",
+  "홈플러스", "이마트", "코스트코", "다이소", "올리브영",
+];
+const isFranchise = (c) =>
+  FRANCHISE_BRANDS.some((b) => c.name.includes(b)) ||
+  /[가-힣A-Za-z0-9]+(역|점)$/.test(c.name.replace(/\s+/g, "")) && /점$/.test(c.name.replace(/\s+/g, ""));
+list.forEach((c) => { c.franchise = isFranchise(c); });
 
 // 블로그 언급 수까지 재서 정렬 — 위에서부터 2차 확인하면 된다.
 if (WITH_BLOG) {
-  console.log(`\n📊 블로그 언급 수 측정 — ${list.length}곳 (조금 걸립니다)`);
+  console.log(`\n📊 블로그 언급 수 측정 — ${list.length}곳 × 2회 (상호가 일반 낱말인지도 같이 잰다)`);
   for (const [i, c] of list.entries()) {
     try {
       // ⚠️ 네이버는 검색어를 AND로 묶는다 — 단어를 많이 넣으면 결과가 줄어든다.
       //    그래서 동네가 아니라 **시 이름 + 상호**로만 잰다 (regrade.mjs와 같은 이유).
-      const r = await searchBlog(`${CITY.replace(/시$|군$/, "")} ${c.name}`, 1);
-      c.blogCount = r.total;
-    } catch { c.blogCount = null; }
+      const a = await searchBlog(`${CITY.replace(/시$|군$/, "")} ${c.name}`, 1);
+      c.blogCount = a.total;
+
+      // 🔧 수리 ③ **상호가 일반 낱말이면 언급 수가 뻥튀김된다.**
+      //    "가능한"이 203만 건으로 1위였다. 가게가 유명해서가 아니라 **'가능한'이라는
+      //    흔한 낱말**이 들어간 글이 그만큼 많았을 뿐이다. "옵션"(11만)·"동일"도 같다.
+      //    → 상호만으로도 한 번 재서 **특이도 = (시+상호) / (상호)** 를 구한다.
+      //      · 특이한 상호(강경불고기)는 그 가게가 의정부에만 있으니 두 수가 비슷 → 특이도 ↑
+      //      · 흔한 낱말(가능한)은 전국 글이 압도적으로 많으니 → 특이도 ↓ (거의 0)
+      //    이 값이 낮으면 **언급 수를 순위에 쓰지 않는다.** 숫자를 못 믿을 때는 안 쓰는 게
+      //    맞다(CLAUDE.md: 숫자가 엇갈리면 숫자를 적지 않는다).
+      const b = await searchBlog(c.name, 1);
+      c.nameTotal = b.total;
+      c.specificity = b.total > 0 ? c.blogCount / b.total : null;
+      c.nameTooCommon = c.specificity != null && c.specificity < 0.05;
+    } catch { c.blogCount = c.blogCount ?? null; }
     if ((i + 1) % 25 === 0) console.log(`   ${i + 1} / ${list.length}`);
     await sleep(120);
   }
-  list.sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0));
+  // 믿을 수 있는 것끼리만 언급 수로 줄 세운다.
+  const score = (c) => (c.nameTooCommon ? -1 : c.blogCount || 0);
+  list.sort((a, b) => score(b) - score(a));
 } else {
   list.sort((a, b) => b.menus.length - a.menus.length);
 }
@@ -180,11 +223,28 @@ if (noRegion.length) {
   console.log("");
 }
 
-console.log("상위 후보 (여기서부터 웹 검색으로 2차 확인할 것):");
-list.slice(0, 30).forEach((c, i) => {
-  const b = c.blogCount != null ? `블로그 ${String(c.blogCount).padStart(5)}건` : `메뉴 ${c.menus.length}개 일치`;
-  console.log(`  ${String(i + 1).padStart(2)}. ${b}  ${c.name}  [${c.region || "동네?"}]  ${c.naverCategory}`);
-});
+// 세 갈래로 나눠 보여 준다. 한 목록에 섞으면 프랜차이즈와 뻥튀김된 숫자가 위를 다 차지한다.
+const line = (c) => {
+  const b = c.blogCount != null ? `블로그 ${String(c.blogCount).padStart(6)}건` : `메뉴 ${c.menus.length}개`;
+  const sp = c.specificity != null ? ` 특이도 ${(c.specificity * 100).toFixed(0).padStart(3)}%` : "";
+  return `${b}${sp}  ${c.name}  [${c.region || "동네?"}]  ${c.naverCategory}`;
+};
+
+const real = list.filter((c) => !c.franchise && !c.nameTooCommon);
+const franchise = list.filter((c) => c.franchise);
+const shaky = list.filter((c) => !c.franchise && c.nameTooCommon);
+
+console.log(`① 개인 가게 후보 ${real.length}곳 — **여기서부터 웹 검색으로 2차 확인할 것** (상위 40개)`);
+real.slice(0, 40).forEach((c, i) => console.log(`  ${String(i + 1).padStart(2)}. ${line(c)}`));
+
+console.log(`\n② 프랜차이즈 지점으로 보이는 곳 ${franchise.length}곳 — 이 앱이 따로 줄 정보가 없어 건너뛴다.`);
+console.log(`   ⚠️ 다만 지역 브랜드의 '본점'은 값이 있을 수 있으니 이름만 훑어볼 것:`);
+franchise.slice(0, 12).forEach((c) => console.log(`      · ${c.name} [${c.region || "?"}]`));
+
+console.log(`\n③ 상호가 일반 낱말이라 언급 수를 믿을 수 없는 곳 ${shaky.length}곳`);
+console.log(`   ("가능한"이 203만 건으로 1위였다 — 가게가 유명해서가 아니라 흔한 낱말이라서다)`);
+console.log(`   → 순위에서 뺐다. 넣을지 말지는 웹 검색으로 따로 판단해야 한다:`);
+shaky.slice(0, 12).forEach((c) => console.log(`      · ${c.name} [${c.region || "?"}] ${c.naverCategory} — 특이도 ${(c.specificity * 100).toFixed(1)}%`));
 
 console.log(`
 다음에 할 일:
