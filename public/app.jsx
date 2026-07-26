@@ -2246,6 +2246,155 @@ const ARRIVAL_GUIDE = {
 };
 function arrivalGuide(lang) { return ARRIVAL_GUIDE[lang] || ARRIVAL_GUIDE.en; }
 
+// ═════ ℹ️ 이 앱 소개 (2026-07-26 사용자 요청) ═════
+// "머릿말·인사말, 이 앱의 용도, 투명화 정보를 줄 페이지"
+//
+// ⚠️ 이 화면은 장식이 아니라 **이 앱의 유일한 무기를 설명하는 곳**이다.
+//    경쟁 앱(크리에이트립 등)은 투자금이 훨씬 많다. 우리가 다른 점은
+//    "식당에게 돈을 안 받는다"뿐이고, 그건 **말해야 전달된다.**
+//    자세한 배경은 /CLAUDE.md의 '초심' 참고.
+// ⚠️ 한계(§못 하는 것)를 빼지 말 것. 약속만 있고 한계가 없으면 그 자체가 광고처럼 읽힌다.
+const ABOUT = {
+  ko: {
+    title: "이 앱에 대하여",
+    hello: "안녕하세요, Kfood입니다.",
+    lede: "한국에 오신 걸 환영합니다. 이 앱은 '광고가 아니라 사람들이 실제로 이야기한 식당'만 모아서 보여드립니다.",
+    sections: [
+      { icon: "🤔", title: "왜 만들었나요", body: [
+        "한국 맛집을 검색하면 광고 글이 먼저 나옵니다. 돈을 낸 가게가 위로 올라오는 구조라, 여행자는 무엇이 진짜인지 알기 어렵습니다.",
+        "그래서 반대로 만들었습니다. 블로그와 유튜브에서 사람들이 **얼마나 이야기했는지**만 세고, 그 숫자로 줄을 세웠습니다.",
+        "관광지 근처 큰 식당만이 아니라, 동네 사람들이 가는 골목 가게까지 담으려 합니다.",
+      ] },
+      { icon: "🔴", title: "등급은 이렇게 정합니다", body: [
+        "🔴 **레드 · 강력추천** — 구독자 10만 이상 음식 유튜버나 연예인이 소개했고, 블로그에도 광고를 뺀 언급이 많은 곳",
+        "🟢 **그린 · 추천** — 블로그 언급이 충분히 많은 곳",
+        "⚫ **블랙** — 언급은 있지만 그린에 못 미치는 곳. 나쁘다는 뜻이 아니라 '아직 덜 알려졌다'는 뜻입니다",
+        "판단은 사람이 아니라 **정해진 숫자 기준**이 합니다. 누가 돌려도 같은 답이 나오게 하려는 것입니다.",
+      ] },
+      { icon: "🤝", title: "약속드리는 것", body: [
+        "**식당에게 돈을 받지 않습니다.** 광고비를 내면 위로 올려주는 자리를 팔지 않습니다.",
+        "**협찬 글은 셈에서 뺍니다.** 블로그 글에 협찬·광고 표시가 있으면 걸러내고 셉니다.",
+        "**우리가 못 하는 것도 적습니다.** 아래를 읽어 주세요.",
+      ] },
+      { icon: "⚠️", title: "못 하는 것 · 한계", body: [
+        "**언급 수는 맛의 순위가 아닙니다.** '얼마나 알려졌나'를 보여줄 뿐입니다. 조용하지만 훌륭한 가게는 낮게 나올 수 있습니다.",
+        "**이름이 흔하면 숫자가 부풀려집니다.** 예를 들어 '골목식당' 같은 이름은 방송 프로그램 때문에 실제보다 크게 잡힙니다.",
+        "**정보는 바뀝니다.** 휴무일·가격·영업시간은 확인하지 못한 것이 많아 적지 않았습니다. 가시기 전에 지도에서 한 번 더 확인해 주세요.",
+        "**아직 빈 동네가 많습니다.** 한 도시씩 채우고 있습니다.",
+      ] },
+      { icon: "💬", title: "틀린 곳이 있다면", body: [
+        "문 닫은 가게, 잘못된 정보, 빠진 맛집이 있으면 알려 주세요. 확인해서 고치겠습니다.",
+        "특히 **직접 가 보신 분의 제보**가 검색보다 정확합니다.",
+      ] },
+    ],
+    footer: "광고 없이, 사람들이 실제로 한 이야기만.",
+  },
+  en: {
+    title: "About this app",
+    hello: "Hello — this is Kfood.",
+    lede: "Welcome to Korea. This app collects only the restaurants people actually talk about — not the ones that paid to be listed.",
+    sections: [
+      { icon: "🤔", title: "Why we built it", body: [
+        "Search for Korean restaurants and sponsored posts come first. Places that paid rise to the top, so a traveler can't tell what's real.",
+        "So we built the opposite. We count only **how much people actually talked about a place** on blogs and YouTube, and rank by that number.",
+        "Not just the big restaurants near tourist sites — we're working down to the back-alley places locals go.",
+      ] },
+      { icon: "🔴", title: "How the grades work", body: [
+        "🔴 **RED · Highly recommended** — featured by a food YouTuber with 100k+ subscribers or by a celebrity, *and* widely mentioned on blogs once ads are removed",
+        "🟢 **GREEN · Recommended** — enough genuine blog mentions",
+        "⚫ **BLACK** — mentioned, but below the green line. It doesn't mean bad; it means not widely known yet",
+        "The call is made by **fixed numeric rules**, not by a person. Anyone running the same check gets the same answer.",
+      ] },
+      { icon: "🤝", title: "What we promise", body: [
+        "**We take no money from restaurants.** There is no paid placement to buy.",
+        "**Sponsored posts are excluded.** Blog posts marked as ads or sponsorships are filtered out before counting.",
+        "**We tell you what we can't do.** Please read the next section.",
+      ] },
+      { icon: "⚠️", title: "Limits — honestly", body: [
+        "**Mention count is not a ranking of taste.** It shows how widely known a place is. A quiet, excellent restaurant can score low.",
+        "**Common names get inflated.** A place named like a popular TV show, for instance, picks up counts that aren't really about it.",
+        "**Information changes.** We left out closing days, prices and hours we couldn't verify. Please check on the map before you go.",
+        "**Many neighborhoods are still empty.** We're filling them one city at a time.",
+      ] },
+      { icon: "💬", title: "If something is wrong", body: [
+        "Tell us about closed restaurants, wrong details, or places we missed, and we'll check and fix it.",
+        "A report from **someone who actually went** beats any search we can run.",
+      ] },
+    ],
+    footer: "No ads. Only what people actually said.",
+  },
+  ja: {
+    title: "このアプリについて",
+    hello: "こんにちは、Kfoodです。",
+    lede: "韓国へようこそ。このアプリは「広告ではなく、人が実際に話題にした店」だけを集めています。",
+    sections: [
+      { icon: "🤔", title: "作った理由", body: [
+        "韓国のグルメを検索すると広告記事が先に出てきます。お金を払った店が上に来る仕組みなので、旅行者には何が本物か分かりません。",
+        "そこで逆に作りました。ブログとYouTubeで**どれだけ語られたか**だけを数え、その数字で並べています。",
+        "観光地の大きな店だけでなく、地元の人が通う路地裏の店まで載せようとしています。",
+      ] },
+      { icon: "🔴", title: "評価の決め方", body: [
+        "🔴 **レッド・強くおすすめ** — 登録者10万人以上のグルメYouTuberや芸能人が紹介し、広告を除いたブログ言及も多い店",
+        "🟢 **グリーン・おすすめ** — ブログ言及が十分に多い店",
+        "⚫ **ブラック** — 言及はあるがグリーンに届かない店。悪いという意味ではなく「まだあまり知られていない」という意味です",
+        "判断は人ではなく**決められた数値基準**が行います。誰が回しても同じ答えになるようにするためです。",
+      ] },
+      { icon: "🤝", title: "お約束すること", body: [
+        "**店からお金を受け取りません。** 広告費で上位に上げる枠を売りません。",
+        "**タイアップ記事は集計から外します。** 広告表示のあるブログは除いて数えます。",
+        "**できないことも書きます。** 次の項目をお読みください。",
+      ] },
+      { icon: "⚠️", title: "できないこと・限界", body: [
+        "**言及数は味の順位ではありません。** どれだけ知られているかを示すだけです。静かでも素晴らしい店は低く出ることがあります。",
+        "**名前がありふれていると数字が膨らみます。** 番組名と同じような店名は、実際より大きく計上されます。",
+        "**情報は変わります。** 確認できなかった定休日・価格・営業時間は載せていません。行く前に地図でもう一度ご確認ください。",
+        "**まだ空いている地域が多くあります。** 一都市ずつ埋めています。",
+      ] },
+      { icon: "💬", title: "間違いがあれば", body: [
+        "閉店した店、誤った情報、抜けている名店があればお知らせください。確認して直します。",
+        "特に**実際に行かれた方からの情報**は、検索よりも正確です。",
+      ] },
+    ],
+    footer: "広告なし。人が実際に語ったことだけ。",
+  },
+  zh: {
+    title: "关于本应用",
+    hello: "您好，这里是 Kfood。",
+    lede: "欢迎来到韩国。本应用只收录人们真正谈论过的餐厅，而不是花钱买位置的店。",
+    sections: [
+      { icon: "🤔", title: "为什么做这个", body: [
+        "搜索韩国美食时，广告帖会排在前面。付了钱的店会被顶上去，旅行者很难分辨哪些是真的。",
+        "所以我们反着做。只统计人们在博客和YouTube上**实际谈论了多少**，并据此排序。",
+        "不只是景点旁的大餐厅，我们也在收录当地人常去的小巷子店。",
+      ] },
+      { icon: "🔴", title: "等级是怎么定的", body: [
+        "🔴 **红色·强烈推荐** — 有10万以上订阅的美食博主或艺人介绍过，且去掉广告后博客提及仍然很多",
+        "🟢 **绿色·推荐** — 博客提及足够多",
+        "⚫ **黑色** — 有提及但未达到绿色标准。不代表不好，只是**还不够有名**",
+        "判定由**固定的数字标准**完成，不是由人决定。这样谁来跑都会得到同样的结果。",
+      ] },
+      { icon: "🤝", title: "我们的承诺", body: [
+        "**不向餐厅收钱。** 我们不出售可以花钱买的推荐位。",
+        "**赞助文章不计入。** 标注广告或赞助的博客会被过滤后再统计。",
+        "**我们也会写明做不到的事。** 请看下一节。",
+      ] },
+      { icon: "⚠️", title: "局限 — 诚实说明", body: [
+        "**提及数不是味道的排名。** 它只反映知名度。安静但出色的店可能分数很低。",
+        "**名字太常见会被高估。** 例如与热门节目同名的店，会被算进本不属于它的数量。",
+        "**信息会变。** 无法核实的休息日、价格、营业时间我们没有写。出发前请在地图上再确认一次。",
+        "**还有很多地区是空的。** 我们正在一座城市一座城市地填。",
+      ] },
+      { icon: "💬", title: "如果有错误", body: [
+        "如果发现已歇业的店、错误的信息或遗漏的好店，请告诉我们，我们会核实并更正。",
+        "尤其是**去过的人提供的信息**，比我们任何搜索都准确。",
+      ] },
+    ],
+    footer: "没有广告，只有人们真实说过的话。",
+  },
+};
+function aboutText(lang) { return ABOUT[lang] || ABOUT.en; }
+
+
 const LANGS = [
   { code: "ko", label: "한국어" },
   { code: "en", label: "English" },
@@ -2729,6 +2878,48 @@ function ArrivalGuideScreen({ lang, onClose }) {
       </div>
     </div>
   );
+}
+
+
+// ℹ️ 이 앱 소개 화면. 도착 가이드(ArrivalGuideScreen)와 같은 전체화면 구조를 따른다.
+// 접었다 펴는 대신 **처음부터 다 펼쳐 둔다** — 투명성을 말하는 화면인데 내용을 숨기면 앞뒤가 안 맞는다.
+function AboutScreen({ lang, onClose }) {
+  const a = aboutText(lang);
+  return (
+    <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 30 }}>
+      <div style={{ position: "sticky", top: 0, zIndex: 2, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "15px 16px" }}>
+        <div className="flex items-center" style={{ gap: 10 }}>
+          <button onClick={onClose} className="flex items-center justify-center rounded-full shrink-0" style={{ width: 34, height: 34, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink }}>‹</button>
+          <span style={{ fontSize: 20 }}>ℹ️</span>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 17, color: COLORS.ink, letterSpacing: 0.5 }}>{a.title}</span>
+        </div>
+      </div>
+      <div style={{ padding: "22px 16px 44px" }}>
+        <p style={{ margin: "0 0 8px", fontFamily: "'Black Han Sans', sans-serif", fontSize: 19, color: COLORS.pink, letterSpacing: 0.3 }}>{a.hello}</p>
+        <p style={{ margin: "0 0 26px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 14, lineHeight: 1.75, color: COLORS.ink }}>{a.lede}</p>
+        {a.sections.map((sec, i) => (
+          <div key={i} style={{ marginBottom: 24, padding: "16px 17px", borderRadius: 16, background: COLORS.paper, border: `1px solid ${COLORS.border}` }}>
+            <div className="flex items-center" style={{ gap: 8, marginBottom: 10 }}>
+              <span style={{ fontSize: 17 }}>{sec.icon}</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14.5, color: COLORS.ink }}>{sec.title}</span>
+            </div>
+            {sec.body.map((line, j) => (
+              <p key={j} style={{ margin: j === 0 ? 0 : "9px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, lineHeight: 1.7, color: "var(--ink-dim)" }}
+                 dangerouslySetInnerHTML={{ __html: mdBold(line) }} />
+            ))}
+          </div>
+        ))}
+        <p style={{ margin: "30px 0 0", textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, color: COLORS.pink, fontWeight: 700 }}>{a.footer}</p>
+      </div>
+    </div>
+  );
+}
+
+// 소개 글의 **굵게** 표시만 <b>로 바꾼다. 사용자 입력이 아니라 우리가 쓴 고정 문구라 안전하다.
+// (그래도 <, > 는 먼저 막아 둔다 — 나중에 문구를 옮겨 적다가 태그가 섞여 들어오는 사고를 방지)
+function mdBold(t) {
+  return String(t).replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\*\*(.+?)\*\*/g, "<b style=\"color:var(--ink)\">$1</b>");
 }
 
 function MenuTile({ item, lang, onOpen }) {
@@ -3493,6 +3684,7 @@ function App() {
   // 시트 안에서 고른 시·군·구 (null이면 시·군·구 목록 단계). 지역 고르기는 4단계다 —
   // 📍 위치 → 시·도 → 시·군·구 → 동네 (사용자 요청 2026-07-25).
   const [regionDistrict, setRegionDistrict] = useState(null);
+  const [aboutOpen, setAboutOpen] = useState(false); // ℹ️ 이 앱 소개 화면
   const [locating, setLocating] = useState(false);
   // 처음엔 휴대폰 언어를 자동 감지하고, 사용자가 직접 고르면 그 선택을 기억한다
   const [lang, setLangState] = useState(detectLang);
@@ -3642,10 +3834,14 @@ function App() {
   return (
     <div className="app-frame mx-auto relative overflow-hidden flex flex-col" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
       <div className="shrink-0" style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
-        <div className="flex items-center justify-between" style={{ marginBottom: 12 }}>
+        {/* ⚠️ 좁은 화면(320px)에서 버튼이 늘어나면 로고가 0px까지 눌려 사라진다.
+            2026-07-26 ℹ️ 버튼을 넣다가 실제로 그렇게 됐다. 두 가지로 막는다:
+              ① 로고는 절대 안 줄어들게 shrink-0
+              ② 자리가 모자라면 버튼 줄이 아래로 내려가게 flexWrap */}
+        <div className="flex items-center justify-between" style={{ marginBottom: 12, flexWrap: "wrap", rowGap: 8 }}>
           {/* 로고만 둔다 — 아래 설명 문구(t.tagline)는 사용자 요청으로 뺐고(2026-07-25),
               그 자리를 로고에 줘서 Kfood 글씨가 더 크게 보이도록 높이를 44 → 64로 키웠다. */}
-          <div className="flex flex-col" style={{ minWidth: 0, marginRight: 10 }}>
+          <div className="flex flex-col shrink-0" style={{ marginRight: 10 }}>
             {/* 로고 이미지 (사용자 제공 2026-07-25) — 기와지붕 + 단청 띠 + Kfood 워드마크.
                 라이트/다크 두 장을 넣고 index.html의 CSS가 테마에 따라 하나만 보여준다. */}
             {/* ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
@@ -3653,7 +3849,7 @@ function App() {
             <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 64, width: "auto" }} />
             <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 64, width: "auto" }} />
           </div>
-          <div className="flex items-center shrink-0" style={{ gap: 6 }}>
+          <div className="flex items-center" style={{ gap: 6, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
             <button
               onClick={() => setGuideOpen(true)}
@@ -3662,6 +3858,16 @@ function App() {
               style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
             >
               ✈️ {arrivalLabel(lang)}
+            </button>
+            {/* ℹ️ 이 앱 소개 — 등급을 어떻게 매기는지, 식당에게 돈을 안 받는다는 걸 알리는 곳.
+                이 앱의 유일한 차별점이라 눈에 띄는 자리에 둔다 (2026-07-26). */}
+            <button
+              onClick={() => setAboutOpen(true)}
+              title={aboutText(lang).title}
+              className="flex items-center justify-center"
+              style={{ width: 28, height: 28, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, fontSize: 13, padding: 0 }}
+            >
+              ℹ️
             </button>
             <button
               onClick={toggleTheme}
@@ -3897,6 +4103,7 @@ function App() {
       </div>
       {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} fav={favorites.includes(selected.id)} onToggleFav={toggleFavorite} onShowMentionInfo={() => setMentionInfo(true)} />}
       {guideOpen && <ArrivalGuideScreen lang={lang} onClose={() => setGuideOpen(false)} />}
+      {aboutOpen && <AboutScreen lang={lang} onClose={() => setAboutOpen(false)} />}
       {regionOpen && (
         <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 40 }} onClick={() => setRegionOpen(false)}>
           <div
