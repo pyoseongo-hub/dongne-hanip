@@ -885,19 +885,28 @@ function loc(obj, field, lang) {
 }
 
 // 처음 열 때 휴대폰/브라우저의 언어를 자동 감지 (직접 바꾼 언어는 기억)
+// 🌐 처음 열 때 보여줄 언어를 고른다.
+//
+// ⚠️ **기본 언어는 영어다** (2026-07-26 사용자 결정: "외국인이 타깃이니 기본언어 영어").
+//    이 앱은 한국인이 아니라 방한 외국인을 위한 것이므로, 아무 정보가 없을 때의
+//    출발점은 한국어가 아니라 영어여야 한다.
+//
+// 그래서 한국어는 **자동으로 골라 주지 않는다.** 일본어·중국어 등 다른 언어는
+// 자동으로 맞춰 준다 — 일본 관광객에게 영어를 강요하는 건 목표에 어긋나기 때문이다.
+// 즉 "외국인 언어는 맞춰 주고, 한국어는 기본으로 삼지 않는다"가 규칙이다.
+// 한국어를 쓰는 분은 🌐 버튼으로 한 번 고르면 그 뒤로는 기억된다.
 function detectLang() {
   try {
     const saved = localStorage.getItem("kfood-lang");
-    if (saved && STRINGS[saved]) return saved;
+    if (saved && STRINGS[saved]) return saved; // 직접 고른 언어가 언제나 최우선
   } catch (e) {}
   const nav = (navigator.language || "en").toLowerCase();
-  if (nav.startsWith("ko")) return "ko";
   if (nav.startsWith("ja")) return "ja";
   if (nav.startsWith("zh"))
     return nav.includes("tw") || nav.includes("hant") || nav.includes("hk") ? "zhTW" : "zh";
   const two = nav.slice(0, 2);
-  if (STRINGS[two]) return two;
-  return "en";
+  if (two !== "ko" && STRINGS[two]) return two; // 한국어만 자동 선택에서 뺀다
+  return "en"; // 기본값
 }
 
 // 전국 지역 트리: 시·도 → 구 → 동 (언어 시트와 같은 큰 버튼 시트로 고른다).
@@ -3719,6 +3728,12 @@ function App() {
       localStorage.setItem("kfood-lang-user-set", "1");
     } catch (e) {}
   };
+  // <html lang>을 지금 보는 언어로 맞춘다. 화면 낭독기와 브라우저 번역이 이 값을 보고
+  // 어느 언어인지 판단하므로, 영어 화면에 lang="ko"가 박혀 있으면 잘못 읽힌다 (2026-07-26).
+  useEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute("lang", lang === "zhTW" ? "zh-Hant" : lang === "zh" ? "zh-Hans" : lang);
+  }, [lang]);
   // 선택된 동네 칩이 스크롤 밖에 있으면 자동으로 보이는 위치로 이동
   useEffect(() => {
     const el = document.getElementById("region-chip-" + region);
