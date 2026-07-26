@@ -1172,6 +1172,18 @@ const CATEGORIES = [
   { key: "donkatsu", emoji: "🍱" },
   { key: "jungsik", emoji: "🥡" },
   { key: "hoe", emoji: "🦀" },
+  // 2026-07-26 사용자 요청 — 쿠팡이츠 화면에서 빨간줄·노란줄 친 메뉴를 마저 채웠다.
+  // ⚠️ 쿠팡의 **사진은 쓰지 않는다**(저작권). 카테고리 이름은 일반 음식 낱말이라 문제없다.
+  { key: "pizza", emoji: "🍕" },
+  { key: "burger", emoji: "🍔" },
+  { key: "sandwich", emoji: "🥪" },
+  { key: "coffee", emoji: "☕" },
+  { key: "snack", emoji: "🌭" },
+  { key: "dosirak", emoji: "🍙" },
+  { key: "asian", emoji: "🍛" },
+  { key: "salad", emoji: "🥗" },
+  { key: "mexican", emoji: "🌮" },
+  { key: "juk", emoji: "🥣" },
 ];
 // 장르 판별: 요리 종류(cuisine)와 상호명에서 키워드로 찾는다 (쿠팡이츠식 메뉴 줄)
 const GENRE_RE = {
@@ -1190,6 +1202,21 @@ const GENRE_RE = {
   donkatsu: /돈까스|돈가스|카츠/,
   jungsik: /중식|짜장|짬뽕|중화|탕수육|물짜장|간짜장|반점|통닭.*마늘|딤섬/,
   hoe: /물회|횟집|회국수|회덮밥|가자미|해물|해산물|대게|킹크랩|전복|낙지|곰장어|굴\b|과메기|멍게|해녀|아구|아귀|복국|생선|어묵(?!.*분식)|밀면.*회|참치/,
+  // ── 2026-07-26 추가분 (쿠팡이츠 메뉴 마저 채우기) ──────────────────────────
+  // 한 가게가 여러 탭에 걸려도 된다(피자집이 '양식'과 '피자' 둘 다 나오는 식). 쿠팡도 그렇다.
+  pizza: /피자|핏자|pizza/i,
+  burger: /버거|햄버거|수제버거/,
+  // '차'는 단독으로 쓰면 '차이나퀴진'까지 걸리므로 절대 넣지 않는다.
+  coffee: /카페|커피|coffee|로스터|에스프레소|라떼|드립|밀크티|버블티|녹차|홍차|전통차|찻집/i,
+  sandwich: /샌드위치|토스트|파니니|베이글|서브웨이/,
+  snack: /간식|핫도그|콘도그|호떡|붕어빵|타코야키|와플|츄러스|크로플|군고구마/,
+  dosirak: /도시락/,
+  asian: /아시안|쌀국수|팟타이|분짜|카레|커리|인도음식|태국|베트남|타이음식|반미|나시고랭|사테|똠얌|케밥/,
+  salad: /샐러드|포케|샐러디/,
+  // '타코야키'는 일식이라 뺀다.
+  mexican: /멕시칸|타코(?!야키)|부리토|퀘사디아|나초|치미창가/,
+  // '죽'은 한 글자라 '죽전·죽림' 같은 지명에 걸린다. 앞뒤가 낱말 경계이거나 아는 죽 이름일 때만.
+  juk: /(^|[\s,·(])죽([\s,·)]|$)|본죽|전복죽|호박죽|팥죽|녹두죽|타락죽|야채죽|닭죽|삼계죽|죽전문/,
 };
 // K-치킨 유명 체인 브랜드(사용자 요청 2026-07-22): 치킨 탭 상단에 브랜드 줄을 띄우고,
 // 누르면 간단한 특징 + 가까운 매장 찾기(네이버/구글 지도 검색)를 보여준다.
@@ -1334,23 +1361,29 @@ const CHICKEN_BRAND_DESCS = {
 // 쿠팡이츠식 2줄 배치(사용자 요청 2026-07-22):
 // 윗줄 = 쿠팡이츠 메뉴 그대로(치킨·찜/탕·구이·한식·분식·족발/보쌈·일식·양식·돈까스·중식·회/해물 —
 //        피자·샐러드 등 우리 데이터에 없는 항목만 제외), 아랫줄 = 테마(기존 아이콘들, '전체'가 첫 자리)
+// 1줄 = 음식 메뉴(쿠팡이츠 순서), 2줄 = 분류·테마.
+// 2026-07-26: 사용자가 쿠팡이츠 화면에 표시한 메뉴를 마저 채워 1줄이 21개가 됐다.
+// 가로 스크롤이라 개수가 늘어도 화면은 안 깨진다.
+// ⚠️ 실제로 보이는 건 **가게가 1곳이라도 있는 탭뿐**이다 (visibleCategoryRows 참고).
+//    빈 탭을 눌렀을 때 아무것도 안 나오면 고장난 것처럼 보이기 때문.
 const CATEGORY_ROWS = [
-  ["chicken", "tang", "gui", "krmeal", "bunsik", "jokbal", "ilsik", "yangsik", "donkatsu", "jungsik", "hoe"],
+  ["chicken", "tang", "gui", "krmeal", "pizza", "bunsik", "donkatsu", "jokbal", "jungsik", "hoe", "coffee",
+   "snack", "sandwich", "burger", "dosirak", "ilsik", "yangsik", "asian", "salad", "mexican", "juk"],
   ["all", "big3", "food", "dessert", "market", "vegan", "hansik", "tea", "rooftop", "kpop", "film"],
 ];
 const CATEGORY_LABELS = {
-  ko: { chicken: "치킨", tang: "찜·탕", gui: "구이", krmeal: "한식", bunsik: "분식", jokbal: "족발·보쌈", ilsik: "일식", yangsik: "양식", donkatsu: "돈까스", jungsik: "중식", hoe: "회·해물", all: "전체", big3: "3대 맛집", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
-  en: { chicken: "Chicken", tang: "Stew & Soup", gui: "BBQ & Grill", krmeal: "Korean Set", bunsik: "Street Food", jokbal: "Jokbal", ilsik: "Japanese", yangsik: "Western", donkatsu: "Pork Cutlet", jungsik: "Chinese", hoe: "Seafood", all: "All", big3: "Big 3 Spots", food: "Food", dessert: "Dessert & Cafe", market: "Markets", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
-  ja: { chicken: "チキン", tang: "鍋・スープ", gui: "焼肉", krmeal: "韓国定食", bunsik: "粉食", jokbal: "豚足・ポッサム", ilsik: "日本食", yangsik: "洋食", donkatsu: "トンカツ", jungsik: "中華", hoe: "刺身・海鮮", all: "すべて", big3: "三大グルメ", food: "食事", dessert: "デザート・カフェ", market: "伝統市場", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
-  zh: { chicken: "炸鸡", tang: "炖·汤", gui: "烤肉", krmeal: "韩式套餐", bunsik: "小吃", jokbal: "猪蹄·包肉", ilsik: "日料", yangsik: "西餐", donkatsu: "炸猪排", jungsik: "中餐", hoe: "生鱼片·海鲜", all: "全部", big3: "三大名店", food: "美食", dessert: "甜点·咖啡", market: "传统市场", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
-  zhTW: { chicken: "炸雞", tang: "燉·湯", gui: "燒烤", krmeal: "韓式套餐", bunsik: "小吃", jokbal: "豬腳·包肉", ilsik: "日式", yangsik: "西餐", donkatsu: "炸豬排", jungsik: "中餐", hoe: "生魚片·海鮮", all: "全部", big3: "三大名店", food: "美食", dessert: "甜點·咖啡", market: "傳統市場", vegan: "純素", hansik: "傳統韓餐", tea: "傳統茶", rooftop: "屋頂夜景", kpop: "愛豆常去", film: "影視取景地" },
-  es: { chicken: "Pollo", tang: "Guisos", gui: "Parrilla", krmeal: "Coreano", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japonés", yangsik: "Occidental", donkatsu: "Tonkatsu", jungsik: "Chino", hoe: "Mariscos", all: "Todo", big3: "Top 3 famosos", food: "Comida", dessert: "Postres y café", market: "Mercados", vegan: "Vegano", hansik: "Tradicional", tea: "Té coreano", rooftop: "Azotea", kpop: "Sitios K-pop", film: "Locaciones" },
-  fr: { chicken: "Poulet", tang: "Mijotés", gui: "Grillades", krmeal: "Coréen", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japonais", yangsik: "Occidental", donkatsu: "Tonkatsu", jungsik: "Chinois", hoe: "Fruits de mer", all: "Tout", big3: "Top 3 célèbres", food: "Plats", dessert: "Desserts & café", market: "Marchés", vegan: "Végane", hansik: "Traditionnel", tea: "Thé coréen", rooftop: "Rooftop", kpop: "Adresses K-pop", film: "Lieux de tournage" },
-  de: { chicken: "Hähnchen", tang: "Eintopf", gui: "Grill", krmeal: "Koreanisch", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japanisch", yangsik: "Westlich", donkatsu: "Tonkatsu", jungsik: "Chinesisch", hoe: "Meeresfrüchte", all: "Alle", big3: "Top-3-Klassiker", food: "Essen", dessert: "Dessert & Café", market: "Märkte", vegan: "Vegan", hansik: "Traditionell", tea: "Teehaus", rooftop: "Rooftop", kpop: "K-pop-Spots", film: "Drehorte" },
-  vi: { chicken: "Gà", tang: "Món hầm", gui: "Đồ nướng", krmeal: "Cơm Hàn", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Món Nhật", yangsik: "Món Âu", donkatsu: "Tonkatsu", jungsik: "Món Hoa", hoe: "Hải sản", all: "Tất cả", big3: "Top 3 trứ danh", food: "Món ăn", dessert: "Tráng miệng & cà phê", market: "Chợ truyền thống", vegan: "Thuần chay", hansik: "Truyền thống", tea: "Trà truyền thống", rooftop: "Sân thượng", kpop: "Quán idol hay ghé", film: "Bối cảnh phim" },
-  th: { chicken: "ไก่", tang: "ตุ๋น/ซุป", gui: "ปิ้งย่าง", krmeal: "อาหารเกาหลี", bunsik: "บุนซิก", jokbal: "ชกบัล", ilsik: "อาหารญี่ปุ่น", yangsik: "ตะวันตก", donkatsu: "ทงคัตสึ", jungsik: "อาหารจีน", hoe: "ซีฟู้ด", all: "ทั้งหมด", big3: "สุดยอด 3 ร้าน", food: "อาหาร", dessert: "ของหวาน & คาเฟ่", market: "ตลาดดั้งเดิม", vegan: "วีแกน", hansik: "อาหารดั้งเดิม", tea: "ชาเกาหลี", rooftop: "รูฟท็อป", kpop: "ร้านโปรดไอดอล", film: "โลเคชั่นถ่ายทำ" },
-  ru: { chicken: "Курица", tang: "Супы", gui: "Гриль", krmeal: "Корейское", bunsik: "Пунсик", jokbal: "Чокпаль", ilsik: "Японская", yangsik: "Европейская", donkatsu: "Тонкацу", jungsik: "Китайская", hoe: "Морепродукты", all: "Все", big3: "Топ-3 легенды", food: "Еда", dessert: "Десерты и кофе", market: "Рынки", vegan: "Веган", hansik: "Традиционная", tea: "Чайная", rooftop: "Терраса", kpop: "K-pop места", film: "Места съёмок" },
-  id: { chicken: "Ayam", tang: "Sup", gui: "Panggang", krmeal: "Set Korea", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Jepang", yangsik: "Barat", donkatsu: "Tonkatsu", jungsik: "Chinese", hoe: "Seafood", all: "Semua", big3: "Top 3 legendaris", food: "Makanan", dessert: "Dessert & kafe", market: "Pasar tradisional", vegan: "Vegan", hansik: "Tradisional", tea: "Teh tradisional", rooftop: "Rooftop", kpop: "Langganan idol", film: "Lokasi syuting" },
+  ko: { pizza: "피자", burger: "버거", sandwich: "샌드위치", coffee: "커피·차", snack: "간식", dosirak: "도시락", asian: "아시안", salad: "샐러드", mexican: "멕시칸", juk: "죽", chicken: "치킨", tang: "찜·탕", gui: "구이", krmeal: "한식", bunsik: "분식", jokbal: "족발·보쌈", ilsik: "일식", yangsik: "양식", donkatsu: "돈까스", jungsik: "중식", hoe: "회·해물", all: "전체", big3: "3대 맛집", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
+  en: { pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Coffee & Tea", snack: "Snacks", dosirak: "Lunch Box", asian: "Asian", salad: "Salad", mexican: "Mexican", juk: "Rice Porridge", chicken: "Chicken", tang: "Stew & Soup", gui: "BBQ & Grill", krmeal: "Korean Set", bunsik: "Street Food", jokbal: "Jokbal", ilsik: "Japanese", yangsik: "Western", donkatsu: "Pork Cutlet", jungsik: "Chinese", hoe: "Seafood", all: "All", big3: "Big 3 Spots", food: "Food", dessert: "Dessert & Cafe", market: "Markets", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
+  ja: { pizza: "ピザ", burger: "バーガー", sandwich: "サンドイッチ", coffee: "コーヒー・茶", snack: "軽食", dosirak: "弁当", asian: "アジアン", salad: "サラダ", mexican: "メキシカン", juk: "お粥", chicken: "チキン", tang: "鍋・スープ", gui: "焼肉", krmeal: "韓国定食", bunsik: "粉食", jokbal: "豚足・ポッサム", ilsik: "日本食", yangsik: "洋食", donkatsu: "トンカツ", jungsik: "中華", hoe: "刺身・海鮮", all: "すべて", big3: "三大グルメ", food: "食事", dessert: "デザート・カフェ", market: "伝統市場", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
+  zh: { pizza: "披萨", burger: "汉堡", sandwich: "三明治", coffee: "咖啡·茶", snack: "小食", dosirak: "便当", asian: "亚洲料理", salad: "沙拉", mexican: "墨西哥菜", juk: "粥", chicken: "炸鸡", tang: "炖·汤", gui: "烤肉", krmeal: "韩式套餐", bunsik: "小吃", jokbal: "猪蹄·包肉", ilsik: "日料", yangsik: "西餐", donkatsu: "炸猪排", jungsik: "中餐", hoe: "生鱼片·海鲜", all: "全部", big3: "三大名店", food: "美食", dessert: "甜点·咖啡", market: "传统市场", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
+  zhTW: { pizza: "披薩", burger: "漢堡", sandwich: "三明治", coffee: "咖啡·茶", snack: "小食", dosirak: "便當", asian: "亞洲料理", salad: "沙拉", mexican: "墨西哥菜", juk: "粥", chicken: "炸雞", tang: "燉·湯", gui: "燒烤", krmeal: "韓式套餐", bunsik: "小吃", jokbal: "豬腳·包肉", ilsik: "日式", yangsik: "西餐", donkatsu: "炸豬排", jungsik: "中餐", hoe: "生魚片·海鮮", all: "全部", big3: "三大名店", food: "美食", dessert: "甜點·咖啡", market: "傳統市場", vegan: "純素", hansik: "傳統韓餐", tea: "傳統茶", rooftop: "屋頂夜景", kpop: "愛豆常去", film: "影視取景地" },
+  es: { pizza: "Pizza", burger: "Hamburguesa", sandwich: "Sándwich", coffee: "Café y té", snack: "Snacks", dosirak: "Fiambrera", asian: "Asiática", salad: "Ensalada", mexican: "Mexicana", juk: "Gachas de arroz", chicken: "Pollo", tang: "Guisos", gui: "Parrilla", krmeal: "Coreano", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japonés", yangsik: "Occidental", donkatsu: "Tonkatsu", jungsik: "Chino", hoe: "Mariscos", all: "Todo", big3: "Top 3 famosos", food: "Comida", dessert: "Postres y café", market: "Mercados", vegan: "Vegano", hansik: "Tradicional", tea: "Té coreano", rooftop: "Azotea", kpop: "Sitios K-pop", film: "Locaciones" },
+  fr: { pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Café & thé", snack: "En-cas", dosirak: "Bento coréen", asian: "Asiatique", salad: "Salade", mexican: "Mexicain", juk: "Porridge de riz", chicken: "Poulet", tang: "Mijotés", gui: "Grillades", krmeal: "Coréen", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japonais", yangsik: "Occidental", donkatsu: "Tonkatsu", jungsik: "Chinois", hoe: "Fruits de mer", all: "Tout", big3: "Top 3 célèbres", food: "Plats", dessert: "Desserts & café", market: "Marchés", vegan: "Végane", hansik: "Traditionnel", tea: "Thé coréen", rooftop: "Rooftop", kpop: "Adresses K-pop", film: "Lieux de tournage" },
+  de: { pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Kaffee & Tee", snack: "Snacks", dosirak: "Lunchbox", asian: "Asiatisch", salad: "Salat", mexican: "Mexikanisch", juk: "Reisbrei", chicken: "Hähnchen", tang: "Eintopf", gui: "Grill", krmeal: "Koreanisch", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japanisch", yangsik: "Westlich", donkatsu: "Tonkatsu", jungsik: "Chinesisch", hoe: "Meeresfrüchte", all: "Alle", big3: "Top-3-Klassiker", food: "Essen", dessert: "Dessert & Café", market: "Märkte", vegan: "Vegan", hansik: "Traditionell", tea: "Teehaus", rooftop: "Rooftop", kpop: "K-pop-Spots", film: "Drehorte" },
+  vi: { pizza: "Pizza", burger: "Burger", sandwich: "Bánh mì kẹp", coffee: "Cà phê & trà", snack: "Ăn vặt", dosirak: "Cơm hộp", asian: "Món châu Á", salad: "Salad", mexican: "Món Mexico", juk: "Cháo", chicken: "Gà", tang: "Món hầm", gui: "Đồ nướng", krmeal: "Cơm Hàn", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Món Nhật", yangsik: "Món Âu", donkatsu: "Tonkatsu", jungsik: "Món Hoa", hoe: "Hải sản", all: "Tất cả", big3: "Top 3 trứ danh", food: "Món ăn", dessert: "Tráng miệng & cà phê", market: "Chợ truyền thống", vegan: "Thuần chay", hansik: "Truyền thống", tea: "Trà truyền thống", rooftop: "Sân thượng", kpop: "Quán idol hay ghé", film: "Bối cảnh phim" },
+  th: { pizza: "พิซซ่า", burger: "เบอร์เกอร์", sandwich: "แซนด์วิช", coffee: "กาแฟ & ชา", snack: "ของว่าง", dosirak: "ข้าวกล่อง", asian: "อาหารเอเชีย", salad: "สลัด", mexican: "เม็กซิกัน", juk: "โจ๊ก", chicken: "ไก่", tang: "ตุ๋น/ซุป", gui: "ปิ้งย่าง", krmeal: "อาหารเกาหลี", bunsik: "บุนซิก", jokbal: "ชกบัล", ilsik: "อาหารญี่ปุ่น", yangsik: "ตะวันตก", donkatsu: "ทงคัตสึ", jungsik: "อาหารจีน", hoe: "ซีฟู้ด", all: "ทั้งหมด", big3: "สุดยอด 3 ร้าน", food: "อาหาร", dessert: "ของหวาน & คาเฟ่", market: "ตลาดดั้งเดิม", vegan: "วีแกน", hansik: "อาหารดั้งเดิม", tea: "ชาเกาหลี", rooftop: "รูฟท็อป", kpop: "ร้านโปรดไอดอล", film: "โลเคชั่นถ่ายทำ" },
+  ru: { pizza: "Пицца", burger: "Бургеры", sandwich: "Сэндвичи", coffee: "Кофе и чай", snack: "Снеки", dosirak: "Ланчбокс", asian: "Азиатская", salad: "Салаты", mexican: "Мексиканская", juk: "Рисовая каша", chicken: "Курица", tang: "Супы", gui: "Гриль", krmeal: "Корейское", bunsik: "Пунсик", jokbal: "Чокпаль", ilsik: "Японская", yangsik: "Европейская", donkatsu: "Тонкацу", jungsik: "Китайская", hoe: "Морепродукты", all: "Все", big3: "Топ-3 легенды", food: "Еда", dessert: "Десерты и кофе", market: "Рынки", vegan: "Веган", hansik: "Традиционная", tea: "Чайная", rooftop: "Терраса", kpop: "K-pop места", film: "Места съёмок" },
+  id: { pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Kopi & teh", snack: "Camilan", dosirak: "Kotak makan", asian: "Asia", salad: "Salad", mexican: "Meksiko", juk: "Bubur", chicken: "Ayam", tang: "Sup", gui: "Panggang", krmeal: "Set Korea", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Jepang", yangsik: "Barat", donkatsu: "Tonkatsu", jungsik: "Chinese", hoe: "Seafood", all: "Semua", big3: "Top 3 legendaris", food: "Makanan", dessert: "Dessert & kafe", market: "Pasar tradisional", vegan: "Vegan", hansik: "Tradisional", tea: "Teh tradisional", rooftop: "Rooftop", kpop: "Langganan idol", film: "Lokasi syuting" },
 };
 function categoryLabel(key, lang) {
   const tbl = CATEGORY_LABELS[lang] || CATEGORY_LABELS.en;
@@ -3523,6 +3556,21 @@ function App() {
     if (GENRE_RE[category]) return GENRE_RE[category].test((r.cuisine || "") + " " + (r.name || ""));
     return (r.category || "food") === category || (r.themes || []).includes(category);
   };
+  // 🗂️ 가게가 한 곳도 없는 탭은 아예 안 보여준다 (2026-07-26).
+  //    쿠팡이츠 메뉴를 그대로 옮겼더니 우리 데이터로는 아직 텅 빈 탭이 생겼다
+  //    (도시락 0곳, 샐러드·멕시칸 각 1곳 등). 눌렀는데 아무것도 안 나오면 고장난 걸로 보인다.
+  //    → 데이터가 쌓이면 그 탭이 **저절로 나타난다.** 코드는 손댈 필요 없다.
+  //    'all'은 언제나 보인다(비어 있어도 시작 지점이라).
+  const visibleCategoryRows = React.useMemo(() => {
+    if (!allRestaurants.length) return CATEGORY_ROWS; // 아직 로딩 중이면 그대로 둔다
+    const has = (key) => {
+      if (key === "all") return true;
+      if (key === "big3") return allRestaurants.some((r) => (r.bigThree || []).length > 0);
+      if (GENRE_RE[key]) return allRestaurants.some((r) => GENRE_RE[key].test((r.cuisine || "") + " " + (r.name || "")));
+      return allRestaurants.some((r) => (r.category || "food") === key || (r.themes || []).includes(key));
+    };
+    return CATEGORY_ROWS.map((row) => row.filter(has)).filter((row) => row.length > 0);
+  }, [allRestaurants]);
   // 카테고리 타일 사진(쿠팡이츠 벤치마킹, 사용자 요청 2026-07-22):
   // 각 분류·테마에서 블로그 언급 1위 가게의 실제 사진을 타일 아이콘으로 쓴다.
   // 픽토그램(/img/…)뿐인 경우는 제외하고, 사진이 없으면 이모지로 폴백.
@@ -3624,7 +3672,7 @@ function App() {
         {/* 쿠팡이츠 벤치마킹(사용자 요청): 작은 사진 + 아래 잔잔한 이름. 테두리 상자 없이
             사진만 살짝 둥글게 — 선택된 것만 가는 링과 빨간 글씨로 표시. 1줄=메뉴, 2줄=테마 */}
         <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 10 }}>
-          {CATEGORY_ROWS.map((row, ri) => (
+          {visibleCategoryRows.map((row, ri) => (
             <div key={ri} className="flex" style={{ gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
               {row.map((key) => {
                 const c = CATEGORIES.find((x) => x.key === key);
@@ -3640,7 +3688,18 @@ function App() {
                     style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
                     <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: "transparent", border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
-                      {img ? <img src={img} alt="" style={{ width: "86%", height: "86%", objectFit: "contain" }} /> : c.emoji}
+                      {/* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
+                          그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */}
+                      <img
+                        src={img}
+                        alt=""
+                        style={{ width: "86%", height: "86%", objectFit: "contain" }}
+                        onError={(e) => {
+                          const box = e.target.parentNode;
+                          e.target.style.display = "none";
+                          if (box && !box.dataset.fallback) { box.dataset.fallback = "1"; box.append(c.emoji || "🗂️"); }
+                        }}
+                      />
                     </div>
                     <span style={{ fontSize: 10, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
