@@ -18776,7 +18776,9 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 금오동 ──
-  { id: 1325, grade: "green", region: "금오동", category: "food", name: "하남돼지집 의정부금오점", nameEn: "Hanam Dwaejijip Uijeongbu Geumo", nameJa: "河南豚家 議政府金梧店", nameZh: "河南猪家 议政府金梧店",
+  // 🔥 grill:"full" — 하남돼지집은 브랜드 차원의 시스템이다. 숯불 고열 초벌(10~15분) 뒤
+  //    직원이 끝까지 구워 준다. 외국인이 말 한마디 못 해도 앉아만 있으면 되는 집.
+  { id: 1325, grade: "green", region: "금오동", category: "food", grill: "full", name: "하남돼지집 의정부금오점", nameEn: "Hanam Dwaejijip Uijeongbu Geumo", nameJa: "河南豚家 議政府金梧店", nameZh: "河南猪家 议政府金梧店",
     cuisine: "삼겹살, 목살", cuisineEn: "Pork belly & pork neck", cuisineJa: "サムギョプサル・肩ロース", cuisineZh: "五花肉·梅花肉", image: "/img/hanam-geumo?e=🥩",
     summary: "경기도청 북부청사 쪽 금오동에서 가장 알려진 고깃집. 어디서든 맛이 고른 프랜차이즈라 회식 잡기 편해 추천.",
     summaryEn: "The best-known grill in Geumo-dong near the northern provincial office — a dependable chain, easy to book for a group.",
@@ -18807,7 +18809,9 @@ export const SEED_RESTAURANTS = [
     summary: "민락지구에서 가성비로 이름난 고깃집. 1인분씩 주문할 수 있어 혼자여도 부담이 없다. 근처면 단골 삼기 좋아 추천.",
     summaryEn: "A value-first grill in the Millak district that lets you order single portions — no problem dining solo.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1331, grade: "green", region: "민락동(의정부)", category: "food", name: "맛찬들왕소금구이", nameEn: "Matchandeul Wang Sogeum Gui", nameJa: "マッチャンドゥル 王塩焼き", nameZh: "美餐王盐烤",
+  // 🔥 grill:"assist" — 초벌은 확실하고 직원이 구워 준다는 후기도 있지만 "끝까지"인지는
+  //    지점·시간대에 따라 갈린다. 과장하면 손님이 헛걸음하므로 한 단계 낮춰 잡았다.
+  { id: 1331, grade: "green", region: "민락동(의정부)", category: "food", grill: "assist", name: "맛찬들왕소금구이", nameEn: "Matchandeul Wang Sogeum Gui", nameJa: "マッチャンドゥル 王塩焼き", nameZh: "美餐王盐烤",
     cuisine: "소금구이 삼겹살", cuisineEn: "Salt-grilled pork belly", cuisineJa: "塩焼きサムギョプサル", cuisineZh: "盐烤五花肉", rating: 4.9, image: "/img/matchandeul?e=🥩",
     summary: "민락동 삼겹살 평점 상위권을 지키는 소금구이집. 양념 없이 소금만으로 구워 고기 맛으로 승부하는 쪽이라 추천.",
     summaryEn: "One of Millak-dong's top-rated grills, seasoning with nothing but salt and letting the pork speak.",

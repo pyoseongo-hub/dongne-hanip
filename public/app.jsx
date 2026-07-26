@@ -1371,6 +1371,45 @@ const BOOKING_LABELS = {
 function soloLabel(lang) { return SOLO_LABELS[lang] || SOLO_LABELS.en; }
 function bookingLabel(lang) { return BOOKING_LABELS[lang] || BOOKING_LABELS.en; }
 
+// 🔥 "고기 구워주는 집" 표시 (2026-07-26 사용자 요청).
+//    외국인 관광객이 한국 고깃집에서 가장 크게 겁내는 게 "내가 직접 구워야 하나 / 태우면 어쩌지"다.
+//    직원이 구워 주면 언어가 안 통해도 그냥 앉아서 먹으면 되므로 진입 장벽이 확 낮아진다.
+//    seed에 `grill: "full"` 또는 `grill: "assist"` 로 지정한다.
+//      · full   = 직원이 처음부터 끝까지 구워 준다 (한우 전문점, 하남돼지집 같은 프랜차이즈 다수)
+//      · assist = 초벌만 해 주거나 가위질·뒤집기만 도와주고 마무리는 손님이 한다
+//    ⚠️ 지점마다 다르고 인력 사정으로 자주 바뀐다 → **확인된 곳만** 넣고, 문구도 단정하지 않는다.
+const GRILL_LABELS = {
+  full: {
+    ko: "직원이 구워줌", en: "Staff grills for you", ja: "スタッフが焼いてくれる", zh: "店员帮您烤", zhTW: "店員幫您烤",
+    es: "El personal lo asa", fr: "Le personnel grille pour vous", de: "Personal grillt für Sie",
+    vi: "Nhân viên nướng giúp", th: "พนักงานย่างให้", ru: "Персонал жарит за вас", id: "Staf memanggang untuk Anda",
+  },
+  assist: {
+    ko: "초벌·가위질 도와줌", en: "Staff helps grill & cut", ja: "下焼き・カットを手伝う", zh: "店员帮忙初烤和剪肉", zhTW: "店員幫忙初烤與剪肉",
+    es: "El personal ayuda a asar y cortar", fr: "Le personnel aide à griller et couper", de: "Personal hilft beim Grillen & Schneiden",
+    vi: "Nhân viên nướng sơ và cắt giúp", th: "พนักงานช่วยย่างและตัด", ru: "Персонал помогает жарить и резать", id: "Staf bantu panggang & potong",
+  },
+};
+// 상세 화면에만 붙는 한 줄 설명 — "그래서 나한테 뭐가 좋은데?"를 답해 준다.
+const GRILL_HINTS = {
+  full: {
+    ko: "말이 안 통해도 그냥 앉아 있으면 됩니다. 태울 걱정이 없어요.",
+    en: "Just sit and eat — no language needed, and nothing gets burnt.",
+    ja: "言葉が通じなくても座っているだけでOK。焦がす心配がありません。",
+    zh: "语言不通也没关系，坐着等就好，不用担心烤焦。",
+    zhTW: "語言不通也沒關係，坐著等就好，不用擔心烤焦。",
+  },
+  assist: {
+    ko: "직원이 초벌이나 가위질을 도와줍니다. 마무리만 직접 하면 돼요.",
+    en: "Staff pre-grills or cuts the meat for you; you just finish it off.",
+    ja: "スタッフが下焼きやカットを手伝ってくれます。仕上げだけ自分で。",
+    zh: "店员会帮忙初烤或剪肉，您只需最后烤一下。",
+    zhTW: "店員會幫忙初烤或剪肉，您只需最後烤一下。",
+  },
+};
+function grillLabel(kind, lang) { const d = GRILL_LABELS[kind]; return d ? (d[lang] || d.en) : null; }
+function grillHint(kind, lang) { const d = GRILL_HINTS[kind]; return d ? (d[lang] || d.en) : null; }
+
 // 메뉴 사진·가격은 저작권 때문에 직접 싣지 않고, 그 가게의 네이버 페이지로 안내한다
 const MENU_NAVER_LABELS = {
   ko: "메뉴 사진·가격 네이버에서 보기",
@@ -3033,6 +3072,10 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
           {r.solo && (
             <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {soloLabel(lang)}</span>
           )}
+          {/* 🔥 구워주는 집 — 외국인에게는 1인분 가능 배지만큼 중요한 정보라 카드에서 바로 보이게 한다 */}
+          {r.grill && grillLabel(r.grill, lang) && (
+            <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: "#FFF1E0", color: "#B4560A", fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🔥 {grillLabel(r.grill, lang)}</span>
+          )}
           {r.spice > 0 && (
             <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(r.spice)} {spiceLabel(r.spice, lang)}</span>
           )}
@@ -3115,6 +3158,15 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             <div className="flex items-center" style={{ gap: 8, padding: "11px 0", borderBottom: `1px solid ${COLORS.border}` }}>
               <span style={{ fontSize: 14 }}>🍽️</span>
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{soloLabel(lang)}</span>
+            </div>
+          )}
+          {r.grill && grillLabel(r.grill, lang) && (
+            <div style={{ padding: "11px 0", borderBottom: `1px solid ${COLORS.border}` }}>
+              <div className="flex items-center" style={{ gap: 8 }}>
+                <span style={{ fontSize: 14 }}>🔥</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{grillLabel(r.grill, lang)}</span>
+              </div>
+              <p style={{ margin: "3px 0 0", fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{grillHint(r.grill, lang)}</p>
             </div>
           )}
           {r.spice > 0 && (
