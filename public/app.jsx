@@ -705,6 +705,11 @@ const CITY_ALL_FMT = {
   vi: (n) => "Toàn " + n, th: (n) => n + "ทั้งหมด", ru: (n) => "Весь " + n, id: (n) => "Seluruh " + n,
 };
 function cityAllLabel(city, lang) { return (CITY_ALL_FMT[lang] || CITY_ALL_FMT.en)(areaLabel(city, lang)); }
+// "중구 전체", "강동구 전체"처럼 **구·군 단위** 전체 선택 라벨 (사용자 요청 2026-07-26).
+//   그전에는 시·도 단계에만 '전체'가 있어서, 대전을 통째로 보거나 은행동 하나만 보는 것 사이에
+//   중간이 없었다. 큰 도시(서울 강동구, 대전 중구)에서는 이 중간이 실제로 가장 자주 필요하다.
+//   라벨 형식은 시·도 것과 같은 걸 쓴다 — 사용자에게는 같은 뜻이라 표현이 갈리면 안 된다.
+function districtAllLabel(district, lang) { return (CITY_ALL_FMT[lang] || CITY_ALL_FMT.en)(areaLabel(district, lang)); }
 
 // 찜 목록이 비었을 때 안내 문구 — 12개 언어 (쿠팡이츠식 찜 기능, 사용자 요청 2026-07-22)
 const FAV_EMPTY_LABELS = {
@@ -3866,22 +3871,42 @@ function App() {
       .sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0))[0];
     return match ? match.image : null;
   };
-  // "city:서울키" 형태면 시·도 전체 선택 — 그 시·도의 모든 동네가 결과에 포함된다 (사용자 요청 2026-07-22)
+  // 📍 region 값은 세 가지 꼴을 가진다:
+  //   · "all"                 — 전국 전체
+  //   · "city:seoul"          — 시·도 전체        (사용자 요청 2026-07-22)
+  //   · "dist:seoul|강동구"    — **구·군 전체**    (사용자 요청 2026-07-26)
+  //   · 그 외 문자열           — 동네 하나 ("은행동")
+  //
+  // ⚠️ 구 이름만으로는 구분이 안 된다 — **'중구'는 서울·대전·인천·부산에 다 있다.**
+  //    그래서 구 전체는 시·도 키를 반드시 앞에 붙여 "dist:daejeon|중구"로 적는다.
+  //    구분자로 '|'를 쓴 이유: 동 이름에 안 쓰이는 글자라 이름과 충돌하지 않는다.
   const isCityRegion = typeof region === "string" && region.startsWith("city:");
   const cityRegionKey = isCityRegion ? region.slice(5) : null;
-  // 현재 선택된 동(또는 시·도)이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
+  const isDistrictRegion = typeof region === "string" && region.startsWith("dist:");
+  const distCityKey = isDistrictRegion ? region.slice(5).split("|")[0] : null;
+  const distName = isDistrictRegion ? region.slice(5).split("|")[1] : null;
+  // 현재 선택된 동(또는 시·도·구)이 속한 시·도와, 그 시·도의 동 목록 (칩 줄에 표시)
   const currentCity = isCityRegion
     ? (REGION_TREE.find((c) => c.key === cityRegionKey) || REGION_TREE[0])
-    : (REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0]);
+    : isDistrictRegion
+      ? (REGION_TREE.find((c) => c.key === distCityKey) || REGION_TREE[0])
+      : (REGION_TREE.find((c) => c.districts.some((d) => d.dongs.includes(region))) || REGION_TREE[0]);
+  // 지금 고른 구·군 (구 전체 선택일 때만 값이 있다)
+  const currentDistrict = isDistrictRegion
+    ? (currentCity.districts.find((d) => d.name === distName) || null)
+    : null;
   const cityDongs = region === "all" ? [] : currentCity.districts.flatMap((d) => d.dongs);
   const cityDongSet = new Set(cityDongs);
+  const distDongSet = new Set(currentDistrict ? currentDistrict.dongs : []);
   const base = isSearching
     ? searchResults
     : region === "all"
       ? allRestaurants
       : isCityRegion
         ? allRestaurants.filter((r) => cityDongSet.has(r.region))
-        : allRestaurants.filter((r) => r.region === region);
+        : isDistrictRegion
+          ? allRestaurants.filter((r) => distDongSet.has(r.region))
+          : allRestaurants.filter((r) => r.region === region);
   // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
   // 블로그순 정렬은 협찬을 뺀 '일반 언급 수'(blogOrganic) 기준 — 광고로 순위가 부풀지 않게 (사용자 요청)
   const sortVal = (x) => sortBy === "youtube" ? (x.ytCount || 0) : (x.blogOrganic != null ? x.blogOrganic : (x.blogCount || 0));
@@ -4024,7 +4049,9 @@ function App() {
                 className="shrink-0 flex items-center"
                 style={{ gap: 4, borderRadius: 999, padding: "6px 12px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, whiteSpace: "nowrap" }}
               >
-                📍 {region === "all" ? regionBtnLabel(lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
+                {/* 구 전체를 골랐으면 시·도 이름(대전)이 아니라 **구 이름(중구)** 을 보여 준다 —
+                    "대전"이라고만 뜨면 대전 전체를 보고 있는 것과 구별이 안 된다. */}
+                📍 {region === "all" ? regionBtnLabel(lang) : currentDistrict ? areaLabel(currentDistrict, lang) : areaLabel(currentCity, lang)} <span style={{ fontSize: 8 }}>▼</span>
               </button>
               {/* 내위치 버튼은 지역 기능이라 📍 바로 옆에 둔다 */}
               <button
@@ -4158,8 +4185,8 @@ function App() {
               </p>
             ) : (
               list.map((r) => GRADE_COLORS[r.grade]
-                ? <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
-                : <CompactCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion} lang={lang} />)
+                ? <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
+                : <CompactCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)
             )}
           </React.Fragment>
         )}
@@ -4227,6 +4254,21 @@ function App() {
                     <React.Fragment>
                       <button onClick={() => setRegionDistrict(null)} className="flex items-center" style={{ gap: 6, marginBottom: 12, fontWeight: 800, fontSize: 15, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
                         <span style={{ fontSize: 17 }}>‹</span> 📍 {areaLabel(district, lang)}
+                      </button>
+                      {/* 구·군 전체 선택 — "중구 전체"처럼 동까지 안 들어가고 통째로 보기 (사용자 요청 2026-07-26).
+                          시·도 단계의 "대전 전체"와 똑같은 자리·똑같은 모양으로 둔다 —
+                          단계마다 생김새가 다르면 같은 기능인 줄 모른다. */}
+                      <button
+                        onClick={() => closeWith("dist:" + city.key + "|" + district.name)}
+                        style={{
+                          width: "100%", marginBottom: 12, padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 800,
+                          textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif",
+                          background: region === "dist:" + city.key + "|" + district.name ? COLORS.pink : COLORS.soft,
+                          color: region === "dist:" + city.key + "|" + district.name ? "#fff" : COLORS.ink,
+                          border: `1px solid ${region === "dist:" + city.key + "|" + district.name ? COLORS.pink : COLORS.border}`,
+                        }}
+                      >
+                        🌏 {districtAllLabel(district, lang)}
                       </button>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
                         {district.dongs.map((dong) => (
