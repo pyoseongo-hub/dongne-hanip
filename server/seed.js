@@ -6033,7 +6033,9 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 26, ytCount: 7, sources: [{ type: "blog", title: "전주 원조 삼백집", url: "https://blog.example.com/jeonju-sambaekjip" }] },
   },
   {
-    id: 249, grade: "red", region: "전주", category: "food", solo: true,
+    // 🎬 netflix: KBS 'K FOOD SHOW 맛의 나라 - 국물의 나라'(넷플릭스 스트리밍) 소개.
+    //    (2026-07-26 확인 — 머니투데이 보도로 확정, HANDOFF §6-5)
+    id: 249, grade: "red", region: "전주", category: "food", solo: true, awards: ["netflix"],
     bigThree: [{ title: "전주 3대 콩나물국밥", titleEn: "Jeonju's Big 3 Bean-sprout Soup" }],
     name: "현대옥", nameEn: "Hyundaeok",
     nameJa: "ヒョンデオク", nameZh: "现代屋",
@@ -11924,7 +11926,9 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 6, sources: [{ type: "blog", title: "3대천왕 함평 화랑식당", url: "https://blog.example.com/hampyeong-hwarang" }] },
   },
   {
-    id: 493, grade: "red", region: "무안", category: "food", awards: ["baengnyeon"],
+    // 🎬 netflix: KBS 다큐 '삼겹살 랩소디'(넷플릭스 스트리밍) 출연 — 3대째 짚불 돼지구이,
+    //    다큐가 소개한 "1000℃ 짚불 40초 볏짚삼겹살"이 이 집이다. (2026-07-26 확인, HANDOFF §6-5)
+    id: 493, grade: "red", region: "무안", category: "food", awards: ["baengnyeon", "netflix"],
     name: "두암식당", nameEn: "Duam Sikdang",
     nameJa: "トゥアム食堂", nameZh: "斗岩食堂",
     cuisine: "짚불구이 삼겹살", cuisineEn: "Straw-fire grilled pork belly", cuisineJa: "藁焼きサムギョプサル", cuisineZh: "稻草烤五花肉", rating: 4.4,
