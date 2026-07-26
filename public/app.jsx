@@ -885,7 +885,29 @@ function loc(obj, field, lang) {
 }
 
 // 처음 열 때 휴대폰/브라우저의 언어를 자동 감지 (직접 바꾼 언어는 기억)
+// 언어 코드 → <html lang="..."> 에 넣을 표준 코드.
+// 중국어는 간체·번체를 구분해야 검색엔진이 나라별로 맞는 판을 띄운다.
+// (서버 쪽 server/seo.js의 bcp47과 같은 값을 써야 한다 — 한 곳만 고치면 어긋난다.)
+const LANG_TAG = { zh: "zh-Hans", zhTW: "zh-Hant" };
+function langTag(code) { return LANG_TAG[code] || code; }
+
 function detectLang() {
+  // 주소에 ?lang=en 이 붙어 있으면 따른다 — 홍보용 링크로 언어를 지정해 보낼 수 있어야 하고,
+  // hreflang·사이트맵·홈 화면 아이콘(start_url)이 모두 이 방식으로 언어를 가리킨다.
+  //
+  // ⚠️ 단, **사용자가 앱에서 직접 고른 언어가 있으면 그것이 이긴다.**
+  //    홈 화면 아이콘의 start_url에 ?lang=이 박혀 있어서, 이 순서가 아니면
+  //    영어로 설치한 뒤 일본어로 바꾼 사람이 아이콘으로 열 때마다 영어로 되돌아간다.
+  let userSet = false;
+  try {
+    userSet = localStorage.getItem("kfood-lang-user-set") === "1";
+    const saved = localStorage.getItem("kfood-lang");
+    if (userSet && saved && STRINGS[saved]) return saved;
+  } catch (e) {}
+  try {
+    const asked = new URLSearchParams(location.search).get("lang");
+    if (asked && STRINGS[asked]) return asked;
+  } catch (e) {}
   try {
     const saved = localStorage.getItem("kfood-lang");
     if (saved && STRINGS[saved]) return saved;
@@ -3719,6 +3741,12 @@ function App() {
       localStorage.setItem("kfood-lang-user-set", "1");
     } catch (e) {}
   };
+  // 화면 언어가 바뀌면 <html lang="...">도 같이 바꾼다.
+  // 서버가 처음 내려줄 때 한 번 넣어 주지만, 앱에서 언어를 바꾸면 그 값이 어긋난다.
+  // 이 값을 스크린리더의 발음, 브라우저의 번역 제안, 검색엔진의 언어 판단이 함께 본다.
+  useEffect(() => {
+    document.documentElement.setAttribute("lang", langTag(lang));
+  }, [lang]);
   // 선택된 동네 칩이 스크롤 밖에 있으면 자동으로 보이는 위치로 이동
   useEffect(() => {
     const el = document.getElementById("region-chip-" + region);

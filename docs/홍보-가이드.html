@@ -264,6 +264,19 @@
   .audit th, .audit td { border-bottom-color: color-mix(in srgb, var(--paid) 16%, transparent); }
   .audit thead th { border-bottom-color: color-mix(in srgb, var(--paid) 32%, transparent); }
   .audit > p { margin-top: 1rem; font-size: .9rem; max-width: var(--measure); }
+  /* 고친 뒤에는 같은 표를 "빨강 경고"가 아니라 "초록 완료"로 보여 준다 */
+  .audit.done {
+    background: var(--free-bg); border-color: color-mix(in srgb, var(--free) 28%, transparent);
+  }
+  .audit.done > .eyebrow { color: var(--free); }
+  .audit.done th, .audit.done td { border-bottom-color: color-mix(in srgb, var(--free) 16%, transparent); }
+  .audit.done thead th { border-bottom-color: color-mix(in srgb, var(--free) 32%, transparent); }
+  .audit .why { display: block; font-size: .8rem; color: var(--ink-faint); margin-top: .2rem; }
+  .audit td.no .why, .audit td.yes .why { color: var(--ink-faint); }
+  .audit .bonus {
+    padding: .8rem 1rem; background: var(--card); border-radius: 4px;
+    border: 1px solid color-mix(in srgb, var(--free) 22%, transparent);
+  }
 
   /* ─────────── 산점도 ─────────── */
   .plot-scroll { overflow-x: auto; }
@@ -326,6 +339,15 @@
     content: ""; position: absolute; left: 0; top: .35em; width: .82em; height: .82em;
     border: 1.5px solid var(--rule); border-radius: 2px;
   }
+  /* 이미 넣은 항목은 체크된 칸으로 */
+  .wk li.ok { color: var(--ink); }
+  .wk li.ok::before { background: var(--free); border-color: var(--free); }
+  .wk li.ok::after {
+    content: ""; position: absolute; left: .2em; top: .52em; width: .3em; height: .15em;
+    border-left: 2px solid var(--card); border-bottom: 2px solid var(--card);
+    transform: rotate(-45deg);
+  }
+  .wk .eyebrow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 
   /* ─────────── 표 ─────────── */
   .tbl-scroll { overflow-x: auto; margin-top: 1.3rem; }
@@ -459,48 +481,53 @@
         코드 몇 줄이라 비용이 0원입니다. 여기를 건너뛰고 SNS부터 하면 사람이 와도 새는 물이 됩니다.</p>
     </div>
 
-    <div class="audit">
-      <span class="eyebrow">2026-07-26 <code>public/index.html</code> 실제 확인 결과</span>
+    <div class="audit done">
+      <span class="eyebrow">2026-07-26 <code>public/index.html</code> 점검 → 같은 날 수정 완료</span>
       <div class="tbl-scroll">
         <table>
-          <thead><tr><th>항목</th><th>현재</th><th>왜 문제인가</th></tr></thead>
+          <thead><tr><th>항목</th><th>고치기 전</th><th>지금</th></tr></thead>
           <tbody>
             <tr>
               <td>페이지 제목</td>
-              <td class="no"><code>&lt;title&gt;K Food&lt;/title&gt;</code></td>
-              <td>구글 검색 결과에 이 다섯 글자만 나옵니다. 무슨 앱인지, 어느 나라인지 알 수 없습니다.</td>
+              <td class="no"><code>&lt;title&gt;K Food&lt;/title&gt;</code><br><span class="why">구글에 다섯 글자만 떴다</span></td>
+              <td class="yes">언어별 제목 12개<br><span class="why">"Korean Restaurants People Actually Talk About"</span></td>
             </tr>
             <tr>
               <td>설명문</td>
-              <td class="no">없음</td>
-              <td><code>meta description</code>이 없으면 검색 결과에 본문이 아무렇게나 잘려 들어갑니다.</td>
+              <td class="no">없음<br><span class="why">검색 결과에 본문이 아무렇게나 잘려 들어갔다</span></td>
+              <td class="yes"><code>meta description</code> 12개 언어<br><span class="why">식당 수는 세어서 넣으므로 데이터가 늘면 같이 바뀐다</span></td>
             </tr>
             <tr>
               <td>공유 카드</td>
-              <td class="no">없음</td>
-              <td><code>og:</code> 태그가 하나도 없습니다. 지금 링크를 어디에 붙여도 <strong>썸네일 없는 맨 주소</strong>로 보입니다.</td>
+              <td class="no"><code>og:</code> 태그 0개<br><span class="why">링크를 붙이면 썸네일 없는 맨 주소로 보였다</span></td>
+              <td class="yes">1200×630 카드 + <code>og:</code>·<code>twitter:</code><br><span class="why">가장 손해가 크던 항목</span></td>
             </tr>
             <tr>
               <td>언어 표시</td>
-              <td class="no"><code>&lt;html lang="ko"&gt;</code></td>
-              <td>12개 언어 앱인데 늘 한국어로 선언돼 있습니다. 검색엔진이 <strong>한국인용 페이지로 분류</strong>합니다.</td>
+              <td class="no"><code>lang="ko"</code> 고정<br><span class="why">한국인용 페이지로 분류됐다</span></td>
+              <td class="yes">요청 언어에 맞게 + <code>hreflang</code> 12개<br><span class="why">중국어는 간체·번체를 나눴다</span></td>
             </tr>
             <tr>
               <td>홈 화면 추가</td>
-              <td class="no"><code>manifest.json</code> 없음</td>
-              <td>아이콘으로 저장이 안 됩니다. 주소를 잊으면 다시 못 옵니다.</td>
+              <td class="no"><code>manifest.json</code> 없음<br><span class="why">주소를 잊으면 다시 못 왔다</span></td>
+              <td class="yes"><code>manifest.webmanifest</code> + 아이콘<br><span class="why">아이콘으로 열면 <code>?from=homescreen</code>이 남아 셀 수 있다</span></td>
             </tr>
             <tr>
               <td>검색엔진 안내</td>
-              <td class="no"><code>sitemap.xml</code> · <code>robots.txt</code> 없음</td>
-              <td>1,370곳이 있어도 구글이 어디를 봐야 할지 모릅니다.</td>
+              <td class="no">없음<br><span class="why">구글이 어디를 볼지 몰랐다</span></td>
+              <td class="yes"><code>robots.txt</code> · <code>sitemap.xml</code><br><span class="why">API는 크롤링에서 뺐다 — 무료 서버 보호</span></td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p>여섯 개 모두 <strong>비어 있습니다.</strong> 나쁜 소식이 아니라 좋은 소식입니다 —
-        가장 값싸고 오래가는 채널이 아직 손도 안 댄 상태로 남아 있다는 뜻입니다.
-        <strong>Week 1이 여기입니다.</strong></p>
+      <p><strong>여섯 개 모두 넣었습니다.</strong> 남은 것은 사람이 해야 하는 두 가지입니다 —
+        <strong>Google Search Console에 사이트맵 제출</strong>, 그리고
+        <strong>링크를 카톡에 한 번 붙여 썸네일이 뜨는지 눈으로 확인</strong>.</p>
+      <p class="bonus"><strong>덤으로 생긴 것</strong> — 이제 언어를 지정한 링크를 보낼 수 있습니다.
+        스페인어 커뮤니티에는 <code>?lang=es</code>, 일본 X에는 <code>?lang=ja</code>를 붙여 보내면
+        그 사람은 <strong>자기 언어 화면으로 바로 들어옵니다.</strong>
+        아래 커뮤니티·SNS 작업에서 그대로 쓰세요.
+        (단, 앱에서 언어를 직접 고른 사람은 그 선택이 계속 유지됩니다.)</p>
     </div>
 
     <div class="channels">
@@ -980,12 +1007,13 @@
 
     <div class="weeks">
       <div class="wk">
-        <div class="eyebrow">Week 1</div>
+        <div class="eyebrow">Week 1 <span class="tag t-free">코드는 완료</span></div>
         <h4>새는 물 막기</h4>
         <ul>
-          <li><code>public/index.html</code>에 <code>title</code>·<code>description</code>·<code>og:</code> 넣기</li>
-          <li><code>lang</code>을 선택 언어에 따라 바꾸기</li>
-          <li><code>manifest.json</code>·<code>robots.txt</code>·<code>sitemap.xml</code> 만들기</li>
+          <li class="ok"><code>title</code>·<code>description</code>·<code>og:</code> 12개 언어</li>
+          <li class="ok"><code>lang</code>·<code>hreflang</code> 언어별로</li>
+          <li class="ok"><code>manifest</code>·<code>robots.txt</code>·<code>sitemap.xml</code></li>
+          <li class="ok">공유 카드 이미지 1200×630</li>
           <li>Google Search Console 등록 후 사이트맵 제출</li>
           <li>링크를 카톡에 붙여 <strong>썸네일이 뜨는지 눈으로 확인</strong></li>
         </ul>

@@ -6,9 +6,11 @@
 import "dotenv/config";
 import express from "express";
 import compression from "compression";
+import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
+import { renderIndex, manifestFor, robotsTxt, sitemapXml, pickLang, SITE_URL } from "./seo.js";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
@@ -41,6 +43,43 @@ const PORT = process.env.PORT || 3000;
 //   특히 서버가 싱가포르에 있어 한국에서 받으면 더 오래 걸린다.
 //   gzip을 켜면 같은 내용이 **586 KB**로 줄어든다 — 4배 차이. 브라우저가 알아서 풀어 준다.
 app.use(compression());
+
+// 🔍 검색·공유용 메타 정보 (2026-07-26 추가).
+//   이 앱은 화면을 브라우저에서 그리므로, 검색엔진과 카톡·페북 미리보기가 보는 것은
+//   처음 내려가는 index.html 한 장뿐이다. 그래서 index.html을 **틀**로 두고
+//   요청 언어에 맞는 제목·설명·공유 이미지를 서버가 끼워 넣어 내려보낸다.
+//   ⚠️ express.static보다 **먼저** 등록해야 한다. 뒤에 두면 static이 틀 파일을
+//      %TITLE% 글자가 그대로 든 채로 내려보낸다.
+const INDEX_TEMPLATE = fs.readFileSync(path.join(__dirname, "..", "public", "index.html"), "utf8");
+
+function sendIndex(req, res) {
+  res.set("Content-Type", "text/html; charset=utf-8");
+  // 메타를 고쳐 배포했을 때 바로 반영되도록 HTML은 캐시하지 않는다(용량이 작아 부담 없음).
+  res.set("Cache-Control", "no-cache");
+  res.send(renderIndex(INDEX_TEMPLATE, pickLang(req)));
+}
+
+app.get("/", sendIndex);
+// /index.html 로 직접 들어와도 같은 화면을 보여 준다 (틀 파일이 그대로 보이면 안 되므로).
+app.get("/index.html", sendIndex);
+
+app.get("/manifest.webmanifest", (req, res) => {
+  res.set("Content-Type", "application/manifest+json; charset=utf-8");
+  res.set("Cache-Control", "public, max-age=86400");
+  res.send(JSON.stringify(manifestFor(pickLang(req)), null, 2));
+});
+
+app.get("/robots.txt", (req, res) => {
+  res.set("Content-Type", "text/plain; charset=utf-8");
+  res.set("Cache-Control", "public, max-age=86400");
+  res.send(robotsTxt());
+});
+
+app.get("/sitemap.xml", (req, res) => {
+  res.set("Content-Type", "application/xml; charset=utf-8");
+  res.set("Cache-Control", "public, max-age=86400");
+  res.send(sitemapXml());
+});
 
 app.use(express.static(path.join(__dirname, "..", "public")));
 
@@ -288,6 +327,7 @@ app.listen(PORT, () => {
   for (const ip of lanAddresses()) {
     console.log(`  📱 휴대폰에서 (같은 와이파이): http://${ip}:${PORT}`);
   }
+  console.log(`  공개 주소(canonical·사이트맵 기준): ${SITE_URL}  ← 다르면 SITE_URL 환경변수로 바꾼다`);
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  카카오(다음) 검색 API: ${kakaoConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);

@@ -1,9 +1,50 @@
 <!DOCTYPE html>
-<html lang="ko">
+<!--
+  ⚠️ 이 파일은 **틀(template)** 이다. %TITLE% 처럼 %로 감싼 자리는
+     서버(server/seo.js)가 요청 언어에 맞는 값으로 바꿔서 내려보낸다.
+     그래서 이 파일을 브라우저로 직접 열면 %TITLE% 글자가 그대로 보인다 — 정상이다.
+     항상 서버를 통해(`npm start` → http://localhost:3000) 확인할 것.
+-->
+<html lang="%LANG%">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>K Food</title>
+
+<!-- 검색 결과에 보이는 제목·설명. 언어별로 다르게 내려간다. -->
+<title>%TITLE%</title>
+<meta name="description" content="%DESC%" />
+<link rel="canonical" href="%CANONICAL%" />
+
+<!-- 같은 내용의 12개 언어판을 서로 알려 준다 (검색엔진이 나라별로 맞는 판을 띄우게) -->
+%ALTERNATES%
+
+<!-- 카톡·페북·X 등에 링크를 붙였을 때 뜨는 미리보기 카드.
+     og:image는 SVG를 못 쓴다 — 그래서 scripts/make-share-images.mjs로 만든 PNG를 쓴다. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kfood" />
+<meta property="og:title" content="%TITLE%" />
+<meta property="og:description" content="%DESC%" />
+<meta property="og:url" content="%CANONICAL%" />
+<meta property="og:locale" content="%OG_LOCALE%" />
+<meta property="og:image" content="%SITE_URL%/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Kfood — Korean food people actually talk about" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="%TITLE%" />
+<meta name="twitter:description" content="%DESC%" />
+<meta name="twitter:image" content="%SITE_URL%/og-card.png" />
+
+<!-- 홈 화면에 추가(설치)용. 주소를 잊어도 아이콘으로 다시 들어올 수 있게 한다. -->
+<link rel="manifest" href="/manifest.webmanifest?lang=%LANG_CODE%" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="Kfood" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#FCF9F8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131316" media="(prefers-color-scheme: dark)" />
+
 <!-- 라이브러리는 CDN 대신 서버에 함께 두어(vendor) 인터넷 상태와 무관하게 항상 동작 -->
 <script src="/vendor/react.min.js"></script>
 <script src="/vendor/react-dom.min.js"></script>
