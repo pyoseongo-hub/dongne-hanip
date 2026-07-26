@@ -18,8 +18,13 @@
 // 실행: node scripts/audit-seed.mjs            (요약)
 //       node scripts/audit-seed.mjs --verbose   (전체 목록)
 //       node scripts/audit-seed.mjs --city 의정부시
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs } from "./lib/app-consts.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 const VERBOSE = args.includes("--verbose");
@@ -146,12 +151,21 @@ add(blocking, "B6", "cuisine이 비어 있다",
     (r) => `${r.id} ${r.region} ${r.name} (${r.grade})`, warning);
 }
 
-// W3. 등급이 아직 추정값 — fallback.blogCount가 0이면 실측을 안 한 곳이다.
-//     regrade.mjs를 돌려야 하는 목록이 곧 이것이다.
-add(warning, "W3", "블로그 언급 실측이 없다 (regrade.mjs로 확정해야 한다)",
-  scope.filter((r) => (r.category || "food") !== "market")
-    .filter((r) => !r.fallback || !r.fallback.blogCount)
-    .map((r) => `${r.id} ${r.region} ${r.name} (${r.grade})`));
+// W3. 등급이 아직 추정값 — regrade.mjs를 안 돌린 곳이다.
+//     ⚠️ 2026-07-26 고침: 예전에는 seed의 `fallback.blogCount`를 봤는데 **그건 낡은 자리**다.
+//        regrade는 실측치를 `server/blog-data.json`에 쓴다. 그래서 의정부 131곳을 다 재고도
+//        "실측 없음 128건"이라고 거짓 보고를 했다. **검사가 진짜 저장소를 봐야 한다.**
+{
+  let measured = new Set();
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+    measured = new Set(Object.keys(raw.byId || raw).map(Number));
+  } catch { /* 파일이 없으면 전부 미측정으로 본다 */ }
+  add(warning, "W3", "블로그 언급 실측이 없다 (regrade.mjs로 확정해야 한다)",
+    scope.filter((r) => (r.category || "food") !== "market")
+      .filter((r) => !measured.has(r.id))
+      .map((r) => `${r.id} ${r.region} ${r.name} (${r.grade})`));
+}
 
 // W4. 소개글이 없다 → 외국인에게 줄 정보가 사실상 없는 항목.
 add(warning, "W4", "소개글(summary)이 없다",
