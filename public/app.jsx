@@ -3646,11 +3646,23 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                 borderRadius: 10, padding: "7px 10px",
               }}>💰 {MENU_PRICE_NOTES[lang] || MENU_PRICE_NOTES.en}</p>
             )}
-            {/* 실제 메뉴 사진·가격은 저작권 문제 없이 네이버 페이지에서 보도록 안내 (사용자 결정) */}
+          </React.Fragment>
+        )}
+
+        {/* 📷 메뉴 사진·가격은 **가게의 네이버 페이지**로 안내한다.
+            ⚠️ 2026-07-26에 고친 자리다. 예전에는 이 버튼이 위의 `r.menu && (...)` **안에** 있었다.
+               그래서 우리가 메뉴를 못 채운 곳에서는 버튼조차 안 떴다 — 의정부 고깃집만 54곳이
+               '메뉴 칸이 통째로 없는' 상태였다. 정작 메뉴를 모르는 곳일수록 이 버튼이 필요하다.
+            값을 우리가 베껴 적는 것보다 가게 페이지로 보내는 쪽이 언제나 정확하다
+            (같은 날 메뉴판 6장을 대조해 보니 웹에서 주운 값은 6곳 중 5곳이 틀렸다).
+            음식점·디저트에만 띄운다 — 한강공원·박물관에 '메뉴 보기'는 어색하다. */}
+        {["food", "dessert"].includes(r.category || "food") && (
+          <React.Fragment>
+            {!(r.menu && r.menu.length > 0) && <SectionGap />}
             <button
               onClick={() => openNaverMenuPage(r)}
               className="flex items-center justify-center w-full"
-              style={{ gap: 7, borderRadius: 14, padding: "11px 0", background: r.naverPlaceId ? "#03C75A" : COLORS.soft, border: `1px solid ${r.naverPlaceId ? "#03C75A" : COLORS.border}` }}
+              style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginBottom: 2, background: r.naverPlaceId ? "#03C75A" : COLORS.soft, border: `1px solid ${r.naverPlaceId ? "#03C75A" : COLORS.border}` }}
             >
               <span style={{ fontSize: 13 }}>📷</span>
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: r.naverPlaceId ? "#fff" : COLORS.ink }}>{menuNaverLabel(lang)}</span>
