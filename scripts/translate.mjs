@@ -40,14 +40,25 @@ const APPLY = args.includes("--apply");
 const LIMIT = args.includes("--limit") ? Number(args[args.indexOf("--limit") + 1]) : Infinity;
 const ONLY = args.includes("--lang") ? args[args.indexOf("--lang") + 1] : null;
 
-const KEY = process.env.DEEPL_API_KEY;
+// ⚠️ **반드시 trim한다** (2026-07-26에 이걸로 막혔다).
+//    시크릿에 붙여 넣을 때 줄바꿈이나 공백이 한 칸 따라 들어오면 아래 `endsWith(":fx")`가
+//    거짓이 되어 **무료 키를 유료 주소로 보낸다.** DeepL은 그때 403을 준다 —
+//    "키가 없다"도 아니고 "한도 초과"도 아니라서 원인이 안 보인다.
+//    키 자체가 멀쩡해도 이 한 칸 때문에 하루를 날릴 수 있다.
+const KEY = (process.env.DEEPL_API_KEY || "").trim();
 if (!KEY) {
   console.error("❌ DEEPL_API_KEY가 없습니다. deepl.com/pro-api 무료 플랜에서 발급받아 넣어 주세요.");
   console.error("   무료 한도 월 50만 자 — 이 작업(약 20만 자)은 전부 무료 범위입니다.");
   process.exit(1);
 }
 // 무료 키는 ':fx'로 끝난다. 유료 키면 도메인이 다르다.
-const API = KEY.endsWith(":fx") ? "https://api-free.deepl.com/v2/translate" : "https://api.deepl.com/v2/translate";
+// 🔁 다만 **추측이 틀렸을 때 403만 남고 이유가 안 보인다.** 그래서 둘 다 준비해 두고,
+//    403이 오면 나머지 주소로 한 번 더 시도한다 (2026-07-26에 403으로 막혀 본 뒤 추가).
+const FREE_API = "https://api-free.deepl.com/v2/translate";
+const PRO_API = "https://api.deepl.com/v2/translate";
+let API = KEY.endsWith(":fx") ? FREE_API : PRO_API;
+const OTHER_API = API === FREE_API ? PRO_API : FREE_API;
+let triedOther = false;
 
 // 번역할 칸 — 앱이 지원하는 12개 언어 전부.
 // (한국어는 원문, 영어는 이미 손으로 써 둬서 뺀다)
@@ -93,6 +104,21 @@ async function translateBatch(texts, targetLang) {
     // 429(너무 잦음)·456(한도 초과)·5xx는 잠깐 쉬었다 다시. 그 외는 바로 중단.
     const txt = await res.text();
     if (res.status === 456) throw new Error(`DeepL 무료 한도를 다 썼습니다 (월 50만 자). 다음 달에 이어서 하거나 유료로 올리세요.`);
+    // 403 = "이 주소에서는 그 키를 안 받는다". 무료/유료 주소를 잘못 골랐을 때 이게 온다.
+    // 키 종류를 ':fx'로 짐작하는 것이라 틀릴 수 있으니, 나머지 주소로 딱 한 번 더 해 본다.
+    if (res.status === 403 && !triedOther) {
+      triedOther = true;
+      console.error(`  [주소 바꿔 재시도] ${API} → ${OTHER_API}`);
+      API = OTHER_API;
+      continue;
+    }
+    if (res.status === 403) {
+      throw new Error(
+        "DeepL이 키를 받지 않습니다 (HTTP 403). 무료·유료 주소 둘 다 거절했습니다.\n" +
+        "   확인할 것: ① 시크릿 값에 공백·줄바꿈이 섞이지 않았는지 ② DeepL 계정에서 키가 살아 있는지\n" +
+        "   ③ 붙여 넣은 것이 'Authentication Key'인지 (계정 비밀번호나 다른 토큰이 아닌지)"
+      );
+    }
     if (attempt >= 3 || (res.status !== 429 && res.status < 500)) throw new Error(`DeepL 오류 HTTP ${res.status}: ${txt.slice(0, 200)}`);
     console.error(`  [재시도 ${attempt}/2] HTTP ${res.status}`);
     await sleep(attempt * 2000);
