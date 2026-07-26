@@ -23,7 +23,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { searchBlog, naverConfigured } from "../server/naver.js";
+import { searchBlog, naverConfigured, freshItems, parsePostDate, CONTENT_STALE_YEARS } from "../server/naver.js";
 import { searchDaumBlog, kakaoConfigured } from "../server/kakao.js";
 import { sponsoredRatio, splitCounts } from "../server/blog-ads.js";
 import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
@@ -82,6 +82,8 @@ console.log(`대상 ${targets.length}곳 / 문턱값 ${JSON.stringify(THRESHOLDS
 
 const changes = [];
 const undecided = [];
+// ⏳ 언급은 많은데 최근 글이 거의 없는 곳 — 폐업·쇠락일 수 있어 사람이 봐야 한다.
+const stale = [];
 
 for (const r of targets) {
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
@@ -111,11 +113,30 @@ for (const r of targets) {
   const ratio = sponsoredRatio(sample);
   const { organic, sponsored } = splitCounts(blogTotal, ratio);
 
+  // ⏳ **글이 아직 살아 있나** (2026-07-26 사용자 지시로 추가).
+  //   사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만."
+  //   → **언급 수(blogTotal)는 손대지 않는다.** 오래도록 회자되는 것 자체가 근거다.
+  //     대신 표본 25개 중 최근 5년 글이 몇 개인지를 따로 적어 둔다.
+  //   왜 쓸모 있나: 언급은 수천 건인데 최근 글이 거의 없으면 **예전에 유명했던 곳**이다.
+  //   가게가 예전 같지 않거나 이미 없어졌을 수 있어 사람이 한 번 봐야 한다.
+  //   ⚠️ 이 값으로 등급을 자동으로 깎지는 않는다 — 그건 사용자가 정할 일이다.
+  const fresh = freshItems(sample);
+  const dates = sample.map((it) => parsePostDate(it.date)).filter(Boolean).sort((a, b) => b - a);
+  const recentRatio = sample.length ? Math.round((fresh.length / sample.length) * 100) : null;
+  const latestPost = dates.length ? dates[0].toISOString().slice(0, 10) : null;
+
   // 📦 센 김에 server/blog-data.json에도 저장한다 (2026-07-26 신설).
   //    서버가 손님이 올 때마다 네이버를 다시 부르지 않게 하려는 것 — 자세한 이유는
   //    server/blog-store.js 맨 위 주석 참고. 등급이 잠긴 곳도 화면에는 수치가 필요하므로
   //    gradeLocked 건너뛰기보다 **먼저** 저장한다.
-  blogData[r.id] = { blogTotal, blogOrganic: organic, blogSponsored: sponsored, at: TODAY };
+  blogData[r.id] = {
+    blogTotal, blogOrganic: organic, blogSponsored: sponsored, at: TODAY,
+    // 표본 기준 '최근 5년 글 비율'과 가장 최근 글 날짜. 등급에는 안 쓰고 사람이 보라고 남긴다.
+    sampleSize: sample.length, recentRatio, latestPost,
+  };
+  if (recentRatio != null && recentRatio <= 20 && blogTotal >= 100) {
+    stale.push({ r, blogTotal, recentRatio, latestPost });
+  }
 
   // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
   if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
@@ -137,6 +158,18 @@ for (const r of targets) {
 console.log(`\n판정 완료 — 바뀔 등급 ${changes.length}건 / 판정 불가 ${undecided.length}건`);
 for (const c of changes) console.log(`  ${c.region} ${c.name}: ${c.from || "수집중"} → ${c.to || "수집중"}`);
 for (const u of undecided) console.log(`  ? ${u.r.region} ${u.r.name} (${u.why})`);
+
+// ⏳ 언급은 많은데 최근 글이 거의 없는 곳 — 등급은 안 건드리고 목록만 낸다.
+//   사용자 지시(2026-07-26): 오래된 글도 언급 수로는 세되, 내용(값·위치)은 쓰지 않는다.
+//   그 연장선에서 "지금도 살아 있는 집인가"를 사람이 확인할 수 있게 표시한다.
+if (stale.length) {
+  console.log(`\n⏳ 언급은 많은데 **최근 ${CONTENT_STALE_YEARS}년 글이 거의 없는 곳** ${stale.length}곳`);
+  console.log(`   (예전에 유명했던 집일 수 있다. 폐업·이전·쇠락을 한 번 확인할 것 — 등급은 안 건드렸다)`);
+  for (const t of stale) {
+    console.log(`   · ${t.r.region} ${t.r.name} — 언급 ${t.blogTotal}건인데 표본 중 최근 글 ${t.recentRatio}%` +
+      (t.latestPost ? ` (가장 최근 글 ${t.latestPost})` : ""));
+  }
+}
 
 // 📦 블로그 수치 파일은 --apply 여부와 상관없이 항상 저장한다.
 // 등급을 안 고치더라도 "센 숫자"는 서버가 바로 쓸 수 있어야 하기 때문이다.

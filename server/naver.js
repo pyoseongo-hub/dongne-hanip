@@ -8,6 +8,41 @@ export function naverConfigured() {
   return Boolean(process.env.NAVER_CLIENT_ID && process.env.NAVER_CLIENT_SECRET);
 }
 
+// ⏳ **글이 얼마나 오래됐는지** (2026-07-26 사용자 지시).
+//
+//   사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만,
+//                가격 등 위치는 변동이 크니."
+//
+//   두 가지를 갈라야 한다:
+//     · **언급 수(등급)** — 오래된 글도 **그대로 센다.** 10년째 회자된다는 건 그 자체로 근거다.
+//     · **글 내용(값·주소·영업시간)** — 5년 넘은 글은 **쓰지 않는다.**
+//       같은 날 메뉴판 6장을 대조해 보니 웹에 도는 값은 5곳이 예전 것이었다.
+//       오래된 글일수록 그 확률이 커진다. 가게가 옮겼거나 없어졌을 수도 있다.
+//
+//   네이버 블로그 API가 postdate("20210503")를 주므로 날짜를 알 수 있다.
+export const CONTENT_STALE_YEARS = 5;
+
+/** "20210503" → Date. 형식이 아니면 null. */
+export function parsePostDate(yyyymmdd) {
+  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(String(yyyymmdd || ""));
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/** 이 글이 내용을 인용하기엔 너무 오래됐나? (날짜를 모르면 '오래된 것'으로 본다) */
+export function isStaleForContent(item, years = CONTENT_STALE_YEARS, now = new Date()) {
+  const d = parsePostDate(item && item.date);
+  if (!d) return true; // 날짜를 모르면 안전한 쪽으로 — 내용은 안 쓴다
+  const cutoff = new Date(now.getFullYear() - years, now.getMonth(), now.getDate());
+  return d < cutoff;
+}
+
+/** 표본에서 '내용을 써도 되는' 최근 글만 남긴다. */
+export function freshItems(items, years = CONTENT_STALE_YEARS, now = new Date()) {
+  return (items || []).filter((it) => !isStaleForContent(it, years, now));
+}
+
 // 네이버가 검색어 일치 부분을 <b>태그로 감싸 보내므로 제거하고,
 // HTML 엔티티(&quot; 등)를 원래 문자로 되돌린다.
 function cleanText(s) {

@@ -167,6 +167,26 @@ add(blocking, "B6", "cuisine이 비어 있다",
       .map((r) => `${r.id} ${r.region} ${r.name} (${r.grade})`));
 }
 
+// W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
+//     사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만,
+//                  가격 등 위치는 변동이 크니."
+//     → 언급 수는 그대로 세지만, 최근 글이 없다는 건 **예전에 유명했던 집**이라는 뜻이다.
+//       가게가 옮겼거나 없어졌을 수 있어 사람이 한 번 봐야 한다. 등급은 건드리지 않는다.
+//     ⚠️ regrade를 다시 돌려야 이 값이 채워진다(옛 blog-data.json에는 recentRatio가 없다).
+{
+  let store = {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+    store = raw.byId || raw;
+  } catch { /* 파일이 없으면 검사 안 함 */ }
+  const oldies = scope
+    .map((r) => ({ r, b: store[String(r.id)] }))
+    .filter(({ b }) => b && b.recentRatio != null && b.recentRatio <= 20 && (b.blogTotal || 0) >= 100)
+    .map(({ r, b }) => `${r.id} ${r.region} ${r.name} — 언급 ${b.blogTotal}건인데 최근 글 ${b.recentRatio}%` +
+      (b.latestPost ? ` (최근 글 ${b.latestPost})` : ""));
+  add(warning, "W7", `언급은 많은데 최근 5년 글이 거의 없다 (폐업·이전 확인 필요)`, oldies);
+}
+
 // W4. 소개글이 없다 → 외국인에게 줄 정보가 사실상 없는 항목.
 add(warning, "W4", "소개글(summary)이 없다",
   scope.filter((r) => !r.summary).map((r) => `${r.id} ${r.region} ${r.name}`));
