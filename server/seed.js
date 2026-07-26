@@ -19043,4 +19043,39 @@ export const SEED_RESTAURANTS = [
     summary: "호원2동의 가정식 백반집. '백반의 달인'으로 소개된 곳으로 엄마 밥상 같은 구성을 내세운다. 고깃집이 많은 동네에서 혼자 한 끼 하기 좋아 추천.",
     summaryEn: "A home-style baekban spot in Howon-dong, introduced on TV as a master of the everyday Korean set meal.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ═════ 🛍️ 식당이 아닌 '관광객이 꼭 들르는 가게' (2026-07-26 사용자 요청) ═════
+  //  올리브영·다이소는 외국인 관광객이 한국에서 가장 많이 찾는 쇼핑 장소다.
+  //  category를 "oliveyoung"/"daiso"로 두면 음식 탭에는 안 걸리고 해당 테마 탭에만 나온다.
+  //  ⚠️ 등급(레드·그린·블랙)은 주지 않는다 — 블로그·유튜브 언급으로 줄 세우는 기준이
+  //     프랜차이즈 매장에는 의미가 없다. 지도로 찾아가는 용도다.
+  //  ⚠️ 주소는 저장하지 않는다. 앱은 '이름 + 동네'로 네이버 지도를 검색하므로 그게 더 정확하다.
+  { id: 1372, region: "의정부", category: "oliveyoung", name: "올리브영 의정부역점", nameEn: "Olive Young Uijeongbu Station", nameJa: "オリーブヤング 議政府駅店", nameZh: "Olive Young 议政府站店",
+    cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-uijeongbu-station?e=💄",
+    summary: "의정부역 바로 앞. K-뷰티 제품을 한자리에서 살 수 있는 국내 최대 화장품 편집숍이다.",
+    summaryEn: "Right by Uijeongbu Station — Korea's biggest beauty chain, the easiest one-stop for K-beauty products.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1373, region: "의정부", category: "oliveyoung", name: "올리브영 의정부중앙로점", nameEn: "Olive Young Uijeongbu Jungang-ro", nameJa: "オリーブヤング 議政府中央路店", nameZh: "Olive Young 议政府中央路店",
+    cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-jungangro?e=💄",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1374, region: "민락동(의정부)", category: "oliveyoung", name: "올리브영 의정부민락점", nameEn: "Olive Young Uijeongbu Millak", nameJa: "オリーブヤング 議政府民楽店", nameZh: "Olive Young 议政府民乐店",
+    cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-millak?e=💄",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1375, region: "금오동", category: "oliveyoung", name: "올리브영 의정부금오점", nameEn: "Olive Young Uijeongbu Geumo", nameJa: "オリーブヤング 議政府金梧店", nameZh: "Olive Young 议政府金梧店",
+    cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-geumo?e=💄",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1376, region: "금오동", category: "oliveyoung", name: "올리브영 홈플러스의정부점", nameEn: "Olive Young Homeplus Uijeongbu", nameJa: "オリーブヤング ホームプラス議政府店", nameZh: "Olive Young 家乐福议政府店",
+    cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-homeplus?e=💄",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // 다이소는 지점명을 확실히 확인한 두 곳만 넣었다. 의정부에 지점이 더 있지만
+  // 정확한 지점명을 못 찾아 추측으로 넣지 않았다 (§6-6과 같은 원칙 — 틀리면 손님이 헛걸음한다).
+  { id: 1377, region: "의정부", category: "daiso", name: "다이소 의정부역점", nameEn: "Daiso Uijeongbu Station", nameJa: "ダイソー 議政府駅店", nameZh: "大创 议政府站店",
+    cuisine: "생활용품 균일가 매장", cuisineEn: "Variety & household goods store", cuisineJa: "生活雑貨・均一ショップ", cuisineZh: "生活用品均一价店", image: "/img/daiso-station?e=🛍️",
+    summary: "의정부역 앞 광장타워. 여행 중 빠뜨린 물건을 싸게 채우기 좋고, 한국 과자·문구 기념품도 여기서 많이 산다.",
+    summaryEn: "In the tower by Uijeongbu Station — cheap travel essentials, and where many pick up Korean snacks and stationery souvenirs.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1378, region: "민락동(의정부)", category: "daiso", name: "다이소 의정부민락점", nameEn: "Daiso Uijeongbu Millak", nameJa: "ダイソー 議政府民楽店", nameZh: "大创 议政府民乐店",
+    cuisine: "생활용품 균일가 매장", cuisineEn: "Variety & household goods store", cuisineJa: "生活雑貨・均一ショップ", cuisineZh: "生活用品均一价店", image: "/img/daiso-millak?e=🛍️",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
