@@ -2471,6 +2471,9 @@ function openNaverMap(query, mode) {
 // 언급 수 배지 — 타베로그의 점수처럼 "이 앱의 핵심 숫자"로 크게 강조한다
 function StampBadge({ blogCount, ytCount, lang }) {
   const total = blogCount + ytCount;
+  // "0 언급"은 자랑이 아니라 흠으로 보인다 — 아직 안 센 곳이나 한강공원처럼
+  // 애초에 언급 수로 줄 세울 대상이 아닌 곳이 그렇다. 0이면 배지를 아예 안 그린다 (2026-07-26).
+  if (!total) return null;
   return (
     <div className="absolute flex items-baseline" style={{ top: 10, left: 10, gap: 5, borderRadius: 999, padding: "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(218,41,28,0.35)" }}>
       <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 15, fontWeight: 700 }}>{fmtCount(total)}</span>
