@@ -89,5 +89,17 @@ jobs:
           else
             git add server/seed.js
             git commit -m "가게 소개글 일본어·중국어 자동 번역 ($(date -u +%Y-%m-%d))"
-            git push
+            # 🔁 다른 워크플로가 같은 브랜치에 먼저 푸시하면 여기서 거절당한다.
+            #    2026-07-26에 전국 regrade가 1,423곳을 6분 30초에 걸쳐 다 재고도
+            #    이 자리에서 통째로 버려졌다 — 사진 받기 작업이 그 사이 같은 브랜치로 밀었다.
+            #    계산은 끝났는데 저장만 못 해서 날린 셈이라, 받아서 얹은 뒤 다시 민다.
+            BR=$(git rev-parse --abbrev-ref HEAD)
+            for i in 1 2 3 4 5; do
+              if git push origin "HEAD:$BR"; then exit 0; fi
+              echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
+              git pull --rebase origin "$BR"
+              sleep $((i * 5))
+            done
+            echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
+            exit 1
           fi

@@ -18,8 +18,13 @@
 // 실행: node scripts/coverage-map.mjs --city 의정부시
 //       node scripts/coverage-map.mjs                 (전국 시·군 요약)
 //       node scripts/coverage-map.mjs --city 의정부시 --grid   (동네×장르 격자까지)
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { REGION_TREE, GENRE_RE, GENRE_KEYS, genresOf, cityDongs } from "./lib/app-consts.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 const CITY = args.includes("--city") ? args[args.indexOf("--city") + 1] : null;
@@ -111,9 +116,22 @@ for (const { k, n } of some) console.log(`   ${n <= 2 ? "· " : "✅"} ${String(
 console.log("\n③ 등급 분포");
 const g = { red: 0, green: 0, black: 0, 없음: 0 };
 scope.forEach((r) => { g[r.grade] === undefined ? g["없음"]++ : g[r.grade]++; });
-const measured = scope.filter((r) => r.fallback && r.fallback.blogCount).length;
+// ⚠️ 2026-07-26 고침: 예전에는 seed의 `fallback.blogCount`를 봤는데 **그건 낡은 자리**다.
+//    regrade는 실측치를 `server/blog-data.json`에 쓴다. 그래서 의정부 131곳을 다 재고도
+//    "실측 완료 2곳"이라고 거짓 보고를 했다 — 감사 W3가 같은 이유로 틀렸던 것과 같은 사고다.
+//    검사는 **진짜 저장소**를 봐야 한다.
+let measuredIds = new Set();
+try {
+  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+  measuredIds = new Set(Object.keys(raw.byId || raw).map(Number));
+} catch { /* 파일이 없으면 전부 미측정으로 본다 */ }
+const measured = scope.filter((r) => measuredIds.has(r.id)).length;
 console.log(`   🔴 ${g.red}  🟢 ${g.green}  ⬛ ${g.black}  (등급 없음 ${g["없음"]})`);
-console.log(`   블로그 실측 완료 ${measured}곳 / ${scope.length}곳 — 나머지는 추정값이다`);
+console.log(
+  measured >= scope.length
+    ? `   블로그 실측 완료 ${measured}곳 / ${scope.length}곳 — 전부 실제로 센 값이다`
+    : `   블로그 실측 완료 ${measured}곳 / ${scope.length}곳 — 나머지는 추정값이다`,
+);
 if (measured < scope.length)
   console.log(`   → node scripts/regrade.mjs --city ${CITY.replace(/시$|군$/, "")} 로 확정할 것`);
 
