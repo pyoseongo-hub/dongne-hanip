@@ -18809,9 +18809,10 @@ export const SEED_RESTAURANTS = [
     summary: "민락지구에서 가성비로 이름난 고깃집. 1인분씩 주문할 수 있어 혼자여도 부담이 없다. 근처면 단골 삼기 좋아 추천.",
     summaryEn: "A value-first grill in the Millak district that lets you order single portions — no problem dining solo.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  // 🔥 grill:"assist" — 초벌은 확실하고 직원이 구워 준다는 후기도 있지만 "끝까지"인지는
-  //    지점·시간대에 따라 갈린다. 과장하면 손님이 헛걸음하므로 한 단계 낮춰 잡았다.
-  { id: 1331, grade: "green", region: "민락동(의정부)", category: "food", grill: "assist", name: "맛찬들왕소금구이", nameEn: "Matchandeul Wang Sogeum Gui", nameJa: "マッチャンドゥル 王塩焼き", nameZh: "美餐王盐烤",
+  // 🔥 grill:"full" — 처음엔 후기 한 건만 보고 assist로 낮춰 뒀는데(2026-07-26), 브랜드 설명을
+  //    다시 확인하니 "지점에서 직원이 직접 고기를 구워 준다 / 숙련된 솜씨로 불을 조절해 태우지 않고
+  //    육즙을 지킨다"가 이 브랜드의 대표 특징이었다. 지점 단위 후기가 아니라 브랜드 시스템이라 full.
+  { id: 1331, grade: "green", region: "민락동(의정부)", category: "food", grill: "full", name: "맛찬들왕소금구이", nameEn: "Matchandeul Wang Sogeum Gui", nameJa: "マッチャンドゥル 王塩焼き", nameZh: "美餐王盐烤",
     cuisine: "소금구이 삼겹살", cuisineEn: "Salt-grilled pork belly", cuisineJa: "塩焼きサムギョプサル", cuisineZh: "盐烤五花肉", rating: 4.9, image: "/img/matchandeul?e=🥩",
     summary: "민락동 삼겹살 평점 상위권을 지키는 소금구이집. 양념 없이 소금만으로 구워 고기 맛으로 승부하는 쪽이라 추천.",
     summaryEn: "One of Millak-dong's top-rated grills, seasoning with nothing but salt and letting the pork speak.",
