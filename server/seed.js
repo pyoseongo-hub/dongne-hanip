@@ -19093,10 +19093,13 @@ export const SEED_RESTAURANTS = [
   //           그래야 '디저트·카페' 탭에도 나오고 '예쁜카페' 테마에도 걸린다.
   { id: 1379, grade: "green", region: "의정부", category: "market", name: "의정부제일시장", nameEn: "Uijeongbu Jeil Market", nameJa: "議政府第一市場", nameZh: "议政府第一市场",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", image: "/img/uijeongbu-jeil-market?e=🏮",
-    summary: "의정부역 옆 대표 전통시장. 부대찌개 거리와 이어져 있어 시장 구경과 한 끼를 같이 해결하기 좋다. 방송·유튜브에도 여러 번 소개됐다.",
-    summaryEn: "Uijeongbu's main traditional market, right by the station and connected to the budae-jjigae street — browse the stalls and eat in one trip.",
-    summaryJa: "議政府駅横の代表的な伝統市場。プデチゲ通りとつながっており、市場見物と食事を一度に楽しめる。",
-    summaryZh: "议政府站旁的代表性传统市场，与部队汤一条街相连，逛市场和吃饭可一次解决。",
+    // 📌 보강(2026-07-26, 분식 회차): 경기도 공식 뉴스포털이 "40년 전통시장에서 맛보는
+    //    추억의 떡볶이"로 이 시장의 **떡볶이 골목**을 다뤘다. 서울 신당동과 견주는 표현까지 나온다.
+    //    시장 안 가게 3곳(쌍둥이네·먹거리장터·제일푸드)을 따로 등록했다.
+    summary: "의정부역 옆 대표 전통시장. 부대찌개 거리와 이어져 있어 시장 구경과 한 끼를 같이 해결하기 좋다. 안쪽에 떡볶이 가게가 줄지어 있는 '떡볶이 골목'이 있어 서울 신당동과 견줄 만하다고 소개될 정도다. 방송·유튜브에도 여러 번 나왔다.",
+    summaryEn: "Uijeongbu's main traditional market, right by the station and connected to the budae-jjigae street — browse the stalls and eat in one trip. Inside is a row of tteokbokki stalls locals compare to Seoul's Sindang-dong.",
+    summaryJa: "議政府駅横の代表的な伝統市場。プデチゲ通りとつながっており、市場見物と食事を一度に楽しめる。奥にはトッポッキの店が並ぶ「トッポッキ横丁」があり、ソウルの新堂洞と比べられるほど。",
+    summaryZh: "议政府站旁的代表性传统市场，与部队汤一条街相连，逛市场和吃饭可一次解决。市场深处有一整排炒年糕店组成的「炒年糕巷」，常被拿来与首尔新堂洞相比。",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1380, grade: "green", region: "호원동", category: "dessert", themes: ["prettycafe"], name: "나크타", nameEn: "Nakta", nameJa: "ナクタ", nameZh: "Nakta 咖啡",
     cuisine: "정원 베이커리 카페", cuisineEn: "Garden bakery cafe", cuisineJa: "庭園ベーカリーカフェ", cuisineZh: "花园烘焙咖啡厅", image: "/img/nakta-cafe?e=🌸",
@@ -19508,5 +19511,80 @@ export const SEED_RESTAURANTS = [
     image: "/img/daedae?e=🍲",
     summary: "의정부동 시내에 있는 집으로 칼국수 단품보다 해물모듬전골이 주력이다. 전골을 먹다가 칼국수를 넣고 마지막에 볶음밥으로 끝내는 순서라 여럿이 갈 때 추천. 화요일은 쉰다.",
     summaryEn: "A downtown house where the mixed-seafood hot pot leads and the noodles follow — hot pot, then kalguksu dropped in, then fried rice to finish. Best with a group. Closed Tuesdays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🥡 중식 회차 (2026-07-26) — 3곳 추가, 기존 차이나퀴진과 합쳐 4곳
+  //
+  // 의정부 중식은 **노포가 살아 있는 갈래**다. 세 곳 다 30~50년이고 동네도 갈린다
+  // (의정부동·가능동·장암동). 짜장면·짬뽕은 외국인이 "한국식 중국 음식"으로
+  // 신기해하는 메뉴라 커버리지 가치가 크다.
+  //
+  // ⚠️ **대명관은 '생활의 달인' 출연만으로는 그린을 넘기지 않는다.**
+  //    이 프로그램은 뒷거래·조작 루머가 있어서(CLAUDE.md) 방송 하나만으로 레드를 주지 않는다.
+  //    35년 노포라는 사실은 식신·다이닝코드·뽈레에서 따로 확인됐으니 그린은 근거가 충분하다.
+  //
+  // 📌 **지동관은 레드 후보다**(사용자 보고용). 3대·50년 넘는 화교 요리사 중식당이고
+  //    중부일보가 '향토 브랜드를 찾아서' 기사로 다뤘다. 다만 레드는 유튜브·블로그
+  //    실측이 있어야 하므로 이번엔 그린으로 두고 regrade에서 판정한다.
+  { id: 1404, grade: "green", region: "의정부", category: "food",
+    name: "지동관", nameEn: "Jidonggwan", nameJa: "チドングァン", nameZh: "智东馆",
+    cuisine: "짜장면, 깐풍기, 팔보채", cuisineEn: "Jjajangmyeon, ganpunggi, palbochae", cuisineJa: "ジャージャー麺・カンプンギ・八宝菜", cuisineZh: "炸酱面·干烹鸡·八宝菜",
+    image: "/img/jidonggwan?e=🥡",
+    summary: "3대째 한자리를 지키는 의정부 정통 중식당. 50년 넘게 화교 요리사가 주방을 맡고 있고, 메뉴 100가지를 3년마다 손본다. 짜장면 한 그릇도 되지만 깐풍기·팔보채 같은 요리를 시켜야 이 집을 제대로 보는 셈이라 추천. 월요일은 쉰다.",
+    summaryEn: "A third-generation Chinese restaurant that has never moved, with an ethnic-Chinese chef who has run the kitchen for over fifty years and a hundred-item menu reworked every three years. A bowl of jjajangmyeon works, but order a dish like ganpunggi or palbochae to see what the place actually is. Closed Mondays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1405, grade: "green", region: "가능동", category: "food",
+    name: "대명관", nameEn: "Daemyeonggwan", nameJa: "テミョングァン", nameZh: "大明馆",
+    cuisine: "간짜장, 탕수육, 잡채밥", cuisineEn: "Gan-jjajang, sweet-sour pork, japchae rice", cuisineJa: "カンジャジャン・酢豚・チャプチェご飯", cuisineZh: "干炸酱面·糖醋肉·杂菜饭",
+    image: "/img/daemyeonggwan?e=🥡",
+    summary: "1987년부터 흥선로터리 한자리를 지킨 중식당. 간짜장이 간판인데, 춘장에 볶은 양파가 아직 아삭하게 씹히는 쪽이다. 잡채밥과 탕수육도 같이 꼽힌다. 흥선역에서 걸어갈 수 있어 추천.",
+    summaryEn: "Open at the same Heungseon rotary corner since 1987. The gan-jjajang is the signature — onion stir-fried into the black bean paste but still crisp — with japchae rice and sweet-and-sour pork close behind. Walkable from Heungseon Station.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // ⚠️ 의정부에 "자금성"이라는 상호가 여러 곳 있다. 이 집은 **회룡로192번길 11,
+  //    발곡역 장암종합상가 2층**이다. 검색할 때 주소를 꼭 맞춰야 한다.
+  { id: 1406, grade: "green", region: "장암동", category: "food", spice: 2,
+    name: "자금성", nameEn: "Jageumseong", nameJa: "紫禁城(チャグムソン)", nameZh: "紫禁城",
+    cuisine: "옛날 탕수육, 간짜장, 짬뽕", cuisineEn: "Old-style sweet-sour pork, gan-jjajang, jjamppong", cuisineJa: "昔風酢豚・カンジャジャン・チャンポン", cuisineZh: "旧式糖醋肉·干炸酱面·辣海鲜面",
+    image: "/img/jageumseong?e=🥡",
+    summary: "발곡역 상가 2층에 30년 있는 동네 중식당. 케찹 베이스의 옛날식 탕수육이 이 집을 찾는 이유고, 짬뽕은 해산물 채수라 국물이 맑고 얼큰하다. 재료가 떨어지면 일찍 닫고 화·수요일은 쉰다. 관광지 손님이 거의 없는 진짜 동네 집을 보고 싶으면 추천.",
+    summaryEn: "Thirty years on the second floor of a shopping block by Balgok Station. People come for the old-fashioned ketchup-based sweet-and-sour pork; the jjamppong runs on a seafood stock, clear and hot. Closes early when ingredients run out; shut Tuesdays and Wednesdays. Almost no tourist traffic — a genuinely local table.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🍢 분식 회차 (2026-07-26) — 3곳 추가 (이전에는 0곳이었다)
+  //
+  // 이번 회차의 핵심은 개별 가게가 아니라 **의정부제일시장 떡볶이 골목**이다.
+  //   경기도 공식 뉴스포털이 "40년 전통시장에서 맛보는 추억의 떡볶이"로 기사를 냈고,
+  //   서울 신당동과 견줄 만하다는 표현까지 나온다. 시장 항목(id 1379)에도 반영했다.
+  //   외국인에게 분식은 값이 싸고 혼자 먹기 쉬워 진입 장벽이 가장 낮은 갈래다.
+  //
+  // ⚠️ 넣지 않은 후보:
+  //   · 섹시한떡볶이 의정부점 — 프랜차이즈 지점이라 이 앱이 따로 줄 정보가 없다
+  //   · 죠스떡볶이·우리할매떡볶이 의정부점 — 같은 이유
+  //   · 모르겐(즉석떡볶이)·미니분식·달떡볶이 중앙점 — 근거가 한 곳뿐
+  //
+  // ⚠️ 쌍둥이네의 '전통 연수'는 자료가 엇갈린다(20년 / 50년). 숫자를 적지 않았다.
+  //    같은 이름의 가게가 압구정 신사시장에도 있어 검색할 때 주의.
+  { id: 1407, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+    name: "쌍둥이네", nameEn: "Ssangdungine", nameJa: "サンドゥンイネ", nameZh: "双胞胎家",
+    cuisine: "떡볶이, 순대, 튀김", cuisineEn: "Tteokbokki, sundae, fritters", cuisineJa: "トッポッキ・スンデ・天ぷら", cuisineZh: "炒年糕·血肠·天妇罗",
+    image: "/img/ssangdungine?e=🍢",
+    summary: "제일시장 떡볶이 골목에서 가장 이름이 오르내리는 집. 떡볶이 한 접시가 4천 원대라 혼자 들러 서서 먹기 좋고, 순대·튀김을 같이 시키는 게 이 골목 방식이다. 시장 안 서46호라 처음이면 상인에게 물어보면 바로 알려 준다. 추천.",
+    summaryEn: "The most-named stall in the market's tteokbokki alley. A plate runs about 4,000 won, so it's an easy solo stop — order sundae and fritters alongside, the way the alley does it. It's stall 46 on the west side; any vendor can point you there.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1408, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+    name: "먹거리장터", nameEn: "Meokgeori Jangteo", nameJa: "モッコリチャント", nameZh: "美食集市",
+    cuisine: "쌀떡볶이, 김밥, 순대", cuisineEn: "Rice-cake tteokbokki, gimbap, sundae", cuisineJa: "米トッポッキ・キンパ・スンデ", cuisineZh: "米年糕炒年糕·紫菜卷饭·血肠",
+    image: "/img/meokgeori?e=🍢",
+    summary: "제일시장 안, 떡볶이와 김밥 같은 기본 분식만 하는 집. 밀떡이 아닌 쌀떡을 써서 씹는 맛이 묵직하다. 여러 가지 시켜 나눠 먹기 좋아 추천. 화요일은 쉰다.",
+    summaryEn: "Inside Jeil Market, sticking to the basics — tteokbokki and gimbap. Made with rice cakes rather than wheat ones, so the chew is heavier. Good for ordering a few things to share. Closed Tuesdays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1409, grade: "green", region: "의정부", category: "food", solo: true, spice: 1,
+    name: "제일푸드", nameEn: "Jeil Food", nameJa: "チェイルフード", nameZh: "第一食品",
+    cuisine: "짜장떡볶이, 떡볶이", cuisineEn: "Black-bean tteokbokki & classic tteokbokki", cuisineJa: "ジャジャントッポッキ・トッポッキ", cuisineZh: "炸酱炒年糕·炒年糕",
+    image: "/img/jeilfood?e=🍢",
+    summary: "제일시장 안에서 **짜장떡볶이**를 하는 집. 빨간 떡볶이가 매워 못 먹는 사람에게 특히 추천 — 짜장 쪽은 달달해서 아이도 먹는다. 두 가지를 반반으로 시키는 손님이 많고, 밀떡과 쌀떡이 섞여 나온다. 사장님 부부가 지킨다.",
+    summaryEn: "The stall in Jeil Market that does **black-bean tteokbokki** — the one to point at if the red kind is too hot for you, since the jjajang version is sweet enough for children. Many order half-and-half; the rice cakes come mixed, wheat and rice. Run by the owner couple.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
