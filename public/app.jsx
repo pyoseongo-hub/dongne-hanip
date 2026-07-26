@@ -862,11 +862,26 @@ function BlogSplitChips({ r, lang }) {
 }
 
 // 다국어 필드 선택: nameJa/nameZh처럼 언어별 필드가 있으면 쓰고, 없으면 영어→한국어 순으로 대체
+// 언어별로 어떤 칸을 읽을지. 예: lang="ja" → summaryJa
+// ⚠️ 2026-07-26 이전에는 **일본어·중국어·영어 세 칸만** 있었다. 그래서 앱은 12개 언어인데
+//    스페인어·태국어 등 7개는 번역을 넣을 자리조차 없어 무조건 영어로 떨어졌다.
+//    (사용자 지적으로 발견 — "언어 서비스 숫자만큼 할 수 있나")
+//    이제 12개 언어 모두 자기 칸을 가진다. 번역이 없으면 예전처럼 영어로 내려간다.
+const LANG_SUFFIX = {
+  ko: "", en: "En", ja: "Ja", zh: "Zh", zhTW: "ZhTW",
+  es: "Es", fr: "Fr", de: "De", vi: "Vi", th: "Th", ru: "Ru", id: "Id",
+};
 function loc(obj, field, lang) {
   if (!obj) return "";
   if (lang === "ko") return obj[field];
-  const suffix = lang === "ja" ? "Ja" : lang === "zh" || lang === "zhTW" ? "Zh" : "En";
-  return obj[field + suffix] || obj[field + "En"] || obj[field];
+  const suffix = LANG_SUFFIX[lang] || "En";
+  return (
+    obj[field + suffix] ||
+    // 번체(zhTW) 번역이 없으면 간체(Zh)가 그나마 가장 가깝다 — 영어보다 낫다
+    (lang === "zhTW" ? obj[field + "Zh"] : null) ||
+    obj[field + "En"] ||
+    obj[field]
+  );
 }
 
 // 처음 열 때 휴대폰/브라우저의 언어를 자동 감지 (직접 바꾼 언어는 기억)

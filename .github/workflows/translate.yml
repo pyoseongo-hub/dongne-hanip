@@ -6,7 +6,9 @@
 #
 # 준비물(딱 한 번): Settings → Secrets and variables → Actions → New repository secret
 #   이름 DEEPL_API_KEY, 값은 deepl.com/pro-api 무료 플랜에서 받은 키
-#   ※ 무료 한도 월 50만 자. 이 작업은 ja+zh 합쳐 약 20만 자라 **전부 무료 범위**다.
+#   ※ 무료 한도 월 50만 자. 10개 언어를 다 채우면 약 996,000자라
+#     **한 달에 50만 자씩 두 번 나눠 돌리면 무료로 완성**된다.
+#   ⚠️ 태국어·베트남어는 DeepL Pro 전용이라 무료로는 안 된다. 그 둘만 건너뛰고 진행된다.
 #
 # 실행: Actions 탭 → "Translate summaries" → Run workflow
 #   apply를 끄면(기본) 맛보기 3개만 번역해 품질을 보여준다. 처음엔 끈 채로 볼 것.
@@ -25,7 +27,7 @@ on:
         required: false
         default: ""
       lang:
-        description: "한 언어만 하려면 ja 또는 zh (비우면 둘 다)"
+        description: "한 언어만 하려면: ja zh zhtw es fr de ru id vi th (비우면 전부)"
         required: false
         default: ""
       branch:
