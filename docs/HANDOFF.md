@@ -522,8 +522,14 @@
 >      (호원동 맛쪼아에 MBCNEWS 619만·KBC 뉴스 51만이 잡혀 레드 후보로 잘못 올라온 적 있음).
 >    - 협찬 판별은 이미 있던 `server/blog-ads.js`(`isSponsoredPost`)를 그대로 쓴다 →
 >      `blogOrganic`(협찬 제외) / `blogTotal`(광고 포함)로 갈라 레드·그린에 각각 물린다.
->    - 실행: `NAVER_CLIENT_ID=.. NAVER_CLIENT_SECRET=.. KAKAO_REST_API_KEY=.. node scripts/regrade.mjs`
+>    - 실행: `NAVER_CLIENT_ID=.. NAVER_CLIENT_SECRET=.. node scripts/regrade.mjs`
 >      (보기만) / `--apply`(seed.js 수정) / `--region 의정부,신곡동`(범위 좁히기).
+>    - ⚠️ **카카오(다음)는 쓰지 않는다 (2026-07-25 사용자 확인)** — 다음 블로그 서비스가 종료됐다.
+>      **블로그 근거는 네이버 하나로만** 모은다. 등록할 Secret은 `NAVER_CLIENT_ID`·`NAVER_CLIENT_SECRET`
+>      **2개뿐**. `server/kakao.js` 코드는 지우지 않고 남겨 뒀다 — 키가 없으면 호출 자체를 안 하고,
+>      서버·regrade 모두 네이버·카카오를 각각 따로 확인하므로 **네이버만 있어도 정상 동작한다.**
+>      💡 문턱값(그린 전체 20+ 등)은 원래 네이버+다음 합산을 염두에 둔 값이라, 네이버 단독 집계로
+>      돌려 본 뒤 분포가 이상하면 `THRESHOLDS`를 조정할 것.
 >    - ⚠️ **아직 못 돌렸다**: 이 세션 환경엔 네이버·카카오 키가 없고 **GitHub Secrets에도 없다**
 >      (Secrets엔 YOUTUBE_API_KEY·GOOGLE_PLACES_API_KEY만 있음). 키는 Render 대시보드에만 있다.
 >      또 의정부 42곳 중 유튜브 수집분은 오뎅식당 1곳뿐이라 레드 판정 자체가 아직 불가능하다.

@@ -37,10 +37,16 @@ const APPLY = args.includes("--apply");
 const regionArg = args.includes("--region") ? args[args.indexOf("--region") + 1] : null;
 const regions = regionArg ? regionArg.split(",").map((s) => s.trim()) : null;
 
+// ⚠️ 카카오(다음)는 블로그 서비스 종료로 쓰지 않는다(2026-07-25 사용자 확인).
+//    네이버 키 2개(NAVER_CLIENT_ID·NAVER_CLIENT_SECRET)만 있으면 정상 동작한다.
 if (!naverConfigured() && !kakaoConfigured()) {
-  console.error("❌ 블로그 검색 키가 없습니다 (NAVER_CLIENT_ID/SECRET 또는 KAKAO_REST_API_KEY).");
-  console.error("   등급은 블로그 언급 수가 있어야 정해집니다. 키를 넣고 다시 실행해 주세요.");
+  console.error("❌ 블로그 검색 키가 없습니다. NAVER_CLIENT_ID 와 NAVER_CLIENT_SECRET 를 넣어 주세요.");
+  console.error("   등급의 그린·블랙은 블로그 언급 수가 유일한 기준이라 이게 없으면 판정할 수 없습니다.");
+  console.error("   (카카오는 다음 블로그 서비스 종료로 쓰지 않습니다.)");
   process.exit(1);
+}
+if (naverConfigured() && !kakaoConfigured()) {
+  console.log("네이버만으로 집계합니다 (카카오는 다음 블로그 종료로 미사용).\n");
 }
 
 let ytData = {};
