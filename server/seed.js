@@ -19067,32 +19067,32 @@ export const SEED_RESTAURANTS = [
   //  ⚠️ 등급(레드·그린·블랙)은 주지 않는다 — 블로그·유튜브 언급으로 줄 세우는 기준이
   //     프랜차이즈 매장에는 의미가 없다. 지도로 찾아가는 용도다.
   //  ⚠️ 주소는 저장하지 않는다. 앱은 '이름 + 동네'로 네이버 지도를 검색하므로 그게 더 정확하다.
-  { id: 1372, region: "의정부동", category: "oliveyoung", name: "올리브영 의정부역점", nameEn: "Olive Young Uijeongbu Station", nameJa: "オリーブヤング 議政府駅店", nameZh: "Olive Young 议政府站店",
+  { id: 1372, grade: "green", region: "의정부동", category: "oliveyoung", name: "올리브영 의정부역점", nameEn: "Olive Young Uijeongbu Station", nameJa: "オリーブヤング 議政府駅店", nameZh: "Olive Young 议政府站店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-uijeongbu-station?e=💄",
     summary: "의정부역 바로 앞. K-뷰티 제품을 한자리에서 살 수 있는 국내 최대 화장품 편집숍이다.",
     summaryEn: "Right by Uijeongbu Station — Korea's biggest beauty chain, the easiest one-stop for K-beauty products.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1373, region: "의정부동", category: "oliveyoung", name: "올리브영 의정부중앙로점", nameEn: "Olive Young Uijeongbu Jungang-ro", nameJa: "オリーブヤング 議政府中央路店", nameZh: "Olive Young 议政府中央路店",
+  { id: 1373, grade: "green", region: "의정부동", category: "oliveyoung", name: "올리브영 의정부중앙로점", nameEn: "Olive Young Uijeongbu Jungang-ro", nameJa: "オリーブヤング 議政府中央路店", nameZh: "Olive Young 议政府中央路店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-jungangro?e=💄",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1374, region: "민락동(의정부)", category: "oliveyoung", name: "올리브영 의정부민락점", nameEn: "Olive Young Uijeongbu Millak", nameJa: "オリーブヤング 議政府民楽店", nameZh: "Olive Young 议政府民乐店",
+  { id: 1374, grade: "green", region: "민락동(의정부)", category: "oliveyoung", name: "올리브영 의정부민락점", nameEn: "Olive Young Uijeongbu Millak", nameJa: "オリーブヤング 議政府民楽店", nameZh: "Olive Young 议政府民乐店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-millak?e=💄",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1375, region: "금오동", category: "oliveyoung", name: "올리브영 의정부금오점", nameEn: "Olive Young Uijeongbu Geumo", nameJa: "オリーブヤング 議政府金梧店", nameZh: "Olive Young 议政府金梧店",
+  { id: 1375, grade: "black", region: "금오동", category: "oliveyoung", name: "올리브영 의정부금오점", nameEn: "Olive Young Uijeongbu Geumo", nameJa: "オリーブヤング 議政府金梧店", nameZh: "Olive Young 议政府金梧店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-geumo?e=💄",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1376, region: "금오동", category: "oliveyoung", name: "올리브영 홈플러스의정부점", nameEn: "Olive Young Homeplus Uijeongbu", nameJa: "オリーブヤング ホームプラス議政府店", nameZh: "Olive Young 家乐福议政府店",
+  { id: 1376, grade: "green", region: "금오동", category: "oliveyoung", name: "올리브영 홈플러스의정부점", nameEn: "Olive Young Homeplus Uijeongbu", nameJa: "オリーブヤング ホームプラス議政府店", nameZh: "Olive Young 家乐福议政府店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-homeplus?e=💄",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // 다이소는 지점명을 확실히 확인한 두 곳만 넣었다. 의정부에 지점이 더 있지만
   // 정확한 지점명을 못 찾아 추측으로 넣지 않았다 (§6-6과 같은 원칙 — 틀리면 손님이 헛걸음한다).
-  { id: 1377, region: "의정부동", category: "daiso", name: "다이소 의정부역점", nameEn: "Daiso Uijeongbu Station", nameJa: "ダイソー 議政府駅店", nameZh: "大创 议政府站店",
+  { id: 1377, grade: "green", region: "의정부동", category: "daiso", name: "다이소 의정부역점", nameEn: "Daiso Uijeongbu Station", nameJa: "ダイソー 議政府駅店", nameZh: "大创 议政府站店",
     cuisine: "생활용품 균일가 매장", cuisineEn: "Variety & household goods store", cuisineJa: "生活雑貨・均一ショップ", cuisineZh: "生活用品均一价店", image: "/img/daiso-station?e=🛍️",
     summary: "의정부역 앞 광장타워. 여행 중 빠뜨린 물건을 싸게 채우기 좋고, 한국 과자·문구 기념품도 여기서 많이 산다.",
     summaryEn: "In the tower by Uijeongbu Station — cheap travel essentials, and where many pick up Korean snacks and stationery souvenirs.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1378, region: "민락동(의정부)", category: "daiso", name: "다이소 의정부민락점", nameEn: "Daiso Uijeongbu Millak", nameJa: "ダイソー 議政府民楽店", nameZh: "大创 议政府民乐店",
+  { id: 1378, grade: "green", region: "민락동(의정부)", category: "daiso", name: "다이소 의정부민락점", nameEn: "Daiso Uijeongbu Millak", nameJa: "ダイソー 議政府民楽店", nameZh: "大创 议政府民乐店",
     cuisine: "생활용품 균일가 매장", cuisineEn: "Variety & household goods store", cuisineJa: "生活雑貨・均一ショップ", cuisineZh: "生活用品均一价店", image: "/img/daiso-millak?e=🛍️",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
@@ -19102,7 +19102,7 @@ export const SEED_RESTAURANTS = [
   //           → 정원·통창·노을처럼 **사진이 남는 요소**가 확인된 곳만 넣는다.
   //           category는 dessert(디저트·카페)로 두고 themes에 prettycafe를 단다.
   //           그래야 '디저트·카페' 탭에도 나오고 '예쁜카페' 테마에도 걸린다.
-  { id: 1379, grade: "green", region: "의정부동", category: "market", name: "의정부제일시장", nameEn: "Uijeongbu Jeil Market", nameJa: "議政府第一市場", nameZh: "议政府第一市场",
+  { id: 1379, grade: "red", region: "의정부동", category: "market", name: "의정부제일시장", nameEn: "Uijeongbu Jeil Market", nameJa: "議政府第一市場", nameZh: "议政府第一市场",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", image: "/img/uijeongbu-jeil-market?e=🏮",
     // 📌 보강(2026-07-26, 분식 회차): 경기도 공식 뉴스포털이 "40년 전통시장에서 맛보는
     //    추억의 떡볶이"로 이 시장의 **떡볶이 골목**을 다뤘다. 서울 신당동과 견주는 표현까지 나온다.
@@ -19119,7 +19119,7 @@ export const SEED_RESTAURANTS = [
     summaryJa: "道峰山・北漢山の登山口にある屋外ベーカリーカフェ。松林と渓流のある広い庭園を2・3階の大きな窓から見下ろせる。",
     summaryZh: "位于道峰山·北汉山环山路入口的户外烘焙咖啡厅。松林与溪水环绕的宽阔花园，可从二三层通透落地窗俯瞰。",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1381, grade: "green", region: "장암동", category: "dessert", themes: ["prettycafe"], name: "파크프리베", nameEn: "Parc Prive", nameJa: "パルクプリベ", nameZh: "Parc Prive",
+  { id: 1381, grade: "red", region: "장암동", category: "dessert", themes: ["prettycafe"], name: "파크프리베", nameEn: "Parc Prive", nameJa: "パルクプリベ", nameZh: "Parc Prive",
     cuisine: "정원 대형카페, 디저트", cuisineEn: "Large garden cafe & desserts", cuisineJa: "庭園大型カフェ・デザート", cuisineZh: "花园大型咖啡厅·甜点", image: "/img/parc-prive?e=🌸",
     summary: "장암역 쪽 대형 정원 카페. 카페 소유의 넓은 정원을 산책할 수 있고 조랑말도 있다. 노을 질 때 사진이 특히 잘 나온다. 1층은 카페, 2층은 이탈리안 레스토랑.",
     summaryEn: "A large garden cafe near Jangam Station — walk its own wide grounds, meet the ponies, and catch the sunset. Cafe downstairs, Italian restaurant upstairs.",
@@ -19514,7 +19514,7 @@ export const SEED_RESTAURANTS = [
     summaryEn: "The kalguksu name that comes up most often in Singok-dong — a generous load of mussels makes the broth clean and briny, and multigrain rice comes with it.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 📌 동네 미확인 — 주소 시민로122번길 45까지 확인. 시 대표 칩에 넣고 나중에 옮긴다.
-  { id: 1402, grade: "green", region: "의정부동", category: "food",
+  { id: 1402, grade: "black", region: "의정부동", category: "food",
     name: "김해자손칼국수", nameEn: "Kim Hae-ja Son Kalguksu", nameJa: "キムヘジャ 手打ちカルグクス", nameZh: "金海子手工刀切面",
     cuisine: "바지락칼국수, 손만두", cuisineEn: "Clam kalguksu & hand-made dumplings", cuisineJa: "アサリカルグクス・手作り餃子", cuisineZh: "蛤蜊刀切面·手工饺子",
     image: "/img/kimhaeja?e=🥟",
@@ -19582,7 +19582,7 @@ export const SEED_RESTAURANTS = [
   //
   // ⚠️ 쌍둥이네의 '전통 연수'는 자료가 엇갈린다(20년 / 50년). 숫자를 적지 않았다.
   //    같은 이름의 가게가 압구정 신사시장에도 있어 검색할 때 주의.
-  { id: 1407, grade: "green", region: "의정부동", category: "food", solo: true, spice: 2,
+  { id: 1407, grade: "red", region: "의정부동", category: "food", solo: true, spice: 2,
     name: "쌍둥이네", nameEn: "Ssangdungine", nameJa: "サンドゥンイネ", nameZh: "双胞胎家",
     cuisine: "떡볶이, 순대, 튀김", cuisineEn: "Tteokbokki, sundae, fritters", cuisineJa: "トッポッキ・スンデ・天ぷら", cuisineZh: "炒年糕·血肠·天妇罗",
     image: "/img/ssangdungine?e=🍢",
@@ -19648,7 +19648,7 @@ export const SEED_RESTAURANTS = [
     summary: "통닭골목 안쪽에서 가장 자주 이름이 불리는 통닭집 가운데 하나. 후라이드를 시키면 똥집과 마늘 튀김까지 같이 나오고, 한 마리 양이 많아 둘이 다 먹기 어려울 정도다. 여럿이 나눠 먹을 거면 추천. 화요일은 쉰다.",
     summaryEn: "One of the alley's most-named fry houses. Order the plain fried and gizzards and fried garlic arrive with it; a single bird is big enough that two people struggle to finish. Best shared. Closed Tuesdays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1412, grade: "green", region: "의정부동", category: "food",
+  { id: 1412, grade: "red", region: "의정부동", category: "food",
     name: "장가네통닭", nameEn: "Janggane Tongdak", nameJa: "チャンガネ トンダク", nameZh: "张家炸整鸡",
     cuisine: "마늘통닭", cuisineEn: "Garlic whole fried chicken", cuisineJa: "ニンニク丸鶏唐揚げ", cuisineZh: "蒜香炸整鸡",
     image: "/img/janggane?e=🍗",
@@ -19676,7 +19676,7 @@ export const SEED_RESTAURANTS = [
     summary: "가능동 구도심 주택가 골목에 40년 넘게 있는 노포. 삶은 돼지고기를 김치·쌈에 싸 먹는 보쌈정식 한 상이 나오고 된장찌개가 함께 붙는다. **매운 음식이 힘든 손님에게 특히 추천** — 고기 자체는 안 맵다. 주차장이 없어 걸어가는 게 편하다.",
     summaryEn: "Forty-plus years in a residential back lane of the old town. A full bossam set — boiled pork you wrap in kimchi and leaves — arrives with a soybean stew on the side. **A good answer if chili has been wearing you down**: the pork itself isn't spicy at all. No car park, so come on foot.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1414, grade: "green", region: "의정부동", category: "food",
+  { id: 1414, grade: "black", region: "의정부동", category: "food",
     name: "족대장", nameEn: "Jokdaejang", nameJa: "チョクデジャン", nameZh: "猪蹄大将",
     cuisine: "족발, 닭발편육", cuisineEn: "Jokbal & pressed chicken-feet terrine", cuisineJa: "豚足・鶏足の煮こごり", cuisineZh: "猪蹄·鸡爪冻肉",
     image: "/img/jokdaejang?e=🥩",
@@ -19734,7 +19734,7 @@ export const SEED_RESTAURANTS = [
   //
   // ⚠️ 넣지 않은 후보: 루나브루·만스에스테이트·카페 시칠리아·카페 란떼·사무소·
   //    토스트커피하우스·투하츠 베이커리 — 근거가 다이닝코드나 SNS 한 곳뿐이다.
-  { id: 1418, grade: "green", region: "산곡동", category: "dessert", themes: ["prettycafe"],
+  { id: 1418, grade: "red", region: "산곡동", category: "dessert", themes: ["prettycafe"],
     name: "아나키아", nameEn: "Anakia", nameJa: "アナキア", nameZh: "Anakia 咖啡",
     cuisine: "대형 베이커리 카페", cuisineEn: "Large bakery cafe", cuisineJa: "大型ベーカリーカフェ", cuisineZh: "大型烘焙咖啡厅",
     image: "/img/anakia?e=🌸",
@@ -19757,7 +19757,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ⚠️ '이가네제빵소'와 '빵이가'는 **다른 집이다.** 이름이 비슷해 섞기 쉽다.
   //    이가네제빵소 = 태평로 30 / 빵이가 = 부용로 105.
-  { id: 1421, grade: "green", region: "의정부동", category: "dessert",
+  { id: 1421, grade: "black", region: "의정부동", category: "dessert",
     name: "이가네제빵소", nameEn: "Igane Bakery", nameJa: "イガネ製パン所", nameZh: "李家面包坊",
     cuisine: "동네 빵집", cuisineEn: "Neighbourhood bakery", cuisineJa: "町のパン屋", cuisineZh: "街坊面包店",
     image: "/img/igane?e=🍞",
@@ -19892,7 +19892,7 @@ export const SEED_RESTAURANTS = [
     summary: "자일동에서 만두로 이름난 집. 매일 손으로 빚은 만두를 얼큰한 전골에 넣어 내고, 고기·김치·새우만두를 따로 살 수도 있다. 감자전을 곁들이는 손님이 많다. **가게 옆에 24시간 무인매장이 있어** 문 닫은 뒤에도 만두를 사 갈 수 있다. 추천.",
     summaryEn: "The dumpling name in Jail-dong. Folded by hand every day and dropped into a spicy hot pot, with pork, kimchi and shrimp versions sold separately; most tables add a potato pancake. **There's a 24-hour unmanned shop next door**, so you can buy dumplings after closing.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1432, grade: "green", region: "자일동", category: "food",
+  { id: 1432, grade: "black", region: "자일동", category: "food",
     name: "자일농장가든", nameEn: "Jail Farm Garden", nameJa: "チャイル農場ガーデン", nameZh: "自逸农场花园",
     cuisine: "오리 능이백숙, 닭볶음탕", cuisineEn: "Duck & neungi-mushroom soup, spicy braised chicken", cuisineJa: "鴨のヌンイ茸白熟・タットリタン", cuisineZh: "鸭肉能异菇汤·辣炒鸡",
     image: "/img/jail-farm?e=🦆",
@@ -19990,7 +19990,7 @@ export const SEED_RESTAURANTS = [
     summary: "패티를 100% 소고기로 쓰는 수제버거집. 프랜차이즈 버거와 값이 크게 다르지 않은데 굽는 정도가 달라서, 한국에서 버거를 먹을 일이 생기면 여기를 추천. 혼자 먹기도 편하다.",
     summaryEn: "A burger shop working with 100% beef patties. Priced close to the chains but cooked to a different standard — the one to pick if a burger day happens in Korea. Easy to eat alone.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1442, grade: "green", region: "의정부동", category: "dessert", solo: true,
+  { id: 1442, grade: "black", region: "의정부동", category: "dessert", solo: true,
     name: "달코소미 샌드위치", nameEn: "Dalkosomi Sandwich", nameJa: "タルコソミ サンドイッチ", nameZh: "Dalkosomi 三明治",
     cuisine: "샌드위치", cuisineEn: "Sandwiches", cuisineJa: "サンドイッチ", cuisineZh: "三明治",
     image: "/img/dalkosomi?e=🥪",
