@@ -6,6 +6,10 @@ node_modules/
 
 # API 응답 캐시 (자동 생성됨)
 data/
+# 🔎 발굴 후보 목록은 예외로 남긴다 (2026-07-26).
+#    다음 세션이 "무엇이 후보였고 무엇을 왜 안 넣었는지"를 알아야 같은 곳을 두 번 조사하지 않는다.
+#    discover-local 워크플로가 커밋하려는데 data/가 무시돼 실패했다 — 그래서 예외를 뚫었다.
+!data/candidates-*.json
 
 # 빌드 결과물 (npm start 때 app.jsx에서 자동 생성됨)
 public/app.js

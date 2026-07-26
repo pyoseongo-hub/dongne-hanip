@@ -198,6 +198,12 @@ if (WITH_BLOG) {
       c.nameTotal = b.total;
       c.specificity = b.total > 0 ? c.blogCount / b.total : null;
       c.nameTooCommon = c.specificity != null && c.specificity < 0.05;
+      // ⚠️ 특이도가 100%를 넘는 값이 나온다(2026-07-26 실측: 청사골 숯불 돼지왕갈비 20540%).
+      //    시 이름을 더했는데 결과가 더 많아지는 건 논리적으로 불가능하니, **네이버의 total이
+      //    낱말이 여러 개인 검색어에서 추정치라 믿을 수 없다**는 뜻이다. 낮은 쪽(0.5~4%)은
+      //    흔한 낱말을 정확히 걸러 냈으므로 **이 지표는 '아래를 자르는 데만' 쓴다.**
+      //    높은 값은 순위 근거로 삼지 않는다.
+      if (c.specificity != null && c.specificity > 1) c.specificityNoisy = true;
     } catch { c.blogCount = c.blogCount ?? null; }
     if ((i + 1) % 25 === 0) console.log(`   ${i + 1} / ${list.length}`);
     await sleep(120);
