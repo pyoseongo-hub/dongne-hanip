@@ -2454,6 +2454,11 @@ function VideoChip({ video, featured }) {
             {subs && (
               <span className="shrink-0" style={{ fontSize: 10, fontWeight: 700, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 999, padding: "1px 7px", fontFamily: "'Noto Sans KR', sans-serif" }}>👤 {subs}</span>
             )}
+            {/* 쇼츠 표시 (2026-07-26) — 저장된 영상의 65%가 쇼츠라, 눌렀을 때 30초 세로 영상인 걸
+                미리 알 수 있게 한다. 'Shorts'는 유튜브의 정식 제품명이라 12개 언어 모두 그대로 쓴다. */}
+            {video.isShorts && (
+              <span className="shrink-0" style={{ fontSize: 9.5, fontWeight: 700, color: COLORS.gray, background: COLORS.soft, borderRadius: 999, padding: "1px 6px", fontFamily: "'Noto Sans KR', sans-serif" }}>Shorts</span>
+            )}
           </div>
         )}
         <div style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.title}</div>
