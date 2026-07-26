@@ -18765,12 +18765,16 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1313, grade: "green", region: "의정부동", category: "food", name: "육삼식당 의정부역점", nameEn: "Yuksam Sikdang Uijeongbu Station", nameJa: "ユクサム食堂 議政府駅店", nameZh: "肉三食堂 议政府站店",
     cuisine: "삼겹살, 한우", cuisineEn: "Pork belly & Korean beef", cuisineJa: "サムギョプサル・韓牛", cuisineZh: "五花肉·韩牛", image: "/img/yuksam?e=🥩",
+    summary: "삼겹살과 한우를 한 상에서 고를 수 있는 집. 일행끼리 먹고 싶은 게 갈릴 때 편해서 추천.",
+    summaryEn: "Pork belly and Korean beef on one menu — an easy pick when your group wants different things.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ⚫ 강등(2026-07-25 재검증, red→black): 실버 3곳으로 봤던 게 전부 이 가게 영상이 아니었다.
   //    이희태 "삼겹살 상대법"(일반 영상) · 미니로운생활 "태양슈퍼 리뷰"(다른 가게) ·
   //    살림연구소 "마트 삼겹살 고르는 법". 상호가 제목에 들어간 영상은 0곳이라 원래 등급으로 되돌린다.
   { id: 1314, grade: "green", region: "의정부동", category: "food", name: "의정부냉삼슈퍼", nameEn: "Uijeongbu Naengsam Super", nameJa: "議政府冷サムスーパー", nameZh: "议政府冷冻五花肉超市",
     cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/naengsam-super?e=🥩",
+    summary: "얇게 언 삼겹살을 불판에 올려 먹는 옛날식 고깃집. 한국에서 '냉삼'이라 부르는 그 방식이라 추천.",
+    summaryEn: "Old-school 'naengsam' — thin frozen pork belly grilled at your table, the way Koreans have eaten it for decades.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 가능동 ──
@@ -18781,9 +18785,13 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1316, grade: "green", region: "가능동", category: "food", name: "정이네솥뚜껑삼겹살", nameEn: "Jeongine Sotttukkeong Samgyeopsal", nameJa: "ジョンイネ 釜蓋サムギョプサル", nameZh: "正伊家锅盖五花肉",
     cuisine: "솥뚜껑 삼겹살", cuisineEn: "Cauldron-lid pork belly", cuisineJa: "釜蓋サムギョプサル", cuisineZh: "锅盖五花肉", image: "/img/jeongine?e=🥩",
+    summary: "가마솥 뚜껑을 뒤집어 불판으로 쓰는 집. 기름이 가장자리로 흘러내려 고기가 눅눅해지지 않는다. 의정부에서 이 방식으로는 언급이 많은 편이라 추천.",
+    summaryEn: "Pork belly grilled on an upturned cast-iron cauldron lid, so the fat runs off to the rim — one of the better-known places in town for it.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1317, grade: "black", region: "가능동", category: "food", name: "철뚝집 가능역점", nameEn: "Cheolttukjip Ganeung Station", nameJa: "チョルトゥクチプ 可能駅店", nameZh: "铁道家 可能站店",
     cuisine: "냉동삼겹살", cuisineEn: "Frozen pork belly", cuisineJa: "冷凍サムギョプサル", cuisineZh: "冷冻五花肉", image: "/img/cheolttuk?e=🥩",
+    summary: "냉동 삼겹살을 내는 가능역 쪽 고깃집. 아직 인터넷에 남은 이야기는 적다.",
+    summaryEn: "A frozen pork-belly grill near Ganeung Station; still little written about it online.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 녹양동 ──
@@ -18806,11 +18814,15 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1321, grade: "green", region: "호원동", category: "food", name: "한모임", nameEn: "Hanmoim", nameJa: "ハンモイム", nameZh: "韩聚",
     cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/hanmoim?e=🥩",
+    summary: "정육 코너에서 고기를 직접 고른 뒤 자리에서 구워 먹는 정육식당. 고기값과 상차림값을 따로 받는 방식이라 추천.",
+    summaryEn: "A butcher-shop grill: pick your cut at the counter, then cook it at your table. Meat and table service are billed separately.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 장암동 ──
   { id: 1322, grade: "green", region: "장암동", category: "food", name: "한마음정육식당 장암점", nameEn: "Hanmaeum Jeongyuk Sikdang Jangam", nameJa: "ハンマウム精肉食堂 長岩店", nameZh: "同心肉铺食堂 长岩店",
     cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/hanmaeum-jangam?e=🥩",
+    summary: "고기를 직접 골라 자리에서 굽는 정육식당. 장암동 쪽에서 언급이 꾸준한 편이라 추천.",
+    summaryEn: "Pick-your-own-cut butcher grill, a steady name around Jangam-dong.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 신곡동 ──
@@ -18835,6 +18847,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1326, grade: "green", region: "금오동", category: "food", name: "의정부고기삼겹 금오점", nameEn: "Uijeongbu Gogi Samgyeop Geumo", nameJa: "議政府コギサムギョプ 金梧店", nameZh: "议政府肉五花 金梧店",
     cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", image: "/img/gogisamgyeop?e=🥩",
+    summary: "금오동 쪽 삼겹살집. 블로그에 자주 오르내리는 편이라 추천.",
+    summaryEn: "A pork-belly grill in Geumo-dong that comes up often in local blogs.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 용현동(의정부) ──
@@ -18848,9 +18862,13 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1328, grade: "black", region: "용현동(의정부)", category: "food", name: "대박골", nameEn: "Daebakgol", nameJa: "テバッコル", nameZh: "大发谷",
     cuisine: "참숯화로구이, 돼지갈비", cuisineEn: "Charcoal grill & pork ribs", cuisineJa: "炭火焼き・豚カルビ", cuisineZh: "炭火烤肉·猪排骨", image: "/img/daebakgol?e=🥩",
+    summary: "참숯 화로에 돼지갈비를 굽는 집. 다만 2024년 중반 뒤로 새 글이 보이지 않아, 가기 전에 문을 열었는지 확인하는 편이 좋다.",
+    summaryEn: "Charcoal-brazier pork ribs. Nothing new has been posted about it since mid-2024, so check it is still open before you go.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1329, grade: "green", region: "용현동(의정부)", category: "food", name: "용호갈비", nameEn: "Yongho Galbi", nameJa: "ヨンホカルビ", nameZh: "龙虎排骨",
     cuisine: "돼지갈비, 삼겹살", cuisineEn: "Pork ribs & pork belly", cuisineJa: "豚カルビ・サムギョプサル", cuisineZh: "猪排骨·五花肉", image: "/img/yonghogalbi?e=🥩",
+    summary: "돼지갈비와 삼겹살을 같이 하는 용현동 고깃집. 언급이 꾸준한 편이라 추천.",
+    summaryEn: "Pork ribs and pork belly side by side in Yonghyeon-dong, with steady local write-ups.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 민락동(의정부) ──
@@ -18869,12 +18887,18 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1332, grade: "black", region: "민락동(의정부)", category: "food", name: "싹쓰리솥뚜껑김치삼겹살 민락점", nameEn: "Ssaksseuri Sotttukkeong Kimchi Samgyeopsal Millak", nameJa: "サクスリ 釜蓋キムチサムギョプサル 民楽店", nameZh: "扫光锅盖泡菜五花肉 民乐店",
     cuisine: "김치삼겹살", cuisineEn: "Kimchi pork belly", cuisineJa: "キムチサムギョプサル", cuisineZh: "泡菜五花肉", image: "/img/ssaksseuri-millak?e=🥩",
+    summary: "솥뚜껑 불판에 김치와 삼겹살을 같이 굽는 집. 민락동 지점은 아직 남은 후기가 적다.",
+    summaryEn: "Kimchi grilled alongside pork belly on a cauldron-lid pan; this Millak-dong branch has few reviews so far.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1333, grade: "green", region: "민락동(의정부)", category: "food", name: "88로타리집", nameEn: "88 Rotary Jip", nameJa: "88ロータリー家", nameZh: "88环岛家",
     cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 5.0, image: "/img/88rotary?e=🥩",
+    summary: "민락동에서 삼겹살로 이름이 도는 집. 언급이 많은 편이라 추천.",
+    summaryEn: "A Millak-dong pork-belly house that comes up a lot in local write-ups.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1334, grade: "green", region: "민락동(의정부)", category: "food", name: "육터", nameEn: "Yukteo", nameJa: "ユクト", nameZh: "肉场",
     cuisine: "삼겹살", cuisineEn: "Samgyeopsal (pork belly)", cuisineJa: "サムギョプサル", cuisineZh: "五花肉", rating: 4.2, image: "/img/yukteo?e=🥩",
+    summary: "민락동 삼겹살집. 후기가 꾸준히 쌓이는 편이라 추천.",
+    summaryEn: "A Millak-dong pork-belly grill with reviews piling up steadily.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 고산동 ──
@@ -18899,6 +18923,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1338, grade: "green", region: "신곡동", category: "food", name: "숙이네 집밥", nameEn: "Sugine Jipbap", nameJa: "スギネ家庭料理", nameZh: "淑家家常饭",
     cuisine: "삼겹살, 백반", cuisineEn: "Pork belly & home-style set meal", cuisineJa: "サムギョプサル・定食", cuisineZh: "五花肉·家常套餐", image: "/img/sugine?e=🥩",
+    summary: "삼겹살과 백반을 같이 내는 신곡동 밥집. 고깃집치고 밥 한 끼 먹으러 가기 편해 추천.",
+    summaryEn: "Pork belly and home-style set meals under one roof in Singok-dong — a grill you can visit just to eat a proper meal.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1339, grade: "black", region: "의정부동", category: "food", name: "란이네삼겹살", nameEn: "Ranine Samgyeopsal", nameJa: "ラニネ サムギョプサル", nameZh: "兰家五花肉",
     cuisine: "삼겹살, 파김치", cuisineEn: "Pork belly with scallion kimchi", cuisineJa: "サムギョプサル・ネギキムチ", cuisineZh: "五花肉·葱泡菜", image: "/img/ranine?e=🥩",
@@ -18910,6 +18936,8 @@ export const SEED_RESTAURANTS = [
   //    redExempt로 레드 승격을 막아 둔다 — regrade.mjs가 나중에 다시 올리는 것도 함께 막힌다.
   { id: 1340, grade: "black", redExempt: true, region: "의정부동", category: "food", name: "엉터리생고기 의정부중앙점", nameEn: "Eongteori Saenggogi Uijeongbu Jungang", nameJa: "オントリ生肉 議政府中央店", nameZh: "本色鲜肉 议政府中央店",
     cuisine: "생삼겹살 무한리필", cuisineEn: "All-you-can-eat fresh pork belly", cuisineJa: "生サムギョプサル食べ放題", cuisineZh: "鲜五花肉自助", image: "/img/eongteori?e=🥩",
+    summary: "생삼겹살을 무한리필로 내는 체인점. 값을 정해 두고 배부르게 먹는 쪽이다.",
+    summaryEn: "An all-you-can-eat fresh pork-belly chain — one fixed price, eat your fill.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1341, grade: "green", region: "호원동", category: "food", name: "대원식당 (의정부)", nameEn: "Daewon Sikdang (Uijeongbu)", nameJa: "テウォン食堂(議政府)", nameZh: "大元食堂(议政府)",
     cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/daewon-ujb?e=🥩",
@@ -18918,9 +18946,13 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1342, grade: "black", region: "가능동", category: "food", name: "은비네생고기집", nameEn: "Eunbine Saenggogijip", nameJa: "ウンビネ生肉家", nameZh: "恩菲家鲜肉",
     cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", image: "/img/eunbine?e=🥩",
+    summary: "가능동 생삼겹살집. 2022년 뒤로 새 글이 없어 영업 중인지 먼저 확인하는 편이 좋다.",
+    summaryEn: "A fresh pork-belly grill in Ganeung-dong. Nothing has been posted about it since 2022, so check it is still open before making the trip.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1343, grade: "black", region: "가능동", category: "food", name: "대패상회 가능점", nameEn: "Daepae Sanghoe Ganeung", nameJa: "テペ商会 可能店", nameZh: "薄切商会 可能店",
     cuisine: "대패삼겹살", cuisineEn: "Shaved pork belly", cuisineJa: "薄切りサムギョプサル", cuisineZh: "薄切五花肉", image: "/img/daepae-ganeung?e=🥩",
+    summary: "대패로 민 듯 얇게 썬 삼겹살을 내는 집. 얇아서 금방 익고 여러 점 집어 먹기 좋다.",
+    summaryEn: "Daepae samgyeopsal — pork belly shaved paper-thin, so it cooks in seconds.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 삼겹살 3차: 사용자가 상호를 바로잡아 준 곳(제복이네 ✗ → 재복이네 ✓) + 같은 동오마을 한 곳 ──
@@ -18931,6 +18963,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1345, grade: "green", region: "신곡동", category: "food", name: "동오생고기", nameEn: "Dongo Saenggogi", nameJa: "トンオ生肉", nameZh: "东梧鲜肉",
     cuisine: "생삼겹살", cuisineEn: "Fresh pork belly", cuisineJa: "生サムギョプサル", cuisineZh: "鲜五花肉", rating: 4.3, image: "/img/dongo?e=🥩",
+    summary: "얼리지 않은 생삼겹살을 쓰는 신곡동 고깃집. 언급이 꾸준해 추천.",
+    summaryEn: "Unfrozen fresh pork belly in Singok-dong, with a steady trickle of local reviews.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 삼겹살 4차: 얇은 동네 메우기(2026-07-25). 고산동 1→5, 녹양동 1→2, 용현동 3→4.
@@ -18951,15 +18985,21 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1348, grade: "green", region: "고산동", category: "food", name: "한마음정육식당 의정부고산점", nameEn: "Hanmaeum Jeongyuk Sikdang Uijeongbu Gosan", nameJa: "ハンマウム精肉食堂 議政府高山店", nameZh: "同心肉铺食堂 议政府高山店",
     cuisine: "정육식당 삼겹살", cuisineEn: "Butcher-shop grill (pork belly)", cuisineJa: "精肉店サムギョプサル", cuisineZh: "肉铺式五花肉", image: "/img/hanmaeum-gosan?e=🥩",
+    summary: "고산동 쪽 정육식당. 고기를 직접 골라 자리에서 굽는 방식이라 추천.",
+    summaryEn: "A butcher-counter grill in Gosan-dong — choose your cut, grill it yourself.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 무한리필 체인이라 redExempt — 유튜브에 많이 나와도 '찾아갈 맛집'은 아니다(엉터리생고기와 같은 이유).
   { id: 1349, grade: "green", redExempt: true, region: "고산동", category: "food", name: "화로상회 의정부고산점", nameEn: "Hwaro Sanghoe Uijeongbu Gosan", nameJa: "火炉商会 議政府高山店", nameZh: "炭炉商会 议政府高山店",
     cuisine: "참숯 화로구이 무한리필", cuisineEn: "All-you-can-eat charcoal grill", cuisineJa: "炭火焼き食べ放題", cuisineZh: "炭火烤肉自助", image: "/img/hwaro-sanghoe?e=🥩",
+    summary: "참숯 화로에 굽는 무한리필집. 언급이 많은 편이라 고기를 실컷 먹고 싶으면 추천.",
+    summaryEn: "All-you-can-eat over a real charcoal brazier — widely written up, and the pick when you just want to keep grilling.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 녹양동 ──
   { id: 1350, grade: "black", region: "녹양동", category: "food", name: "싹쓰리솥뚜껑김치삼겹살 녹양점", nameEn: "Ssaksseuri Sotttukkeong Kimchi Samgyeopsal Nokyang", nameJa: "サクスリ 釜蓋キムチサムギョプサル 緑楊店", nameZh: "扫光锅盖泡菜五花肉 绿杨店",
     cuisine: "김치삼겹살", cuisineEn: "Kimchi pork belly", cuisineJa: "キムチサムギョプサル", cuisineZh: "泡菜五花肉", image: "/img/ssaksseuri-nokyang?e=🥩",
+    summary: "솥뚜껑 불판에 김치와 삼겹살을 같이 굽는 집의 녹양동 지점.",
+    summaryEn: "The Nogyang-dong branch of the cauldron-lid kimchi-and-pork-belly grill.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ── 용현동(의정부) ──
@@ -18980,6 +19020,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1353, grade: "black", region: "의정부동", category: "food", name: "최가네숯불왕갈비", nameEn: "Choeganae Sutbul Wang Galbi", nameJa: "チェガネ炭火王カルビ", nameZh: "崔家炭火王排骨",
     cuisine: "숯불 돼지갈비", cuisineEn: "Charcoal-grilled pork ribs", cuisineJa: "炭火豚カルビ", cuisineZh: "炭烤猪排骨", image: "/img/choeganae?e=🥩",
+    summary: "숯불에 굽는 돼지갈비집. 인터넷에 남은 이야기는 아직 많지 않다.",
+    summaryEn: "Charcoal-grilled pork ribs; not much has been written about it yet.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1354, grade: "green", region: "가능동", category: "food", name: "솔밭갈비", nameEn: "Solbat Galbi", nameJa: "ソルバッカルビ", nameZh: "松林排骨",
     cuisine: "숯불 돼지갈비, 이동갈비", cuisineEn: "Charcoal pork ribs & Idong-style ribs", cuisineJa: "炭火豚カルビ・二東カルビ", cuisineZh: "炭烤猪排骨·二东排骨", image: "/img/solbat-galbi?e=🥩",
@@ -18988,6 +19030,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1355, grade: "green", region: "금오동", category: "food", name: "왕가네숯불구이", nameEn: "Wangganae Sutbul Gui", nameJa: "ワンガネ炭火焼き", nameZh: "王家炭火烤肉",
     cuisine: "돼지갈비, 숯불갈비", cuisineEn: "Pork ribs & charcoal galbi", cuisineJa: "豚カルビ・炭火カルビ", cuisineZh: "猪排骨·炭烤排骨", image: "/img/wangganae?e=🥩",
+    summary: "금오동에서 숯불 갈비를 굽는 집. 언급이 꾸준히 이어져 추천.",
+    summaryEn: "Charcoal-grilled ribs in Geumo-dong, written up steadily over time.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1356, grade: "black", region: "고산동", category: "food", name: "고산수제갈비", nameEn: "Gosan Sujae Galbi", nameJa: "高山手作りカルビ", nameZh: "高山手工排骨",
     cuisine: "수제 돼지갈비", cuisineEn: "House-made pork ribs", cuisineJa: "自家製豚カルビ", cuisineZh: "手工猪排骨", image: "/img/gosan-galbi?e=🥩",
@@ -19011,9 +19055,13 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1359, grade: "green", region: "의정부동", category: "food", solo: true, name: "장수순대국", nameEn: "Jangsu Sundae-guk", nameJa: "長寿スンデクク", nameZh: "长寿血肠汤",
     cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", image: "/img/jangsu-sundae?e=🍲",
+    summary: "돼지 뼈를 오래 우린 국물에 순대와 머릿고기를 넣어 내는 순대국집. 혼자 앉아 한 그릇 비우기 좋아 추천.",
+    summaryEn: "Sundae-guk — blood sausage and pork in a long-simmered pork-bone broth. Comfortable to eat alone.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1360, grade: "black", region: "의정부동", category: "food", solo: true, name: "다믄순대국", nameEn: "Dameun Sundae-guk", nameJa: "タムンスンデクク", nameZh: "多蕴血肠汤",
     cuisine: "사골 순대국", cuisineEn: "Ox-bone sundae-guk", cuisineJa: "牛骨スンデクク", cuisineZh: "牛骨血肠汤", image: "/img/dameun-sundae?e=🍲",
+    summary: "사골을 우린 국물로 순대국을 내는 집. 아직 후기가 많지 않다.",
+    summaryEn: "Sundae-guk built on a bone broth; reviews are still sparse.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 옛 상호 '그집순대국'에서 바뀐 곳 — 검색할 때 두 이름이 같이 나온다.
   { id: 1361, grade: "black", region: "금오동", category: "food", solo: true, name: "그대 그리고 나 순대국", nameEn: "Geudae Geurigo Na Sundae-guk", nameJa: "クデクリゴナ スンデクク", nameZh: "你和我 血肠汤",
@@ -19143,6 +19191,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1370, grade: "black", region: "용현동(의정부)", category: "food", name: "능이마을 용현점", nameEn: "Neungi Maeul Yonghyeon", nameJa: "ノウタケ村 龍峴店", nameZh: "能栮村 龙岘店",
     cuisine: "능이버섯오리백숙", cuisineEn: "Neungi mushroom duck baeksuk", cuisineJa: "ノウタケ鴨白熟", cuisineZh: "能栮蘑菇鸭汤", image: "/img/neungi-yonghyeon?e=🍲",
+    summary: "능이버섯을 넣고 오리를 푹 고아 내는 백숙집. 여럿이 한 솥을 나눠 먹는 음식이다.",
+    summaryEn: "Duck slow-simmered with neungi mushrooms — a one-pot dish meant to be shared.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ✅ **복구(2026-07-26) — 차이나퀴진은 민락동이다.**
   //
@@ -19180,15 +19230,23 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1373, grade: "green", region: "의정부동", category: "oliveyoung", name: "올리브영 의정부중앙로점", nameEn: "Olive Young Uijeongbu Jungang-ro", nameJa: "オリーブヤング 議政府中央路店", nameZh: "Olive Young 议政府中央路店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-jungangro?e=💄",
+    summary: "올리브영 중앙로점. 스킨케어·선크림·마스크팩 같은 한국 화장품을 한자리에서 고를 수 있다.",
+    summaryEn: "Olive Young's Jungang-ro branch — Korean skincare, sunscreen and sheet masks under one roof.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1374, grade: "green", region: "민락동(의정부)", category: "oliveyoung", name: "올리브영 의정부민락점", nameEn: "Olive Young Uijeongbu Millak", nameJa: "オリーブヤング 議政府民楽店", nameZh: "Olive Young 议政府民乐店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-millak?e=💄",
+    summary: "민락동 쪽 올리브영. 브랜드별로 직접 발라 보고 고를 수 있다.",
+    summaryEn: "The Millak-dong Olive Young; test Korean cosmetics brand by brand before you buy.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1375, grade: "black", region: "금오동", category: "oliveyoung", name: "올리브영 의정부금오점", nameEn: "Olive Young Uijeongbu Geumo", nameJa: "オリーブヤング 議政府金梧店", nameZh: "Olive Young 议政府金梧店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-geumo?e=💄",
+    summary: "금오동에 있는 올리브영 매장.",
+    summaryEn: "An Olive Young store in Geumo-dong.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1376, grade: "green", region: "금오동", category: "oliveyoung", name: "올리브영 홈플러스의정부점", nameEn: "Olive Young Homeplus Uijeongbu", nameJa: "オリーブヤング ホームプラス議政府店", nameZh: "Olive Young 家乐福议政府店",
     cuisine: "화장품·뷰티 편집숍", cuisineEn: "K-beauty & cosmetics store", cuisineJa: "コスメ・ビューティー", cuisineZh: "美妆·护肤连锁店", image: "/img/oy-homeplus?e=💄",
+    summary: "홈플러스 안에 있는 올리브영. 장을 보면서 화장품까지 같이 볼 수 있다.",
+    summaryEn: "Inside the Homeplus hypermarket — cosmetics and groceries in one stop.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // 다이소는 지점명을 확실히 확인한 두 곳만 넣었다. 의정부에 지점이 더 있지만
@@ -19200,6 +19258,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1378, grade: "green", region: "민락동(의정부)", category: "daiso", name: "다이소 의정부민락점", nameEn: "Daiso Uijeongbu Millak", nameJa: "ダイソー 議政府民楽店", nameZh: "大创 议政府民乐店",
     cuisine: "생활용품 균일가 매장", cuisineEn: "Variety & household goods store", cuisineJa: "生活雑貨・均一ショップ", cuisineZh: "生活用品均一价店", image: "/img/daiso-millak?e=🛍️",
+    summary: "생활용품을 균일가로 파는 매장. 여행 중 갑자기 필요해진 물건을 싸게 채우기 좋다.",
+    summaryEn: "A variety store with flat, low pricing — handy for whatever you suddenly need mid-trip.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ═════ 🏮 전통시장 · 🌸 예쁜카페 (2026-07-26 사용자 지시) ═════
