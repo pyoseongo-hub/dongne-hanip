@@ -19029,15 +19029,31 @@ export const SEED_RESTAURANTS = [
     cuisine: "숯불닭갈비, 닭계장", cuisineEn: "Charcoal chicken galbi & dak-gyejang", cuisineJa: "炭火タッカルビ・タッケジャン", cuisineZh: "炭火鸡排·鸡肉羹汤", image: "/img/suraksan-dakgalbi?e=🍗",
     summary: "장암역에서 100m, 수락산 자락에 있는 숯불닭갈비집. '토요일은 밥이 좋아'가 의정부 3미로 꼽은 곳으로 양념·소금 숯불닭갈비에 더덕구이·닭계장·얼큰칼국수까지 낸다. 수락산 다녀오는 길이라면 강력추천.",
     summaryEn: "A charcoal chicken-galbi house 100m from Jangam Station at the foot of Suraksan, picked by TV as one of Uijeongbu's three signature tastes.",
-    // 💰 값 확인 2026-07-26. ⚠️ **숯불닭갈비와 막국수는 값을 적지 않았다** — 자료마다
-    //    14,000/15,000, 9,000/10,000으로 엇갈린다(CLAUDE.md: 숫자가 엇갈리면 적지 않는다).
-    //    엇갈리지 않은 닭계장·닭곰탕만 값을 넣었다.
+    // 💰 **메뉴판 사진으로 확정 (2026-07-26, 사용자가 가게에서 찍어 보내 줌).**
+    //
+    //    ⚠️ 이 항목은 **웹 검색으로 넣은 값이 틀렸던 사례**다. 기록해 둔다:
+    //      · 닭계장 10,000 → **실제 11,000**
+    //      · 닭곰탕  9,000 → **실제 10,000**
+    //      · 숯불닭갈비는 자료가 14,000/15,000으로 갈려 값을 비워 뒀는데 **실제 15,000**
+    //    검색 결과 두 곳이 일치해도 틀릴 수 있다. **가게가 직접 붙인 메뉴판이 가장 위다.**
+    //    (CLAUDE.md '넣어도 되는 근거'의 맨 앞줄 — 사장님이 직접 확인한 것)
+    //
+    //    메뉴판에 적힌 원산지: 닭고기·쌀 국내산 / 배추·고춧가루 중국산.
+    //    닭고기 추가는 100g당 6,000원.
     menu: [
-      { id: "m1364-1", name: "양념 숯불닭갈비", nameEn: "Charcoal chicken galbi, marinated", spice: 2, mentionCount: 0 },
-      { id: "m1364-2", name: "소금 숯불닭갈비", nameEn: "Charcoal chicken galbi, salted", mentionCount: 0 },
-      { id: "m1364-3", name: "닭계장", nameEn: "Spicy shredded-chicken soup", price: 10000, spice: 2, solo: true, mentionCount: 0 },
-      { id: "m1364-4", name: "닭곰탕", nameEn: "Clear chicken soup", price: 9000, solo: true, mentionCount: 0 },
-      { id: "m1364-5", name: "막국수", nameEn: "Buckwheat makguksu", solo: true, mentionCount: 0 },
+      { id: "m1364-1", name: "양념 닭갈비 (250g)", nameEn: "Charcoal chicken galbi, marinated (250g)", price: 15000, spice: 2, mentionCount: 0 },
+      { id: "m1364-2", name: "소금 닭갈비 (220g)", nameEn: "Charcoal chicken galbi, salted (220g)", price: 15000, mentionCount: 0 },
+      { id: "m1364-3", name: "양념 닭목살 (250g)", nameEn: "Marinated chicken neck (250g)", price: 15000, spice: 2, mentionCount: 0 },
+      { id: "m1364-4", name: "횡성 더덕구이 (150g)", nameEn: "Grilled deodeok root, Hoengseong (150g)", price: 17000, mentionCount: 0 },
+      { id: "m1364-5", name: "닭계장", nameEn: "Spicy shredded-chicken soup", price: 11000, spice: 2, solo: true, mentionCount: 0 },
+      { id: "m1364-6", name: "닭곰탕", nameEn: "Clear chicken soup", price: 10000, solo: true, mentionCount: 0 },
+      { id: "m1364-7", name: "얼큰칼국수", nameEn: "Spicy knife-cut noodle soup", price: 11000, spice: 2, solo: true, mentionCount: 0 },
+      { id: "m1364-8", name: "물막국수", nameEn: "Cold buckwheat makguksu in broth", price: 10000, solo: true, mentionCount: 0 },
+      { id: "m1364-9", name: "비빔막국수", nameEn: "Spicy mixed buckwheat makguksu", price: 10000, spice: 2, solo: true, mentionCount: 0 },
+      { id: "m1364-10", name: "막국수 곱배기", nameEn: "Makguksu, large portion", price: 13000, solo: true, mentionCount: 0 },
+      { id: "m1364-11", name: "만두 (3개)", nameEn: "Dumplings (3 pcs)", price: 3000, solo: true, mentionCount: 0 },
+      { id: "m1364-12", name: "된장찌개", nameEn: "Soybean-paste stew", price: 3000, solo: true, mentionCount: 0 },
+      { id: "m1364-13", name: "공기밥", nameEn: "Bowl of rice", price: 1000, solo: true, mentionCount: 0 },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ⚠️ 큰 누락이었다 — 의정부 평양면옥은 **을지면옥·필동면옥의 본가**인데 통째로 빠져 있었다.
