@@ -19266,4 +19266,38 @@ export const SEED_RESTAURANTS = [
         aZh: "在小卖部买袋装泡面（含碗约4,000~4,800韩元），放到店前煮面机上3~4分钟即可。水量和时间机器自动设定，不要乱调。二村只有2家小卖部，周末可能要排队。" },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // 한남대교 **남단** 공원. 사용자가 "한남대교 밑에 수영장·공원·전망카페가 있다"고 알려줘
+  // 확인했더니 전부 실재한다 (2026-07-26): 서울시 한강공원 공식 안내에
+  // '한남대교 전망카페'가 있고, 야외수영장이 그 전망카페 옆에 있다.
+  // ⚠️ 수영장은 **여름 한정**이고 개장 기간·요금이 해마다 바뀐다 → 날짜·가격을 적지 않는다.
+  //    확인처: hangang.seoul.go.kr
+  { id: 1388, grade: "green", region: "잠원동", category: "food", themes: ["hangang"], name: "잠원한강공원", nameEn: "Jamwon Han River Park", nameJa: "蠶院漢江公園", nameZh: "蚕院汉江公园",
+    cuisine: "한강 피크닉 · 수영장 · 전망카페", cuisineEn: "Han River picnic \u00b7 pool \u00b7 view cafe", cuisineJa: "\u6f22\u6c5f\u30d4\u30af\u30cb\u30c3\u30af\u30fb\u30d7\u30fc\u30eb\u30fb\u5c55\u671b\u30ab\u30d5\u30a7", cuisineZh: "\u6c49\u6c5f\u91ce\u9910\u00b7\u6cf3\u6c60\u00b7\u89c2\u666f\u5496\u5561", image: "/img/jamwon-hangang?e=\ud83e\uddfa",
+    summary: "한남대교 남단 공원. 다리 아래에 한남대교 전망카페가 있고 그 옆이 야외수영장이라, 피크닉만 하는 다른 공원과 성격이 다르다. 축구장·농구장·테니스장 같은 운동시설도 몰려 있다. 배달존은 없다.",
+    summaryEn: "The park at the south end of Hannam Bridge. A view cafe sits under the bridge with an outdoor pool right beside it, which makes it a different kind of stop from the picnic-only parks. Sports courts are clustered here too. No delivery zone.",
+    summaryJa: "漢南大橋の南端にある公園。橋の下に漢南大橋展望カフェがあり、その隣が屋外プール。ピクニックだけの他の公園とは性格が違う。サッカー場・バスケ・テニスなど運動施設も集まっている。デリバリーゾーンはない。",
+    summaryZh: "位于汉南大桥南端的公园。桥下设有汉南大桥观景咖啡厅，旁边就是室外泳池，与只能野餐的其他公园性格不同。足球场、篮球场、网球场等运动设施也集中于此。此处没有外卖区。",
+    faqs: [
+      { q: "수영장은 언제 하나요?", qEn: "When is the outdoor pool open?", qJa: "屋外プールはいつ開いていますか？", qZh: "室外泳池什么时候开放？",
+        a: "여름에만 엽니다. 한남대교 남단 전망카페 바로 옆에 있어요. **개장 기간과 요금이 해마다 달라지므로** 가시기 전에 서울시 한강공원 사이트(hangang.seoul.go.kr)에서 그해 안내를 꼭 확인하세요.",
+        aEn: "Summer only. It sits right beside the view cafe at the south end of Hannam Bridge. **Dates and fees change every year**, so check the official Han River park site (hangang.seoul.go.kr) for the current season before you go.",
+        aJa: "夏だけの営業です。漢南大橋南端の展望カフェのすぐ隣にあります。**開場期間と料金は毎年変わる**ので、行く前に漢江公園公式サイト(hangang.seoul.go.kr)でその年の案内を必ず確認してください。",
+        aZh: "只在夏季开放，就在汉南大桥南端观景咖啡厅旁边。**开放时间和票价每年都不同**，出发前请到汉江公园官网(hangang.seoul.go.kr)确认当年公告。" },
+      { q: "전망카페는 어디에 있나요?", qEn: "Where is the view cafe?", qJa: "展望カフェはどこですか？", qZh: "观景咖啡厅在哪里？",
+        a: "**한남대교 남단, 다리 아래**에 있습니다. 이름 그대로 강과 다리를 보며 쉬는 곳이고 개방화장실도 갖추고 있어, 피크닉 중에 잠깐 들르기 좋습니다.",
+        aEn: "**Under the bridge at the south end of Hannam Bridge.** It's a rest stop with a view of the river and the bridge, and it has public restrooms — handy in the middle of a picnic.",
+        aJa: "**漢南大橋の南端、橋の下**にあります。川と橋を眺めながら休む場所で、開放トイレも備えているのでピクニックの合間に立ち寄りやすいです。",
+        aZh: "在**汉南大桥南端、桥下**。可以边看江景和大桥边休息，还设有公共卫生间，野餐途中很方便顺路。" },
+      { q: "배달존이 없으면 어디서 받나요?", qEn: "With no delivery zone, where do I meet the rider?", qJa: "デリバリーゾーンがない場合どこで受け取りますか？", qZh: "没有外卖区的话在哪里取餐？",
+        a: "라이더가 자리 근처까지 옵니다. 잔디밭에는 번지수가 없으니 **눈에 띄는 것을 기준으로 삼으세요** — 잠원은 **전망카페**와 **수영장**이 가장 확실한 기준입니다. '한남대교 전망카페 앞에서 만나요'라고 요청사항에 적으면 거의 헤매지 않습니다.",
+        aEn: "The rider comes near your spot, but a lawn has no street number — **name a landmark**. At Jamwon the **view cafe** and the **pool** are the clearest ones. Writing 'meet me in front of the Hannam Bridge view cafe' in the notes almost always works.",
+        aJa: "配達員が近くまで来ます。芝生には番地がないので**目印を決めてください** — 蠶院では**展望カフェ**と**プール**が一番確実です。備考に「漢南大橋展望カフェ前で」と書けばほぼ迷いません。",
+        aZh: "骑手会靠近你的位置，但草坪没有门牌号，**要指定地标**。蚕院最好认的是**观景咖啡厅**和**泳池**。在备注写「在汉南大桥观景咖啡厅前碰面」几乎不会走错。" },
+      { q: "한강 라면은 어떻게 만드나요?", qEn: "How do I make the famous Han River ramyeon?", qJa: "漢江ラーメンはどう作りますか？", qZh: "汉江泡面怎么做？",
+        a: "공원 편의점에서 봉지라면을 사서(용기 포함 4,000~4,800원 선) 가게 앞 조리기에 올리면 3~4분 만에 끓습니다. 물 양·시간은 기계가 자동으로 맞추니 손대지 마세요.",
+        aEn: "Buy a packet ramyeon at a park convenience store (about 4,000-4,800 won with the bowl) and set it in the cooker outside — it's done in 3-4 minutes. The machine handles the water and timing, so don't adjust it.",
+        aJa: "公園のコンビニで袋ラーメンを買い（容器込み4,000~4,800ウォン程度）、店前の調理機にセットすると3~4分で完成。水と時間は機械が自動なので触らないこと。",
+        aZh: "在公园便利店买袋装泡面（含碗约4,000~4,800韩元），放到店前煮面机上，3~4分钟就好。水量和时间机器自动设定，不要乱调。" },
+    ],
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
