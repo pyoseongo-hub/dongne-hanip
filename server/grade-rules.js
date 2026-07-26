@@ -57,6 +57,25 @@ export function isCelebChannel(channelName) {
   return CELEB_CHANNELS.some((c) => name.includes(c));
 }
 
+// 📺 **연예인 '프로그램' 이름** — 채널명이 아니라 **영상 제목**에서 찾는다 (2026-07-26 신설).
+//
+//   왜 필요한가: 채널 이름만 보면 놓치는 프로그램이 있다.
+//   성시경 '먹을텐데'는 성시경 채널에 올라오니 채널명으로 잡히지만,
+//   **풍자의 '또간집'은 쿠캣이 제작해서 채널 이름이 "쿠캣매거진"이다.**
+//   그래서 돈까스갤러리(1416)가 또간집에 나왔는데도 연예인 조건 0으로 잡혔다.
+//
+//   ⚠️ 제목으로 잡는 건 채널명보다 느슨하다. 그래서 **근거 2곳 규칙을 그대로 적용한다**
+//      (아래 youtubeSignal 참고): 서로 다른 채널 2곳이 말하거나, 실버 채널 1곳이 말해야 인정.
+//      "또간집 근처 다른 집" 같은 글 하나로 레드가 되는 걸 막는다.
+//   ⚠️ 사람 이름(백종원·이영자)은 여기 넣지 않는다 — "백종원 레시피로 만든" 같은 제목이
+//      출연으로 오인된다. **프로그램 이름만** 넣는다.
+export const CELEB_PROGRAMS = ["또간집", "먹을텐데", "최자로드", "속사정"];
+
+export function isCelebProgramTitle(title) {
+  const t = String(title || "");
+  return CELEB_PROGRAMS.some((p) => t.includes(p));
+}
+
 // 🍚 사용자가 직접 지정한 '믿는 맛집 채널' (2026-07-26 저장).
 //
 // 왜 따로 두나? 이들은 연예인이 아니라 **맛집 소개 유튜버**다. CELEB_CHANNELS에 넣으면
@@ -134,6 +153,25 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null) {
     )
   );
   const celeb = byChannel(videos.filter((v) => isCelebChannel(v.channel)));
+  // 📺 채널 이름으로 못 잡는 프로그램을 **제목**에서 찾는다 (또간집처럼 제작사 채널로 올라오는 경우).
+  //    이 목록은 이미 `titleMentions`로 **가게 이름이 제목에 있는 영상**만 걸러 낸 것이라,
+  //    "그 가게 + 그 프로그램"이 한 제목에 같이 있는 셈이다.
+  //    그래도 제목은 채널명보다 느슨하니 **근거 2곳 규칙**을 건다 —
+  //      · 서로 다른 채널 2곳 이상이 말했거나
+  //      · 실버(10만+) 채널 1곳이 말했으면 인정.
+  //    (돈까스갤러리: 쿠캣매거진 48만 + 다른 채널 5곳 → 넉넉히 통과)
+  const celebByTitle = byChannel(videos.filter((v) => isCelebProgramTitle(v.title)));
+  // 🚨 **서로 다른 채널 2곳 이상**이어야 인정한다. 처음엔 "실버 채널 1곳이면 인정"이라는
+  //    지름길을 뒀는데 **바로 거짓 양성이 나왔다** (2026-07-26, 규칙을 넣자마자 전국 재계산으로 잡음):
+  //      · 자일동 서락원 — 저녁하다쯩빵(11만) 제목: "…**또간집 감성** 제대로… 서락원 손만두전골"
+  //        → 출연이 아니라 **비유**다. 이 집은 또간집에 나온 적이 없다.
+  //      · 가능동 돈까스갤러리 — 쿠캣매거진(48만) "**풍자의 선택** 의정부 **또간집** 돈까스 갤러리"
+  //        외 5개 채널이 같은 말을 한다 → 진짜 출연.
+  //    한 채널이 비유로 쓴 말과 여러 채널이 사실로 말하는 것은 이렇게 갈린다.
+  //    ⚠️ 이건 "방송 이력을 옆 가게에 붙이지 않는다"(CLAUDE.md)를 기계로 옮긴 것이다.
+  const celebTitleConfirmed = celebByTitle.length >= 2;
+  // 채널명으로 이미 잡혔으면 그대로 두고, 못 잡았을 때만 제목 근거를 한 건으로 더한다.
+  const celebTotal = celeb.length + (celeb.length === 0 && celebTitleConfirmed ? 1 : 0);
   // ⚠️ ytCount는 '검색 결과 총 개수'라 이름이 흔하면 부풀려진다
   // (예: 의정부 '골목식당' 344,773건 — 백종원 프로그램 때문). 그래서 단독 조건으로는 절대 쓰지 않고,
   // 실버 채널이 최소 1개 확인된 곳에 한해 보조 근거로만 더한다.
@@ -143,17 +181,19 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null) {
     videoCount: videos.length,
     ytCount,
     silverCount: silver.length,
-    celebCount: celeb.length,
+    celebCount: celebTotal,
     // 로그에서 "왜 실버로 쳤나"가 바로 보이게 — 지정 채널이면 ⭐를 붙인다
     silverChannels: silver.map(
       (v) => `${v.channel}(${Math.round((v.subscriberCount || 0) / 10000)}만${isTrustedFoodChannel(v.channel) ? "⭐지정" : ""})`
     ),
-    celebChannels: celeb.map((v) => v.channel),
+    celebChannels: celeb.length
+      ? celeb.map((v) => v.channel)
+      : (celebTitleConfirmed ? celebByTitle.map((v) => `${v.channel}(제목:프로그램)`) : []),
     // 레드의 유튜브 조건 — 셋 중 하나면 통과
     //   ① 실버 이상 채널 2개+  ② 연예인 먹방 1개+  ③ 실버 1개+ 이면서 언급이 아주 많음
     passesRed:
       silver.length >= th.redSilverVideos ||
-      celeb.length >= th.redCelebVideos ||
+      celebTotal >= th.redCelebVideos ||
       (silver.length >= th.redSilverWithBuzz && ytCount >= th.redYtCountForBuzz),
   };
 }
