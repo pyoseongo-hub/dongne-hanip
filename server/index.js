@@ -5,6 +5,7 @@
 //   3. 식당 목록을 실제 검색 결과(언급 횟수, 출처 링크)로 채워서 제공
 import "dotenv/config";
 import express from "express";
+import compression from "compression";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
@@ -33,6 +34,13 @@ const BLOG_LIVE = process.env.BLOG_LIVE === "1";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// 📦 응답 압축 (2026-07-26 추가).
+//   /api/restaurants 응답이 **2.48 MB**였다. 화면(HTML·JS)은 금방 뜨는데 목록만
+//   "불러오는 중..."에서 한참 걸리고 가끔 실패하던 이유가 이 크기다.
+//   특히 서버가 싱가포르에 있어 한국에서 받으면 더 오래 걸린다.
+//   gzip을 켜면 같은 내용이 **586 KB**로 줄어든다 — 4배 차이. 브라우저가 알아서 풀어 준다.
+app.use(compression());
 
 app.use(express.static(path.join(__dirname, "..", "public")));
 
