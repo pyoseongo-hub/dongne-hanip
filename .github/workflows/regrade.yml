@@ -1,0 +1,89 @@
+# 🔴🟢⚫ 등급 자동 재분류 — 네이버 블로그 언급 수를 실제로 세어 등급을 확정한다.
+#
+# 왜 워크플로로 도는가?
+#   네이버 키는 GitHub Secrets 안에 있고 **밖에서는 읽을 수 없다**(그게 Secret의 존재 이유다).
+#   그래서 키를 쓰는 작업은 GitHub Actions 안에서 돌려야 한다.
+#
+# 준비물(이미 완료, 2026-07-26): Settings → Secrets and variables → Actions 에
+#   NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
+#   ※ 카카오(다음)는 블로그 서비스 종료로 쓰지 않는다. 네이버만 있어도 정상 동작한다.
+#
+# 실행: 저장소 → Actions 탭 → "Regrade (blog counts)" → Run workflow
+#   · apply를 끄면(기본) **보기만** 한다. 로그에 "이 가게는 이 등급이 됩니다"가 쭉 찍힌다.
+#   · apply를 켜면 server/seed.js의 grade를 실제로 고치고 커밋한다.
+#
+# 안전장치: seed의 `gradeLocked: true`인 곳(사용자가 직접 정한 등급)은 건드리지 않는다.
+#          `redExempt: true`인 곳은 조건을 넘어도 레드로 안 올라간다.
+name: Regrade (blog counts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      region:
+        description: "대상 동네 (쉼표 구분, 비우면 전국 1351곳 — 오래 걸린다)"
+        required: false
+        default: "의정부,가능동,녹양동,호원동,장암동,신곡동,금오동,자일동,용현동(의정부),민락동(의정부),산곡동,낙양동,고산동"
+      apply:
+        description: "실제로 seed.js를 고칠지 (끄면 보기만 — 처음엔 끈 채로 한 번 돌려 보세요)"
+        required: false
+        type: boolean
+        default: false
+      branch:
+        description: "작업할 브랜치"
+        required: false
+        default: "claude/new-session-in59ck"
+
+jobs:
+  regrade:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # 등급을 고친 seed.js를 커밋하기 위해
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 블로그 검색도 server/cache.js의 24시간 캐시를 탄다. data/가 .gitignore라
+      # 캐시를 물려 주지 않으면 매번 처음부터 다시 검색한다(느리고 API에 부담).
+      - name: 검색 캐시 복원
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: blog-cache-${{ github.run_id }}
+          restore-keys: |
+            blog-cache-
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 등급 재분류
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          REGION: ${{ github.event.inputs.region }}
+          APPLY: ${{ github.event.inputs.apply }}
+        run: |
+          ARGS=""
+          if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
+          if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
+          echo "실행: node scripts/regrade.mjs $ARGS"
+          node scripts/regrade.mjs $ARGS
+
+      - name: 변경분 커밋 & 푸시
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet server/seed.js; then
+            echo "등급 변경 없음 — 커밋 생략"
+          else
+            git add server/seed.js
+            git commit -m "등급 자동 재분류 — 네이버 블로그 언급 수 기준 ($(date -u +%Y-%m-%d))"
+            git push
+          fi
