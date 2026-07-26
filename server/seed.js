@@ -19004,12 +19004,28 @@ export const SEED_RESTAURANTS = [
   //    자동 재분류가 다시 끌어내리지 않도록 잠근다.
   { id: 1363, grade: "red", region: "의정부동", category: "food", solo: true, gradeLocked: true, name: "수제 별미순대국", nameEn: "Suje Byeolmi Sundae-guk", nameJa: "手作りピョルミ スンデクク", nameZh: "手工别味血肠汤",
     cuisine: "수제 순대국", cuisineEn: "House-made sundae-guk", cuisineJa: "自家製スンデクク", cuisineZh: "手工血肠汤", rating: 4.5, image: "/img/byeolmi-sundae?e=🍲",
-    summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 순댓국집. 그 영상만 163만 회가 넘게 돌았다. 신흥로 주택가 사이에 있고 신발을 벗고 들어가며, 순대를 직접 만들어 육수가 깔끔하다. 의정부에서 국밥 한 그릇이면 여기를 강력추천. 일요일은 쉰다.",
+    summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 순댓국집. 그 영상만 163만 회가 넘게 돌았다. 신흥로 주택가 사이에 있고 신발을 벗고 들어가며, 순대를 직접 만들어 육수가 깔끔하다. 메뉴판에 \"한번 쓴 음식은 재사용하지 않는다\"고 붙여 뒀다. 의정부에서 국밥 한 그릇이면 여기를 강력추천. 일요일은 쉰다.",
     summaryEn: "The Uijeongbu sundae-guk house singer Sung Si-kyung devoted a full episode to — that video alone passed 1.6 million views. Shoes off at the door, sundae made in-house. Closed Sundays.",
-    // 💰 값 확인 2026-07-26 (식신·다이닝코드). 11:00~19:00, 일요일 휴무.
+    // 💰 **가게 메뉴판으로 확정 (2026-07-26, 사용자가 찍어 보내 줌).**
+    //    이번엔 웹으로 넣은 두 값(순대국 10,000 / 특 12,000)이 **맞았다.**
+    //    다만 메뉴판에는 그 둘 말고도 전골·수육류가 더 있었다 — 검색으로는 안 나오던 것들이다.
+    //
+    //    메뉴판에 가게가 직접 써 붙인 두 문장:
+    //      · "순대는 정성을 다하여 직접 만드는 **수제 순대**입니다"
+    //      · "한번 사용한 음식을 **재사용하지 않습니다**"
+    //    원산지: 돼지고기·쌀·배추·무 국내산 / 고춧가루 국내·중국 혼합.
     menu: [
       { id: "m1363-1", name: "순대국", nameEn: "Sundae-guk (blood sausage soup)", price: 10000, solo: true, mentionCount: 0 },
       { id: "m1363-2", name: "순대국 (특)", nameEn: "Sundae-guk, large", price: 12000, solo: true, mentionCount: 0 },
+      { id: "m1363-3", name: "순대", nameEn: "House-made sundae plate", price: 17000, mentionCount: 0 },
+      { id: "m1363-4", name: "머리고기", nameEn: "Boiled pork head meat", price: 23000, mentionCount: 0 },
+      { id: "m1363-5", name: "고기와 순대", nameEn: "Pork & sundae platter", price: 30000, mentionCount: 0 },
+      { id: "m1363-6", name: "술국", nameEn: "Sulguk — pork soup for drinking", price: 18000, serves: 2, mentionCount: 0 },
+      { id: "m1363-7", name: "전골 (중)", nameEn: "Hot pot, medium", price: 35000, spice: 1, serves: 2, mentionCount: 0 },
+      { id: "m1363-8", name: "전골 (대)", nameEn: "Hot pot, large", price: 40000, spice: 1, serves: 3, mentionCount: 0 },
+      { id: "m1363-9", name: "순대 추가", nameEn: "Extra sundae", price: 9000, mentionCount: 0 },
+      { id: "m1363-10", name: "고기 추가", nameEn: "Extra pork", price: 9000, mentionCount: 0 },
+      { id: "m1363-11", name: "공기밥", nameEn: "Bowl of rice", price: 1000, solo: true, mentionCount: 0 },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1362, grade: "black", region: "녹양동", category: "food", solo: true, name: "우막산순대국", nameEn: "Umaksan Sundae-guk", nameJa: "ウマクサン スンデクク", nameZh: "牛幕山血肠汤",
