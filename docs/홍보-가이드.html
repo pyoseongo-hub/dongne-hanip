@@ -1,0 +1,1131 @@
+<title>Kfood 홍보 플레이북 — 광고비 없이 외국인에게 알리는 법</title>
+
+<style>
+  /* ─────────── 토큰 ─────────── */
+  :root {
+    --paper:      #ECEFEE;
+    --paper-2:    #F5F7F6;
+    --card:       #FFFFFF;
+    --ink:        #12232E;
+    --ink-soft:   #4A5B65;
+    --ink-faint:  #7C8B93;
+    --rule:       #CFD8D7;
+    --rule-soft:  #E1E7E6;
+
+    --free:       #0F6E78;
+    --free-bg:    #E2EFEF;
+    --cheap:      #8A6412;
+    --cheap-bg:   #F2EBD9;
+    --paid:       #9E3B2E;
+    --paid-bg:    #F5E4E1;
+
+    --stamp:      #0F6E78;
+
+    --f-display: Georgia, "Times New Roman", AppleMyungjo, Batang, "Noto Serif KR", serif;
+    --f-body: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+              "Noto Sans KR", "Malgun Gothic", sans-serif;
+    --f-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+
+    --measure: 68ch;
+    --pad: clamp(1.1rem, 4vw, 2.5rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:     #0E1A22;
+      --paper-2:   #14232D;
+      --card:      #172833;
+      --ink:       #E6EDEC;
+      --ink-soft:  #A3B4B8;
+      --ink-faint: #75888E;
+      --rule:      #2A3E4A;
+      --rule-soft: #223440;
+
+      --free:      #63C6CC;
+      --free-bg:   #123137;
+      --cheap:     #D9B45E;
+      --cheap-bg:  #302818;
+      --paid:      #E68878;
+      --paid-bg:   #35201D;
+      --stamp:     #63C6CC;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper:     #0E1A22;
+    --paper-2:   #14232D;
+    --card:      #172833;
+    --ink:       #E6EDEC;
+    --ink-soft:  #A3B4B8;
+    --ink-faint: #75888E;
+    --rule:      #2A3E4A;
+    --rule-soft: #223440;
+    --free:      #63C6CC;
+    --free-bg:   #123137;
+    --cheap:     #D9B45E;
+    --cheap-bg:  #302818;
+    --paid:      #E68878;
+    --paid-bg:   #35201D;
+    --stamp:     #63C6CC;
+  }
+  :root[data-theme="light"] {
+    --paper:     #ECEFEE;
+    --paper-2:   #F5F7F6;
+    --card:      #FFFFFF;
+    --ink:       #12232E;
+    --ink-soft:  #4A5B65;
+    --ink-faint: #7C8B93;
+    --rule:      #CFD8D7;
+    --rule-soft: #E1E7E6;
+    --free:      #0F6E78;
+    --free-bg:   #E2EFEF;
+    --cheap:     #8A6412;
+    --cheap-bg:  #F2EBD9;
+    --paid:      #9E3B2E;
+    --paid-bg:   #F5E4E1;
+    --stamp:     #0F6E78;
+  }
+
+  /* ─────────── 바탕 ─────────── */
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 17px;
+    line-height: 1.75;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 var(--pad) 5rem; }
+  .col { max-width: var(--measure); }
+
+  h1, h2, h3, h4 { text-wrap: balance; line-height: 1.25; margin: 0; }
+  p { margin: 0; }
+  a { color: var(--free); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--stamp); outline-offset: 3px; border-radius: 2px;
+  }
+  strong { font-weight: 700; }
+  code {
+    font-family: var(--f-mono); font-size: .84em;
+    background: var(--paper-2); border: 1px solid var(--rule-soft);
+    padding: .08em .38em; border-radius: 3px;
+  }
+
+  .eyebrow {
+    font-family: var(--f-mono); font-size: .7rem; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+
+  /* ─────────── 표제 ─────────── */
+  .masthead { padding: clamp(2.5rem, 7vw, 4.5rem) 0 2rem; }
+  .masthead h1 {
+    font-family: var(--f-display); font-weight: 400;
+    font-size: clamp(2.1rem, 6.5vw, 3.9rem); letter-spacing: -.015em;
+    margin: .7rem 0 0;
+  }
+  .masthead h1 em { font-style: italic; color: var(--free); }
+  .lede {
+    font-size: clamp(1.02rem, 2.3vw, 1.19rem); color: var(--ink-soft);
+    margin-top: 1.1rem; max-width: 56ch;
+  }
+
+  .facts {
+    display: flex; flex-wrap: wrap; gap: 0 2.2rem;
+    margin-top: 2.2rem; padding-top: 1.2rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--f-mono); font-size: .78rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .facts div { color: var(--ink-faint); }
+  .facts b { display: block; font-size: 1.02rem; color: var(--ink); font-weight: 600; }
+
+  /* ─────────── 원칙 ─────────── */
+  .creed {
+    margin: 3rem 0 0; padding: 1.4rem 1.5rem;
+    background: var(--free-bg); border-left: 3px solid var(--free);
+    border-radius: 0 4px 4px 0;
+  }
+  .creed p { font-size: .96rem; color: var(--ink); }
+  .creed p + p { margin-top: .55rem; }
+  .creed .eyebrow { color: var(--free); display: block; margin-bottom: .7rem; }
+
+  /* ─────────── 섹션 ─────────── */
+  section { margin-top: clamp(3.5rem, 9vw, 5.5rem); }
+  .shead { border-top: 2px solid var(--ink); padding-top: .8rem; margin-bottom: 1.6rem; }
+  .shead h2 {
+    font-family: var(--f-display); font-weight: 400;
+    font-size: clamp(1.5rem, 4vw, 2.15rem); margin-top: .35rem;
+  }
+  .shead p { color: var(--ink-soft); margin-top: .7rem; max-width: var(--measure); font-size: .97rem; }
+
+  h3.sub {
+    font-size: 1.06rem; font-weight: 700; margin-top: 2.4rem;
+    display: flex; align-items: baseline; gap: .6rem;
+  }
+  h3.sub span.n {
+    font-family: var(--f-mono); font-size: .8rem; color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  .body-copy { max-width: var(--measure); }
+  .body-copy p + p { margin-top: .9rem; }
+
+  /* ─────────── 여행자 동선 ─────────── */
+  .journey-scroll { overflow-x: auto; padding-bottom: .5rem; }
+  .journey {
+    display: grid; grid-template-columns: repeat(4, minmax(178px, 1fr));
+    gap: 0; min-width: 720px; border: 1px solid var(--rule); border-radius: 5px;
+    background: var(--card); overflow: hidden;
+  }
+  .jstage { padding: 1.15rem 1.1rem 1.3rem; border-right: 1px solid var(--rule-soft); }
+  .jstage:last-child { border-right: 0; }
+  .jstage .when {
+    font-family: var(--f-mono); font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .jstage h4 { font-size: 1rem; margin: .35rem 0 .1rem; }
+  .jstage .mood { font-size: .82rem; color: var(--ink-soft); line-height: 1.55; }
+  .jstage ul { list-style: none; margin: .85rem 0 0; padding: 0; display: grid; gap: .3rem; }
+  .jstage li {
+    font-size: .81rem; color: var(--ink); padding-left: .85rem; position: relative;
+  }
+  .jstage li::before {
+    content: ""; position: absolute; left: 0; top: .62em;
+    width: 4px; height: 4px; border-radius: 50%; background: var(--free);
+  }
+  .jrail {
+    display: grid; grid-template-columns: repeat(4, minmax(178px, 1fr));
+    min-width: 720px; margin-top: .55rem;
+  }
+  .jrail div {
+    height: 3px; background: linear-gradient(90deg, var(--free), var(--free));
+    opacity: .18; margin-right: 2px; border-radius: 2px;
+  }
+  .jrail div:nth-child(1) { opacity: .85; }
+  .jrail div:nth-child(2) { opacity: .55; }
+  .jrail div:nth-child(3) { opacity: .35; }
+
+  /* ─────────── 채널 카드(항공권 스텁) ─────────── */
+  .channels { display: grid; gap: .85rem; margin-top: 1.5rem; }
+  .ch {
+    display: grid; grid-template-columns: 128px 1fr;
+    background: var(--card); border: 1px solid var(--rule);
+    border-radius: 5px; overflow: hidden;
+  }
+  @media (max-width: 620px) { .ch { grid-template-columns: 1fr; } }
+
+  .ch-stub {
+    padding: 1rem .9rem; border-right: 1px dashed var(--rule);
+    display: flex; flex-direction: column; gap: .5rem;
+    font-family: var(--f-mono); font-size: .7rem;
+    font-variant-numeric: tabular-nums; background: var(--paper-2);
+  }
+  @media (max-width: 620px) {
+    .ch-stub {
+      border-right: 0; border-bottom: 1px dashed var(--rule);
+      flex-direction: row; flex-wrap: wrap; gap: .3rem 1.1rem; align-items: center;
+    }
+  }
+  .ch-stub .k { color: var(--ink-faint); letter-spacing: .06em; }
+  .ch-stub .v { color: var(--ink); font-size: .78rem; }
+  .ch-body { padding: 1rem 1.15rem 1.15rem; min-width: 0; }
+  .ch-body h4 { font-size: 1.02rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+  .ch-body > p { font-size: .9rem; color: var(--ink-soft); margin-top: .45rem; }
+  .ch-body .how {
+    margin: .8rem 0 0; padding: .7rem .85rem; background: var(--paper-2);
+    border-radius: 4px; font-size: .86rem;
+  }
+  .ch-body .how b { font-family: var(--f-mono); font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-faint); display: block; margin-bottom: .3rem; }
+  .ch-body .warn { font-size: .84rem; color: var(--paid); margin-top: .65rem; }
+  .ch-body .warn b { font-weight: 700; }
+
+  .tag {
+    font-family: var(--f-mono); font-size: .64rem; letter-spacing: .07em;
+    text-transform: uppercase; padding: .2em .5em; border-radius: 3px;
+    white-space: nowrap; font-weight: 600;
+  }
+  .t-free  { background: var(--free-bg);  color: var(--free); }
+  .t-cheap { background: var(--cheap-bg); color: var(--cheap); }
+  .t-paid  { background: var(--paid-bg);  color: var(--paid); }
+
+  .bar { display: inline-flex; gap: 2px; vertical-align: middle; }
+  .bar i { width: 7px; height: 7px; border-radius: 1px; background: var(--rule); display: block; }
+  .bar i.on { background: var(--ink-soft); }
+
+  /* ─────────── 점검 결과 ─────────── */
+  .audit {
+    margin: 0 0 2rem; padding: 1.2rem 1.35rem 1.35rem;
+    background: var(--paid-bg); border: 1px solid color-mix(in srgb, var(--paid) 28%, transparent);
+    border-radius: 5px;
+  }
+  .audit > .eyebrow { display: block; color: var(--paid); margin-bottom: .3rem; }
+  .audit .tbl-scroll { margin-top: .8rem; }
+  .audit table { min-width: 480px; }
+  .audit th, .audit td { border-bottom-color: color-mix(in srgb, var(--paid) 16%, transparent); }
+  .audit thead th { border-bottom-color: color-mix(in srgb, var(--paid) 32%, transparent); }
+  .audit > p { margin-top: 1rem; font-size: .9rem; max-width: var(--measure); }
+
+  /* ─────────── 산점도 ─────────── */
+  .plot-scroll { overflow-x: auto; }
+  .plot-frame { min-width: 620px; padding: 0 0 0 2.6rem; position: relative; }
+  .plot {
+    position: relative; aspect-ratio: 8 / 5.4;
+    border-left: 1.5px solid var(--rule); border-bottom: 1.5px solid var(--rule);
+    background:
+      repeating-linear-gradient(to right,  var(--rule-soft) 0 1px, transparent 1px 25%),
+      repeating-linear-gradient(to top,    var(--rule-soft) 0 1px, transparent 1px 25%);
+  }
+  .dot { position: absolute; transform: translate(-50%, 50%); }
+  .dot i {
+    display: block; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--free); margin: 0 auto;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--free) 18%, transparent);
+  }
+  .dot.c i { background: var(--cheap); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cheap) 18%, transparent); }
+  .dot.p i { background: var(--paid);  box-shadow: 0 0 0 3px color-mix(in srgb, var(--paid) 18%, transparent); }
+  .dot span {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    top: 15px; white-space: nowrap; font-size: .72rem; color: var(--ink-soft);
+    font-family: var(--f-mono);
+  }
+  .dot.up span { top: auto; bottom: 15px; }
+  .ax-y, .ax-x {
+    font-family: var(--f-mono); font-size: .68rem; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-faint);
+  }
+  .ax-y { position: absolute; left: 0; top: 50%; transform: rotate(-90deg) translateX(-50%);
+          transform-origin: left center; }
+  .ax-x { text-align: right; margin-top: .5rem; }
+  .legend { display: flex; gap: 1.2rem; flex-wrap: wrap; margin-top: 1rem;
+            font-family: var(--f-mono); font-size: .72rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .4rem; color: var(--ink-soft); }
+  .legend i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+
+  /* ─────────── 예산 막대 ─────────── */
+  .budget { display: grid; gap: .6rem; margin-top: 1.4rem; }
+  .brow {
+    display: grid; grid-template-columns: 116px 1fr 92px; align-items: center;
+    gap: .8rem; font-size: .87rem;
+  }
+  @media (max-width: 560px) { .brow { grid-template-columns: 96px 1fr 78px; font-size: .8rem; } }
+  .brow .lbl { color: var(--ink); }
+  .brow .track { background: var(--rule-soft); height: 20px; border-radius: 3px; overflow: hidden; }
+  .brow .fill { height: 100%; background: var(--paid); opacity: .82; border-radius: 3px; }
+  .brow .fill.now { background: var(--free); }
+  .brow .num { font-family: var(--f-mono); font-size: .78rem; text-align: right;
+               color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  /* ─────────── 4주 계획 ─────────── */
+  .weeks { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); margin-top: 1.4rem; }
+  .wk { background: var(--card); border: 1px solid var(--rule); border-radius: 5px; padding: 1rem 1.05rem 1.15rem; }
+  .wk .eyebrow { color: var(--free); }
+  .wk h4 { font-size: .98rem; margin: .3rem 0 .7rem; }
+  .wk ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+  .wk li { font-size: .85rem; color: var(--ink-soft); padding-left: 1.35rem; position: relative; line-height: 1.5; }
+  .wk li::before {
+    content: ""; position: absolute; left: 0; top: .35em; width: .82em; height: .82em;
+    border: 1.5px solid var(--rule); border-radius: 2px;
+  }
+
+  /* ─────────── 표 ─────────── */
+  .tbl-scroll { overflow-x: auto; margin-top: 1.3rem; }
+  table { border-collapse: collapse; width: 100%; min-width: 540px; font-size: .87rem; }
+  th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+  thead th {
+    font-family: var(--f-mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-faint); border-bottom: 1.5px solid var(--rule); font-weight: 500;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.no { color: var(--paid); }
+  td.yes { color: var(--free); }
+
+  /* ─────────── 마무리 ─────────── */
+  .closer {
+    margin-top: 4rem; padding: 1.6rem 1.7rem; border: 1.5px solid var(--ink);
+    border-radius: 5px; background: var(--card);
+  }
+  .closer p { font-family: var(--f-display); font-size: clamp(1.05rem, 2.6vw, 1.32rem); line-height: 1.6; }
+  footer {
+    margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--rule);
+    font-family: var(--f-mono); font-size: .72rem; color: var(--ink-faint);
+    display: flex; flex-wrap: wrap; gap: .4rem 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ch, .wk { transition: border-color .18s ease; }
+    .ch:hover, .wk:hover { border-color: var(--free); }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Kfood 홍보 플레이북 · 2026년 7월</div>
+    <h1>광고비 없이,<br><em>여행자 동선</em> 위에 서 있기</h1>
+    <p class="lede">
+      Kfood는 식당에게 돈을 받지 않습니다. 그러니 홍보에도 돈을 쓸 수 없습니다.
+      대신 외국인 여행자가 한국 여행을 준비하고 다니는 <strong>길목마다 미리 서 있는</strong> 방법을
+      비용 0원부터 순서대로 정리했습니다.
+    </p>
+    <div class="facts">
+      <div>월 고정비<b>11,500원</b></div>
+      <div>손익분기 설치<b>1,100개</b></div>
+      <div>연간 방한객<b>1,894만 명</b></div>
+      <div>필요한 점유율<b>0.006%</b></div>
+    </div>
+  </header>
+
+  <div class="creed col">
+    <span class="eyebrow">먼저 확인할 것 — 초심 2번</span>
+    <p><strong>다운로드 수는 목표가 아닙니다.</strong> 망고플레이트는 450만 다운로드를 받고 폐업했습니다.
+      이 문서의 목적은 "숫자를 키우기"가 아니라 <strong>진짜 여행자 1,100명에게 닿기</strong>입니다.</p>
+    <p>그리고 지금 가장 중요한 일은 여전히 <strong>커버리지</strong>(초심 4번)입니다.
+      홍보는 "여기 없는 게 없네"라는 말이 나올 만큼 채운 도시부터 하는 것이 순서입니다.
+      아래 채널을 다 하려 들면 데이터 쌓을 시간을 잃습니다. <strong>1주에 하나씩</strong>이면 충분합니다.</p>
+  </div>
+
+  <!-- ═══════════ 1. 여행자 동선 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">01 — 판을 먼저 본다</div>
+      <h2>여행자는 언제 우리를 찾는가</h2>
+      <p>채널을 고르기 전에 순서가 필요합니다. 여행자는 네 번 검색합니다.
+        각 순간에 쓰는 도구가 다르기 때문에, <strong>어느 순간을 노리는지에 따라 채널이 정해집니다</strong>.
+        아무 데나 뿌리는 것과 여기가 갈리는 지점입니다.</p>
+    </div>
+
+    <div class="journey-scroll">
+      <div class="journey">
+        <div class="jstage">
+          <div class="when">D-30 ~ D-7</div>
+          <h4>출국 전 · 계획</h4>
+          <p class="mood">"서울에서 뭐 먹지?" 아직 아무것도 모르는 상태.
+            검색과 커뮤니티에 가장 많이 머무는 시기 — <strong>여기가 가장 큰 시장</strong>입니다.</p>
+          <ul>
+            <li>구글 검색 (롱테일)</li>
+            <li>Reddit · 페이스북 그룹</li>
+            <li>Pinterest 저장</li>
+            <li>틱톡 · 릴스 발견</li>
+          </ul>
+        </div>
+        <div class="jstage">
+          <div class="when">D-DAY</div>
+          <h4>도착 직후 · 급함</h4>
+          <p class="mood">공항에서 유심·교통카드·시내행. 우리 앱의 ✈️공항 가이드가 정확히 이 순간을 위한 것입니다.</p>
+          <ul>
+            <li>공항 와이파이 검색</li>
+            <li>게스트하우스 QR 카드</li>
+            <li>관광안내소 배치물</li>
+          </ul>
+        </div>
+        <div class="jstage">
+          <div class="when">여행 중</div>
+          <h4>현장 · 지금 당장</h4>
+          <p class="mood">"이 근처 뭐 있지?" 재방문이 생기는 유일한 구간. 홈 화면 아이콘이 여기서 값을 합니다.</p>
+          <ul>
+            <li>홈 화면에 추가(PWA)</li>
+            <li>동행자에게 공유</li>
+            <li>숙소 직원 추천</li>
+          </ul>
+        </div>
+        <div class="jstage">
+          <div class="when">귀국 후</div>
+          <h4>후기 · 확산</h4>
+          <p class="mood">경험을 올립니다. 우리가 만들 수 없고 <strong>부탁만 할 수 있는</strong> 구간.</p>
+          <ul>
+            <li>제보 · 오류 수정</li>
+            <li>후기 속 링크 언급</li>
+            <li>다음 여행자에게 추천</li>
+          </ul>
+        </div>
+      </div>
+      <div class="jrail" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+    </div>
+
+    <div class="body-copy" style="margin-top:1.4rem">
+      <p>표를 보면 <strong>출국 전 구간이 압도적으로 넓습니다.</strong>
+        그런데 대부분의 앱은 "도착한 사람"에게만 홍보합니다.
+        우리는 반대로, 아직 비행기표만 끊은 사람이 검색하는 자리에 먼저 가 있는 편이 유리합니다.
+        돈이 안 들고, 한 번 자리를 잡으면 계속 남기 때문입니다.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ 2. 0원 · 앱 자체 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">02 — 0원 · 가장 먼저</div>
+      <h2>앱 자체를 홍보물로 만들기</h2>
+      <p>바깥에 나가기 전에 안을 고칩니다. 이 네 가지는 <strong>한 번 하면 계속 일하는</strong> 홍보이고,
+        코드 몇 줄이라 비용이 0원입니다. 여기를 건너뛰고 SNS부터 하면 사람이 와도 새는 물이 됩니다.</p>
+    </div>
+
+    <div class="audit">
+      <span class="eyebrow">2026-07-26 <code>public/index.html</code> 실제 확인 결과</span>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>항목</th><th>현재</th><th>왜 문제인가</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>페이지 제목</td>
+              <td class="no"><code>&lt;title&gt;K Food&lt;/title&gt;</code></td>
+              <td>구글 검색 결과에 이 다섯 글자만 나옵니다. 무슨 앱인지, 어느 나라인지 알 수 없습니다.</td>
+            </tr>
+            <tr>
+              <td>설명문</td>
+              <td class="no">없음</td>
+              <td><code>meta description</code>이 없으면 검색 결과에 본문이 아무렇게나 잘려 들어갑니다.</td>
+            </tr>
+            <tr>
+              <td>공유 카드</td>
+              <td class="no">없음</td>
+              <td><code>og:</code> 태그가 하나도 없습니다. 지금 링크를 어디에 붙여도 <strong>썸네일 없는 맨 주소</strong>로 보입니다.</td>
+            </tr>
+            <tr>
+              <td>언어 표시</td>
+              <td class="no"><code>&lt;html lang="ko"&gt;</code></td>
+              <td>12개 언어 앱인데 늘 한국어로 선언돼 있습니다. 검색엔진이 <strong>한국인용 페이지로 분류</strong>합니다.</td>
+            </tr>
+            <tr>
+              <td>홈 화면 추가</td>
+              <td class="no"><code>manifest.json</code> 없음</td>
+              <td>아이콘으로 저장이 안 됩니다. 주소를 잊으면 다시 못 옵니다.</td>
+            </tr>
+            <tr>
+              <td>검색엔진 안내</td>
+              <td class="no"><code>sitemap.xml</code> · <code>robots.txt</code> 없음</td>
+              <td>1,370곳이 있어도 구글이 어디를 봐야 할지 모릅니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>여섯 개 모두 <strong>비어 있습니다.</strong> 나쁜 소식이 아니라 좋은 소식입니다 —
+        가장 값싸고 오래가는 채널이 아직 손도 안 댄 상태로 남아 있다는 뜻입니다.
+        <strong>Week 1이 여기입니다.</strong></p>
+    </div>
+
+    <div class="channels">
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span></div>
+          <div><span class="k">효과</span> <span class="v">느림 · 영구</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>구글 검색 <span class="tag t-free">최우선</span></h4>
+          <p>가장 값싸고 가장 오래가는 채널입니다. 여행자는 <code>where to eat in Uijeongbu</code>처럼
+            아주 구체적으로 검색하고, 그런 검색어에는 경쟁자가 거의 없습니다.
+            대형 앱이 서울만 다루는 동안 우리는 <strong>도시 이름 하나하나를 다 가질 수 있습니다.</strong></p>
+          <div class="how">
+            <b>할 일</b>
+            도시·카테고리별 주소를 따로 만들고(<code>/en/uijeongbu</code>), 각 페이지에 그 도시 이름이 들어간
+            <code>&lt;title&gt;</code>·설명문을 넣습니다. 12개 언어는 <code>hreflang</code>으로 서로 연결하고,
+            <code>sitemap.xml</code>을 만들어 Google Search Console에 제출합니다.
+            식당 페이지에는 구조화 데이터(<code>Restaurant</code> 스키마)를 넣습니다.
+          </div>
+          <p class="warn"><b>주의</b> 효과가 나오기까지 보통 두세 달 걸립니다. 지금 심어야 가을에 자랍니다.</p>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">효과</span> <span class="v">즉시</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>공유될 때 보이는 이미지 (OG 카드)</h4>
+          <p>링크를 채팅방이나 게시판에 붙였을 때 <strong>썸네일이 안 뜨면 아무도 누르지 않습니다.</strong>
+            지금까지 한 홍보가 여기서 다 새고 있을 수 있으니 제일 먼저 확인하세요.</p>
+          <div class="how">
+            <b>할 일</b>
+            <code>og:title</code> · <code>og:description</code> · <code>og:image</code>(1200×630) ·
+            <code>twitter:card=summary_large_image</code>를 넣습니다.
+            이미지에는 "광고 없이, 실제 언급된 한국 맛집 · 12개 언어" 같은 한 줄과 앱 아이콘만 넣으면 됩니다.
+            타사 사진·로고는 넣지 않습니다(저작권 규칙).
+          </div>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">효과</span> <span class="v">재방문</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>홈 화면에 추가 안내 (PWA)</h4>
+          <p>설치가 필요 없는 건 강점이지만, 동시에 약점입니다. 주소를 잊으면 다시 못 옵니다.
+            <strong>손익분기 기준인 "설치 1,100개"가 실제로는 이 아이콘</strong>입니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            <code>manifest.json</code>과 아이콘을 갖추고, 첫 방문 뒤 한 번만
+            "홈 화면에 추가하면 다음에 바로 열려요"를 그 사람 언어로 띄웁니다.
+            iOS는 자동 설치 배너가 없으니 <strong>공유 → 홈 화면에 추가</strong> 두 단계를 그림으로 보여줘야 합니다.
+          </div>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">효과</span> <span class="v">전파</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>공유 버튼과 제보 창구</h4>
+          <p>여행은 대개 둘 이상이 갑니다. 한 사람이 찾으면 나머지에게 보냅니다 —
+            그 순간을 버튼 하나로 잡습니다. 제보 창구는 홍보이면서 동시에 <strong>데이터가 두꺼워지는 길</strong>입니다(초심 5번).</p>
+          <div class="how">
+            <b>할 일</b>
+            식당 화면에 <code>navigator.share()</code> 버튼을 넣습니다.
+            "문 닫았어요 / 정보가 틀렸어요 / 여기 빠졌어요" 신고를 한 번에 보낼 수 있게 하고,
+            <strong>보내준 사람에게 고쳤다고 답을 합니다.</strong> 그 사람이 다음 홍보자가 됩니다.
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ 3. 0원 · 커뮤니티 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">03 — 0원 · 사람이 이미 모인 곳</div>
+      <h2>커뮤니티 — 링크가 아니라 답변을 남긴다</h2>
+      <p>한국 여행자가 모인 곳은 이미 있습니다. 문제는 <strong>거의 모든 커뮤니티가 자기 홍보를 금지</strong>한다는 점입니다.
+        링크만 던지면 삭제되고, 반복하면 영구 차단됩니다. 한 번 밴되면 그 채널은 되돌릴 수 없으니
+        방식은 하나뿐입니다 — <strong>먼저 질문에 제대로 답하고, 도움이 될 때만 링크를 붙입니다.</strong></p>
+    </div>
+
+    <div class="channels">
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">언어</span> <span class="v">영어</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>Reddit <span class="tag t-free">가장 잘 맞음</span></h4>
+          <p>영어권 여행자가 실제 정보를 구하는 곳입니다. <code>r/koreatravel</code>,
+            <code>r/korea</code>, <code>r/Living_in_Korea</code>, <code>r/travel</code>.
+            "광고 걸러낸 데이터"라는 우리 이야기가 <strong>가장 잘 통하는 청중</strong>이기도 합니다.
+            Reddit은 구글 검색에도 잘 잡혀서 답변 하나가 오래 남습니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            2주 동안은 링크 없이 답변만 답니다. "의정부 맛집 추천" 같은 질문에 실제로 도움 되는 답을 3~4개 쓰고
+            나서, 목록이 필요한 질문에만 링크를 답니다.
+            서브레딧마다 사이드바의 <strong>self-promotion 규칙을 반드시 먼저 읽습니다.</strong>
+          </div>
+          <p class="warn"><b>주의</b> 계정을 여러 개 쓰거나 스스로 추천 누르면 곧 들킵니다. 계정 하나로 정직하게.</p>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">언어</span> <span class="v">영어 · 다국어</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>페이스북 그룹</h4>
+          <p>Reddit보다 나이대가 높고 <strong>실제로 표를 끊은 사람들</strong>이 많습니다.
+            한국 여행 계획 그룹, 국가별 재한 외국인 그룹(영어·일본어·베트남어 등), 어학연수생 그룹.</p>
+          <div class="how">
+            <b>할 일</b>
+            "Korea travel", "expats in Korea"로 검색해 활동적인 그룹 5개에 가입합니다.
+            그룹은 <strong>운영자에게 먼저 물어보는 것</strong>이 안전합니다 —
+            "무료·광고 없는 도구인데 공유해도 되나요"라고 물으면 허락해 주는 경우가 많습니다.
+          </div>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">언어</span> <span class="v">영어</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>여행 포럼 · 질문 사이트</h4>
+          <p>트립어드바이저 한국 포럼, Lonely Planet 게시판, Quora의 "Korea food" 질문들.
+            트래픽은 크지 않지만 <strong>검색 결과에 오래 남아</strong> 천천히 계속 들어옵니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            "처음 한국 가는데 서울 밖도 가고 싶다" 류의 질문을 찾아, 실제 식당 이름 몇 개를 적어 답합니다.
+            식당 이름이 답에 있어야 답변으로 읽히고, 링크는 그다음입니다.
+          </div>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span></div>
+          <div><span class="k">언어</span> <span class="v">영어</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>개발자·창작자 커뮤니티</h4>
+          <p>여행자는 아니지만 <strong>"만든 이야기"에 관심을 갖는 사람들</strong>입니다.
+            Product Hunt, Hacker News의 <code>Show HN</code>, Indie Hackers.
+            잘되면 하루에 큰 방문이 몰리고, 무엇보다 <strong>기술 블로그·기사에 인용될 계기</strong>가 됩니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            내용은 앱 자랑이 아니라 우리 이야기여야 합니다 —
+            "광고 글이 검색을 덮어서, 블로그·유튜브 언급 수만 세어 등급을 매기는 맛집 앱을 만들었다.
+            식당에게 돈은 받지 않는다." 이 문장이 정확히 그 커뮤니티가 좋아하는 형태입니다.
+          </div>
+          <p class="warn"><b>주의</b> 무료 서버라 첫 접속이 30초~1분 걸립니다. 트래픽이 몰리는 날 하루만 유료 인스턴스로 올리는 게 안전합니다.</p>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">언어</span> <span class="v">한국어</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>공공기관 · 지자체</h4>
+          <p>가장 저평가된 채널입니다. 한국관광공사와 지자체 관광과는
+            <strong>외국인용 콘텐츠를 늘 찾고 있고, 소개해도 돈을 요구하지 않습니다.</strong>
+            의정부처럼 우리가 촘촘히 채운 도시는 그 시청에 특히 반가운 자료입니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            의정부시청 관광과에 "의정부 맛집 68곳을 12개 언어로 정리했고, 무료이며 광고를 받지 않습니다"로
+            메일을 보냅니다. <code>docs/PROMO-BRIEF.md</code>를 그대로 붙이면 됩니다.
+            지역 커버리지를 늘릴수록 보낼 곳이 늘어납니다 — 커버리지가 곧 홍보가 되는 구조입니다.
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ 4. SNS ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">04 — 0원 · 영상과 저장</div>
+      <h2>SNS는 플랫폼마다 다른 물건이다</h2>
+      <p>같은 글을 네 곳에 올리는 건 시간 낭비입니다. 플랫폼마다 <strong>누가 있고, 무엇이 퍼지고, 무엇이 남는지</strong>가 다릅니다.
+        우리에게 유리한 순서대로 적었습니다. 한 번에 다 하지 말고 <strong>위에서 두 개만</strong> 고르세요.</p>
+    </div>
+
+    <div class="channels">
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span></div>
+          <div><span class="k">도달</span> <span class="v">매우 큼</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>틱톡 <span class="tag t-free">무료 도달 1위</span></h4>
+          <p>팔로워가 0이어도 영상이 퍼지는 <strong>거의 유일한 플랫폼</strong>입니다.
+            음식은 이 플랫폼에서 가장 잘 퍼지는 주제이고, 한국 음식은 그중에서도 인기 주제입니다.</p>
+          <div class="how">
+            <b>먹히는 형태</b>
+            15~25초. 자막은 영어. <strong>"관광객이 모르는 곳"</strong> 각도가 핵심입니다 —
+            "Seoul tourists never go here", "68 restaurants in a city you've never heard of".
+            우리 앱의 진짜 차별점(지방 커버리지)이 그대로 콘텐츠가 됩니다.
+            영상은 스마트폰 하나로 찍고, 앱 화면 녹화 + 지도 이동만으로도 만들 수 있습니다.
+          </div>
+          <p class="warn"><b>주의</b> 타사 사진·유튜버 영상을 쓰면 저작권 문제입니다. 직접 찍은 것과 앱 화면만 씁니다.</p>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">도달</span> <span class="v">느리게 누적</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>Pinterest <span class="tag t-free">숨은 강자</span></h4>
+          <p>SNS가 아니라 <strong>여행 계획용 검색엔진</strong>입니다.
+            서양 여행자는 출발 몇 달 전부터 "Korea itinerary"를 저장합니다.
+            올린 이미지가 <strong>1년 넘게 계속 트래픽을 보냅니다</strong> — 틱톡과 정반대 성격이라 같이 하면 좋습니다.</p>
+          <div class="how">
+            <b>먹히는 형태</b>
+            세로로 긴 이미지(1000×1500)에 목록형 제목. "10 Local Foods in Uijeongbu, Korea".
+            영상 편집이 필요 없어서 노력이 적고, 만든 이미지를 인스타그램에도 그대로 씁니다.
+          </div>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span></div>
+          <div><span class="k">도달</span> <span class="v">큼</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>인스타그램 릴스 · 유튜브 쇼츠</h4>
+          <p>틱톡용 영상을 <strong>그대로 올립니다</strong>(워터마크는 지우고). 추가 노력이 거의 없으니 안 할 이유가 없습니다.
+            쇼츠는 유튜브 검색과 구글에도 잡혀서 오래 남고, 인스타는 일본 여행자 비중이 높습니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            프로필 링크에 앱 주소를 넣습니다(인스타는 본문 링크가 눌리지 않습니다).
+            제목·해시태그만 플랫폼별로 바꿉니다.
+          </div>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></span></div>
+          <div><span class="k">도달</span> <span class="v">중국어권</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>샤오홍슈 (小红书)</h4>
+          <p>중국인 여행자에게는 <strong>이곳이 곧 검색엔진</strong>입니다. 구글·인스타가 막혀 있기 때문에 대체 수단이 없습니다.
+            방한객 규모를 생각하면 무시하기 어려운 채널입니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            중국어 간체 화면으로 앱을 소개합니다. 형식은 사진 여러 장 + 짧은 글(小红书 특유의 형식).
+            우리는 이미 중국어를 지원하니 번역 비용이 없습니다.
+          </div>
+          <p class="warn"><b>주의</b> 외국 계정·외부 링크에 제약이 있고 계정이 막힐 수 있습니다.
+            링크를 본문에 넣기보다 <strong>앱 이름을 기억하게 하는 방식</strong>이 안전합니다. 우선순위는 위 채널들 다음입니다.</p>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">도달</span> <span class="v">작음</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>X · Threads <span class="tag t-free">여유 있을 때</span></h4>
+          <p>일본 여행자가 한국 여행 정보를 X에서 많이 찾습니다. 다만 <strong>팔로워 없이는 거의 안 퍼집니다.</strong>
+            우선순위는 낮게 두고, 위 채널 콘텐츠를 재활용하는 정도로만 하세요.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ═══════════ 5. 산점도 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">05 — 한눈에</div>
+      <h2>노력 대비 도달</h2>
+      <p>지금까지 나온 채널을 한 판에 올렸습니다. <strong>왼쪽 위</strong>가 적게 들이고 많이 얻는 자리 —
+        거기부터 하세요. 오른쪽 위는 값지지만 시간이 듭니다.</p>
+    </div>
+
+    <div class="plot-scroll">
+      <div class="plot-frame">
+        <span class="ax-y">도달 →</span>
+        <div class="plot">
+          <div class="dot"      style="left:12%;  bottom:34%;"><i></i><span>OG 카드</span></div>
+          <div class="dot up"   style="left:16%;  bottom:22%;"><i></i><span>공유 버튼</span></div>
+          <div class="dot"      style="left:30%;  bottom:44%;"><i></i><span>홈 화면 추가</span></div>
+          <div class="dot up"   style="left:32%;  bottom:56%;"><i></i><span>Pinterest</span></div>
+          <div class="dot"      style="left:38%;  bottom:66%;"><i></i><span>Reddit</span></div>
+          <div class="dot up"   style="left:26%;  bottom:40%;"><i></i><span>페북 그룹</span></div>
+          <div class="dot"      style="left:46%;  bottom:26%;"><i></i><span>포럼 · Quora</span></div>
+          <div class="dot up"   style="left:52%;  bottom:38%;"><i></i><span>Product Hunt</span></div>
+          <div class="dot"      style="left:58%;  bottom:52%;"><i></i><span>지자체 · 관광공사</span></div>
+          <div class="dot up"   style="left:72%;  bottom:88%;"><i></i><span>틱톡</span></div>
+          <div class="dot"      style="left:66%;  bottom:72%;"><i></i><span>릴스 · 쇼츠</span></div>
+          <div class="dot up"   style="left:84%;  bottom:70%;"><i></i><span>샤오홍슈</span></div>
+          <div class="dot"      style="left:88%;  bottom:84%;"><i></i><span>구글 검색(SEO)</span></div>
+          <div class="dot c up" style="left:44%;  bottom:14%;"><i></i><span>게스트하우스 QR</span></div>
+          <div class="dot p"    style="left:20%;  bottom:62%;"><i></i><span>유료 광고</span></div>
+        </div>
+        <div class="ax-x">노력 →</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--free)"></i> 0원</span>
+      <span><i style="background:var(--cheap)"></i> 인쇄비만</span>
+      <span><i style="background:var(--paid)"></i> 광고비 필요</span>
+    </div>
+    <div class="body-copy" style="margin-top:1.2rem">
+      <p><strong>유료 광고는 노력이 적고 도달이 큽니다.</strong> 그래서 유혹적입니다.
+        다만 켠 순간 도달이 생기고 <strong>끈 순간 사라집니다.</strong>
+        왼쪽 위의 무료 채널들은 반대로 쌓입니다. 순서가 뒤바뀌면 고정비 11,500원짜리 사업이 광고비에 잡아먹힙니다.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ 6. 오프라인 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">06 — 인쇄비만</div>
+      <h2>도착한 사람을 오프라인에서 만나기</h2>
+      <p>온라인이 아니라 <strong>몸이 있는 자리</strong>입니다. 광고비 대신 종이값만 듭니다.
+        게스트하우스 프론트에 놓인 QR 카드 하나가 인스타 게시물 100개보다 잘 먹히는 경우가 있습니다 —
+        그 사람은 지금 배가 고프기 때문입니다.</p>
+    </div>
+
+    <div class="channels">
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">2~3만원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></span></div>
+          <div><span class="k">전환</span> <span class="v">매우 높음</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>QR 카드 · 게스트하우스 <span class="tag t-cheap">전환율 최고</span></h4>
+          <p>명함 크기 카드에 QR과 영어 한 줄. 숙소 주인에게는
+            <strong>"손님이 맛집 물어볼 때 주세요"</strong>가 곧 이득이라 대체로 반갑게 받습니다.
+            공짜이고 광고가 없다는 점이 설득의 핵심입니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            앞면: QR + "Real Korean restaurants. No ads. 12 languages."
+            뒷면: 공항 가이드 언급(도착 당일에 바로 쓸모가 있어야 버려지지 않습니다).
+            홍대·이태원·의정부 게스트하우스부터, 직접 방문해 20~30곳에 놓습니다.
+            숙소마다 QR 주소 뒤에 <code>?from=hongdae01</code>처럼 표시를 달아 어디가 먹히는지 셉니다.
+          </div>
+        </div>
+      </article>
+
+      <article class="ch">
+        <div class="ch-stub">
+          <div><span class="k">비용</span> <span class="v">0원</span></div>
+          <div><span class="k">노력</span> <span class="v"><span class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></span></div>
+          <div><span class="k">전환</span> <span class="v">높음</span></div>
+        </div>
+        <div class="ch-body">
+          <h4>관광안내소 · 대학 국제교류처</h4>
+          <p>관광안내소는 외국인에게 줄 자료를 늘 찾습니다.
+            대학 국제교류처·어학당은 매 학기 새 외국인이 수백 명 들어오고, 이들은 <strong>몇 달간 머무는 재방문 이용자</strong>입니다.</p>
+          <div class="how">
+            <b>할 일</b>
+            서울역·명동·인천공항 관광안내소, 그리고 근처 대학 국제교류처에 카드를 두고 옵니다.
+            무료·비영리·광고 없음을 앞세우면 거절될 이유가 거의 없습니다.
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════ 7. 유료 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">07 — 돈이 생긴 다음</div>
+      <h2>유료 광고는 마지막에, 상한을 정해 놓고</h2>
+      <p>지금은 수익이 0원이니 <strong>이 절은 읽고 접어 두는 것이 맞습니다.</strong>
+        다만 나중에 쓸 때를 위해 순서와 상한을 미리 정해 둡니다. 크리에이트립은 151억을 태웠습니다.
+        우리가 그 싸움을 따라가면 그 방식대로 지게 됩니다.</p>
+    </div>
+
+    <div class="body-copy">
+      <p>기준은 하나입니다 — <strong>월 광고비가 월 고정비(11,500원)를 넘는 순간, 사업의 성격이 바뀝니다.</strong>
+        아래는 현재 고정비를 기준으로 한 상대적 크기입니다.</p>
+    </div>
+
+    <div class="budget">
+      <div class="brow"><span class="lbl">현재 고정비</span>
+        <span class="track"><span class="fill now" style="width:4%"></span></span>
+        <span class="num">11,500원</span></div>
+      <div class="brow"><span class="lbl">테스트 광고</span>
+        <span class="track"><span class="fill" style="width:16%"></span></span>
+        <span class="num">월 5만원</span></div>
+      <div class="brow"><span class="lbl">본격 광고</span>
+        <span class="track"><span class="fill" style="width:60%"></span></span>
+        <span class="num">월 20만원</span></div>
+      <div class="brow"><span class="lbl">경쟁사 수준</span>
+        <span class="track"><span class="fill" style="width:100%"></span></span>
+        <span class="num">비교 불가</span></div>
+    </div>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr><th>채널</th><th>우리에게 쓸모</th><th>먼저 확인할 것</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Meta</strong><br>(인스타·페북)</td>
+            <td>타겟이 가장 정밀합니다. <em>한국 체류 중인 외국인</em> 또는 <em>관심사 "Korea travel"</em>로 좁힐 수 있어서 낭비가 적습니다. 첫 시도로 적합합니다.</td>
+            <td>하루 예산 하한이 계정·통화·과금 방식마다 다릅니다. 시작 전 광고관리자에서 직접 확인하세요.</td>
+          </tr>
+          <tr>
+            <td><strong>Reddit</strong></td>
+            <td>서브레딧을 직접 지정할 수 있어 <code>r/koreatravel</code> 같은 곳만 노릴 수 있습니다. 청중과 우리 메시지가 잘 맞습니다.</td>
+            <td>규모가 작아 도달이 제한적입니다. 소액 실험에 적합합니다.</td>
+          </tr>
+          <tr>
+            <td><strong>틱톡</strong></td>
+            <td>무료 영상이 이미 성과를 낸 뒤, <strong>잘된 영상에만</strong> 돈을 얹는 방식이 가장 효율적입니다.</td>
+            <td>광고그룹 단위 최소 예산이 Meta보다 높은 편입니다. 무료로 먼저 검증한 다음에 켜세요.</td>
+          </tr>
+          <tr>
+            <td><strong>구글 검색</strong></td>
+            <td>의도가 가장 확실한 사람을 데려옵니다. 다만 여행 키워드는 대형 업체와 붙는 자리입니다.</td>
+            <td>클릭당 비용이 높습니다. <strong>SEO로 공짜로 얻을 수 있는 자리를 돈으로 사는 것</strong>이 아닌지 먼저 보세요.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="body-copy" style="margin-top:1rem; font-size:.88rem; color:var(--ink-faint)">
+      각 플랫폼의 최소 예산·과금 방식은 수시로 바뀝니다. 이 표에 금액을 적지 않은 이유입니다 —
+      확인 못 한 숫자는 넣지 않습니다. 시작할 때 각 광고관리자에서 직접 보세요.
+    </p>
+  </section>
+
+  <!-- ═══════════ 8. 4주 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">08 — 실행</div>
+      <h2>첫 4주, 이 순서로</h2>
+      <p>전부 하려 들면 아무것도 안 됩니다. 주에 하나씩, <strong>나머지 시간은 커버리지에 씁니다.</strong>
+        새는 곳을 막고 → 사람이 모인 곳에 가고 → 영상 하나 만들고 → 오프라인으로 나가는 순서입니다.</p>
+    </div>
+
+    <div class="weeks">
+      <div class="wk">
+        <div class="eyebrow">Week 1</div>
+        <h4>새는 물 막기</h4>
+        <ul>
+          <li><code>public/index.html</code>에 <code>title</code>·<code>description</code>·<code>og:</code> 넣기</li>
+          <li><code>lang</code>을 선택 언어에 따라 바꾸기</li>
+          <li><code>manifest.json</code>·<code>robots.txt</code>·<code>sitemap.xml</code> 만들기</li>
+          <li>Google Search Console 등록 후 사이트맵 제출</li>
+          <li>링크를 카톡에 붙여 <strong>썸네일이 뜨는지 눈으로 확인</strong></li>
+        </ul>
+      </div>
+      <div class="wk">
+        <div class="eyebrow">Week 2</div>
+        <h4>커뮤니티에 자리 잡기</h4>
+        <ul>
+          <li>Reddit 계정으로 <strong>링크 없이</strong> 답변 5개</li>
+          <li>페이스북 그룹 5곳 가입, 규칙 확인</li>
+          <li>의정부시청 관광과에 메일 보내기</li>
+          <li>홈 화면 추가 안내(PWA) 붙이기</li>
+        </ul>
+      </div>
+      <div class="wk">
+        <div class="eyebrow">Week 3</div>
+        <h4>영상 하나 만들어 보기</h4>
+        <ul>
+          <li>20초 영상 3편 — "관광객이 안 가는 도시"</li>
+          <li>틱톡 · 릴스 · 쇼츠에 같은 영상 올리기</li>
+          <li>Pinterest용 세로 이미지 5장</li>
+          <li>어떤 각도가 반응 있는지만 보기</li>
+        </ul>
+      </div>
+      <div class="wk">
+        <div class="eyebrow">Week 4</div>
+        <h4>현장에 나가기</h4>
+        <ul>
+          <li>QR 카드 200장 인쇄 (2~3만원)</li>
+          <li>게스트하우스 20곳 방문, 숙소별 표시 붙이기</li>
+          <li>관광안내소 · 대학 국제교류처</li>
+          <li>4주 숫자 정리하고 <strong>하나만 남겨 계속</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 9. 측정 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">09 — 무엇을 셀 것인가</div>
+      <h2>방문자 수를 보지 않는다</h2>
+      <p>초심 2번 때문입니다. 망고플레이트는 방문자를 세다가 폐업했습니다.
+        우리가 볼 숫자는 <strong>"진짜로 쓰였는가"</strong>를 말해 주는 것들이어야 합니다.</p>
+    </div>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>본다</th><th>왜</th><th>보지 않는다</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="yes">홈 화면에 추가한 수</td>
+            <td>손익분기 1,100개의 실제 단위. 다시 온다는 뜻입니다.</td>
+            <td class="no">총 방문 수</td>
+          </tr>
+          <tr>
+            <td class="yes">재방문율</td>
+            <td>여행 중에 실제로 꺼내 본 사람의 비율.</td>
+            <td class="no">SNS 팔로워 수</td>
+          </tr>
+          <tr>
+            <td class="yes">제보 건수</td>
+            <td>가장 값진 신호. 애정이 있어야 틀린 걸 알려 줍니다. 데이터도 두꺼워집니다.</td>
+            <td class="no">좋아요 · 조회 수</td>
+          </tr>
+          <tr>
+            <td class="yes">네이버 지도 길찾기 클릭</td>
+            <td>실제로 그 식당에 갔다는 것에 가장 가까운 증거.</td>
+            <td class="no">체류 시간</td>
+          </tr>
+          <tr>
+            <td class="yes">유입 경로별 비율</td>
+            <td>주소 뒤 <code>?from=</code> 표시로 셉니다. 어느 채널을 접을지 정하는 근거.</td>
+            <td class="no">순위 · 등수</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ═══════════ 10. 금지 ═══════════ -->
+  <section>
+    <div class="shead">
+      <div class="eyebrow">10 — 선</div>
+      <h2>하지 않을 것</h2>
+      <p>홍보를 하다 보면 반드시 유혹이 옵니다. 아래는 <strong>단기 숫자는 올라가지만 앱이 존재할 이유를 깎는</strong> 것들입니다.
+        하나라도 하면 "광고가 아닌 진짜 언급"이라는 우리의 유일한 무기가 사라집니다.</p>
+    </div>
+
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>하지 않는다</th><th>이유</th><th>대신</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="no">식당에게 돈 받고 상위 노출</td>
+            <td>초심 1번. 업계에서 가장 돈이 되지만, 쓰는 순간 이 앱은 우리가 비판한 그것이 됩니다.</td>
+            <td>등급은 숫자 기준으로만</td>
+          </tr>
+          <tr>
+            <td class="no">유튜버·블로거에게 돈 주고 리뷰</td>
+            <td>우리가 "협찬 글은 셈에서 뺀다"고 써 놓고 협찬을 사는 건 모순입니다.</td>
+            <td>무료로 써 보라고 권하기</td>
+          </tr>
+          <tr>
+            <td class="no">커뮤니티에 링크만 반복 투척</td>
+            <td>삭제·영구 차단. 한 번 밴되면 그 채널은 돌아오지 않습니다.</td>
+            <td>답변 먼저, 링크는 나중</td>
+          </tr>
+          <tr>
+            <td class="no">여러 계정으로 자기 추천</td>
+            <td>Reddit·앱스토어 모두 잡아냅니다. 걸리면 신뢰가 한 번에 무너집니다.</td>
+            <td>계정 하나로</td>
+          </tr>
+          <tr>
+            <td class="no">타사 사진·브랜드 로고 사용</td>
+            <td>저작권. 규모가 작을 때는 조용하지만 커지면 문제가 됩니다.</td>
+            <td>직접 촬영 · 앱 화면 · Fluent Emoji</td>
+          </tr>
+          <tr>
+            <td class="no">확인 안 된 정보로 홍보</td>
+            <td>홍보에서 틀리면 데이터 전체의 신뢰가 함께 떨어집니다.</td>
+            <td>확인된 것만, 애매하면 비워 둠</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="closer col">
+    <p>홍보를 잘하는 것보다 <strong>홍보할 것이 있는 상태</strong>가 먼저입니다.
+      의정부 68곳처럼 한 도시를 촘촘히 채우면, 그 도시 이름으로 검색하는 사람과 그 도시 시청과
+      그 도시 게스트하우스가 <strong>동시에 홍보 대상이 됩니다.</strong>
+      커버리지가 곧 홍보인 구조 — 이게 광고비 없이 싸울 수 있는 유일한 이유입니다.</p>
+  </div>
+
+  <footer>
+    <span>Kfood 홍보 플레이북</span>
+    <span>2026-07-26</span>
+    <span>근거 · docs/시장조사-2026-07.md · docs/PROMO-BRIEF.md</span>
+    <span>kfood-t493.onrender.com</span>
+  </footer>
+
+</div>
