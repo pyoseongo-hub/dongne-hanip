@@ -19768,13 +19768,28 @@ export const SEED_RESTAURANTS = [
     name: "돈까스갤러리 본점", nameEn: "Donkatsu Gallery Main", nameJa: "トンカツギャラリー 本店", nameZh: "炸猪排画廊 本店",
     cuisine: "모듬까스, 수제버거", cuisineEn: "Assorted katsu platter & house burgers", cuisineJa: "盛り合わせカツ・自家製バーガー", cuisineZh: "拼盘炸猪排·手工汉堡",
     image: "/img/donkatsu-gallery?e=🍤",
-    summary: "유튜브 '또간집'에 나온 뒤 줄이 길어진 가능동 돈까스집. 간판은 킹돈까스·치킨까스·생선까스가 한 접시에 나오는 모듬까스이고, 수제버거도 같이 한다. 한국식 경양식 돈까스가 일본식 돈카츠와 어떻게 다른지 한 번에 보여 주는 집이라 강력추천. 점심 장사만 하고 일요일은 쉰다(월 2회 평일 휴무가 더 있으니 가기 전에 확인할 것). 주차장이 없어 근처 공영주차장을 써야 한다.",
-    summaryEn: "The Ganeung-dong cutlet house that grew a queue after the YouTube show 'Ttoganjip'. The signature is the assorted platter — king pork, chicken and fish katsu on one plate — with house burgers alongside. The clearest single lesson in how Korean-style *gyeongyangsik* cutlet differs from Japanese tonkatsu. Lunch hours only; closed Sundays, plus two more days a month — check before going. No car park — use the public one nearby.",
-    // 💰 ⚠️ **모듬까스 값은 적지 않았다** — 자료가 13,500과 10,000으로 엇갈린다.
-    //    메뉴 구성(킹돈까스+치킨까스+생선까스)은 여러 곳에서 같아 그것만 적는다.
+    summary: "유튜브 '또간집'에 나온 뒤 줄이 길어진 가능동 돈까스집. 간판은 킹돈까스·치킨까스·생선까스가 한 접시에 나오는 모듬까스이고, 수제버거도 같이 한다. 한국식 경양식 돈까스가 일본식 돈카츠와 어떻게 다른지 한 번에 보여 주는 집이라 강력추천. 돈까스는 1만 2천~1만 4천 원인데 **수제버거는 4,900원부터**라 값을 아껴야 하면 버거 쪽이 답이다. 점심 장사만 하고 일요일은 쉰다(월 2회 평일 휴무가 더 있으니 가기 전에 확인할 것). 주차장이 없어 근처 공영주차장을 써야 한다.",
+    summaryEn: "The Ganeung-dong cutlet house that grew a queue after the YouTube show 'Ttoganjip'. The signature is the assorted platter — king pork, chicken and fish katsu on one plate — with house burgers alongside. The clearest single lesson in how Korean-style *gyeongyangsik* cutlet differs from Japanese tonkatsu. Cutlets run 12,000–14,000 won, but the house burgers start at 4,900 — the cheap way in. Lunch hours only; closed Sundays, plus two more days a month — check before going. No car park — use the public one nearby.",
+    // 💰 **가게 메뉴판으로 확정 (2026-07-26, 사용자가 보내 줌).**
+    //
+    //    ⚠️ 여기도 웹 검색이 틀렸다. 모듬까스 값이 자료마다 13,500과 10,000으로 갈려
+    //    값을 비워 뒀는데, **실제는 14,000원으로 둘 다 틀린 값이었다.**
+    //    수락산 숯불닭갈비에 이어 같은 날 두 번째다 — 값은 메뉴판으로만 확정한다.
+    //
+    //    💡 **버거가 4,900~5,900원이다.** 돈까스는 12,000~14,000인데 버거는 그 절반이라,
+    //       값을 아껴야 하는 손님에게 이 집은 버거 쪽이 답이 된다. 검색으로는 안 나오던 정보다.
+    //    '대표'로 표시된 것: 모듬까스 · 레드갈릭돈까스.
     menu: [
-      { id: "m1416-1", name: "모듬까스", nameEn: "Assorted katsu — king pork, chicken and fish", serves: 2, mentionCount: 0 },
-      { id: "m1416-2", name: "수제버거", nameEn: "House burger", mentionCount: 0 },
+      { id: "m1416-1", name: "모듬까스 (킹돈까스+치킨까스+생선까스)", nameEn: "Assorted katsu — king pork, chicken, fish", price: 14000, serves: 2, mentionCount: 0 },
+      { id: "m1416-2", name: "레드갈릭돈까스", nameEn: "Red garlic pork katsu", price: 13000, spice: 1, mentionCount: 0 },
+      { id: "m1416-3", name: "레드모듬 (레드갈릭+생선+치킨)", nameEn: "Red assorted — red garlic, fish, chicken", price: 14000, spice: 1, serves: 2, mentionCount: 0 },
+      { id: "m1416-4", name: "반반까스 (킹돈까스+레드갈릭)", nameEn: "Half-and-half — king pork & red garlic", price: 14000, spice: 1, mentionCount: 0 },
+      { id: "m1416-5", name: "킹돈까스", nameEn: "King pork katsu", price: 12000, solo: true, mentionCount: 0 },
+      { id: "m1416-6", name: "치킨까스", nameEn: "Chicken katsu", price: 13000, solo: true, mentionCount: 0 },
+      { id: "m1416-7", name: "생선까스", nameEn: "Fish katsu", price: 13000, solo: true, mentionCount: 0 },
+      { id: "m1416-8", name: "오리지널버거", nameEn: "Original burger", price: 4900, solo: true, mentionCount: 0 },
+      { id: "m1416-9", name: "돈갤갈릭버거", nameEn: "Dongal garlic burger", price: 5900, solo: true, mentionCount: 0 },
+      { id: "m1416-10", name: "돈갤버거구이", nameEn: "Dongal grilled burger", price: 5900, solo: true, mentionCount: 0 },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1417, grade: "green", region: "의정부동", category: "food", solo: true,
