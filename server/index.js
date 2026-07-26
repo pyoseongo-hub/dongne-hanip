@@ -51,7 +51,10 @@ app.get("/img/:seed", (req, res) => {
   let h = 0;
   for (const ch of req.params.seed) h = (h * 31 + ch.charCodeAt(0)) % 997;
   const bg = IMG_PALETTE[h % IMG_PALETTE.length];
-  const emoji = (req.query.e || "🍚").slice(0, 4);
+  // ⚠️ slice(0,4)는 🧑‍🍳처럼 여러 글자가 ZWJ로 이어진 이모지를 **중간에서 잘라** 깨뜨린다
+  //    (2026-07-26 뮤지엄김치간 카드가 그랬다: 사람+◆? 로 나왔다).
+  //    자를 땐 코드 단위가 아니라 **글자 단위**로 세야 한다.
+  const emoji = [...(req.query.e || "🍚")].slice(0, 4).join("");
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500">` +
     `<rect width="700" height="500" fill="${bg}"/>` +
