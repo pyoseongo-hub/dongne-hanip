@@ -3368,6 +3368,10 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
   const t = STRINGS[lang];
+  // 이 가게의 소개글이 **실제로 영어로 떨어졌는지** 본다.
+  // loc()는 요청한 언어가 없으면 영어로 대신 내려주는데, 그때만 안내 문구를 띄운다.
+  // (예: 일본어 화면인데 summaryJa가 없어 summaryEn이 나온 경우)
+  const showEnNote = Boolean(t.dataNote && displaySummary && displaySummary === r.summaryEn);
   const [menuItem, setMenuItem] = useState(null);
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
@@ -3565,11 +3569,14 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         </div>
         {/* 멘트 없는 곳(블랙 등급)은 빈 상자가 뜨지 않도록 소개 칸 자체를 접는다 */}
         {displaySummary && (
-          <div style={{ marginBottom: t.dataNote ? 8 : 0, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+          <div style={{ marginBottom: showEnNote ? 8 : 0, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
             <ClampText text={displaySummary} lang={lang} lines={5} style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, lineHeight: 1.7, color: COLORS.ink }} />
           </div>
         )}
-        {t.dataNote && (
+        {/* "설명은 영어로 표시됩니다" 안내는 **정말 영어일 때만** 띄운다 (2026-07-26 수정).
+            예전엔 한국어·영어가 아닌 모든 언어에서 무조건 떴다. 번역이 들어간 가게에서도
+            사과 문구가 남으면 번역이 안 된 것처럼 보인다. */}
+        {showEnNote && (
           <p style={{ marginBottom: 0, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
         )}
 

@@ -1,0 +1,91 @@
+# 🌐 가게 소개글 자동 번역 (일본어·중국어)
+#
+# 왜 필요한가: 앱은 12개 언어인데 소개글만 한국어·영어 두 가지뿐이었다.
+#   일본어를 골라도 소개글은 영어로 나와서 "店舗の説明は英語表示です"라는
+#   사과 문구가 뜨고 있었다. 1,328곳 × 약 98,000자라 손으로는 불가능하다.
+#
+# 준비물(딱 한 번): Settings → Secrets and variables → Actions → New repository secret
+#   이름 DEEPL_API_KEY, 값은 deepl.com/pro-api 무료 플랜에서 받은 키
+#   ※ 무료 한도 월 50만 자. 이 작업은 ja+zh 합쳐 약 20만 자라 **전부 무료 범위**다.
+#
+# 실행: Actions 탭 → "Translate summaries" → Run workflow
+#   apply를 끄면(기본) 맛보기 3개만 번역해 품질을 보여준다. 처음엔 끈 채로 볼 것.
+name: Translate summaries
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "실제로 seed.js에 넣을지 (끄면 맛보기만 — 처음엔 끈 채로 확인하세요)"
+        required: false
+        type: boolean
+        default: false
+      limit:
+        description: "이번에 번역할 칸 수 (비우면 전부). 나눠서 하고 싶을 때만 쓰세요"
+        required: false
+        default: ""
+      lang:
+        description: "한 언어만 하려면 ja 또는 zh (비우면 둘 다)"
+        required: false
+        default: ""
+      branch:
+        description: "작업할 브랜치"
+        required: false
+        default: "claude/new-session-in59ck"
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 번역
+        env:
+          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          APPLY: ${{ github.event.inputs.apply }}
+          LIMIT: ${{ github.event.inputs.limit }}
+          LANG_ONLY: ${{ github.event.inputs.lang }}
+        run: |
+          ARGS=""
+          if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          if [ -n "$LANG_ONLY" ]; then ARGS="$ARGS --lang $LANG_ONLY"; fi
+          echo "실행: node scripts/translate.mjs $ARGS"
+          node scripts/translate.mjs $ARGS
+
+      # 번역을 넣었으면 문법이 깨지지 않았는지 반드시 확인하고 커밋한다.
+      # seed.js가 깨지면 앱 전체가 안 열린다 (2026-07-25에 실제로 겪었다).
+      - name: seed.js 문법 확인
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          node -e "import('./server/seed.js').then(m=>{
+            const n=m.SEED_RESTAURANTS.length, holes=m.SEED_RESTAURANTS.filter(r=>!r).length;
+            if(holes) { console.error('❌ 배열에 빈 칸이 '+holes+'개 생겼습니다'); process.exit(1); }
+            console.log('✅ seed.js 정상 —', n, '곳');
+          })"
+
+      - name: 변경분 커밋 & 푸시
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet server/seed.js; then
+            echo "번역 추가 없음 — 커밋 생략"
+          else
+            git add server/seed.js
+            git commit -m "가게 소개글 일본어·중국어 자동 번역 ($(date -u +%Y-%m-%d))"
+            git push
+          fi
