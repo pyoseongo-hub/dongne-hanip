@@ -19811,4 +19811,73 @@ export const SEED_RESTAURANTS = [
     summary: "의정부역 7번 출구 쪽 가구거리에 있는 소곱창집. 구이는 직원이 구워서 내주고, **전골은 1인분도 받는다** — 곱창집은 보통 2인분부터라 혼자 여행하면 여기가 답이 된다. 소곱창구이·소막창구이가 1만 8천 원대라 값도 정직해 추천. 일요일은 쉰다.",
     summaryEn: "A beef-intestine house on the furniture street by Uijeongbu Station exit 7. Staff grill it for you, and **the hot pot is served in single portions** — most gopchang places start at two, so this is the answer for solo travellers. Grilled intestine or abomasum runs about 18,000 won. Closed Sundays.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🌾 자일동·낙양동 회차 (2026-07-26) — **의정부 13개 법정동이 전부 채워졌다.**
+  //
+  // 사용자 지시: "자일동 낙양동도 채워줘 / 밀가마 칼국수 의정부가 아닌지 검색".
+  //   → **밀가마는 의정부가 맞다.** 호국로1723번길 28, **자일동**이다.
+  //     칼국수 회차에서 놓쳤다. 원인: "의정부 칼국수"로만 검색해 시내 쪽만 봤고
+  //     시 북쪽 외곽(호국로 1700번대)까지 안 갔다. 사용자가 짚어 줘서 찾았다.
+  //
+  // 이 두 동네는 의정부 북쪽 외곽의 농촌 지역이다. 그래서 시내와 결이 완전히 다르다 —
+  //   **넓은 마당·한옥·주차장 50대·취사 가능·정자**가 붙은 가든형 식당이 모여 있다.
+  //   차가 있는 손님이나 가족 단위에게는 시내보다 이쪽이 오히려 답이다.
+  //
+  // ⚠️ 넣지 않은 후보:
+  //   · **운정흥부네** — 트립닷컴은 "낙양동 고기집"이라 했는데 주소가 용민로 245(민락2지구)다.
+  //     동네가 엇갈려 보류. 어느 쪽이 맞는지 확인되면 넣는다.
+  //   · 마이야르(낙양동 베이커리 ★4.6) — 주소를 확인 못 했다
+  //   · 오리타운·산오리·카페 국립공원 — 근거가 다이닝코드·뽈레 같은 모음 사이트뿐
+  { id: 1429, grade: "green", region: "자일동", category: "food",
+    name: "밀가마 국시집", nameEn: "Milgama Guksijip", nameJa: "ミルガマ ククシチプ", nameZh: "麦窑面馆",
+    cuisine: "사골 손칼국수, 손만두", cuisineEn: "Hand-cut kalguksu in ox-bone broth & dumplings", cuisineJa: "牛骨手打ちカルグクス・手作り餃子", cuisineZh: "牛骨手工刀切面·手工饺子",
+    image: "/img/milgama?e=🍲",
+    summary: "1993년부터 30년 넘게 자일동에서 손칼국수를 밀어 온 집. 한우 사골로 낸 국물에 면을 직접 뽑는 걸 가게 안에서 볼 수 있고, 양념을 위에 얹어 주니 매운 정도를 스스로 맞추면 된다. 김치와 채소를 넣은 만두도 같이 한다. 한국관광공사 '열린관광 모두의 여행'에도 올라 있어 무장애 정보를 확인할 수 있다. 추천. 화~토만 열고 일·월은 쉰다.",
+    summaryEn: "Rolling hand-cut noodles in Jail-dong since 1993 — over thirty years. The broth is Hanwoo bone stock, the noodles are cut where you can watch, and the seasoning arrives on top so you set your own heat. Kimchi-and-vegetable dumplings too. Listed on the Korea Tourism Organization's accessible-travel guide. Open Tuesday to Saturday only.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1430, grade: "green", region: "자일동", category: "food",
+    name: "솔가원", nameEn: "Solgawon", nameJa: "ソルガウォン", nameZh: "松家园",
+    cuisine: "떡갈비, 갈비탕", cuisineEn: "Tteokgalbi (minced short-rib patty) & galbitang", cuisineJa: "トッカルビ・カルビタン", cuisineZh: "碎肉排·排骨汤",
+    image: "/img/solgawon?e=🍖",
+    summary: "자일동 시골길에 있는 떡갈비 전문점. 단층 건물을 잔디와 소나무가 둘러싸 시골 한옥에 온 느낌이고, 소·돼지 떡갈비에 갈비탕·양지탕을 낸다. 음료대에 커피와 석류차·복숭아홍차 같은 차가 공짜로 놓여 있다. **주차가 50대쯤 되니 차로 오는 손님에게 추천.** 한국관광공사 '열린관광 모두의 여행'에도 올라 있다.",
+    summaryEn: "A tteokgalbi house on a country lane in Jail-dong — a single-storey building ringed by lawn and pines, so it reads like a rural hanok. Beef and pork patties, plus short-rib and brisket soups, and a free drinks counter with coffee and fruit teas. **Parking for about 50 cars**, which makes it the drive-out choice. Also on the Korea Tourism Organization's accessible-travel guide.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // ⚠️ 가게가 "전국 5대"라고 내걸지만 어떤 글은 "전국 3대"라고 쓴다 — 스스로 붙인 순위라
+  //    숫자는 적지 않았다(CLAUDE.md: 숫자가 엇갈리면 숫자를 적지 않는다).
+  { id: 1431, grade: "green", region: "자일동", category: "food", spice: 2,
+    name: "서락원", nameEn: "Seorakwon", nameJa: "ソラクウォン", nameZh: "瑞乐园",
+    cuisine: "얼큰 만두전골, 손만두", cuisineEn: "Spicy dumpling hot pot & hand-made dumplings", cuisineJa: "辛口餃子鍋・手作り餃子", cuisineZh: "辣味饺子火锅·手工饺子",
+    image: "/img/seorakwon?e=🥟",
+    summary: "자일동에서 만두로 이름난 집. 매일 손으로 빚은 만두를 얼큰한 전골에 넣어 내고, 고기·김치·새우만두를 따로 살 수도 있다. 감자전을 곁들이는 손님이 많다. **가게 옆에 24시간 무인매장이 있어** 문 닫은 뒤에도 만두를 사 갈 수 있다. 추천.",
+    summaryEn: "The dumpling name in Jail-dong. Folded by hand every day and dropped into a spicy hot pot, with pork, kimchi and shrimp versions sold separately; most tables add a potato pancake. **There's a 24-hour unmanned shop next door**, so you can buy dumplings after closing.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1432, grade: "green", region: "자일동", category: "food",
+    name: "자일농장가든", nameEn: "Jail Farm Garden", nameJa: "チャイル農場ガーデン", nameZh: "自逸农场花园",
+    cuisine: "오리 능이백숙, 닭볶음탕", cuisineEn: "Duck & neungi-mushroom soup, spicy braised chicken", cuisineJa: "鴨のヌンイ茸白熟・タットリタン", cuisineZh: "鸭肉能异菇汤·辣炒鸡",
+    image: "/img/jail-farm?e=🦆",
+    summary: "자일동 산 쪽에 있는 가든형 식당. 오리를 능이버섯과 함께 푹 끓인 백숙과 매운 닭볶음탕이 대표다. 자리에서 직접 끓여 먹을 수 있어 시간을 넉넉히 잡아야 하고, 저녁 7시면 닫는다. 시내에서 벗어나 조용히 한 상 받고 싶으면 추천.",
+    summaryEn: "A garden restaurant up toward the hills of Jail-dong. The signatures are duck simmered long with neungi mushrooms and a spicy braised chicken; you finish the cooking at the table, so allow time. Closes at 7pm. The pick when you want to get out of town for a quiet, unhurried meal.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1433, grade: "green", region: "낙양동", category: "food",
+    name: "오리마을 본점", nameEn: "Ori Maeul Main", nameJa: "オリマウル 本店", nameZh: "鸭子村 本店",
+    cuisine: "오리 꼬치구이, 들깨 오리탕", cuisineEn: "Skewered charcoal duck & perilla duck soup", cuisineJa: "鴨の串焼き・エゴマ鴨鍋", cuisineZh: "鸭肉串烤·紫苏鸭汤",
+    image: "/img/ori-maeul?e=🦆",
+    summary: "낙양동에 있는 오리 꼬치구이 전문점. 회전식 구이기에 꼬치를 걸어 숯불에 돌려 구우니 기름이 빠지고 잡내가 없어, 오리를 처음 먹는 사람도 어렵지 않다. 들깨를 넉넉히 넣은 오리탕에 밥을 말아 마무리한다. 산과 나무를 낀 넓은 야외 공간에 정자가 있고 전용 주차장도 커서 **가족·단체에게 추천.**",
+    summaryEn: "A duck-skewer house in Nakyang-dong. The skewers turn on a rotating charcoal grill, so the fat renders off and none of the gaminess stays — an easy first duck. Finish with the perilla-thick duck soup over rice. Wide grounds with trees and a pavilion, and a big private car park, so it **suits families and groups.**",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1434, grade: "green", region: "낙양동", category: "dessert", themes: ["tea", "prettycafe"],
+    name: "다소니", nameEn: "Dasoni", nameJa: "ダソニ", nameZh: "Dasoni 韩屋茶馆",
+    cuisine: "한옥 전통찻집, 쌍화차", cuisineEn: "Hanok tea house, ssanghwa-cha", cuisineJa: "韓屋伝統茶屋・双和茶", cuisineZh: "韩屋传统茶馆·双和茶",
+    image: "/img/dasoni?e=🍵",
+    summary: "낙양동의 한옥 찻집. 대추차와 쌍화차가 간판이고 대추쌍화차를 시키면 한과가 함께 나온다. 온돌방이 있어 따뜻한 방바닥에 앉아 마실 수 있고, 야외에 텐트 자리도 있다. **한국 전통차를 한옥에서 마셔 보고 싶을 때 추천** — 시내 카페와는 아주 다른 자리다. 주차가 넉넉하다.",
+    summaryEn: "A hanok tea house in Nakyang-dong. Jujube tea and ssanghwa-cha lead the list, and the jujube version comes with traditional sweets. There are ondol rooms where you sit on a warm floor, plus tented seats outside. **The place to try Korean tea in a hanok** — nothing like the cafes downtown. Plenty of parking.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1435, grade: "green", region: "낙양동", category: "dessert",
+    name: "정직한제빵소", nameEn: "Jeongjikhan Bakery", nameJa: "正直な製パン所", nameZh: "正直烘焙坊",
+    cuisine: "베이커리 카페", cuisineEn: "Bakery cafe", cuisineJa: "ベーカリーカフェ", cuisineZh: "烘焙咖啡厅",
+    image: "/img/jeongjikhan?e=🍞",
+    summary: "낙양동 민락로 쪽 베이커리 카페. 경기도 청년포털이 '의정부 핫플레이스 빵집'으로 소개한 곳이고, 아침 9시부터 밤 9시 넘어까지 열어 시간을 맞추기 쉬워 추천.",
+    summaryEn: "A bakery cafe on Millak-ro in Nakyang-dong, written up by the Gyeonggi Province youth portal as one of Uijeongbu's hot bakeries. Open from 9am past 9pm, so the timing is easy.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
