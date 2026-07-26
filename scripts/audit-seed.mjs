@@ -179,12 +179,20 @@ add(blocking, "B6", "cuisine이 비어 있다",
     const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
     store = raw.byId || raw;
   } catch { /* 파일이 없으면 검사 안 함 */ }
+  // ⚠️ 처음엔 "언급 100건 이상 + 최근 글 20% 이하"로 잡았는데 **0건이 나왔다.**
+  //    실제로 걸러야 할 곳은 그 그물에 안 걸렸다 —
+  //    가능동 은비네생고기집은 **마지막 글이 2022-07-01**인데 언급이 34건뿐이라 빠졌다.
+  //    언급이 적은 집일수록 오히려 조용히 문을 닫는다. 기준을 바꾼다:
+  //    **비율이 아니라 '마지막 글이 언제냐'로 본다.** 2년 넘게 새 글이 없으면 확인 대상이다.
+  const CUTOFF_YEARS = 2;
+  const cutoff = new Date();
+  cutoff.setFullYear(cutoff.getFullYear() - CUTOFF_YEARS);
   const oldies = scope
     .map((r) => ({ r, b: store[String(r.id)] }))
-    .filter(({ b }) => b && b.recentRatio != null && b.recentRatio <= 20 && (b.blogTotal || 0) >= 100)
-    .map(({ r, b }) => `${r.id} ${r.region} ${r.name} — 언급 ${b.blogTotal}건인데 최근 글 ${b.recentRatio}%` +
-      (b.latestPost ? ` (최근 글 ${b.latestPost})` : ""));
-  add(warning, "W7", `언급은 많은데 최근 5년 글이 거의 없다 (폐업·이전 확인 필요)`, oldies);
+    .filter(({ b }) => b && b.latestPost && new Date(b.latestPost) < cutoff)
+    .sort((a, b) => String(a.b.latestPost).localeCompare(String(b.b.latestPost)))
+    .map(({ r, b }) => `${r.id} ${r.region} ${r.name} — 마지막 글 ${b.latestPost} (언급 ${b.blogTotal}건, 최근 글 ${b.recentRatio}%)`);
+  add(warning, "W7", `${CUTOFF_YEARS}년 넘게 새 블로그 글이 없다 (폐업·이전 확인 필요)`, oldies);
 }
 
 // W4. 소개글이 없다 → 외국인에게 줄 정보가 사실상 없는 항목.

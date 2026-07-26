@@ -134,8 +134,12 @@ for (const r of targets) {
     // 표본 기준 '최근 5년 글 비율'과 가장 최근 글 날짜. 등급에는 안 쓰고 사람이 보라고 남긴다.
     sampleSize: sample.length, recentRatio, latestPost,
   };
-  if (recentRatio != null && recentRatio <= 20 && blogTotal >= 100) {
-    stale.push({ r, blogTotal, recentRatio, latestPost });
+  // ⚠️ '최근 글 비율'보다 **마지막 글이 언제냐**가 폐업을 더 잘 짚는다.
+  //    (2026-07-26 실측: 비율+언급수 기준으로는 0건이 잡혔는데, 실제로 4년째 글이 없는
+  //     은비네생고기집은 언급이 34건뿐이라 빠졌다. 조용한 집일수록 조용히 닫는다.)
+  if (latestPost) {
+    const twoYearsAgo = new Date(); twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+    if (new Date(latestPost) < twoYearsAgo) stale.push({ r, blogTotal, recentRatio, latestPost });
   }
 
   // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
@@ -163,8 +167,8 @@ for (const u of undecided) console.log(`  ? ${u.r.region} ${u.r.name} (${u.why})
 //   사용자 지시(2026-07-26): 오래된 글도 언급 수로는 세되, 내용(값·위치)은 쓰지 않는다.
 //   그 연장선에서 "지금도 살아 있는 집인가"를 사람이 확인할 수 있게 표시한다.
 if (stale.length) {
-  console.log(`\n⏳ 언급은 많은데 **최근 ${CONTENT_STALE_YEARS}년 글이 거의 없는 곳** ${stale.length}곳`);
-  console.log(`   (예전에 유명했던 집일 수 있다. 폐업·이전·쇠락을 한 번 확인할 것 — 등급은 안 건드렸다)`);
+  console.log(`\n⏳ **2년 넘게 새 글이 없는 곳** ${stale.length}곳`);
+  console.log(`   (폐업·이전일 수 있다. 사람이 한 번 확인할 것 — 등급은 안 건드렸다)`);
   for (const t of stale) {
     console.log(`   · ${t.r.region} ${t.r.name} — 언급 ${t.blogTotal}건인데 표본 중 최근 글 ${t.recentRatio}%` +
       (t.latestPost ? ` (가장 최근 글 ${t.latestPost})` : ""));
