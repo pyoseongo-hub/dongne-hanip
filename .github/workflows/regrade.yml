@@ -81,15 +81,17 @@ jobs:
           echo "실행: node scripts/regrade.mjs $ARGS"
           node scripts/regrade.mjs $ARGS
 
+      # apply를 안 켰어도 **blog-data.json은 항상 커밋한다.**
+      # 이 파일이 있어야 서버가 손님 요청마다 네이버를 다시 부르지 않는다
+      # (2026-07-26에 앱이 안 열리던 원인 — server/blog-store.js 주석 참고).
       - name: 변경분 커밋 & 푸시
-        if: ${{ github.event.inputs.apply == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet server/seed.js; then
-            echo "등급 변경 없음 — 커밋 생략"
+          git add server/blog-data.json server/seed.js
+          if git diff --cached --quiet; then
+            echo "바뀐 게 없음 — 커밋 생략"
           else
-            git add server/seed.js
-            git commit -m "등급 자동 재분류 — 네이버 블로그 언급 수 기준 ($(date -u +%Y-%m-%d))"
+            git commit -m "등급·블로그 수치 자동 갱신 ($(date -u +%Y-%m-%d))"
             git push
           fi

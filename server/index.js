@@ -14,16 +14,21 @@ import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
 import { sponsoredRatio, splitCounts } from "./blog-ads.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
+import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
 
 // 미리 받아 저장해 둔 유튜브 데이터·실제 음식 사진을 서버 시작 시 한 번 읽어 둔다.
 loadYoutubeData();
+loadBlogData(); // 미리 세어 둔 블로그 언급 수 (없으면 빈 채로 시작 — 앱은 정상 동작)
 loadPhotosData();
 loadGalleryData();
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
 const YOUTUBE_LIVE = process.env.YOUTUBE_LIVE === "1";
+// BLOG_LIVE=1 일 때만 손님 요청에서 실시간 네이버 블로그 검색을 한다.
+// 기본은 꺼짐 — 켜면 목록 한 번에 식당 수만큼 네이버를 부르게 되어 서버가 버티지 못한다.
+const BLOG_LIVE = process.env.BLOG_LIVE === "1";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -59,6 +64,8 @@ app.get("/api/health", (req, res) => {
     kakaoConfigured: kakaoConfigured(),
     youtubeConfigured: youtubeConfigured(),
     youtubeLive: YOUTUBE_LIVE,
+    blogLive: BLOG_LIVE,
+    blogStored: blogDataCount(),
     youtubeStored: youtubeDataCount(), // 미리 저장된 유튜브 데이터 식당 수
     placesConfigured: placesConfigured(),
     photosStored: photosDataCount(), // 미리 저장된 Google 실제 사진 식당 수
@@ -122,7 +129,12 @@ async function enrichRestaurant(seed) {
 
   // 협찬 비율 추정을 위해 표본을 넉넉히(각 25건) 받는다 — API 호출 수는 그대로(1회),
   // 응답만 커진다. sort는 sim/accuracy라 상위 관련 글 위주 표본이라 협찬 비율 추정에 적합.
-  if (naverConfigured()) {
+  // ⚠️ 기본값은 **실시간 검색을 안 한다** (2026-07-26 변경 — 앱이 안 열리던 진짜 원인).
+  //    예전엔 여기서 식당마다 네이버를 실시간으로 불렀는데, 목록 한 번 여는 데
+  //    **1,351번**을 한꺼번에 부르는 셈이라 네이버가 429를 뱉고 무료 서버가 죽었다.
+  //    이제 미리 세어 둔 server/blog-data.json을 읽는다(유튜브와 같은 방식).
+  //    BLOG_LIVE=1 로 켠 경우에만 예전처럼 실시간 검색한다 — 데이터 만들 때 등 특수 상황용.
+  if (BLOG_LIVE && naverConfigured()) {
     try {
       blog = await searchBlog(query, 25);
       lastSuccess.naver = new Date().toISOString();
@@ -131,6 +143,7 @@ async function enrichRestaurant(seed) {
       lastErrors.naver = `${new Date().toISOString()} ${String(err.message).slice(0, 300)}`;
     }
   }
+  const storedBlog = getBlogData(seed.id);
   if (kakaoConfigured()) {
     try {
       daum = await searchDaumBlog(query, 25);
@@ -191,7 +204,8 @@ async function enrichRestaurant(seed) {
   ];
 
   const { fallback, ...rest } = seed;
-  const anyBlog = Boolean(blog) || Boolean(daum);
+  // 실시간 결과가 있으면 그걸, 없으면 미리 세어 둔 파일을, 그것도 없으면 seed의 예시 수치를 쓴다.
+  const anyBlog = Boolean(blog) || Boolean(daum) || Boolean(storedBlog);
   const hasYt = ytThumb !== null || ytCount !== null;
   // 카드 이미지 우선순위: Google 지도 실제 사진 > 유튜브 썸네일(가로 영상) > 픽토그램.
   // 실제 사진은 사람·매장 간판보다 음식이 크게 나오는 경우가 많고 부정적 문구가 박힐 일도 없다.
@@ -203,11 +217,18 @@ async function enrichRestaurant(seed) {
     gallery: getGalleryPhotos(seed.id), // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
-    blogCount: anyBlog ? (blog ? blog.total : 0) + (daum ? daum.total : 0) : fallback.blogCount,
+    blogCount: blog || daum
+      ? (blog ? blog.total : 0) + (daum ? daum.total : 0)
+      : storedBlog ? storedBlog.blogTotal : fallback.blogCount,
     // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
     // ratio를 못 구하면(표본 부족·API 없음) blogSponsored=null → 화면에서 협찬 수 미표시.
     ...(() => {
-      if (!anyBlog) return { blogOrganic: fallback.blogCount, blogSponsored: null };
+      if (!blog && !daum) {
+        // 실시간 검색을 안 한 평상시 경로 — 미리 세어 둔 값을 그대로 쓴다.
+        return storedBlog
+          ? { blogOrganic: storedBlog.blogOrganic, blogSponsored: storedBlog.blogSponsored }
+          : { blogOrganic: fallback.blogCount, blogSponsored: null };
+      }
       const sample = [...(blog ? blog.items : []), ...(daum ? daum.items : [])];
       const ratio = sponsoredRatio(sample);
       const { organic, sponsored } = splitCounts((blog ? blog.total : 0) + (daum ? daum.total : 0), ratio);

@@ -69,6 +69,14 @@ async function withRetry(fn, label, tries = 3) {
   }
 }
 
+// 센 블로그 수치를 담아 둘 곳. 기존 파일이 있으면 이어서 채운다 (지역별로 나눠 돌려도
+// 앞서 센 다른 지역이 지워지지 않게). 마지막에 server/blog-data.json으로 저장한다.
+const BLOG_FILE = path.join(__dirname, "..", "server", "blog-data.json");
+let blogData = {};
+try { blogData = JSON.parse(fs.readFileSync(BLOG_FILE, "utf8")); } catch {}
+// 날짜는 "언제 센 수치인지" 표시용. 스크립트 시작 시각으로 한 번만 찍는다.
+const TODAY = new Date().toISOString().slice(0, 10);
+
 const targets = SEED_RESTAURANTS.filter((r) => !regions || regions.includes(r.region));
 console.log(`대상 ${targets.length}곳 / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
 
@@ -101,7 +109,13 @@ for (const r of targets) {
   const blogTotal = (naver ? naver.total : 0) + (daum ? daum.total : 0);
   const sample = [...(naver ? naver.items : []), ...(daum ? daum.items : [])];
   const ratio = sponsoredRatio(sample);
-  const { organic } = splitCounts(blogTotal, ratio);
+  const { organic, sponsored } = splitCounts(blogTotal, ratio);
+
+  // 📦 센 김에 server/blog-data.json에도 저장한다 (2026-07-26 신설).
+  //    서버가 손님이 올 때마다 네이버를 다시 부르지 않게 하려는 것 — 자세한 이유는
+  //    server/blog-store.js 맨 위 주석 참고. 등급이 잠긴 곳도 화면에는 수치가 필요하므로
+  //    gradeLocked 건너뛰기보다 **먼저** 저장한다.
+  blogData[r.id] = { blogTotal, blogOrganic: organic, blogSponsored: sponsored, at: TODAY };
 
   // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
   if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
@@ -124,8 +138,13 @@ console.log(`\n판정 완료 — 바뀔 등급 ${changes.length}건 / 판정 불
 for (const c of changes) console.log(`  ${c.region} ${c.name}: ${c.from || "수집중"} → ${c.to || "수집중"}`);
 for (const u of undecided) console.log(`  ? ${u.r.region} ${u.r.name} (${u.why})`);
 
+// 📦 블로그 수치 파일은 --apply 여부와 상관없이 항상 저장한다.
+// 등급을 안 고치더라도 "센 숫자"는 서버가 바로 쓸 수 있어야 하기 때문이다.
+fs.writeFileSync(BLOG_FILE, JSON.stringify(blogData, null, 2) + "\n");
+console.log(`📦 server/blog-data.json 저장 — 누적 ${Object.keys(blogData).length}곳`);
+
 if (!APPLY) {
-  console.log("\n(보기만 했습니다. 실제로 고치려면 --apply 를 붙여 다시 실행하세요.)");
+  console.log("\n(등급은 보기만 했습니다. 실제로 고치려면 --apply 를 붙여 다시 실행하세요.)");
   process.exit(0);
 }
 
