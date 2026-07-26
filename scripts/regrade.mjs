@@ -59,7 +59,14 @@ const changes = [];
 const undecided = [];
 
 for (const r of targets) {
-  const query = `${r.region} ${r.name}`;
+  // 🔎 검색어를 만들 때 동네 이름의 괄호 표기를 뗀다 (2026-07-26 수정).
+  //    seed의 region은 이름이 겹치는 동네를 구분하려고 "용현동(의정부)"처럼 적어 뒀는데,
+  //    이건 앱 안에서만 쓰는 표기지 실제 지명이 아니다. 그대로 네이버에 넣으면
+  //    "용현동(의정부) 하정식당" 같은 이상한 검색어가 돼서 결과가 확 줄어든다.
+  //    → 괄호는 떼고, 대신 괄호 안의 시 이름을 앞에 붙여 "의정부 용현동 하정식당"으로 검색한다.
+  const m = r.region.match(/^(.+?)\((.+?)\)$/);
+  const regionQuery = m ? `${m[2]} ${m[1]}` : r.region;
+  const query = `${regionQuery} ${r.name}`;
   let naver = null;
   let daum = null;
   try { if (naverConfigured()) naver = await searchBlog(query, 25); } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
@@ -76,8 +83,10 @@ for (const r of targets) {
   if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
 
   const yt = youtubeSignal(ytData[r.id], undefined, r.name);
-  // redExempt가 켜진 항목(무한리필·프랜차이즈 등)은 조건을 넘어도 레드로 안 올린다
-  const next = decideGrade({ blogOrganic: organic, blogTotal, yt, redExempt: r.redExempt });
+  // redExempt가 켜진 항목(무한리필·프랜차이즈 등)은 조건을 넘어도 레드로 안 올린다.
+  // ⚠️ ytVerified를 안 넘기고 있었다 (2026-07-26 수정). 그 탓에 제목에 상호가 안 들어가서
+  //    자동 판별이 못 잡지만 사람이 확인해 둔 곳(예: 거진동태탕)이 레드에서 그린으로 끌려 내려갔다.
+  const next = decideGrade({ blogOrganic: organic, blogTotal, yt, redExempt: r.redExempt, ytVerified: r.ytVerified });
   const cur = r.grade;
 
   if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); continue; }
