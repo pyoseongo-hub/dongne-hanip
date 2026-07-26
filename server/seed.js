@@ -18654,6 +18654,15 @@ export const SEED_RESTAURANTS = [
     cuisine: "동태탕", cuisineEn: "Dongtae-tang (pollock stew)", cuisineJa: "ドンテタン(スケトウダラ鍋)", cuisineZh: "冻明太鱼汤", rating: 4.6, image: "/img/geojin?e=🍲",
     summary: "'토요일은 밥이 좋아'에 나온 뒤 유튜브 먹방 채널들이 줄줄이 다녀간 동태탕집. 부대찌개에 가려진 의정부에서 국물 한 그릇 하려면 여기를 강추.",
     summaryEn: "The pollock-stew house that TV put on the map and food YouTubers followed — the soup answer in a town known for army stew.",
+    // 💰 값 확인 2026-07-26 (다이닝코드·트리플). 태평로 216-1, 일요일 휴무, 15~17시 브레이크.
+    menu: [
+      { id: "m1298-1", name: "동태탕", nameEn: "Pollock stew", price: 9000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-2", name: "내장탕", nameEn: "Pollock offal stew", price: 11000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-3", name: "섞어탕", nameEn: "Pollock & offal mixed stew", price: 11000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-4", name: "알탕", nameEn: "Roe stew", price: 11000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-5", name: "황태맑은탕", nameEn: "Clear dried-pollock soup", price: 9000, solo: true, mentionCount: 0 },
+      { id: "m1298-6", name: "동태내장전골 (2인)", nameEn: "Pollock offal hot pot (for 2)", price: 27000, spice: 1, serves: 2, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🔴 승격(2026-07-25): 성시경 '먹을텐데'에 「경원식당 부대찌개」 편이 통째로 올라와 있고 조회수 180만.
   //    새 등급 기준의 레드 유튜브 조건(연예인 먹방 1개+)을 넘어선다. 블로그 수치는 regrade.mjs로 재확인 예정.
@@ -18662,6 +18671,13 @@ export const SEED_RESTAURANTS = [
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4, image: "/img/kyungwon?e=🍲",
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 부대찌개집. 그 영상만 180만 회가 넘게 돌았다. 부대찌개거리에서 오뎅식당과 함께 이름이 오르내리는 집이라 강추.",
     summaryEn: "The Uijeongbu army-stew house that singer Sung Si-kyung devoted a full episode to — that one video passed 1.8 million views.",
+    // 💰 값 확인 2026-07-26. ⚠️ 옥정점은 값이 다르다(부대찌개 10,000) — **의정부 본점 기준**이다.
+    menu: [
+      { id: "m1299-1", name: "부대찌개", nameEn: "Budae-jjigae (army stew)", price: 11000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1299-2", name: "생삼겹살", nameEn: "Fresh pork belly", price: 16000, mentionCount: 0 },
+      { id: "m1299-3", name: "물냉면", nameEn: "Cold buckwheat noodles in broth", price: 7000, solo: true, mentionCount: 0 },
+      { id: "m1299-4", name: "비빔냉면", nameEn: "Spicy mixed cold noodles", price: 8000, spice: 2, solo: true, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🟢 강등(2026-07-25 재검증, red→green): 실버로 잡혔던 푸글(13만)은 "피자헛 망한게 여기때문일지도"라는
   //    무관한 영상이었다. 진짜는 딜라이트(221만) 한 곳뿐이고 유튜브 언급도 40건이라 레드 조건에 못 미친다.
@@ -18990,6 +19006,11 @@ export const SEED_RESTAURANTS = [
     cuisine: "수제 순대국", cuisineEn: "House-made sundae-guk", cuisineJa: "自家製スンデクク", cuisineZh: "手工血肠汤", rating: 4.5, image: "/img/byeolmi-sundae?e=🍲",
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 순댓국집. 그 영상만 163만 회가 넘게 돌았다. 신흥로 주택가 사이에 있고 신발을 벗고 들어가며, 순대를 직접 만들어 육수가 깔끔하다. 의정부에서 국밥 한 그릇이면 여기를 강력추천. 일요일은 쉰다.",
     summaryEn: "The Uijeongbu sundae-guk house singer Sung Si-kyung devoted a full episode to — that video alone passed 1.6 million views. Shoes off at the door, sundae made in-house. Closed Sundays.",
+    // 💰 값 확인 2026-07-26 (식신·다이닝코드). 11:00~19:00, 일요일 휴무.
+    menu: [
+      { id: "m1363-1", name: "순대국", nameEn: "Sundae-guk (blood sausage soup)", price: 10000, solo: true, mentionCount: 0 },
+      { id: "m1363-2", name: "순대국 (특)", nameEn: "Sundae-guk, large", price: 12000, solo: true, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1362, grade: "black", region: "녹양동", category: "food", solo: true, name: "우막산순대국", nameEn: "Umaksan Sundae-guk", nameJa: "ウマクサン スンデクク", nameZh: "牛幕山血肠汤",
     cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", cuisineJa: "スンデクク", cuisineZh: "血肠汤", image: "/img/umaksan-sundae?e=🍲",
@@ -19008,6 +19029,16 @@ export const SEED_RESTAURANTS = [
     cuisine: "숯불닭갈비, 닭계장", cuisineEn: "Charcoal chicken galbi & dak-gyejang", cuisineJa: "炭火タッカルビ・タッケジャン", cuisineZh: "炭火鸡排·鸡肉羹汤", image: "/img/suraksan-dakgalbi?e=🍗",
     summary: "장암역에서 100m, 수락산 자락에 있는 숯불닭갈비집. '토요일은 밥이 좋아'가 의정부 3미로 꼽은 곳으로 양념·소금 숯불닭갈비에 더덕구이·닭계장·얼큰칼국수까지 낸다. 수락산 다녀오는 길이라면 강력추천.",
     summaryEn: "A charcoal chicken-galbi house 100m from Jangam Station at the foot of Suraksan, picked by TV as one of Uijeongbu's three signature tastes.",
+    // 💰 값 확인 2026-07-26. ⚠️ **숯불닭갈비와 막국수는 값을 적지 않았다** — 자료마다
+    //    14,000/15,000, 9,000/10,000으로 엇갈린다(CLAUDE.md: 숫자가 엇갈리면 적지 않는다).
+    //    엇갈리지 않은 닭계장·닭곰탕만 값을 넣었다.
+    menu: [
+      { id: "m1364-1", name: "양념 숯불닭갈비", nameEn: "Charcoal chicken galbi, marinated", spice: 2, mentionCount: 0 },
+      { id: "m1364-2", name: "소금 숯불닭갈비", nameEn: "Charcoal chicken galbi, salted", mentionCount: 0 },
+      { id: "m1364-3", name: "닭계장", nameEn: "Spicy shredded-chicken soup", price: 10000, spice: 2, solo: true, mentionCount: 0 },
+      { id: "m1364-4", name: "닭곰탕", nameEn: "Clear chicken soup", price: 9000, solo: true, mentionCount: 0 },
+      { id: "m1364-5", name: "막국수", nameEn: "Buckwheat makguksu", solo: true, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ⚠️ 큰 누락이었다 — 의정부 평양면옥은 **을지면옥·필동면옥의 본가**인데 통째로 빠져 있었다.
   //    (id 11066 부근 다른 항목 소개글에 "의정부 평양면옥 계열"이라고 언급까지 해 놓고 정작 본점이 없었다.)
@@ -19018,6 +19049,14 @@ export const SEED_RESTAURANTS = [
     cuisine: "평양냉면", cuisineEn: "Pyeongyang naengmyeon", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", image: "/img/pyeongyang-ujb?e=🍜",
     summary: "1·4후퇴 때 내려온 평양 출신 노장이 1969년 연천에서 열고 1987년 의정부로 옮겨 온 1세대 평양냉면집. 서울의 을지면옥·필동면옥이 모두 이 집 가족이 나가 차린 곳이라, 한국 평양냉면 계보의 본가로 꼽힌다. 의정부에서 딱 한 곳만 간다면 여기를 강력추천. 의정부역에서 걸어갈 수 있고 일·월요일은 쉰다.",
     summaryEn: "The first-generation Pyeongyang naengmyeon house behind Seoul's Euljimyeonok and Pildongmyeonok — opened in 1969 and moved to Uijeongbu in 1987. Closed Sundays and Mondays.",
+    // 💰 값 확인 2026-07-26 (식신 매거진·다이닝코드).
+    menu: [
+      { id: "m1366-1", name: "물냉면", nameEn: "Pyongyang naengmyeon in cold broth", price: 14000, solo: true, mentionCount: 0 },
+      { id: "m1366-2", name: "비빔냉면", nameEn: "Pyongyang naengmyeon, mixed", price: 14000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1366-3", name: "사리", nameEn: "Extra noodles", price: 8000, mentionCount: 0 },
+      { id: "m1366-4", name: "돼지 수육", nameEn: "Boiled pork slices", price: 24000, mentionCount: 0 },
+      { id: "m1366-5", name: "소 수육", nameEn: "Boiled beef slices", price: 28000, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1367, grade: "green", region: "금오동", category: "food", name: "금오식당", nameEn: "Geumo Sikdang", nameJa: "金梧食堂", nameZh: "金梧食堂",
     cuisine: "소곱창전골, 부대찌개", cuisineEn: "Beef tripe hot pot & budae-jjigae", cuisineJa: "牛ホルモン鍋・プデチゲ", cuisineZh: "牛肠火锅·部队锅", image: "/img/geumo-sikdang?e=🍲",
@@ -19654,6 +19693,10 @@ export const SEED_RESTAURANTS = [
     image: "/img/janggane?e=🍗",
     summary: "통닭골목에서 마늘통닭을 간판으로 내건 집. 튀긴 통닭에 마늘을 듬뿍 얹는 방식이라 매운 양념 없이도 맛이 세다. 밤 11시까지 하니 늦게 도착한 날에도 좋다. 구독자 125만 채널을 포함해 큰 유튜브 채널 두 곳이 이 집을 다뤘고, 통닭골목에서 마늘통닭으로는 여기가 가장 많이 불린다 — 강력추천. 월요일은 쉰다.",
     summaryEn: "The alley stall that puts garlic chicken on the sign — a fried bird buried in garlic, big on flavour without any chili. Open until 11pm, so it works on a late arrival. Two large YouTube channels — one with 1.25 million subscribers — have featured it, and it's the alley's most-named garlic chicken. Closed Mondays.",
+    // 💰 값 확인 2026-07-26 (식신·다이닝코드). 태평로 89, 10:00~23:00.
+    menu: [
+      { id: "m1412-1", name: "마늘통닭", nameEn: "Garlic whole fried chicken", price: 20000, mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -19709,8 +19752,14 @@ export const SEED_RESTAURANTS = [
     name: "돈까스갤러리 본점", nameEn: "Donkatsu Gallery Main", nameJa: "トンカツギャラリー 本店", nameZh: "炸猪排画廊 本店",
     cuisine: "모듬까스, 수제버거", cuisineEn: "Assorted katsu platter & house burgers", cuisineJa: "盛り合わせカツ・自家製バーガー", cuisineZh: "拼盘炸猪排·手工汉堡",
     image: "/img/donkatsu-gallery?e=🍤",
-    summary: "유튜브 '또간집'에 나온 뒤 줄이 길어진 가능동 돈까스집. 간판은 킹돈까스·치킨까스·생선까스가 한 접시에 나오는 모듬까스이고, 수제버거도 같이 한다. 한국식 경양식 돈까스가 일본식 돈카츠와 어떻게 다른지 한 번에 보여 주는 집이라 강력추천. 점심 장사만 하고 일요일과 첫째·셋째 토요일은 쉰다. 주차장이 없어 근처 공영주차장을 써야 한다.",
-    summaryEn: "The Ganeung-dong cutlet house that grew a queue after the YouTube show 'Ttoganjip'. The signature is the assorted platter — king pork, chicken and fish katsu on one plate — with house burgers alongside. The clearest single lesson in how Korean-style *gyeongyangsik* cutlet differs from Japanese tonkatsu. Lunch hours only; closed Sundays and the 1st and 3rd Saturdays. No car park — use the public one nearby.",
+    summary: "유튜브 '또간집'에 나온 뒤 줄이 길어진 가능동 돈까스집. 간판은 킹돈까스·치킨까스·생선까스가 한 접시에 나오는 모듬까스이고, 수제버거도 같이 한다. 한국식 경양식 돈까스가 일본식 돈카츠와 어떻게 다른지 한 번에 보여 주는 집이라 강력추천. 점심 장사만 하고 일요일은 쉰다(월 2회 평일 휴무가 더 있으니 가기 전에 확인할 것). 주차장이 없어 근처 공영주차장을 써야 한다.",
+    summaryEn: "The Ganeung-dong cutlet house that grew a queue after the YouTube show 'Ttoganjip'. The signature is the assorted platter — king pork, chicken and fish katsu on one plate — with house burgers alongside. The clearest single lesson in how Korean-style *gyeongyangsik* cutlet differs from Japanese tonkatsu. Lunch hours only; closed Sundays, plus two more days a month — check before going. No car park — use the public one nearby.",
+    // 💰 ⚠️ **모듬까스 값은 적지 않았다** — 자료가 13,500과 10,000으로 엇갈린다.
+    //    메뉴 구성(킹돈까스+치킨까스+생선까스)은 여러 곳에서 같아 그것만 적는다.
+    menu: [
+      { id: "m1416-1", name: "모듬까스", nameEn: "Assorted katsu — king pork, chicken and fish", serves: 2, mentionCount: 0 },
+      { id: "m1416-2", name: "수제버거", nameEn: "House burger", mentionCount: 0 },
+    ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1417, grade: "green", region: "의정부동", category: "food", solo: true,
     name: "우애돈카츠 의정부점", nameEn: "Uae Donkatsu Uijeongbu", nameJa: "ウエ トンカツ 議政府店", nameZh: "友爱炸猪排 议政府店",
