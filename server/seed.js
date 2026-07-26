@@ -19661,4 +19661,85 @@ export const SEED_RESTAURANTS = [
     summary: "신곡동 족발집. 삶기만 하는 게 아니라 화덕에 통째로 구워 껍질이 바삭한 불족발을 한다. 새벽 1시까지 열어 늦게 한잔할 때 쓰기 좋아 추천. 일요일 휴무가 들쭉날쭉하니 가기 전에 확인하는 게 좋다.",
     summaryEn: "A Singok-dong jokbal house that doesn't stop at boiling — the trotters go whole into a wood oven, so the skin crisps. Open until 1am, which makes it a late-night option. Sunday closing is irregular, so check before going.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🍤 돈까스 회차 (2026-07-26) — 2곳 추가 (이전에는 0곳이었다)
+  //
+  // 🔴 **레드를 하나 줬다 — 돈까스갤러리 본점.** 사용자 보고용 근거:
+  //    · 풍자의 유튜브 '또간집'에 나왔다. `CELEB_CHANNELS`에 "풍자"·"또간집"이 들어 있어
+  //      새 등급 기준의 **레드 유튜브 조건(연예인 채널 1개+)** 을 그대로 넘는다.
+  //    · 방송 사실을 **톱스타뉴스 기사**가 따로 확인해 준다("풍자의 또간집 의정부 가능동
+  //      맛집, 돈까스·수제버거 & 부대볶음 식당 위치는?"). 목록 글 하나가 아니다.
+  //    · 성시경 '먹을텐데' 1편으로 경원식당(id 1299)에 레드를 준 것과 같은 기준이다.
+  //    · 블로그 실측은 아직 없다 — `regrade.mjs --city 의정부`에서 재확인된다.
+  //
+  // ⚠️ 넣지 않은 후보: 리코가츠·카츠고엔·돈까스온도 의정부본점·돈까스명장·시올돈 의정부점·
+  //    엠브로돈까스 — 근거가 다이닝코드 한 곳뿐이다. 사보텐은 프랜차이즈.
+  //    돈까스갤러리 지하상가점·롯데캐슬점은 같은 집의 분점이라 본점만 넣었다.
+  { id: 1416, grade: "red", region: "가능동", category: "food",
+    name: "돈까스갤러리 본점", nameEn: "Donkatsu Gallery Main", nameJa: "トンカツギャラリー 本店", nameZh: "炸猪排画廊 本店",
+    cuisine: "모듬까스, 수제버거", cuisineEn: "Assorted katsu platter & house burgers", cuisineJa: "盛り合わせカツ・自家製バーガー", cuisineZh: "拼盘炸猪排·手工汉堡",
+    image: "/img/donkatsu-gallery?e=🍤",
+    summary: "유튜브 '또간집'에 나온 뒤 줄이 길어진 가능동 돈까스집. 간판은 킹돈까스·치킨까스·생선까스가 한 접시에 나오는 모듬까스이고, 수제버거도 같이 한다. 한국식 경양식 돈까스가 일본식 돈카츠와 어떻게 다른지 한 번에 보여 주는 집이라 강력추천. 점심 장사만 하고 일요일과 첫째·셋째 토요일은 쉰다. 주차장이 없어 근처 공영주차장을 써야 한다.",
+    summaryEn: "The Ganeung-dong cutlet house that grew a queue after the YouTube show 'Ttoganjip'. The signature is the assorted platter — king pork, chicken and fish katsu on one plate — with house burgers alongside. The clearest single lesson in how Korean-style *gyeongyangsik* cutlet differs from Japanese tonkatsu. Lunch hours only; closed Sundays and the 1st and 3rd Saturdays. No car park — use the public one nearby.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1417, grade: "green", region: "의정부", category: "food", solo: true,
+    name: "우애돈카츠 의정부점", nameEn: "Uae Donkatsu Uijeongbu", nameJa: "ウエ トンカツ 議政府店", nameZh: "友爱炸猪排 议政府店",
+    cuisine: "히레카츠, 돈카츠", cuisineEn: "Hirekatsu (tenderloin) & tonkatsu", cuisineJa: "ヒレカツ・トンカツ", cuisineZh: "里脊炸猪排·炸猪排",
+    image: "/img/uae-donkatsu?e=🍤",
+    summary: "부대찌개거리 바로 옆 골목의 일본식 돈카츠집. 자리 사이가 넓고 1인 손님이 많아 **혼자 밥 먹기 편한 집**으로 추천. 히레카츠(안심)를 먼저 꼽는 후기가 많다. 오후 3~5시는 쉰다.",
+    summaryEn: "A Japanese-style tonkatsu shop in the lane beside the budae-jjigae street. Roomy seating and plenty of solo diners make it **an easy place to eat alone**; most reviews name the tenderloin hirekatsu first. Closed 3–5pm.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // ☕ 카페·디저트 회차 (2026-07-26) — 5곳 추가, 기존 5곳과 합쳐 10곳
+  //
+  // 🎉 **산곡동이 두 곳째다.** 냉면 회차의 당고개냉면에 이어 아나키아까지 산곡동이다.
+  //   "인구가 적어 못 찾았다"던 판단이 두 번 뒤집혔다 — 메뉴를 바꿔 다시 찾으면 나온다.
+  //
+  // 🌸 **예쁜카페 테마가 2곳 → 3곳.** 사용자 기준(사진이 많이 올라오는 카페 — 배경·경치·
+  //   꽃·정원·건물)에 아나키아가 정확히 맞는다. 5층 건물에 전시·공연을 같이 하는 곳이다.
+  //
+  // 🍵 **전통차 테마에 의정부 첫 항목**이 생겼다(다시, 여름). 화과자를 곁들여 내는 찻집이라
+  //   일본·대만 손님에게 특히 설명이 쉽다.
+  //
+  // ⚠️ 넣지 않은 후보: 루나브루·만스에스테이트·카페 시칠리아·카페 란떼·사무소·
+  //    토스트커피하우스·투하츠 베이커리 — 근거가 다이닝코드나 SNS 한 곳뿐이다.
+  { id: 1418, grade: "green", region: "산곡동", category: "dessert", themes: ["prettycafe"],
+    name: "아나키아", nameEn: "Anakia", nameJa: "アナキア", nameZh: "Anakia 咖啡",
+    cuisine: "대형 베이커리 카페", cuisineEn: "Large bakery cafe", cuisineJa: "大型ベーカリーカフェ", cuisineZh: "大型烘焙咖啡厅",
+    image: "/img/anakia?e=🌸",
+    summary: "산곡동에 있는 지상 5층 대형 베이커리 카페. 빵과 커피만 파는 곳이 아니라 층마다 전시와 공연이 열리는 복합 공간이고, 유러피안 인테리어라 사진이 잘 남는다. 주차장이 네 개 층이고 2시간 30분 무료라 차로 오기 편하다. **빵을 먹으려면 낮에 가야 한다** — 평일 저녁에는 빠지는 종류가 많다. 추천.",
+    summaryEn: "A five-storey bakery cafe in Sangok-dong that is as much an arts venue as a coffee shop — exhibitions and performances run on the upper floors, and the European interior photographs well. Four levels of parking, free for 2.5 hours. **Come in the daytime for the bread**: many varieties are gone by a weekday evening.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1419, grade: "green", region: "의정부", category: "dessert", themes: ["tea"],
+    name: "다시, 여름", nameEn: "Dasi, Yeoreum", nameJa: "また、夏 (タシヨルム)", nameZh: "再一次，夏天",
+    cuisine: "전통차, 화과자", cuisineEn: "Korean leaf teas & hwagwaja sweets", cuisineJa: "伝統茶・和菓子", cuisineZh: "传统茶·和果子",
+    image: "/img/dasi-yeoreum?e=🍵",
+    summary: "의정부역 4번 출구에서 걸어 5분, 건물 2층에 있는 찻집. 계단을 올라가면 바깥 소리가 끊긴다. 잎차를 우려 내고 화과자·찹쌀떡을 곁들이는데, 화과자는 당일 포장 예약이 되니 선물로 사 가도 된다. 커피 말고 **한국 차를 마셔 보고 싶을 때 추천**. 주차는 안 되고 의정부1동 지하주차장을 쓰면 된다.",
+    summaryEn: "Five minutes on foot from Uijeongbu Station exit 4, up one flight of stairs — the street noise stops at the door. Leaf teas brewed to order with hwagwaja and mochi alongside; the sweets can be boxed the same day if you want a gift. **The place to go if you'd rather try Korean tea than coffee.** No parking; use the Uijeongbu 1-dong underground lot.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1420, grade: "green", region: "의정부", category: "dessert",
+    name: "칵투스 베이커리", nameEn: "Cactus Bakery", nameJa: "カクタス ベーカリー", nameZh: "Cactus 面包店",
+    cuisine: "르방 발효빵, 바게트", cuisineEn: "Levain sourdough & baguettes", cuisineJa: "ルヴァン発酵パン・バゲット", cuisineZh: "天然酵种面包·法棍",
+    image: "/img/cactus-bakery?e=🥖",
+    summary: "천연발효종 르방으로 반죽해 저온에서 오래 숙성시키는 빵집. 바게트가 딱딱하지 않게 나오고 초코를 넣은 것도 있다. 매장이 넓어 앉아서 커피와 함께 먹는 손님이 많아 추천. 매달 마지막 주 월요일은 쉰다.",
+    summaryEn: "Sourdough worked with a levain starter and cold-proofed at length. The baguettes come out softer than most, including a chocolate-filled one, and the room is big enough that people sit in with coffee. Closed the last Monday of each month.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  // ⚠️ '이가네제빵소'와 '빵이가'는 **다른 집이다.** 이름이 비슷해 섞기 쉽다.
+  //    이가네제빵소 = 태평로 30 / 빵이가 = 부용로 105.
+  { id: 1421, grade: "green", region: "의정부", category: "dessert",
+    name: "이가네제빵소", nameEn: "Igane Bakery", nameJa: "イガネ製パン所", nameZh: "李家面包坊",
+    cuisine: "동네 빵집", cuisineEn: "Neighbourhood bakery", cuisineJa: "町のパン屋", cuisineZh: "街坊面包店",
+    image: "/img/igane?e=🍞",
+    summary: "태평로에 있는 동네 빵집인데 빵 종류가 100가지쯤 된다. 매일 굽고 홀케이크도 1만 원대라 값이 눅다. 시장 구경하다 들러 몇 개 집어 가기 좋아 추천.",
+    summaryEn: "A neighbourhood bakery on Taepyeong-ro carrying something like a hundred kinds of bread, baked daily, with whole cakes in the ten-thousand-won range. An easy stop to grab a few things while walking the market.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1422, grade: "green", region: "의정부", category: "dessert",
+    name: "빵이가", nameEn: "Ppangiga", nameJa: "パンイガ", nameZh: "面包家",
+    cuisine: "가성비 빵집", cuisineEn: "Budget bakery", cuisineJa: "格安パン屋", cuisineZh: "平价面包店",
+    image: "/img/ppangiga?e=🍞",
+    summary: "부용로에 있는 빵집으로 700원짜리 빵이 있다. 식빵·소세지빵·타르트·크림빵이 진열대를 가득 채우고 새벽 6시부터 자정까지 열어, 이른 아침이나 늦은 밤에 뭘 먹을지 막막할 때 추천.",
+    summaryEn: "A bakery on Buyong-ro where some loaves cost 700 won. Trays of milk bread, sausage rolls, tarts and cream buns, open from 6am to midnight — useful when it's too early or too late for anything else.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
