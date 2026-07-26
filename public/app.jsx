@@ -1715,10 +1715,15 @@ function awardLabel(key, lang) { const d = AWARD_DEFS[key]; return d ? (d[lang] 
 
 // ✈️ 공항 도착 가이드 — 헤더의 ✈️ 버튼으로 여는 전체화면 안내.
 // 버튼·제목 라벨은 12개 언어, 상세 내용은 한/영/일/중 작성 + 영어 폴백(앱의 긴 내용 처리 방식과 동일).
+// ✈️ 버튼에 붙는 짧은 라벨.
+// ⚠️ **한 단어로 짧게 유지할 것** (2026-07-26). 헤더 한 줄에 로고·이 버튼·ℹ️·🌙·🌐가 같이 들어가는데,
+//    라벨이 길어지면 줄이 갈라져 로고만 위에 남고 버튼이 아래로 내려간다(사용자가 지적한 화면).
+//    "가이드"라는 뜻은 ✈️ 아이콘이 이미 전하므로 '도착'만 적으면 충분하다.
+//    화면 안 제목(ARRIVAL_GUIDE의 title)은 길게 써도 된다 — 거기는 자리가 넉넉하다.
 const ARRIVAL_LABELS = {
-  ko: "도착 가이드", en: "Arrival Guide", ja: "到着ガイド", zh: "到达指南", zhTW: "抵達指南",
-  es: "Guía de llegada", fr: "Guide d'arrivée", de: "Ankunfts-Guide",
-  vi: "Hướng dẫn đến nơi", th: "คู่มือเมื่อมาถึง", ru: "Гид по прилёту", id: "Panduan tiba",
+  ko: "도착 안내", en: "Arrival", ja: "到着ガイド", zh: "到达指南", zhTW: "抵達指南",
+  es: "Llegada", fr: "Arrivée", de: "Ankunft",
+  vi: "Vừa đến?", th: "มาถึง", ru: "Прилёт", id: "Tiba",
 };
 function arrivalLabel(lang) { return ARRIVAL_LABELS[lang] || ARRIVAL_LABELS.en; }
 
@@ -2419,19 +2424,22 @@ const ABOUT = {
 function aboutText(lang) { return ABOUT[lang] || ABOUT.en; }
 
 
+// short는 헤더 버튼에 쓰는 짧은 표기. 'Language'라는 단어보다 짧으면서
+// **지금 어느 언어인지**를 알려 준다 (2026-07-26 — 헤더가 두 줄로 갈라져 줄인 것).
+// 한글·한자는 한 글자로 둔다 — 폭이 라틴 두 글자보다 오히려 좁고 뜻이 더 분명하다.
 const LANGS = [
-  { code: "ko", label: "한국어" },
-  { code: "en", label: "English" },
-  { code: "ja", label: "日本語" },
-  { code: "zh", label: "简体中文" },
-  { code: "zhTW", label: "繁體中文" },
-  { code: "es", label: "Español" },
-  { code: "fr", label: "Français" },
-  { code: "de", label: "Deutsch" },
-  { code: "vi", label: "Tiếng Việt" },
-  { code: "th", label: "ไทย" },
-  { code: "ru", label: "Русский" },
-  { code: "id", label: "Bahasa Indonesia" },
+  { code: "ko", label: "한국어", short: "한" },
+  { code: "en", label: "English", short: "EN" },
+  { code: "ja", label: "日本語", short: "日" },
+  { code: "zh", label: "简体中文", short: "简" },
+  { code: "zhTW", label: "繁體中文", short: "繁" },
+  { code: "es", label: "Español", short: "ES" },
+  { code: "fr", label: "Français", short: "FR" },
+  { code: "de", label: "Deutsch", short: "DE" },
+  { code: "vi", label: "Tiếng Việt", short: "VI" },
+  { code: "th", label: "ไทย", short: "TH" },
+  { code: "ru", label: "Русский", short: "RU" },
+  { code: "id", label: "Bahasa Indonesia", short: "ID" },
 ];
 
 // ℹ️ tagline(로고 아래 한 줄 설명)은 2026-07-25 사용자 요청으로 화면에서 뺐다.
@@ -3878,7 +3886,9 @@ function App() {
         <div className="flex items-center justify-between" style={{ marginBottom: 12, flexWrap: "wrap", rowGap: 8 }}>
           {/* 로고만 둔다 — 아래 설명 문구(t.tagline)는 사용자 요청으로 뺐고(2026-07-25),
               그 자리를 로고에 줘서 Kfood 글씨가 더 크게 보이도록 높이를 44 → 64로 키웠다. */}
-          <div className="flex flex-col shrink-0" style={{ marginRight: 10 }}>
+          {/* marginRight를 10 → 6으로 줄였다: 360px 스페인어에서 딱 1px이 부족해
+              헤더가 두 줄로 갈라졌다(가용 324px / 필요 325px). 2026-07-26 실측. */}
+          <div className="flex flex-col shrink-0" style={{ marginRight: 6 }}>
             {/* 로고 이미지 (사용자 제공 2026-07-25) — 기와지붕 + 단청 띠 + Kfood 워드마크.
                 라이트/다크 두 장을 넣고 index.html의 CSS가 테마에 따라 하나만 보여준다. */}
             {/* ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
@@ -3886,7 +3896,7 @@ function App() {
             <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 64, width: "auto" }} />
             <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 64, width: "auto" }} />
           </div>
-          <div className="flex items-center" style={{ gap: 6, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
+          <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
             <button
               onClick={() => setGuideOpen(true)}
@@ -3921,8 +3931,10 @@ function App() {
               className="flex items-center"
               style={{ gap: 5, borderRadius: 999, padding: "5px 11px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
             >
-              {/* 어느 언어 사용자든 알아보도록 버튼 표기는 영어 "Language"로 고정 */}
-              🌐 Language <span style={{ fontSize: 8, color: COLORS.gray }}>▼</span>
+              {/* 'Language'라는 단어 대신 **지금 보고 있는 언어**를 보여준다 (2026-07-26).
+                  ① 'Language'보다 짧아 헤더가 한 줄에 들어간다
+                  ② 지금 어느 언어인지 알 수 있어 정보가 더 많다 (🌐 아이콘이 뜻은 전달한다) */}
+              🌐 {(LANGS.find((l) => l.code === lang) || LANGS[1]).short} <span style={{ fontSize: 8, color: COLORS.gray }}>▼</span>
             </button>
           </div>
         </div>
