@@ -1,0 +1,195 @@
+// 🔎 후보 발굴 — 내가 "무엇을 검색할지 떠올리는 것"에 기대지 않는다.
+//
+// 왜 만들었나 (2026-07-26, 사용자 지적):
+//   "기본적 검색 서치가 안 되는 것 같다. 내가 언급해야 찾아지고 수정되는 문제를
+//    이제는 자체적으로 해결해야 한다."
+//
+// 진짜 원인을 짚어 보면 이렇다. 지금까지 발굴은 **내가 웹 검색어를 떠올려서** 했다.
+//   그래서 놓친 것들이 전부 "떠올리지 못한 조합"이었다:
+//     · 밀가마(자일동 30년 노포) — "의정부 칼국수"로만 검색해 **시 외곽을 안 봤다**
+//     · 별미순대국 — 이름은 찾았는데 **동네를 몰라서 버렸다**
+//     · 부대찌개 4곳 / 삼겹살 39곳 — **어느 메뉴를 안 했는지 세어 보지 않았다**
+//   사람 기억에 의존하는 구조라 도시를 넓히면 반드시 무너진다.
+//
+// 이 스크립트가 바꾸는 것 — 검색을 **격자로 만들어 빠짐없이 돌린다**:
+//   `법정동 13개 × 메뉴 N개` 조합을 전부 네이버 지역검색에 넣는다.
+//   의정부라면 13 × 25 = 325번. 지역검색 한도는 하루 25,000번이라 부담이 없다.
+//   👉 "의정부 칼국수"가 아니라 **"의정부시 자일동 칼국수"**까지 자동으로 돌아간다.
+//
+// 그리고 지역검색은 **지번 주소를 같이 준다.** 그래서:
+//   ① 동네를 사람이 추측하지 않는다 — 주소에서 뽑는다 (별미순대국 사고 차단)
+//   ② 같은 상호가 다른 도시에 있어도 안 섞인다 (제일식당 진주/용인 사고 차단)
+//   ③ 앱 칩 목록(REGION_TREE)에 있는 동네인지 바로 확인한다 ("의정부동" 사고 차단)
+//
+// ⚠️ 이 스크립트는 **후보만 뽑는다. seed.js를 건드리지 않는다.**
+//   등록 여부는 여전히 사람이 판단한다 — 지역검색은 "있다/어디다"만 알려 주고
+//   "맛있나·근거가 두 곳 이상인가"는 말해 주지 않기 때문이다.
+//   결과를 blogCount로 정렬해 주니, 위에서부터 웹 검색으로 2차 확인하면 된다.
+//
+// 실행:
+//   NAVER_CLIENT_ID=... NAVER_CLIENT_SECRET=... node scripts/discover-local.mjs --city 의정부시
+//   옵션: --menus 부대찌개,칼국수   (기본은 아래 MENUS 전체)
+//         --blog                    (후보마다 블로그 언급 수까지 재서 정렬 — 느리다)
+//         --out data/candidates.json
+import "dotenv/config";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { SEED_RESTAURANTS } from "../server/seed.js";
+import { searchLocal, searchBlog, naverConfigured } from "../server/naver.js";
+import { cityDongs, VALID_REGIONS, genresOf } from "./lib/app-consts.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+const args = process.argv.slice(2);
+const val = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
+const CITY = val("--city");
+const WITH_BLOG = args.includes("--blog");
+const OUT = val("--out") || path.join(__dirname, "..", "data", `candidates-${CITY || "all"}.json`);
+
+if (!CITY) {
+  console.error("❌ --city 를 주세요. 예: node scripts/discover-local.mjs --city 의정부시");
+  process.exit(1);
+}
+if (!naverConfigured()) {
+  console.error("❌ NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 이 없습니다.");
+  console.error("   GitHub Actions에서는 Secrets에 들어 있습니다 — 'Discover local' 워크플로를 쓰세요.");
+  process.exit(1);
+}
+
+// 찾아볼 메뉴 — 앱의 장르 탭과 한국 외식업의 실제 갈래를 섞었다.
+// ⚠️ 여기에 없는 메뉴는 영원히 안 찾아진다. **도시를 새로 시작할 때 이 목록을 먼저 손볼 것.**
+//    지역 특산이 있으면 반드시 추가한다 (의정부=부대찌개, 춘천=닭갈비, 전주=비빔밥).
+const MENUS = (val("--menus") || [
+  "부대찌개", "순대국", "삼겹살", "돼지갈비", "한우", "곱창", "닭갈비", "치킨", "통닭",
+  "냉면", "칼국수", "국수", "만두", "중국집", "짬뽕", "분식", "떡볶이", "김밥",
+  "족발", "보쌈", "돈까스", "초밥", "회", "매운탕", "백숙", "카페", "빵집", "떡집",
+  "감자탕", "해장국", "쌈밥", "정육식당", "전통찻집",
+].join(",")).split(",").map((s) => s.trim()).filter(Boolean);
+
+const dongs = cityDongs(CITY);
+if (!dongs.length) {
+  console.error(`❌ REGION_TREE에 "${CITY}"가 없습니다. node scripts/coverage-map.mjs 로 이름을 확인하세요.`);
+  process.exit(1);
+}
+
+// 칩 이름과 실제 동 이름이 다른 경우를 맞춰 준다.
+//   · "용현동(의정부)" 같은 이름은 다른 시와 겹쳐서 우리가 괄호를 붙인 것 — 검색어에서는 뗀다.
+//   · "의정부"는 법정동 '의정부동'을 대표하는 칩이다(app.jsx 주석 참고).
+const searchDong = (chip) => {
+  const bare = chip.replace(/\(.*\)$/, "");
+  return /동$|가$|읍$|면$|리$/.test(bare) ? bare : `${bare}동`;
+};
+/** 지번 주소에서 법정동을 뽑아 **앱 칩 이름으로** 되돌린다. 못 맞추면 null. */
+const chipFromAddress = (addr) => {
+  for (const chip of dongs) {
+    const bare = searchDong(chip);
+    if (addr.includes(` ${bare}`) || addr.includes(`${CITY} ${bare}`)) return chip;
+  }
+  return null;
+};
+
+// 이미 등록된 곳 — 상호를 공백·괄호 없이 눌러서 비교한다.
+const norm = (s) => (s || "").replace(/\s+|\(.*?\)/g, "");
+const known = new Map();
+for (const r of SEED_RESTAURANTS.filter(Boolean)) known.set(norm(r.name), r);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const found = new Map(); // norm(name) → 후보
+let queries = 0, errors = 0;
+
+console.log(`\n🔎 ${CITY} 후보 발굴 — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 = ${dongs.length * MENUS.length}번 검색\n`);
+
+for (const chip of dongs) {
+  const dongName = searchDong(chip);
+  let newHere = 0;
+  for (const menu of MENUS) {
+    const q = `${CITY} ${dongName} ${menu}`;
+    queries++;
+    let res;
+    try {
+      res = await searchLocal(q, 5);
+    } catch (e) {
+      errors++;
+      if (errors <= 3) console.error(`   ⚠️ 검색 실패: ${q} — ${e.message.slice(0, 80)}`);
+      await sleep(500);
+      continue;
+    }
+    for (const it of res.items) {
+      // 이 도시 밖의 결과는 버린다 (같은 상호가 다른 도시에 있는 경우를 막는다)
+      if (!it.address.includes(CITY)) continue;
+      const key = norm(it.name);
+      if (known.has(key)) continue; // 이미 등록됨
+      const chipGuess = chipFromAddress(it.address);
+      const prev = found.get(key);
+      if (prev) { if (!prev.menus.includes(menu)) prev.menus.push(menu); continue; }
+      found.set(key, {
+        name: it.name,
+        naverCategory: it.category,
+        address: it.address,
+        roadAddress: it.roadAddress,
+        // 👇 동네를 **주소에서** 정한다. 사람 추측이 끼어들 자리가 없다.
+        region: chipGuess,
+        regionOk: Boolean(chipGuess) && VALID_REGIONS.has(chipGuess),
+        menus: [menu],
+        link: it.link,
+      });
+      newHere++;
+    }
+    await sleep(120); // 네이버에 부담 주지 않으려는 간격
+  }
+  console.log(`   ${chip.padEnd(14)} 새 후보 ${String(newHere).padStart(3)}곳`);
+}
+
+let list = [...found.values()];
+
+// 음식·카페가 아닌 것(부동산·학원 등)은 걸러낸다. 지역검색은 업종을 category로 준다.
+const FOOD_CAT = /음식점|카페|제과|베이커리|디저트|술집|주점/;
+const dropped = list.filter((c) => !FOOD_CAT.test(c.naverCategory));
+list = list.filter((c) => FOOD_CAT.test(c.naverCategory));
+
+// 블로그 언급 수까지 재서 정렬 — 위에서부터 2차 확인하면 된다.
+if (WITH_BLOG) {
+  console.log(`\n📊 블로그 언급 수 측정 — ${list.length}곳 (조금 걸립니다)`);
+  for (const [i, c] of list.entries()) {
+    try {
+      // ⚠️ 네이버는 검색어를 AND로 묶는다 — 단어를 많이 넣으면 결과가 줄어든다.
+      //    그래서 동네가 아니라 **시 이름 + 상호**로만 잰다 (regrade.mjs와 같은 이유).
+      const r = await searchBlog(`${CITY.replace(/시$|군$/, "")} ${c.name}`, 1);
+      c.blogCount = r.total;
+    } catch { c.blogCount = null; }
+    if ((i + 1) % 25 === 0) console.log(`   ${i + 1} / ${list.length}`);
+    await sleep(120);
+  }
+  list.sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0));
+} else {
+  list.sort((a, b) => b.menus.length - a.menus.length);
+}
+
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify({ city: CITY, at: new Date().toISOString(), candidates: list }, null, 2));
+
+// ── 결과 ─────────────────────────────────────────────────────────────────────
+console.log(`\n검색 ${queries}번 (실패 ${errors}번) → 음식·카페 후보 ${list.length}곳, 업종 불일치로 버림 ${dropped.length}곳`);
+console.log(`저장: ${path.relative(process.cwd(), OUT)}\n`);
+
+const noRegion = list.filter((c) => !c.regionOk);
+if (noRegion.length) {
+  console.log(`⚠️ 주소에서 동네를 못 맞춘 곳 ${noRegion.length}곳 — 칩 목록에 없는 동일 수 있다:`);
+  noRegion.slice(0, 8).forEach((c) => console.log(`      · ${c.name} — ${c.address}`));
+  console.log("");
+}
+
+console.log("상위 후보 (여기서부터 웹 검색으로 2차 확인할 것):");
+list.slice(0, 30).forEach((c, i) => {
+  const b = c.blogCount != null ? `블로그 ${String(c.blogCount).padStart(5)}건` : `메뉴 ${c.menus.length}개 일치`;
+  console.log(`  ${String(i + 1).padStart(2)}. ${b}  ${c.name}  [${c.region || "동네?"}]  ${c.naverCategory}`);
+});
+
+console.log(`
+다음에 할 일:
+  ① 위 후보를 **다른 검색어로 2번 이상** 찾아본다. 겹치는 사실만 쓴다 (CLAUDE.md 규칙).
+     지역검색은 '있다/어디다'만 알려 준다 — 맛·방송 이력은 여기서 확인되지 않는다.
+  ② 넣은 뒤 반드시:  node scripts/audit-seed.mjs --city ${CITY}
+  ③ 등급 확정:       node scripts/regrade.mjs --city ${CITY.replace(/시$|군$/, "")}
+`);

@@ -1,0 +1,201 @@
+// 🔍 seed.js 자체 감사 — 사람이 짚어 주지 않아도 기계가 먼저 잡는다.
+//
+// 왜 만들었나 (2026-07-26, 사용자 지적):
+//   "내가 의정부 사람이라 부족분·틀린 부분을 수정할 수 있었지만, 다른 지역으로 넓히면
+//    불가능하다. 내가 언급해야 찾아지고 수정되는 구조를 이제는 자체적으로 해결해야 한다."
+//
+//   맞는 지적이다. 지금까지 잡힌 사고는 **전부 사용자가 먼저 발견**했다:
+//     · 별미순대국이 빠진 것 · 밀가마가 빠진 것 · 뚝섬한강공원 위치 오류
+//     · 넷플릭스 배지 5곳 중 3곳 오류 · 헤더 줄바꿈
+//   기계가 대신 잡을 수 있는 종류가 분명히 있는데 검사가 없었을 뿐이다.
+//   실제로 이 스크립트를 처음 돌렸을 때 **아무도 몰랐던 문제 여러 건**이 바로 나왔다.
+//
+// 검사 두 갈래:
+//   ❌ **막아야 할 것(blocking)** — 화면이 실제로 깨지거나 정보가 사라지는 것.
+//      CI에서 실패시켜 푸시를 막는다.
+//   ⚠️ **살펴볼 것(warning)** — 사람 판단이 필요한 것. 목록만 낸다.
+//
+// 실행: node scripts/audit-seed.mjs            (요약)
+//       node scripts/audit-seed.mjs --verbose   (전체 목록)
+//       node scripts/audit-seed.mjs --city 의정부시
+import { SEED_RESTAURANTS } from "../server/seed.js";
+import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs } from "./lib/app-consts.mjs";
+
+const args = process.argv.slice(2);
+const VERBOSE = args.includes("--verbose");
+const CITY = args.includes("--city") ? args[args.indexOf("--city") + 1] : null;
+
+const all = SEED_RESTAURANTS.filter(Boolean);
+const scope = CITY
+  ? (() => {
+      const dongs = new Set(cityDongs(CITY));
+      if (!dongs.size) {
+        console.error(`❌ REGION_TREE에 "${CITY}"라는 시·군이 없습니다.`);
+        process.exit(1);
+      }
+      return all.filter((r) => dongs.has(r.region));
+    })()
+  : all;
+
+// 🕐 **규칙이 생긴 시점.** 멘트 규칙(레드=강추/그린=추천/블랙=없음)과 "레드는 근거를 남긴다"는
+//   2026-07-25에 사용자가 정한 것이다. 그 전에 넣은 1,200곳 넘는 곳에는 당연히 안 맞는다.
+//   전부 막으면 1,000건이 넘게 뜨고 **정작 새로 생긴 문제가 안 보인다** — 검사가 무용지물이 된다.
+//   그래서 **이 id 이후에 넣은 곳만 막고**, 그 전 것은 "예전 항목"으로 따로 세어 보여 준다.
+//   예전 것도 언젠가 손봐야 하지만, 그건 별도 회차의 일이다.
+const RULE_SINCE_ID = 1290;
+const isNew = (r) => r.id >= RULE_SINCE_ID;
+
+const blocking = [];
+const warning = [];
+const legacy = [];
+const add = (bucket, code, title, items) => {
+  if (items.length) bucket.push({ code, title, items });
+};
+/** 규칙 시점 이후는 bucket(기본 blocking)에, 이전은 예전 항목으로 모은다. */
+const addSplit = (code, title, offenders, fmt, bucket = blocking) => {
+  add(bucket, code, title, offenders.filter(isNew).map(fmt));
+  add(legacy, code, `${title} — 규칙(2026-07-25) 이전에 넣은 곳`, offenders.filter((r) => !isNew(r)).map(fmt));
+};
+
+// ── ❌ 막아야 할 것 ───────────────────────────────────────────────────────────
+
+// B1. 배열에 빈 칸 — seed.js 문법이 깨졌다는 뜻. 앱 전체가 안 열린다.
+add(blocking, "B1", "SEED_RESTAURANTS 배열에 빈 칸(undefined)이 있다",
+  SEED_RESTAURANTS.map((r, i) => (r ? null : `${i}번째 칸`)).filter(Boolean));
+
+// B2. id 중복 — 같은 id면 앱이 한 곳을 덮어쓴다.
+{
+  const seen = new Map();
+  const dup = [];
+  for (const r of all) {
+    if (seen.has(r.id)) dup.push(`id ${r.id}: ${seen.get(r.id)} / ${r.name}`);
+    else seen.set(r.id, r.name);
+  }
+  add(blocking, "B2", "id가 겹치는 곳이 있다", dup);
+}
+
+// B3. region이 앱 칩 목록에 없다 → **화면에서 그냥 사라진다.**
+//     2026-07-26에 "의정부동"으로 넣었다가 7곳이 사라질 뻔했다. 그 사고를 막는 검사다.
+add(blocking, "B3", 'region이 app.jsx 칩 목록에 없다 (화면에서 사라진다)',
+  scope.filter((r) => r.region && !VALID_REGIONS.has(r.region))
+    .map((r) => `${r.id} ${r.name} → region "${r.region}"`));
+
+// B4. 음식점인데 어느 장르 탭에도 안 걸린다 → **장르 탭으로는 못 찾는다.**
+//     2026-07-26에 전국 219곳(20%)이 이 상태였다. 평양냉면·칼국수가 통째로 빠져 있었다.
+//     ⚠️ 주점(호프·요리주점)은 앱에 탭이 없어 어쩔 수 없다. 체험은 테마 전용이라 의도된 것.
+const NO_TAB_OK = /호프|주점|안주|체험|박물관/;
+add(blocking, "B4", "음식점인데 장르 탭에 안 걸린다 (장르 탭에서 사라진다)",
+  scope.filter((r) => (r.category || "food") === "food")
+    .filter((r) => !NO_TAB_OK.test(`${r.cuisine || ""} ${r.name || ""}`))
+    .filter((r) => genresOf(r).length === 0)
+    .map((r) => `${r.id} ${r.region} ${r.name} | ${r.cuisine || "(cuisine 없음)"}`));
+
+// B6. cuisine이 비어 있다 → 장르 분류의 근거가 없다는 뜻.
+add(blocking, "B6", "cuisine이 비어 있다",
+  scope.filter((r) => (r.category || "food") === "food" && !r.cuisine)
+    .map((r) => `${r.id} ${r.region} ${r.name}`));
+
+// ── ⚠️ 살펴볼 것 ─────────────────────────────────────────────────────────────
+
+// W1. 같은 상호가 여러 번 — 분점이면 정상, 아니면 중복 등록이다.
+{
+  const byName = new Map();
+  for (const r of all) {
+    const key = (r.name || "").replace(/\s+/g, "");
+    (byName.get(key) || byName.set(key, []).get(key)).push(r);
+  }
+  const dup = [];
+  for (const [, rs] of byName) {
+    if (rs.length < 2) continue;
+    // 이름에 지점 표시가 붙어 있으면 분점으로 보고 넘어간다
+    if (rs.some((r) => /점$|본점|별관/.test(r.name))) continue;
+    dup.push(`${rs[0].name} → ${rs.map((r) => `${r.id}(${r.region})`).join(" / ")}`);
+  }
+  add(warning, "W1", "같은 상호가 여러 번 등록돼 있다 (분점이 아니면 중복)", dup);
+}
+
+// W2. 레드인데 근거를 적어 두지 않았다.
+//     사용자 지시: "레드 등급을 새로 줄 때는 이유를 보고한다." 근거가 코드에 남아야
+//     다음 세션이 그 판단을 검증할 수 있다. 방송·수상·유튜브 중 하나라도 있어야 한다.
+{
+  const noProof = scope.filter((r) => r.grade === "red" && !r.gradeLocked)
+    .filter((r) => !(r.awards || []).length && !(r.bigThree || []).length)
+    .filter((r) => !/방송|유튜브|먹을텐데|또간집|미쉐린|백년가게|출연|넷플릭스|명인|기사|등재/.test(r.summary || ""));
+  addSplit("W2", "레드인데 근거(방송·배지·기사)가 소개글에도 필드에도 없다", noProof,
+    (r) => `${r.id} ${r.region} ${r.name}`, warning);
+}
+
+// W6. 등급-멘트 규칙 (2026-07-25 사용자 지시): 레드="강추" / 그린="추천" / 블랙=멘트 없음.
+//     ⚠️ 처음에는 이걸 '막아야 할 것'에 뒀는데 그건 틀렸다 — 화면이 깨지거나 정보가
+//        사라지는 게 아니라 **표현 규칙**이다. 이 파일이 정한 기준(막을 것 = 화면이 깨지는 것)에
+//        스스로 어긋났다. 경고로 옮겼다.
+//     🏞️ **장소성 항목은 이 규칙 대상이 아니다** — 한강공원·박물관·전통시장·올리브영에
+//        "강추"를 붙이는 건 어색하다. 등급 멘트는 '식당 추천' 표현이다.
+{
+  const PLACE_THEME = new Set(["hangang", "experience", "market", "oliveyoung", "daiso"]);
+  const isPlace = (r) =>
+    !["food", "dessert"].includes(r.category || "food") ||
+    (r.themes || []).some((t) => PLACE_THEME.has(t));
+  const bad = scope.filter((r) => {
+    if (!r.summary || isPlace(r)) return false;
+    const hasRec = /추천|강추/.test(r.summary);
+    if (r.grade === "black") return hasRec;
+    return (r.grade === "red" || r.grade === "green") && !hasRec;
+  });
+  addSplit("W6", "등급과 멘트가 어긋난다 (레드=강추 / 그린=추천 / 블랙=멘트 없음)", bad,
+    (r) => `${r.id} ${r.region} ${r.name} (${r.grade})`, warning);
+}
+
+// W3. 등급이 아직 추정값 — fallback.blogCount가 0이면 실측을 안 한 곳이다.
+//     regrade.mjs를 돌려야 하는 목록이 곧 이것이다.
+add(warning, "W3", "블로그 언급 실측이 없다 (regrade.mjs로 확정해야 한다)",
+  scope.filter((r) => (r.category || "food") !== "market")
+    .filter((r) => !r.fallback || !r.fallback.blogCount)
+    .map((r) => `${r.id} ${r.region} ${r.name} (${r.grade})`));
+
+// W4. 소개글이 없다 → 외국인에게 줄 정보가 사실상 없는 항목.
+add(warning, "W4", "소개글(summary)이 없다",
+  scope.filter((r) => !r.summary).map((r) => `${r.id} ${r.region} ${r.name}`));
+
+// W5. 영어 소개글이 없다 → 기본 언어가 영어인데 한국어만 있다.
+add(warning, "W5", "영어 소개글(summaryEn)이 없다 (기본 언어가 영어다)",
+  scope.filter((r) => r.summary && !r.summaryEn).map((r) => `${r.id} ${r.region} ${r.name}`));
+
+// ── 출력 ─────────────────────────────────────────────────────────────────────
+
+const scopeLabel = CITY ? `${CITY} ${scope.length}곳` : `전국 ${scope.length}곳`;
+console.log(`\n🔍 seed 감사 — ${scopeLabel}\n`);
+
+const show = (bucket, mark) => {
+  if (!bucket.length) return;
+  for (const g of bucket) {
+    console.log(`${mark} [${g.code}] ${g.title} — ${g.items.length}건`);
+    const list = VERBOSE ? g.items : g.items.slice(0, 8);
+    list.forEach((x) => console.log(`      · ${x}`));
+    if (!VERBOSE && g.items.length > list.length)
+      console.log(`      … 그리고 ${g.items.length - list.length}건 더 (--verbose로 전체 보기)`);
+    console.log("");
+  }
+};
+
+show(blocking, "❌");
+show(warning, "⚠️");
+
+const bCount = blocking.reduce((s, g) => s + g.items.length, 0);
+const wCount = warning.reduce((s, g) => s + g.items.length, 0);
+const lCount = legacy.reduce((s, g) => s + g.items.length, 0);
+if (!bCount) console.log("✅ 막아야 할 문제는 없습니다.\n");
+
+// 예전 항목은 건수만 보여 준다 (--verbose면 목록까지).
+if (lCount) {
+  console.log(`🕐 예전 항목(id < ${RULE_SINCE_ID}, 규칙이 생기기 전에 넣은 곳) — ${lCount}건`);
+  legacy.forEach((g) => console.log(`      · [${g.code}] ${g.items.length}건`));
+  if (VERBOSE) legacy.forEach((g) => { console.log(`\n   [${g.code}] ${g.title}`); g.items.forEach((x) => console.log(`      · ${x}`)); });
+  console.log("      → 별도 회차로 손볼 목록. 새 작업을 막지는 않는다.\n");
+}
+
+console.log(`합계 — ❌ ${bCount}건 / ⚠️ ${wCount}건 / 🕐 예전 ${lCount}건`);
+if (bCount) {
+  console.log("\n❌가 남아 있으면 화면에서 정보가 사라지거나 앱이 깨집니다. 먼저 고치세요.");
+  process.exit(1);
+}
