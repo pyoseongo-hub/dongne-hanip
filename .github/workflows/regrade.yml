@@ -23,6 +23,10 @@ on:
         description: "대상 동네 (쉼표 구분, 비우면 전국 1351곳 — 오래 걸린다)"
         required: false
         default: "의정부,가능동,녹양동,호원동,장암동,신곡동,금오동,자일동,용현동(의정부),민락동(의정부),산곡동,낙양동,고산동"
+      city:
+        description: "블로그 검색어를 '이 시 이름 + 상호'로 통일 (동 이름을 넣으면 결과가 확 줄어든다)"
+        required: false
+        default: "의정부"
       apply:
         description: "실제로 seed.js를 고칠지 (끄면 보기만 — 처음엔 끈 채로 한 번 돌려 보세요)"
         required: false
@@ -67,10 +71,12 @@ jobs:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           REGION: ${{ github.event.inputs.region }}
+          CITY: ${{ github.event.inputs.city }}
           APPLY: ${{ github.event.inputs.apply }}
         run: |
           ARGS=""
           if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
+          if [ -n "$CITY" ]; then ARGS="$ARGS --city $CITY"; fi
           if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
           echo "실행: node scripts/regrade.mjs $ARGS"
           node scripts/regrade.mjs $ARGS

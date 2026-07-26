@@ -36,6 +36,9 @@ const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
 const regionArg = args.includes("--region") ? args[args.indexOf("--region") + 1] : null;
 const regions = regionArg ? regionArg.split(",").map((s) => s.trim()) : null;
+// --city 의정부 : 블로그 검색어를 "의정부 {상호}"로 통일한다 (동 이름은 빼고).
+// 이유는 아래 query 만드는 곳의 주석 참고 — 낱말을 더할수록 결과가 줄어들어 가게마다 기준이 달라진다.
+const CITY = args.includes("--city") ? args[args.indexOf("--city") + 1] : null;
 
 // ⚠️ 카카오(다음)는 블로그 서비스 종료로 쓰지 않는다(2026-07-25 사용자 확인).
 //    네이버 키 2개(NAVER_CLIENT_ID·NAVER_CLIENT_SECRET)만 있으면 정상 동작한다.
@@ -59,14 +62,16 @@ const changes = [];
 const undecided = [];
 
 for (const r of targets) {
-  // 🔎 검색어를 만들 때 동네 이름의 괄호 표기를 뗀다 (2026-07-26 수정).
-  //    seed의 region은 이름이 겹치는 동네를 구분하려고 "용현동(의정부)"처럼 적어 뒀는데,
-  //    이건 앱 안에서만 쓰는 표기지 실제 지명이 아니다. 그대로 네이버에 넣으면
-  //    "용현동(의정부) 하정식당" 같은 이상한 검색어가 돼서 결과가 확 줄어든다.
-  //    → 괄호는 떼고, 대신 괄호 안의 시 이름을 앞에 붙여 "의정부 용현동 하정식당"으로 검색한다.
-  const m = r.region.match(/^(.+?)\((.+?)\)$/);
-  const regionQuery = m ? `${m[2]} ${m[1]}` : r.region;
-  const query = `${regionQuery} ${r.name}`;
+  // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
+  //
+  //   1차 시도: region의 괄호를 떼고 "의정부 용현동 하정식당"으로 검색 → **결과가 그대로 6건**이었다.
+  //             네이버 블로그 검색은 낱말을 AND로 묶기 때문에 **낱말을 더할수록 결과가 줄어든다.**
+  //             괄호가 문제가 아니라 **동 이름을 넣은 것 자체**가 결과를 깎고 있었다.
+  //   2차(현재): `--city 의정부`를 주면 동은 빼고 **"시 이름 + 상호"**로만 검색한다.
+  //             사람들이 블로그에 실제로 쓰는 말투("의정부 맛집 하정식당")와 같아서 수치가 고르게 나온다.
+  //             --city를 안 주면 예전처럼 region을 쓰되 괄호만 떼고 쓴다.
+  const bareRegion = r.region.replace(/\(.*?\)/g, "").trim();
+  const query = `${CITY || bareRegion} ${r.name}`;
   let naver = null;
   let daum = null;
   try { if (naverConfigured()) naver = await searchBlog(query, 25); } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
