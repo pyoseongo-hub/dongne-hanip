@@ -19742,4 +19742,73 @@ export const SEED_RESTAURANTS = [
     summary: "부용로에 있는 빵집으로 700원짜리 빵이 있다. 식빵·소세지빵·타르트·크림빵이 진열대를 가득 채우고 새벽 6시부터 자정까지 열어, 이른 아침이나 늦은 밤에 뭘 먹을지 막막할 때 추천.",
     summaryEn: "A bakery on Buyong-ro where some loaves cost 700 won. Trays of milk bread, sausage rolls, tarts and cream buns, open from 6am to midnight — useful when it's too early or too late for anything else.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🐄 한우 회차 (2026-07-26) — 4곳 추가 (그전에는 삼겹살 겸업 2곳뿐이었다)
+  //
+  // 의정부 소고기는 **정육식당 방식**이 주류다. 옆 정육점에서 고기를 사 와 자리에서 굽는
+  //   구조라 값이 눅고, 외국인에게는 처음 보는 방식이라 설명해 줄 값이 있다.
+  //
+  // 📌 **외양간한우는 레드 후보다**(사용자 보고용). 한국관광공사 '대한민국 구석구석'에
+  //    등재돼 있고 37년·투플러스 300시간 숙성이라는 설명이 여러 곳에서 일치한다.
+  //    다만 유튜브 근거가 현주엽 채널 하나뿐이고 `CELEB_CHANNELS`에 없어 이번엔 그린으로 둔다.
+  //
+  // 💡 **'착한가격업소'는 앞으로 배지로 쓸 만하다.** 행정안전부가 지정하고 의정부시 공식
+  //    홈페이지에 목록이 있다(ui4u.go.kr → 착한가격업소). 값을 걱정하는 외국인에게
+  //    광고와 무관한 공식 근거라 이 앱의 원칙에 맞는다. 대박정육식당이 첫 사례다.
+  //
+  // ⚠️ 넣지 않은 후보: 한모임·민락원·평창생고기·우성정육점식당·소떼랑 — 근거가 한 곳뿐이다.
+  { id: 1423, grade: "green", region: "고산동", category: "food",
+    name: "외양간한우 의정부본점", nameEn: "Oeyanggan Hanwoo Main", nameJa: "ウェヤンガン韓牛 本店", nameZh: "牛棚韩牛 本店",
+    cuisine: "한우 생고기, 한우 정식", cuisineEn: "Hanwoo raw-cut beef & set lunch", cuisineJa: "韓牛生肉・韓牛定食", cuisineZh: "韩牛生肉·韩牛套餐",
+    image: "/img/oeyanggan?e=🐄",
+    summary: "고산동에서 37년째인 한우 전문점. 경매에서 직접 골라 300시간 넘게 숙성시킨 투플러스만 쓴다고 한다. **점심에 가면 한우생고기정식이 1만 3천 원대**라 한우를 처음 먹어 보는 사람에게 부담이 적어 추천 — 평일은 오후 3시, 주말은 2시까지다. 한국관광공사 '대한민국 구석구석'에도 올라 있고 주차는 15대쯤 된다.",
+    summaryEn: "Thirty-seven years of Hanwoo in Gosan-dong, from cuts the owner selects at auction and ages over 300 hours — 1++ grade only. **At lunch the raw-beef set runs about 13,000 won**, which makes it a low-risk first taste of Hanwoo; served until 3pm on weekdays, 2pm at weekends. Listed on the Korea Tourism Organization's official guide. Parking for about 15 cars.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1424, grade: "green", region: "가능동", category: "food",
+    name: "대박정육식당", nameEn: "Daebak Jeongyuk Sikdang", nameJa: "テバク精肉食堂", nameZh: "大发精肉食堂",
+    cuisine: "정육식당 한우·한돈", cuisineEn: "Butcher-shop grill (Hanwoo & Korean pork)", cuisineJa: "精肉食堂(韓牛・韓豚)", cuisineZh: "肉铺烤肉(韩牛·韩猪)",
+    image: "/img/daebak-jeongyuk?e=🐄",
+    summary: "옆 정육점에서 고기를 사 와 자리에서 굽는 정육식당. 한우와 한돈을 다 하고 **상차림 비용을 따로 받지 않는다.** 행정안전부가 지정한 '착한가격업소'라 값이 정직한 편이고, 광고가 아닌 공식 지정이라 믿을 만해서 추천. 건너편 공영주차장을 쓰면 된다.",
+    summaryEn: "A butcher-shop grill: you buy the meat next door and cook it at your table. Both Hanwoo beef and Korean pork, and **no separate table-setting charge.** Designated a 'Good Price' establishment by the Ministry of the Interior — an official listing, not paid promotion. Use the public car park opposite.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1425, grade: "green", region: "의정부", category: "food",
+    name: "먹심", nameEn: "Meoksim", nameJa: "モクシム", nameZh: "食心",
+    cuisine: "한우, 소갈비살", cuisineEn: "Hanwoo beef & rib finger", cuisineJa: "韓牛・カルビ芯", cuisineZh: "韩牛·牛肋条",
+    image: "/img/meoksim?e=🐄",
+    summary: "의정부동에서 40년 넘게 한우를 구워 온 노포. 안창·등심·차돌도 있지만 소갈비살이 값 대비 가장 자주 꼽힌다. 밤 11시 반까지 하니 늦은 저녁에도 추천. 가게 앞에 한두 대만 세울 수 있어 걸어가는 게 편하고, 매달 1·3주 일요일은 쉰다.",
+    summaryEn: "Forty-plus years of grilling Hanwoo in the old town. Skirt, sirloin and chuck-flap are all on the board, but rib finger is the cut people name for value. Open until 11:30pm. Parking fits one or two cars, so walk if you can; closed the 1st and 3rd Sundays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1426, grade: "green", region: "가능동", category: "food",
+    name: "명가생고기정육식당", nameEn: "Myeongga Saenggogi Jeongyuk", nameJa: "ミョンガ生肉精肉食堂", nameZh: "名家生肉精肉食堂",
+    cuisine: "정육식당 소고기 생고기", cuisineEn: "Butcher-shop raw beef grill", cuisineJa: "精肉食堂 生牛肉", cuisineZh: "肉铺生牛肉",
+    image: "/img/myeongga-saenggogi?e=🐄",
+    summary: "가능동 구도심의 소고기 정육식당. 양념을 하지 않은 생고기를 그대로 굽는 방식이라 고기 맛으로 붙는다. 오후 3시에 열고 일요일과 격주 월요일은 쉰다. 건너편 공영주차장을 쓰면 된다. 추천.",
+    summaryEn: "A raw-beef butcher grill in the old quarter of Ganeung-dong — no marinade, so the meat has to carry it. Opens at 3pm; closed Sundays and every other Monday. Public car park opposite.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🥘 곱창 회차 (2026-07-26) — 2곳 추가, 기존 금오식당(곱창전골)과 합쳐 3곳
+  //
+  // 12개 메뉴 회차 가운데 **근거가 가장 얇았던 회차**다. 의정부 곱창집은 대부분
+  //   다이닝코드에만 있어서, 독립된 근거가 두 곳 이상인 집만 남기고 나머지는 비웠다.
+  //   깡통돌곱창은 **트립어드바이저에 외국인 리뷰까지 있는 유일한 곱창집**이라 값이 크다.
+  //
+  // ⚠️ 넣지 않은 후보: 곱창나라(태평로63번길 18, 새벽 2시까지 — 근거가 다이닝코드뿐)·
+  //    우락소곱창·쎄미막창곱창. 불난막창 의정부점·왕십리불난막창·곱네한우곱창 의정부점·
+  //    곱끌림 의정부점은 프랜차이즈 지점.
+  { id: 1427, grade: "green", region: "의정부", category: "food",
+    name: "깡통돌곱창", nameEn: "Kkangtong Dolgopchang", nameJa: "カントン石コプチャン", nameZh: "铁桶石烤牛肠",
+    cuisine: "한우 생곱창구이", cuisineEn: "Grilled fresh Hanwoo beef intestine", cuisineJa: "韓牛生コプチャン焼き", cuisineZh: "韩牛鲜牛肠烤",
+    image: "/img/kkangtong-gopchang?e=🥘",
+    summary: "의정부역에서 걸어 3분, 곱창으로 이 도시에서 가장 자주 줄이 서는 집. 당일 도축한 한우 생곱창을 도축장에서 바로 받아 쓴다. 평일 저녁에도 네다섯 팀은 기다리니 문 여는 4시 반에 맞춰 가는 게 낫다. 곱창을 처음 먹어 볼 거면 여기를 추천. 일요일은 쉰다.",
+    summaryEn: "Three minutes' walk from Uijeongbu Station, and the city's most reliably queued intestine house — fresh Hanwoo offal delivered straight from the abattoir the same day. Four or five parties wait even on a weekday evening, so aim for the 4:30pm opening. The place to start if you've never had gopchang. Closed Sundays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1428, grade: "green", region: "의정부", category: "food", solo: true,
+    name: "푸짐한곱창", nameEn: "Pujimhan Gopchang", nameJa: "プジムハン コプチャン", nameZh: "丰盛牛肠",
+    cuisine: "소곱창구이, 곱창전골", cuisineEn: "Grilled beef intestine & gopchang hot pot", cuisineJa: "牛コプチャン焼き・コプチャン鍋", cuisineZh: "烤牛肠·牛肠火锅",
+    image: "/img/pujimhan-gopchang?e=🥘",
+    summary: "의정부역 7번 출구 쪽 가구거리에 있는 소곱창집. 구이는 직원이 구워서 내주고, **전골은 1인분도 받는다** — 곱창집은 보통 2인분부터라 혼자 여행하면 여기가 답이 된다. 소곱창구이·소막창구이가 1만 8천 원대라 값도 정직해 추천. 일요일은 쉰다.",
+    summaryEn: "A beef-intestine house on the furniture street by Uijeongbu Station exit 7. Staff grill it for you, and **the hot pot is served in single portions** — most gopchang places start at two, so this is the answer for solo travellers. Grilled intestine or abomasum runs about 18,000 won. Closed Sundays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
