@@ -20,13 +20,13 @@ on:
   workflow_dispatch:
     inputs:
       region:
-        description: "대상 동네 (쉼표 구분, 비우면 전국 1351곳 — 오래 걸린다)"
+        description: "대상 동네 (쉼표 구분). 전국을 돌리려면 '전국'이라고 적으세요 — 비워 두면 아래 기본값이 들어갑니다"
         required: false
         # ⚠️ 2026-07-26: 첫 칩 이름이 "의정부" → **"의정부동"** 으로 바뀌었다
         #    ('의정부시 전체'와 헷갈려서 바로잡음). 옛 이름을 그대로 두면 52곳이 통째로 빠진다.
         default: "의정부동,가능동,녹양동,호원동,장암동,신곡동,금오동,자일동,용현동(의정부),민락동(의정부),산곡동,낙양동,고산동"
       city:
-        description: "블로그 검색어를 '이 시 이름 + 상호'로 통일 (동 이름을 넣으면 결과가 확 줄어든다)"
+        description: "블로그 검색어를 '이 시 이름 + 상호'로 통일. 전국을 돌릴 때는 '없음'이라고 적으세요"
         required: false
         default: "의정부"
       apply:
@@ -76,6 +76,12 @@ jobs:
           CITY: ${{ github.event.inputs.city }}
           APPLY: ${{ github.event.inputs.apply }}
         run: |
+          # ⚠️ 2026-07-26에 데인 곳: 전국을 돌리려고 region/city를 **빈 칸으로** 넣었더니
+          #    GitHub이 빈 입력을 위의 default(의정부 13개 동)로 되돌려 놨다.
+          #    "전국 1,423곳을 쟀다"고 생각한 실행이 실제로는 131곳만 쟀다 —
+          #    로그를 안 봤으면 못 잡을 뻔했다. 그래서 **말로 적는 탈출구**를 둔다.
+          case "$REGION" in 전국|all|ALL|-) REGION="" ;; esac
+          case "$CITY"   in 없음|none|NONE|-) CITY="" ;; esac
           ARGS=""
           if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
           if [ -n "$CITY" ]; then ARGS="$ARGS --city $CITY"; fi
