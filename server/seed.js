@@ -19078,4 +19078,32 @@ export const SEED_RESTAURANTS = [
   { id: 1378, region: "민락동(의정부)", category: "daiso", name: "다이소 의정부민락점", nameEn: "Daiso Uijeongbu Millak", nameJa: "ダイソー 議政府民楽店", nameZh: "大创 议政府民乐店",
     cuisine: "생활용품 균일가 매장", cuisineEn: "Variety & household goods store", cuisineJa: "生活雑貨・均一ショップ", cuisineZh: "生活用品均一价店", image: "/img/daiso-millak?e=🛍️",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ═════ 🏮 전통시장 · 🌸 예쁜카페 (2026-07-26 사용자 지시) ═════
+  //  전통시장: "의정부 시장은 유튜브 언급도 있고 하니 거기로" → 의정부제일시장.
+  //  예쁜카페: "리뷰로 결정 — 사진 많이 올린 카페. 배경·경치·꽃·정원·건물"
+  //           → 정원·통창·노을처럼 **사진이 남는 요소**가 확인된 곳만 넣는다.
+  //           category는 dessert(디저트·카페)로 두고 themes에 prettycafe를 단다.
+  //           그래야 '디저트·카페' 탭에도 나오고 '예쁜카페' 테마에도 걸린다.
+  { id: 1379, grade: "green", region: "의정부", category: "market", name: "의정부제일시장", nameEn: "Uijeongbu Jeil Market", nameJa: "議政府第一市場", nameZh: "议政府第一市场",
+    cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", image: "/img/uijeongbu-jeil-market?e=🏮",
+    summary: "의정부역 옆 대표 전통시장. 부대찌개 거리와 이어져 있어 시장 구경과 한 끼를 같이 해결하기 좋다. 방송·유튜브에도 여러 번 소개됐다.",
+    summaryEn: "Uijeongbu's main traditional market, right by the station and connected to the budae-jjigae street — browse the stalls and eat in one trip.",
+    summaryJa: "議政府駅横の代表的な伝統市場。プデチゲ通りとつながっており、市場見物と食事を一度に楽しめる。",
+    summaryZh: "议政府站旁的代表性传统市场，与部队汤一条街相连，逛市场和吃饭可一次解决。",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1380, grade: "green", region: "호원동", category: "dessert", themes: ["prettycafe"], name: "나크타", nameEn: "Nakta", nameJa: "ナクタ", nameZh: "Nakta 咖啡",
+    cuisine: "정원 베이커리 카페", cuisineEn: "Garden bakery cafe", cuisineJa: "庭園ベーカリーカフェ", cuisineZh: "花园烘焙咖啡厅", image: "/img/nakta-cafe?e=🌸",
+    summary: "도봉산·북한산 둘레길 초입의 야외 베이커리 카페. 소나무숲과 계곡물을 낀 넓은 정원을 2·3층 통창으로 내려다본다. 정원 한가운데 한옥 별채가 있어 사진이 잘 남는다.",
+    summaryEn: "An open-air bakery cafe at the foot of the Dobongsan trail — a wide garden of pines and a stream, viewed through full-height windows on the 2nd and 3rd floors, with a hanok annex at its center.",
+    summaryJa: "道峰山・北漢山の登山口にある屋外ベーカリーカフェ。松林と渓流のある広い庭園を2・3階の大きな窓から見下ろせる。",
+    summaryZh: "位于道峰山·北汉山环山路入口的户外烘焙咖啡厅。松林与溪水环绕的宽阔花园，可从二三层通透落地窗俯瞰。",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1381, grade: "green", region: "장암동", category: "dessert", themes: ["prettycafe"], name: "파크프리베", nameEn: "Parc Prive", nameJa: "パルクプリベ", nameZh: "Parc Prive",
+    cuisine: "정원 대형카페, 디저트", cuisineEn: "Large garden cafe & desserts", cuisineJa: "庭園大型カフェ・デザート", cuisineZh: "花园大型咖啡厅·甜点", image: "/img/parc-prive?e=🌸",
+    summary: "장암역 쪽 대형 정원 카페. 카페 소유의 넓은 정원을 산책할 수 있고 조랑말도 있다. 노을 질 때 사진이 특히 잘 나온다. 1층은 카페, 2층은 이탈리안 레스토랑.",
+    summaryEn: "A large garden cafe near Jangam Station — walk its own wide grounds, meet the ponies, and catch the sunset. Cafe downstairs, Italian restaurant upstairs.",
+    summaryJa: "長岩駅側の大型庭園カフェ。カフェ所有の広い庭を散策でき、ポニーもいる。夕暮れの写真が特にきれい。1階カフェ、2階イタリアン。",
+    summaryZh: "长岩站附近的大型花园咖啡厅。可在自有花园散步，还有小马。日落时最上镜。一层咖啡厅，二层意大利餐厅。",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];

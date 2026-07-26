@@ -3564,7 +3564,10 @@ function App() {
     : [];
   // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
   const byCategory = (r) => {
-    if (category === "all") return true;
+    // 🛍️ 올리브영·다이소는 **테마 탭에서만** 보여준다 (2026-07-26 사용자 지시).
+    //    식당 목록에 섞이면 "맛집 앱"의 결이 흐려진다. 다만 이름으로 검색하면 나와야 하므로
+    //    검색 중일 때는 막지 않는다.
+    if (category === "all") return isSearching || !SHOP_ICONS[r.category];
     // 🏆 3대 맛집: bigThree 목록(예: "전국 3대 빵집")에 오른 곳만
     if (category === "big3") return (r.bigThree || []).length > 0;
     // 쿠팡이츠식 음식 장르(치킨·찜/탕·구이…)는 요리 종류·상호명 키워드로 거른다
