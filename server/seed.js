@@ -19880,4 +19880,75 @@ export const SEED_RESTAURANTS = [
     summary: "낙양동 민락로 쪽 베이커리 카페. 경기도 청년포털이 '의정부 핫플레이스 빵집'으로 소개한 곳이고, 아침 9시부터 밤 9시 넘어까지 열어 시간을 맞추기 쉬워 추천.",
     summaryEn: "A bakery cafe on Millak-ro in Nakyang-dong, written up by the Gyeonggi Province youth portal as one of Uijeongbu's hot bakeries. Open from 9am past 9pm, so the timing is easy.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🌍 빈 장르 채우기 회차 (2026-07-26) — 사용자 지시 "메뉴 전부 채워 완성 진행"
+  //
+  // 커버리지 지도가 짚어 준 구멍을 메운다. 돌리기 전 상태:
+  //   0곳 — 피자 · 샌드위치 · 도시락 · 샐러드 · 멕시칸 · 죽
+  //   1~2곳 — 일식 1 · 양식 1 · 버거 1 · 간식 1 · 돈까스 2 · 회 2
+  //
+  // 📌 **이번 회차는 발굴 워크플로가 실제로 쓸모 있었던 첫 사례다.**
+  //    사쿠라멘·문영부스시는 `discover-local`이 네이버 지역검색으로 찾아 블로그 언급까지
+  //    재 준 것을 웹 검색으로 2차 확인해 넣었다. 내가 "떠올려서" 찾은 게 아니다.
+  //
+  // ⚠️ **민락회뜨는집은 넣지 않았다.** 발굴 목록 2위(4,569건)였는데 **웹 검색으로 상호가
+  //    확인되지 않았다.** 지역검색에만 있고 다른 근거가 없다. 검수 고리의 ③단계(사람 확인)가
+  //    ②단계(기계 발굴)를 실제로 걸러 낸 사례다 — 순위가 높다고 그냥 넣으면 안 된다는 증거.
+  { id: 1436, grade: "green", region: "호원동", category: "food",
+    name: "사쿠라멘", nameEn: "Sakuramen", nameJa: "サクラメン", nameZh: "樱拉面",
+    cuisine: "일본 라멘, 돈까스", cuisineEn: "Japanese ramen & tonkatsu", cuisineJa: "日本ラーメン・トンカツ", cuisineZh: "日式拉面·炸猪排",
+    image: "/img/sakuramen?e=🍜",
+    summary: "호원동 회룡역 쪽 라멘집. 양이 많고 채소를 아끼지 않아 값에 비해 든든하다는 평이 굳어 있다. 돈까스도 같이 해서 둘이 가면 나눠 시키기 좋아 추천. **줄을 서야 하는 집이라 문 여는 시간에 맞춰 가는 게 낫다.** 평일은 저녁(17시~)만, 주말은 낮(11시 반~16시)만 하고 화요일은 쉰다.",
+    summaryEn: "A ramen shop near Hoeryong Station in Howon-dong, with a settled reputation for big bowls and a generous pile of vegetables. It does tonkatsu too, so a pair can split both. **Expect a queue — go at opening.** Weekday evenings only (from 5pm), weekend middays only (11:30–4pm), closed Tuesdays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1437, grade: "green", region: "민락동(의정부)", category: "food", solo: true,
+    name: "문영부스시", nameEn: "Munyeongbu Sushi", nameJa: "ムニョンブ寿司", nameZh: "文英夫寿司",
+    cuisine: "회전초밥", cuisineEn: "Conveyor-belt sushi", cuisineJa: "回転寿司", cuisineZh: "回转寿司",
+    image: "/img/munyeongbu?e=🍣",
+    summary: "민락2지구의 회전초밥집. **한 접시가 전부 1,690원 한 가격**이라 계산이 쉽고, 말을 하지 않아도 접시만 집으면 되니 한국어가 안 되는 손님에게 특히 편해서 추천. 종류도 적지 않다. 매일 밤 10시까지.",
+    summaryEn: "A conveyor-belt sushi bar in the Millak district. **Every plate is the same price — 1,690 won** — so the bill is easy to predict, and you order by simply taking a plate, which makes it one of the least language-dependent meals in town. Open daily until 10pm.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1438, grade: "green", region: "가능동", category: "food",
+    name: "새벽어시장", nameEn: "Saebyeok Fish Market", nameJa: "明け方魚市場", nameZh: "拂晓鱼市场",
+    cuisine: "활어회, 해산물", cuisineEn: "Live-fish sashimi & seafood", cuisineJa: "活魚刺身・海鮮", cuisineZh: "活鱼生鱼片·海鲜",
+    image: "/img/saebyeok-fish?e=🐟",
+    summary: "가능역 바로 앞 횟집. 회를 시키면 곁들이 반찬(스끼다시)이 줄줄이 나오는 방식이라 한 상 가득 받는 경험 자체가 값이다. 밤 11시까지 하고 월요일은 쉰다. 근처면 추천.",
+    summaryEn: "A sashimi house right by Ganeung Station. Order raw fish and a procession of free side dishes follows — the full-table experience is half the point. Open until 11pm, closed Mondays.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1439, grade: "green", region: "의정부", category: "food",
+    name: "국민활어수산", nameEn: "Gukmin Hwareo Susan", nameJa: "国民活魚水産", nameZh: "国民活鱼水产",
+    cuisine: "활어회, 대방어", cuisineEn: "Live-fish sashimi & giant yellowtail", cuisineJa: "活魚刺身・寒ブリ", cuisineZh: "活鱼生鱼片·大鰤鱼",
+    image: "/img/gukmin-hwareo?e=🐟",
+    summary: "의정부중앙역에서 5분 거리 횟집. 겨울에 대방어를 찾는 손님이 몰리는 집이다. 오후 1시 반에 열어 밤 11시 반까지 하니 늦은 저녁에도 추천.",
+    summaryEn: "Five minutes from Uijeongbu Jungang Station. In winter this is where people come for giant yellowtail. Opens at 1:30pm and runs to 11:30pm, so it works late.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1440, grade: "green", region: "의정부", category: "food",
+    name: "핫터", nameEn: "HOTTER", nameJa: "ホッター", nameZh: "HOTTER 窑烤披萨",
+    cuisine: "화덕피자, 파스타", cuisineEn: "Wood-fired pizza & pasta", cuisineJa: "薪窯ピザ・パスタ", cuisineZh: "窑烤披萨·意面",
+    image: "/img/hotter?e=🍕",
+    summary: "의정부역 6·7번 출구에서 걸어 10분, 골목 안쪽의 화덕피자집. 1층이 바(다찌) 자리라 **혼자 와서 피자 한 판에 맥주 한 잔 하기 좋고**, 2층은 테이블이라 여럿도 된다. 평일 점심에는 피자+샐러드 세트가 따로 있다. 금·토는 자정까지. 추천.",
+    summaryEn: "Ten minutes on foot from Uijeongbu Station exits 6–7, tucked into a side lane. The ground floor is bar seating — **an easy place to eat a whole pizza alone with a beer** — and the second floor has tables for groups. Weekday lunch sets pair pizza with salad. Open to midnight Fri–Sat.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1441, grade: "green", region: "의정부", category: "food", solo: true,
+    name: "임어전씨 수제버거", nameEn: "Imeojeonssi Burger", nameJa: "イモジョンさん手作りバーガー", nameZh: "林御典手工汉堡",
+    cuisine: "수제버거", cuisineEn: "Handmade burgers", cuisineJa: "自家製バーガー", cuisineZh: "手工汉堡",
+    image: "/img/imeojeon-burger?e=🍔",
+    summary: "패티를 100% 소고기로 쓰는 수제버거집. 프랜차이즈 버거와 값이 크게 다르지 않은데 굽는 정도가 달라서, 한국에서 버거를 먹을 일이 생기면 여기를 추천. 혼자 먹기도 편하다.",
+    summaryEn: "A burger shop working with 100% beef patties. Priced close to the chains but cooked to a different standard — the one to pick if a burger day happens in Korea. Easy to eat alone.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1442, grade: "green", region: "의정부", category: "dessert", solo: true,
+    name: "달코소미 샌드위치", nameEn: "Dalkosomi Sandwich", nameJa: "タルコソミ サンドイッチ", nameZh: "Dalkosomi 三明治",
+    cuisine: "샌드위치", cuisineEn: "Sandwiches", cuisineJa: "サンドイッチ", cuisineZh: "三明治",
+    image: "/img/dalkosomi?e=🥪",
+    summary: "샌드위치 전담 셰프를 따로 두고 소스까지 직접 배합해 만드는 집. 아침에 뭘 먹을지 막막하거나 이동하면서 한 끼를 때워야 할 때 추천.",
+    summaryEn: "A sandwich shop with a dedicated sandwich chef and sauces blended in-house. The answer for a breakfast you didn't plan, or a meal eaten on the move.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1443, grade: "green", region: "의정부", category: "food", spice: 1,
+    name: "오타코", nameEn: "Oh! Taco", nameJa: "オタコ", nameZh: "Oh! Taco 墨西哥菜",
+    cuisine: "타코, 부리또, 화이타", cuisineEn: "Tacos, burritos, fajitas", cuisineJa: "タコス・ブリトー・ファヒータ", cuisineZh: "塔可·墨西哥卷饼·铁板法士达",
+    image: "/img/ohtaco?e=🌮",
+    summary: "의정부역 5번 출구 쪽, 부대찌개거리에서 걸어갈 수 있는 멕시코 음식점. 간판은 소고기·새우·닭고기에 양파와 파프리카를 구워 철판째 내는 '그란데 화이타'다. 타코·부리또·퀘사디아도 다 한다. **한식이 며칠째 이어져 입을 바꾸고 싶을 때 추천.** 오후 2시 반~5시는 쉬고 월요일은 휴무.",
+    summaryEn: "A Mexican kitchen by Uijeongbu Station exit 5, walkable from the budae-jjigae street. The signature is the grande fajita — beef, shrimp or chicken with onion and peppers, brought out still on the plate. Tacos, burritos and quesadillas too. **The break to reach for when Korean food has run several days straight.** Closed 2:30–5pm and all day Monday.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
