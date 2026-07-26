@@ -3023,7 +3023,27 @@ function menuPriceText(price, lang) {
   return lang === "ko" ? price.toLocaleString() + "원" : "₩" + price.toLocaleString();
 }
 const MENU_SOLO_LABELS = { ko: "1인분 가능", en: "Solo OK", ja: "一人前OK", zh: "可点一人份", zhTW: "可點一人份", es: "1 ración OK", fr: "Portion solo OK", de: "Einzelportion OK", vi: "Gọi 1 phần OK", th: "สั่ง 1 ที่ได้", ru: "Порция на 1", id: "Porsi 1 OK" };
-const MENU_PRICE_NOTES = { ko: "· 가격은 변동될 수 있어요", en: "· Prices may vary", ja: "· 価格は変動する場合があります", zh: "· 价格可能变动", zhTW: "· 價格可能變動", es: "· Los precios pueden variar", fr: "· Les prix peuvent varier", de: "· Preise können variieren", vi: "· Giá có thể thay đổi", th: "· ราคาอาจเปลี่ยนแปลง", ru: "· Цены могут меняться", id: "· Harga dapat berubah" };
+// 💰 값 안내 문구 (2026-07-26 사용자 지시로 강화: "그래도 가격은 다를 수 있다고 명시해").
+//
+//   왜 세게 적나: 같은 날 메뉴판 4장을 받아 대조해 보니 **웹으로 넣은 값이 3곳에서 틀렸다.**
+//   거진동태탕은 여섯 값이 **전부** 1,000~4,000원씩 낮았다 — 웹에 도는 값이 통째로 예전 것이었다.
+//   메뉴판으로 고쳤어도 그 메뉴판 역시 언젠가 바뀐다. 그래서 "변동될 수 있어요"처럼
+//   흘려 읽히는 말 대신 **"가게에서 다시 확인하세요"까지** 적는다.
+//   ⚠️ 값이 틀려서 손님이 곤란해지는 건 이 앱이 만들 수 있는 가장 실제적인 피해다.
+const MENU_PRICE_NOTES = {
+  ko: "가격은 바뀔 수 있어요 — 가게에서 다시 확인하세요",
+  en: "Prices change — please confirm at the restaurant",
+  ja: "価格は変わることがあります — お店でご確認ください",
+  zh: "价格可能变动 — 请在店内确认",
+  zhTW: "價格可能變動 — 請在店內確認",
+  es: "Los precios cambian — confírmalos en el restaurante",
+  fr: "Les prix changent — à confirmer sur place",
+  de: "Preise ändern sich — bitte im Lokal prüfen",
+  vi: "Giá có thể thay đổi — vui lòng xác nhận tại quán",
+  th: "ราคาอาจเปลี่ยน — โปรดตรวจสอบที่ร้าน",
+  ru: "Цены меняются — уточняйте в заведении",
+  id: "Harga bisa berubah — mohon konfirmasi di tempat",
+};
 // 음식 이해 가이드(사용자 요청 2026-07-22): 외국인은 한국의 주문 단위(대·중·소,
 // 인분, 한 마리)를 모르므로, 메뉴 이름에서 음식 종류를 알아내 몇 명이 먹는 양인지 알려준다.
 // 식당별 데이터가 아니라 한국 공통 상식이라 전 메뉴에 자동 적용된다. 순서 = 우선순위.
@@ -3612,9 +3632,19 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             <div className="flex flex-col" style={{ marginBottom: 4 }}>
               {r.menu.map((item) => <MenuRow key={item.id} item={item} lang={lang} onOpen={setMenuItem} />)}
             </div>
-            {/* 가격이 표시된 메뉴가 있으면 변동 가능 안내 (가격은 수집 시점 기준) */}
+            {/* 💰 값 안내 — 값이 있는 메뉴가 하나라도 있으면 띄운다.
+                예전에는 10px 회색 글씨가 오른쪽 끝에 붙어 있어 사실상 안 보였다.
+                2026-07-26 사용자 지시("그래도 가격은 다를 수 있다고 명시해")로 바꿨다:
+                왼쪽 정렬 · 글씨 키움 · 옅은 바탕을 깔아 '주석'이 아니라 '안내'로 읽히게 한다.
+                ⚠️ 이 자리는 `&& ( ... )` 안이라 **JSX 주석을 못 넣는다** — 식 하나만 올 수 있다.
+                   (2026-07-26에 여기에 주석을 넣었다가 빌드가 깨졌다. 설명은 이렇게 밖에 쓴다.) */}
             {r.menu.some((m) => m.price != null) && (
-              <p style={{ margin: "0 0 12px", fontSize: 10, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textAlign: "right" }}>{MENU_PRICE_NOTES[lang] || MENU_PRICE_NOTES.en}</p>
+              <p style={{
+                margin: "0 0 12px", fontSize: 11.5, lineHeight: 1.45, color: COLORS.gray,
+                fontFamily: "'Noto Sans KR', sans-serif",
+                background: COLORS.soft, border: `1px solid ${COLORS.border}`,
+                borderRadius: 10, padding: "7px 10px",
+              }}>💰 {MENU_PRICE_NOTES[lang] || MENU_PRICE_NOTES.en}</p>
             )}
             {/* 실제 메뉴 사진·가격은 저작권 문제 없이 네이버 페이지에서 보도록 안내 (사용자 결정) */}
             <button

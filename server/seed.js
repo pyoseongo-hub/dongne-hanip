@@ -18654,14 +18654,28 @@ export const SEED_RESTAURANTS = [
     cuisine: "동태탕", cuisineEn: "Dongtae-tang (pollock stew)", cuisineJa: "ドンテタン(スケトウダラ鍋)", cuisineZh: "冻明太鱼汤", rating: 4.6, image: "/img/geojin?e=🍲",
     summary: "'토요일은 밥이 좋아'에 나온 뒤 유튜브 먹방 채널들이 줄줄이 다녀간 동태탕집. 부대찌개에 가려진 의정부에서 국물 한 그릇 하려면 여기를 강추.",
     summaryEn: "The pollock-stew house that TV put on the map and food YouTubers followed — the soup answer in a town known for army stew.",
-    // 💰 값 확인 2026-07-26 (다이닝코드·트리플). 태평로 216-1, 일요일 휴무, 15~17시 브레이크.
+    // 💰 **가게 차림표로 확정 (2026-07-26, 사용자가 찍어 보내 줌).**
+    //
+    //    🚨 **여섯 값이 전부 틀렸다.** 웹 검색으로 넣은 값이 하나같이 1,000~4,000원 낮았다:
+    //      동태탕 9,000 → **10,000** / 내장·섞어·알탕 11,000 → **12,000**
+    //      황태맑은탕 9,000 → **10,000** / 동태내장전골 2인 27,000 → **31,000**
+    //    한 곳이 아니라 **전부** 틀렸다는 건 웹에 도는 값이 통째로 예전 것이라는 뜻이다.
+    //    같은 날 메뉴판 4장으로 확인한 결과: 틀린 곳 3(수락산·돈까스갤러리·거진동태탕),
+    //    맞은 곳 1(별미순대국). **검색으로 넣은 값은 절반 넘게 못 믿는다.**
     menu: [
-      { id: "m1298-1", name: "동태탕", nameEn: "Pollock stew", price: 9000, spice: 1, solo: true, mentionCount: 0 },
-      { id: "m1298-2", name: "내장탕", nameEn: "Pollock offal stew", price: 11000, spice: 1, solo: true, mentionCount: 0 },
-      { id: "m1298-3", name: "섞어탕", nameEn: "Pollock & offal mixed stew", price: 11000, spice: 1, solo: true, mentionCount: 0 },
-      { id: "m1298-4", name: "알탕", nameEn: "Roe stew", price: 11000, spice: 1, solo: true, mentionCount: 0 },
-      { id: "m1298-5", name: "황태맑은탕", nameEn: "Clear dried-pollock soup", price: 9000, solo: true, mentionCount: 0 },
-      { id: "m1298-6", name: "동태내장전골 (2인)", nameEn: "Pollock offal hot pot (for 2)", price: 27000, spice: 1, serves: 2, mentionCount: 0 },
+      { id: "m1298-1", name: "동태탕", nameEn: "Pollock stew", price: 10000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-2", name: "내장탕", nameEn: "Pollock offal stew", price: 12000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-3", name: "섞어탕", nameEn: "Pollock & offal mixed stew", price: 12000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-4", name: "알탕", nameEn: "Pollock roe stew", price: 12000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1298-5", name: "황태맑은탕", nameEn: "Clear dried-pollock soup", price: 10000, solo: true, mentionCount: 0 },
+      { id: "m1298-6", name: "동태내장전골 (2인)", nameEn: "Pollock offal hot pot, for 2", price: 31000, spice: 1, serves: 2, mentionCount: 0 },
+      { id: "m1298-7", name: "동태내장전골 (3인)", nameEn: "Pollock offal hot pot, for 3", price: 39000, spice: 1, serves: 3, mentionCount: 0 },
+      { id: "m1298-8", name: "동태내장전골 (4인)", nameEn: "Pollock offal hot pot, for 4", price: 49000, spice: 1, serves: 4, mentionCount: 0 },
+      { id: "m1298-9", name: "알 추가", nameEn: "Extra roe", price: 12000, mentionCount: 0 },
+      { id: "m1298-10", name: "내장 추가", nameEn: "Extra offal", price: 12000, mentionCount: 0 },
+      { id: "m1298-11", name: "사리 (라면)", nameEn: "Extra ramyeon noodles", price: 2000, mentionCount: 0 },
+      { id: "m1298-12", name: "볶음밥", nameEn: "Fried rice finish", price: 2000, mentionCount: 0 },
+      { id: "m1298-13", name: "공기밥", nameEn: "Bowl of rice", price: 1000, solo: true, mentionCount: 0 },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🔴 승격(2026-07-25): 성시경 '먹을텐데'에 「경원식당 부대찌개」 편이 통째로 올라와 있고 조회수 180만.
@@ -18671,12 +18685,25 @@ export const SEED_RESTAURANTS = [
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4, image: "/img/kyungwon?e=🍲",
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 부대찌개집. 그 영상만 180만 회가 넘게 돌았다. 부대찌개거리에서 오뎅식당과 함께 이름이 오르내리는 집이라 강추.",
     summaryEn: "The Uijeongbu army-stew house that singer Sung Si-kyung devoted a full episode to — that one video passed 1.8 million views.",
-    // 💰 값 확인 2026-07-26. ⚠️ 옥정점은 값이 다르다(부대찌개 10,000) — **의정부 본점 기준**이다.
+    // 💰 **가게 차림표로 확정 (2026-07-26, 사용자가 찍어 보내 줌).**
+    //
+    //    ⚠️ 부대찌개 11,000 → **실제 12,000**. 생삼겹살 16,000은 맞았다.
+    //    ⚠️ **웹에서 가져온 냉면(물 7,000·비빔 8,000)은 뺐다 — 차림표에 없다.**
+    //       있지도 않은 메뉴를 적어 두면 손님이 그걸 시키려다 헛걸음한다.
+    //    ⚠️ 옥정점은 값이 다르다(부대찌개 10,000) — 이건 **의정부 본점 기준**이다.
+    //    📌 원산지: 생삼겹·쌀·배추 국내산 / 햄·소세지 미국산 / 고춧가루 중국산.
     menu: [
-      { id: "m1299-1", name: "부대찌개", nameEn: "Budae-jjigae (army stew)", price: 11000, spice: 1, solo: true, mentionCount: 0 },
-      { id: "m1299-2", name: "생삼겹살", nameEn: "Fresh pork belly", price: 16000, mentionCount: 0 },
-      { id: "m1299-3", name: "물냉면", nameEn: "Cold buckwheat noodles in broth", price: 7000, solo: true, mentionCount: 0 },
-      { id: "m1299-4", name: "비빔냉면", nameEn: "Spicy mixed cold noodles", price: 8000, spice: 2, solo: true, mentionCount: 0 },
+      { id: "m1299-1", name: "부대찌개", nameEn: "Budae-jjigae (army stew)", price: 12000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1299-2", name: "김치찌개", nameEn: "Kimchi stew", price: 12000, spice: 2, solo: true, mentionCount: 0 },
+      { id: "m1299-3", name: "생삼겹살", nameEn: "Fresh pork belly", price: 16000, mentionCount: 0 },
+      { id: "m1299-4", name: "모듬 사리", nameEn: "Assorted add-ins", price: 12000, mentionCount: 0 },
+      { id: "m1299-5", name: "햄 사리", nameEn: "Extra ham", price: 7000, mentionCount: 0 },
+      { id: "m1299-6", name: "소세지 사리", nameEn: "Extra sausage", price: 7000, mentionCount: 0 },
+      { id: "m1299-7", name: "통소세지", nameEn: "Whole sausage", price: 3000, mentionCount: 0 },
+      { id: "m1299-8", name: "떡 사리", nameEn: "Extra rice cakes", price: 2000, mentionCount: 0 },
+      { id: "m1299-9", name: "라면 사리", nameEn: "Extra ramyeon noodles", price: 1000, mentionCount: 0 },
+      { id: "m1299-10", name: "당면 사리", nameEn: "Extra glass noodles", price: 1000, mentionCount: 0 },
+      { id: "m1299-11", name: "공기밥", nameEn: "Bowl of rice", price: 1000, solo: true, mentionCount: 0 },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🟢 강등(2026-07-25 재검증, red→green): 실버로 잡혔던 푸글(13만)은 "피자헛 망한게 여기때문일지도"라는
@@ -19081,13 +19108,21 @@ export const SEED_RESTAURANTS = [
     cuisine: "평양냉면", cuisineEn: "Pyeongyang naengmyeon", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", image: "/img/pyeongyang-ujb?e=🍜",
     summary: "1·4후퇴 때 내려온 평양 출신 노장이 1969년 연천에서 열고 1987년 의정부로 옮겨 온 1세대 평양냉면집. 서울의 을지면옥·필동면옥이 모두 이 집 가족이 나가 차린 곳이라, 한국 평양냉면 계보의 본가로 꼽힌다. 의정부에서 딱 한 곳만 간다면 여기를 강력추천. 의정부역에서 걸어갈 수 있고 일·월요일은 쉰다.",
     summaryEn: "The first-generation Pyeongyang naengmyeon house behind Seoul's Euljimyeonok and Pildongmyeonok — opened in 1969 and moved to Uijeongbu in 1987. Closed Sundays and Mondays.",
-    // 💰 값 확인 2026-07-26 (식신 매거진·다이닝코드).
+    // 💰 **가게 차림표로 확정 (2026-07-26, 사용자가 찍어 보내 줌).**
+    //
+    //    ⚠️ 여기도 웹 값이 틀렸다 — **냉면 14,000 → 실제 15,000.**
+    //    ⚠️ **수육 두 가지도 웹 값이 틀렸다** — 돼지 24,000 → **26,000**, 소 28,000 → **30,000**.
+    //    📌 만두는 **11월~3월에만** 하는 계절 메뉴다.
+    //    📌 메밀은 중국산, 배추·무·쌀·고춧가루는 국내산이라고 차림표에 적혀 있다.
     menu: [
-      { id: "m1366-1", name: "물냉면", nameEn: "Pyongyang naengmyeon in cold broth", price: 14000, solo: true, mentionCount: 0 },
-      { id: "m1366-2", name: "비빔냉면", nameEn: "Pyongyang naengmyeon, mixed", price: 14000, spice: 1, solo: true, mentionCount: 0 },
-      { id: "m1366-3", name: "사리", nameEn: "Extra noodles", price: 8000, mentionCount: 0 },
-      { id: "m1366-4", name: "돼지 수육", nameEn: "Boiled pork slices", price: 24000, mentionCount: 0 },
-      { id: "m1366-5", name: "소 수육", nameEn: "Boiled beef slices", price: 28000, mentionCount: 0 },
+      { id: "m1366-1", name: "메밀물냉면", nameEn: "Cold buckwheat noodles in broth", price: 15000, solo: true, mentionCount: 0 },
+      { id: "m1366-2", name: "메밀비빔냉면", nameEn: "Spicy mixed buckwheat noodles", price: 15000, spice: 1, solo: true, mentionCount: 0 },
+      { id: "m1366-3", name: "메밀온면", nameEn: "Hot buckwheat noodles", price: 15000, solo: true, mentionCount: 0 },
+      { id: "m1366-4", name: "메밀사리", nameEn: "Extra buckwheat noodles", price: 8000, mentionCount: 0 },
+      { id: "m1366-5", name: "접시만두 (11~3월)", nameEn: "Plate dumplings (Nov–Mar only)", price: 14000, mentionCount: 0 },
+      { id: "m1366-6", name: "만두국 (11~3월)", nameEn: "Dumpling soup (Nov–Mar only)", price: 15000, solo: true, mentionCount: 0 },
+      { id: "m1366-7", name: "돼지고기 수육 (200g)", nameEn: "Boiled pork belly slices, 200g", price: 26000, mentionCount: 0 },
+      { id: "m1366-8", name: "소고기 수육 (200g)", nameEn: "Boiled Hanwoo beef shank slices, 200g", price: 30000, mentionCount: 0 },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1367, grade: "green", region: "금오동", category: "food", name: "금오식당", nameEn: "Geumo Sikdang", nameJa: "金梧食堂", nameZh: "金梧食堂",
