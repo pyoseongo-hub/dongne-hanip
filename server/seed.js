@@ -617,6 +617,10 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
+    // 📍 주소 확인(2026-07-26): 호국로1309번길 7 = **의정부동**.
+    //    ⚠️ region은 "의정부"를 그대로 둔다 — 앱의 칩 목록에 "의정부동"은 없고,
+    //       칩 "의정부"가 법정동 의정부동을 대표한다(app.jsx의 의정부시 dongs 주석).
+    //       "의정부동"으로 바꾸면 칩이 없어 화면에서 사라진다(2026-07-26에 실제로 겪었다).
     id: 27, grade: "red", region: "의정부", category: "food", spice: 2,
     naverPlaceId: "11717884",
     name: "오뎅식당", nameEn: "Odeng Sikdang",
@@ -7208,6 +7212,7 @@ export const SEED_RESTAURANTS = [
   {
     // 🟢 강등(2026-07-25, red→green): 유튜브 실데이터에 실버 채널 0개·연예인 0개(언급 806건)로
     //    새 등급 기준의 레드 유튜브 조건 미달. 45년 노포라는 평판은 그대로라 그린으로 내린다.
+    // 📍 주소 확인(2026-07-26): 부대찌개거리 호국로1309번길 = 의정부동. 칩은 "의정부"가 대표한다.
     id: 296, grade: "green", region: "의정부", category: "food",
     name: "보영식당", nameEn: "Boyeong Sikdang",
     nameJa: "ポヨン食堂", nameZh: "宝荣食堂",
@@ -18651,6 +18656,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // 🔴 승격(2026-07-25): 성시경 '먹을텐데'에 「경원식당 부대찌개」 편이 통째로 올라와 있고 조회수 180만.
   //    새 등급 기준의 레드 유튜브 조건(연예인 먹방 1개+)을 넘어선다. 블로그 수치는 regrade.mjs로 재확인 예정.
+  // 📍 주소 확인(2026-07-26): 본점 둔야로49번길 21(의정부동), 역전점 의정부동 498. 칩은 "의정부".
   { id: 1299, grade: "red", region: "의정부", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "キョンウォン食堂", nameZh: "京园食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.4, image: "/img/kyungwon?e=🍲",
     summary: "성시경의 '먹을텐데'가 한 편을 통째로 쓴 의정부 부대찌개집. 그 영상만 180만 회가 넘게 돌았다. 부대찌개거리에서 오뎅식당과 함께 이름이 오르내리는 집이라 강추.",
@@ -19352,5 +19358,52 @@ export const SEED_RESTAURANTS = [
         aJa: "中区筆洞、忠武路駅の近くです。南山韓屋村のすぐ隣なので二か所をまとめて回る人が多い。明洞からも歩ける距離です。",
         aZh: "位于中区笔洞，忠武路站附近。就在南山韩屋村旁边，多数人会两处一起逛。从明洞步行也可到达。" },
     ],
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // 🍲 부대찌개 회차 (2026-07-26) — 의정부동 부대찌개거리 (칩은 "의정부")
+  //
+  // 왜 이 회차를 했나: 의정부는 **부대찌개가 태어난 도시**인데 seed에는 4곳뿐이었다.
+  //   삼겹살에 39곳을 채우면서 이 도시를 대표하는 메뉴는 메뉴 회차를 한 번도 안 돌렸다.
+  //   외국인 관광객이 의정부까지 오는 이유가 바로 이 거리다 — 커버리지의 가장 큰 구멍이었다.
+  //
+  // 확인한 사실: 부대찌개거리는 **오뎅식당을 중심으로 12개 식당**이 모여 있고
+  //   의정부중앙역 2번 출구 앞, 매년 10월 '의정부명물찌개 음식축제'가 열린다.
+  //   주소는 전부 의정부동(호국로1297~1309번길 일대)이라 기존 3곳도 의정부동으로 옮겼다.
+  //
+  // ⚠️ 이번에 **넣지 않은 후보 2곳** — 상호를 확정하지 못했다.
+  //   · "의정부명물부대찌개 본점" vs "의정부부대찌개 본점" — 매체와 다이닝코드의 표기가 다르다.
+  //   · "명성부대찌개" — 다이닝코드에만 보이고 부대찌개거리 소속인지 확인 못 했다.
+  //   다이소 지점명 때와 같은 이유로 비워 둔다(CLAUDE.md: 빈 칸이 틀린 정보보다 낫다).
+  //
+  // ⚠️ 등급은 전부 그린으로 시작한다. 레드는 사용자 보고가 필요하고(CLAUDE.md),
+  //   블로그 실측값은 네이버 키로 `regrade.mjs --city 의정부`를 돌려 확정한다.
+  { id: 1391, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+    name: "형네식당", nameEn: "Hyeongne Sikdang", nameJa: "ヒョンネ食堂", nameZh: "兄家食堂",
+    cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅",
+    image: "/img/hyeongne?e=🍲",
+    summary: "1972년에 문을 연 부대찌개거리에서 가장 오래된 집. 오뎅식당 바로 옆이고, 창업주 할머니가 아직 카운터를 지킨다. 다진 마늘과 후춧가루를 넉넉히 써서 국물이 걸쭉하고 칼칼하다. 초창기 방식대로 햄·소시지를 더 다양하게 넣은 '1972 부대찌개'를 따로 고를 수 있어 추천.",
+    summaryEn: "Opened in 1972 — the oldest house on the budae-jjigae street, right next door to Odeng Sikdang, with the founding grandmother still at the counter. Heavy on minced garlic and black pepper, so the broth runs thick and sharp. Ask for the '1972 Budae-jjigae' to get the early-days version with a wider spread of ham and sausage.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1392, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+    name: "진미식당", nameEn: "Jinmi Sikdang", nameJa: "チンミ食堂", nameZh: "珍味食堂",
+    cuisine: "부대찌개, 부대볶음", cuisineEn: "Budae-jjigae & stir-fried budae", cuisineJa: "プデチゲ・プデ炒め", cuisineZh: "部队锅·部队炒",
+    image: "/img/jinmi-budae?e=🍲",
+    summary: "부대찌개거리에서 국물보다 '부대볶음'으로 더 알려진 집. 같은 재료를 국물 자작하게 매콤하게 볶아내는데, 밀키트로도 팔릴 만큼 이 집 간판 메뉴다. 국물 요리가 부담스러운 사람에게 추천.",
+    summaryEn: "Better known on the street for budae-bokkeum than for the soup — the same ingredients stir-fried down into a spicy, barely-saucy pan, popular enough to be sold as a meal kit. A good pick if a bubbling pot feels like too much.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1393, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+    name: "홍이부대찌개", nameEn: "Hongi Budae-jjigae", nameJa: "ホンイ プデチゲ", nameZh: "洪伊部队锅",
+    cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队锅",
+    image: "/img/hongi-budae?e=🍲",
+    summary: "부대찌개거리 안쪽에 있는 집. 공깃밥을 무한리필로 주는 곳으로 알려져 있어 국물에 밥을 여러 번 말아 먹고 싶으면 추천.",
+    summaryEn: "Tucked inside the budae-jjigae street, and known for free rice refills — the pick if you want to keep spooning broth over another bowl.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 1394, grade: "green", region: "의정부", category: "food", solo: true, spice: 2,
+    name: "양일식당", nameEn: "Yangil Sikdang", nameJa: "ヤンイル食堂", nameZh: "阳日食堂",
+    cuisine: "부대찌개, 부대볶음", cuisineEn: "Budae-jjigae & stir-fried budae", cuisineJa: "プデチゲ・プデ炒め", cuisineZh: "部队锅·部队炒",
+    image: "/img/yangil?e=🍲",
+    summary: "부대찌개거리의 오래된 집 가운데 하나로, 의정부 사람들이 먼저 꼽는 쪽에 가깝다. 찌개와 부대볶음을 다 하고 가게 앞에 공영주차장이 있다. 관광객보다 동네 손님이 많은 분위기를 찾으면 추천.",
+    summaryEn: "One of the street's long-standing houses, and the one locals tend to name first. Does both the stew and the stir-fried version, with a public car park right out front — the choice if you'd rather sit among regulars than tourists.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
