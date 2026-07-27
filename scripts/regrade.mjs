@@ -190,7 +190,16 @@ for (const r of targets) {
   const nameHits = nameRe ? sample.filter((it) => nameRe.test(clean(`${it.title} ${it.description}`))).length : 0;
   const nameHitRatio = sample.length ? Math.round((nameHits / sample.length) * 100) : null;
   // 표본이 너무 적으면 판단하지 않는다(=믿을 수 없다고 단정하지 않는다).
-  const countUnreliable = sample.length >= 10 && nameHitRatio !== null && nameHitRatio < 30;
+  //   ① 표본에 상호가 30%도 안 나오면 그 수치는 이 가게 이야기가 아니다.
+  //   ② **5만 건이 넘는데 표본이 완벽하지 않으면**도 못 믿는다. 5만 건은 전국구 유명세인데
+  //      동네 가게가 그 숫자를 받았다면 낱말이 흔해서일 확률이 훨씬 높다. 실측:
+  //        매일김치담그는집 120,939건(72%) · 행궁맛집 105,378건(52%) · 100년한우 57,432건(84%)
+  //      비교 — 진짜로 유명한 진미통닭은 29,140건에 표본 100%다. 진짜는 표본이 깨끗하다.
+  //   ⚠️ 남은 구멍: **짧고 흔한 낱말 하나짜리 상호**는 이 검사로 못 거른다
+  //      (신동 "반월" 61,066건이 표본 100% — 반월호수 글까지 다 세어졌는데도 통과한다).
+  //      다음 회차 숙제다. 문턱값은 수원 476곳 실측으로 잡았으니 도시를 넓힐 때 다시 볼 것.
+  const countUnreliable = sample.length >= 10 && nameHitRatio !== null
+    && (nameHitRatio < 30 || (blogTotal >= 50000 && nameHitRatio < 95));
 
   // 📦 센 김에 server/blog-data.json에도 저장한다 (2026-07-26 신설).
   //    서버가 손님이 올 때마다 네이버를 다시 부르지 않게 하려는 것 — 자세한 이유는
