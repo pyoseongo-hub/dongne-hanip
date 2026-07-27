@@ -187,6 +187,41 @@ add(blocking, "B6", "cuisine이 비어 있다",
       }));
 }
 
+// ❌ B7. 🔀 **id에 붙은 수치가 다른 가게 것이다** (2026-07-27 신설. 실제로 당했다).
+//     blog-data·youtube-data·photos-data는 전부 **id를 열쇠로** 쓴다. 그래서 항목을 지우고
+//     그 id를 새 가게가 물려받으면 **지운 가게의 언급 수·사진이 새 가게에 그대로 붙는다.**
+//     수원 3차에서 실제로 생겼다 — '조쉐프의 쌀국수(영화점)'을 지운 자리에 '치킨달인'이 들어가
+//     남의 수치를 물려받았다. 화면에 다른 집 숫자가 뜨는 일이라 **막아야 할 것**으로 둔다.
+//     · 잡는 법: regrade가 blog-data에 적어 두는 `query`("수원 진미통닭")의 끝이
+//       지금 상호와 다르면 그 id는 재사용된 것이다.
+//     · 고치는 법: **id를 재사용하지 않는다.** 새 항목은 seed의 최대 id가 아니라
+//       blog-data·photos-data·youtube-data까지 통틀어 가장 큰 id 위에서 시작할 것.
+{
+  let store = {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+    store = raw.byId || raw;
+  } catch { /* 파일이 없으면 검사 안 함 */ }
+  const squeeze = (s) => String(s || "").replace(/\s+/g, "");
+  add(blocking, "B7", "id에 붙은 블로그 수치가 다른 가게 것이다 (id를 재사용했다)",
+    scope.filter((r) => {
+      const b = store[String(r.id)];
+      return b && b.query && !squeeze(b.query).endsWith(squeeze(r.name));
+    }).map((r) => `${r.id} ${r.region} ${r.name} ← 잰 것은 "${store[String(r.id)].query}"`));
+
+  // 사진도 같은 열쇠(id)를 쓴다. 사진 파일에는 그때 받은 **상호가 같이 적혀 있어** 바로 대조된다.
+  //   (치킨달인이 조쉐프 쌀국수의 사진을 물려받은 채 화면에 떴다. 남의 가게 사진이 뜨는 일이다.)
+  let photos = {};
+  try {
+    photos = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "photos-data.json"), "utf8"));
+  } catch { /* 없으면 검사 안 함 */ }
+  add(blocking, "B8", "id에 붙은 사진이 다른 가게 것이다 (id를 재사용했다)",
+    scope.filter((r) => {
+      const p = photos[String(r.id)];
+      return p && p.name && squeeze(p.name) !== squeeze(r.name);
+    }).map((r) => `${r.id} ${r.region} ${r.name} ← 사진은 "${photos[String(r.id)].name}" 것`));
+}
+
 // W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
 //     사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만,
 //                  가격 등 위치는 변동이 크니."
