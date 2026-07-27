@@ -28,6 +28,14 @@ on:
         required: false
         type: boolean
         default: false
+      # 🌿 2026-07-27 추가. 그전에는 배포 브랜치가 **박혀** 있어서, 작업 브랜치에 막 넣은
+      #   가게는 아무리 --region으로 콕 집어도 "0곳"이 나왔다(수원에서 실제로 겪었다).
+      #   원인이 로그에 "지역 한정: … → 0곳"으로만 보여서 한참 헤맸다.
+      #   다른 워크플로(discover-local·regrade)는 이미 branch 입력이 있다 — 같게 맞춘다.
+      branch:
+        description: "작업할 브랜치 (비우면 배포 브랜치)"
+        required: false
+        default: "claude/new-session-in59ck"
 
 jobs:
   refresh:
@@ -38,7 +46,8 @@ jobs:
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
         with:
-          ref: claude/new-session-in59ck # 배포 브랜치
+          # 예약 실행(schedule)에는 입력이 없으므로 그때는 배포 브랜치로 떨어진다.
+          ref: ${{ github.event.inputs.branch || 'claude/new-session-in59ck' }}
 
       - name: Node.js 설치
         uses: actions/setup-node@v4
