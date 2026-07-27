@@ -178,9 +178,16 @@ for (const r of targets) {
   //   진짜 그 가게 글이면 상호가 그대로 적혀 있다. 흔한 낱말이면 거의 안 나온다.
   //   ⚠️ 숫자를 고쳐 적지 않는다. **못 믿겠다고 표시할 뿐이다** —
   //      CLAUDE.md: "숫자가 엇갈리면 숫자를 적지 않는다. 빈 칸이 틀린 정보보다 낫다."
-  const squeeze = (s) => String(s || "").replace(/<[^>]*>/g, "").replace(/[\s.,·&()[\]{}'"`~!?-]/g, "").toLowerCase();
-  const needle = squeeze(r.name);
-  const nameHits = needle ? sample.filter((it) => squeeze(`${it.title} ${it.description}`).includes(needle)).length : 0;
+  //   ⚠️ 띄어쓰기를 **지워서** 비교하면 안 된다 (첫 판에 이걸로 헛짚었다).
+  //      "수원식당"에서 공백을 지우면 "수원 식당 추천"이라는 흔한 글까지 맞다고 나와
+  //      40%가 찍혔다 — 정작 가장 부풀려진 곳을 놓친 것이다.
+  //      상호에 **없는** 자리에 공백이 끼면 다른 말이다. 상호에 **있는** 공백은 붙여 써도 같은 말이다.
+  //      그래서 상호의 공백 자리만 `\s*`로 풀고, 나머지는 붙어 있어야 맞다고 본다.
+  const clean = (s) => String(s || "").replace(/<[^>]*>/g, " ").toLowerCase();
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = r.name.trim().toLowerCase().split(/\s+/).filter(Boolean).map(esc);
+  const nameRe = parts.length ? new RegExp(parts.join("\\s*")) : null;
+  const nameHits = nameRe ? sample.filter((it) => nameRe.test(clean(`${it.title} ${it.description}`))).length : 0;
   const nameHitRatio = sample.length ? Math.round((nameHits / sample.length) * 100) : null;
   // 표본이 너무 적으면 판단하지 않는다(=믿을 수 없다고 단정하지 않는다).
   const countUnreliable = sample.length >= 10 && nameHitRatio !== null && nameHitRatio < 30;
