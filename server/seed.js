@@ -23078,11 +23078,6 @@ export const SEED_RESTAURANTS = [
     summary: "매산로2가에 있는 베이커리 집.",
     summaryEn: "A bakery spot in Maesan-ro 2-ga.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 2029, region: "구운동", category: "dessert", name: "BHYR Coffee", nameEn: "BHYR Coffee", nameJa: "BHYR Coffee", nameZh: "BHYR Coffee",
-    cuisine: "카페", cuisineEn: "Cafe", cuisineJa: "Cafe", cuisineZh: "Cafe", image: "/img/bhyr-coffee?e=☕",
-    summary: "구운동에 있는 카페 집.",
-    summaryEn: "A cafe spot in Guun-dong.",
-    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   // ── 수원시 2차 (2026-07-27) — 빈 장르를 메우려고 검색어 23개를 더 돌린 결과 209곳 ───
   //   1차에서 샐러드·멕시칸·죽이 0곳이었던 건 가게가 없어서가 아니라 **검색어에 그 낱말이 없어서**였다.
   //   죽집은 이번에도 개인 가게가 안 나왔다 — 수원 죽집은 전부 본죽 지점이었다(그건 사실이다).
@@ -24120,10 +24115,5 @@ export const SEED_RESTAURANTS = [
     cuisine: "멕시칸 타코", cuisineEn: "Mexican tacos", cuisineJa: "Mexican tacos", cuisineZh: "Mexican tacos", image: "/img/maseutakoseu-mastacos?e=🌮",
     summary: "정자동에 있는 멕시칸 타코 집.",
     summaryEn: "A mexican tacos spot in Jeongja-dong (Suwon).",
-    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 2238, region: "영화동", category: "food", name: "조쉐프의 쌀국수(영화점)", nameEn: "Joswepeuui Ssalguksu(yeonghwajeom)", nameJa: "Joswepeuui Ssalguksu(yeonghwajeom)", nameZh: "Joswepeuui Ssalguksu(yeonghwajeom)",
-    cuisine: "쌀국수", cuisineEn: "Vietnamese pho", cuisineJa: "Vietnamese pho", cuisineZh: "Vietnamese pho", image: "/img/joswepeuui-ssalguksu-yeong?e=🍜",
-    summary: "영화동에 있는 쌀국수 집.",
-    summaryEn: "A vietnamese pho spot in Yeonghwa-dong.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];

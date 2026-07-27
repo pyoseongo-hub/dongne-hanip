@@ -226,9 +226,12 @@ const FRANCHISE_BRANDS = [
   "AK플라자", "스타필드", "타임빌라스", "롯데백화점", "신세계백화점", "현대백화점", "갤러리아",
   "롯데몰", "스타필드시티", "아브뉴프랑", "앨리웨이", "메가박스", "CGV",
 ];
+// ⚠️ 지점 표기가 **괄호 안에** 들어가기도 한다 — "조쉐프의 쌀국수(영화점)".
+//    괄호를 안 벗기면 이름이 ')'로 끝나 지점 규칙을 그대로 빠져나간다(2026-07-27 실측).
+const bareName = (s) => s.replace(/\s+/g, "").replace(/[(（][^)）]*[)）]$/, (m) => m.slice(1, -1));
 const isFranchise = (c) =>
   FRANCHISE_BRANDS.some((b) => c.name.includes(b)) ||
-  /[가-힣A-Za-z0-9]+(역|점)$/.test(c.name.replace(/\s+/g, "")) && /점$/.test(c.name.replace(/\s+/g, ""));
+  /점$/.test(bareName(c.name));
 list.forEach((c) => { c.franchise = isFranchise(c); });
 
 // 🔧 수리 ④ **이름을 몰라도 체인은 티가 난다** (2026-07-27 신설).
