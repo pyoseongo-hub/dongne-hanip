@@ -83,6 +83,19 @@ const MENUS = (val("--menus") || [
   "쌀국수", "마라탕", "카레",              // asian
   "물회", "장어",                        // hoe · gui
   "삼계탕", "국밥", "곰탕",               // tang (백숙·해장국만으로는 얇았다)
+  // ↓ 2026-07-27 3차 추가 — **큰 도시는 낱말이 굵으면 5개 안에 안 들어온다.**
+  //   네이버 지역검색은 한 번에 **5곳까지만** 준다(display 최대 5). 그래서 '한식'처럼
+  //   굵은 낱말로는 그 동네 한식집 수백 곳 중 5곳만 보고 끝난다. 낱말을 잘게 쪼개는 것이
+  //   곧 커버리지다 — 수원(인구 119만)에서 685곳이 나온 뒤에도 여전히 얇았던 이유다.
+  "김치찌개", "된장찌개", "청국장", "제육볶음", "두루치기", "닭볶음탕", "찜닭", "닭발",
+  "아구찜", "코다리", "조개구이", "대창", "막창", "양갈비", "소곱창", "차돌박이", "우삼겹",
+  "갈비탕", "설렁탕", "육개장", "추어탕", "매생이", "굴", "전복", "낙지", "쭈꾸미", "오리",
+  "흑염소", "보리밥", "콩국수", "메밀", "막국수", "비빔밥", "돌솥밥", "백반", "한정식",
+  "오마카세", "라멘", "우동", "텐동", "덮밥", "규동", "이자카야", "야끼토리",
+  "파스타", "스테이크", "브런치", "와인바", "펍", "수제맥주",
+  "마카롱", "케이크", "타르트", "크로플", "와플", "팥빙수", "아이스크림", "로스터리",
+  "탕후루", "꽈배기", "핫도그", "닭강정", "치즈", "샤브샤브", "훠궈", "양꼬치",
+  "포장마차", "노포", "맛집",             // ← '맛집'은 메뉴가 아니라 그 동네 대표를 훑는 용도
 ].join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 
 const dongs = cityDongs(CITY);
@@ -116,24 +129,40 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const found = new Map(); // norm(name) → 후보
 let queries = 0, errors = 0;
 
-console.log(`\n🔎 ${CITY} 후보 발굴 — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 = ${dongs.length * MENUS.length}번 검색\n`);
+// 🔁 한 검색어를 **두 정렬로** 훑는다. 지역검색은 한 번에 5곳까지만 주는데,
+//    정확도순(random)과 리뷰순(comment)이 서로 다른 5곳을 돌려주기 때문이다.
+//    큰 도시일수록 이 차이가 크다 — 한 낱말에 가게가 수백 곳이라 5곳은 표면일 뿐이다.
+const SORTS = ["random", "comment"];
+
+console.log(`\n🔎 ${CITY} 후보 발굴 — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 × 정렬 ${SORTS.length}가지 = ${dongs.length * MENUS.length * SORTS.length}번 검색\n`);
 
 for (const chip of dongs) {
   const dongName = searchDong(chip);
   let newHere = 0;
   for (const menu of MENUS) {
     const q = `${CITY} ${dongName} ${menu}`;
-    queries++;
-    let res;
-    try {
-      res = await searchLocal(q, 5);
-    } catch (e) {
-      errors++;
-      if (errors <= 3) console.error(`   ⚠️ 검색 실패: ${q} — ${e.message.slice(0, 80)}`);
-      await sleep(500);
-      continue;
+    const items = [];
+    for (const sort of SORTS) {
+      queries++;
+      // 🔁 429(속도 제한)처럼 '잠깐 뒤면 되는' 실패는 한 번 쉬었다 다시 부른다.
+      //    검색 횟수가 만 단위로 늘면서(수원 14,000번) 한두 번은 반드시 걸린다 —
+      //    그때마다 그 동네·그 메뉴가 통째로 빠지면 커버리지에 구멍이 남는다.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const r = await searchLocal(q, 5, sort);
+          items.push(...r.items);
+          break;
+        } catch (e) {
+          if (attempt === 2) {
+            errors++;
+            if (errors <= 5) console.error(`   ⚠️ 검색 실패: ${q} (${sort}) — ${e.message.slice(0, 80)}`);
+          } else {
+            await sleep(1500);
+          }
+        }
+      }
     }
-    for (const it of res.items) {
+    for (const it of items) {
       // 이 도시 밖의 결과는 버린다 (같은 상호가 다른 도시에 있는 경우를 막는다)
       if (!it.address.includes(CITY)) continue;
       const key = norm(it.name);
@@ -201,6 +230,29 @@ const isFranchise = (c) =>
   FRANCHISE_BRANDS.some((b) => c.name.includes(b)) ||
   /[가-힣A-Za-z0-9]+(역|점)$/.test(c.name.replace(/\s+/g, "")) && /점$/.test(c.name.replace(/\s+/g, ""));
 list.forEach((c) => { c.franchise = isFranchise(c); });
+
+// 🔧 수리 ④ **이름을 몰라도 체인은 티가 난다** (2026-07-27 신설).
+//    브랜드 목록은 아무리 채워도 항상 뒤늦다 — 수원에서 런던베이글뮤지엄·아비꼬·
+//    본만두·열정국밥을 두 회차에 걸쳐 손으로 걸러야 했다. 목록을 늘리는 대신
+//    **행동으로 판별한다: 같은 상호가 한 도시의 서로 다른 동네 3곳 이상에 있으면 체인이다.**
+//    개인 가게는 그럴 수 없다. 브랜드 이름을 하나도 몰라도 잡힌다.
+//    ⚠️ 2곳까지는 체인으로 보지 않는다 — 본점+분점을 낸 동네 가게가 실제로 있다.
+{
+  const byBrand = new Map(); // 상호(점포명 뗀 것) → 동네 집합
+  const brandOf = (name) => norm(name).replace(/(본점|직영점|[가-힣A-Za-z0-9]{1,10}점)$/, "");
+  for (const c of list) {
+    const b = brandOf(c.name);
+    if (b.length < 2) continue;
+    if (!byBrand.has(b)) byBrand.set(b, new Set());
+    if (c.region) byBrand.get(b).add(c.region);
+  }
+  let auto = 0;
+  for (const c of list) {
+    const dongCount = (byBrand.get(brandOf(c.name)) || new Set()).size;
+    if (dongCount >= 3 && !c.franchise) { c.franchise = true; c.chainByDongs = dongCount; auto++; }
+  }
+  if (auto) console.log(`🔗 상호가 동네 3곳 이상에 겹쳐 체인으로 본 곳: ${auto}곳 (브랜드 목록에 없던 것들)`);
+}
 
 // 블로그 언급 수까지 재서 정렬 — 위에서부터 2차 확인하면 된다.
 if (WITH_BLOG) {

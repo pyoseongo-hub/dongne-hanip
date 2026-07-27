@@ -66,14 +66,19 @@ function cleanText(s) {
 //   ⚠️ display 최대 5, start 최대 1 — 한 번에 5곳까지만 준다. 그래서 발굴할 때는
 //      검색어를 잘게 쪼개야 한다(시 단위 X, **동네 × 메뉴** 단위 O). 이게 밀가마를
 //      놓친 원인을 구조적으로 없애 준다.
-export async function searchLocal(query, display = 5) {
-  const cacheKey = `naver-local:${query}:${display}`;
+//
+//   🔁 **정렬을 두 가지로 각각 훑을 수 있다** (2026-07-27 추가).
+//      `sort=random`(정확도순)과 `sort=comment`(리뷰 많은 순)는 **서로 다른 5곳**을 준다.
+//      display를 못 늘리는 대신 같은 검색어를 두 번 훑어 후보를 넓히는 것이다.
+//      수원처럼 큰 도시는 한 낱말에 가게가 수백 곳이라 5곳만 보고는 표면만 긁는다.
+export async function searchLocal(query, display = 5, sort = "random") {
+  const cacheKey = `naver-local:${query}:${display}:${sort}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
   const url =
     "https://openapi.naver.com/v1/search/local.json" +
-    `?query=${encodeURIComponent(query)}&display=${display}&sort=random`;
+    `?query=${encodeURIComponent(query)}&display=${display}&sort=${sort}`;
   const res = await fetch(url, {
     headers: {
       "X-Naver-Client-Id": process.env.NAVER_CLIENT_ID,

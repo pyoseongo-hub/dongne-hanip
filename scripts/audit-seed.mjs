@@ -167,6 +167,26 @@ add(blocking, "B6", "cuisine이 비어 있다",
       .map((r) => `${r.id} ${r.region} ${r.name} (${r.grade})`));
 }
 
+// W8. 🔢 언급 수를 믿을 수 없다고 표시된 곳 (2026-07-27 신설).
+//     regrade가 표본에서 '상호가 실제로 나오는 비율'을 재어 `unreliable`을 적어 둔다.
+//     상호가 흔한 낱말의 조합이면 수치가 통째로 뻥튀김되기 때문이다(수원식당 917,328건).
+//     ⚠️ **감사에도 띄우는 이유** — 그동안 이 정보는 regrade 로그에만 있었다.
+//        로그는 흘러가고 아무도 다시 안 본다. 감사는 푸시마다 돌기 때문에 남는다.
+//        등급을 막지는 않는다(그건 regrade가 한다). 사람이 훑어보라고 세어 주는 것이다.
+{
+  let store = {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+    store = raw.byId || raw;
+  } catch { /* 파일이 없으면 검사 안 함 */ }
+  add(warning, "W8", "언급 수를 믿을 수 없다 (상호가 흔한 낱말이라 화면에서 감춘다)",
+    scope.filter((r) => (store[String(r.id)] || {}).unreliable)
+      .map((r) => {
+        const b = store[String(r.id)];
+        return `${r.id} ${r.region} ${r.name} — 언급 ${Number(b.blogTotal).toLocaleString()}건인데 표본에 상호는 ${b.nameHitRatio}%만`;
+      }));
+}
+
 // W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
 //     사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만,
 //                  가격 등 위치는 변동이 크니."
