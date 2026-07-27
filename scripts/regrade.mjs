@@ -183,11 +183,24 @@ for (const r of targets) {
   //      40%가 찍혔다 — 정작 가장 부풀려진 곳을 놓친 것이다.
   //      상호에 **없는** 자리에 공백이 끼면 다른 말이다. 상호에 **있는** 공백은 붙여 써도 같은 말이다.
   //      그래서 상호의 공백 자리만 `\s*`로 풀고, 나머지는 붙어 있어야 맞다고 본다.
+  //   ⚠️ **여러 낱말짜리 상호는 붙어 있을 때만 세면 안 된다** (2026-07-27 두 번째 수정).
+  //      블로그는 "지동순대타운에 있는 장금이네"처럼 사이에 말을 끼워 쓴다. 붙은 형태만
+  //      인정했더니 장금이네가 8%로 나와 **멀쩡한 가게가 '못 믿음'으로 걸렸다**(30곳).
+  //      → 상호 전체가 붙어 나오거나, **네 글자 이상인 낱말 하나가 나오면** 인정한다.
+  //        네 글자면 한국어에서 충분히 특이하다("장금이네"·"헤올커피로스터즈").
+  //        세 글자 이하 낱말("수원"·"카페"·"영통")로는 인정하지 않는다 — 그게 뻥튀김의 원인이다.
   const clean = (s) => String(s || "").replace(/<[^>]*>/g, " ").toLowerCase();
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts = r.name.trim().toLowerCase().split(/\s+/).filter(Boolean).map(esc);
-  const nameRe = parts.length ? new RegExp(parts.join("\\s*")) : null;
-  const nameHits = nameRe ? sample.filter((it) => nameRe.test(clean(`${it.title} ${it.description}`))).length : 0;
+  const parts = r.name.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const nameRe = parts.length ? new RegExp(parts.map(esc).join("\\s*")) : null;
+  const longParts = parts.filter((p) => p.length >= 4).map(esc);
+  const longRe = longParts.length ? new RegExp(longParts.join("|")) : null;
+  const nameHits = nameRe
+    ? sample.filter((it) => {
+        const text = clean(`${it.title} ${it.description}`);
+        return nameRe.test(text) || (longRe !== null && parts.length > 1 && longRe.test(text));
+      }).length
+    : 0;
   const nameHitRatio = sample.length ? Math.round((nameHits / sample.length) * 100) : null;
   // 표본이 너무 적으면 판단하지 않는다(=믿을 수 없다고 단정하지 않는다).
   //   ① 표본에 상호가 30%도 안 나오면 그 수치는 이 가게 이야기가 아니다.
