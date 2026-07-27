@@ -227,10 +227,21 @@ for (const r of targets) {
   // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
   if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
 
-  // 🔢 못 믿을 수치로는 등급을 올리지 않는다. 등급은 그대로 두고 목록만 낸다.
+  // 🔢 못 믿을 수치로는 등급을 올리지 않는다.
+  //   ⚠️ 그냥 건너뛰기만 하면 **예전에 그 수치로 받은 그린이 그대로 남는다**
+  //      (2026-07-27 실측: 문턱을 조인 뒤 '행궁맛집'이 화면에 "언급 0건 + 추천"으로 떴다).
+  //      그린은 블로그 수치 하나로만 정해지는 등급이라, 수치를 못 믿으면 근거가 통째로 없다.
+  //      → 블랙(=우리가 아는 게 없다)으로 내린다. 레드는 유튜브라는 별도 근거가 있으므로
+  //        건드리지 않고 사람이 보게 목록에만 남긴다.
   if (countUnreliable) {
     unreliable.push({ r, blogTotal, nameHitRatio });
-    console.log(`  🔢 ${r.region} ${r.name}: ${r.grade || "수집중"} (표본에 상호가 ${nameHitRatio}%만 나옴 — 언급 ${blogTotal.toLocaleString()}건을 안 씀)`);
+    const note = `표본에 상호가 ${nameHitRatio}%만 나옴 — 언급 ${blogTotal.toLocaleString()}건을 안 씀`;
+    if (r.grade === "green") {
+      console.log(`→ ${r.region} ${r.name}: green ⇒ black  |  ${note}`);
+      changes.push({ id: r.id, name: r.name, region: r.region, from: r.grade, to: "black" });
+    } else {
+      console.log(`  🔢 ${r.region} ${r.name}: ${r.grade || "수집중"} (${note})`);
+    }
     continue;
   }
 
