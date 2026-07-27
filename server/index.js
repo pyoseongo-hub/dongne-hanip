@@ -237,6 +237,8 @@ async function enrichRestaurant(seed) {
     blogCount: blog || daum
       ? (blog ? blog.total : 0) + (daum ? daum.total : 0)
       : storedBlog ? (storedBlog.unreliable ? 0 : storedBlog.blogTotal) : fallback.blogCount,
+    // 화면이 "0건"과 "모른다"를 구별할 수 있게 표시를 같이 보낸다 (app.jsx BlogSplitChips).
+    blogUnreliable: Boolean(storedBlog && storedBlog.unreliable && !blog && !daum),
     // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
     // ratio를 못 구하면(표본 부족·API 없음) blogSponsored=null → 화면에서 협찬 수 미표시.
     ...(() => {

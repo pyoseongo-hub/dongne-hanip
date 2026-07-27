@@ -903,6 +903,12 @@ const BLOG_SPLIT_LABELS = {
 function blogSplitLabel(lang) { return BLOG_SPLIT_LABELS[lang] || BLOG_SPLIT_LABELS.en; }
 // 블로그 언급을 일반/협찬으로 쪼갠 칩 묶음. blogSponsored가 null이면(추정 불가) 일반만 표시.
 function BlogSplitChips({ r, lang }) {
+  // 🔢 **수치를 못 믿는 곳은 칩을 아예 안 띄운다** (2026-07-27).
+  //   상호가 흔한 낱말이면 검색이 엉뚱한 글까지 세어 버려서(수원식당 917,328건)
+  //   서버가 언급 수를 0으로 내려 감춘다. 그런데 그대로 두면 화면에 "✎ 일반 0"이 떠서
+  //   **"아무도 언급 안 한 집"처럼 보인다.** 그건 '모른다'와 전혀 다른 말이다.
+  //   빈 칸이 틀린 정보보다 낫다 — 칩을 통째로 뺀다.
+  if (r.blogUnreliable) return null;
   const organic = r.blogOrganic != null ? r.blogOrganic : r.blogCount;
   const sponsored = r.blogSponsored;
   const L = blogSplitLabel(lang);
