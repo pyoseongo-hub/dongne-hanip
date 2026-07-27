@@ -7627,7 +7627,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 5, sources: [{ type: "blog", title: "제주시 노형동 흑돈가", url: "https://blog.example.com/jeju-heukdonga" }] },
   },  // ───────── 전통시장 보강 (2026-07-21, 7차) ─────────
   {
-    id: 313, grade: "green", region: "지동", category: "market",
+    id: 313, grade: "red", region: "지동", category: "market",
     name: "못골시장", nameEn: "Motgol Market",
     nameJa: "モッコル市場", nameZh: "没骨市场",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", rating: 4.3,
@@ -12991,7 +12991,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 8, sources: [{ type: "blog", title: "수원 통닭거리 매향통닭", url: "https://blog.example.com/suwon-maehyang" }] },
   },
   {
-    id: 538, grade: "green", region: "우만동", category: "food",
+    id: 538, grade: "red", region: "우만동", category: "food",
     bigThree: [{ title: "수원 3대 왕갈비", titleEn: "Suwon's Big 3 King Galbi" }],
     name: "본수원갈비", nameEn: "Bon Suwon Galbi",
     nameJa: "本水原カルビ", nameZh: "本水原排骨",
