@@ -37,7 +37,16 @@ const REGION_COORDS = {
   용산동: { lat: 35.8264, lng: 128.5236 },
   여의도: { lat: 37.5219, lng: 126.9245 },
   의정부동: { lat: 37.7381, lng: 127.0337 },
-  수원: { lat: 37.2636, lng: 127.0286 },
+  // 수원시 — 가게가 실제로 들어와 있는 법정동만 좌표를 둔다(2026-07-27).
+  //   '내 위치'에서 가장 가까운 동네를 고르는 용도라 동 중심의 대략값이면 된다.
+  //   나머지 법정동은 가게가 들어올 때 채운다 — 없으면 후보에서 빠질 뿐 앱은 멀쩡하다.
+  남수동: { lat: 37.2825, lng: 127.0185 },   // 통닭거리 (팔달문 북동쪽)
+  팔달로1가: { lat: 37.2800, lng: 127.0165 },
+  지동: { lat: 37.2760, lng: 127.0210 },      // 못골종합시장
+  인계동: { lat: 37.2650, lng: 127.0300 },
+  우만동: { lat: 37.2830, lng: 127.0330 },
+  신풍동: { lat: 37.2860, lng: 127.0125 },    // 행궁동 일대
+  원천동: { lat: 37.2830, lng: 127.0640 },    // 광교호수공원 앨리웨이 쪽
   언양: { lat: 35.5664, lng: 129.1206 },
   세종: { lat: 36.4801, lng: 127.2890 },
   고운동: { lat: 36.5160, lng: 127.2290 },
@@ -358,6 +367,12 @@ function nearestRegion(lat, lng) {
   let bestDist = Infinity;
   REGIONS.forEach((rg) => {
     const c = REGION_COORDS[rg];
+    // 🛟 좌표를 아직 안 넣은 동네는 건너뛴다 (2026-07-27).
+    //   왜 필요한가: 새 도시를 시작할 때 **법정동을 먼저 전부 등록**하는데(수원 56곳),
+    //   그 동네들 좌표까지 한꺼번에 확인할 수는 없다. 예전 코드는 c가 없으면 c.lat에서
+    //   그대로 터져 '내 위치' 버튼이 앱째로 죽었다. 좌표는 가게가 실제로 들어온 동네부터
+    //   채워 나가면 되고, 없는 동네는 '가장 가까운 동네' 후보에서 빠질 뿐이다.
+    if (!c) return;
     const d = Math.pow(c.lat - lat, 2) + Math.pow(c.lng - lng, 2);
     if (d < bestDist) { bestDist = d; best = rg; }
   });
@@ -437,6 +452,29 @@ const REGION_LABELS = {
     신곡동: "Singok-dong", 금오동: "Geumo-dong", 자일동: "Jail-dong", 산곡동: "Sangok-dong",
     낙양동: "Nagyang-dong", 고산동: "Gosan-dong",
     "용현동(의정부)": "Yonghyeon-dong (Uijeongbu)", "민락동(의정부)": "Millak-dong (Uijeongbu)",
+    // 수원시 법정동 56곳(2026-07-27). 로마자는 국어의 로마자 표기법 그대로다.
+    //   ⚠️ 한자(ja/zh/zhTW)는 **일부러 넣지 않았다.** 동마다 한자를 확인할 공개 자료를
+    //      이 환경에서 열 수 없었고(위키·나무위키 403), 짐작해서 넣으면 틀린 한자가 12개
+    //      언어 화면에 그대로 박힌다. 라벨은 영어 표기로 자동으로 넘어가므로
+    //      **한글이 새지는 않는다.** 한자는 확인되는 대로 채운다.
+    파장동: "Pajang-dong", "정자동(수원)": "Jeongja-dong (Suwon)", 이목동: "Imok-dong",
+    율전동: "Yuljeon-dong", 천천동: "Cheoncheon-dong", 영화동: "Yeonghwa-dong",
+    송죽동: "Songjuk-dong", 조원동: "Jowon-dong", 연무동: "Yeonmu-dong",
+    상광교동: "Sanggwanggyo-dong", 하광교동: "Hagwanggyo-dong",
+    세류동: "Seryu-dong", "평동(수원)": "Pyeong-dong (Suwon)", 고색동: "Gosaek-dong",
+    오목천동: "Omokcheon-dong", 평리동: "Pyeongni-dong", 서둔동: "Seodun-dong",
+    구운동: "Guun-dong", 탑동: "Tap-dong", 금곡동: "Geumgok-dong", 호매실동: "Homaesil-dong",
+    곡반정동: "Gokbanjeong-dong", 권선동: "Gwonseon-dong", 장지동: "Jangji-dong",
+    대황교동: "Daehwanggyo-dong", 입북동: "Ipbuk-dong", 당수동: "Dangsu-dong",
+    팔달로1가: "Paldal-ro 1-ga", 팔달로2가: "Paldal-ro 2-ga", 팔달로3가: "Paldal-ro 3-ga",
+    남창동: "Namchang-dong", "영동(수원)": "Yeong-dong (Suwon)", "중동(수원)": "Jung-dong (Suwon)",
+    구천동: "Gucheon-dong", 남수동: "Namsu-dong", 매향동: "Maehyang-dong", 북수동: "Buksu-dong",
+    신풍동: "Sinpung-dong", 장안동: "Jangan-dong", 교동: "Gyo-dong", 매교동: "Maegyo-dong",
+    매산로1가: "Maesan-ro 1-ga", 매산로2가: "Maesan-ro 2-ga", 매산로3가: "Maesan-ro 3-ga",
+    고등동: "Godeung-dong", 화서동: "Hwaseo-dong", 지동: "Ji-dong", 우만동: "Uman-dong",
+    인계동: "Ingye-dong",
+    매탄동: "Maetan-dong", 영통동: "Yeongtong-dong", 원천동: "Woncheon-dong",
+    이의동: "Iui-dong", "하동(수원)": "Ha-dong (Suwon)", 신동: "Sin-dong", 망포동: "Mangpo-dong",
     중문: "Jungmun", 표선: "Pyoseon", 남원읍: "Namwon-eup (Jeju)", 산방산: "Sanbangsan", 모슬포: "Moseulpo", 용강동: "Yonggang-dong", 후포항: "Hupo Port (Ganghwa)", 판교: "Pangyo",
     강진: "Gangjin", 장흥: "Jangheung", 함평: "Hampyeong", 무안: "Muan", 법성포: "Beopseongpo",
     구례: "Gurye", 곡성: "Gokseong", 독천: "Dokcheon", 진도: "Jindo", 과역: "Gwayeok", 완도: "Wando",
@@ -1043,7 +1081,28 @@ const REGION_TREE = [
       { name: "의정부시", nameEn: "Uijeongbu-si", nameJa: "議政府市", nameZh: "议政府市", nameZhTW: "議政府市",
         dongs: ["의정부동", "가능동", "녹양동", "호원동", "장암동", "신곡동", "금오동", "자일동",
           "용현동(의정부)", "민락동(의정부)", "산곡동", "낙양동", "고산동"] },
-      { name: "수원시", nameEn: "Suwon-si", nameJa: "水原市", nameZh: "水原市", nameZhTW: "水原市", dongs: ["수원"] },
+      // 수원시는 법정동 56곳 전체를 등록해 뒀다(2026-07-27). `docs/새-도시-시작하기.md` 1단계.
+      //   출처는 행정표준코드 법정동 목록(폐지되지 않은 것만) — 4개 구를 합쳐 56개다.
+      //   ⚠️ 예전엔 칩이 "수원" 하나뿐이었다. 그 칩에 매달려 있던 8곳은 **지번을 확인해**
+      //      실제 법정동으로 옮겼다(진미통닭 남수동 117-1, 가보정 인계동 958-1 …).
+      //      의정부에서 배운 그대로다 — 도로명이 아니라 지번을 봐야 동이 맞다.
+      //   ⚠️ 다른 시에도 있는 이름 5개(하동·영동·중동·정자동·평동)에는 "(수원)"을 붙였다.
+      //      울산 정자동·대전 중동·부산 영도처럼 이미 들어 있는 것과 열쇠가 겹치기 때문이다.
+      { name: "수원시", nameEn: "Suwon-si", nameJa: "水原市", nameZh: "水原市", nameZhTW: "水原市",
+        dongs: [
+          // 장안구 11
+          "파장동", "정자동(수원)", "이목동", "율전동", "천천동", "영화동", "송죽동", "조원동",
+          "연무동", "상광교동", "하광교동",
+          // 권선구 16
+          "세류동", "평동(수원)", "고색동", "오목천동", "평리동", "서둔동", "구운동", "탑동",
+          "금곡동", "호매실동", "곡반정동", "권선동", "장지동", "대황교동", "입북동", "당수동",
+          // 팔달구 22
+          "팔달로1가", "팔달로2가", "팔달로3가", "남창동", "영동(수원)", "중동(수원)", "구천동",
+          "남수동", "매향동", "북수동", "신풍동", "장안동", "교동", "매교동", "매산로1가",
+          "매산로2가", "매산로3가", "고등동", "화서동", "지동", "우만동", "인계동",
+          // 영통구 7
+          "매탄동", "영통동", "원천동", "이의동", "하동(수원)", "신동", "망포동",
+        ] },
       { name: "안성시", nameEn: "Anseong-si", nameJa: "安城市", nameZh: "安城市", nameZhTW: "安城市", dongs: ["안성"] },
       { name: "용인시", nameEn: "Yongin-si", nameJa: "龍仁市", nameZh: "龙仁市", nameZhTW: "龍仁市", dongs: ["고기동"] },
       { name: "포천시", nameEn: "Pocheon-si", nameJa: "抱川市", nameZh: "抱川市", nameZhTW: "抱川市", dongs: ["포천"] },

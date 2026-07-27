@@ -1027,7 +1027,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 55, grade: "red", region: "수원", category: "food",
+    id: 55, grade: "red", region: "남수동", category: "food",
     bigThree: [{ title: "수원 통닭거리 3대 통닭", titleEn: "Suwon's Big 3 Fried Chicken" }],
     name: "진미통닭", nameEn: "Jinmi Tongdak",
     nameJa: "チンミ丸鶏(トンダク)", nameZh: "珍味炸全鸡",
@@ -2423,7 +2423,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 113, grade: "red", region: "수원", category: "food",
+    id: 113, grade: "red", region: "인계동", category: "food",
     naverPlaceId: "11567981",
     bigThree: [{ title: "수원 3대 왕갈비", titleEn: "Suwon's Big 3 King Galbi" }],
     name: "가보정", nameEn: "Gabojeong",
@@ -3829,7 +3829,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 5, sources: [{ type: "blog", title: "호텔델루나 촬영지 목멱산방", url: "https://blog.example.com/mokmyeoksanbang-delluna" }] },
   },
   {
-    id: 160, grade: "red", region: "수원", category: "food", themes: ["film"],
+    id: 160, grade: "red", region: "신풍동", category: "food", themes: ["film"],
     name: "카자구루마", nameEn: "Kazaguruma",
     nameJa: "かざぐるま", nameZh: "风车",
     cuisine: "일본가정식", cuisineEn: "Japanese home cooking", cuisineJa: "日本家庭料理", cuisineZh: "日式家常菜", rating: 4.3,
@@ -7627,7 +7627,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 5, sources: [{ type: "blog", title: "제주시 노형동 흑돈가", url: "https://blog.example.com/jeju-heukdonga" }] },
   },  // ───────── 전통시장 보강 (2026-07-21, 7차) ─────────
   {
-    id: 313, grade: "red", region: "수원", category: "market",
+    id: 313, grade: "red", region: "지동", category: "market",
     name: "못골시장", nameEn: "Motgol Market",
     nameJa: "モッコル市場", nameZh: "没骨市场",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", rating: 4.3,
@@ -7846,7 +7846,7 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 비건 카테고리 보강 (2026-07-21, 7차) ─────────
   {
-    id: 322, grade: "red", region: "수원", category: "vegan",
+    id: 322, grade: "red", region: "원천동", category: "vegan",
     name: "두수고방", nameEn: "Dusu Gobang",
     nameJa: "トゥスコバン", nameZh: "斗手古房",
     cuisine: "사찰음식", cuisineEn: "Temple food (Buddhist cuisine)", cuisineJa: "寺院料理", cuisineZh: "寺院素食", rating: 4.6,
@@ -12941,7 +12941,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 8, sources: [{ type: "blog", title: "서울 3대 빵집 김영모", url: "https://blog.example.com/seocho-kimyoungmo" }] },
   },
   {
-    id: 534, grade: "red", region: "수원", category: "food",
+    id: 534, grade: "red", region: "팔달로1가", category: "food",
     bigThree: [{ title: "수원 통닭거리 3대 통닭", titleEn: "Suwon's Big 3 Fried Chicken" }],
     name: "용성통닭", nameEn: "Yongseong Tongdak",
     nameJa: "龍城トンダク", nameZh: "龙城炸鸡",
@@ -12966,7 +12966,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 9, sources: [{ type: "blog", title: "수원 통닭거리 용성통닭", url: "https://blog.example.com/suwon-yongseong" }] },
   },
   {
-    id: 535, grade: "red", region: "수원", category: "food",
+    id: 535, grade: "red", region: "남수동", category: "food",
     bigThree: [{ title: "수원 통닭거리 3대 통닭", titleEn: "Suwon's Big 3 Fried Chicken" }],
     name: "매향통닭", nameEn: "Maehyang Tongdak",
     nameJa: "梅香トンダク", nameZh: "梅香炸鸡",
@@ -12991,7 +12991,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 8, sources: [{ type: "blog", title: "수원 통닭거리 매향통닭", url: "https://blog.example.com/suwon-maehyang" }] },
   },
   {
-    id: 538, grade: "red", region: "수원", category: "food",
+    id: 538, grade: "red", region: "우만동", category: "food",
     bigThree: [{ title: "수원 3대 왕갈비", titleEn: "Suwon's Big 3 King Galbi" }],
     name: "본수원갈비", nameEn: "Bon Suwon Galbi",
     nameJa: "本水原カルビ", nameZh: "本水原排骨",
