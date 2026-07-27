@@ -46,6 +46,15 @@ const val = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null
 const CITY = val("--city");
 const WITH_BLOG = args.includes("--blog");
 const OUT = val("--out") || path.join(__dirname, "..", "data", `candidates-${CITY || "all"}.json`);
+// ⏱️ **시간 예산** (2026-07-27 신설. 수원에서 데었다).
+//   수원을 검색어 125개 × 정렬 2가지로 돌렸더니 **네 시간을 넘겼다.** 후보 파일은 맨 끝에
+//   한 번 쓰이므로, GitHub Actions의 6시간 한도에 걸리면 **그때까지 긁은 것이 통째로 날아간다.**
+//   게다가 지역검색 하루 한도(25,000)를 이미 절반 넘게 쓴 뒤라 다시 돌릴 수도 없었다.
+//   → 예산을 넘기면 **거기까지 긁은 것을 저장하고 정상 종료한다.** 절반이라도 남는 게 낫다.
+//   남은 동네는 다음 회차에 채운다(이미 등록된 곳은 건너뛰므로 헛돌지 않는다).
+const MAX_MINUTES = Number(val("--max-minutes")) || 240;
+const startedAt = Date.now();
+const overBudget = () => (Date.now() - startedAt) / 60000 >= MAX_MINUTES;
 
 if (!CITY) {
   console.error("❌ --city 를 주세요. 예: node scripts/discover-local.mjs --city 의정부시");
@@ -136,7 +145,9 @@ const SORTS = ["random", "comment"];
 
 console.log(`\n🔎 ${CITY} 후보 발굴 — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 × 정렬 ${SORTS.length}가지 = ${dongs.length * MENUS.length * SORTS.length}번 검색\n`);
 
+let stoppedAt = null; // 예산을 넘겨 멈춘 동네 (요약에 적어 다음 회차가 이어받게 한다)
 for (const chip of dongs) {
+  if (overBudget()) { stoppedAt = chip; break; }
   const dongName = searchDong(chip);
   let newHere = 0;
   for (const menu of MENUS) {
@@ -257,10 +268,19 @@ list.forEach((c) => { c.franchise = isFranchise(c); });
   if (auto) console.log(`🔗 상호가 동네 3곳 이상에 겹쳐 체인으로 본 곳: ${auto}곳 (브랜드 목록에 없던 것들)`);
 }
 
+// 💾 **블로그 측정 전에 한 번 저장해 둔다** (2026-07-27 신설).
+//    측정은 후보 하나당 두 번을 더 부르는 긴 작업이라, 여기서 한도·시간에 걸리면
+//    지역검색으로 몇 시간 긁은 것이 통째로 날아간다. 언급 수는 없어도 후보 목록은 쓸모가 있다
+//    (등록한 뒤 regrade가 어차피 다시 잰다). 아래에서 측정이 끝나면 같은 파일에 덮어쓴다.
+fs.mkdirSync(path.dirname(OUT), { recursive: true });
+fs.writeFileSync(OUT, JSON.stringify({ city: CITY, at: new Date().toISOString(), candidates: list }, null, 2));
+console.log(`\n💾 블로그 측정 전 중간 저장 — ${list.length}곳 (${OUT})`);
+
 // 블로그 언급 수까지 재서 정렬 — 위에서부터 2차 확인하면 된다.
 if (WITH_BLOG) {
   console.log(`\n📊 블로그 언급 수 측정 — ${list.length}곳 × 2회 (상호가 일반 낱말인지도 같이 잰다)`);
   for (const [i, c] of list.entries()) {
+    if (overBudget()) { console.log(`   ⏱️ 시간 예산(${MAX_MINUTES}분)을 넘겨 ${i}곳까지만 재고 멈춥니다.`); break; }
     try {
       // ⚠️ 네이버는 검색어를 AND로 묶는다 — 단어를 많이 넣으면 결과가 줄어든다.
       //    그래서 동네가 아니라 **시 이름 + 상호**로만 잰다 (regrade.mjs와 같은 이유).
@@ -302,6 +322,12 @@ fs.writeFileSync(OUT, JSON.stringify({ city: CITY, at: new Date().toISOString(),
 // ── 결과 ─────────────────────────────────────────────────────────────────────
 console.log(`\n검색 ${queries}번 (실패 ${errors}번) → 음식·카페 후보 ${list.length}곳, 업종 불일치로 버림 ${dropped.length}곳`);
 console.log(`저장: ${path.relative(process.cwd(), OUT)}\n`);
+if (stoppedAt) {
+  const left = dongs.slice(dongs.indexOf(stoppedAt));
+  console.log(`⏱️ **시간 예산(${MAX_MINUTES}분)을 넘겨 '${stoppedAt}'부터 ${left.length}개 동네를 못 돌았습니다.**`);
+  console.log(`   다음 회차에 --menus 를 그대로 두고 다시 돌리면 됩니다 (이미 등록한 곳은 건너뜁니다).`);
+  console.log(`   못 돈 동네: ${left.join(", ")}\n`);
+}
 
 const noRegion = list.filter((c) => !c.regionOk);
 if (noRegion.length) {
