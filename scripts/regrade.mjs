@@ -118,6 +118,8 @@ const changes = [];
 const undecided = [];
 // ⏳ 언급은 많은데 최근 글이 거의 없는 곳 — 폐업·쇠락일 수 있어 사람이 봐야 한다.
 const stale = [];
+// 🔢 언급 수를 믿을 수 없는 곳 — 상호가 흔한 낱말이라 검색이 엉뚱한 글까지 센 경우.
+const unreliable = [];
 
 for (const r of targets) {
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
@@ -162,6 +164,27 @@ for (const r of targets) {
   const recentRatio = sample.length ? Math.round((fresh.length / sample.length) * 100) : null;
   const latestPost = dates.length ? dates[0].toISOString().slice(0, 10) : null;
 
+  // 🔢 **이 수치가 정말 이 가게 이야기인가** (2026-07-27 신설. 수원에서 걸렸다).
+  //
+  //   네이버 블로그 검색은 낱말을 AND로 묶을 뿐 **상호를 한 덩어리로 보지 않는다.**
+  //   그래서 상호가 흔한 낱말의 조합이면 언급 수가 통째로 뻥튀김된다. 실측:
+  //     · 권선동 "수원식당"      → 917,328건  (사실은 '수원'과 '식당'이 든 글 수)
+  //     · 권선동 "고기가득김치찜" → 727,561건
+  //     · 팔달로2가 "행궁맛집"    → 105,378건
+  //   그대로 두면 **이 세 곳이 진미통닭(29,140건)보다 유명한 집**이 된다. 등급이 무너지고,
+  //   무엇보다 손님 화면에 틀린 숫자가 박힌다.
+  //
+  //   막는 법은 간단하다 — 표본 25개를 열어 **제목·본문에 상호가 실제로 나오는지** 센다.
+  //   진짜 그 가게 글이면 상호가 그대로 적혀 있다. 흔한 낱말이면 거의 안 나온다.
+  //   ⚠️ 숫자를 고쳐 적지 않는다. **못 믿겠다고 표시할 뿐이다** —
+  //      CLAUDE.md: "숫자가 엇갈리면 숫자를 적지 않는다. 빈 칸이 틀린 정보보다 낫다."
+  const squeeze = (s) => String(s || "").replace(/<[^>]*>/g, "").replace(/[\s.,·&()[\]{}'"`~!?-]/g, "").toLowerCase();
+  const needle = squeeze(r.name);
+  const nameHits = needle ? sample.filter((it) => squeeze(`${it.title} ${it.description}`).includes(needle)).length : 0;
+  const nameHitRatio = sample.length ? Math.round((nameHits / sample.length) * 100) : null;
+  // 표본이 너무 적으면 판단하지 않는다(=믿을 수 없다고 단정하지 않는다).
+  const countUnreliable = sample.length >= 10 && nameHitRatio !== null && nameHitRatio < 30;
+
   // 📦 센 김에 server/blog-data.json에도 저장한다 (2026-07-26 신설).
   //    서버가 손님이 올 때마다 네이버를 다시 부르지 않게 하려는 것 — 자세한 이유는
   //    server/blog-store.js 맨 위 주석 참고. 등급이 잠긴 곳도 화면에는 수치가 필요하므로
@@ -170,6 +193,8 @@ for (const r of targets) {
     blogTotal, blogOrganic: organic, blogSponsored: sponsored, at: TODAY,
     // 표본 기준 '최근 5년 글 비율'과 가장 최근 글 날짜. 등급에는 안 쓰고 사람이 보라고 남긴다.
     sampleSize: sample.length, recentRatio, latestPost,
+    // 표본에서 상호가 실제로 나온 비율. 낮으면 언급 수를 못 믿는다는 뜻이다(위 주석 참고).
+    nameHitRatio, ...(countUnreliable ? { unreliable: true } : {}),
     // 🔍 **어떤 검색어로 센 수치인지**를 같이 적는다 (2026-07-26 신설).
     //    같은 가게라도 "의정부 그때그집"과 "의정부동 그때그집"은 수치가 열 배 넘게 갈린다.
     //    수치만 남기면 나중에 왜 갑자기 줄었는지 아무도 알 수 없다 — 오늘 실제로 그랬다.
@@ -185,6 +210,13 @@ for (const r of targets) {
 
   // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
   if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
+
+  // 🔢 못 믿을 수치로는 등급을 올리지 않는다. 등급은 그대로 두고 목록만 낸다.
+  if (countUnreliable) {
+    unreliable.push({ r, blogTotal, nameHitRatio });
+    console.log(`  🔢 ${r.region} ${r.name}: ${r.grade || "수집중"} (표본에 상호가 ${nameHitRatio}%만 나옴 — 언급 ${blogTotal.toLocaleString()}건을 안 씀)`);
+    continue;
+  }
 
   const yt = youtubeSignal(ytData[r.id], undefined, r.name);
   // redExempt가 켜진 항목(무한리필·프랜차이즈 등)은 조건을 넘어도 레드로 안 올린다.
@@ -213,6 +245,17 @@ if (stale.length) {
   for (const t of stale) {
     console.log(`   · ${t.r.region} ${t.r.name} — 언급 ${t.blogTotal}건인데 표본 중 최근 글 ${t.recentRatio}%` +
       (t.latestPost ? ` (가장 최근 글 ${t.latestPost})` : ""));
+  }
+}
+
+// 🔢 언급 수를 못 믿는 곳 — 등급은 안 건드리고 목록만 낸다.
+//   상호가 흔한 낱말의 조합이라 검색이 엉뚱한 글까지 세어 버린 경우다.
+//   화면에서도 이 수치는 감춘다(server/index.js) — 틀린 숫자보다 빈 칸이 낫다.
+if (unreliable.length) {
+  console.log(`\n🔢 **언급 수를 믿을 수 없는 곳** ${unreliable.length}곳`);
+  console.log(`   (표본 글에 상호가 거의 안 나온다 = 상호가 흔한 낱말이라는 뜻. 등급에 안 썼다)`);
+  for (const u of unreliable) {
+    console.log(`   · ${u.r.region} ${u.r.name} — 언급 ${u.blogTotal.toLocaleString()}건인데 표본에 상호는 ${u.nameHitRatio}%만`);
   }
 }
 

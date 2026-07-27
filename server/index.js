@@ -228,16 +228,24 @@ async function enrichRestaurant(seed) {
     gallery: getGalleryPhotos(seed.id), // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 + 다음 언급 수를 합산해서 보여준다.
+    // 🔢 **못 믿을 언급 수는 아예 안 보여준다** (2026-07-27, 수원에서 걸렸다).
+    //   상호가 흔한 낱말의 조합이면("수원식당", "행궁맛집") 네이버가 낱말을 따로 세어
+    //   917,328건 같은 숫자가 나온다. 그 가게 이야기가 아니다.
+    //   regrade가 표본에서 상호가 실제로 나온 비율을 재어 unreliable로 표시해 둔다.
+    //   → 그런 곳은 0으로 내려 화면에서 '언급 수' 칸이 뜨지 않게 한다.
+    //     CLAUDE.md: 빈 칸이 틀린 정보보다 낫다.
     blogCount: blog || daum
       ? (blog ? blog.total : 0) + (daum ? daum.total : 0)
-      : storedBlog ? storedBlog.blogTotal : fallback.blogCount,
+      : storedBlog ? (storedBlog.unreliable ? 0 : storedBlog.blogTotal) : fallback.blogCount,
     // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
     // ratio를 못 구하면(표본 부족·API 없음) blogSponsored=null → 화면에서 협찬 수 미표시.
     ...(() => {
       if (!blog && !daum) {
         // 실시간 검색을 안 한 평상시 경로 — 미리 세어 둔 값을 그대로 쓴다.
         return storedBlog
-          ? { blogOrganic: storedBlog.blogOrganic, blogSponsored: storedBlog.blogSponsored }
+          ? storedBlog.unreliable
+            ? { blogOrganic: 0, blogSponsored: null } // 위 blogCount 주석 참고 — 못 믿는 수치는 감춘다
+            : { blogOrganic: storedBlog.blogOrganic, blogSponsored: storedBlog.blogSponsored }
           : { blogOrganic: fallback.blogCount, blogSponsored: null };
       }
       const sample = [...(blog ? blog.items : []), ...(daum ? daum.items : [])];
