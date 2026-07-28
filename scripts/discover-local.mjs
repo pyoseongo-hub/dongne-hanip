@@ -113,10 +113,40 @@ const MENUS = (val("--menus") || [
   "포장마차", "노포", "맛집",             // ← '맛집'은 메뉴가 아니라 그 동네 대표를 훑는 용도
 ].join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 
-const dongs = cityDongs(CITY);
+let dongs = cityDongs(CITY);
 if (!dongs.length) {
   console.error(`❌ REGION_TREE에 "${CITY}"가 없습니다. node scripts/coverage-map.mjs 로 이름을 확인하세요.`);
   process.exit(1);
+}
+
+// 🔪 **동네를 갈라서 도는 선택지** (2026-07-28 신설. 서울 종로구에서 필요해졌다).
+//
+//   격자는 `동네(바깥) × 메뉴(안쪽)` 순서로 돈다. 그래서 시간 예산에 걸려 멈추면
+//   **뒤쪽 동네는 통째로 손도 못 댄 채** 끝난다. 종로구는 90동 × 131메뉴 × 정렬2 =
+//   23,580번이라 한 회차에 절대 못 끝낸다.
+//
+//   이때 메뉴를 갈라 도는 것보다 **동네를 갈라 도는 것이 낫다**:
+//     · 메뉴를 가르면 — 모든 동네가 '반쯤 훑은' 상태가 된다. 어디가 끝났는지 알 수 없다.
+//     · 동네를 가르면 — 맡은 동네는 **메뉴 131개를 다 보고 끝난다.** 끝난 곳이 분명하다.
+//   커버리지 지도(`--city 종로구`)가 세는 단위도 동네다. 단위를 맞춰야 진척이 읽힌다.
+//
+//   예: --dongs 1-30  (첫 30개 동)  ·  --dongs 청운동,효자동  (이름으로 콕 집어)
+const DONGS_ARG = val("--dongs");
+if (DONGS_ARG) {
+  const range = DONGS_ARG.match(/^(\d+)\s*-\s*(\d+)$/);
+  if (range) {
+    const [from, to] = [Number(range[1]), Number(range[2])];
+    dongs = dongs.slice(from - 1, to);
+    console.log(`🔪 동네를 ${from}~${to}번만 돕니다 — ${dongs.length}개 (전체 ${cityDongs(CITY).length}개 중)`);
+  } else {
+    const want = new Set(DONGS_ARG.split(",").map((s) => s.trim()).filter(Boolean));
+    const all = dongs;
+    dongs = all.filter((d) => want.has(d));
+    const missing = [...want].filter((w) => !all.includes(w));
+    if (missing.length) console.log(`⚠️ ${CITY}에 없는 동네는 건너뜁니다: ${missing.join(", ")}`);
+    console.log(`🔪 지정한 동네만 돕니다 — ${dongs.length}개`);
+  }
+  if (!dongs.length) { console.error("❌ 돌 동네가 하나도 없습니다."); process.exit(1); }
 }
 
 // 칩 이름과 실제 동 이름이 다른 경우를 맞춰 준다.
@@ -126,9 +156,12 @@ const searchDong = (chip) => {
   const bare = chip.replace(/\(.*\)$/, "");
   return /동$|가$|읍$|면$|리$/.test(bare) ? bare : `${bare}동`;
 };
-/** 지번 주소에서 법정동을 뽑아 **앱 칩 이름으로** 되돌린다. 못 맞추면 null. */
+/** 지번 주소에서 법정동을 뽑아 **앱 칩 이름으로** 되돌린다. 못 맞추면 null.
+ *  ⚠️ `dongs`(이번 회차가 도는 동네)가 아니라 **그 구의 동네 전체**로 맞춘다.
+ *     "청운동 칼국수"로 검색해도 옆 동네 가게가 섞여 나오는데, 이번 회차가 맡은
+ *     동네만 놓고 맞추면 그런 곳이 전부 '동네 모름'으로 버려진다. */
 const chipFromAddress = (addr) => {
-  for (const chip of dongs) {
+  for (const chip of cityDongs(CITY)) {
     const bare = searchDong(chip);
     if (addr.includes(` ${bare}`) || addr.includes(`${CITY} ${bare}`)) return chip;
   }
