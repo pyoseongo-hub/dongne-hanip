@@ -136,8 +136,12 @@ console.log(`언어: ${TARGETS.map((t) => t.code).join(", ")}${ALL_LANGS ? " (--
 console.log(`번역할 칸 ${jobs.length}개 중 이번에 ${picked.length}개`);
 console.log(`글자 수 ${chars.toLocaleString()}자 — 구글 무료 한도는 **월 500,000자**`);
 if (chars > 500000) {
-  console.log(`⚠️ 무료 한도를 넘습니다. --limit 으로 나눠 돌리거나, 넘는 만큼은 유료로 나갑니다`);
-  console.log(`   (100만 자당 $20 → 이번 실행은 약 $${(chars / 1e6 * 20).toFixed(0)})`);
+  // ⚠️ 요금은 **넘은 만큼만** 붙는다. 처음엔 총량 전체에 요금을 매겨 $12라고 찍었는데
+  //    실제로는 $2였다 — 겁먹고 쪼개 돌릴 뻔했다. 숫자를 틀리게 보여 주면 판단이 틀어진다.
+  const over = chars - 500000;
+  console.log(`⚠️ 무료 한도(월 50만 자)를 ${over.toLocaleString()}자 넘습니다.`);
+  console.log(`   넘은 만큼만 요금이 붙습니다 — 100만 자당 $20 → 약 $${(over / 1e6 * 20).toFixed(2)}`);
+  console.log(`   공짜로만 하려면 --limit 으로 쪼개 돌리고 나머지는 다음 달에 이어서 하세요.`);
 }
 console.log("");
 if (!picked.length) { console.log("번역할 게 없습니다."); process.exit(0); }
