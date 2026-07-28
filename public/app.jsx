@@ -4110,10 +4110,17 @@ function App() {
   const [liveInfo, setLiveInfo] = useState({ blog: false, youtube: false });
   const t = STRINGS[lang];
 
-  const loadRestaurants = () => {
+  // 🌐 **보는 언어를 서버에 알려 준다** (2026-07-28).
+  //   자동 번역으로 소개글이 여섯 벌이 되면서 목록 응답이 2.42MB → 4.45MB로 도로 늘었다.
+  //   손님은 한 번에 한 언어만 보므로, 서버가 그 언어 것만 골라 보낸다(server/index.js).
+  //   ⚠️ 그래서 **언어를 바꾸면 목록을 다시 받아야 한다.** 안 받으면 바꾼 언어의 소개글이
+  //      아예 없어서 영어로 떨어진다 — 화면은 안 깨지지만 번역이 있는데도 안 보인다.
+  const loadRestaurants = (quiet) => {
     setLoadError(false);
-    setRestaurants(null);
-    fetch("/api/restaurants")
+    // 언어를 바꿔서 다시 받는 것뿐일 때는 화면을 비우지 않는다(quiet).
+    // 목록이 통째로 사라졌다 나타나면 쓰던 자리를 잃는다.
+    if (!quiet) setRestaurants(null);
+    fetch(`/api/restaurants?lang=${encodeURIComponent(lang)}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -4122,7 +4129,7 @@ function App() {
         setRestaurants(data.restaurants);
         setLiveInfo(data.live);
       })
-      .catch(() => setLoadError(true));
+      .catch(() => { if (!quiet) setLoadError(true); });
   };
 
   const locate = () => {
@@ -4142,6 +4149,12 @@ function App() {
 
   // 시작 화면은 전국 전체가 기본 — 내위치는 ⟳ 버튼을 눌렀을 때만 찾는다
   useEffect(() => { loadRestaurants(); }, []);
+  // 언어를 바꾸면 그 언어의 소개글을 받으러 한 번 더 간다. 첫 실행은 위 useEffect가 이미 했다.
+  const firstLang = React.useRef(true);
+  useEffect(() => {
+    if (firstLang.current) { firstLang.current = false; return; }
+    loadRestaurants(true);
+  }, [lang]);
 
   const trimmed = query.trim();
   const isSearching = trimmed.length > 0;

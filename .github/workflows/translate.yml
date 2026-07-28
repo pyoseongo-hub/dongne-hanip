@@ -87,6 +87,14 @@ jobs:
             console.log('✅ seed.js 정상 —', n, '곳');
           })"
 
+      # 🚨 **문법 확인만으로는 부족하다** (2026-07-28에 데였다).
+      #    번역이 메뉴 칸 안에 박혀도 문법은 멀쩡하다. 537곳 × 4언어 = 2,148칸이
+      #    '메뉴 설명' 자리에 들어간 채로 이 단계를 통과해 커밋됐다.
+      #    감사 ❌B9가 그걸 세어 준다 — 커밋 **앞에서** 막는다.
+      - name: 감사 (번역이 제자리에 들어갔는지)
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: node scripts/audit-seed.mjs
+
       - name: 변경분 커밋 & 푸시
         if: ${{ github.event.inputs.apply == 'true' }}
         run: |

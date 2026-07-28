@@ -255,6 +255,31 @@ add(blocking, "B6", "cuisine이 비어 있다",
     }).map((r) => `${r.id} ${r.region} ${r.name} ← 사진은 "${photos[String(r.id)].name}" 것`));
 }
 
+// ❌ B9. 🌐 **가게 소개 번역이 메뉴 칸 안에 들어갔다** (2026-07-28 신설. 실제로 537칸이 그랬다).
+//     scripts/translate.mjs가 "이 항목의 마지막 summary 줄 뒤에 붙인다"로 되어 있었는데,
+//     예전 항목(id 1~555)은 **메뉴 하나하나에도 summary/summaryEn이 있다.**
+//     그래서 가게 소개 일본어가 맨 끝 **메뉴 설명 자리**에 박혔다 —
+//       소문난성수감자탕의 가게 소개가 '뼈해장국' 메뉴 설명으로 떴다.
+//     ⚠️ **문법도 안 깨지고 화면도 안 깨진다.** 메뉴 설명으로 그럴듯하게 보이기 때문에
+//        스크립트를 다시 짜는 것만으로는 부족하다 — 푸시마다 세는 검사가 있어야 한다.
+//     · 가르는 법: 번역 칸(summaryJa/Zh/…)은 **가게 자신의 칸**이다. 메뉴 객체 안에 있으면 틀렸다.
+{
+  const src = fs.readFileSync(path.join(__dirname, "..", "server", "seed.js"), "utf8");
+  const LANGS = "Ja|Zh|ZhTW|Vi|Th|Es|Fr|De|Ru|Id";
+  const bad = [];
+  for (const r of scope) {
+    const start = src.indexOf(`id: ${r.id},`);
+    if (start < 0) continue;
+    const end = src.indexOf("\n  {", start + 1);
+    const chunk = src.slice(start, end < 0 ? undefined : end);
+    // 들여쓰기 4칸 이하 = 가게 자신의 칸, 8칸 이상 = 메뉴 안
+    const nested = [...chunk.matchAll(new RegExp(`\\n( +)summary(${LANGS}): "`, "g"))]
+      .filter((m) => m[1].length > 4);
+    if (nested.length) bad.push(`${r.id} ${r.region} ${r.name} — 메뉴 안에 ${nested.map((m) => `summary${m[2]}`).join(", ")}`);
+  }
+  add(blocking, "B9", "가게 소개 번역이 메뉴 칸 안에 들어갔다 (translate.mjs가 자리를 잘못 잡았다)", bad);
+}
+
 // W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
 //     사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만,
 //                  가격 등 위치는 변동이 크니."

@@ -275,9 +275,31 @@ async function enrichRestaurant(seed) {
 //   ⚠️ `photoAttribution`은 **빼지 않는다.** 카드에도 사진이 뜨고, 구글 사진은
 //      촬영자 표시가 함께 있어야 한다(저작권). 240KB지만 뺄 수 없는 칸이다.
 const DETAIL_ONLY = ["menu", "faqs", "videos", "featuredVideo", "gallery", "sources", "live"];
-const slimForList = (r) => {
+
+// 🌐 **소개글은 보는 언어 것만 보낸다** (2026-07-28, 번역을 넣은 직후에 생긴 문제).
+//
+//   자동 번역으로 곳마다 소개글이 ko·en·ja·zh·zhTW·vi 여섯 벌이 됐다. 그랬더니 목록 응답이
+//   **2.42MB → 4.45MB (gzip 529KB → 1.13MB)** 로 도로 늘었다. 방금 절반으로 줄인 것을
+//   그대로 되돌린 셈이다. 언어를 더 채울수록(나머지 6개가 남았다) 더 나빠진다.
+//
+//   손님은 **한 번에 한 언어만** 본다. 그래서 `?lang=ja`면 summaryJa만 보내고 나머지는 뺀다.
+//   ⚠️ **`summaryEn`은 언제나 함께 보낸다.** loc()가 번역이 없을 때 영어로 대신 내려주고,
+//      앱은 "지금 영어로 보이는 중"이라는 안내를 `summary === summaryEn`으로 판단한다.
+//      이걸 빼면 번역이 없는 언어에서 소개글이 통째로 사라진다.
+//   ⚠️ lang이 없으면(옛 앱·직접 호출) **전부** 보낸다 — 빼서 화면이 비는 쪽이 더 나쁘다.
+const SUMMARY_SUFFIX = { ko: "", en: "En", ja: "Ja", zh: "Zh", zhTW: "ZhTW", es: "Es", fr: "Fr", de: "De", vi: "Vi", th: "Th", ru: "Ru", id: "Id" };
+const ALL_SUMMARY_FIELDS = Object.values(SUMMARY_SUFFIX).map((s) => `summary${s}`);
+
+const slimForList = (r, lang) => {
   const o = { ...r };
   for (const k of DETAIL_ONLY) delete o[k];
+  if (lang && Object.prototype.hasOwnProperty.call(SUMMARY_SUFFIX, lang)) {
+    // 한국어 원문(`summary`)은 **한국어 화면일 때만** 보낸다. 3,253곳 전부 summaryEn이 있어서
+    // 다른 언어에서는 마지막 대체가 영어에서 끝난다 — 원문까지 갈 일이 없다.
+    const keep = new Set(["summaryEn", `summary${SUMMARY_SUFFIX[lang]}`]);
+    if (lang === "ko") keep.add("summary");
+    for (const f of ALL_SUMMARY_FIELDS) if (!keep.has(f)) delete o[f];
+  }
   return o;
 };
 
@@ -300,7 +322,8 @@ app.get("/api/restaurants/:id", async (req, res) => {
 app.get("/api/restaurants", async (req, res) => {
   try {
     const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
-    const restaurants = full.map(slimForList);
+    // ?lang=ja → 일본어 소개글만 보낸다(위 slimForList 주석 참고). 없으면 전부 보낸다.
+    const restaurants = full.map((r) => slimForList(r, req.query.lang));
     res.json({
       restaurants,
       // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
