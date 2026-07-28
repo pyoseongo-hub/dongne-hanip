@@ -1,14 +1,22 @@
-# 🌐 가게 소개글 자동 번역 (일본어·중국어)
+# 🌐 가게 소개글 자동 번역 — **구글 번역** (2026-07-28 엔진 교체)
 #
 # 왜 필요한가: 앱은 12개 언어인데 소개글만 한국어·영어 두 가지뿐이었다.
-#   일본어를 골라도 소개글은 영어로 나와서 "店舗の説明は英語表示です"라는
-#   사과 문구가 뜨고 있었다. 1,328곳 × 약 98,000자라 손으로는 불가능하다.
+#   일본어를 골라도 소개글은 영어로 나와서 "店舗の説明は英語表示です"라는 사과 문구가 떴다.
+#
+# 🔁 **DeepL → 구글로 바꾼 이유** (사용자 결정 2026-07-28):
+#   DeepL 키는 **평생 100만 자**였다. 한도가 (곳 수 × 언어 수)로 닳아서, 곳 수가 늘수록
+#   가능한 언어가 반비례로 줄었다 — 3,253곳이면 4.2개, 서울까지 넣으면 1.6개다.
+#   구글은 **매달 50만 자가 무료**고 초기화되므로, **도시를 채울 때마다 그 도시만**
+#   번역하면 된다. "다 채운 뒤 한 번에"라는 제약이 사라진다.
+#   ⚠️ DeepL 키는 한 자도 안 쓴 채로 남겨 둔다.
 #
 # 준비물(딱 한 번): Settings → Secrets and variables → Actions → New repository secret
-#   이름 DEEPL_API_KEY, 값은 deepl.com/pro-api 무료 플랜에서 받은 키
-#   ※ 무료 한도 월 50만 자. 10개 언어를 다 채우면 약 996,000자라
-#     **한 달에 50만 자씩 두 번 나눠 돌리면 무료로 완성**된다.
-#   ⚠️ 태국어·베트남어는 DeepL Pro 전용이라 무료로는 안 된다. 그 둘만 건너뛰고 진행된다.
+#   이름 **GOOGLE_TRANSLATE_API_KEY**
+#   Google Cloud Console → Cloud Translation API 사용 설정 → 사용자 인증 정보 → API 키
+#
+# 🗣️ 지금은 **6개 언어 구성**으로 돈다 — ko(원문)·en(이미 있음)·ja·zh·zhTW·vi.
+#   나머지(es·fr·de·ru·id·th)는 나중에 달마다 무료 한도로 채운다. lang 칸에 적거나
+#   스크립트에 --all을 주면 함께 돈다. 번역이 없는 언어는 앱이 영어로 대신 보여 준다.
 #
 # 실행: Actions 탭 → "Translate summaries" → Run workflow
 #   apply를 끄면(기본) 맛보기 3개만 번역해 품질을 보여준다. 처음엔 끈 채로 볼 것.
@@ -27,7 +35,7 @@ on:
         required: false
         default: ""
       lang:
-        description: "한 언어만 하려면: ja zh zhtw es fr de ru id vi th (비우면 전부)"
+        description: "한 언어만 하려면: ja zh zhtw vi th es fr de ru id (비우면 6개 언어 구성인 ja·zh·zhtw·vi)"
         required: false
         default: ""
       branch:
@@ -56,7 +64,7 @@ jobs:
 
       - name: 번역
         env:
-          DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+          GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
           APPLY: ${{ github.event.inputs.apply }}
           LIMIT: ${{ github.event.inputs.limit }}
           LANG_ONLY: ${{ github.event.inputs.lang }}
