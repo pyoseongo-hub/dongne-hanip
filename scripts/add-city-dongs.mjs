@@ -1,0 +1,176 @@
+// 🏙️ 새 도시의 법정동을 REGION_TREE에 통째로 등록한다 (`docs/새-도시-시작하기.md` 1단계).
+//
+// 왜 만들었나 (2026-07-28, 서울을 열며):
+//   1단계는 **건너뛰면 나머지가 전부 헛도는** 단계다. 그런데 지금까지는 손으로 적었다 —
+//   의정부 13개, 수원 56개까지는 됐지만 **서울은 467개**다. 손으로 467개를 적으면
+//   반드시 몇 개는 빠지고, 빠진 것은 아무도 못 찾는다(자일동 밀가마가 그렇게 묻혔다).
+//   남은 도시가 180곳이 넘으므로 이건 사람이 할 일이 아니라 기계가 할 일이다.
+//
+// 근거 자료: `data/법정동-전체.json` — 행정표준코드관리시스템의 법정동 코드다.
+//   **이미 손으로 확인해 둔 두 도시로 검증했다**: 의정부 13개·수원 56개가 글자 하나까지
+//   똑같이 나왔다(자일동·산곡동·낙양동, 매산로1~3가·팔달로1~3가 포함).
+//
+// 이 스크립트가 지키는 것:
+//   ① **기존 열쇠(region 값)를 절대 건드리지 않는다.** 이미 등록된 가게가 화면에서 사라진다.
+//   ② 이름이 겹치면 괄호를 붙인다 — 다른 시·군과 겹치면 `(서울)`,
+//      같은 시 안에서 겹치면 `(마포)`처럼 구 이름으로. 열쇠가 겹치면 두 동네가 섞인다.
+//   ③ `REGION_LABELS.en`을 같이 채운다. 없으면 `regionLabel()`이 **한글을 그대로 흘린다.**
+//
+// 실행:
+//   node scripts/add-city-dongs.mjs --sido 서울특별시 --city-key seoul          (맛보기)
+//   node scripts/add-city-dongs.mjs --sido 서울특별시 --city-key seoul --apply  (실제 반영)
+//
+// ⚠️ 고친 뒤엔 반드시 `node scripts/compile-frontend.mjs`.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { REGION_TREE } from "./lib/app-consts.mjs";
+import { romanizeDong } from "./lib/romanize.mjs";
+import { SEED_RESTAURANTS } from "../server/seed.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const APP_JSX = path.join(__dirname, "..", "public", "app.jsx");
+const BJD = path.join(__dirname, "..", "data", "법정동-전체.json");
+
+const args = process.argv.slice(2);
+const argOf = (n) => (args.includes(n) ? args[args.indexOf(n) + 1] : null);
+const SIDO = argOf("--sido");
+const CITY_KEY = argOf("--city-key");
+const CITY_SUFFIX = argOf("--suffix"); // 괄호에 넣을 짧은 이름 (없으면 REGION_TREE의 name)
+const APPLY = args.includes("--apply");
+
+if (!SIDO || !CITY_KEY) {
+  console.error("사용법: node scripts/add-city-dongs.mjs --sido 서울특별시 --city-key seoul [--apply]");
+  process.exit(1);
+}
+
+const city = REGION_TREE.find((p) => p.key === CITY_KEY);
+if (!city) { console.error(`REGION_TREE에 key="${CITY_KEY}"가 없습니다.`); process.exit(1); }
+const SUFFIX = CITY_SUFFIX || city.name;
+
+// ── 법정동 자료 읽기 ─────────────────────────────────────────────────────────
+const rows = fs.readFileSync(BJD, "utf8").trim().split("\n").map((l) => JSON.parse(l))
+  .filter((r) => r.sido === SIDO && r.level === "읍면동");
+if (!rows.length) { console.error(`${SIDO}의 법정동을 찾지 못했습니다.`); process.exit(1); }
+
+const byGu = new Map();
+for (const r of rows) {
+  if (!byGu.has(r.sigungu)) byGu.set(r.sigungu, []);
+  byGu.get(r.sigungu).push(r.umd);
+}
+
+// 이 시·도 안에서 이름이 겹치는 법정동 (예: 신사동 = 은평구·강남구)
+const nameCount = new Map();
+for (const r of rows) nameCount.set(r.umd, (nameCount.get(r.umd) || 0) + 1);
+
+// ── 지금 쓰이고 있는 열쇠들 ──────────────────────────────────────────────────
+const baseOf = (k) => String(k).replace(/\s*[(（][^)）]*[)）]\s*$/, "");
+const keysEverywhere = new Set(REGION_TREE.flatMap((p) => p.districts.flatMap((d) => d.dongs)));
+const keysOutsideCity = new Set(
+  REGION_TREE.filter((p) => p.key !== CITY_KEY).flatMap((p) => p.districts.flatMap((d) => d.dongs))
+);
+const seedCount = new Map();
+for (const r of SEED_RESTAURANTS) seedCount.set(r.region, (seedCount.get(r.region) || 0) + 1);
+
+// ── 각 구마다 무엇을 더할지 정한다 ───────────────────────────────────────────
+const plan = [];   // { gu, added: [key], skipped: [{umd, why}] }
+const allNewKeys = [];
+for (const [gu, umds] of byGu) {
+  const district = city.districts.find((d) => d.name === gu);
+  if (!district) { plan.push({ gu, missing: true, added: [], skipped: [] }); continue; }
+  const haveBases = new Set(district.dongs.map(baseOf));
+  const added = [], skipped = [];
+  for (const umd of umds) {
+    if (haveBases.has(umd)) { skipped.push({ umd, why: "이미 등록됨" }); continue; }
+    let key = umd;
+    if (nameCount.get(umd) > 1) key = `${umd}(${gu.replace(/[구군시]$/, "")})`;  // 시 안에서 겹침
+    else if (keysOutsideCity.has(umd)) key = `${umd}(${SUFFIX})`;                // 다른 시·군과 겹침
+    if (keysEverywhere.has(key)) { skipped.push({ umd, why: `열쇠 ${key} 이미 사용 중` }); continue; }
+    keysEverywhere.add(key);
+    haveBases.add(umd);
+    added.push(key);
+    allNewKeys.push(key);
+  }
+  plan.push({ gu, added, skipped, district });
+}
+
+// ── 보고 ────────────────────────────────────────────────────────────────────
+console.log(`\n🏙️ ${SIDO} → REGION_TREE "${CITY_KEY}" (${APPLY ? "실제 반영" : "맛보기 — 파일을 고치지 않습니다"})\n`);
+let totalAdd = 0;
+for (const p of plan) {
+  if (p.missing) { console.log(`  ❌ ${p.gu} — REGION_TREE에 이 구가 없습니다. 먼저 districts에 추가하세요.`); continue; }
+  totalAdd += p.added.length;
+  const before = p.district.dongs.length;
+  console.log(`  ${String(p.added.length).padStart(3)}개 추가  ${p.gu.padEnd(7)} (${before} → ${before + p.added.length}동)`);
+}
+console.log(`\n  합계 ${totalAdd}개 추가 · 건너뜀 ${plan.reduce((a, p) => a + p.skipped.length, 0)}개`);
+
+const renamed = allNewKeys.filter((k) => k !== baseOf(k));
+if (renamed.length) {
+  console.log(`\n  🏷️ 이름이 겹쳐 괄호를 붙인 곳 ${renamed.length}개:`);
+  for (const k of renamed) console.log(`     ${k}   ← 기존 "${baseOf(k)}"에 ${seedCount.get(baseOf(k)) || 0}곳이 등록돼 있음`);
+}
+const skippedReal = plan.flatMap((p) => (p.skipped || []).filter((s) => s.why !== "이미 등록됨"));
+if (skippedReal.length) {
+  console.log(`\n  ⚠️ 넣지 못한 것 ${skippedReal.length}개:`);
+  for (const s of skippedReal) console.log(`     ${s.umd} — ${s.why}`);
+}
+
+if (!APPLY) {
+  console.log(`\n  → 확인했으면 --apply 를 붙여 다시 실행하세요.\n`);
+  process.exit(0);
+}
+
+// ── app.jsx 고치기 ──────────────────────────────────────────────────────────
+let src = fs.readFileSync(APP_JSX, "utf8");
+
+// ① 각 구의 dongs 배열을 다시 쓴다 (기존 순서는 그대로 두고 뒤에 붙인다)
+for (const p of plan) {
+  if (p.missing || !p.added.length) continue;
+  const merged = [...p.district.dongs, ...p.added];
+  const re = new RegExp(`(\\{ name: "${p.gu}",[^\\n]*?dongs: )\\[[^\\]]*\\]`);
+  if (!re.test(src)) { console.error(`❌ ${p.gu}의 dongs 배열을 app.jsx에서 찾지 못했습니다.`); process.exit(1); }
+  // 길어지므로 여러 줄로 접어 적는다
+  const lines = [];
+  let cur = "";
+  for (const d of merged) {
+    const piece = `"${d}", `;
+    if (cur.length + piece.length > 104) { lines.push(cur.trimEnd()); cur = ""; }
+    cur += piece;
+  }
+  if (cur.trim()) lines.push(cur.trimEnd().replace(/,$/, ""));
+  const body = lines.length > 1
+    ? `[\n        ${lines.join("\n        ")}\n      ]`
+    : `[${merged.map((d) => `"${d}"`).join(", ")}]`;
+  src = src.replace(re, `$1${body}`);
+}
+
+// ② REGION_LABELS.en 채우기 — 없으면 화면에 한글이 그대로 샌다
+// ⚠️ 앞에 경계를 둔다. 없으면 짧은 이름이 긴 이름 **안에서** 걸린다 —
+//    2026-07-28에 "화동"이 "방화동:"에 걸려 초동·화동·계동·대신동·능동 5개가 표기 없이 넘어갔다.
+const needLabel = allNewKeys.filter(
+  (k) => !new RegExp(`(?<![\\w가-힣])["']?${k.replace(/[()]/g, "\\$&")}["']?\\s*:`).test(src)
+);
+if (needLabel.length) {
+  const anchor = src.indexOf("const REGION_LABELS = {");
+  const enAt = src.indexOf("en: {", anchor);
+  if (enAt < 0) { console.error("❌ REGION_LABELS.en을 찾지 못했습니다."); process.exit(1); }
+  const insertAt = enAt + "en: {".length;
+  const entries = needLabel.map((k) => `"${k}": "${romanizeDong(k)}"`);
+  const wrapped = [];
+  let cur = "";
+  for (const e of entries) {
+    const piece = e + ", ";
+    if (cur.length + piece.length > 100) { wrapped.push(cur.trimEnd()); cur = ""; }
+    cur += piece;
+  }
+  if (cur.trim()) wrapped.push(cur.trimEnd());
+  src = src.slice(0, insertAt)
+    + `\n    // ── ${SIDO} 법정동 (${new Date().toISOString().slice(0, 10)}, scripts/add-city-dongs.mjs) ──\n    `
+    + wrapped.join("\n    ") + "\n   "
+    + src.slice(insertAt);
+  console.log(`\n  🔤 REGION_LABELS.en에 ${needLabel.length}개 표기 추가`);
+}
+
+fs.writeFileSync(APP_JSX, src);
+console.log(`\n  ✅ public/app.jsx 반영 완료. 이제 \`node scripts/compile-frontend.mjs\`를 돌리세요.\n`);
