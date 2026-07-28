@@ -191,9 +191,20 @@ for (const r of results) {
   if (start < 0) { missed.push(r); continue; }
   const end = src.indexOf("\n  {", start + 1);
   const chunk = src.slice(start, end < 0 ? undefined : end);
-  const m = chunk.match(/(\n\s*)summary(En)?: "(?:[^"\\]|\\.)*",/g);
-  if (!m) { missed.push(r); continue; }
-  const anchor = m[m.length - 1];
+  // 🚨 **가게의 소개글 줄만 골라야 한다** (2026-07-28에 여기서 데었다).
+  //
+  //   예전 항목들은 **메뉴 하나하나에도 summary/summaryEn이 있다.** 그런데 처음 코드는
+  //   "마지막 summary 줄 뒤에 붙인다"라서, 가게 소개글 번역이 **맨 끝 메뉴 항목 안에**
+  //   들어갔다. 537칸이 그렇게 박혔다 —
+  //     소문난성수감자탕의 가게 소개 일본어가 '뼈해장국' 메뉴 설명 자리에 들어가 있었다.
+  //   화면에는 메뉴 설명으로 뜨니 **문법도 안 깨지고 감사에도 안 걸린다.** 되돌려서 고쳤다.
+  //
+  //   가르는 법은 **들여쓰기**다. 가게 칸은 4칸, 메뉴 안의 칸은 8칸 이상이다.
+  //   그중 마지막 것(=summaryEn이 있으면 그 뒤)에 붙인다.
+  const all = [...chunk.matchAll(/\n( +)summary(En)?: "(?:[^"\\]|\\.)*",/g)];
+  const own = all.filter((x) => x[1].length <= 4); // 가게 자신의 칸만
+  if (!own.length) { missed.push(r); continue; }
+  const anchor = own[own.length - 1][0];
   const indent = (anchor.match(/^\n(\s*)/) || [, "    "])[1];
   const line = `\n${indent}${r.out}: "${esc(r.translated)}",`;
   const newChunk = chunk.replace(anchor, anchor + line);
