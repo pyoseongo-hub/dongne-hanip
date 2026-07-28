@@ -29,6 +29,14 @@ on:
         description: "찾을 메뉴 (쉼표로. 비우면 기본 34개 전부). 지역 특산을 꼭 넣으세요"
         required: false
         default: ""
+      dongs:
+        description: "동네를 갈라 돌기 (비우면 전체). 예: 1-30 또는 청운동,효자동 — 큰 구는 이걸로 나누세요"
+        required: false
+        default: ""
+      max_minutes:
+        description: "시간 예산(분). 비우면 240. Actions는 6시간에서 끊긴다"
+        required: false
+        default: ""
       blog:
         description: "블로그 언급 수까지 재서 정렬 (느리지만 훨씬 쓸모 있음)"
         required: false
@@ -67,10 +75,14 @@ jobs:
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           CITY: ${{ github.event.inputs.city }}
           MENUS: ${{ github.event.inputs.menus }}
+          DONGS: ${{ github.event.inputs.dongs }}
+          MAX_MINUTES: ${{ github.event.inputs.max_minutes }}
           WITH_BLOG: ${{ github.event.inputs.blog }}
         run: |
           ARGS="--city $CITY"
           if [ -n "$MENUS" ]; then ARGS="$ARGS --menus $MENUS"; fi
+          if [ -n "$DONGS" ]; then ARGS="$ARGS --dongs $DONGS"; fi
+          if [ -n "$MAX_MINUTES" ]; then ARGS="$ARGS --max-minutes $MAX_MINUTES"; fi
           if [ "$WITH_BLOG" = "true" ]; then ARGS="$ARGS --blog"; fi
           echo "실행: node scripts/discover-local.mjs $ARGS"
           node scripts/discover-local.mjs $ARGS | tee discover.txt

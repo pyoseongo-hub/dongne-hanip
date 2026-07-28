@@ -104,13 +104,49 @@ const MENUS = (val("--menus") || [
   "파스타", "스테이크", "브런치", "와인바", "펍", "수제맥주",
   "마카롱", "케이크", "타르트", "크로플", "와플", "팥빙수", "아이스크림", "로스터리",
   "탕후루", "꽈배기", "핫도그", "닭강정", "치즈", "샤브샤브", "훠궈", "양꼬치",
+  // ↓ 2026-07-28 4차 추가 — **서울 종로구를 열며 드러난 구멍.**
+  //   종로의 대표 먹거리가 목록에 통째로 없었다: 광장시장 빈대떡·육회, 동대문 닭한마리,
+  //   종로 생선구이 골목, 삼청동 수제비(앱에 이미 등록된 곳인데 검색어엔 없었다).
+  //   전부 **한 도시 특산이 아니라 전국에 있는 갈래**라 기본 목록에 넣는다 —
+  //   지금까지 어느 도시에서도 한 번도 안 찾아본 낱말들이다.
+  "빈대떡", "육회", "닭한마리", "생선구이", "수제비", "모둠전",
   "포장마차", "노포", "맛집",             // ← '맛집'은 메뉴가 아니라 그 동네 대표를 훑는 용도
 ].join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 
-const dongs = cityDongs(CITY);
+let dongs = cityDongs(CITY);
 if (!dongs.length) {
   console.error(`❌ REGION_TREE에 "${CITY}"가 없습니다. node scripts/coverage-map.mjs 로 이름을 확인하세요.`);
   process.exit(1);
+}
+
+// 🔪 **동네를 갈라서 도는 선택지** (2026-07-28 신설. 서울 종로구에서 필요해졌다).
+//
+//   격자는 `동네(바깥) × 메뉴(안쪽)` 순서로 돈다. 그래서 시간 예산에 걸려 멈추면
+//   **뒤쪽 동네는 통째로 손도 못 댄 채** 끝난다. 종로구는 90동 × 131메뉴 × 정렬2 =
+//   23,580번이라 한 회차에 절대 못 끝낸다.
+//
+//   이때 메뉴를 갈라 도는 것보다 **동네를 갈라 도는 것이 낫다**:
+//     · 메뉴를 가르면 — 모든 동네가 '반쯤 훑은' 상태가 된다. 어디가 끝났는지 알 수 없다.
+//     · 동네를 가르면 — 맡은 동네는 **메뉴 131개를 다 보고 끝난다.** 끝난 곳이 분명하다.
+//   커버리지 지도(`--city 종로구`)가 세는 단위도 동네다. 단위를 맞춰야 진척이 읽힌다.
+//
+//   예: --dongs 1-30  (첫 30개 동)  ·  --dongs 청운동,효자동  (이름으로 콕 집어)
+const DONGS_ARG = val("--dongs");
+if (DONGS_ARG) {
+  const range = DONGS_ARG.match(/^(\d+)\s*-\s*(\d+)$/);
+  if (range) {
+    const [from, to] = [Number(range[1]), Number(range[2])];
+    dongs = dongs.slice(from - 1, to);
+    console.log(`🔪 동네를 ${from}~${to}번만 돕니다 — ${dongs.length}개 (전체 ${cityDongs(CITY).length}개 중)`);
+  } else {
+    const want = new Set(DONGS_ARG.split(",").map((s) => s.trim()).filter(Boolean));
+    const all = dongs;
+    dongs = all.filter((d) => want.has(d));
+    const missing = [...want].filter((w) => !all.includes(w));
+    if (missing.length) console.log(`⚠️ ${CITY}에 없는 동네는 건너뜁니다: ${missing.join(", ")}`);
+    console.log(`🔪 지정한 동네만 돕니다 — ${dongs.length}개`);
+  }
+  if (!dongs.length) { console.error("❌ 돌 동네가 하나도 없습니다."); process.exit(1); }
 }
 
 // 칩 이름과 실제 동 이름이 다른 경우를 맞춰 준다.
@@ -120,9 +156,12 @@ const searchDong = (chip) => {
   const bare = chip.replace(/\(.*\)$/, "");
   return /동$|가$|읍$|면$|리$/.test(bare) ? bare : `${bare}동`;
 };
-/** 지번 주소에서 법정동을 뽑아 **앱 칩 이름으로** 되돌린다. 못 맞추면 null. */
+/** 지번 주소에서 법정동을 뽑아 **앱 칩 이름으로** 되돌린다. 못 맞추면 null.
+ *  ⚠️ `dongs`(이번 회차가 도는 동네)가 아니라 **그 구의 동네 전체**로 맞춘다.
+ *     "청운동 칼국수"로 검색해도 옆 동네 가게가 섞여 나오는데, 이번 회차가 맡은
+ *     동네만 놓고 맞추면 그런 곳이 전부 '동네 모름'으로 버려진다. */
 const chipFromAddress = (addr) => {
-  for (const chip of dongs) {
+  for (const chip of cityDongs(CITY)) {
     const bare = searchDong(chip);
     if (addr.includes(` ${bare}`) || addr.includes(`${CITY} ${bare}`)) return chip;
   }
@@ -200,6 +239,33 @@ for (const chip of dongs) {
 }
 
 let list = [...found.values()];
+
+// ♻️ **먼젓번 회차가 긁어 둔 후보를 이어붙인다** (2026-07-28 신설. 서울을 열며 드러난 구멍).
+//
+//   위의 시간 예산(--max-minutes)은 "절반이라도 남기자"고 만든 것인데, 정작 **다음 회차가
+//   같은 파일을 덮어써서** 그 절반을 통째로 버리고 있었다. 기능 하나가 다른 기능을 무효로
+//   만들고 있었던 셈이다 — 수원 3차에서 4시간을 넘겨 저장된 것도 이렇게 사라졌을 수 있다.
+//
+//   서울은 이 구멍이 치명적이다. 종로구만 해도 **90동 × 125메뉴 × 정렬 2 = 22,500번**이라
+//   한 회차에 절대 못 끝낸다(하루 한도 25,000, Actions 6시간). 메뉴를 나눠 여러 번 도는 것이
+//   유일한 방법인데, 이어붙이지 않으면 마지막 회차 것만 남는다.
+//
+//   합치는 열쇠는 상호(norm)다 — 위 격자에서 쓰는 것과 같다. 이번 회차에서 다시 만난 곳은
+//   **이번 것을 쓴다**(메뉴·주소가 더 최신이다). 못 만난 곳은 예전 것을 그대로 살린다.
+if (fs.existsSync(OUT)) {
+  try {
+    const prev = JSON.parse(fs.readFileSync(OUT, "utf8"));
+    const prevList = Array.isArray(prev.candidates) ? prev.candidates : [];
+    const seen = new Set(list.map((c) => norm(c.name)));
+    const carried = prevList.filter((c) => c && c.name && !seen.has(norm(c.name)));
+    if (carried.length) {
+      list = [...list, ...carried];
+      console.log(`\n♻️ 먼젓번 회차 후보 ${carried.length}곳을 이어붙였다 (${prev.at || "시각 모름"} 실행분)`);
+    }
+  } catch (e) {
+    console.log(`\n⚠️ 먼젓번 후보 파일을 읽지 못해 이번 것만 씁니다 — ${e.message}`);
+  }
+}
 
 // ── 걸러내기 (1차 실행 결과를 보고 고친 것들) ────────────────────────────────
 //
@@ -281,6 +347,9 @@ if (WITH_BLOG) {
   console.log(`\n📊 블로그 언급 수 측정 — ${list.length}곳 × 2회 (상호가 일반 낱말인지도 같이 잰다)`);
   for (const [i, c] of list.entries()) {
     if (overBudget()) { console.log(`   ⏱️ 시간 예산(${MAX_MINUTES}분)을 넘겨 ${i}곳까지만 재고 멈춥니다.`); break; }
+    // ♻️ 먼젓번 회차에 이미 잰 곳은 다시 재지 않는다 — 한도(하루 25,000)를 그만큼 아낀다.
+    //    서울처럼 회차를 여러 번 나눠 도는 도시에서는 이 낭비가 회차마다 곱으로 붙는다.
+    if (typeof c.blogCount === "number") continue;
     try {
       // ⚠️ 네이버는 검색어를 AND로 묶는다 — 단어를 많이 넣으면 결과가 줄어든다.
       //    그래서 동네가 아니라 **시 이름 + 상호**로만 잰다 (regrade.mjs와 같은 이유).
