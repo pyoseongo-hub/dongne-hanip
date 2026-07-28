@@ -27,6 +27,7 @@ import { searchBlog, naverConfigured, freshItems, parsePostDate, CONTENT_STALE_Y
 import { searchDaumBlog, kakaoConfigured } from "../server/kakao.js";
 import { sponsoredRatio, splitCounts } from "../server/blog-ads.js";
 import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
+import { localityWords } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEED_FILE = path.join(__dirname, "..", "server", "seed.js");
@@ -316,7 +317,10 @@ for (const r of targets) {
     continue;
   }
 
-  const yt = youtubeSignal(ytData[r.id], undefined, r.name);
+  // 🚨 **지역 이름까지 넘긴다** (2026-07-28). 상호만 보면 흔한 이름이 가짜로 통과한다 —
+  //    지동 '고향집'이 양지원의 트로트 곡 '고향집' 뮤비로, 고색동 '오사카'가 일본 여행
+  //    영상으로 레드가 될 뻔했다. 자세한 것은 server/grade-rules.js의 titleMentions 주석에.
+  const yt = youtubeSignal(ytData[r.id], undefined, r.name, localityWords(r.region));
   // redExempt가 켜진 항목(무한리필·프랜차이즈 등)은 조건을 넘어도 레드로 안 올린다.
   // ⚠️ ytVerified를 안 넘기고 있었다 (2026-07-26 수정). 그 탓에 제목에 상호가 안 들어가서
   //    자동 판별이 못 잡지만 사람이 확인해 둔 곳(예: 거진동태탕)이 레드에서 그린으로 끌려 내려갔다.

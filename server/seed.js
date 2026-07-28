@@ -387,7 +387,8 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 13, grade: "red", region: "종로", category: "food", solo: true, themes: ["film"],
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 야미데이 Yummyday(13만) "원조 빈대떡 순희네빈대떡"
+    id: 13, grade: "red", ytVerified: true, region: "종로", category: "food", solo: true, themes: ["film"],
     naverPlaceId: "11619260",
     name: "순희네빈대떡", nameEn: "Sunhee-ne Bindaetteok",
     nameJa: "スニネ・ピンデトク", nameZh: "顺熙家绿豆煎饼",
@@ -2261,7 +2262,8 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 96, grade: "red", region: "조치원", category: "food", solo: true, spice: 2,
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 떡볶퀸 Tteokbokqueen(66만) "시골 떡볶이집이 얼마나 맛있으면…│신안골 분식│"
+    id: 96, grade: "red", ytVerified: true, region: "조치원", category: "food", solo: true, spice: 2,
     name: "신안골분식", nameEn: "Sinangol Bunsik",
     nameJa: "シナンゴル粉食", nameZh: "新安谷面食",
     cuisine: "즉석떡볶이", cuisineEn: "Jeukseok (cook-at-table) tteokbokki", cuisineJa: "即席トッポッキ", cuisineZh: "现煮炒年糕", rating: 4.3,
@@ -2637,7 +2639,8 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 107, grade: "red", region: "안동", category: "food",
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 안동MBC PLUS(19만) "오래된 약속 84편 옛 삶 옛 집 까치구멍집"
+    id: 107, grade: "red", ytVerified: true, region: "안동", category: "food",
     name: "까치구멍집", nameEn: "Kkachigumeongjip",
     nameJa: "カチグモンジプ", nameZh: "까치구멍家",
     cuisine: "헛제사밥·안동한정식", cuisineEn: "Heot-jesabap (mock ritual meal)", cuisineJa: "アンドン祭祀飯", cuisineZh: "安东祭祀饭", rating: 4.2,
@@ -4290,7 +4293,8 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 테마 보강: 아이돌 단골 ─────────
   {
-    id: 156, grade: "red", region: "서동", category: "food", solo: true, themes: ["kpop"],
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 끼룩푸드 seagull food(180만) "생활의 달인 맛나분식"
+    id: 156, grade: "red", ytVerified: true, region: "서동", category: "food", solo: true, themes: ["kpop"],
     name: "맛나분식", nameEn: "Matna Bunsik",
     nameJa: "マンナ粉食", nameZh: "满娜粉食",
     cuisine: "분식·계란만두", cuisineEn: "Korean street snacks & egg dumplings", cuisineJa: "韓国粉食・卵餃子", cuisineZh: "韩式小吃·鸡蛋饺子", rating: 4.3,
@@ -4632,7 +4636,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 26, ytCount: 8, sources: [{ type: "blog", title: "3대천왕 공주 명성불고기", url: "https://blog.example.com/gongju-myeongseong" }] },
   },
   {
-    id: 168, grade: "red", region: "서산", category: "food",
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 맛상무(64만) "본고장 게국지는 완전 다르네요. 백종원 3대천왕 진국집"
+    id: 168, grade: "red", ytVerified: true, region: "서산", category: "food",
     name: "진국집", nameEn: "Jinguk-jip",
     nameJa: "チングッチプ", nameZh: "真国家",
     cuisine: "게국지", cuisineEn: "Gegukji (crab-fermented kimchi stew)", cuisineJa: "ケグクチ(蟹発酵キムチ鍋)", cuisineZh: "蟹发酵泡菜锅", rating: 4.4,
@@ -5647,7 +5652,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 5, sources: [{ type: "blog", title: "경동시장 35년 손칼국수", url: "https://blog.example.com/jegidong-andongjip" }] },
   },
   {
-    id: 203, grade: "red", region: "통인동", category: "food",
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 맛있겠다 Yummy(51만⭐지정) "58년 전통 서촌 영화루! 청와대 맛집!"
+    id: 203, grade: "red", ytVerified: true, region: "통인동", category: "food",
     name: "영화루", nameEn: "Yeonghwaru",
     nameJa: "ヨンファル", nameZh: "映画楼",
     cuisine: "중화요리", cuisineEn: "Chinese cuisine", cuisineJa: "中華料理", cuisineZh: "中华料理", rating: 4.3,
@@ -6450,7 +6456,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 5, sources: [{ type: "blog", title: "한남동 유명인 단골 한남북엇국", url: "https://blog.example.com/itaewon-hannambukeotguk" }] },
   },
   {
-    id: 231, grade: "red", region: "청담", category: "food",
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 재슐랭가이드(33만)·승빠(17만) "한식 파인다이닝 정식당" / "미슐랭 3스타 정식당"
+    id: 231, grade: "red", ytVerified: true, region: "청담", category: "food",
     name: "정식당", nameEn: "Jungsik",
     nameJa: "チョンシクタン", nameZh: "正食堂",
     cuisine: "모던 한식 코스", cuisineEn: "Modern Korean tasting menu", cuisineJa: "モダン韓食コース", cuisineZh: "现代韩食套餐", rating: 4.7,
@@ -6537,7 +6544,8 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 6, sources: [{ type: "blog", title: "영등포 노포 송죽장", url: "https://blog.example.com/yeongdeungpo-songjukjang" }] },
   },
   {
-    id: 234, grade: "red", region: "잠실", category: "food",
+    // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 포레보미(13만) "추억만 느끼러 간다는 돈까스의 집"
+    id: 234, grade: "red", ytVerified: true, region: "잠실", category: "food",
     name: "돈까스의 집", nameEn: "Donkkaseu-ui Jip",
     nameJa: "トンカツの家", nameZh: "炸猪排之家",
     cuisine: "경양식 돈까스", cuisineEn: "Old-style Western-Korean pork cutlet", cuisineJa: "京洋食トンカツ", cuisineZh: "西式炸猪排", rating: 4.4,

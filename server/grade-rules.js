@@ -135,7 +135,15 @@ export function isTrustedFoodChannel(channelName) {
 // 뉴스·보도 채널은 '음식 소개 유튜버'가 아니라서 실버 집계에서 뺀다 (2026-07-25).
 // 실제로 호원동 '맛쪼아'에 MBCNEWS(619만)·KBC 뉴스(51만)가 잡혀 레드 후보로 올라왔는데,
 // 검색이 엉뚱한 뉴스 영상을 물어 온 것이었다. 지역 뉴스에 한 번 나온 걸로 레드가 되면 안 된다.
-const NEWS_CHANNEL = /(뉴스|NEWS|News|연합뉴스|YTN|MBN|JTBC|TV조선|채널A|SBS\s?Ent)/;
+// ⚠️ 신문사·방송사 채널도 뉴스로 친다 (2026-07-28에 **경인일보**가 빠져나갔다).
+//    수원 '콜링우드'의 유일한 근거가 경인일보(13만) 한 곳이었는데 레드 문턱을 넘었다.
+//    언론 보도는 '광고를 걸러낸 손님들의 언급'이 아니다 — 보도자료 한 장으로도 나간다.
+//    (이 앱이 파는 것은 "협찬을 걸러낸 진짜 언급"이다. CLAUDE.md 초심 1번.)
+//    ⚠️ 그렇다고 **MBC·KBS·EBS를 통째로 막으면 안 된다.** 그 채널로 나가는 것 중에는
+//       '생활의 달인'·'한국기행'처럼 이 앱이 바라는 바로 그 근거가 있다
+//       (EBS 다큐 "부산 부평깡통시장｜한국기행", 끼룩푸드 "생활의 달인 맛나분식").
+//       그래서 **신문사만** 막는다.
+const NEWS_CHANNEL = /(뉴스|NEWS|News|연합뉴스|YTN|MBN|JTBC|TV조선|채널A|SBS\s?Ent|일보|신문)/;
 export function isNewsChannel(channelName) {
   return NEWS_CHANNEL.test(String(channelName || ""));
 }
@@ -153,21 +161,61 @@ export function isNewsChannel(channelName) {
 //
 // 한계: 상호를 제목에 안 쓴 진짜 소개 영상은 놓친다(예: 육식맨 "부대찌개 순례길 : 경기북부편").
 // 그런 곳은 seed 항목에 ytVerified: true를 달아 손으로 인정해 주면 된다 — 근거를 주석에 남길 것.
-export function titleMentions(video, placeName) {
-  const norm = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
-  const title = norm(video && video.title);
-  if (!title || !placeName) return false;
+//
+// 🚨🚨 **2026-07-28에 이것만으로는 부족하다는 게 드러났다.** 수원 유튜브 110곳을 받자마자
+//   레드 후보 8곳이 나왔는데 **6곳이 가짜**였다. 상호가 흔한 낱말이면 제목에 그냥 들어간다 —
+//     · 지동 '고향집'   → 전부 **양지원의 트로트 곡 '고향집'** (1theK 2,510만 등 실버 4곳)
+//     · 고색동 '오사카' → 전부 **일본 오사카 여행 영상** (공간탐닉 67만 등 실버 3곳)
+//     · 파장동 '하늘아래' → "가을밤 **하늘 아래**, 서울 한양도성을 걷다"
+//     · 조원동 '초밥집' → "국내 **초밥집** 다 가봤는데"
+//     · 장안동 '나이스' → "튀르키예 사장님이 너무 **나이스**해요"
+//     · 연무동 '모여라' → "수원에 있는 **친구모여라**" ← **다른 가게**다
+//   블로그 쪽에는 '상호가 흔한 낱말이면 수치를 안 쓴다'(regrade의 unreliable)는 방어가 있는데
+//   유튜브 쪽에는 같은 방어가 없었다. 그래서 두 가지를 더 건다:
+//
+//   ① **앞 글자 경계** — 상호 바로 앞에 한글·영숫자가 붙어 있으면 **다른 상호의 일부**로 본다.
+//      "친구모여라"의 '모여라'는 앞에 '구'가 붙어 있다 → 안 센다.
+//      ⚠️ 띄어쓰기를 지우고 비교하면 이 정보가 사라진다("수원통닭거리장안통닭"의 '장안통닭'도
+//         앞이 '리'가 돼 버린다). 그래서 **원문 제목에서** 글자 사이 공백만 느슨하게 보고 찾는다.
+//   ② **지역 확인** — 제목에 시·동네 이름이 함께 있어야 인정한다. 진짜 소개 영상은 거의 항상
+//      지역을 말한다("**수원** 베이글 맛집 10593베이글커피하우스", "**수원**통닭거리 장안통닭").
+//      트로트 곡·일본 여행 영상에는 그게 없다.
+//      ⚠️ 놓치는 진짜가 생길 수 있다. 그건 `ytVerified: true`로 사람이 인정해 주면 된다 —
+//         CLAUDE.md "애매하면 한 단계 낮추고, 그래도 애매하면 비워 둔다"에 따라
+//         **틀린 레드를 주는 쪽보다 놓치는 쪽**을 고른다.
+//
+/** 제목에서 상호를 찾되, 앞 글자가 한글·영숫자면(=다른 상호의 일부면) 못 찾은 것으로 본다. */
+function hasStandaloneName(rawTitle, rawName) {
+  const name = String(rawName).trim();
+  if (name.length < 2) return false;
+  const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // 상호 안의 공백은 있든 없든 맞춘다 ("본 수원 갈비" ↔ "본수원갈비")
+  const body = name.split(/\s+/).map((w) => w.split("").map(esc).join("\\s*")).join("\\s*");
+  // 앞 글자가 한글·영문·숫자면 안 된다. 줄 처음이거나 기호·공백이면 된다.
+  const re = new RegExp(`(^|[^가-힣A-Za-z0-9])(${body})`, "i");
+  return re.test(rawTitle);
+}
+
+export function titleMentions(video, placeName, locality = null) {
+  const raw = String((video && video.title) || "");
+  if (!raw || !placeName) return false;
   // "싹쓰리삼겹살 신곡본점" → "싹쓰리삼겹살"처럼 지점·괄호 표기를 떼고도 한 번 본다
-  const full = norm(placeName);
-  const base = norm(String(placeName).replace(/\(.*?\)/g, "").replace(/\s*\S*(본점|지점|점)$/, ""));
-  return title.includes(full) || (base.length >= 3 && title.includes(base));
+  const full = String(placeName).trim();
+  const base = String(placeName).replace(/\(.*?\)/g, "").replace(/\s*\S*(본점|지점|점)$/, "").trim();
+  const found = hasStandaloneName(raw, full) || (base.replace(/\s+/g, "").length >= 3 && hasStandaloneName(raw, base));
+  if (!found) return false;
+  // 지역 이름을 안 넘기면(옛 호출부) 예전처럼 이름만으로 인정한다.
+  if (!locality || !locality.length) return true;
+  const flat = raw.replace(/\s+/g, "");
+  return locality.some((loc) => loc && flat.includes(String(loc).replace(/\s+/g, "")));
 }
 
 // 저장된 유튜브 데이터(server/youtube-data.json의 한 항목)에서 유튜브 신호를 뽑는다.
 // placeName을 넘기면 '제목에 상호가 있는 영상'만 언급으로 센다 (권장).
-export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null) {
+// locality를 함께 넘기면 '제목에 지역까지 있는 영상'만 센다 — 흔한 상호의 가짜를 막는다.
+export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null, locality = null) {
   const all = (ytEntry && ytEntry.videos) || [];
-  const videos = placeName ? all.filter((v) => titleMentions(v, placeName)) : all;
+  const videos = placeName ? all.filter((v) => titleMentions(v, placeName, locality)) : all;
   // 같은 채널이 영상을 여러 개 올렸어도 '한 곳'으로 센다 — 채널 수가 곧 '여러 곳에서 언급됐다'는 뜻이라
   // 영상 수로 세면 한 채널이 2편만 올려도 실버 2개가 돼 버린다 (2026-07-25 수정).
   const byChannel = (list) => {
