@@ -33,6 +33,24 @@ try { prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8")); } catch {}
 // 우선순위: ① 데이터가 아예 없는 식당 → ② 카드가 아직 쇼츠인 식당(가로 영상을 새로 찾아야 함) → ③ 나머지
 const prio = (r) => { const p = prev[r.id]; if (!p) return 0; if (p.isShorts) return 1; return 2; };
 
+// 📺 **같은 우선순위 안에서는 블로그 언급이 많은 곳부터** (2026-07-28 신설).
+//
+//   왜 필요한가 (사용자 지적): "수원이 의정부보다 대도시인데 레드가 적다."
+//   맞는 지적이었다. 유튜브는 하루 100번이 한도인데 지금까지는 **seed 순서(=id 순)** 로 받았다.
+//   수원 3차로 넣은 1,048곳은 id가 뒤쪽이라 순서가 영영 안 온다. 레드는 유튜브 근거를
+//   요구하므로, 못 받으면 '근거 없음'이 아니라 **'안 봤음'인데도 그린으로 내려간다.**
+//   → 레드가 될 만한 곳은 블로그 언급이 많은 곳이다. **그쪽부터 예산을 쓴다.**
+let blogCounts = {};
+try {
+  const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+  const store = raw.byId || raw;
+  for (const [id, b] of Object.entries(store)) {
+    // 못 믿는 수치는 0으로 본다 — '오렌지 124,211건' 때문에 예산을 쓰면 안 된다.
+    blogCounts[id] = b && !b.unreliable ? Number(b.blogOrganic || 0) : 0;
+  }
+} catch { /* 없으면 예전처럼 seed 순서로 */ }
+const buzz = (r) => blogCounts[String(r.id)] || 0;
+
 // ⚠️ 하루 검색 한도(약 100회)가 있어, 데이터 없는 식당이 1000곳 넘으면 seed 뒤쪽(최근 추가분)은
 //    영영 순서가 안 온다. 그래서 특정 지역만 콕 집어 받을 수 있게 옵션을 뒀다 (2026-07-25).
 //      node scripts/refresh-youtube.mjs --region 의정부,신곡동,민락동(의정부)
@@ -48,7 +66,7 @@ const limitArg = Number(argVal("--limit")) || 0;
 const missingOnly = argv.includes("--missing-only");
 const regions = regionArg ? regionArg.split(",").map((s) => s.trim()).filter(Boolean) : null;
 
-let ordered = [...SEED_RESTAURANTS].sort((a, b) => prio(a) - prio(b));
+let ordered = [...SEED_RESTAURANTS].sort((a, b) => prio(a) - prio(b) || buzz(b) - buzz(a));
 if (regions) {
   ordered = ordered.filter((r) => regions.includes(r.region));
   console.log(`지역 한정: ${regions.join(" · ")} → ${ordered.length}곳`);

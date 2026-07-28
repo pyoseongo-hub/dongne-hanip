@@ -214,11 +214,44 @@ for (const r of targets) {
   //      **표본 검사로는 영원히 못 잡는 종류**라 길이로 자른다: 두 글자 이하 상호가
   //      5,000건을 넘으면 그건 가게 이야기가 아니라 그 낱말 이야기다.
   //      ⚠️ 세 글자(가보정 21,629건)는 자르지 않는다 — 실제로 그 가게 글이었다.
+  // 🔑 **특이도 — 상호가 그 가게만 가리키는 말인가** (2026-07-28 신설. 이게 본 검사다).
+  //
+  //   위 ①~③(표본에 상호가 나오나)은 **흔한 낱말 앞에서 무력하다.** "마카롱"으로 검색하면
+  //   마카롱 글이 100% 나오니 표본은 완벽해 보인다. 길이·크기로 자르는 건 임시방편이었고,
+  //   실제로 "나이스"(37,036건)·"오사카"(34,768건)·"먹을터"(38,808건)가 그대로 통과했다.
+  //
+  //   재는 방법을 바꾼다 — **발굴 스크립트가 이미 쓰던 방식**을 여기에도 넣는다:
+  //     특이도 = (시 + 상호) 검색 결과 ÷ (상호만) 검색 결과
+  //     · 특이한 상호(진미통닭): 그 가게가 수원에만 있으니 두 수가 비슷 → 1에 가깝다
+  //     · 흔한 낱말(나이스): 전국 글이 압도적으로 많다 → 0에 가깝다
+  //   호출이 한 곳당 한 번 늘지만, 이걸 안 재면 등급이 통째로 흔들린다.
+  let specificity = null;
+  try {
+    if (naverConfigured()) {
+      const only = await withRetry(() => searchBlog(r.name, 1), `상호만: ${r.name}`);
+      if (only && only.total > 0) specificity = blogTotal / only.total;
+    }
+  } catch { /* 못 재면 아래 길이·크기 규칙만으로 판단한다 */ }
+
+  //   ④⑤ **길이와 크기로 한 번 더 자른다** (특이도를 못 잰 경우의 받침이기도 하다).
+  //      ①~③으로도 이런 것들이 통과했다 — 전부 세 글자짜리 흔한 낱말이다:
+  //        매교동 "오렌지" 124,211건 · 송죽동 "스타트" 115,739건 · 북수동 "사계절" 77,004건
+  //        팔달로3가 "마카롱" 58,949건 (표본에 상호가 100% 나온다 — 마카롱 글이니 당연하다)
+  //      표본 검사는 이런 이름 앞에서 무력하다. **짧은 이름 + 큰 숫자**로 자른다.
+  //      · 넉 자 이하가 5만 건을 넘으면 못 믿는다 → 진미통닭(4자, 29,140)은 통과, 마카롱은 걸린다.
+  //      · **한 도시에서 10만 건은 가게 이야기가 아니다** → 수원에서 가장 유명한 진미통닭이
+  //        29,140건이다. 그 세 배를 넘는 숫자는 낱말 때문이라고 보는 게 맞다.
+  //      ⚠️ 문턱은 수원 1,727곳 실측으로 잡았다. 다른 도시에서 다시 볼 것.
   const bareName = r.name.replace(/\s/g, "");
-  const countUnreliable = sample.length >= 10 && nameHitRatio !== null
-    && (nameHitRatio < 30
-      || (blogTotal >= 50000 && nameHitRatio < 95)
-      || (bareName.length <= 2 && blogTotal >= 5000));
+  const countUnreliable =
+    // 🔑 특이도가 낮으면 그 숫자는 가게 이야기가 아니다 (문턱 0.05는 발굴 스크립트와 같은 값)
+    (specificity !== null && specificity < 0.05)
+    || (sample.length >= 10 && nameHitRatio !== null
+      && (nameHitRatio < 30
+        || (blogTotal >= 50000 && nameHitRatio < 95)
+        || (bareName.length <= 2 && blogTotal >= 5000)
+        || (bareName.length <= 4 && blogTotal >= 50000)
+        || blogTotal >= 100000));
 
   // 📦 센 김에 server/blog-data.json에도 저장한다 (2026-07-26 신설).
   //    서버가 손님이 올 때마다 네이버를 다시 부르지 않게 하려는 것 — 자세한 이유는
@@ -229,7 +262,10 @@ for (const r of targets) {
     // 표본 기준 '최근 5년 글 비율'과 가장 최근 글 날짜. 등급에는 안 쓰고 사람이 보라고 남긴다.
     sampleSize: sample.length, recentRatio, latestPost,
     // 표본에서 상호가 실제로 나온 비율. 낮으면 언급 수를 못 믿는다는 뜻이다(위 주석 참고).
-    nameHitRatio, ...(countUnreliable ? { unreliable: true } : {}),
+    nameHitRatio,
+    // 특이도 = (시+상호) ÷ (상호만). 1에 가까우면 그 가게만 가리키는 말, 0에 가까우면 흔한 낱말.
+    ...(specificity !== null ? { specificity: Number(specificity.toFixed(4)) } : {}),
+    ...(countUnreliable ? { unreliable: true } : {}),
     // 🔍 **어떤 검색어로 센 수치인지**를 같이 적는다 (2026-07-26 신설).
     //    같은 가게라도 "의정부 그때그집"과 "의정부동 그때그집"은 수치가 열 배 넘게 갈린다.
     //    수치만 남기면 나중에 왜 갑자기 줄었는지 아무도 알 수 없다 — 오늘 실제로 그랬다.
@@ -253,8 +289,10 @@ for (const r of targets) {
   //      → 블랙(=우리가 아는 게 없다)으로 내린다. 레드는 유튜브라는 별도 근거가 있으므로
   //        건드리지 않고 사람이 보게 목록에만 남긴다.
   if (countUnreliable) {
-    unreliable.push({ r, blogTotal, nameHitRatio });
-    const note = `표본에 상호가 ${nameHitRatio}%만 나옴 — 언급 ${blogTotal.toLocaleString()}건을 안 씀`;
+    unreliable.push({ r, blogTotal, nameHitRatio, specificity });
+    const note = specificity !== null && specificity < 0.05
+      ? `상호가 흔한 낱말이다 (특이도 ${specificity.toFixed(3)}) — 언급 ${blogTotal.toLocaleString()}건을 안 씀`
+      : `표본에 상호가 ${nameHitRatio}%만 나옴 — 언급 ${blogTotal.toLocaleString()}건을 안 씀`;
     if (r.grade === "green") {
       console.log(`→ ${r.region} ${r.name}: green ⇒ black  |  ${note}`);
       changes.push({ id: r.id, name: r.name, region: r.region, from: r.grade, to: "black" });

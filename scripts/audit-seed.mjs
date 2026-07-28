@@ -167,6 +167,39 @@ add(blocking, "B6", "cuisine이 비어 있다",
       .map((r) => `${r.id} ${r.region} ${r.name} (${r.grade})`));
 }
 
+// W9. 📺 **레드 후보인데 유튜브를 한 번도 안 봤다** (2026-07-28 신설. 사용자가 또 짚어 줬다).
+//
+//     사용자 지적: "수원이 의정부보다 대도시인데 레드가 적다. 의정부 방식 그대로 진행했나."
+//     맞는 지적이었다. 숫자가 이랬다 —
+//       · 의정부 242곳: 유튜브 본 곳 131(54%) → 레드 12곳
+//       · 수원 1,727곳: 유튜브 본 곳 **8곳(0%)** → 레드 2곳
+//     레드가 적은 게 아니라 **안 본 것**이었다. 레드는 유튜브 근거를 요구하는데,
+//     유튜브 데이터가 없으면 '근거 없음'과 '안 봤음'이 구별되지 않고 전부 그린으로 내려간다.
+//
+//     ⚠️ 이 구멍은 `docs/새-도시-시작하기.md` 6-1단계에 글로 적어 뒀는데도 또 생겼다.
+//        **글로 적어 두는 것으로는 안 막힌다. 그래서 검사로 만든다.**
+//        유튜브는 하루 100번이 한도라 큰 도시는 여러 날 나눠 받아야 한다 —
+//        이 검사가 "아직 몇 곳 남았다"를 푸시마다 세어 준다.
+{
+  let blog = {}, yt = {};
+  try {
+    blog = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+  } catch { /* 없으면 검사 안 함 */ }
+  try {
+    yt = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "youtube-data.json"), "utf8"));
+  } catch { /* 없으면 검사 안 함 */ }
+  // 레드 문턱(grade-rules의 redBlogOrganic)은 30건이다. 그걸 넘는데 유튜브를 안 본 곳.
+  const pending = scope
+    .filter((r) => !r.gradeLocked && r.grade !== "red")
+    .filter((r) => {
+      const b = blog[String(r.id)];
+      return b && !b.unreliable && Number(b.blogOrganic) >= 30 && !yt[r.id];
+    })
+    .sort((a, b) => (blog[String(b.id)].blogOrganic || 0) - (blog[String(a.id)].blogOrganic || 0));
+  add(warning, "W9", "레드 후보인데 유튜브를 한 번도 안 봤다 (Refresh YouTube를 돌려야 한다)",
+    pending.map((r) => `${r.id} ${r.region} ${r.name} — 블로그 ${Number(blog[String(r.id)].blogOrganic).toLocaleString()}건`));
+}
+
 // W8. 🔢 언급 수를 믿을 수 없다고 표시된 곳 (2026-07-27 신설).
 //     regrade가 표본에서 '상호가 실제로 나오는 비율'을 재어 `unreliable`을 적어 둔다.
 //     상호가 흔한 낱말의 조합이면 수치가 통째로 뻥튀김되기 때문이다(수원식당 917,328건).
