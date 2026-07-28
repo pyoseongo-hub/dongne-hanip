@@ -41,6 +41,17 @@ let fail = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 for (const r of SEED_RESTAURANTS) {
+  // 📸 **직접 찍은 사진은 --force로도 덮어쓰지 않는다** (2026-07-28 신설).
+  //
+  //   왜: Google Places 사진은 **올린 사람이 따로 있는 남의 사진**이라(기여자 이름·프로필이
+  //   photos-data.json에 그대로 남는다) 앱 안에서 출처를 밝히고 보여주는 것까지만 된다.
+  //   광고·홍보물에는 못 쓴다. 그래서 사장님이 직접 찍은 사진으로 갈아 끼우는 것이
+  //   **저작권을 푸는 유일한 길**인데, 그렇게 넣어 둔 사진을 봇이 --force 한 번에
+  //   날려 버리면 그 수고가 통째로 사라진다.
+  //
+  //   👉 직접 찍은 사진은 photos-data.json 항목에 `manual: true`를 달아 둘 것.
+  //      그러면 이 줄이 영원히 지켜 준다.
+  if (prev[r.id] && prev[r.id].manual) { skip++; continue; }
   if (!FORCE && prev[r.id]) { skip++; continue; }
   const query = `대한민국 ${r.region} ${r.name}`;
   try {
