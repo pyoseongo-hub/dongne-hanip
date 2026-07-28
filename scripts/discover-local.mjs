@@ -379,7 +379,24 @@ if (WITH_BLOG) {
     await sleep(120);
   }
   // 믿을 수 있는 것끼리만 언급 수로 줄 세운다.
-  const score = (c) => (c.nameTooCommon ? -1 : c.blogCount || 0);
+  //
+  // 🚨 2026-07-28(종로구): `specificityNoisy`를 **적어 두기만 하고 순위에는 안 쓰고 있었다.**
+  //   그래서 부풀려진 숫자가 그대로 맨 위를 차지했다 — 상위 10곳이 거의 전부 그랬다:
+  //     · 익선당  "종로구 익선당" 129,642건 ↔ "익선당" 232건   (559배)
+  //     · 샌드윕  "종로구 샌드윕"  44,814건 ↔ "샌드윕"  119건   (377배)
+  //   검색어에 낱말을 더했는데 결과가 늘어날 수는 없다. 네이버가 AND가 아니라 **OR로 펼쳐**
+  //   세기 때문이고, 그러면 그 숫자는 가게가 아니라 **"종로구"라는 낱말** 이야기다.
+  //   1,297곳 중 154곳(12%)이 이 꼴이었다. 2026-07-26에 이미 알아채고 표시까지 해 뒀는데
+  //   **정작 쓰지 않아** 두 번째로 같은 곳에 빠진 셈이다.
+  //
+  // → **두 수 중 작은 쪽**을 쓴다. 낱말을 더해 좁힌 검색은 원래 더 작아야 하므로,
+  //   작은 쪽이 언제나 덜 부풀려진 값이다. (흔한 낱말은 nameTooCommon이 따로 걸러 낸다.)
+  const score = (c) => {
+    if (c.nameTooCommon) return -1;
+    const a = c.blogCount, b = c.nameTotal;
+    if (typeof a !== "number") return 0;
+    return typeof b === "number" ? Math.min(a, b) : a;
+  };
   list.sort((a, b) => score(b) - score(a));
 } else {
   list.sort((a, b) => b.menus.length - a.menus.length);
