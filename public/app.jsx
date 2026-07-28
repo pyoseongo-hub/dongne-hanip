@@ -3868,6 +3868,29 @@ function App() {
     });
   };
   const [selected, setSelected] = useState(null);
+
+  // 📦 **카드를 열 때 상세를 따로 받아 온다** (2026-07-28 신설).
+  //
+  //   목록 응답에서 무거운 칸(메뉴·영상·갤러리·출처·FAQ)을 뺐다 — 3,253곳에 3.8MB이던 것이
+  //   1.7MB가 됐다. 서울까지 넣으면 10MB가 넘어 휴대폰에서 첫 화면이 안 뜬다.
+  //   대신 카드를 열면 그 한 곳만 `/api/restaurants/:id`로 받는다.
+  //
+  //   ⚠️ **먼저 목록에 있던 것으로 화면을 띄우고** 받아 온 것을 덧붙인다.
+  //      상세를 기다렸다 띄우면 누를 때마다 흰 화면이 잠깐 뜬다 — 그건 후퇴다.
+  //      상호·사진·등급·언급 수는 목록에 이미 있으므로 곧바로 보이고,
+  //      메뉴·영상은 잠시 뒤 채워진다.
+  const openDetail = (r) => {
+    setSelected(r);
+    if (r.__full) return; // 한 번 받아 온 곳은 다시 안 받는다
+    fetch(`/api/restaurants/${r.id}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => {
+        if (!d) return;
+        // 그새 다른 곳을 눌렀거나 닫았으면 덮어쓰지 않는다
+        setSelected((cur) => (cur && cur.id === d.id ? { ...cur, ...d, __full: true } : cur));
+      })
+      .catch(() => { /* 상세를 못 받아도 목록에 있던 내용은 그대로 보인다 */ });
+  };
   const [query, setQuery] = useState("");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
   const [mentionInfo, setMentionInfo] = useState(false); // 언급 수 설명 시트 (ⓘ)
@@ -4331,8 +4354,8 @@ function App() {
               </p>
             ) : (
               list.map((r) => GRADE_COLORS[r.grade]
-                ? <RestaurantCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
-                : <CompactCard key={r.id} r={r} onOpen={setSelected} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)
+                ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
+                : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)
             )}
           </React.Fragment>
         )}

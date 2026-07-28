@@ -261,19 +261,54 @@ async function enrichRestaurant(seed) {
   };
 }
 
+// 📦 **목록에서는 빼고 상세에서만 보내는 칸들** (2026-07-28 신설).
+//
+//   왜 나눴나: `/api/restaurants`가 **전체 목록을 한 번에** 내려보내는데, 곳 수가 늘면서
+//   응답이 3,253곳에 **3.8MB(gzip 944KB)** 가 됐다. 서울까지 넣으면 10MB가 넘는다.
+//   Render Starter(0.5GB)로는 버겁고, 휴대폰에서 첫 화면이 뜨는 데도 오래 걸린다.
+//
+//   재 보니 무거운 것은 전부 **상세 화면에서만 쓰는 칸**이었다:
+//     videos 550KB · gallery 352KB · menu 325KB · sources 321KB · faqs 80KB · live 92KB
+//   목록(카드)에 필요한 건 상호·동네·등급·업종·사진·언급 수뿐이다.
+//   → 목록에서 빼면 **3.8MB → 1.7MB (gzip 433KB)**, 56% 줄어든다.
+//
+//   ⚠️ `photoAttribution`은 **빼지 않는다.** 카드에도 사진이 뜨고, 구글 사진은
+//      촬영자 표시가 함께 있어야 한다(저작권). 240KB지만 뺄 수 없는 칸이다.
+const DETAIL_ONLY = ["menu", "faqs", "videos", "featuredVideo", "gallery", "sources", "live"];
+const slimForList = (r) => {
+  const o = { ...r };
+  for (const k of DETAIL_ONLY) delete o[k];
+  return o;
+};
+
+// 식당 하나의 **전체** 정보: GET /api/restaurants/:id
+//   앱은 카드를 열 때 이걸 따로 받아 상세 화면을 채운다. 목록에서 뺀 칸들이 여기 다 있다.
+app.get("/api/restaurants/:id", async (req, res) => {
+  try {
+    const seed = SEED_RESTAURANTS.find((r) => r && String(r.id) === String(req.params.id));
+    if (!seed) return res.status(404).json({ error: "그런 id가 없습니다" });
+    res.json(await enrichRestaurant(seed));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: String(err.message || err) });
+  }
+});
+
 // 식당 목록 전체: GET /api/restaurants
 // 첫 호출은 식당마다 블로그·유튜브 검색을 실행하므로 몇 초 걸릴 수 있지만,
 // 이후 24시간은 캐시된 결과를 재사용해 즉시 응답한다.
 app.get("/api/restaurants", async (req, res) => {
   try {
-    const restaurants = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
+    const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
+    const restaurants = full.map(slimForList);
     res.json({
       restaurants,
       // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
       // 예시 데이터 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
+      // ⚠️ 곳마다 붙는 `live`는 목록에서 뺐으므로(DETAIL_ONLY) **자르기 전의 full**을 본다.
       live: {
-        blog: restaurants.some((r) => r.live.blog),
-        youtube: restaurants.some((r) => r.live.youtube),
+        blog: full.some((r) => r.live.blog),
+        youtube: full.some((r) => r.live.youtube),
       },
     });
   } catch (err) {
