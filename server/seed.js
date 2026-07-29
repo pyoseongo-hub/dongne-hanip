@@ -617,7 +617,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 27, grade: "red", region: "의정부", category: "food", spice: 2,
+    id: 27, grade: "red", region: "의정부", subregion: "의정부동", category: "food", spice: 2,
     naverPlaceId: "11717884",
     name: "오뎅식당", nameEn: "Odeng Sikdang",
     nameJa: "オデン食堂", nameZh: "鱼糕食堂",
@@ -7204,7 +7204,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 5, sources: [{ type: "blog", title: "남천동 도모헌 모모스커피", url: "https://blog.example.com/namcheon-momos" }] },
   },
   {
-    id: 296, grade: "red", region: "의정부", category: "food",
+    id: 296, grade: "red", region: "의정부", subregion: "의정부동", category: "food",
     name: "보영식당", nameEn: "Boyeong Sikdang",
     nameJa: "ポヨン食堂", nameZh: "宝荣食堂",
     cuisine: "부대찌개", cuisineEn: "Budae-jjigae (army stew)", cuisineJa: "プデチゲ", cuisineZh: "部队火锅", rating: 4.4,
@@ -18636,19 +18636,19 @@ export const SEED_RESTAURANTS = [
     cuisine: "풍천장어구이, 장어탕", cuisineEn: "Pungcheon eel grilled, eel soup", cuisineJa: "Pungcheon eel grilled, eel soup", cuisineZh: "Pungcheon eel grilled, eel soup", rating: 4.3, image: "/img/?e=🍜",
     summary: "고창 풍천장어거리의 유명 식당. 장어 전문점", summaryEn: "고창 풍천장어거리의 유명 식당. 장어 전문점", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ,
-  { id: 1298, grade: "black", region: "의정부", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "Geojin Dongtae-tang", nameZh: "Geojin Dongtae-tang",
+  { id: 1298, grade: "black", region: "의정부", subregion: "봉의동", category: "food", solo: true, name: "거진동태탕", nameEn: "Geojin Dongtae-tang", nameJa: "Geojin Dongtae-tang", nameZh: "Geojin Dongtae-tang",
     cuisine: "동태탕", cuisineEn: "Alaska Pollock Stew", cuisineJa: "Alaska Pollock Stew", cuisineZh: "Alaska Pollock Stew", rating: 4.6, image: "/img/?e=🍜",
     summary: "E채널 '토요일은 밥이 좋아' 출연 (2024년 4월 20일)", summaryEn: "방송 출연(토요일은 밥이 좋아)", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1299, grade: "green", region: "의정부", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "Kyungwon Sikdang", nameZh: "Kyungwon Sikdang",
+  { id: 1299, grade: "green", region: "의정부", subregion: "호원동", category: "food", solo: true, name: "경원식당", nameEn: "Kyungwon Sikdang", nameJa: "Kyungwon Sikdang", nameZh: "Kyungwon Sikdang",
     cuisine: "부대찌개", cuisineEn: "Army Stew", cuisineJa: "Army Stew", cuisineZh: "Army Stew", rating: 4.4, image: "/img/?e=🍜",
     summary: "성시경의 '먹을텐데' 출연, KBS '생생정보' 소개", summaryEn: "의정부 부대찌개 전문", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1300, grade: "green", region: "의정부", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "Piece of Cheese", nameZh: "Piece of Cheese",
+  { id: 1300, grade: "green", region: "의정부", subregion: "봉의동", category: "dessert", solo: true, name: "피스 오브 치즈", nameEn: "Piece of Cheese", nameJa: "Piece of Cheese", nameZh: "Piece of Cheese",
     cuisine: "치즈 디저트", cuisineEn: "Cheese Dessert", cuisineJa: "Cheese Dessert", cuisineZh: "Cheese Dessert", rating: 4.8, image: "/img/--?e=☕🍰",
     summary: "의정부 치즈디저트 카페, 현지 평가 높음", summaryEn: "디저트 카페", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1301, grade: "green", region: "의정부", category: "dessert", solo: true, name: "라이크림", nameEn: "Rai Cream", nameJa: "Rai Cream", nameZh: "Rai Cream",
+  { id: 1301, grade: "green", region: "의정부", subregion: "봉의동", category: "dessert", solo: true, name: "라이크림", nameEn: "Rai Cream", nameJa: "Rai Cream", nameZh: "Rai Cream",
     cuisine: "크로플", cuisineEn: "Croffle", cuisineJa: "Croffle", cuisineZh: "Croffle", rating: 4.4, image: "/img/?e=☕🍰",
     summary: "신개념 크로플 전문점, 의정부 대표 카페", summaryEn: "신개념 디저트", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1302, grade: "green", region: "의정부", category: "dessert", solo: true, name: "조밀제과", nameEn: "Jomil Bakery", nameJa: "Jomil Bakery", nameZh: "Jomil Bakery",
+  { id: 1302, grade: "green", region: "의정부", subregion: "봉의동", category: "dessert", solo: true, name: "조밀제과", nameEn: "Jomil Bakery", nameJa: "Jomil Bakery", nameZh: "Jomil Bakery",
     cuisine: "베이커리", cuisineEn: "Bakery", cuisineJa: "Bakery", cuisineZh: "Bakery", rating: 5, image: "/img/?e=☕🍰",
     summary: "전통 제과, 5.0 평점", summaryEn: "전통 제과", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1303, grade: "black", region: "천안", category: "food", solo: true, name: "박순자 아우내순대", nameEn: "Park Sunja Aunae Sundae", nameJa: "Park Sunja Aunae Sundae", nameZh: "Park Sunja Aunae Sundae",
@@ -18807,5 +18807,95 @@ export const SEED_RESTAURANTS = [
     summary: "언양불고기 노포. 높은 평가와 단골로 유명. 울산 불고기의 정수를 보여주는 명가.", summaryEn: "A classic Eonyang bulgogi house with exceptional ratings and devoted regulars.", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1354, grade: "green", region: "울산", category: "food", solo: true, name: "하동식당", nameEn: "Hadong Sikdang", nameJa: "河東食堂", nameZh: "河东食堂",
     cuisine: "국밥", cuisineEn: "Gukbap (soup & rice)", cuisineJa: "Gukbap (soup & rice)", cuisineZh: "Gukbap (soup & rice)", rating: 4.8, image: "/img/?e=🍲",
-    summary: "동구 대표 국밥 노포. 높은 평가를 지속적으로 유지하는 현지인 맛집.", summaryEn: "An Eastern District landmark gukbap house with consistently high ratings.", fallback: { blogCount: 0, ytCount: 0, sources: [] } }
+    summary: "동구 대표 국밥 노포. 높은 평가를 지속적으로 유지하는 현지인 맛집.", summaryEn: "An Eastern District landmark gukbap house with consistently high ratings.", fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+
+  // ───────── 의정부 (의정부동) ─────────
+  {
+    id: 1355, grade: "green", region: "의정부", subregion: "의정부동", category: "food", solo: true,
+    name: "의정부부대찌개 캠프306", nameEn: "Uijeongbu Budae-jjigae Camp306", nameJa: "キャンプ306", nameZh: "部队锅306营地",
+    cuisine: "부대찌개", cuisineEn: "Budae-jjigae", cuisineJa: "プデチゲ", cuisineZh: "部队锅", rating: 4.0, image: "/img/?e=🍲",
+    summary: "KBS2 생생정보(2026.03.24) 출연 식당. 의정부 부대찌개거리의 최신 방송 출연 명소.",
+    summaryEn: "Featured on KBS2 Saengsaeng Info (2026.03.24), modern budae-jjigae specialty.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+  {
+    id: 1356, grade: "black", region: "의정부", subregion: "의정부동", category: "food", solo: true,
+    name: "진미식당", nameEn: "Jinmi Sikdang", nameJa: "珍味食堂", nameZh: "珍味食堂",
+    cuisine: "부대찌개/부대볶음", cuisineEn: "Budae-jjigae & Stir-Fried Army Stew", cuisineJa: "プデチゲ・炒め", cuisineZh: "部队锅·炒制", rating: 4.1, image: "/img/?e=🍲",
+    summary: "1983년 개업 41년 전통. 의정부 부대찌개거리, 국물 자작한 부대볶음 특화.",
+    summaryEn: "Established 1983 (41 years), specialty in rich budae-bokkeumbap with distinctive broth.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+
+  // ───────── 호원동 ─────────
+  {
+    id: 1357, grade: "red", region: "의정부", subregion: "호원동", category: "food", solo: true,
+    name: "일미만두", nameEn: "Ilmi Mandu", nameJa: "日美餃子", nameZh: "一美饺子",
+    cuisine: "만두", cuisineEn: "Mandu (Korean dumplings)", cuisineJa: "マンドゥ", cuisineZh: "馄饨", rating: 4.5, image: "/img/?e=🥟",
+    summary: "45년 전통 백년가게 인증. 블루리본 선정 식당. 다회 방송 출연 (생방송투데이, 생생정보 등).",
+    summaryEn: "45-year baengnyeon-certified traditional dumpling house with multiple broadcasts.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+  {
+    id: 1358, grade: "green", region: "의정부", subregion: "호원동", category: "food", solo: true,
+    name: "풍천복장어", nameEn: "Poongcheon Bok-Jang-Eo", nameJa: "豊川フグ", nameZh: "丰川河豚",
+    cuisine: "복장어/생선구이", cuisineEn: "Pufferfish & Grilled Fish", cuisineJa: "トラフグ料理", cuisineZh: "河豚料理", rating: 4.3, image: "/img/?e=🐟",
+    summary: "신선한 복장어 요리 전문점. 호원동 상업지구의 대표 생선구이 식당.",
+    summaryEn: "Fresh pufferfish and grilled seafood specialty in Howon commercial district.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+  {
+    id: 1359, grade: "green", region: "의정부", subregion: "호원동", category: "food", solo: true,
+    name: "먹음직한 호원동점", nameEn: "Meogeumjikhan Howon Branch", nameJa: "食べたくなる", nameZh: "想吃",
+    cuisine: "삼겹살/고기", cuisineEn: "Pork Belly Grilling", cuisineJa: "豚バラ肉", cuisineZh: "五花肉", rating: 4.3, image: "/img/?e=🥩",
+    summary: "숯불 고기 구이 전문. 호원동 핫플레이스의 고기 전문점.",
+    summaryEn: "Charcoal-grilled meat specialty in Howon's dining hotspot.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+  {
+    id: 1360, grade: "black", region: "의정부", subregion: "호원동", category: "food", solo: true,
+    name: "한모임", nameEn: "Han Moim", nameJa: "ハンモイム", nameZh: "韩聚集",
+    cuisine: "정육식당/한우", cuisineEn: "Korean Beef Specialty", cuisineJa: "プレミアム和牛", cuisineZh: "高级韩牛", rating: 5.0, image: "/img/?e=🥩",
+    summary: "프리미엄 정육식당. 높은 평가의 호원동 한우 구이 명소.",
+    summaryEn: "Premium Korean beef grilling house with 5-star rating.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+
+  // ───────── 자일동 ─────────
+  {
+    id: 1361, grade: "red", region: "의정부", subregion: "자일동", category: "food", solo: true,
+    name: "솔가원", nameEn: "Sol Gawon", nameJa: "ソルガウォン", nameZh: "松树园",
+    cuisine: "떡갈비/갈비탕", cuisineEn: "Tteok-galbi & Galbi-tang", cuisineJa: "ッテオ・カルビ", cuisineZh: "米糕排骨", rating: 4.2, image: "/img/?e=🥩",
+    summary: "생생정보, 생방송오늘저녁, 생방송투데이 다회 출연 (3회 이상). 한옥 느낌의 고급 떡갈비 식당.",
+    summaryEn: "Featured on 3+ major broadcasts (Saengsaeng Info, Today Live), upscale tteok-galbi in hanok setting.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+  {
+    id: 1362, grade: "green", region: "의정부", subregion: "자일동", category: "food", solo: true,
+    name: "서락원", nameEn: "Seo Rak Won", nameJa: "西楽苑", nameZh: "西乐园",
+    cuisine: "만두전골", cuisineEn: "Mandu Hotpot", cuisineJa: "マンドゥ鍋", cuisineZh: "馄饨火锅", rating: 4.0, image: "/img/?e=🍲",
+    summary: "생생정보, 장사의신 방송 출연. 얼큰한 육개장만두전골 전문점.",
+    summaryEn: "Broadcast on Saengsaeng Info & Business of Business, specialty in spicy yuk-gejang mandu hotpot.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+
+  // ───────── 가능동 ─────────
+  {
+    id: 1363, grade: "black", region: "의정부", subregion: "가능동", category: "food", solo: true,
+    name: "귀락국밥", nameEn: "Guillak Gukbap", nameJa: "亀楽国飯", nameZh: "龟乐国饭",
+    cuisine: "국밥/곰탕", cuisineEn: "Gukbap & Gomtang", cuisineJa: "クッパ・コムタン", cuisineZh: "汤饭·熊汤", rating: 4.6, image: "/img/?e=🍚",
+    summary: "가능동 노포. 네이버 평점 4.6점. 24시간 야식 선택지로 인기.",
+    summaryEn: "Long-established local favorite with 4.6-star Naver rating, popular 24-hour option.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  },
+
+  // ───────── 흥선동 ─────────
+  {
+    id: 1364, grade: "black", region: "의정부", subregion: "흥선동", category: "food", solo: true,
+    name: "우리나라", nameEn: "Urinara", nameJa: "私達の国", nameZh: "我们国家",
+    cuisine: "국밥/완자/냉면", cuisineEn: "Gukbap, Wanja & Naengmyeon", cuisineJa: "クッパ・完子・冷麺", cuisineZh: "汤饭·肉丸·冷面", rating: 4.2, image: "/img/?e=🍚",
+    summary: "흥선동 공업지역의 24시간 야식 식당. 네이버 평점 4.2점 이상.",
+    summaryEn: "24-hour eatery in Heungseon industrial area, serving diverse comfort foods.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] }
+  }
 ];
