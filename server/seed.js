@@ -29966,7 +29966,7 @@ export const SEED_RESTAURANTS = [
     summaryZh: "郡东咖啡屋。",
     summaryJa: "焼き運動のカフェの家。",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1915, grade: "black", region: "호매실동", category: "food", name: "카츠시안", nameEn: "Kacheusian", nameJa: "Kacheusian", nameZh: "Kacheusian",
+  { id: 1915, grade: "green", region: "호매실동", category: "food", name: "카츠시안", nameEn: "Kacheusian", nameJa: "Kacheusian", nameZh: "Kacheusian",
     cuisine: "돈까스", cuisineEn: "Donkkaseu (Korean pork cutlet)", cuisineJa: "Pork cutlet", cuisineZh: "Pork cutlet", image: "/img/kacheusian?e=🍛",
     summary: "호매실동에 있는 돈까스 집.",
     summaryEn: "A pork cutlet spot in Homaesil-dong.",
