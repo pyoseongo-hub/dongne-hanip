@@ -230,6 +230,15 @@ for (const chip of dongs) {
         regionOk: Boolean(chipGuess) && VALID_REGIONS.has(chipGuess),
         menus: [menu],
         link: it.link,
+        // 📍 좌표를 버리지 않고 남긴다 (2026-07-30 신설).
+        //   지역검색은 mapx·mapy를 늘 함께 주는데 지금까지 통째로 버렸다. 그래서
+        //   `REGION_COORDS`(동네 좌표)는 손으로만 채울 수 있었고 — 지금 346개뿐이다 —
+        //   좌표 없는 동네는 '내 위치'의 후보에서 빠진다. 중구만 해도 가게가 들어온
+        //   61개 동 가운데 52개가 좌표가 없었다. 여기서 남겨 두면
+        //   `add-region-coords.mjs`가 **가게들의 중앙값**으로 동네 좌표를 만든다.
+        //   단위는 1e-7도다(mapx=1269738937 → 126.9738937).
+        lat: it.mapy ? Number(it.mapy) / 1e7 : null,
+        lng: it.mapx ? Number(it.mapx) / 1e7 : null,
       });
       newHere++;
     }
