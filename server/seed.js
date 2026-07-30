@@ -28169,14 +28169,17 @@ export const SEED_RESTAURANTS = [
     summaryZh: "仁溪洞的 Cafe Jip。推荐这家店是因为它在博客上经常被提及。",
     summaryJa: "仁界洞にあるカフェハウス。ブログの言及が着実におすすめ。",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1712, grade: "green", region: "영화동", category: "food", name: "보영만두 북문본점", nameEn: "Boyeongmandu Bungmunbonjeom", nameJa: "Boyeongmandu Bungmunbonjeom", nameZh: "Boyeongmandu Bungmunbonjeom",
+  // 🔴 레드 근거 (2026-07-30): 실버 채널은 한 곳뿐이지만 저장된 영상 15개 중 10개가 이 가게다.
+  //    스발바르 저장고(40만) "수원 맛집 보영만두와 보용만두! 과연 어디가 진짜 원조일까?"
+  //    미미식가(2만) "50년 동안 줄서서 먹는 수원 매운쫄면 맛집 보영만두" · 임해장(3만) 외 7곳.
+  //    유튜브 언급 1,372건(문턱 1,000) · 블로그 808건 · 상호비율 100% · 특이도 0.29.
+  //    ⚠️ ytCount는 이름이 흔하면 부풀려지는 값이라 단독으로 믿지 않는 것이 규칙인데,
+  //       여기는 상호비율 100%에 영상 제목이 전부 실제 이 가게라 부풀림이 아니다.
+  //    ⚠️ 번역은 지웠다 — 옛 문구를 옮긴 데다 summaryJa가 영화동을 "映画館"(영화관)으로 옮겨 놨었다.
+  { id: 1712, grade: "red", region: "영화동", category: "food", name: "보영만두 북문본점", nameEn: "Boyeongmandu Bungmunbonjeom", nameJa: "Boyeongmandu Bungmunbonjeom", nameZh: "Boyeongmandu Bungmunbonjeom",
     cuisine: "만두", cuisineEn: "Mandu (Korean dumplings)", cuisineJa: "Dumplings", cuisineZh: "Dumplings", image: "/img/boyeongmandu-bungmunbonjeo?e=🥟",
-    summary: "영화동에 있는 만두 집. 블로그 언급이 꾸준해 추천.",
-    summaryEn: "A dumplings spot in Yeonghwa-dong. Recommended — it comes up steadily in Korean blogs.",
-    summaryVi: "Một quán há cảo ở Yeonghwa-dong. Được đề xuất vì quán này liên tục được nhắc đến trên các blog.",
-    summaryZhTW: "位於靈化洞的餃子店。推薦理由是經常在部落格上被提及。",
-    summaryZh: "位于灵化洞的一家饺子店。推荐理由是经常在博客上被提及。",
-    summaryJa: "映画館の餃子の家。ブログの言及が着実におすすめ。",
+    summary: "1977년 북문에서 시작한 수원 분식 노포. 매운쫄면과 군만두를 같이 시키는 것이 이 집 방식이고, 구독자 40만 채널을 비롯해 유튜브 열 곳이 이 집을 따로 다뤘다. 수원화성 장안문을 보고 나서 한 끼라면 여기를 강력추천.",
+    summaryEn: "A Suwon bunsik institution that opened by the North Gate in 1977. Spicy jjolmyeon with fried mandu is the order here; ten YouTube channels — one with 400,000 subscribers — have covered it by name.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
   { id: 1713, grade: "green", region: "금곡동", category: "dessert", name: "민유", nameEn: "Minyu", nameJa: "Minyu", nameZh: "Minyu",
     cuisine: "카페", cuisineEn: "Cafe", cuisineJa: "Cafe", cuisineZh: "Cafe", image: "/img/minyu?e=☕",
