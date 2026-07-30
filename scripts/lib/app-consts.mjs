@@ -34,6 +34,9 @@ const src = fs.readFileSync(APP_JSX, "utf8");
 export const GENRE_RE = pluck(src, "GENRE_RE");
 export const REGION_TREE = pluck(src, "REGION_TREE");
 export const CATEGORY_ROWS = pluck(src, "CATEGORY_ROWS");
+// 동네 이름의 다른 언어 표기. 번역 스크립트가 **동 이름을 번역기에 맡기지 않으려고** 쓴다
+// (2026-07-30 — 구글이 영화동을 「映画館」, 구운동을 「運動」으로 옮겨 놨다).
+export const REGION_LABELS = pluck(src, "REGION_LABELS");
 
 /** 앱의 동네 칩(=region에 쓸 수 있는 값) 전체 목록 */
 export const VALID_REGIONS = new Set(

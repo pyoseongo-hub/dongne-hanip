@@ -22,7 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs } from "./lib/app-consts.mjs";
+import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs, REGION_LABELS } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -165,6 +165,32 @@ add(blocking, "B6", "cuisine이 비어 있다",
     scope.filter((r) => (r.category || "food") !== "market")
       .filter((r) => !measured.has(r.id))
       .map((r) => `${r.id} ${r.region} ${r.name} (${r.grade})`));
+}
+
+// W10. 🌐 **번역문이 동네 이름을 제 맘대로 옮겼다** (2026-07-30 신설. 실제로 절반쯤이 그랬다).
+//
+//   구글 번역은 한자 지명을 **뜻으로 풀어 버린다.** 수원·서울 곳들을 훑어보니:
+//     · 영화동 → 「映画館」(영화관!)   · 구운동 → 「運動」(운동!)
+//     · 파장동 → 「波長洞」(파장)      · 중동   → 「中東」(중동 지역!)
+//     · 권선동 → ja「巻線洞」 zh「观善洞」 (진짜는 勸善洞 — 둘 다 틀리고 서로 다르다)
+//   맞은 것도 있지만(新堂洞·松竹洞) **어느 쪽이 맞는지 확인할 자료가 없다.**
+//
+//   이제 `scripts/translate.mjs`가 동 이름을 `notranslate`로 감싸 **로마자 그대로** 남긴다.
+//   그러니 앞으로 나오는 번역문에는 로마자 동 이름이 들어 있어야 한다 — 없으면 옛것이거나
+//   보호가 안 먹은 것이다. 등급을 건드리지 않으므로 경고로 둔다.
+//   ⚠️ 한국어 소개글에 동 이름이 없는 곳은 검사 대상이 아니다(진미통닭처럼 손으로 쓴 문장).
+{
+  const bare = (s) => String(s || "").replace(/\(.*?\)/g, "").trim();
+  const LANGS = [["ja", "summaryJa"], ["zh", "summaryZh"], ["zhTW", "summaryZhTW"], ["vi", "summaryVi"]];
+  const bad = [];
+  for (const r of scope) {
+    const ko = bare(r.region);
+    const en = bare((REGION_LABELS.en || {})[r.region]);
+    if (!ko || !en || !r.summary || !r.summary.includes(ko)) continue;
+    const gone = LANGS.filter(([, f]) => r[f] && !r[f].includes(en)).map(([c]) => c);
+    if (gone.length) bad.push(`${r.id} ${r.region} ${r.name} — ${gone.join(", ")}에 "${en}"이 없다`);
+  }
+  add(warning, "W10", "번역문이 동네 이름을 제 맘대로 옮겼다 (다시 번역해야 한다)", bad);
 }
 
 // W9. 📺 **레드 후보인데 유튜브를 한 번도 안 봤다** (2026-07-28 신설. 사용자가 또 짚어 줬다).
