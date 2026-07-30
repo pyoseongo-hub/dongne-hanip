@@ -3267,7 +3267,7 @@ function MenuTile({ item, lang, onOpen }) {
     <button onClick={() => onOpen(item)} className="shrink-0 text-left" style={{ width: 128 }}>
       {/* 눌러서 리뷰를 보는 타일임을 알리는 시각 요소: 그림자 + 우상단 › 화살표 + 💬 언급 수 배지 */}
       <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}`, boxShadow: "0 2px 8px rgba(23,23,26,0.12)" }}>
-        <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         <div className="absolute flex items-center justify-center" style={{ top: 6, right: 6, width: 20, height: 20, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 12, lineHeight: 1 }}>›</div>
         <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "var(--overlay)" }}>
           <span style={{ fontSize: 9 }}>💬</span>
@@ -3513,7 +3513,7 @@ function MenuRow({ item, lang, onOpen }) {
       </div>
       {hasPhoto ? (
         <div className="relative shrink-0" style={{ width: 84, height: 84, borderRadius: 14, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
-          <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="absolute flex items-center justify-center" style={{ bottom: 5, right: 5, width: 18, height: 18, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 11, lineHeight: 1 }}>›</div>
         </div>
       ) : (
@@ -3543,7 +3543,7 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
         <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 16 }} />
         {/* 이모지 픽토그램이면 큰 이미지 칸을 통째로 숨긴다 — 글 중심의 깔끔한 팝업 */}
         {!isPictogram(item.image) && (
-          <img src={item.image} alt={name} style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
+          <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
         )}
         <p style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 2 }}>{restaurantName}</p>
         <div className="flex items-center" style={{ gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
@@ -3593,6 +3593,19 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 // 사진을 자르지 않고 16:9 틀에 통째로 담는다. 남는 공간은 같은 사진을
 // 흐리게 깔아 자연스럽게 채운다 (썸네일 시안 3번 — 사용자 결정).
 // attribution: Google 지도 실제 사진일 때 촬영자 표기 (Google Places 이용 약관 요구사항).
+// 🖼️ 카드·상세 화면의 사진 틀.
+//
+// 🚨 **여기에 지연 로딩이 없어서 앱이 멈췄다** (2026-07-31, 사용자가 화면을 보내 주셨다).
+//    이 컴포넌트는 목록 카드마다 하나씩 쓰인다. 그런데 '전국'을 고르면 앱이 걸러진 목록을
+//    통째로 그리므로(`list.map`) **카드 6,405장**이 한 번에 만들어진다.
+//    지연 로딩이 없으면 그 순간 사진 요청 **6,405개**가 한꺼번에 나간다 —
+//    저장된 사진이 5,800곳 · 평균 339KB이니 **1.9GB 어치**를 동시에 부르는 셈이다.
+//    API 응답(압축 687KB)은 이것에 비하면 아무것도 아니다.
+//
+//    ⚠️ 아래 `<img>`가 두 개라서 요청도 두 배일 것 같지만 **아니다.** 둘의 src가 같아서
+//       브라우저가 한 번만 받아 재사용한다. 대신 **그리는 비용은 두 배**다 —
+//       흐린 배경 쪽은 blur(14px) 필터가 걸려 있어 장당 합성 비용이 크다.
+//       지연 로딩을 걸면 화면 밖 카드는 받지도 그리지도 않으므로 둘 다 해결된다.
 function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
   // attributionPos "top": 상세 화면처럼 사진 아래쪽에 다른 요소(제목 카드)가 겹칠 때
   // 촬영자 표기를 사진 위쪽으로 올려 가려지지 않게 한다.
@@ -3600,8 +3613,9 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
   const posStyle = attributionPos === "top" ? { top: 21, right: 58 } : { bottom: 5 };
   return (
     <div className="relative" style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
-      <img src={src} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
-      <img src={src} alt={alt} style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+      {/* loading="lazy" — 화면에 가까워질 때만 받는다. decoding="async" — 해독이 스크롤을 막지 않게. */}
+      <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
+      <img src={src} alt={alt} loading="lazy" decoding="async" style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       {attribution && (
         <span style={{ position: "absolute", right: 6, ...posStyle, fontSize: 9, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
           📷 {attribution.name || "Google"}

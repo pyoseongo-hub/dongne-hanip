@@ -42,7 +42,25 @@ const PORT = process.env.PORT || 3000;
 //   gzip을 켜면 같은 내용이 **586 KB**로 줄어든다 — 4배 차이. 브라우저가 알아서 풀어 준다.
 app.use(compression());
 
-app.use(express.static(path.join(__dirname, "..", "public")));
+// 🖼️ **사진은 오래 캐시한다** (2026-07-31).
+//   `/photos/1712.jpg`의 내용은 바뀌지 않는다 — **id를 재사용하지 않기 때문이다**
+//   (CLAUDE.md 🔀 규칙. 지우고 물려주면 남의 집 사진이 뜬다). 그래서 한 번 받은 사진은
+//   다시 받을 이유가 없다. 스크롤을 오르내리거나 다음 날 다시 열어도 그대로 쓴다.
+//   사진이 5,815장 · 평균 339KB이라 이 한 줄이 재방문 트래픽의 대부분을 없앤다.
+//   ⚠️ 사진을 **바꿔야 하면 파일 이름을 바꾼다**(예: 1712-2.jpg). 같은 이름으로 덮어쓰면
+//      이미 받아 간 사람에게는 1년 동안 옛 사진이 보인다.
+const YEAR = 365 * 24 * 60 * 60;
+app.use("/photos", express.static(path.join(__dirname, "..", "public", "photos"), {
+  maxAge: YEAR * 1000,
+  immutable: true,
+}));
+
+// 나머지 정적 파일(app.js·index.html·로고)은 **매번 확인**한다. 배포하면 곧바로 반영돼야 한다.
+//   ETag가 같으면 304만 오가므로 실제 전송량은 거의 0이다.
+app.use(express.static(path.join(__dirname, "..", "public"), {
+  etag: true,
+  setHeaders: (res) => res.setHeader("Cache-Control", "no-cache"),
+}));
 
 // 자리표시 이미지: 외부 사진 대신 서버가 직접 그리는 파스텔 그림 (저작권 안전).
 // 예: /img/gamjatang1?e=🍲 → 씨앗값으로 색을 정하고 이모지를 가운데 그린다.
@@ -324,6 +342,12 @@ app.get("/api/restaurants", async (req, res) => {
     const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
     // ?lang=ja → 일본어 소개글만 보낸다(위 slimForList 주석 참고). 없으면 전부 보낸다.
     const restaurants = full.map((r) => slimForList(r, req.query.lang));
+    // 🔁 **재방문에는 다시 받지 않게 한다** (2026-07-31).
+    //   express가 ETag는 붙여 주는데 Cache-Control이 없어서 브라우저가 그냥 다시 받았다.
+    //   `no-cache`는 '캐시 금지'가 아니라 **'쓰기 전에 물어보라'**는 뜻이다 —
+    //   내용이 그대로면 304만 오가고 본문(압축 687KB)은 전송되지 않는다.
+    //   ⚠️ max-age를 주면 안 된다. 등급·언급 수가 매일 갱신되는데 옛 값이 그대로 남는다.
+    res.setHeader("Cache-Control", "no-cache");
     res.json({
       restaurants,
       // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
