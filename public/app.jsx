@@ -479,6 +479,9 @@ const REGION_COORDS = {
   팔판동: { lat: 37.5831, lng: 126.9813 },
   가회동: { lat: 37.5810, lng: 126.9846 },
   이화동: { lat: 37.5781, lng: 127.0079 },
+  // 수원시 동네 좌표 — 발굴 결과(네이버 지역검색)의 가게 좌표 중앙값. add-region-coords.mjs (2026-07-30)
+  팔달로2가: { lat: 37.2784, lng: 127.0166 },
+  구천동: { lat: 37.2746, lng: 127.0181 },
 };
 
 function nearestRegion(lat, lng) {
