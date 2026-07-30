@@ -127,7 +127,32 @@ jobs:
             for i in 1 2 3 4 5; do
               if git push origin "HEAD:$BR"; then exit 0; fi
               echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
-              git pull --rebase origin "$BR"
+              # 🔀 rebase는 **같은 파일을 양쪽이 고쳤을 때는 못 푼다** (2026-07-30에 당했다).
+              #    수원시 발굴 두 개가 겹쳐 돌다가 candidates-수원시.json이 충돌해 여기서
+              #    그대로 죽었다 — 검색은 다 해 놓고 결과만 버린 셈이다. 바로 위 주석이
+              #    걱정한 사고가 '푸시 거절'이 아니라 '내용 충돌'로 다시 온 것이다.
+              #    후보 파일은 덩어리가 아니라 **목록**이라 합치면 된다: 우리 것을 옆에 빼 두고
+              #    원격 것을 받은 뒤 merge-candidates.mjs로 union한다.
+              if ! git pull --rebase origin "$BR"; then
+                echo "내용이 충돌했다 — 후보 목록을 합쳐서 다시 얹는다"
+                mkdir -p /tmp/ours
+                for f in data/candidates-*.json; do
+                  git show ":3:$f" > "/tmp/ours/$(basename "$f")" 2>/dev/null \
+                    || cp "$f" "/tmp/ours/$(basename "$f")" 2>/dev/null || true
+                done
+                git rebase --abort || true
+                git reset --hard "origin/$BR"
+                for f in /tmp/ours/*.json; do
+                  b=$(basename "$f")
+                  if [ -f "data/$b" ]; then
+                    node scripts/merge-candidates.mjs --old "data/$b" --new "$f" --out "data/$b"
+                  else
+                    cp "$f" "data/$b"
+                  fi
+                done
+                git add data/candidates-*.json
+                git diff --cached --quiet || git commit -m "${{ github.event.inputs.city }} 후보 발굴 — 겹친 실행 결과를 합쳤다 ($(date -u +%Y-%m-%d))"
+              fi
               sleep $((i * 5))
             done
             echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
