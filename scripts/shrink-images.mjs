@@ -13,7 +13,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
+// ⚠️ **sharp는 이 저장소의 의존성이 아니다.** 서버는 안 쓰고, 이 스크립트만 쓴다.
+//    2026-07-31에 `npm i sharp`로 설치했다가 package.json의 dependencies에 박혀 커밋됐고,
+//    **Render 배포가 깨졌다**(네이티브 모듈이라 빌드에서 실패한다). 앱이 통째로 안 열렸다.
+//    → 쓸 때만 `npm i sharp` 하고, 끝나면 package.json에 남지 않았는지 확인할 것.
+let sharp;
+try {
+  sharp = (await import("sharp")).default;
+} catch {
+  console.error("❌ sharp가 없습니다. 이 스크립트를 돌릴 때만 잠깐 설치하세요:");
+  console.error("     npm i sharp --no-save");
+  console.error("   ⚠️ --no-save 를 꼭 붙이세요. package.json에 들어가면 배포가 깨집니다.");
+  process.exit(1);
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUB = path.join(__dirname, "..", "public");
