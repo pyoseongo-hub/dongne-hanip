@@ -175,6 +175,24 @@ for (const r of SEED_RESTAURANTS.filter(Boolean)) known.set(norm(r.name), r);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const found = new Map(); // norm(name) → 후보
+
+// 📍 **좌표는 등록된 곳까지 전부 남긴다** (2026-07-30 신설).
+//   후보(`found`)는 아직 seed에 없는 곳만 모은다 — 당연하다, 등록할 것을 고르는 목록이니까.
+//   그런데 `add-region-coords.mjs`가 동네 좌표를 만들 때도 그 목록만 쓰다 보니
+//   **이미 다 등록한 동네는 좌표를 못 채웠다.** 종로구는 26개 동에 가게가 378곳이나
+//   등록돼 있는데 후보가 3곳도 안 남아 미뤄졌다. 재료가 없는 게 아니라 버린 것이다.
+//   → 지역검색이 돌려준 좌표는 **등록 여부와 무관하게** 여기에 쌓는다.
+//     같은 가게가 메뉴·정렬마다 다시 나오므로 상호로 한 번만 센다.
+const coordPoints = new Map(); // region → Map(norm(name) → [lat, lng])
+const notePoint = (region, name, it) => {
+  if (!region || !VALID_REGIONS.has(region) || !it.mapy || !it.mapx) return;
+  const lat = Number(it.mapy) / 1e7;
+  const lng = Number(it.mapx) / 1e7;
+  if (!(lat > 33 && lat < 39.5 && lng > 124 && lng < 132)) return; // 한반도 밖 = 좌표계 이상
+  if (!coordPoints.has(region)) coordPoints.set(region, new Map());
+  coordPoints.get(region).set(norm(name), [Number(lat.toFixed(6)), Number(lng.toFixed(6))]);
+};
+
 let queries = 0, errors = 0;
 
 // 🔁 한 검색어를 **두 정렬로** 훑는다. 지역검색은 한 번에 5곳까지만 주는데,
@@ -216,8 +234,10 @@ for (const chip of dongs) {
       // 이 도시 밖의 결과는 버린다 (같은 상호가 다른 도시에 있는 경우를 막는다)
       if (!it.address.includes(CITY)) continue;
       const key = norm(it.name);
-      if (known.has(key)) continue; // 이미 등록됨
       const chipGuess = chipFromAddress(it.address);
+      // 좌표는 등록된 곳까지 남긴다 — 아래 `continue`보다 **먼저** 적어야 한다.
+      notePoint(chipGuess, it.name, it);
+      if (known.has(key)) continue; // 이미 등록됨 (후보로는 안 쓴다)
       const prev = found.get(key);
       if (prev) { if (!prev.menus.includes(menu)) prev.menus.push(menu); continue; }
       found.set(key, {
@@ -249,6 +269,13 @@ for (const chip of dongs) {
 
 let list = [...found.values()];
 
+// 📍 이번 회차에 본 좌표를 파일에 담을 꼴로 만든다 — `{ 동네: [[lat,lng], …] }`.
+//   후보와 마찬가지로 **먼젓번 회차 것을 이어붙인다**(아래에서 합친다). 회차를 나눠 도는데
+//   덮어쓰면 앞 회차 동네의 좌표가 사라진다 — 후보에서 이미 당한 구멍이다.
+const pointsOut = {};
+for (const [region, m] of coordPoints) pointsOut[region] = [...m.values()];
+const pointCount = Object.values(pointsOut).reduce((s, a) => s + a.length, 0);
+
 // ♻️ **먼젓번 회차가 긁어 둔 후보를 이어붙인다** (2026-07-28 신설. 서울을 열며 드러난 구멍).
 //
 //   위의 시간 예산(--max-minutes)은 "절반이라도 남기자"고 만든 것인데, 정작 **다음 회차가
@@ -271,6 +298,15 @@ if (fs.existsSync(OUT)) {
       list = [...list, ...carried];
       console.log(`\n♻️ 먼젓번 회차 후보 ${carried.length}곳을 이어붙였다 (${prev.at || "시각 모름"} 실행분)`);
     }
+    // 좌표도 같이 이어붙인다. 열쇠가 상호가 아니라 좌표 자체이므로 값으로 겹침을 지운다.
+    let carriedPts = 0;
+    for (const [region, arr] of Object.entries(prev.coordPoints || {})) {
+      if (!Array.isArray(arr)) continue;
+      const have = new Set((pointsOut[region] || []).map((p) => `${p[0]},${p[1]}`));
+      const add = arr.filter((p) => Array.isArray(p) && !have.has(`${p[0]},${p[1]}`));
+      if (add.length) { pointsOut[region] = [...(pointsOut[region] || []), ...add]; carriedPts += add.length; }
+    }
+    if (carriedPts) console.log(`♻️ 먼젓번 회차 좌표 ${carriedPts}개도 이어붙였다`);
   } catch (e) {
     console.log(`\n⚠️ 먼젓번 후보 파일을 읽지 못해 이번 것만 씁니다 — ${e.message}`);
   }
@@ -358,7 +394,7 @@ list.forEach((c) => { c.franchise = isFranchise(c); });
 //    지역검색으로 몇 시간 긁은 것이 통째로 날아간다. 언급 수는 없어도 후보 목록은 쓸모가 있다
 //    (등록한 뒤 regrade가 어차피 다시 잰다). 아래에서 측정이 끝나면 같은 파일에 덮어쓴다.
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify({ city: CITY, at: new Date().toISOString(), candidates: list }, null, 2));
+fs.writeFileSync(OUT, JSON.stringify({ city: CITY, at: new Date().toISOString(), candidates: list, coordPoints: pointsOut }, null, 2));
 console.log(`\n💾 블로그 측정 전 중간 저장 — ${list.length}곳 (${OUT})`);
 
 // 블로그 언급 수까지 재서 정렬 — 위에서부터 2차 확인하면 된다.
@@ -422,7 +458,7 @@ if (WITH_BLOG) {
 }
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify({ city: CITY, at: new Date().toISOString(), candidates: list }, null, 2));
+fs.writeFileSync(OUT, JSON.stringify({ city: CITY, at: new Date().toISOString(), candidates: list, coordPoints: pointsOut }, null, 2));
 
 // ── 결과 ─────────────────────────────────────────────────────────────────────
 console.log(`\n검색 ${queries}번 (실패 ${errors}번) → 음식·카페 후보 ${list.length}곳, 업종 불일치로 버림 ${dropped.length}곳`);

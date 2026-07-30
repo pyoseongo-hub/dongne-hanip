@@ -77,13 +77,35 @@ const cand = raw.candidates || [];
 // 2026-07-30 이전에 만든 후보 파일에는 좌표가 없다(그때는 버렸다). 그런 파일은
 // 여기서 0곳이 나오므로 "다시 발굴하라"고 알려 준다 — 조용히 아무 것도 안 하면 안 된다.
 const KOREA = (c) => c.lat > 33 && c.lat < 39.5 && c.lng > 124 && c.lng < 132;
-const usable = cand.filter(
+// ① 아직 등록 안 한 후보의 좌표
+const fromCandidates = cand.filter(
   (c) => c && c.regionOk && VALID_REGIONS.has(c.region) && Number.isFinite(c.lat) && Number.isFinite(c.lng),
 );
+// ② 발굴하며 본 **모든** 가게의 좌표 (등록된 곳까지 — `coordPoints`)
+//   이게 없으면 **이미 다 등록한 동네는 영원히 좌표를 못 받는다.** 후보가 안 남기 때문이다.
+//   종로구 26개 동(가게 378곳)이 딱 그래서 미뤄져 있었다 — 재료가 없는 게 아니라 버린 것이었다.
+const fromPoints = [];
+for (const [region, arr] of Object.entries(raw.coordPoints || {})) {
+  if (!VALID_REGIONS.has(region) || !Array.isArray(arr)) continue;
+  for (const p of arr) {
+    if (Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])) {
+      fromPoints.push({ region, lat: p[0], lng: p[1], name: `${region} 가게` });
+    }
+  }
+}
+// 같은 가게가 양쪽에 다 있을 수 있다 — 좌표가 같으면 한 번만 센다.
+const seenPt = new Set();
+const usable = [...fromPoints, ...fromCandidates].filter((c) => {
+  const k = `${c.region}|${c.lat.toFixed(5)},${c.lng.toFixed(5)}`;
+  if (seenPt.has(k)) return false;
+  seenPt.add(k);
+  return true;
+});
 const outside = usable.filter((c) => !KOREA(c));
 const points = usable.filter(KOREA);
 
-console.log(`\n📍 ${CITY} 동네 좌표 — 후보 ${cand.length}곳 중 좌표를 가진 곳 ${usable.length}곳`);
+console.log(`\n📍 ${CITY} 동네 좌표 — 쓸 수 있는 좌표 ${usable.length}개`);
+console.log(`   (등록된 곳까지 포함 ${fromPoints.length}개 · 아직 후보인 곳 ${fromCandidates.length}개 · 겹침 제거 뒤 ${usable.length}개)`);
 if (raw.at) console.log(`   (발굴 시각 ${raw.at})`);
 
 if (!usable.length) {
