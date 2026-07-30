@@ -337,18 +337,39 @@ app.get("/api/restaurants/:id", async (req, res) => {
 // 식당 목록 전체: GET /api/restaurants
 // 첫 호출은 식당마다 블로그·유튜브 검색을 실행하므로 몇 초 걸릴 수 있지만,
 // 이후 24시간은 캐시된 결과를 재사용해 즉시 응답한다.
+// ⚡ **만든 목록을 들고 있는다** (2026-07-31 신설).
+//
+//   그전에는 손님이 올 때마다 6,405곳을 **처음부터 다시 조립**했다 —
+//   enrichRestaurant를 6,405번 돌리고, 언어별로 잘라 내고, 3.9MB짜리 JSON을 만든다.
+//   이 컴퓨터에서 0.16초인데 Render의 공유 CPU에서는 몇 배가 걸리고, **손님 수만큼 반복**된다.
+//
+//   평상시(BLOG_LIVE·YOUTUBE_LIVE 꺼짐)에는 그 결과가 **언제 만들어도 똑같다** —
+//   블로그·유튜브·사진을 전부 저장 파일에서 읽고, 그 파일은 실행 중에 바뀌지 않는다
+//   (갱신은 GitHub Actions가 하고, 그러면 배포가 다시 돼서 프로세스가 새로 뜬다).
+//   그래서 한 번 만들어 두고 그대로 내보낸다. 두 번째 손님부터는 조립 비용이 0이다.
+//
+//   ⚠️ 실시간 검색을 켠 경우(BLOG_LIVE=1 등)에는 캐시하지 않는다 — 매번 달라져야 한다.
+const LIST_CACHE = new Map(); // lang → 이미 만들어 둔 JSON 문자열
+const CACHEABLE = !BLOG_LIVE && !YOUTUBE_LIVE;
+
 app.get("/api/restaurants", async (req, res) => {
   try {
-    const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
-    // ?lang=ja → 일본어 소개글만 보낸다(위 slimForList 주석 참고). 없으면 전부 보낸다.
-    const restaurants = full.map((r) => slimForList(r, req.query.lang));
     // 🔁 **재방문에는 다시 받지 않게 한다** (2026-07-31).
     //   express가 ETag는 붙여 주는데 Cache-Control이 없어서 브라우저가 그냥 다시 받았다.
     //   `no-cache`는 '캐시 금지'가 아니라 **'쓰기 전에 물어보라'**는 뜻이다 —
     //   내용이 그대로면 304만 오가고 본문(압축 687KB)은 전송되지 않는다.
     //   ⚠️ max-age를 주면 안 된다. 등급·언급 수가 매일 갱신되는데 옛 값이 그대로 남는다.
     res.setHeader("Cache-Control", "no-cache");
-    res.json({
+
+    const lang = String(req.query.lang || "");
+    if (CACHEABLE && LIST_CACHE.has(lang)) {
+      return res.type("application/json").send(LIST_CACHE.get(lang));
+    }
+
+    const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
+    // ?lang=ja → 일본어 소개글만 보낸다(위 slimForList 주석 참고). 없으면 전부 보낸다.
+    const restaurants = full.map((r) => slimForList(r, lang));
+    const body = JSON.stringify({
       restaurants,
       // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
       // 예시 데이터 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
@@ -358,6 +379,8 @@ app.get("/api/restaurants", async (req, res) => {
         youtube: full.some((r) => r.live.youtube),
       },
     });
+    if (CACHEABLE) LIST_CACHE.set(lang, body);
+    res.type("application/json").send(body);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: String(err.message || err) });
