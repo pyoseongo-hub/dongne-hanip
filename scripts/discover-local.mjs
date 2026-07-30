@@ -156,16 +156,73 @@ const searchDong = (chip) => {
   const bare = chip.replace(/\(.*\)$/, "");
   return /동$|가$|읍$|면$|리$/.test(bare) ? bare : `${bare}동`;
 };
-/** 지번 주소에서 법정동을 뽑아 **앱 칩 이름으로** 되돌린다. 못 맞추면 null.
+/** 지번 주소에서 법정동 낱말을 **자리로** 뽑는다.
+ *
+ *  🚨 왜 '자리'인가 (2026-07-30에 중구에서 드러났다):
+ *    예전에는 주소 문자열 **어디든** 칩 이름이 있으면 그 동네로 정했다. 그런데 네이버가
+ *    주는 주소에는 **건물·지점 이름이 뒤에 붙는다** — 그래서 이런 일이 벌어졌다:
+ *      · "중구 을지로2가 199-40 **명동**아르누보센텀" → 을지로2가인데 **명동**으로
+ *      · "중구 남대문로4가 17-23 코트야드 … **명동** 호텔" → 남대문로4가인데 **명동**으로
+ *      · "종로구 통의동 … **효자동**초밥" → 통의동인데 **효자동**으로
+ *    CLAUDE.md는 "도로명으로 추측하지 말고 지번을 본다"고 적어 뒀는데, 정작 기계는
+ *    지번 뒤에 붙은 **상호까지 읽고** 있었다. 상호가 동네를 정하면 안 된다.
+ *
+ *  지번 주소 꼴은 `시도 시군구 [구] 법정동 번지…`로 일정하다. 그래서 앞에서부터
+ *  시·도·군·구로 끝나는 토큰을 건너뛰고 **그 다음 한 토큰만** 법정동으로 본다. */
+const dongFromJibun = (addr) => {
+  const parts = (addr || "").trim().split(/\s+/);
+  let i = 0;
+  while (i < parts.length && /(특별시|광역시|특별자치시|특별자치도|도|시|군|구)$/.test(parts[i])) i++;
+  return parts[i] || null;
+};
+
+/** 지번에서 뽑은 법정동을 **앱 칩 이름으로** 되돌린다. 못 맞추면 null.
  *  ⚠️ `dongs`(이번 회차가 도는 동네)가 아니라 **그 구의 동네 전체**로 맞춘다.
  *     "청운동 칼국수"로 검색해도 옆 동네 가게가 섞여 나오는데, 이번 회차가 맡은
  *     동네만 놓고 맞추면 그런 곳이 전부 '동네 모름'으로 버려진다. */
+// 🗺️ **대표 칩으로 묶어 온 법정동** — 지금 화면이 이렇게 돼 있으니 그대로 지킨다.
+//
+//   중구는 관광객이 아는 이름으로 '명동·남산·필동·장충동' 칩을 오래 써 왔고, 등록된
+//   187곳이 거기 들어 있다. 그런데 2026-07-28에 서울 법정동 467개를 기계로 등록하면서
+//   명동1가·명동2가·남산동1~3가·필동1~3가·장충동1가·2가 칩이 **함께 생겼다.**
+//   그래서 지금은 같은 동네를 가리키는 칩이 두 벌이다.
+//
+//   ⚠️ 여기서 묶기를 풀면 새로 넣는 가게는 명동1가·명동2가로 가고 **이미 등록된 187곳은
+//      명동에 남아** 한 동네가 칩 세 개로 쪼개진다. 그건 지금보다 나쁘다.
+//      어느 쪽으로 통일할지는 **사람이 정할 일**이라(docs/HANDOFF.md에 숫자를 적어 뒀다)
+//      정해질 때까지는 **오늘 화면 그대로** 대표 칩으로 묶는다.
+const CHIP_ALIAS = {
+  중구: {
+    명동1가: "명동", 명동2가: "명동",
+    남산동1가: "남산", 남산동2가: "남산", 남산동3가: "남산",
+    필동1가: "필동", 필동2가: "필동", 필동3가: "필동",
+    장충동1가: "장충동", 장충동2가: "장충동",
+  },
+};
+
+let collapsed = 0; // 법정동을 대표 칩으로 접어 넣은 횟수 (아래에서 요약에 적는다)
 const chipFromAddress = (addr) => {
-  for (const chip of cityDongs(CITY)) {
+  const token = dongFromJibun(addr);
+  if (!token) return null;
+  const chips = cityDongs(CITY);
+  // ⓪ 대표 칩으로 묶어 온 법정동은 그 칩으로 (오늘 화면을 그대로 지킨다)
+  const alias = (CHIP_ALIAS[CITY] || {})[token];
+  if (alias && chips.includes(alias)) { collapsed++; return alias; }
+  // ① 법정동 이름과 **정확히 같은** 칩
+  for (const chip of chips) if (searchDong(chip) === token) return chip;
+  // ② 없으면 그 법정동을 품는 **대표 칩**으로 접는다.
+  //    중구에는 법정동 '명동'이 없다 — 실제 법정동은 명동1가·명동2가인데 칩으로는
+  //    관광객이 아는 '명동'을 오래 써 왔다. 남산·필동·장충동도 같다. 여기서 접지 않으면
+  //    그 가게들이 통째로 '동네 모름'이 되므로, 접되 **몇 곳을 접었는지 세어 알린다.**
+  //    ⚠️ 이 접기가 있는 한 명동1가·명동2가 같은 칩은 **영원히 빈 칸**이다.
+  //       칩 구조를 어떻게 할지는 사람이 정할 일이다(docs/HANDOFF.md 참고).
+  let best = null;
+  for (const chip of chips) {
     const bare = searchDong(chip);
-    if (addr.includes(` ${bare}`) || addr.includes(`${CITY} ${bare}`)) return chip;
+    if (token.startsWith(bare) && (!best || bare.length > searchDong(best).length)) best = chip;
   }
-  return null;
+  if (best) collapsed++;
+  return best;
 };
 
 // 이미 등록된 곳 — 상호를 공백·괄호 없이 눌러서 비교한다.
@@ -468,6 +525,20 @@ if (stoppedAt) {
   console.log(`⏱️ **시간 예산(${MAX_MINUTES}분)을 넘겨 '${stoppedAt}'부터 ${left.length}개 동네를 못 돌았습니다.**`);
   console.log(`   다음 회차에 --menus 를 그대로 두고 다시 돌리면 됩니다 (이미 등록한 곳은 건너뜁니다).`);
   console.log(`   못 돈 동네: ${left.join(", ")}\n`);
+}
+
+// 🔎 법정동을 대표 칩으로 접어 넣은 것을 **반드시 알린다** (2026-07-30 신설).
+//    접힌 곳이 있다는 말은 그 법정동 칩이 화면에서 **영원히 빈 칸**이라는 뜻이다.
+//    중구 2회차에서 402곳(17.8%)이 이렇게 접혔는데 아무 표시가 없어, 커버리지 지도가
+//    명동1가·명동2가를 '빈 동네'로 계속 짚고 있었다 — 아무리 검색해도 안 채워지는 칸이다.
+if (collapsed) {
+  const folded = {};
+  for (const c of list) if (c.region && searchDong(c.region) !== dongFromJibun(c.address)) {
+    folded[c.region] = (folded[c.region] || 0) + 1;
+  }
+  console.log(`🔀 법정동을 대표 칩으로 접어 넣은 곳 ${Object.values(folded).reduce((s, n) => s + n, 0)}곳`);
+  Object.entries(folded).sort((a, b) => b[1] - a[1]).forEach(([chip, n]) => console.log(`      · ${chip} ← ${n}곳`));
+  console.log(`   ⚠️ 접힌 법정동 칩은 화면에서 영원히 빈 칸이다. 칩 구조를 사람이 정해야 한다.\n`);
 }
 
 const noRegion = list.filter((c) => !c.regionOk);
