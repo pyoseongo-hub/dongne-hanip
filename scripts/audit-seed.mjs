@@ -181,14 +181,22 @@ add(blocking, "B6", "cuisine이 비어 있다",
 //   ⚠️ 한국어 소개글에 동 이름이 없는 곳은 검사 대상이 아니다(진미통닭처럼 손으로 쓴 문장).
 {
   const bare = (s) => String(s || "").replace(/\(.*?\)/g, "").trim();
-  const LANGS = [["ja", "summaryJa"], ["zh", "summaryZh"], ["zhTW", "summaryZhTW"], ["vi", "summaryVi"]];
+  // 그 언어에서 이 동네를 뭐라고 적어야 하나 — 검증된 한자가 있으면 그것, 없으면 로마자.
+  //   (translate.mjs의 regionLabelFor와 **같은 규칙**이어야 한다. 한쪽만 고치면 검사가 거짓말을 한다.)
+  const wantLabel = (region, key) =>
+    bare((REGION_LABELS[key] || {})[region] || (REGION_LABELS.en || {})[region]);
+  const LANGS = [["ja", "summaryJa", "ja"], ["zh", "summaryZh", "zh"], ["zhTW", "summaryZhTW", "zhTW"], ["vi", "summaryVi", null]];
   const bad = [];
   for (const r of scope) {
     const ko = bare(r.region);
-    const en = bare((REGION_LABELS.en || {})[r.region]);
-    if (!ko || !en || !r.summary || !r.summary.includes(ko)) continue;
-    const gone = LANGS.filter(([, f]) => r[f] && !r[f].includes(en)).map(([c]) => c);
-    if (gone.length) bad.push(`${r.id} ${r.region} ${r.name} — ${gone.join(", ")}에 "${en}"이 없다`);
+    if (!ko || !r.summary || !r.summary.includes(ko)) continue;
+    const gone = [];
+    for (const [code, field, key] of LANGS) {
+      if (!r[field]) continue;
+      const want = wantLabel(r.region, key);
+      if (want && !r[field].includes(want)) gone.push(`${code}(${want})`);
+    }
+    if (gone.length) bad.push(`${r.id} ${r.region} ${r.name} — ${gone.join(", ")}가 번역문에 없다`);
   }
   add(warning, "W10", "번역문이 동네 이름을 제 맘대로 옮겼다 (다시 번역해야 한다)", bad);
 }
