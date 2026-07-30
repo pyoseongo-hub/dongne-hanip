@@ -3646,6 +3646,9 @@ function gradeLabel(grade, lang) {
 // 등급 정렬 가중치: 레드 > 그린 > 블랙 > 수집 중 (같은 등급 안에서는 언급 수 순)
 const GRADE_WEIGHT = { red: 3, green: 2, black: 1 };
 
+// 첫 화면에 먼저 받아 그릴 곳 수. 390px 화면에 카드가 대여섯 장 보이므로 60이면 넉넉하다.
+const FIRST_PAGE = 60;
+
 // 식당이 아닌 '가게' 카테고리 — 여기 있는 key는 등급 문구를 안 붙이고 아이콘도 따로 쓴다.
 const SHOP_ICONS = { oliveyoung: "💄", daiso: "🛍️" };
 // 등급 없는(리뷰 수집 중) 매장용 컴팩트 줄 카드 — 사진 없이 이름·종류만.
@@ -4148,6 +4151,9 @@ function App() {
   const [restaurants, setRestaurants] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [liveInfo, setLiveInfo] = useState({ blog: false, youtube: false });
+  // 전체 목록이 다 도착했는지. 앞쪽 60곳만 있는 동안에는 "빈 탭 숨기기"를 하지 않는다
+  // (60곳 기준으로 숨기면 탭이 사라졌다 나타나 깜빡인다).
+  const [fullLoaded, setFullLoaded] = useState(false);
   const t = STRINGS[lang];
 
   // 🌐 **보는 언어를 서버에 알려 준다** (2026-07-28).
@@ -4155,12 +4161,34 @@ function App() {
   //   손님은 한 번에 한 언어만 보므로, 서버가 그 언어 것만 골라 보낸다(server/index.js).
   //   ⚠️ 그래서 **언어를 바꾸면 목록을 다시 받아야 한다.** 안 받으면 바꾼 언어의 소개글이
   //      아예 없어서 영어로 떨어진다 — 화면은 안 깨지지만 번역이 있는데도 안 보인다.
+  // 🚀 **두 번에 나눠 받는다** (2026-07-31).
+  //
+  //   목록 전체는 7,700곳 · 압축 843KB다. 서버가 싱가포르에 있어 한국 휴대폰이 이걸 다
+  //   받는 동안 화면에는 "불러오는 중…"만 떠 있었다 — 사용자가 보내 준 화면이 그 상태다.
+  //   그런데 첫 화면에 실제로 보이는 카드는 대여섯 장이다.
+  //   ① 앞쪽 60곳(22KB)을 먼저 받아 **곧바로 그리고**  ② 전체는 뒤에서 받아 갈아 끼운다.
+  //
+  //   ⚠️ 순서가 뒤바뀔 수 있다(전체가 먼저 도착). 그래서 ①은 **더 짧은 목록으로
+  //      덮어쓰지 않는다.** 이 검사가 없으면 다 받아 놓고 60곳으로 되돌아간다.
   const loadRestaurants = (quiet) => {
     setLoadError(false);
     // 언어를 바꿔서 다시 받는 것뿐일 때는 화면을 비우지 않는다(quiet).
     // 목록이 통째로 사라졌다 나타나면 쓰던 자리를 잃는다.
-    if (!quiet) setRestaurants(null);
-    fetch(`/api/restaurants?lang=${encodeURIComponent(lang)}`)
+    if (!quiet) { setRestaurants(null); setFullLoaded(false); }
+    const url = (extra) => `/api/restaurants?lang=${encodeURIComponent(lang)}${extra}`;
+
+    // ① 첫 화면용 — 실패해도 조용히 넘어간다. ②가 어차피 전부 가져온다.
+    fetch(url(`&limit=${FIRST_PAGE}`))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => {
+        if (!d) return;
+        setRestaurants((cur) => (cur && cur.length >= d.restaurants.length ? cur : d.restaurants));
+        setLiveInfo(d.live);
+      })
+      .catch(() => {});
+
+    // ② 전체
+    fetch(url(""))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -4168,6 +4196,7 @@ function App() {
       .then((data) => {
         setRestaurants(data.restaurants);
         setLiveInfo(data.live);
+        setFullLoaded(true);
       })
       .catch(() => { if (!quiet) setLoadError(true); });
   };
@@ -4231,7 +4260,9 @@ function App() {
   //    → 데이터가 쌓이면 그 탭이 **저절로 나타난다.** 코드는 손댈 필요 없다.
   //    'all'은 언제나 보인다(비어 있어도 시작 지점이라).
   const visibleCategoryRows = React.useMemo(() => {
-    if (!allRestaurants.length) return CATEGORY_ROWS; // 아직 로딩 중이면 그대로 둔다
+    // 아직 로딩 중이거나 **앞쪽 60곳만 와 있으면** 손대지 않는다.
+    // 60곳으로 판단하면 멀쩡한 탭이 사라졌다가 전체가 온 뒤 다시 나타나 깜빡인다.
+    if (!allRestaurants.length || !fullLoaded) return CATEGORY_ROWS;
     const has = (key) => {
       if (key === "all") return true;
       if (key === "big3") return allRestaurants.some((r) => (r.bigThree || []).length > 0);
@@ -4239,7 +4270,7 @@ function App() {
       return allRestaurants.some((r) => (r.category || "food") === key || (r.themes || []).includes(key));
     };
     return CATEGORY_ROWS.map((row) => row.filter(has)).filter((row) => row.length > 0);
-  }, [allRestaurants]);
+  }, [allRestaurants, fullLoaded]);
   // 카테고리 타일 사진(쿠팡이츠 벤치마킹, 사용자 요청 2026-07-22):
   // 각 분류·테마에서 블로그 언급 1위 가게의 실제 사진을 타일 아이콘으로 쓴다.
   // 픽토그램(/img/…)뿐인 경우는 제외하고, 사진이 없으면 이모지로 폴백.

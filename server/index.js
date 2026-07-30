@@ -362,15 +362,42 @@ app.get("/api/restaurants", async (req, res) => {
     res.setHeader("Cache-Control", "no-cache");
 
     const lang = String(req.query.lang || "");
-    if (CACHEABLE && LIST_CACHE.has(lang)) {
-      return res.type("application/json").send(LIST_CACHE.get(lang));
+
+    // 🚀 **첫 화면은 앞쪽 몇 곳만 보낸다** (2026-07-31 신설).
+    //
+    //   목록 전체는 지금 7,700곳 · 압축 843KB다. 서버는 싱가포르에 있어서 한국 휴대폰이
+    //   이걸 다 받는 동안 화면에는 "불러오는 중…"만 떠 있다. 그런데 **첫 화면에 실제로
+    //   보이는 카드는 대여섯 장**이다. 나머지 7,700곳은 스크롤해야 쓰인다.
+    //   그래서 앱이 `?limit=60`으로 앞쪽만 먼저 받아 **바로 그리고**, 전체는 뒤에서 받는다.
+    //
+    //   ⚠️ 정렬 순서가 앱과 **같아야** 한다. 앱은 (등급 → 언급 수) 순으로 세운다
+    //      (app.jsx의 GRADE_WEIGHT와 sortVal). 다르면 먼저 보여 준 것과 나중에 받은 것이
+    //      어긋나 카드가 뒤바뀐다.
+    //   ⚠️ limit이 없으면 예전처럼 전부 보낸다 — 옛 앱이 그대로 동작해야 한다.
+    const limit = Number(req.query.limit) > 0 ? Math.min(Number(req.query.limit), 500) : 0;
+    const cacheKey = limit ? `${lang}|${limit}|${req.query.sort || "blog"}` : lang;
+    if (CACHEABLE && LIST_CACHE.has(cacheKey)) {
+      return res.type("application/json").send(LIST_CACHE.get(cacheKey));
     }
 
     const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
     // ?lang=ja → 일본어 소개글만 보낸다(위 slimForList 주석 참고). 없으면 전부 보낸다.
-    const restaurants = full.map((r) => slimForList(r, lang));
+    let restaurants = full.map((r) => slimForList(r, lang));
+    if (limit) {
+      // app.jsx와 **같은 순서**: 등급(레드>그린>블랙) 먼저, 같은 등급 안에서는 언급 수.
+      const weight = { red: 3, green: 2, black: 1 };
+      const byYoutube = String(req.query.sort) === "youtube";
+      const pop = (x) => (byYoutube ? (x.ytCount || 0) : (x.blogOrganic != null ? x.blogOrganic : (x.blogCount || 0)));
+      restaurants = restaurants
+        .slice()
+        .sort((a, b) => ((weight[b.grade] || 0) - (weight[a.grade] || 0)) || (pop(b) - pop(a)))
+        .slice(0, limit);
+    }
     const body = JSON.stringify({
       restaurants,
+      // 앞쪽만 보냈다는 표시 — 앱이 "전체를 마저 받아야 한다"를 이걸로 안다.
+      partial: limit ? true : undefined,
+      total: limit ? full.length : undefined,
       // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
       // 예시 데이터 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
       // ⚠️ 곳마다 붙는 `live`는 목록에서 뺐으므로(DETAIL_ONLY) **자르기 전의 full**을 본다.
@@ -379,7 +406,7 @@ app.get("/api/restaurants", async (req, res) => {
         youtube: full.some((r) => r.live.youtube),
       },
     });
-    if (CACHEABLE) LIST_CACHE.set(lang, body);
+    if (CACHEABLE) LIST_CACHE.set(cacheKey, body);
     res.type("application/json").send(body);
   } catch (err) {
     console.error(err);
