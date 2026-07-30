@@ -15,11 +15,25 @@
 //   다만 한 곳만 보고 동네 중심을 정하면 외곽 가게 하나에 끌려간다. 그래서
 //   **가게 여러 곳의 중앙값(median)**을 쓴다 — 평균과 달리 튀는 한 곳에 흔들리지 않는다.
 //
+// 📌 여기서 만드는 값은 **상권 중심**이다 — 동네의 지리적 중심이 아니다.
+//   2026-07-30에 의정부로 검증하면서 알게 된 것이다. 산곡동은 손으로 넣은 값과 **5.3km**
+//   벌어졌는데, 틀린 게 아니었다: 산곡동 가게 7곳이 전부 남쪽 고산지구에 모여 있고
+//   (상호까지 "의정부고산점"이다) 손으로 넣은 값은 동네 한가운데였다.
+//   `nearestRegion()`이 쓰는 값으로는 **상권 중심이 오히려 맞다** — 손님은 동네 도형의
+//   중심에 서 있지 않고 가게가 있는 자리에 서 있다.
+//   → 그래서 **손으로 넣어 둔 값은 덮어쓰지 않는다.** 빈 동네만 채운다.
+//
 // ✅ 스스로 검증한다 — 이게 이 스크립트의 핵심이다.
 //   좌표는 틀려도 화면이 안 깨진다(엉뚱한 동네로 보내질 뿐이다). 그래서 사람이 못 잡는다.
-//   대신 **이미 손으로 확인해 둔 346개 동네**가 정답지로 있다. 중앙값으로 그 동네들을
-//   다시 계산해 손으로 넣은 값과 얼마나 떨어지는지 재고, 그게 가까울 때만 새 동네를 넣는다.
+//   대신 **이미 손으로 확인해 둔 346개 동네**가 정답지로 있다. 그 동네들을 중앙값으로
+//   다시 계산해 얼마나 떨어지는지 재고, 그게 '같은 동네로 볼 수 있는' 거리일 때만 넣는다.
 //   (add-city-dongs.mjs를 의정부 13개·수원 56개로 검증하고 채택한 것과 같은 방식이다.)
+//
+//   ⚠️ 이 검사가 실제로 잡아야 하는 것은 '몇백 미터의 오차'가 아니라 **자리째 틀리는 사고**다:
+//   · 좌표계가 다르면(예전 KATEC) 한반도 밖으로 튄다 → 아래 KOREA 검사가 잡는다
+//   · mapx·mapy를 뒤집으면(위도↔경도) 중국 어딘가가 된다 → 수천 km로 걸린다
+//   · 나눗수를 틀리면(1e6·1e8) 자리수째 어긋난다 → 역시 밖으로 튄다
+//   실제 오차는 상권 중심과 지리 중심의 차이(의정부 중앙값 1.2km)라 문턱을 그보다 넉넉히 둔다.
 //
 // 실행:
 //   node scripts/add-region-coords.mjs --city 중구            (맛보기 — 파일 안 고침)
@@ -38,8 +52,13 @@ const CITY = val("--city");
 const APPLY = args.includes("--apply");
 // 한 동네에 최소 몇 곳이 있어야 중심으로 인정하나. 적을수록 많이 채우지만 덜 믿을 만하다.
 const MIN_POINTS = Number(val("--min-points")) || 3;
-// 검증 문턱 — 손으로 넣은 값과 이만큼 이상 떨어지면 좌표계·계산이 틀린 것으로 본다.
-const CHECK_LIMIT_M = Number(val("--check-limit")) || 1500;
+// 검증 문턱 — 손으로 넣은 값과 이만큼 벌어지면 '같은 동네'로 볼 수 없다고 본다.
+//   상권 중심 ↔ 지리 중심 차이는 의정부에서 중앙값 1.2km·최대 5.3km였다(둘 다 정상).
+//   좌표계가 틀리면 수십~수천 km로 벌어지므로 8km면 그 사고만 걸러진다.
+const CHECK_LIMIT_M = Number(val("--check-limit")) || 8000;
+// 한 동네 가게들이 이보다 넓게 흩어져 있으면 중심 하나로 대표할 수 없다고 보고 미룬다.
+//   (동네가 큰데 상권이 두 군데로 갈린 경우 — 가운데는 아무 것도 없는 자리가 된다)
+const SPREAD_LIMIT_M = Number(val("--spread-limit")) || 3000;
 
 if (!CITY) {
   console.error("사용법: node scripts/add-region-coords.mjs --city 중구 [--apply]");
@@ -78,6 +97,29 @@ if (outside.length) {
   // 좌표계가 다르면(예전 KATEC) 여기서 통째로 걸린다. 몇 곳만이면 그 가게 주소가 이상한 것이다.
   console.log(`   ⚠️ 한반도 밖 좌표 ${outside.length}곳은 버렸습니다 (예: ${outside[0].name} ${outside[0].lat},${outside[0].lng})`);
 }
+// 🚨 **조용히 0개를 넣고 끝나면 안 된다** (2026-07-30에 이 스크립트 스스로 걸렸다).
+//   위도·경도를 뒤집거나 나눗수를 틀리면 좌표가 전부 한반도 밖으로 나가는데, 그때
+//   "넣을 것이 없습니다"로 끝나 버렸다. 사고인데 성공처럼 보이는 것이 가장 나쁘다.
+//   절반 이상이 밖으로 나갔으면 그건 가게 주소 문제가 아니라 **좌표 처리가 틀린 것**이다.
+if (outside.length > usable.length / 2) {
+  console.error(
+    `\n❌ 좌표가 절반 넘게(${outside.length}/${usable.length}) 한반도 밖입니다 — 좌표 처리가 틀렸습니다.\n` +
+      `   확인할 것: mapx=경도·mapy=위도가 뒤바뀌지 않았나 · 나눗수가 1e7인가 · 좌표계가 WGS84인가\n` +
+      `   (${outside[0].name} → lat ${outside[0].lat}, lng ${outside[0].lng})`,
+  );
+  process.exit(1);
+}
+
+// ── 두 좌표 사이 거리(m) ────────────────────────────────────────────────────
+const distM = (a, b) => {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const la = toRad(a.lat), lb = toRad(b.lat);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la) * Math.cos(lb) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
+};
 
 // ── 동네별 중앙값 ────────────────────────────────────────────────────────────
 const median = (xs) => {
@@ -90,13 +132,17 @@ for (const p of points) {
   if (!byRegion.has(p.region)) byRegion.set(p.region, []);
   byRegion.get(p.region).push(p);
 }
-const centers = new Map(); // region → {lat, lng, n}
+const centers = new Map(); // region → {lat, lng, n, spread}
 for (const [region, ps] of byRegion) {
-  centers.set(region, {
+  const c = {
     lat: Number(median(ps.map((p) => p.lat)).toFixed(4)),
     lng: Number(median(ps.map((p) => p.lng)).toFixed(4)),
     n: ps.length,
-  });
+  };
+  // 흩어진 정도 — 가게들이 중심에서 얼마나 떨어져 있나(중앙값).
+  // 이게 크면 그 동네 상권이 한 군데가 아니라는 뜻이라 중심 하나로 대표할 수 없다.
+  c.spread = median(ps.map((p) => distM(c, p)));
+  centers.set(region, c);
 }
 
 // ── 지금 app.jsx에 있는 좌표 ─────────────────────────────────────────────────
@@ -111,15 +157,6 @@ for (const m of block[1].matchAll(/^\s*"?([^"\s:]+)"?\s*:\s*\{\s*lat:\s*([\d.]+)
 console.log(`   이미 등록된 동네 좌표 ${existing.size}개`);
 
 // ── ① 검증 — 손으로 넣어 둔 값과 대조한다 ────────────────────────────────────
-const distM = (a, b) => {
-  const R = 6371000;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const la = toRad(a.lat), lb = toRad(b.lat);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la) * Math.cos(lb) * Math.sin(dLng / 2) ** 2;
-  return Math.round(2 * R * Math.asin(Math.sqrt(h)));
-};
 const checks = [];
 for (const [region, c] of centers) {
   const e = existing.get(region);
@@ -129,6 +166,8 @@ for (const [region, c] of centers) {
 checks.sort((a, b) => b.m - a.m);
 
 console.log(`\n① 검증 — 손으로 넣어 둔 동네를 중앙값으로 다시 계산해 봤다 (${checks.length}개)`);
+console.log(`   ⚠️ 차이가 있는 게 정상이다. 손 값은 '동네 한가운데', 계산 값은 '가게가 모인 자리'다.`);
+console.log(`   여기서 봐야 할 것은 몇백 미터가 아니라 ${(CHECK_LIMIT_M / 1000).toFixed(0)}km를 넘는 자리째 틀린 값이다.`);
 if (!checks.length) {
   console.log("   ⚠️ 대조할 동네가 없다. 이 도시는 손으로 넣은 좌표가 없다 —");
   console.log("      다른 도시(예: --city 수원시)로 한 번 검증한 뒤에 여기를 반영할 것.");
@@ -155,18 +194,25 @@ if (checkFailed) {
 }
 
 // ── ② 새로 채울 동네 ────────────────────────────────────────────────────────
-const toAdd = [...centers.entries()]
-  .filter(([region, c]) => !existing.has(region) && c.n >= MIN_POINTS)
+const fresh = [...centers.entries()].filter(([region]) => !existing.has(region));
+const toAdd = fresh
+  .filter(([, c]) => c.n >= MIN_POINTS && c.spread <= SPREAD_LIMIT_M)
   .sort((a, b) => b[1].n - a[1].n);
-const thin = [...centers.entries()].filter(([region, c]) => !existing.has(region) && c.n < MIN_POINTS);
+const thin = fresh.filter(([, c]) => c.n < MIN_POINTS);
+const scattered = fresh.filter(([, c]) => c.n >= MIN_POINTS && c.spread > SPREAD_LIMIT_M);
 
-console.log(`\n② 새로 채울 동네 ${toAdd.length}개 (가게 ${MIN_POINTS}곳 이상)`);
+console.log(`\n② 새로 채울 동네 ${toAdd.length}개 (가게 ${MIN_POINTS}곳 이상 · 한 군데에 모여 있음)`);
 for (const [region, c] of toAdd) {
-  console.log(`   ${region.padEnd(14)} lat ${c.lat} · lng ${c.lng}  (가게 ${c.n}곳)`);
+  console.log(`   ${region.padEnd(14)} lat ${c.lat} · lng ${c.lng}  (가게 ${c.n}곳 · 흩어짐 ${c.spread}m)`);
 }
 if (thin.length) {
   console.log(`\n   ⏳ 아직 얇아서 미룬 동네 ${thin.length}개 — 다음 회차에 가게가 늘면 채워진다`);
   console.log(`      ${thin.map(([r, c]) => `${r}(${c.n})`).join(" · ")}`);
+}
+if (scattered.length) {
+  // 상권이 두 군데로 갈린 동네다. 가운데를 찍으면 아무 것도 없는 자리를 가리키게 된다.
+  console.log(`\n   🚧 가게가 흩어져 있어 미룬 동네 ${scattered.length}개 — 중심 하나로 대표할 수 없다`);
+  console.log(`      ${scattered.map(([r, c]) => `${r}(${c.n}곳·${c.spread}m)`).join(" · ")}`);
 }
 
 if (checkFailed || !toAdd.length) {
