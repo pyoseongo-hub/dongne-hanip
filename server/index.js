@@ -8,6 +8,7 @@ import express from "express";
 import compression from "compression";
 import path from "node:path";
 import os from "node:os";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
@@ -89,9 +90,32 @@ const lastErrors = { naver: null, kakao: null, youtube: null };
 const lastSuccess = { naver: null, kakao: null, youtube: null };
 
 // 서버와 API 키 설정 상태 확인용
+// 🏷️ **지금 떠 있는 게 어느 커밋인지** 알려 준다 (2026-07-31).
+//    2026-07-31에 "새 로고가 왜 안 보이지"로 한참을 헤맸다. 푸시는 다 됐는데
+//    화면은 이틀 전 것이었다 — Render가 **빌드를 막고 있었다**(파이프라인 시간 소진).
+//    그때 알 방법이 없었던 게 진짜 문제였다: 배포된 화면만 봐서는
+//    "코드가 틀렸나 / 캐시인가 / 배포가 안 됐나"를 가릴 수가 없다.
+//    → 휴대폰에서 /api/health 한 번만 열면 셋을 바로 가른다.
+//    RENDER_GIT_COMMIT·RENDER_GIT_BRANCH는 Render가 빌드할 때 넣어 주는 값이다.
+//    (로컬에서는 없으므로 null — 그것 자체가 '로컬'이라는 표시가 된다.)
+const STARTED_AT = new Date().toISOString();
+function frontendBuiltAt() {
+  // app.js는 git에 없다. npm start의 prestart가 app.jsx에서 만든다.
+  // 이 파일의 시각 = 이 서버가 실제로 들고 있는 프론트엔드가 만들어진 시각.
+  try {
+    return fs.statSync(path.join(__dirname, "..", "public", "app.js")).mtime.toISOString();
+  } catch (e) { return null; }
+}
+
 app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
+    version: {
+      commit: process.env.RENDER_GIT_COMMIT || null,   // 배포된 커밋 (없으면 로컬)
+      branch: process.env.RENDER_GIT_BRANCH || null,
+      startedAt: STARTED_AT,                            // 서버가 켜진 시각
+      frontendBuiltAt: frontendBuiltAt(),               // app.js가 만들어진 시각
+    },
     naverConfigured: naverConfigured(),
     kakaoConfigured: kakaoConfigured(),
     youtubeConfigured: youtubeConfigured(),
