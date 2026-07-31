@@ -34,6 +34,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
+// 동네 이름 표기는 앱의 REGION_LABELS를 그대로 쓴다 — 화면과 같은 값이어야 한다.
+import { REGION_LABELS } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEED_FILE = path.join(__dirname, "..", "server", "seed.js");
@@ -87,20 +89,77 @@ if (!TARGETS.length) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// 🚨 **동네 이름은 번역기에 맡기지 않는다** (2026-07-30 신설. 실제로 크게 데였다).
+//
+//   구글은 한자 지명을 **뜻으로 풀어 버린다.** 수원·서울 곳들을 훑어보니 절반쯤이 틀렸다:
+//     · 영화동  → 「映画館」(영화관!)      · 구운동  → 「運動」(운동!)
+//     · 파장동  → 「波長洞」(파장)         · 중동    → 「中東」(중동 지역!)
+//     · 권선동  → ja「巻線洞」 zh「观善洞」  (진짜는 勸善洞 — 둘 다 틀리고 서로 다르다)
+//     · 정자동  → 「ョンジャドン」          (카타카나가 깨졌다. チ가 빠졌다)
+//   맞은 것도 있지만(新堂洞·松竹洞·長安洞) **어느 쪽이 맞는지 우리가 확인할 방법이 없다.**
+//   법정동 한자 자료가 없고 이 환경은 웹 조회가 막혀 있다.
+//   → CLAUDE.md "확인 못 한 것은 넣지 않는다. 빈 칸이 틀린 정보보다 낫다."
+//
+//   그래서 동 이름 자리는 **우리가 확인해 둔 표기로 못박고** 번역기가 건드리지 못하게
+//   `format=html` + `<span class="notranslate">`로 감싼다(구글이 정한 방식이다).
+//   못박을 값은 app.jsx의 REGION_LABELS에서 가져온다 — 화면에 뜨는 바로 그 값이다:
+//     ① `ja`/`zh` 칸이 있으면 그 **검증된 한자** (손으로 확인해 둔 340개 동네 — 延南洞·望遠洞)
+//     ② 없으면 **로마자** (824개 전부 있다. 수원 56개·서울 신규 467개가 여기 해당)
+//   ⚠️ ②가 이상해 보이지 않는다 — 그 동네들은 앱의 동네 칩도 **이미 로마자**로 뜬다
+//      (REGION_LABELS에 ja/zh 칸 자체가 없다). 화면과 오히려 일치한다.
+const NOTRANSLATE = (s) => `<span class="notranslate">${s}</span>`;
+const UNESCAPE = (s) => String(s)
+  .replace(/<[^>]*>/g, "")
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&") // &amp;는 **맨 끝**에 — 먼저 풀면 &amp;lt;가 <가 된다
+  // 태그를 걷어내면 빈칸이 남는다. 베트남어에서 "ở Imok-dong ." 처럼 마침표 앞이 떴다.
+  .replace(/\s+([.,;:!?)\]}»」』）］｝。、，．！？])/g, "$1")
+  .replace(/([(\[{«「『（［｛])\s+/g, "$1")
+  .replace(/[ \t]{2,}/g, " ")
+  .trim();
+
+/**
+ * 소개글의 동 이름을 **확인된 표기**로 바꾸고 번역 금지 표시를 씌운다.
+ *
+ * 무엇으로 바꾸나 — 좋은 것부터:
+ *   ① 그 언어의 검증된 한자 (REGION_LABELS.ja/zh — 손으로 확인해 둔 340개 동네)
+ *      → 일본어 화면에 「延南洞」처럼 제대로 나온다. 로마자보다 훨씬 자연스럽다.
+ *   ② 없으면 로마자 (REGION_LABELS.en — 824개 전부 있다)
+ *      → 수원 56개·서울 신규 467개가 여기 해당한다. 한자를 모르니 추측하지 않는다.
+ * 둘 다 없으면 손대지 않는다.
+ */
+function protectRegion(text, koRegion, code) {
+  const ko = String(koRegion || "").replace(/\(.*?\)/g, "").trim();
+  if (!ko || ko.length < 2 || !text.includes(ko)) return text;
+  const label = regionLabelFor(koRegion, code);
+  if (!label) return text;
+  return text.split(ko).join(NOTRANSLATE(label));
+}
+
+/** 그 언어에서 이 동네를 뭐라고 적을지 — 검증된 한자가 있으면 그것, 없으면 로마자. */
+export function regionLabelFor(koRegion, code) {
+  const bare = (s) => String(s || "").replace(/\(.*?\)/g, "").trim();
+  const key = { ja: "ja", zh: "zh", zhtw: "zhTW" }[String(code).toLowerCase()];
+  const table = key ? REGION_LABELS[key] : null;
+  return bare((table && table[koRegion]) || REGION_LABELS.en[koRegion] || "");
+}
+
 // 구글은 한 번에 여러 문장을 받는다(q를 여러 개). 50개씩 묶어 호출 수를 줄인다.
 async function translateBatch(texts, targetLang) {
   const body = new URLSearchParams();
   for (const t of texts) body.append("q", t);
   body.append("source", "ko");
   body.append("target", targetLang);
-  body.append("format", "text"); // HTML 이스케이프가 섞이지 않게
+  // ⚠️ text가 아니라 html이다 — notranslate를 쓰려면 html이어야 한다.
+  //    대신 돌아온 값에 &amp;·&#39; 같은 것이 섞이므로 UNESCAPE로 반드시 풀어야 한다.
+  body.append("format", "html");
   for (let attempt = 1; ; attempt++) {
     const res = await fetch(`${API}?key=${encodeURIComponent(KEY)}`, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body,
     });
-    if (res.ok) return (await res.json()).data.translations.map((t) => t.translatedText);
+    if (res.ok) return (await res.json()).data.translations.map((t) => UNESCAPE(t.translatedText));
     const txt = await res.text();
     // 403 + userRateLimitExceeded / quotaExceeded → 한도. 그 외 403은 키 문제다.
     if (res.status === 403 && /quota|rateLimit/i.test(txt)) {
@@ -125,8 +184,11 @@ async function translateBatch(texts, targetLang) {
 const jobs = [];
 for (const r of SEED_RESTAURANTS) {
   if (!r) continue;
+  // 보낼 문장은 동 이름을 **그 언어의 확인된 표기**로 바꾸고 번역 금지 표시를 씌운 것이다.
   for (const t of TARGETS) {
-    if (r[t.field] && !r[t.out]) jobs.push({ id: r.id, name: r.name, text: r[t.field], out: t.out, lang: t.lang });
+    if (r[t.field] && !r[t.out]) {
+      jobs.push({ id: r.id, name: r.name, text: protectRegion(r[t.field], r.region, t.code), out: t.out, lang: t.lang });
+    }
   }
 }
 const picked = jobs.slice(0, LIMIT === Infinity ? jobs.length : LIMIT);

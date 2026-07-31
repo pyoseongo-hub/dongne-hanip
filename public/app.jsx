@@ -1508,7 +1508,7 @@ const GENRE_RE = {
   //   뒤돌아보기(lookbehind)를 안 쓴 이유: 사파리 16.4 미만에서 안 돌아간다.
   tang: /탕|찌개|전골|국밥|순대국|순댓국|백숙|해장국|설렁탕|곰탕|추탕|삼계탕|닭한마리|몸국|육개장|묵사발|찜|수제비|재첩국|어복쟁반|닭개장|샤브샤브|청국장|옹심이|올갱이|만둣국|추어|각재기/,
   gui: /구이|불고기|갈비|삼겹|곱창|막창|장어|떡갈비|바비큐|바베큐|육전|고기|족발(?!.*보쌈)|한우|한돈|정육|불백|차돌|흑돼지|훈제오리|낙곱새|주꾸미볶음|쭈꾸미|문어꼬치|제육|목살|갈빗살|뽈살|특수부위|삼합|오리(?!백숙)|꿩/,
-  krmeal: /백반|정식|한정식|비빔밥|쌈밥|보리밥|가정식|한식|솥밥|국시|냉면|(^|[^쌀])국수|밀면|메밀|두부|게국지|곤드레|한상차림|영양굴밥|어죽|컵밥/,
+  krmeal: /백반|정식|한정식|비빔밥|쌈밥|보리밥|가정식|한식|솥밥|국시|냉면|(^|[^쌀])국수|밀면|메밀|두부|게국지|곤드레|한상차림|영양굴밥|어죽|컵밥|덮밥/,
   bunsik: /떡볶이|김밥|만두|분식|튀김|호떡|핫도그|빈대떡|완당|어묵|도시락|쫄면|라면|순대(?!국|국밥)|토스트|파전|길거리/,
   jokbal: /족발|보쌈|수육/,
   ilsik: /일식|초밥|스시|우동|라멘|돈부리|완당|텐동/,
@@ -1544,7 +1544,7 @@ const GENRE_RE = {
   //     꿀빵 · 옥수수빵 · 십원빵 · 찰보리빵 · 국화빵 · 홍국쌀빵 · 고래빵 · 옛날빵 · 호두과자
   //   2026-07-26 면 요리 사고(219곳)와 **똑같은 모양**이다. 낱개로 적으면 반드시 샌다.
   //   → 이제 '빵'·'과자'를 통째로 잡는다. 떡은 **떡볶이·떡갈비를 피해** 낱말을 골라 적는다.
-  bakery: /베이커리|제과|제빵|빵|과자|양과점|베이글|도넛|도너츠|크루아상|카스테라|케이크|타르트|마카롱|크로플|디저트|스콘|휘낭시에|마들렌|까눌레|슈크림|애플파이|파이(?!브)|쿠키|떡집|인절미|두텁떡|망개떡|절편|가래떡|약과|한과/,
+  bakery: /베이커리|제과|제빵|빵|과자|양과점|베이글|도넛|도너츠|크루아상|카스테라|케이크|타르트|마카롱|크로플|디저트|스콘|휘낭시에|마들렌|까눌레|슈크림|애플파이|파이(?!브)|쿠키|떡집|인절미|두텁떡|망개떡|절편|가래떡|약과|한과|초콜릿|초콜렛|쇼콜라/,
   salad: /샐러드|포케|샐러디/,
   // '타코야키'는 일식이라 뺀다.
   mexican: /멕시칸|타코(?!야키)|부리토|퀘사디아|나초|치미창가/,
@@ -3267,7 +3267,7 @@ function MenuTile({ item, lang, onOpen }) {
     <button onClick={() => onOpen(item)} className="shrink-0 text-left" style={{ width: 128 }}>
       {/* 눌러서 리뷰를 보는 타일임을 알리는 시각 요소: 그림자 + 우상단 › 화살표 + 💬 언급 수 배지 */}
       <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}`, boxShadow: "0 2px 8px rgba(23,23,26,0.12)" }}>
-        <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         <div className="absolute flex items-center justify-center" style={{ top: 6, right: 6, width: 20, height: 20, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 12, lineHeight: 1 }}>›</div>
         <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "var(--overlay)" }}>
           <span style={{ fontSize: 9 }}>💬</span>
@@ -3513,7 +3513,7 @@ function MenuRow({ item, lang, onOpen }) {
       </div>
       {hasPhoto ? (
         <div className="relative shrink-0" style={{ width: 84, height: 84, borderRadius: 14, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
-          <img src={item.image} alt={name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           <div className="absolute flex items-center justify-center" style={{ bottom: 5, right: 5, width: 18, height: 18, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 11, lineHeight: 1 }}>›</div>
         </div>
       ) : (
@@ -3543,7 +3543,7 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
         <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 16 }} />
         {/* 이모지 픽토그램이면 큰 이미지 칸을 통째로 숨긴다 — 글 중심의 깔끔한 팝업 */}
         {!isPictogram(item.image) && (
-          <img src={item.image} alt={name} style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
+          <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
         )}
         <p style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 2 }}>{restaurantName}</p>
         <div className="flex items-center" style={{ gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
@@ -3593,6 +3593,19 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 // 사진을 자르지 않고 16:9 틀에 통째로 담는다. 남는 공간은 같은 사진을
 // 흐리게 깔아 자연스럽게 채운다 (썸네일 시안 3번 — 사용자 결정).
 // attribution: Google 지도 실제 사진일 때 촬영자 표기 (Google Places 이용 약관 요구사항).
+// 🖼️ 카드·상세 화면의 사진 틀.
+//
+// 🚨 **여기에 지연 로딩이 없어서 앱이 멈췄다** (2026-07-31, 사용자가 화면을 보내 주셨다).
+//    이 컴포넌트는 목록 카드마다 하나씩 쓰인다. 그런데 '전국'을 고르면 앱이 걸러진 목록을
+//    통째로 그리므로(`list.map`) **카드 6,405장**이 한 번에 만들어진다.
+//    지연 로딩이 없으면 그 순간 사진 요청 **6,405개**가 한꺼번에 나간다 —
+//    저장된 사진이 5,800곳 · 평균 339KB이니 **1.9GB 어치**를 동시에 부르는 셈이다.
+//    API 응답(압축 687KB)은 이것에 비하면 아무것도 아니다.
+//
+//    ⚠️ 아래 `<img>`가 두 개라서 요청도 두 배일 것 같지만 **아니다.** 둘의 src가 같아서
+//       브라우저가 한 번만 받아 재사용한다. 대신 **그리는 비용은 두 배**다 —
+//       흐린 배경 쪽은 blur(14px) 필터가 걸려 있어 장당 합성 비용이 크다.
+//       지연 로딩을 걸면 화면 밖 카드는 받지도 그리지도 않으므로 둘 다 해결된다.
 function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
   // attributionPos "top": 상세 화면처럼 사진 아래쪽에 다른 요소(제목 카드)가 겹칠 때
   // 촬영자 표기를 사진 위쪽으로 올려 가려지지 않게 한다.
@@ -3600,8 +3613,9 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
   const posStyle = attributionPos === "top" ? { top: 21, right: 58 } : { bottom: 5 };
   return (
     <div className="relative" style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
-      <img src={src} alt="" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
-      <img src={src} alt={alt} style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+      {/* loading="lazy" — 화면에 가까워질 때만 받는다. decoding="async" — 해독이 스크롤을 막지 않게. */}
+      <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
+      <img src={src} alt={alt} loading="lazy" decoding="async" style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       {attribution && (
         <span style={{ position: "absolute", right: 6, ...posStyle, fontSize: 9, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
           📷 {attribution.name || "Google"}
@@ -3632,6 +3646,16 @@ function gradeLabel(grade, lang) {
 // 등급 정렬 가중치: 레드 > 그린 > 블랙 > 수집 중 (같은 등급 안에서는 언급 수 순)
 const GRADE_WEIGHT = { red: 3, green: 2, black: 1 };
 
+// 📖 목록 아래 "더 보기" 단추 문구 (12개 언어).
+const MORE_LABEL = {
+  ko: "더 보기", en: "Show more", ja: "もっと見る", zh: "查看更多", zhTW: "查看更多",
+  es: "Ver más", fr: "Voir plus", de: "Mehr anzeigen", vi: "Xem thêm",
+  th: "ดูเพิ่มเติม", ru: "Показать ещё", id: "Lihat lainnya",
+};
+
+// 첫 화면에 먼저 받아 그릴 곳 수. 390px 화면에 카드가 대여섯 장 보이므로 60이면 넉넉하다.
+const FIRST_PAGE = 60;
+
 // 식당이 아닌 '가게' 카테고리 — 여기 있는 key는 등급 문구를 안 붙이고 아이콘도 따로 쓴다.
 const SHOP_ICONS = { oliveyoung: "💄", daiso: "🛍️" };
 // 등급 없는(리뷰 수집 중) 매장용 컴팩트 줄 카드 — 사진 없이 이름·종류만.
@@ -3656,13 +3680,61 @@ function CompactCard({ r, onOpen, showRegion, lang }) {
   );
 }
 
+// ↔️ 가로로 넘치는 줄을 감싸는 껍데기 — "옆에 더 있다"를 눈으로 알려 준다 (2026-07-31).
+//    그전에는 그냥 overflowX:auto였다. 스크롤바는 앱 전체에서 숨겨 놨으므로(index.html)
+//    **오른쪽 항목이 뚝 잘린 것**말고는 신호가 없었다 — 잘린 글자("St…")는 신호가 아니라
+//    글자가 깨진 것처럼 보인다. 실제로 장르 아이콘 줄이 그렇게 보였다.
+//    · 넘치는 쪽 끝에만 배경색 페이드를 깔아 내용이 스르르 사라지게 한다
+//    · 그 방향으로 끝까지 밀면 그 쪽 페이드가 사라진다 → 아직 남은 방향만 알려 준다
+//    · 페이드는 pointerEvents:none — 덮고 있는 버튼을 못 누르게 되면 안 된다
+//    · 페이드 색은 --paper → --paper-0(같은 색 알파 0). `transparent`로 끝내면 허연 띠가 생긴다.
+function ScrollRow({ children, gap = 8, rowClassName = "flex", className = "", style = {}, rowStyle = {} }) {
+  const ref = React.useRef(null);
+  const [edge, setEdge] = useState({ left: false, right: false });
+  const update = () => {
+    const el = ref.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const left = el.scrollLeft > 4;
+    const right = max > 4 && el.scrollLeft < max - 4;
+    // 값이 그대로면 **같은 객체**를 돌려줘 다시 그리지 않게 한다.
+    // 아래에서 매 렌더 뒤에 부르므로, 새 객체를 만들면 무한히 다시 그린다.
+    setEdge((p) => (p.left === left && p.right === right ? p : { left, right }));
+  };
+  // 목록·언어·창 크기가 바뀌면 넘침 여부도 바뀐다 — 매 렌더 뒤에 다시 잰다
+  useEffect(update);
+  useEffect(() => {
+    window.addEventListener("resize", update);
+    // 폰트는 화면을 막지 않고 늦게 온다(index.html 참고). 글꼴이 바뀌면 글자 폭도 바뀌므로
+    // 그때 한 번 더 재야 페이드가 맞는다.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(update).catch(() => {});
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  const fade = { top: 0, bottom: 0, width: 26, pointerEvents: "none", transition: "opacity .18s" };
+  return (
+    <div className={"relative " + className} style={style}>
+      <div ref={ref} onScroll={update} className={rowClassName} style={{ gap, overflowX: "auto", WebkitOverflowScrolling: "touch", ...rowStyle }}>
+        {children}
+      </div>
+      <div aria-hidden="true" className="absolute" style={{ ...fade, left: 0, opacity: edge.left ? 1 : 0, background: "linear-gradient(90deg, var(--paper) 20%, var(--paper-0))" }} />
+      <div aria-hidden="true" className="absolute" style={{ ...fade, right: 0, opacity: edge.right ? 1 : 0, background: "linear-gradient(270deg, var(--paper) 20%, var(--paper-0))" }} />
+    </div>
+  );
+}
+
 function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
   const displayRegion = regionLabel(r.region, lang);
+  // 🎨 등급 테두리는 **얇게** (2026-07-31 사용자 지적: "빨간 테두리가 화면 대부분을 차지").
+  //    3.5px 링이 카드 네 변을 다 두르니 화면에서 제일 먼저 보이는 게 사진도 상호도 아닌
+  //    **테두리**였다. 등급은 이미 사진 좌하단 등급 칩이 글자로 말해 주고 있어 중복이다.
+  //    1.5px로 줄여 '띠'가 아니라 '테'로 만든다. 그림자는 건드리지 않는다 —
+  //    --card-shadow가 라이트에서만 카드를 띄우고 다크에서는 none이라, 인라인으로
+  //    그림자를 주면 그 테마 규칙을 깨뜨린다.
   return (
-    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16, ...(GRADE_COLORS[r.grade] ? { border: `3.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
+    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16, ...(GRADE_COLORS[r.grade] ? { border: `1.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
       <div className="relative">
         <ThumbBox src={r.image} alt={displayName} radius={14} attribution={r.photoAttribution} />
         <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} />
@@ -3853,11 +3925,17 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         {/* 전통시장에만: 결제·이용 안내 (현금·카드·모바일페이·온누리상품권).
             내용이 6줄로 길어 기본은 접어두고, 필요한 사람이 눌러서 펼쳐 본다. */}
         {r.category === "market" && (
-          <button onClick={() => setMarketOpen(!marketOpen)} className="w-full text-left" style={{ marginBottom: 22, borderRadius: 16, padding: "14px 16px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+          /* 🎚️ 위 지도·정보 카드와 **위계를 벌린다** (2026-07-31 사용자 지적:
+              "지도 카드와 이 배너가 둘 다 분홍이라 위계가 비슷해 보인다").
+              둘 다 분홍 계열 채운 상자 + 같은 모서리라 무엇이 먼저인지 안 보였다.
+              지도 카드는 **지금 할 일**(길찾기)이고 이건 **접어 둔 참고 글**이다.
+              → 채움을 걷어 내고 테두리만 남긴다. 제목도 Black Han Sans 분홍(제일 튀는 조합)
+                 대신 보통 굵은 잉크색으로 낮춘다. 펼치면 그때 내용이 보이면 된다. */
+          <button onClick={() => setMarketOpen(!marketOpen)} className="w-full text-left" style={{ marginBottom: 22, borderRadius: 16, padding: "14px 16px", background: "transparent", border: `1px solid ${COLORS.border}` }}>
             <div className="flex items-center" style={{ gap: 7 }}>
               <span style={{ fontSize: 14 }}>🧾</span>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5, flex: 1 }}>{marketGuide(lang).title}</span>
-              <span className="shrink-0" style={{ transform: marketOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.pink }}>⌄</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12.5, color: COLORS.ink, flex: 1 }}>{marketGuide(lang).title}</span>
+              <span className="shrink-0" style={{ transform: marketOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.gray }}>⌄</span>
             </div>
             {marketOpen && (
               <div className="flex flex-col" style={{ gap: 7, marginTop: 10 }}>
@@ -4134,28 +4212,82 @@ function App() {
   const [restaurants, setRestaurants] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [liveInfo, setLiveInfo] = useState({ blog: false, youtube: false });
+  // 전체 목록이 다 도착했는지. 앞쪽 60곳만 있는 동안에는 "빈 탭 숨기기"를 하지 않는다
+  // (60곳 기준으로 숨기면 탭이 사라졌다 나타나 깜빡인다).
+  const [fullLoaded, setFullLoaded] = useState(false);
+  // 📖 **타베로그 방식** (2026-07-31): 서버가 거르고 정렬해서 한 페이지씩 준다.
+  //   total   — 조건에 맞는 전체 곳 수(서버가 세어 준다). "더 보기"를 띄울지 판단한다.
+  //   meta    — 가게가 있는 탭 목록·타일 사진. 예전에는 전체 목록을 받아 브라우저가 계산했다.
+  //   loadingMore — 다음 장을 받는 중
+  const [total, setTotal] = useState(0);
+  const [meta, setMeta] = useState(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const t = STRINGS[lang];
 
-  // 🌐 **보는 언어를 서버에 알려 준다** (2026-07-28).
-  //   자동 번역으로 소개글이 여섯 벌이 되면서 목록 응답이 2.42MB → 4.45MB로 도로 늘었다.
-  //   손님은 한 번에 한 언어만 보므로, 서버가 그 언어 것만 골라 보낸다(server/index.js).
-  //   ⚠️ 그래서 **언어를 바꾸면 목록을 다시 받아야 한다.** 안 받으면 바꾼 언어의 소개글이
-  //      아예 없어서 영어로 떨어진다 — 화면은 안 깨지지만 번역이 있는데도 안 보인다.
-  const loadRestaurants = (quiet) => {
+  // 📖 **목록은 서버가 거르고 정렬해서 한 페이지씩 준다** (2026-07-31, 타베로그 방식).
+  //
+  //   사용자 지적: "타베로그는 로딩 없이 빠른데 차이가 뭐냐."
+  //   차이는 최적화가 아니라 구조였다 — 타베로그는 한 페이지에 20곳만 보낸다.
+  //   우리는 삼청동 39곳을 보려고 **전국 7,722곳(압축 864KB)**을 받아 브라우저가 걸렀다.
+  //   실제로 쓰는 건 0.6%이고, 곳 수가 늘수록 그대로 느려진다.
+  //
+  //   이제 지역·분류·검색어·정렬을 서버에 넘기고 **한 장(20곳, 4~9KB)**만 받는다.
+  //   응답 크기가 **곳 수와 무관**해진다 — 서울을 다 채워도 첫 화면 속도가 안 변한다.
+  //
+  //   ⚠️ 거르는 규칙이 서버(server/catalog.js)와 **같아야** 한다. 다르면 화면 목록이
+  //      달라지는데 오류도 안 나고 문법도 안 깨져서 아무도 모른다.
+  const PAGE = 20;
+  const reqSeq = React.useRef(0); // 늦게 도착한 옛 응답이 새 결과를 덮어쓰지 않게
+
+  const fetchPage = (offset, opts = {}) => {
+    const region0 = opts.region !== undefined ? opts.region : region;
+    const cat0 = opts.category !== undefined ? opts.category : category;
+    const q0 = opts.query !== undefined ? opts.query : query;
+    const sort0 = opts.sortBy !== undefined ? opts.sortBy : sortBy;
+    const fav0 = opts.favOnly !== undefined ? opts.favOnly : favOnly;
+    const p = new URLSearchParams({ lang, limit: String(PAGE), offset: String(offset), sort: sort0 });
+    if (region0 && region0 !== "all") p.set("region", region0);
+    if (cat0 && cat0 !== "all") p.set("cat", cat0);
+    const qt = String(q0 || "").trim();
+    if (qt) p.set("q", qt);
+    // ♡만 보기: 즐겨찾기 id를 넘겨 서버가 그 안에서만 고르게 한다.
+    if (fav0) p.set("ids", (favorites.length ? favorites : [-1]).join(","));
+    return fetch(`/api/restaurants?${p}`).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    });
+  };
+
+  /** 조건이 바뀌었을 때 첫 장부터 다시 받는다. */
+  const loadRestaurants = (opts = {}) => {
+    const seq = ++reqSeq.current;
     setLoadError(false);
-    // 언어를 바꿔서 다시 받는 것뿐일 때는 화면을 비우지 않는다(quiet).
-    // 목록이 통째로 사라졌다 나타나면 쓰던 자리를 잃는다.
-    if (!quiet) setRestaurants(null);
-    fetch(`/api/restaurants?lang=${encodeURIComponent(lang)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+    if (!opts.keepList) setRestaurants(null);
+    fetchPage(0, opts)
+      .then((d) => {
+        if (seq !== reqSeq.current) return; // 더 새 요청이 이미 나갔다
+        setRestaurants(d.restaurants);
+        setTotal(d.total || d.restaurants.length);
+        setLiveInfo(d.live);
+        if (d.meta) setMeta(d.meta);
+        setFullLoaded(true);
       })
-      .then((data) => {
-        setRestaurants(data.restaurants);
-        setLiveInfo(data.live);
+      .catch(() => { if (seq === reqSeq.current) setLoadError(true); });
+  };
+
+  /** "더 보기" — 다음 장을 뒤에 붙인다. */
+  const loadMore = () => {
+    if (loadingMore) return;
+    const seq = reqSeq.current;
+    setLoadingMore(true);
+    fetchPage((restaurants || []).length)
+      .then((d) => {
+        if (seq !== reqSeq.current) return;
+        setRestaurants((cur) => [...(cur || []), ...d.restaurants]);
+        setTotal(d.total || 0);
       })
-      .catch(() => { if (!quiet) setLoadError(true); });
+      .catch(() => {})
+      .finally(() => setLoadingMore(false));
   };
 
   const locate = () => {
@@ -4173,70 +4305,42 @@ function App() {
     );
   };
 
-  // 시작 화면은 전국 전체가 기본 — 내위치는 ⟳ 버튼을 눌렀을 때만 찾는다
-  useEffect(() => { loadRestaurants(); }, []);
-  // 언어를 바꾸면 그 언어의 소개글을 받으러 한 번 더 간다. 첫 실행은 위 useEffect가 이미 했다.
-  const firstLang = React.useRef(true);
+  // 📖 지역·분류·정렬·언어·♡만보기가 바뀌면 **서버에서 첫 장부터 다시** 받는다.
+  //    예전에는 전국을 통째로 들고 브라우저가 걸렀다. 이제 조건이 곧 요청이다.
+  useEffect(() => { loadRestaurants(); }, [region, category, sortBy, lang, favOnly]);
+
+  // 🔎 검색어는 **타이핑이 멎은 뒤** 보낸다(300ms). 한 글자마다 보내면 요청이 쏟아진다.
+  const firstQuery = React.useRef(true);
   useEffect(() => {
-    if (firstLang.current) { firstLang.current = false; return; }
-    loadRestaurants(true);
-  }, [lang]);
+    if (firstQuery.current) { firstQuery.current = false; return; }
+    const id = setTimeout(() => loadRestaurants({ keepList: true }), 300);
+    return () => clearTimeout(id);
+  }, [query]);
 
   const trimmed = query.trim();
   const isSearching = trimmed.length > 0;
   const allRestaurants = restaurants || [];
-  const searchResults = isSearching
-    ? allRestaurants.filter(
-        (r) =>
-          r.name.includes(trimmed) ||
-          r.cuisine.includes(trimmed) ||
-          r.region.includes(trimmed) ||
-          (r.nameEn && r.nameEn.toLowerCase().includes(trimmed.toLowerCase())) ||
-          (r.cuisineEn && r.cuisineEn.toLowerCase().includes(trimmed.toLowerCase())) ||
-          (r.nameJa && r.nameJa.includes(trimmed)) ||
-          (r.nameZh && r.nameZh.includes(trimmed)) ||
-          (r.cuisineJa && r.cuisineJa.includes(trimmed)) ||
-          (r.cuisineZh && r.cuisineZh.includes(trimmed))
-      )
-    : [];
-  // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
-  const byCategory = (r) => {
-    // 🛍️ 올리브영·다이소는 **테마 탭에서만** 보여준다 (2026-07-26 사용자 지시).
-    //    식당 목록에 섞이면 "맛집 앱"의 결이 흐려진다. 다만 이름으로 검색하면 나와야 하므로
-    //    검색 중일 때는 막지 않는다.
-    if (category === "all") return isSearching || !SHOP_ICONS[r.category];
-    // 🏆 3대 맛집: bigThree 목록(예: "전국 3대 빵집")에 오른 곳만
-    if (category === "big3") return (r.bigThree || []).length > 0;
-    // 쿠팡이츠식 음식 장르(치킨·찜/탕·구이…)는 요리 종류·상호명 키워드로 거른다
-    if (GENRE_RE[category]) return GENRE_RE[category].test((r.cuisine || "") + " " + (r.name || ""));
-    return (r.category || "food") === category || (r.themes || []).includes(category);
-  };
+  // ⚠️ **거르기·정렬은 이제 서버가 한다**(server/catalog.js). 여기서 또 거르면 안 된다 —
+  //    서버가 이미 20곳만 보냈는데 그걸 다시 거르면 "더 보기"로 받은 것이 사라진다.
+  //    규칙 자체는 server/catalog.js의 matchCategory·matchQuery·compareForList에 옮겨 뒀다.
   // 🗂️ 가게가 한 곳도 없는 탭은 아예 안 보여준다 (2026-07-26).
   //    쿠팡이츠 메뉴를 그대로 옮겼더니 우리 데이터로는 아직 텅 빈 탭이 생겼다
   //    (도시락 0곳, 샐러드·멕시칸 각 1곳 등). 눌렀는데 아무것도 안 나오면 고장난 걸로 보인다.
   //    → 데이터가 쌓이면 그 탭이 **저절로 나타난다.** 코드는 손댈 필요 없다.
   //    'all'은 언제나 보인다(비어 있어도 시작 지점이라).
   const visibleCategoryRows = React.useMemo(() => {
-    if (!allRestaurants.length) return CATEGORY_ROWS; // 아직 로딩 중이면 그대로 둔다
-    const has = (key) => {
-      if (key === "all") return true;
-      if (key === "big3") return allRestaurants.some((r) => (r.bigThree || []).length > 0);
-      if (GENRE_RE[key]) return allRestaurants.some((r) => GENRE_RE[key].test((r.cuisine || "") + " " + (r.name || "")));
-      return allRestaurants.some((r) => (r.category || "food") === key || (r.themes || []).includes(key));
-    };
-    return CATEGORY_ROWS.map((row) => row.filter(has)).filter((row) => row.length > 0);
-  }, [allRestaurants]);
+    // 서버가 첫 장과 함께 "가게가 한 곳이라도 있는 탭" 목록을 준다(meta.categories).
+    // 예전에는 전국 목록을 다 받아 브라우저가 계산했다 — 그 목록이 이제 없다.
+    if (!meta || !meta.categories) return CATEGORY_ROWS; // 아직 안 왔으면 그대로 둔다
+    const ok = new Set(meta.categories);
+    return CATEGORY_ROWS.map((row) => row.filter((k) => k === "all" || ok.has(k))).filter((row) => row.length > 0);
+  }, [meta]);
   // 카테고리 타일 사진(쿠팡이츠 벤치마킹, 사용자 요청 2026-07-22):
   // 각 분류·테마에서 블로그 언급 1위 가게의 실제 사진을 타일 아이콘으로 쓴다.
   // 픽토그램(/img/…)뿐인 경우는 제외하고, 사진이 없으면 이모지로 폴백.
-  const categoryTileImage = (key) => {
-    if (!allRestaurants || key === "all") return null;
-    const match = allRestaurants
-      .filter((r) => key === "big3" ? (r.bigThree || []).length > 0 : ((r.category || "food") === key || (r.themes || []).includes(key)))
-      .filter((r) => r.image && !r.image.startsWith("/img/"))
-      .sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0))[0];
-    return match ? match.image : null;
-  };
+  // 서버가 첫 장과 함께 분류별 대표 사진을 준다(meta.tiles). 예전에는 전국 목록을 받아
+  // 브라우저가 언급 1위를 골랐다 — 그 목록이 이제 없다.
+  const categoryTileImage = (key) => (meta && meta.tiles ? meta.tiles[key] || null : null);
   // 📍 region 값은 세 가지 꼴을 가진다:
   //   · "all"                 — 전국 전체
   //   · "city:seoul"          — 시·도 전체        (사용자 요청 2026-07-22)
@@ -4277,21 +4381,9 @@ function App() {
       : currentCity.districts.flatMap((d) => d.dongs);
   const cityDongSet = new Set(cityDongs);
   const distDongSet = new Set(currentDistrict ? currentDistrict.dongs : []);
-  const base = isSearching
-    ? searchResults
-    : region === "all"
-      ? allRestaurants
-      : isCityRegion
-        ? allRestaurants.filter((r) => cityDongSet.has(r.region))
-        : isDistrictRegion
-          ? allRestaurants.filter((r) => distDongSet.has(r.region))
-          : allRestaurants.filter((r) => r.region === region);
-  // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
-  // 블로그순 정렬은 협찬을 뺀 '일반 언급 수'(blogOrganic) 기준 — 광고로 순위가 부풀지 않게 (사용자 요청)
-  const sortVal = (x) => sortBy === "youtube" ? (x.ytCount || 0) : (x.blogOrganic != null ? x.blogOrganic : (x.blogCount || 0));
-  // 등급 우선 정렬(레드>그린>블랙>수집 중), 같은 등급 안에서는 인기순
-  const list = base.filter(byCategory).filter((r) => !favOnly || favorites.includes(r.id)).slice().sort((a, b) =>
-    ((GRADE_WEIGHT[b.grade] || 0) - (GRADE_WEIGHT[a.grade] || 0)) || (sortVal(b) - sortVal(a)));
+  // 📖 **서버가 이미 걸러 정렬해 보낸 것**이다. 여기서 다시 손대지 않는다.
+  //    (지역·분류·검색어·정렬·♡ 모두 요청에 실려 나갔다 — 위 fetchPage 참고)
+  const list = allRestaurants;
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
@@ -4306,13 +4398,28 @@ function App() {
               그 자리를 로고에 줘서 Kfood 글씨가 더 크게 보이도록 높이를 44 → 64로 키웠다. */}
           {/* marginRight를 10 → 6으로 줄였다: 360px 스페인어에서 딱 1px이 부족해
               헤더가 두 줄로 갈라졌다(가용 324px / 필요 325px). 2026-07-26 실측. */}
-          <div className="flex flex-col shrink-0" style={{ marginRight: 6 }}>
-            {/* 로고 이미지 (사용자 제공 2026-07-25) — 기와지붕 + 단청 띠 + Kfood 워드마크.
-                라이트/다크 두 장을 넣고 index.html의 CSS가 테마에 따라 하나만 보여준다. */}
-            {/* ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
-                다크 모드에서 두 장이 겹쳐 보인다. 표시 여부는 CSS(.logo-light/.logo-dark)에 맡긴다. */}
-            <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 64, width: "auto" }} />
-            <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 64, width: "auto" }} />
+          <div className="flex items-center shrink-0" style={{ marginRight: 6 }}>
+            {/* 🔤 로고 이미지 (사용자 제공 2026-07-31) — Poppins Bold 워드마크 + 단청 꽃무늬.
+                o·o·d 세 글자의 속을 단청 꽃(주황·청록·파랑)으로 채운 것이라,
+                가로로 긴 워드마크(3.45:1)를 **버튼 줄과 같은 높이(28px)로 눕혀 한 줄에 맞춘다**.
+                (그 전 세리프 워드마크를 이 자리에서 갈아 끼웠다. 헤더 구조는 그대로다.)
+
+                준비 과정 (scratch에서 sharp로 한 번만. scripts에는 안 넣었다):
+                  · 위쪽 라벨("Poppins Bold · 200px…")을 잘라 내고 여백을 털어 853×247로
+                  · 배경(#FEF9F8)과의 **색 거리를 알파로** 바꿔 누끼 — 계단이 안 생긴다.
+                    가장자리 픽셀은 배경을 걷어 낸 본래 색으로 되돌렸다(언프리멀티플라이).
+                  · 다크는 **글자만** --ink(#EDEDF0)로 뒤집고 **단청 원반은 원본 그대로** 둔다.
+                    ⚠️ 원반까지 뒤집었더니 꽃잎 윤곽선이 크림이 되고 사이 틈이 검어져 무늬가
+                       탁해졌다. 단청은 크림 바탕 위에 있을 때 제 모습이다 —
+                       기존 기와지붕 엠블럼의 다크 버전도 같은 방식이다.
+
+                ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
+                   다크 모드에서 두 장이 겹쳐 보인다. 표시 여부는 CSS(.logo-light/.logo-dark)에 맡긴다. */}
+            {/* 🔍 원본(853×247)을 브라우저가 28px로 9배 축소하면 단청 꽃잎이 뭉개진다.
+                표시 크기에 맞춰 미리 축소·샤픈해 둔 1x/2x/3x를 srcset으로 준다 (2026-07-31).
+                만드는 스크립트: 원본 logo*.png에서 sharp(lanczos3)로 생성 — 원본은 그대로 둔다. */}
+            <img src="/logo-h28@1x.png" srcSet="/logo-h28@1x.png 1x, /logo-h28@2x.png 2x, /logo-h28@3x.png 3x" alt="Kfood" className="logo-light" style={{ height: 28, width: "auto" }} />
+            <img src="/logo-dark-h28@1x.png" srcSet="/logo-dark-h28@1x.png 1x, /logo-dark-h28@2x.png 2x, /logo-dark-h28@3x.png 3x" alt="Kfood" className="logo-dark" style={{ height: 28, width: "auto" }} />
           </div>
           <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
@@ -4379,7 +4486,7 @@ function App() {
             사진만 살짝 둥글게 — 선택된 것만 가는 링과 빨간 글씨로 표시. 1줄=메뉴, 2줄=테마 */}
         <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 10 }}>
           {visibleCategoryRows.map((row, ri) => (
-            <div key={ri} className="flex" style={{ gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <ScrollRow key={ri}>
               {row.map((key) => {
                 const c = CATEGORIES.find((x) => x.key === key);
                 const sel = category === key;
@@ -4394,8 +4501,29 @@ function App() {
                     style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
                     <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: "transparent", border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
-                      {/* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
-                          그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */}
+                      {/* 🏮 '테마' 칸은 **예전 기와지붕 로고**를 쓴다 (2026-07-30 사용자 요청:
+                          "로고 전환하고 원래 로고는 테마 자리에").
+                          헤더 로고를 가로로 긴 세리프 워드마크로 바꾸면서, 정사각형이던
+                          **예전 로고가 갈 자리**로 이 칸을 골랐다 — 아이콘 칸이 46×46 정사각형이라
+                          3.66:1 워드마크는 눌려 보이고, 1.41:1 기와지붕 로고는 딱 맞는다.
+                          (`logo-emblem.png` = 예전 `logo.png`. git에서 그대로 꺼내 이름만 바꿨다.)
+
+                          ⚠️ **새 PNG를 만들지 않았다.** caticons는 키마다 파일 한 장이라
+                          그대로 쓰면 다크 모드에서 글씨가 안 보인다(로고는 검은 글씨).
+                          헤더가 이미 라이트/다크 두 장을 겹쳐 두고 index.html의
+                          `.logo-light/.logo-dark` CSS로 하나만 보여 준다 — **그 방식을 그대로 쓴다.**
+                          ⚠️ 인라인 display를 주면 안 된다. 그 CSS보다 우선순위가 높아져
+                             다크 모드에서 두 장이 겹쳐 보인다(헤더 주석과 같은 이유). */}
+                      {key === "all" ? (
+                        <>
+                          {/* 🔍 헤더 로고와 같은 이유로 미리 축소해 둔 srcset을 쓴다 (2026-07-31).
+                              원본 520×368을 46px 칸에 그대로 넣으면 기와 선이 11배 축소로 뭉개진다. */}
+                          <img src="/emblem-w46@1x.png" srcSet="/emblem-w46@1x.png 1x, /emblem-w46@2x.png 2x, /emblem-w46@3x.png 3x" alt="" className="logo-light" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                          <img src="/emblem-dark-w46@1x.png" srcSet="/emblem-dark-w46@1x.png 1x, /emblem-dark-w46@2x.png 2x, /emblem-dark-w46@3x.png 3x" alt="" className="logo-dark" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                        </>
+                      ) : (
+                      /* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
+                         그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */
                       <img
                         src={img}
                         alt=""
@@ -4406,6 +4534,7 @@ function App() {
                           if (box && !box.dataset.fallback) { box.dataset.fallback = "1"; box.append(c.emoji || "🗂️"); }
                         }}
                       />
+                      )}
                     </div>
                     <span style={{ fontSize: 10, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
@@ -4413,13 +4542,13 @@ function App() {
                   </button>
                 );
               })}
-            </div>
+            </ScrollRow>
           ))}
         </div>
 
         {/* 지역 선택(📍+⟳)과 인기순 정렬을 한 줄로 정돈 — 왼쪽·오른쪽으로 나눠 배치해
             줄 수를 줄이고 위아래 리듬을 맞춘다(사용자 요청: 헤더 정돈). 좁은 언어에선 가로 스크롤. */}
-        <div className="flex items-center" style={{ gap: 6, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+        <ScrollRow gap={6} rowClassName="flex items-center">
           {!isSearching && (
             <React.Fragment>
               {/* 시·도 선택 버튼 — 언어 시트처럼 큰 버튼 시트가 열린다 */}
@@ -4491,11 +4620,11 @@ function App() {
           >
             ⓘ
           </button>
-        </div>
+        </ScrollRow>
 
         {/* 지역을 고른 경우에만 동네 칩 줄이 따로 나타난다 — 한 줄 전체를 써서 칩이 넉넉히 보임 */}
         {!isSearching && region !== "all" && (
-          <div className="flex" style={{ gap: 8, overflowX: "auto", marginTop: 10, WebkitOverflowScrolling: "touch" }}>
+          <ScrollRow style={{ marginTop: 10 }}>
             <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: "transparent", color: COLORS.gray, border: `1px solid ${COLORS.border}` }}>
               🌏 {allRegionLabel(lang)}
             </button>
@@ -4504,7 +4633,7 @@ function App() {
                 {regionShortLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
               </button>
             ))}
-          </div>
+          </ScrollRow>
         )}
       </div>
       {/* 헤더 줄 수가 바뀌어도 목록이 남은 공간을 자동으로 채우도록 flex 사용 */}
@@ -4528,7 +4657,7 @@ function App() {
           <React.Fragment>
             {isSearching && (
               <p style={{ fontSize: 11.5, color: COLORS.gray, marginBottom: 10, fontFamily: "'Noto Sans KR', sans-serif" }}>
-                {t.searchResultPrefix}{trimmed}{t.searchResultSuffix}{list.length}{t.searchResultUnit}
+                {t.searchResultPrefix}{trimmed}{t.searchResultSuffix}{(total || list.length).toLocaleString()}{t.searchResultUnit}
               </p>
             )}
             {/* 치킨 탭 상단 브랜드 줄(사용자 요청 2026-07-22): K-치킨은 세계적 브랜드라
@@ -4559,23 +4688,32 @@ function App() {
             )}
             {/* 등급 범례 — 색 테두리가 무슨 뜻인지 한 줄로 (가로 스크롤, 12개 언어) */}
             {!isSearching && list.length > 0 && (
-              <div className="flex items-center" style={{ gap: 6, overflowX: "auto", WebkitOverflowScrolling: "touch", marginBottom: 12, paddingBottom: 2 }}>
+              <ScrollRow gap={6} rowClassName="flex items-center" style={{ marginBottom: 12 }} rowStyle={{ paddingBottom: 2 }}>
                 {["red", "green", "black"].map((g) => (
                   <span key={g} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 9.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
                     <span style={{ width: 8, height: 8, borderRadius: 999, background: GRADE_COLORS[g], display: "inline-block" }} />
                     {gradeLabel(g, lang)}
                   </span>
                 ))}
-              </div>
+              </ScrollRow>
             )}
             {list.length === 0 ? (
               <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray, padding: "0 20px", lineHeight: 1.6 }}>
                 {favOnly ? favEmptyLabel(lang) : isSearching ? t.noResults : t.noRegionData}
               </p>
             ) : (
-              list.map((r) => GRADE_COLORS[r.grade]
-                ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
-                : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)
+              <React.Fragment>
+                {list.map((r) => GRADE_COLORS[r.grade]
+                  ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
+                  : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)}
+                {/* 📖 다음 장 (타베로그처럼 한 장씩 받는다). 서버가 알려 준 total과 견줘 남았을 때만 띄운다. */}
+                {list.length < total && (
+                  <button onClick={loadMore} disabled={loadingMore}
+                    style={{ width: "100%", marginTop: 6, marginBottom: 10, padding: "13px 0", borderRadius: 16, background: COLORS.soft, color: COLORS.ink, fontSize: 13, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", opacity: loadingMore ? 0.55 : 1 }}>
+                    {loadingMore ? "…" : `${MORE_LABEL[lang] || MORE_LABEL.en} (${list.length.toLocaleString()} / ${total.toLocaleString()})`}
+                  </button>
+                )}
+              </React.Fragment>
             )}
           </React.Fragment>
         )}

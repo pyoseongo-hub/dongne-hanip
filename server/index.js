@@ -8,6 +8,7 @@ import express from "express";
 import compression from "compression";
 import path from "node:path";
 import os from "node:os";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
@@ -18,6 +19,9 @@ import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-sto
 import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
+// 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
+import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
+import { CATEGORY_ROWS } from "../scripts/lib/app-consts.mjs";
 
 // 미리 받아 저장해 둔 유튜브 데이터·실제 음식 사진을 서버 시작 시 한 번 읽어 둔다.
 loadYoutubeData();
@@ -42,7 +46,25 @@ const PORT = process.env.PORT || 3000;
 //   gzip을 켜면 같은 내용이 **586 KB**로 줄어든다 — 4배 차이. 브라우저가 알아서 풀어 준다.
 app.use(compression());
 
-app.use(express.static(path.join(__dirname, "..", "public")));
+// 🖼️ **사진은 오래 캐시한다** (2026-07-31).
+//   `/photos/1712.jpg`의 내용은 바뀌지 않는다 — **id를 재사용하지 않기 때문이다**
+//   (CLAUDE.md 🔀 규칙. 지우고 물려주면 남의 집 사진이 뜬다). 그래서 한 번 받은 사진은
+//   다시 받을 이유가 없다. 스크롤을 오르내리거나 다음 날 다시 열어도 그대로 쓴다.
+//   사진이 5,815장 · 평균 339KB이라 이 한 줄이 재방문 트래픽의 대부분을 없앤다.
+//   ⚠️ 사진을 **바꿔야 하면 파일 이름을 바꾼다**(예: 1712-2.jpg). 같은 이름으로 덮어쓰면
+//      이미 받아 간 사람에게는 1년 동안 옛 사진이 보인다.
+const YEAR = 365 * 24 * 60 * 60;
+app.use("/photos", express.static(path.join(__dirname, "..", "public", "photos"), {
+  maxAge: YEAR * 1000,
+  immutable: true,
+}));
+
+// 나머지 정적 파일(app.js·index.html·로고)은 **매번 확인**한다. 배포하면 곧바로 반영돼야 한다.
+//   ETag가 같으면 304만 오가므로 실제 전송량은 거의 0이다.
+app.use(express.static(path.join(__dirname, "..", "public"), {
+  etag: true,
+  setHeaders: (res) => res.setHeader("Cache-Control", "no-cache"),
+}));
 
 // 자리표시 이미지: 외부 사진 대신 서버가 직접 그리는 파스텔 그림 (저작권 안전).
 // 예: /img/gamjatang1?e=🍲 → 씨앗값으로 색을 정하고 이모지를 가운데 그린다.
@@ -68,9 +90,32 @@ const lastErrors = { naver: null, kakao: null, youtube: null };
 const lastSuccess = { naver: null, kakao: null, youtube: null };
 
 // 서버와 API 키 설정 상태 확인용
+// 🏷️ **지금 떠 있는 게 어느 커밋인지** 알려 준다 (2026-07-31).
+//    2026-07-31에 "새 로고가 왜 안 보이지"로 한참을 헤맸다. 푸시는 다 됐는데
+//    화면은 이틀 전 것이었다 — Render가 **빌드를 막고 있었다**(파이프라인 시간 소진).
+//    그때 알 방법이 없었던 게 진짜 문제였다: 배포된 화면만 봐서는
+//    "코드가 틀렸나 / 캐시인가 / 배포가 안 됐나"를 가릴 수가 없다.
+//    → 휴대폰에서 /api/health 한 번만 열면 셋을 바로 가른다.
+//    RENDER_GIT_COMMIT·RENDER_GIT_BRANCH는 Render가 빌드할 때 넣어 주는 값이다.
+//    (로컬에서는 없으므로 null — 그것 자체가 '로컬'이라는 표시가 된다.)
+const STARTED_AT = new Date().toISOString();
+function frontendBuiltAt() {
+  // app.js는 git에 없다. npm start의 prestart가 app.jsx에서 만든다.
+  // 이 파일의 시각 = 이 서버가 실제로 들고 있는 프론트엔드가 만들어진 시각.
+  try {
+    return fs.statSync(path.join(__dirname, "..", "public", "app.js")).mtime.toISOString();
+  } catch (e) { return null; }
+}
+
 app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
+    version: {
+      commit: process.env.RENDER_GIT_COMMIT || null,   // 배포된 커밋 (없으면 로컬)
+      branch: process.env.RENDER_GIT_BRANCH || null,
+      startedAt: STARTED_AT,                            // 서버가 켜진 시각
+      frontendBuiltAt: frontendBuiltAt(),               // app.js가 만들어진 시각
+    },
     naverConfigured: naverConfigured(),
     kakaoConfigured: kakaoConfigured(),
     youtubeConfigured: youtubeConfigured(),
@@ -319,26 +364,145 @@ app.get("/api/restaurants/:id", async (req, res) => {
 // 식당 목록 전체: GET /api/restaurants
 // 첫 호출은 식당마다 블로그·유튜브 검색을 실행하므로 몇 초 걸릴 수 있지만,
 // 이후 24시간은 캐시된 결과를 재사용해 즉시 응답한다.
+// ⚡ **만든 목록을 들고 있는다** (2026-07-31 신설).
+//
+//   그전에는 손님이 올 때마다 6,405곳을 **처음부터 다시 조립**했다 —
+//   enrichRestaurant를 6,405번 돌리고, 언어별로 잘라 내고, 3.9MB짜리 JSON을 만든다.
+//   이 컴퓨터에서 0.16초인데 Render의 공유 CPU에서는 몇 배가 걸리고, **손님 수만큼 반복**된다.
+//
+//   평상시(BLOG_LIVE·YOUTUBE_LIVE 꺼짐)에는 그 결과가 **언제 만들어도 똑같다** —
+//   블로그·유튜브·사진을 전부 저장 파일에서 읽고, 그 파일은 실행 중에 바뀌지 않는다
+//   (갱신은 GitHub Actions가 하고, 그러면 배포가 다시 돼서 프로세스가 새로 뜬다).
+//   그래서 한 번 만들어 두고 그대로 내보낸다. 두 번째 손님부터는 조립 비용이 0이다.
+//
+//   ⚠️ 실시간 검색을 켠 경우(BLOG_LIVE=1 등)에는 캐시하지 않는다 — 매번 달라져야 한다.
+// ⚡ **목록을 한 번만 만들어 둔다.**
+//
+//   그전에는 손님이 올 때마다 7,700곳을 처음부터 다시 조립했다 —
+//   enrichRestaurant를 곳 수만큼 돌리고, 언어별로 잘라 내고, 4MB짜리 JSON을 만든다.
+//   이 컴퓨터에서 0.34초인데 Render의 공유 CPU에서는 몇 배가 걸리고 **손님 수만큼 반복**된다.
+//
+//   평상시(BLOG_LIVE·YOUTUBE_LIVE 꺼짐)에는 그 결과가 언제 만들어도 똑같다 —
+//   블로그·유튜브·사진을 전부 저장 파일에서 읽고, 그 파일은 실행 중에 바뀌지 않는다
+//   (갱신은 GitHub Actions가 하고, 그러면 배포가 다시 돼 프로세스가 새로 뜬다).
+//
+//   ⚠️ **만드는 중에 두 번째 요청이 오면 또 만들면 안 된다.** 앱은 첫 화면에서 요청을
+//      두 개 동시에 보낸다 — 그때 조립이 두 번 돌면 메모리·CPU가 두 배로 튄다.
+//      그래서 값이 아니라 **약속(Promise)을 캐시**해서 뒤에 온 요청이 같은 것을 기다리게 한다.
+const CACHEABLE = !BLOG_LIVE && !YOUTUBE_LIVE;
+
+// 🚨 **메모리 512MB 안에서 살아야 한다** (2026-07-31. 실제로 죽었다).
+//
+//   Render Events에 이렇게 찍혔다:
+//     Instance failed — "Ran out of memory (used over 512MB) while running your code."
+//   앱은 502 Bad Gateway를 냈다.
+//
+//   왜 국지 테스트에서는 안 잡혔나 — 재어 볼 때 `--max-old-space-size=400`을 걸었더니
+//   V8이 부지런히 청소해서 259MB로 버텼다. **Render에는 그 설정이 없다.**
+//   Node는 컨테이너 한도를 모르고 호스트 메모리를 기준으로 힙을 잡아서, 청소를 미루다가
+//   그대로 한도를 넘어 죽는다. → package.json의 start에 `--max-old-space-size`를 박았다.
+//
+//   그리고 코드 쪽도 세 군데를 고쳤다:
+//     ① **언어별로 목록을 따로 들고 있지 않는다.** 예전에는 ko·en·ja·zh·zhTW·vi 여섯 벌을
+//        통째로 캐시했다. 7,729곳 × 6 = 메모리가 여섯 배였다.
+//        이제 **한 벌만** 들고, 보낼 20곳에만 언어를 입힌다.
+//     ② **한꺼번에 다 만들지 않는다.** `Promise.all(...map(enrichRestaurant))`는 메뉴·영상·
+//        사진·출처까지 붙은 **무거운 객체 7,729개를 동시에** 만들어 놓고 그 뒤에 잘라 냈다.
+//        그 순간이 제일 크다. 이제 하나씩 만들어 **바로 잘라** 담는다 — 무거운 원본은
+//        곧바로 버려진다.
+//     ③ limit 없는 '전부 보내기'는 **문자열을 캐시하지 않는다.** 4MB짜리를 들고 있을 이유가 없다.
+const CATALOG = { promise: null }; // 언어와 무관한 목록 한 벌
+
+function getCatalog() {
+  if (CACHEABLE && CATALOG.promise) return CATALOG.promise;
+  const p = (async () => {
+    const list = [];
+    let liveBlog = false, liveYt = false;
+    // ⚠️ 한 곳씩 돌면서 바로 잘라 담는다. map+Promise.all로 한꺼번에 만들면 메모리가 튄다.
+    for (const seed of SEED_RESTAURANTS) {
+      const r = await enrichRestaurant(seed);
+      if (r.live.blog) liveBlog = true;
+      if (r.live.youtube) liveYt = true;
+      list.push(slimForList(r)); // 언어는 아직 안 자른다 — 보낼 때 20곳에만 적용한다
+    }
+    // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등) 예시 데이터
+    // 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
+    return { list, live: { blog: liveBlog, youtube: liveYt } };
+  })();
+  // ⚠️ 만드는 중에 두 번째 요청이 오면 또 만들면 안 된다 — **약속을 캐시**해서 같이 기다리게 한다.
+  if (CACHEABLE) CATALOG.promise = p;
+  return p;
+}
+
+/** 보낼 몇 곳에만 언어를 입힌다 — 다른 언어의 소개글을 떼어 낸다(slimForList의 lang 부분). */
+const forLang = (rows, lang) => (lang ? rows.map((r) => slimForList(r, lang)) : rows);
+
+// 📖 목록: GET /api/restaurants
+//
+//   **타베로그 방식** — 서버가 거르고 정렬해서 **한 페이지만** 보낸다 (2026-07-31).
+//   지역·분류·검색어·정렬이 전부 여기서 처리되므로 응답 크기가 **곳 수와 무관**하다.
+//     ?region=삼청동 / city:seoul / dist:seoul|종로구 / all
+//     ?cat=chicken   ?sort=blog|youtube   ?q=검색어   ?ids=1,2,3(즐겨찾기)
+//     ?offset=0 &limit=20
+//   ⚠️ limit을 안 주면 **예전처럼 전부** 보낸다 — 옛 앱이 그대로 동작해야 한다.
 app.get("/api/restaurants", async (req, res) => {
   try {
-    const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
-    // ?lang=ja → 일본어 소개글만 보낸다(위 slimForList 주석 참고). 없으면 전부 보낸다.
-    const restaurants = full.map((r) => slimForList(r, req.query.lang));
-    res.json({
-      restaurants,
-      // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
-      // 예시 데이터 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
-      // ⚠️ 곳마다 붙는 `live`는 목록에서 뺐으므로(DETAIL_ONLY) **자르기 전의 full**을 본다.
-      live: {
-        blog: full.some((r) => r.live.blog),
-        youtube: full.some((r) => r.live.youtube),
-      },
+    // 🔁 **재방문에는 다시 받지 않게 한다.**
+    //   express가 ETag는 붙여 주는데 Cache-Control이 없어서 브라우저가 그냥 다시 받았다.
+    //   `no-cache`는 '캐시 금지'가 아니라 **'쓰기 전에 물어보라'**는 뜻이다 —
+    //   내용이 그대로면 304만 오가고 본문은 전송되지 않는다.
+    //   ⚠️ max-age를 주면 안 된다. 등급·언급 수가 매일 갱신되는데 옛 값이 그대로 남는다.
+    res.setHeader("Cache-Control", "no-cache");
+
+    const lang = String(req.query.lang || "");
+    const { list, live } = await getCatalog();
+
+    // 🚨 **'전부 보내기'는 없앴다** (2026-07-31. 이것 때문에 인스턴스가 죽었다).
+    //
+    //   limit을 안 주면 예전처럼 7,729곳을 다 보내도록 남겨 뒀었다 — "옛 앱도 동작하게".
+    //   그런데 그 길이 **메모리 폭탄**이었다. 실측:
+    //     페이지 요청 193MB → 전부 보내기 1번 213MB → **동시 3번 282MB**
+    //   4MB짜리 JSON 문자열에 언어를 입힌 배열 복사본까지 겹치고, 여기에 압축 버퍼가 붙는다.
+    //   크롤러 한 번, 옛 캐시 한 번이면 512MB를 넘긴다. Render가 실제로 그렇게 죽였다.
+    //
+    //   앱은 이제 **언제나 limit을 붙여** 부른다(public/app.jsx의 fetchPage).
+    //   그러니 안 붙은 요청은 옛 앱이거나 크롤러다 — 첫 장을 주면 충분하다.
+    const asked = Number(req.query.limit);
+    const limit = Math.min(asked > 0 ? asked : 20, 100); // 한 번에 100곳을 넘기지 않는다
+
+    const page = queryPage(list, {
+      region: req.query.region,
+      category: req.query.cat,
+      q: String(req.query.q || "").trim(),
+      sort: req.query.sort,
+      offset: Math.max(0, Number(req.query.offset) || 0),
+      limit,
+      ids: req.query.ids ? String(req.query.ids).split(",").filter(Boolean) : null,
     });
+
+    // 첫 페이지에는 화면을 짜는 데 필요한 것들을 함께 준다 — 요청 수를 늘리지 않으려고.
+    //   · categories: 가게가 한 곳이라도 있는 탭 (빈 탭을 숨기는 데 쓴다)
+    //   · tiles: 분류 타일에 쓸 대표 사진
+    //   예전에는 이 둘을 브라우저가 전체 목록을 받아 계산했다.
+    const extra = Number(req.query.offset) ? {} : { meta: getMeta(list) };
+    res.type("application/json").send(JSON.stringify({ ...page, restaurants: forLang(page.restaurants, lang), live, ...extra }));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: String(err.message || err) });
   }
 });
+
+// 탭 목록·타일 사진은 언어와 무관하고 계산이 무거우니 한 번만 만든다.
+let META = null;
+function getMeta(list) {
+  if (META && CACHEABLE) return META;
+  // ⚠️ CATEGORY_ROWS는 **문자열(키) 배열의 배열**이다. 객체가 아니다 —
+  //    처음에 `c.key`로 읽었다가 탭이 1개만 나왔다(전부 undefined였다).
+  const keys = [...new Set(CATEGORY_ROWS.flat())].filter(Boolean);
+  const m = { categories: nonEmptyCategories(list, keys), tiles: categoryTiles(list, keys) };
+  if (CACHEABLE) META = m;
+  return m;
+}
 
 // 같은 와이파이에 연결된 휴대폰에서 접속할 수 있는 이 컴퓨터의 주소를 찾는다.
 function lanAddresses() {
