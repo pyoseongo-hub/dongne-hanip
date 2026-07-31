@@ -4408,8 +4408,24 @@ function App() {
                     style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
                     <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: "transparent", border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
-                      {/* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
-                          그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */}
+                      {/* 🏮 '테마' 칸만 **Kfood 로고**를 쓴다 (2026-07-30 사용자 요청).
+                          이 칸은 비건·전통시장·예쁜카페 같은 테마 묶음으로 들어가는 입구라
+                          팔레트 그림보다 로고가 어울린다.
+
+                          ⚠️ **새 PNG를 만들지 않았다.** caticons는 키마다 파일 한 장이라
+                          그대로 쓰면 다크 모드에서 글씨가 안 보인다(로고는 검은 글씨).
+                          헤더가 이미 라이트/다크 두 장을 겹쳐 두고 index.html의
+                          `.logo-light/.logo-dark` CSS로 하나만 보여 준다 — **그 방식을 그대로 쓴다.**
+                          ⚠️ 인라인 display를 주면 안 된다. 그 CSS보다 우선순위가 높아져
+                             다크 모드에서 두 장이 겹쳐 보인다(헤더 주석과 같은 이유). */}
+                      {key === "all" ? (
+                        <>
+                          <img src="/logo.png" alt="" className="logo-light" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                          <img src="/logo-dark.png" alt="" className="logo-dark" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                        </>
+                      ) : (
+                      /* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
+                         그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */
                       <img
                         src={img}
                         alt=""
@@ -4420,6 +4436,7 @@ function App() {
                           if (box && !box.dataset.fallback) { box.dataset.fallback = "1"; box.append(c.emoji || "🗂️"); }
                         }}
                       />
+                      )}
                     </div>
                     <span style={{ fontSize: 10, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
