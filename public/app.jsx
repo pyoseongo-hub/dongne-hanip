@@ -4344,13 +4344,22 @@ function App() {
               그 자리를 로고에 줘서 Kfood 글씨가 더 크게 보이도록 높이를 44 → 64로 키웠다. */}
           {/* marginRight를 10 → 6으로 줄였다: 360px 스페인어에서 딱 1px이 부족해
               헤더가 두 줄로 갈라졌다(가용 324px / 필요 325px). 2026-07-26 실측. */}
-          <div className="flex flex-col shrink-0" style={{ marginRight: 6 }}>
-            {/* 로고 이미지 (사용자 제공 2026-07-25) — 기와지붕 + 단청 띠 + Kfood 워드마크.
-                라이트/다크 두 장을 넣고 index.html의 CSS가 테마에 따라 하나만 보여준다. */}
-            {/* ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
-                다크 모드에서 두 장이 겹쳐 보인다. 표시 여부는 CSS(.logo-light/.logo-dark)에 맡긴다. */}
-            <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 64, width: "auto" }} />
-            <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 64, width: "auto" }} />
+          <div className="flex items-center shrink-0" style={{ marginRight: 6 }}>
+            {/* 🔤 로고 이미지 (사용자 제공 2026-07-30) — Kfood 세리프 워드마크.
+                예전 로고(기와지붕 + 단청 띠)는 정사각형이라 높이 64px을 먹었고,
+                그만큼 헤더가 **두 줄처럼** 보였다. 새 로고는 가로로 긴 워드마크(3.66:1)라
+                **버튼 줄과 같은 높이(28px)로 눕혀 한 줄에 맞춘다** (사용자 요청: "오와 열 맞춰줘").
+
+                준비 과정 (scripts 없이 Pillow로 한 번만):
+                  · 원본 1159×1159에서 **위아래 빈자리를 잘라** 1018×278로
+                  · 흰 배경을 **투명**으로 (밝기를 알파로 바꿔 글자 가장자리를 매끈하게)
+                  · 라이트는 원래 먹빛(#413C38)을 그대로, 다크는 앱의 --ink(#EDEDF0)로 칠했다
+                  → 덤으로 132KB → 42KB가 됐다.
+
+                ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
+                   다크 모드에서 두 장이 겹쳐 보인다. 표시 여부는 CSS(.logo-light/.logo-dark)에 맡긴다. */}
+            <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 28, width: "auto" }} />
+            <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 28, width: "auto" }} />
           </div>
           <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
@@ -4432,9 +4441,12 @@ function App() {
                     style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
                     <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: "transparent", border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
-                      {/* 🏮 '테마' 칸만 **Kfood 로고**를 쓴다 (2026-07-30 사용자 요청).
-                          이 칸은 비건·전통시장·예쁜카페 같은 테마 묶음으로 들어가는 입구라
-                          팔레트 그림보다 로고가 어울린다.
+                      {/* 🏮 '테마' 칸은 **예전 기와지붕 로고**를 쓴다 (2026-07-30 사용자 요청:
+                          "로고 전환하고 원래 로고는 테마 자리에").
+                          헤더 로고를 가로로 긴 세리프 워드마크로 바꾸면서, 정사각형이던
+                          **예전 로고가 갈 자리**로 이 칸을 골랐다 — 아이콘 칸이 46×46 정사각형이라
+                          3.66:1 워드마크는 눌려 보이고, 1.41:1 기와지붕 로고는 딱 맞는다.
+                          (`logo-emblem.png` = 예전 `logo.png`. git에서 그대로 꺼내 이름만 바꿨다.)
 
                           ⚠️ **새 PNG를 만들지 않았다.** caticons는 키마다 파일 한 장이라
                           그대로 쓰면 다크 모드에서 글씨가 안 보인다(로고는 검은 글씨).
@@ -4444,8 +4456,8 @@ function App() {
                              다크 모드에서 두 장이 겹쳐 보인다(헤더 주석과 같은 이유). */}
                       {key === "all" ? (
                         <>
-                          <img src="/logo.png" alt="" className="logo-light" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                          <img src="/logo-dark.png" alt="" className="logo-dark" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                          <img src="/logo-emblem.png" alt="" className="logo-light" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                          <img src="/logo-emblem-dark.png" alt="" className="logo-dark" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
                         </>
                       ) : (
                       /* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
