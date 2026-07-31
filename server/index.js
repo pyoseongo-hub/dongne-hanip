@@ -433,11 +433,18 @@ app.get("/api/restaurants", async (req, res) => {
     const lang = String(req.query.lang || "");
     const { list, live } = await getCatalog();
 
-    const limit = Number(req.query.limit) > 0 ? Math.min(Number(req.query.limit), 500) : 0;
-    if (!limit) {
-      // 옛 방식 — 전부 보낸다. ⚠️ 4MB짜리라 **캐시하지 않는다**(들고 있으면 메모리를 먹는다).
-      return res.type("application/json").send(JSON.stringify({ restaurants: forLang(list, lang), live }));
-    }
+    // 🚨 **'전부 보내기'는 없앴다** (2026-07-31. 이것 때문에 인스턴스가 죽었다).
+    //
+    //   limit을 안 주면 예전처럼 7,729곳을 다 보내도록 남겨 뒀었다 — "옛 앱도 동작하게".
+    //   그런데 그 길이 **메모리 폭탄**이었다. 실측:
+    //     페이지 요청 193MB → 전부 보내기 1번 213MB → **동시 3번 282MB**
+    //   4MB짜리 JSON 문자열에 언어를 입힌 배열 복사본까지 겹치고, 여기에 압축 버퍼가 붙는다.
+    //   크롤러 한 번, 옛 캐시 한 번이면 512MB를 넘긴다. Render가 실제로 그렇게 죽였다.
+    //
+    //   앱은 이제 **언제나 limit을 붙여** 부른다(public/app.jsx의 fetchPage).
+    //   그러니 안 붙은 요청은 옛 앱이거나 크롤러다 — 첫 장을 주면 충분하다.
+    const asked = Number(req.query.limit);
+    const limit = Math.min(asked > 0 ? asked : 20, 100); // 한 번에 100곳을 넘기지 않는다
 
     const page = queryPage(list, {
       region: req.query.region,
