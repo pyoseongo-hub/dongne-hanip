@@ -18,6 +18,9 @@ import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-sto
 import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
+// 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
+import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
+import { CATEGORY_ROWS } from "../scripts/lib/app-consts.mjs";
 
 // 미리 받아 저장해 둔 유튜브 데이터·실제 음식 사진을 서버 시작 시 한 번 읽어 둔다.
 loadYoutubeData();
@@ -349,70 +352,97 @@ app.get("/api/restaurants/:id", async (req, res) => {
 //   그래서 한 번 만들어 두고 그대로 내보낸다. 두 번째 손님부터는 조립 비용이 0이다.
 //
 //   ⚠️ 실시간 검색을 켠 경우(BLOG_LIVE=1 등)에는 캐시하지 않는다 — 매번 달라져야 한다.
-const LIST_CACHE = new Map(); // lang → 이미 만들어 둔 JSON 문자열
+// ⚡ **목록을 한 번만 만들어 둔다.**
+//
+//   그전에는 손님이 올 때마다 7,700곳을 처음부터 다시 조립했다 —
+//   enrichRestaurant를 곳 수만큼 돌리고, 언어별로 잘라 내고, 4MB짜리 JSON을 만든다.
+//   이 컴퓨터에서 0.34초인데 Render의 공유 CPU에서는 몇 배가 걸리고 **손님 수만큼 반복**된다.
+//
+//   평상시(BLOG_LIVE·YOUTUBE_LIVE 꺼짐)에는 그 결과가 언제 만들어도 똑같다 —
+//   블로그·유튜브·사진을 전부 저장 파일에서 읽고, 그 파일은 실행 중에 바뀌지 않는다
+//   (갱신은 GitHub Actions가 하고, 그러면 배포가 다시 돼 프로세스가 새로 뜬다).
+//
+//   ⚠️ **만드는 중에 두 번째 요청이 오면 또 만들면 안 된다.** 앱은 첫 화면에서 요청을
+//      두 개 동시에 보낸다 — 그때 조립이 두 번 돌면 메모리·CPU가 두 배로 튄다.
+//      그래서 값이 아니라 **약속(Promise)을 캐시**해서 뒤에 온 요청이 같은 것을 기다리게 한다.
 const CACHEABLE = !BLOG_LIVE && !YOUTUBE_LIVE;
+const CATALOG = new Map(); // lang → Promise<{ list, live }>
 
+function getCatalog(lang) {
+  if (CACHEABLE && CATALOG.has(lang)) return CATALOG.get(lang);
+  const p = (async () => {
+    const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
+    return {
+      list: full.map((r) => slimForList(r, lang)),
+      // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등) 예시 데이터
+      // 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
+      // ⚠️ 곳마다 붙는 `live`는 목록에서 뺐으므로(DETAIL_ONLY) **자르기 전의 full**을 본다.
+      live: { blog: full.some((r) => r.live.blog), youtube: full.some((r) => r.live.youtube) },
+    };
+  })();
+  if (CACHEABLE) CATALOG.set(lang, p);
+  return p;
+}
+
+// 📖 목록: GET /api/restaurants
+//
+//   **타베로그 방식** — 서버가 거르고 정렬해서 **한 페이지만** 보낸다 (2026-07-31).
+//   지역·분류·검색어·정렬이 전부 여기서 처리되므로 응답 크기가 **곳 수와 무관**하다.
+//     ?region=삼청동 / city:seoul / dist:seoul|종로구 / all
+//     ?cat=chicken   ?sort=blog|youtube   ?q=검색어   ?ids=1,2,3(즐겨찾기)
+//     ?offset=0 &limit=20
+//   ⚠️ limit을 안 주면 **예전처럼 전부** 보낸다 — 옛 앱이 그대로 동작해야 한다.
 app.get("/api/restaurants", async (req, res) => {
   try {
-    // 🔁 **재방문에는 다시 받지 않게 한다** (2026-07-31).
+    // 🔁 **재방문에는 다시 받지 않게 한다.**
     //   express가 ETag는 붙여 주는데 Cache-Control이 없어서 브라우저가 그냥 다시 받았다.
     //   `no-cache`는 '캐시 금지'가 아니라 **'쓰기 전에 물어보라'**는 뜻이다 —
-    //   내용이 그대로면 304만 오가고 본문(압축 687KB)은 전송되지 않는다.
+    //   내용이 그대로면 304만 오가고 본문은 전송되지 않는다.
     //   ⚠️ max-age를 주면 안 된다. 등급·언급 수가 매일 갱신되는데 옛 값이 그대로 남는다.
     res.setHeader("Cache-Control", "no-cache");
 
     const lang = String(req.query.lang || "");
+    const { list, live } = await getCatalog(lang);
 
-    // 🚀 **첫 화면은 앞쪽 몇 곳만 보낸다** (2026-07-31 신설).
-    //
-    //   목록 전체는 지금 7,700곳 · 압축 843KB다. 서버는 싱가포르에 있어서 한국 휴대폰이
-    //   이걸 다 받는 동안 화면에는 "불러오는 중…"만 떠 있다. 그런데 **첫 화면에 실제로
-    //   보이는 카드는 대여섯 장**이다. 나머지 7,700곳은 스크롤해야 쓰인다.
-    //   그래서 앱이 `?limit=60`으로 앞쪽만 먼저 받아 **바로 그리고**, 전체는 뒤에서 받는다.
-    //
-    //   ⚠️ 정렬 순서가 앱과 **같아야** 한다. 앱은 (등급 → 언급 수) 순으로 세운다
-    //      (app.jsx의 GRADE_WEIGHT와 sortVal). 다르면 먼저 보여 준 것과 나중에 받은 것이
-    //      어긋나 카드가 뒤바뀐다.
-    //   ⚠️ limit이 없으면 예전처럼 전부 보낸다 — 옛 앱이 그대로 동작해야 한다.
     const limit = Number(req.query.limit) > 0 ? Math.min(Number(req.query.limit), 500) : 0;
-    const cacheKey = limit ? `${lang}|${limit}|${req.query.sort || "blog"}` : lang;
-    if (CACHEABLE && LIST_CACHE.has(cacheKey)) {
-      return res.type("application/json").send(LIST_CACHE.get(cacheKey));
+    if (!limit) {
+      // 옛 방식 — 전부 보낸다.
+      return res.type("application/json").send(JSON.stringify({ restaurants: list, live }));
     }
 
-    const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
-    // ?lang=ja → 일본어 소개글만 보낸다(위 slimForList 주석 참고). 없으면 전부 보낸다.
-    let restaurants = full.map((r) => slimForList(r, lang));
-    if (limit) {
-      // app.jsx와 **같은 순서**: 등급(레드>그린>블랙) 먼저, 같은 등급 안에서는 언급 수.
-      const weight = { red: 3, green: 2, black: 1 };
-      const byYoutube = String(req.query.sort) === "youtube";
-      const pop = (x) => (byYoutube ? (x.ytCount || 0) : (x.blogOrganic != null ? x.blogOrganic : (x.blogCount || 0)));
-      restaurants = restaurants
-        .slice()
-        .sort((a, b) => ((weight[b.grade] || 0) - (weight[a.grade] || 0)) || (pop(b) - pop(a)))
-        .slice(0, limit);
-    }
-    const body = JSON.stringify({
-      restaurants,
-      // 앞쪽만 보냈다는 표시 — 앱이 "전체를 마저 받아야 한다"를 이걸로 안다.
-      partial: limit ? true : undefined,
-      total: limit ? full.length : undefined,
-      // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등)
-      // 예시 데이터 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
-      // ⚠️ 곳마다 붙는 `live`는 목록에서 뺐으므로(DETAIL_ONLY) **자르기 전의 full**을 본다.
-      live: {
-        blog: full.some((r) => r.live.blog),
-        youtube: full.some((r) => r.live.youtube),
-      },
+    const page = queryPage(list, {
+      region: req.query.region,
+      category: req.query.cat,
+      q: String(req.query.q || "").trim(),
+      sort: req.query.sort,
+      offset: Math.max(0, Number(req.query.offset) || 0),
+      limit,
+      ids: req.query.ids ? String(req.query.ids).split(",").filter(Boolean) : null,
     });
-    if (CACHEABLE) LIST_CACHE.set(cacheKey, body);
-    res.type("application/json").send(body);
+
+    // 첫 페이지에는 화면을 짜는 데 필요한 것들을 함께 준다 — 요청 수를 늘리지 않으려고.
+    //   · categories: 가게가 한 곳이라도 있는 탭 (빈 탭을 숨기는 데 쓴다)
+    //   · tiles: 분류 타일에 쓸 대표 사진
+    //   예전에는 이 둘을 브라우저가 전체 목록을 받아 계산했다.
+    const extra = Number(req.query.offset) ? {} : { meta: getMeta(list) };
+    res.type("application/json").send(JSON.stringify({ ...page, live, ...extra }));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: String(err.message || err) });
   }
 });
+
+// 탭 목록·타일 사진은 언어와 무관하고 계산이 무거우니 한 번만 만든다.
+let META = null;
+function getMeta(list) {
+  if (META && CACHEABLE) return META;
+  // ⚠️ CATEGORY_ROWS는 **문자열(키) 배열의 배열**이다. 객체가 아니다 —
+  //    처음에 `c.key`로 읽었다가 탭이 1개만 나왔다(전부 undefined였다).
+  const keys = [...new Set(CATEGORY_ROWS.flat())].filter(Boolean);
+  const m = { categories: nonEmptyCategories(list, keys), tiles: categoryTiles(list, keys) };
+  if (CACHEABLE) META = m;
+  return m;
+}
 
 // 같은 와이파이에 연결된 휴대폰에서 접속할 수 있는 이 컴퓨터의 주소를 찾는다.
 function lanAddresses() {

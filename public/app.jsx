@@ -3646,6 +3646,13 @@ function gradeLabel(grade, lang) {
 // 등급 정렬 가중치: 레드 > 그린 > 블랙 > 수집 중 (같은 등급 안에서는 언급 수 순)
 const GRADE_WEIGHT = { red: 3, green: 2, black: 1 };
 
+// 📖 목록 아래 "더 보기" 단추 문구 (12개 언어).
+const MORE_LABEL = {
+  ko: "더 보기", en: "Show more", ja: "もっと見る", zh: "查看更多", zhTW: "查看更多",
+  es: "Ver más", fr: "Voir plus", de: "Mehr anzeigen", vi: "Xem thêm",
+  th: "ดูเพิ่มเติม", ru: "Показать ещё", id: "Lihat lainnya",
+};
+
 // 첫 화면에 먼저 받아 그릴 곳 수. 390px 화면에 카드가 대여섯 장 보이므로 60이면 넉넉하다.
 const FIRST_PAGE = 60;
 
@@ -4154,51 +4161,79 @@ function App() {
   // 전체 목록이 다 도착했는지. 앞쪽 60곳만 있는 동안에는 "빈 탭 숨기기"를 하지 않는다
   // (60곳 기준으로 숨기면 탭이 사라졌다 나타나 깜빡인다).
   const [fullLoaded, setFullLoaded] = useState(false);
+  // 📖 **타베로그 방식** (2026-07-31): 서버가 거르고 정렬해서 한 페이지씩 준다.
+  //   total   — 조건에 맞는 전체 곳 수(서버가 세어 준다). "더 보기"를 띄울지 판단한다.
+  //   meta    — 가게가 있는 탭 목록·타일 사진. 예전에는 전체 목록을 받아 브라우저가 계산했다.
+  //   loadingMore — 다음 장을 받는 중
+  const [total, setTotal] = useState(0);
+  const [meta, setMeta] = useState(null);
+  const [loadingMore, setLoadingMore] = useState(false);
   const t = STRINGS[lang];
 
-  // 🌐 **보는 언어를 서버에 알려 준다** (2026-07-28).
-  //   자동 번역으로 소개글이 여섯 벌이 되면서 목록 응답이 2.42MB → 4.45MB로 도로 늘었다.
-  //   손님은 한 번에 한 언어만 보므로, 서버가 그 언어 것만 골라 보낸다(server/index.js).
-  //   ⚠️ 그래서 **언어를 바꾸면 목록을 다시 받아야 한다.** 안 받으면 바꾼 언어의 소개글이
-  //      아예 없어서 영어로 떨어진다 — 화면은 안 깨지지만 번역이 있는데도 안 보인다.
-  // 🚀 **두 번에 나눠 받는다** (2026-07-31).
+  // 📖 **목록은 서버가 거르고 정렬해서 한 페이지씩 준다** (2026-07-31, 타베로그 방식).
   //
-  //   목록 전체는 7,700곳 · 압축 843KB다. 서버가 싱가포르에 있어 한국 휴대폰이 이걸 다
-  //   받는 동안 화면에는 "불러오는 중…"만 떠 있었다 — 사용자가 보내 준 화면이 그 상태다.
-  //   그런데 첫 화면에 실제로 보이는 카드는 대여섯 장이다.
-  //   ① 앞쪽 60곳(22KB)을 먼저 받아 **곧바로 그리고**  ② 전체는 뒤에서 받아 갈아 끼운다.
+  //   사용자 지적: "타베로그는 로딩 없이 빠른데 차이가 뭐냐."
+  //   차이는 최적화가 아니라 구조였다 — 타베로그는 한 페이지에 20곳만 보낸다.
+  //   우리는 삼청동 39곳을 보려고 **전국 7,722곳(압축 864KB)**을 받아 브라우저가 걸렀다.
+  //   실제로 쓰는 건 0.6%이고, 곳 수가 늘수록 그대로 느려진다.
   //
-  //   ⚠️ 순서가 뒤바뀔 수 있다(전체가 먼저 도착). 그래서 ①은 **더 짧은 목록으로
-  //      덮어쓰지 않는다.** 이 검사가 없으면 다 받아 놓고 60곳으로 되돌아간다.
-  const loadRestaurants = (quiet) => {
+  //   이제 지역·분류·검색어·정렬을 서버에 넘기고 **한 장(20곳, 4~9KB)**만 받는다.
+  //   응답 크기가 **곳 수와 무관**해진다 — 서울을 다 채워도 첫 화면 속도가 안 변한다.
+  //
+  //   ⚠️ 거르는 규칙이 서버(server/catalog.js)와 **같아야** 한다. 다르면 화면 목록이
+  //      달라지는데 오류도 안 나고 문법도 안 깨져서 아무도 모른다.
+  const PAGE = 20;
+  const reqSeq = React.useRef(0); // 늦게 도착한 옛 응답이 새 결과를 덮어쓰지 않게
+
+  const fetchPage = (offset, opts = {}) => {
+    const region0 = opts.region !== undefined ? opts.region : region;
+    const cat0 = opts.category !== undefined ? opts.category : category;
+    const q0 = opts.query !== undefined ? opts.query : query;
+    const sort0 = opts.sortBy !== undefined ? opts.sortBy : sortBy;
+    const fav0 = opts.favOnly !== undefined ? opts.favOnly : favOnly;
+    const p = new URLSearchParams({ lang, limit: String(PAGE), offset: String(offset), sort: sort0 });
+    if (region0 && region0 !== "all") p.set("region", region0);
+    if (cat0 && cat0 !== "all") p.set("cat", cat0);
+    const qt = String(q0 || "").trim();
+    if (qt) p.set("q", qt);
+    // ♡만 보기: 즐겨찾기 id를 넘겨 서버가 그 안에서만 고르게 한다.
+    if (fav0) p.set("ids", (favorites.length ? favorites : [-1]).join(","));
+    return fetch(`/api/restaurants?${p}`).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    });
+  };
+
+  /** 조건이 바뀌었을 때 첫 장부터 다시 받는다. */
+  const loadRestaurants = (opts = {}) => {
+    const seq = ++reqSeq.current;
     setLoadError(false);
-    // 언어를 바꿔서 다시 받는 것뿐일 때는 화면을 비우지 않는다(quiet).
-    // 목록이 통째로 사라졌다 나타나면 쓰던 자리를 잃는다.
-    if (!quiet) { setRestaurants(null); setFullLoaded(false); }
-    const url = (extra) => `/api/restaurants?lang=${encodeURIComponent(lang)}${extra}`;
-
-    // ① 첫 화면용 — 실패해도 조용히 넘어간다. ②가 어차피 전부 가져온다.
-    fetch(url(`&limit=${FIRST_PAGE}`))
-      .then((res) => (res.ok ? res.json() : null))
+    if (!opts.keepList) setRestaurants(null);
+    fetchPage(0, opts)
       .then((d) => {
-        if (!d) return;
-        setRestaurants((cur) => (cur && cur.length >= d.restaurants.length ? cur : d.restaurants));
+        if (seq !== reqSeq.current) return; // 더 새 요청이 이미 나갔다
+        setRestaurants(d.restaurants);
+        setTotal(d.total || d.restaurants.length);
         setLiveInfo(d.live);
-      })
-      .catch(() => {});
-
-    // ② 전체
-    fetch(url(""))
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        setRestaurants(data.restaurants);
-        setLiveInfo(data.live);
+        if (d.meta) setMeta(d.meta);
         setFullLoaded(true);
       })
-      .catch(() => { if (!quiet) setLoadError(true); });
+      .catch(() => { if (seq === reqSeq.current) setLoadError(true); });
+  };
+
+  /** "더 보기" — 다음 장을 뒤에 붙인다. */
+  const loadMore = () => {
+    if (loadingMore) return;
+    const seq = reqSeq.current;
+    setLoadingMore(true);
+    fetchPage((restaurants || []).length)
+      .then((d) => {
+        if (seq !== reqSeq.current) return;
+        setRestaurants((cur) => [...(cur || []), ...d.restaurants]);
+        setTotal(d.total || 0);
+      })
+      .catch(() => {})
+      .finally(() => setLoadingMore(false));
   };
 
   const locate = () => {
@@ -4216,72 +4251,42 @@ function App() {
     );
   };
 
-  // 시작 화면은 전국 전체가 기본 — 내위치는 ⟳ 버튼을 눌렀을 때만 찾는다
-  useEffect(() => { loadRestaurants(); }, []);
-  // 언어를 바꾸면 그 언어의 소개글을 받으러 한 번 더 간다. 첫 실행은 위 useEffect가 이미 했다.
-  const firstLang = React.useRef(true);
+  // 📖 지역·분류·정렬·언어·♡만보기가 바뀌면 **서버에서 첫 장부터 다시** 받는다.
+  //    예전에는 전국을 통째로 들고 브라우저가 걸렀다. 이제 조건이 곧 요청이다.
+  useEffect(() => { loadRestaurants(); }, [region, category, sortBy, lang, favOnly]);
+
+  // 🔎 검색어는 **타이핑이 멎은 뒤** 보낸다(300ms). 한 글자마다 보내면 요청이 쏟아진다.
+  const firstQuery = React.useRef(true);
   useEffect(() => {
-    if (firstLang.current) { firstLang.current = false; return; }
-    loadRestaurants(true);
-  }, [lang]);
+    if (firstQuery.current) { firstQuery.current = false; return; }
+    const id = setTimeout(() => loadRestaurants({ keepList: true }), 300);
+    return () => clearTimeout(id);
+  }, [query]);
 
   const trimmed = query.trim();
   const isSearching = trimmed.length > 0;
   const allRestaurants = restaurants || [];
-  const searchResults = isSearching
-    ? allRestaurants.filter(
-        (r) =>
-          r.name.includes(trimmed) ||
-          r.cuisine.includes(trimmed) ||
-          r.region.includes(trimmed) ||
-          (r.nameEn && r.nameEn.toLowerCase().includes(trimmed.toLowerCase())) ||
-          (r.cuisineEn && r.cuisineEn.toLowerCase().includes(trimmed.toLowerCase())) ||
-          (r.nameJa && r.nameJa.includes(trimmed)) ||
-          (r.nameZh && r.nameZh.includes(trimmed)) ||
-          (r.cuisineJa && r.cuisineJa.includes(trimmed)) ||
-          (r.cuisineZh && r.cuisineZh.includes(trimmed))
-      )
-    : [];
-  // 지역(또는 검색어)으로 거른 다음, 선택된 분류(음식/디저트)로 한 번 더 거른다
-  const byCategory = (r) => {
-    // 🛍️ 올리브영·다이소는 **테마 탭에서만** 보여준다 (2026-07-26 사용자 지시).
-    //    식당 목록에 섞이면 "맛집 앱"의 결이 흐려진다. 다만 이름으로 검색하면 나와야 하므로
-    //    검색 중일 때는 막지 않는다.
-    if (category === "all") return isSearching || !SHOP_ICONS[r.category];
-    // 🏆 3대 맛집: bigThree 목록(예: "전국 3대 빵집")에 오른 곳만
-    if (category === "big3") return (r.bigThree || []).length > 0;
-    // 쿠팡이츠식 음식 장르(치킨·찜/탕·구이…)는 요리 종류·상호명 키워드로 거른다
-    if (GENRE_RE[category]) return GENRE_RE[category].test((r.cuisine || "") + " " + (r.name || ""));
-    return (r.category || "food") === category || (r.themes || []).includes(category);
-  };
+  // ⚠️ **거르기·정렬은 이제 서버가 한다**(server/catalog.js). 여기서 또 거르면 안 된다 —
+  //    서버가 이미 20곳만 보냈는데 그걸 다시 거르면 "더 보기"로 받은 것이 사라진다.
+  //    규칙 자체는 server/catalog.js의 matchCategory·matchQuery·compareForList에 옮겨 뒀다.
   // 🗂️ 가게가 한 곳도 없는 탭은 아예 안 보여준다 (2026-07-26).
   //    쿠팡이츠 메뉴를 그대로 옮겼더니 우리 데이터로는 아직 텅 빈 탭이 생겼다
   //    (도시락 0곳, 샐러드·멕시칸 각 1곳 등). 눌렀는데 아무것도 안 나오면 고장난 걸로 보인다.
   //    → 데이터가 쌓이면 그 탭이 **저절로 나타난다.** 코드는 손댈 필요 없다.
   //    'all'은 언제나 보인다(비어 있어도 시작 지점이라).
   const visibleCategoryRows = React.useMemo(() => {
-    // 아직 로딩 중이거나 **앞쪽 60곳만 와 있으면** 손대지 않는다.
-    // 60곳으로 판단하면 멀쩡한 탭이 사라졌다가 전체가 온 뒤 다시 나타나 깜빡인다.
-    if (!allRestaurants.length || !fullLoaded) return CATEGORY_ROWS;
-    const has = (key) => {
-      if (key === "all") return true;
-      if (key === "big3") return allRestaurants.some((r) => (r.bigThree || []).length > 0);
-      if (GENRE_RE[key]) return allRestaurants.some((r) => GENRE_RE[key].test((r.cuisine || "") + " " + (r.name || "")));
-      return allRestaurants.some((r) => (r.category || "food") === key || (r.themes || []).includes(key));
-    };
-    return CATEGORY_ROWS.map((row) => row.filter(has)).filter((row) => row.length > 0);
-  }, [allRestaurants, fullLoaded]);
+    // 서버가 첫 장과 함께 "가게가 한 곳이라도 있는 탭" 목록을 준다(meta.categories).
+    // 예전에는 전국 목록을 다 받아 브라우저가 계산했다 — 그 목록이 이제 없다.
+    if (!meta || !meta.categories) return CATEGORY_ROWS; // 아직 안 왔으면 그대로 둔다
+    const ok = new Set(meta.categories);
+    return CATEGORY_ROWS.map((row) => row.filter((k) => k === "all" || ok.has(k))).filter((row) => row.length > 0);
+  }, [meta]);
   // 카테고리 타일 사진(쿠팡이츠 벤치마킹, 사용자 요청 2026-07-22):
   // 각 분류·테마에서 블로그 언급 1위 가게의 실제 사진을 타일 아이콘으로 쓴다.
   // 픽토그램(/img/…)뿐인 경우는 제외하고, 사진이 없으면 이모지로 폴백.
-  const categoryTileImage = (key) => {
-    if (!allRestaurants || key === "all") return null;
-    const match = allRestaurants
-      .filter((r) => key === "big3" ? (r.bigThree || []).length > 0 : ((r.category || "food") === key || (r.themes || []).includes(key)))
-      .filter((r) => r.image && !r.image.startsWith("/img/"))
-      .sort((a, b) => (b.blogCount || 0) - (a.blogCount || 0))[0];
-    return match ? match.image : null;
-  };
+  // 서버가 첫 장과 함께 분류별 대표 사진을 준다(meta.tiles). 예전에는 전국 목록을 받아
+  // 브라우저가 언급 1위를 골랐다 — 그 목록이 이제 없다.
+  const categoryTileImage = (key) => (meta && meta.tiles ? meta.tiles[key] || null : null);
   // 📍 region 값은 세 가지 꼴을 가진다:
   //   · "all"                 — 전국 전체
   //   · "city:seoul"          — 시·도 전체        (사용자 요청 2026-07-22)
@@ -4322,21 +4327,9 @@ function App() {
       : currentCity.districts.flatMap((d) => d.dongs);
   const cityDongSet = new Set(cityDongs);
   const distDongSet = new Set(currentDistrict ? currentDistrict.dongs : []);
-  const base = isSearching
-    ? searchResults
-    : region === "all"
-      ? allRestaurants
-      : isCityRegion
-        ? allRestaurants.filter((r) => cityDongSet.has(r.region))
-        : isDistrictRegion
-          ? allRestaurants.filter((r) => distDongSet.has(r.region))
-          : allRestaurants.filter((r) => r.region === region);
-  // 인기순 정렬: 블로그 언급 수 또는 유튜브 언급 수 많은 순 (사용자가 고름)
-  // 블로그순 정렬은 협찬을 뺀 '일반 언급 수'(blogOrganic) 기준 — 광고로 순위가 부풀지 않게 (사용자 요청)
-  const sortVal = (x) => sortBy === "youtube" ? (x.ytCount || 0) : (x.blogOrganic != null ? x.blogOrganic : (x.blogCount || 0));
-  // 등급 우선 정렬(레드>그린>블랙>수집 중), 같은 등급 안에서는 인기순
-  const list = base.filter(byCategory).filter((r) => !favOnly || favorites.includes(r.id)).slice().sort((a, b) =>
-    ((GRADE_WEIGHT[b.grade] || 0) - (GRADE_WEIGHT[a.grade] || 0)) || (sortVal(b) - sortVal(a)));
+  // 📖 **서버가 이미 걸러 정렬해 보낸 것**이다. 여기서 다시 손대지 않는다.
+  //    (지역·분류·검색어·정렬·♡ 모두 요청에 실려 나갔다 — 위 fetchPage 참고)
+  const list = allRestaurants;
   const isMockData = restaurants !== null && !liveInfo.blog && !liveInfo.youtube;
 
   return (
@@ -4573,7 +4566,7 @@ function App() {
           <React.Fragment>
             {isSearching && (
               <p style={{ fontSize: 11.5, color: COLORS.gray, marginBottom: 10, fontFamily: "'Noto Sans KR', sans-serif" }}>
-                {t.searchResultPrefix}{trimmed}{t.searchResultSuffix}{list.length}{t.searchResultUnit}
+                {t.searchResultPrefix}{trimmed}{t.searchResultSuffix}{(total || list.length).toLocaleString()}{t.searchResultUnit}
               </p>
             )}
             {/* 치킨 탭 상단 브랜드 줄(사용자 요청 2026-07-22): K-치킨은 세계적 브랜드라
@@ -4618,9 +4611,18 @@ function App() {
                 {favOnly ? favEmptyLabel(lang) : isSearching ? t.noResults : t.noRegionData}
               </p>
             ) : (
-              list.map((r) => GRADE_COLORS[r.grade]
-                ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
-                : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)
+              <React.Fragment>
+                {list.map((r) => GRADE_COLORS[r.grade]
+                  ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
+                  : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)}
+                {/* 📖 다음 장 (타베로그처럼 한 장씩 받는다). 서버가 알려 준 total과 견줘 남았을 때만 띄운다. */}
+                {list.length < total && (
+                  <button onClick={loadMore} disabled={loadingMore}
+                    style={{ width: "100%", marginTop: 6, marginBottom: 10, padding: "13px 0", borderRadius: 16, background: COLORS.soft, color: COLORS.ink, fontSize: 13, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", opacity: loadingMore ? 0.55 : 1 }}>
+                    {loadingMore ? "…" : `${MORE_LABEL[lang] || MORE_LABEL.en} (${list.length.toLocaleString()} / ${total.toLocaleString()})`}
+                  </button>
+                )}
+              </React.Fragment>
             )}
           </React.Fragment>
         )}
