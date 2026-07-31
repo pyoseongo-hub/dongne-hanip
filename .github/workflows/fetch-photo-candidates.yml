@@ -46,7 +46,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "변경 없음 — 커밋 생략"
           else
-            git commit -m "사진 후보 수집 ($(date -u +%Y-%m-%d))"
+            git commit -m "사진 후보 수집 ($(date -u +%Y-%m-%d)) [skip render]"
             # 🔁 다른 워크플로가 같은 브랜치에 먼저 푸시하면 여기서 거절당한다.
             #    2026-07-26에 전국 regrade가 1,423곳을 6분 30초에 걸쳐 다 재고도
             #    이 자리에서 통째로 버려졌다 — 사진 받기 작업이 그 사이 같은 브랜치로 밀었다.
