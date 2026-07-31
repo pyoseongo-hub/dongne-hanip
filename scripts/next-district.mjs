@@ -64,9 +64,22 @@ const rows = seoul.districts.map((d) => {
   const empty = dongs.filter((x) => !(cnt[x] || 0)).length;
   const rounds = progress[d.name]?.rounds || 0;
   const emptyRatio = dongs.length ? empty / dongs.length : 1;
+  const totalRounds = Math.ceil(dongs.length / CHUNK);
+  // 🚨 **빈 동네 비율만으로 '끝났다'고 보면 뒤쪽 회차를 통째로 건너뛴다** (2026-07-31에 당했다).
+  //   용산구 1회차(동 1~30)를 넣자마자 빈 동네가 31/39 → 3/39(8%)이 되어 이 스크립트가
+  //   "용산 끝, 다음은 영등포"라고 답했다. 하지만 **동 31~39는 검색어로 한 번도 안 쓰였다.**
+  //   그 칸들이 차 있던 건 1~30을 검색하다 지번이 그쪽으로 떨어진 가게가 딸려 왔기 때문이고,
+  //   실제로 용산동3가 2곳 · 서빙고동 2곳 · 주성동 0곳처럼 얇게만 차 있었다.
+  //   **시 이름만으로 검색하면 외곽이 빠진다**(CLAUDE.md)와 같은 사고다 — 볼 자리는 있는데
+  //   그 자리를 기준으로 검색한 적이 없으면 그 동네의 가게는 대부분 안 나온다.
+  //
+  //   그래서 판정을 둘로 가른다:
+  //     · 한 번도 시작 안 한 구(rounds 0) — 빈 동네 비율로 본다. 이 루틴이 생기기 전에
+  //       손으로 끝낸 종로·중구·성북을 다시 돌지 않으려면 이 길이 있어야 한다.
+  //     · 시작한 구 — **회차를 다 돌아야** 끝이다. 비율은 보지 않는다.
+  const done = rounds === 0 ? emptyRatio < EMPTY_LIMIT : rounds >= totalRounds;
   return { name: d.name, dongs: dongs.length, places, empty, emptyRatio, rounds,
-    done: emptyRatio < EMPTY_LIMIT,
-    totalRounds: Math.ceil(dongs.length / CHUNK) };
+    done, totalRounds };
 });
 
 // 안 끝난 구 중 **동네가 많은 순** — 큰 구를 먼저 끝낸다
