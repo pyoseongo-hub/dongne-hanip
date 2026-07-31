@@ -4358,8 +4358,11 @@ function App() {
 
                 ⚠️ 인라인 display를 주면 안 된다 — index.html의 테마 전환 CSS보다 우선순위가 높아
                    다크 모드에서 두 장이 겹쳐 보인다. 표시 여부는 CSS(.logo-light/.logo-dark)에 맡긴다. */}
-            <img src="/logo.png" alt="Kfood" className="logo-light" style={{ height: 28, width: "auto" }} />
-            <img src="/logo-dark.png" alt="Kfood" className="logo-dark" style={{ height: 28, width: "auto" }} />
+            {/* 🔍 원본(1018×278)을 브라우저가 28px로 10배 축소하면 가는 세리프 획이 뭉개진다.
+                표시 크기에 맞춰 미리 축소·샤픈해 둔 1x/2x/3x를 srcset으로 준다 (2026-07-31).
+                만드는 스크립트: 원본 logo*.png에서 sharp(lanczos3)로 생성 — 원본은 그대로 둔다. */}
+            <img src="/logo-h28@1x.png" srcSet="/logo-h28@1x.png 1x, /logo-h28@2x.png 2x, /logo-h28@3x.png 3x" alt="Kfood" className="logo-light" style={{ height: 28, width: "auto" }} />
+            <img src="/logo-dark-h28@1x.png" srcSet="/logo-dark-h28@1x.png 1x, /logo-dark-h28@2x.png 2x, /logo-dark-h28@3x.png 3x" alt="Kfood" className="logo-dark" style={{ height: 28, width: "auto" }} />
           </div>
           <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
@@ -4456,8 +4459,10 @@ function App() {
                              다크 모드에서 두 장이 겹쳐 보인다(헤더 주석과 같은 이유). */}
                       {key === "all" ? (
                         <>
-                          <img src="/logo-emblem.png" alt="" className="logo-light" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                          <img src="/logo-emblem-dark.png" alt="" className="logo-dark" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                          {/* 🔍 헤더 로고와 같은 이유로 미리 축소해 둔 srcset을 쓴다 (2026-07-31).
+                              원본 520×368을 46px 칸에 그대로 넣으면 기와 선이 11배 축소로 뭉개진다. */}
+                          <img src="/emblem-w46@1x.png" srcSet="/emblem-w46@1x.png 1x, /emblem-w46@2x.png 2x, /emblem-w46@3x.png 3x" alt="" className="logo-light" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                          <img src="/emblem-dark-w46@1x.png" srcSet="/emblem-dark-w46@1x.png 1x, /emblem-dark-w46@2x.png 2x, /emblem-dark-w46@3x.png 3x" alt="" className="logo-dark" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
                         </>
                       ) : (
                       /* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
