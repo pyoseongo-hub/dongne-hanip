@@ -366,23 +366,52 @@ app.get("/api/restaurants/:id", async (req, res) => {
 //      두 개 동시에 보낸다 — 그때 조립이 두 번 돌면 메모리·CPU가 두 배로 튄다.
 //      그래서 값이 아니라 **약속(Promise)을 캐시**해서 뒤에 온 요청이 같은 것을 기다리게 한다.
 const CACHEABLE = !BLOG_LIVE && !YOUTUBE_LIVE;
-const CATALOG = new Map(); // lang → Promise<{ list, live }>
 
-function getCatalog(lang) {
-  if (CACHEABLE && CATALOG.has(lang)) return CATALOG.get(lang);
+// 🚨 **메모리 512MB 안에서 살아야 한다** (2026-07-31. 실제로 죽었다).
+//
+//   Render Events에 이렇게 찍혔다:
+//     Instance failed — "Ran out of memory (used over 512MB) while running your code."
+//   앱은 502 Bad Gateway를 냈다.
+//
+//   왜 국지 테스트에서는 안 잡혔나 — 재어 볼 때 `--max-old-space-size=400`을 걸었더니
+//   V8이 부지런히 청소해서 259MB로 버텼다. **Render에는 그 설정이 없다.**
+//   Node는 컨테이너 한도를 모르고 호스트 메모리를 기준으로 힙을 잡아서, 청소를 미루다가
+//   그대로 한도를 넘어 죽는다. → package.json의 start에 `--max-old-space-size`를 박았다.
+//
+//   그리고 코드 쪽도 세 군데를 고쳤다:
+//     ① **언어별로 목록을 따로 들고 있지 않는다.** 예전에는 ko·en·ja·zh·zhTW·vi 여섯 벌을
+//        통째로 캐시했다. 7,729곳 × 6 = 메모리가 여섯 배였다.
+//        이제 **한 벌만** 들고, 보낼 20곳에만 언어를 입힌다.
+//     ② **한꺼번에 다 만들지 않는다.** `Promise.all(...map(enrichRestaurant))`는 메뉴·영상·
+//        사진·출처까지 붙은 **무거운 객체 7,729개를 동시에** 만들어 놓고 그 뒤에 잘라 냈다.
+//        그 순간이 제일 크다. 이제 하나씩 만들어 **바로 잘라** 담는다 — 무거운 원본은
+//        곧바로 버려진다.
+//     ③ limit 없는 '전부 보내기'는 **문자열을 캐시하지 않는다.** 4MB짜리를 들고 있을 이유가 없다.
+const CATALOG = { promise: null }; // 언어와 무관한 목록 한 벌
+
+function getCatalog() {
+  if (CACHEABLE && CATALOG.promise) return CATALOG.promise;
   const p = (async () => {
-    const full = await Promise.all(SEED_RESTAURANTS.map(enrichRestaurant));
-    return {
-      list: full.map((r) => slimForList(r, lang)),
-      // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등) 예시 데이터
-      // 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
-      // ⚠️ 곳마다 붙는 `live`는 목록에서 뺐으므로(DETAIL_ONLY) **자르기 전의 full**을 본다.
-      live: { blog: full.some((r) => r.live.blog), youtube: full.some((r) => r.live.youtube) },
-    };
+    const list = [];
+    let liveBlog = false, liveYt = false;
+    // ⚠️ 한 곳씩 돌면서 바로 잘라 담는다. map+Promise.all로 한꺼번에 만들면 메모리가 튄다.
+    for (const seed of SEED_RESTAURANTS) {
+      const r = await enrichRestaurant(seed);
+      if (r.live.blog) liveBlog = true;
+      if (r.live.youtube) liveYt = true;
+      list.push(slimForList(r)); // 언어는 아직 안 자른다 — 보낼 때 20곳에만 적용한다
+    }
+    // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등) 예시 데이터
+    // 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
+    return { list, live: { blog: liveBlog, youtube: liveYt } };
   })();
-  if (CACHEABLE) CATALOG.set(lang, p);
+  // ⚠️ 만드는 중에 두 번째 요청이 오면 또 만들면 안 된다 — **약속을 캐시**해서 같이 기다리게 한다.
+  if (CACHEABLE) CATALOG.promise = p;
   return p;
 }
+
+/** 보낼 몇 곳에만 언어를 입힌다 — 다른 언어의 소개글을 떼어 낸다(slimForList의 lang 부분). */
+const forLang = (rows, lang) => (lang ? rows.map((r) => slimForList(r, lang)) : rows);
 
 // 📖 목록: GET /api/restaurants
 //
@@ -402,12 +431,12 @@ app.get("/api/restaurants", async (req, res) => {
     res.setHeader("Cache-Control", "no-cache");
 
     const lang = String(req.query.lang || "");
-    const { list, live } = await getCatalog(lang);
+    const { list, live } = await getCatalog();
 
     const limit = Number(req.query.limit) > 0 ? Math.min(Number(req.query.limit), 500) : 0;
     if (!limit) {
-      // 옛 방식 — 전부 보낸다.
-      return res.type("application/json").send(JSON.stringify({ restaurants: list, live }));
+      // 옛 방식 — 전부 보낸다. ⚠️ 4MB짜리라 **캐시하지 않는다**(들고 있으면 메모리를 먹는다).
+      return res.type("application/json").send(JSON.stringify({ restaurants: forLang(list, lang), live }));
     }
 
     const page = queryPage(list, {
@@ -425,7 +454,7 @@ app.get("/api/restaurants", async (req, res) => {
     //   · tiles: 분류 타일에 쓸 대표 사진
     //   예전에는 이 둘을 브라우저가 전체 목록을 받아 계산했다.
     const extra = Number(req.query.offset) ? {} : { meta: getMeta(list) };
-    res.type("application/json").send(JSON.stringify({ ...page, live, ...extra }));
+    res.type("application/json").send(JSON.stringify({ ...page, restaurants: forLang(page.restaurants, lang), live, ...extra }));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: String(err.message || err) });
