@@ -3680,13 +3680,61 @@ function CompactCard({ r, onOpen, showRegion, lang }) {
   );
 }
 
+// ↔️ 가로로 넘치는 줄을 감싸는 껍데기 — "옆에 더 있다"를 눈으로 알려 준다 (2026-07-31).
+//    그전에는 그냥 overflowX:auto였다. 스크롤바는 앱 전체에서 숨겨 놨으므로(index.html)
+//    **오른쪽 항목이 뚝 잘린 것**말고는 신호가 없었다 — 잘린 글자("St…")는 신호가 아니라
+//    글자가 깨진 것처럼 보인다. 실제로 장르 아이콘 줄이 그렇게 보였다.
+//    · 넘치는 쪽 끝에만 배경색 페이드를 깔아 내용이 스르르 사라지게 한다
+//    · 그 방향으로 끝까지 밀면 그 쪽 페이드가 사라진다 → 아직 남은 방향만 알려 준다
+//    · 페이드는 pointerEvents:none — 덮고 있는 버튼을 못 누르게 되면 안 된다
+//    · 페이드 색은 --paper → --paper-0(같은 색 알파 0). `transparent`로 끝내면 허연 띠가 생긴다.
+function ScrollRow({ children, gap = 8, rowClassName = "flex", className = "", style = {}, rowStyle = {} }) {
+  const ref = React.useRef(null);
+  const [edge, setEdge] = useState({ left: false, right: false });
+  const update = () => {
+    const el = ref.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const left = el.scrollLeft > 4;
+    const right = max > 4 && el.scrollLeft < max - 4;
+    // 값이 그대로면 **같은 객체**를 돌려줘 다시 그리지 않게 한다.
+    // 아래에서 매 렌더 뒤에 부르므로, 새 객체를 만들면 무한히 다시 그린다.
+    setEdge((p) => (p.left === left && p.right === right ? p : { left, right }));
+  };
+  // 목록·언어·창 크기가 바뀌면 넘침 여부도 바뀐다 — 매 렌더 뒤에 다시 잰다
+  useEffect(update);
+  useEffect(() => {
+    window.addEventListener("resize", update);
+    // 폰트는 화면을 막지 않고 늦게 온다(index.html 참고). 글꼴이 바뀌면 글자 폭도 바뀌므로
+    // 그때 한 번 더 재야 페이드가 맞는다.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(update).catch(() => {});
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  const fade = { top: 0, bottom: 0, width: 26, pointerEvents: "none", transition: "opacity .18s" };
+  return (
+    <div className={"relative " + className} style={style}>
+      <div ref={ref} onScroll={update} className={rowClassName} style={{ gap, overflowX: "auto", WebkitOverflowScrolling: "touch", ...rowStyle }}>
+        {children}
+      </div>
+      <div aria-hidden="true" className="absolute" style={{ ...fade, left: 0, opacity: edge.left ? 1 : 0, background: "linear-gradient(90deg, var(--paper) 20%, var(--paper-0))" }} />
+      <div aria-hidden="true" className="absolute" style={{ ...fade, right: 0, opacity: edge.right ? 1 : 0, background: "linear-gradient(270deg, var(--paper) 20%, var(--paper-0))" }} />
+    </div>
+  );
+}
+
 function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
   const displayRegion = regionLabel(r.region, lang);
+  // 🎨 등급 테두리는 **얇게** (2026-07-31 사용자 지적: "빨간 테두리가 화면 대부분을 차지").
+  //    3.5px 링이 카드 네 변을 다 두르니 화면에서 제일 먼저 보이는 게 사진도 상호도 아닌
+  //    **테두리**였다. 등급은 이미 사진 좌하단 등급 칩이 글자로 말해 주고 있어 중복이다.
+  //    1.5px로 줄여 '띠'가 아니라 '테'로 만든다. 그림자는 건드리지 않는다 —
+  //    --card-shadow가 라이트에서만 카드를 띄우고 다크에서는 none이라, 인라인으로
+  //    그림자를 주면 그 테마 규칙을 깨뜨린다.
   return (
-    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16, ...(GRADE_COLORS[r.grade] ? { border: `3.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
+    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16, ...(GRADE_COLORS[r.grade] ? { border: `1.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
       <div className="relative">
         <ThumbBox src={r.image} alt={displayName} radius={14} attribution={r.photoAttribution} />
         <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} />
@@ -3877,11 +3925,17 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         {/* 전통시장에만: 결제·이용 안내 (현금·카드·모바일페이·온누리상품권).
             내용이 6줄로 길어 기본은 접어두고, 필요한 사람이 눌러서 펼쳐 본다. */}
         {r.category === "market" && (
-          <button onClick={() => setMarketOpen(!marketOpen)} className="w-full text-left" style={{ marginBottom: 22, borderRadius: 16, padding: "14px 16px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+          /* 🎚️ 위 지도·정보 카드와 **위계를 벌린다** (2026-07-31 사용자 지적:
+              "지도 카드와 이 배너가 둘 다 분홍이라 위계가 비슷해 보인다").
+              둘 다 분홍 계열 채운 상자 + 같은 모서리라 무엇이 먼저인지 안 보였다.
+              지도 카드는 **지금 할 일**(길찾기)이고 이건 **접어 둔 참고 글**이다.
+              → 채움을 걷어 내고 테두리만 남긴다. 제목도 Black Han Sans 분홍(제일 튀는 조합)
+                 대신 보통 굵은 잉크색으로 낮춘다. 펼치면 그때 내용이 보이면 된다. */
+          <button onClick={() => setMarketOpen(!marketOpen)} className="w-full text-left" style={{ marginBottom: 22, borderRadius: 16, padding: "14px 16px", background: "transparent", border: `1px solid ${COLORS.border}` }}>
             <div className="flex items-center" style={{ gap: 7 }}>
               <span style={{ fontSize: 14 }}>🧾</span>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5, flex: 1 }}>{marketGuide(lang).title}</span>
-              <span className="shrink-0" style={{ transform: marketOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.pink }}>⌄</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12.5, color: COLORS.ink, flex: 1 }}>{marketGuide(lang).title}</span>
+              <span className="shrink-0" style={{ transform: marketOpen ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.2s", color: COLORS.gray }}>⌄</span>
             </div>
             {marketOpen && (
               <div className="flex flex-col" style={{ gap: 7, marginTop: 10 }}>
@@ -4429,7 +4483,7 @@ function App() {
             사진만 살짝 둥글게 — 선택된 것만 가는 링과 빨간 글씨로 표시. 1줄=메뉴, 2줄=테마 */}
         <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 10 }}>
           {visibleCategoryRows.map((row, ri) => (
-            <div key={ri} className="flex" style={{ gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+            <ScrollRow key={ri}>
               {row.map((key) => {
                 const c = CATEGORIES.find((x) => x.key === key);
                 const sel = category === key;
@@ -4485,13 +4539,13 @@ function App() {
                   </button>
                 );
               })}
-            </div>
+            </ScrollRow>
           ))}
         </div>
 
         {/* 지역 선택(📍+⟳)과 인기순 정렬을 한 줄로 정돈 — 왼쪽·오른쪽으로 나눠 배치해
             줄 수를 줄이고 위아래 리듬을 맞춘다(사용자 요청: 헤더 정돈). 좁은 언어에선 가로 스크롤. */}
-        <div className="flex items-center" style={{ gap: 6, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
+        <ScrollRow gap={6} rowClassName="flex items-center">
           {!isSearching && (
             <React.Fragment>
               {/* 시·도 선택 버튼 — 언어 시트처럼 큰 버튼 시트가 열린다 */}
@@ -4563,11 +4617,11 @@ function App() {
           >
             ⓘ
           </button>
-        </div>
+        </ScrollRow>
 
         {/* 지역을 고른 경우에만 동네 칩 줄이 따로 나타난다 — 한 줄 전체를 써서 칩이 넉넉히 보임 */}
         {!isSearching && region !== "all" && (
-          <div className="flex" style={{ gap: 8, overflowX: "auto", marginTop: 10, WebkitOverflowScrolling: "touch" }}>
+          <ScrollRow style={{ marginTop: 10 }}>
             <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: "transparent", color: COLORS.gray, border: `1px solid ${COLORS.border}` }}>
               🌏 {allRegionLabel(lang)}
             </button>
@@ -4576,7 +4630,7 @@ function App() {
                 {regionShortLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
               </button>
             ))}
-          </div>
+          </ScrollRow>
         )}
       </div>
       {/* 헤더 줄 수가 바뀌어도 목록이 남은 공간을 자동으로 채우도록 flex 사용 */}
@@ -4631,14 +4685,14 @@ function App() {
             )}
             {/* 등급 범례 — 색 테두리가 무슨 뜻인지 한 줄로 (가로 스크롤, 12개 언어) */}
             {!isSearching && list.length > 0 && (
-              <div className="flex items-center" style={{ gap: 6, overflowX: "auto", WebkitOverflowScrolling: "touch", marginBottom: 12, paddingBottom: 2 }}>
+              <ScrollRow gap={6} rowClassName="flex items-center" style={{ marginBottom: 12 }} rowStyle={{ paddingBottom: 2 }}>
                 {["red", "green", "black"].map((g) => (
                   <span key={g} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 9.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
                     <span style={{ width: 8, height: 8, borderRadius: 999, background: GRADE_COLORS[g], display: "inline-block" }} />
                     {gradeLabel(g, lang)}
                   </span>
                 ))}
-              </div>
+              </ScrollRow>
             )}
             {list.length === 0 ? (
               <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray, padding: "0 20px", lineHeight: 1.6 }}>
