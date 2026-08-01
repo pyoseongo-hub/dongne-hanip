@@ -14,6 +14,49 @@ export function placesConfigured() {
   return Boolean(process.env.GOOGLE_PLACES_API_KEY);
 }
 
+// ⏱️ **응답이 안 오면 끊는다** (2026-08-01).
+//   Node의 fetch는 **기본 시간 제한이 없다.** 구글이 응답을 안 주면 스크립트가
+//   영원히 매달려 있고, GitHub Actions는 기본 6시간을 다 쓰고서야 죽는다.
+//   1,929곳을 돌리는 작업에서 이건 '느린 것'이 아니라 '멈춘 것'이다.
+const TIMEOUT_MS = Number(process.env.PLACES_TIMEOUT_MS || 20000);
+
+// 🚦 **오류를 세 갈래로 나눈다.** 지금까지는 전부 똑같이 "실패 1건"으로 셌는데,
+//   그러면 한도가 끊긴 뒤에도 남은 1,900번을 헛으로 때리며 시간만 쓴다.
+//     · quota  — 한도 초과. **즉시 멈춰야 한다.** 더 때려도 다 실패한다.
+//     · fatal  — 열쇠가 틀렸거나 API가 안 켜져 있다. 역시 즉시 멈춘다.
+//     · 그 외  — 이 가게만의 문제(또는 일시적). 다음 가게로 넘어가면 된다.
+//   부르는 쪽이 err.quota / err.fatal / err.transient를 보고 판단한다.
+function classifyError(status, body) {
+  const text = String(body || "");
+  const isQuota = status === 429 || /RESOURCE_EXHAUSTED|rateLimitExceeded|dailyLimitExceeded|quota/i.test(text);
+  // ⚠️ `API[_ ]KEY` — 밑줄만 보면 안 된다. 열쇠가 틀렸을 때 구글은
+  //    **HTTP 400 "API key not valid"**(띄어쓰기)로 답한다. 밑줄만 찾으면 이게 안 잡혀
+  //    '이 가게만의 문제'로 분류되고, 1,929곳을 전부 헛으로 때리게 된다.
+  const isFatal = !isQuota && (status === 401 || status === 403 || /API[_ ]KEY|PERMISSION_DENIED|not enabled|billing/i.test(text));
+  const err = new Error(
+    `${isQuota ? "한도 초과" : isFatal ? "열쇠·권한 문제" : "요청 실패"} (HTTP ${status}): ${text.slice(0, 300)}`
+  );
+  err.quota = isQuota;
+  err.fatal = isFatal;
+  err.transient = !isQuota && !isFatal && status >= 500;
+  return err;
+}
+
+// 시간 제한을 건 fetch. 제한에 걸리면 '일시적 실패'로 표시해 재시도할 수 있게 한다.
+async function fetchWithTimeout(url, options = {}) {
+  try {
+    return await fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (e) {
+    const err = new Error(
+      e.name === "TimeoutError" || e.name === "AbortError"
+        ? `${TIMEOUT_MS}ms 안에 응답이 없어 끊었다`
+        : `연결 실패: ${e.message}`
+    );
+    err.transient = true;   // 그물이 잠깐 나간 것일 수 있다 — 재시도 대상
+    throw err;
+  }
+}
+
 // 식당 이름+지역으로 Google Places를 검색해 첫 번째 사진 정보를 찾는다.
 // 반환: { photoName, authorName, authorUri } 또는 사진이 없으면 null.
 //
@@ -29,7 +72,7 @@ export async function findPlacePhoto(query) {
 // 반환: [{ photoName, authorName, authorUri }, ...] (사진이 없으면 빈 배열)
 export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
   const key = process.env.GOOGLE_PLACES_API_KEY;
-  const res = await fetch("https://places.googleapis.com/v1/places:searchText", {
+  const res = await fetchWithTimeout("https://places.googleapis.com/v1/places:searchText", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -39,7 +82,7 @@ export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
     body: JSON.stringify({ textQuery: query, languageCode: "ko", maxResultCount: 1 }),
   });
   if (!res.ok) {
-    throw new Error(`Google Places 검색 오류 (HTTP ${res.status}): ${await res.text()}`);
+    throw classifyError(res.status, await res.text());
   }
   const data = await res.json();
   const place = data.places && data.places[0];
@@ -58,9 +101,9 @@ export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
 export async function fetchPhotoBytes(photoName, maxWidthPx = 1200) {
   const key = process.env.GOOGLE_PLACES_API_KEY;
   const url = `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=${maxWidthPx}&key=${key}`;
-  const res = await fetch(url);
+  const res = await fetchWithTimeout(url);
   if (!res.ok) {
-    throw new Error(`Google Places 사진 오류 (HTTP ${res.status}): ${await res.text()}`);
+    throw classifyError(res.status, await res.text());
   }
   const contentType = res.headers.get("content-type") || "image/jpeg";
   const buffer = Buffer.from(await res.arrayBuffer());
