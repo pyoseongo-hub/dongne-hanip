@@ -200,7 +200,17 @@ async function enrichRestaurant(seed) {
     }
   }
   const storedBlog = getBlogData(seed.id);
-  if (kakaoConfigured()) {
+  // 🚨 **카카오도 같은 문(BLOG_LIVE)을 지나야 한다** (2026-08-01에 여기서 앱이 멈췄다).
+  //    2026-07-26에 네이버만 문 뒤로 넣고 **카카오는 그대로 뒀다.** 그래서 목록을 만들 때
+  //    가게마다 카카오를 한 번씩, **8,946번을 줄줄이** 불렀다. 한 번에 100ms만 잡아도 15분이고,
+  //    카카오가 429를 뱉기 시작하면 끝이 없다. 요청은 전부 같은 CATALOG 약속을 기다리므로
+  //    화면에는 **'불러오는 중…'만 영원히** 남는다. 서버는 안 죽으니 로그에도 안 보인다.
+  //    · 이 컴퓨터에서는 키가 없어 건너뛰므로 **국지 테스트로는 절대 안 잡힌다.**
+  //      배포판에만 키가 있다 — "느리면 배포판 로그를 보라"는 규칙이 여기에도 해당한다.
+  //    · 곳 수가 늘수록 정비례로 나빠진다. 오늘 용산구 1,217곳이 들어와 7,729 → 8,946이 됐다.
+  //    ⚠️ 정확도 문제이기도 하다: 아래에서 daum이 있으면 **blogCount를 실시간 값으로 덮어쓴다.**
+  //       화면에 뜨는 언급 수는 감사를 거친 blog-data.json이어야지, 그때그때 부른 값이면 안 된다.
+  if (BLOG_LIVE && kakaoConfigured()) {
     try {
       daum = await searchDaumBlog(query, 25);
       lastSuccess.kakao = new Date().toISOString();
@@ -418,12 +428,26 @@ function getCatalog() {
   const p = (async () => {
     const list = [];
     let liveBlog = false, liveYt = false;
+    const t0 = Date.now();
     // ⚠️ 한 곳씩 돌면서 바로 잘라 담는다. map+Promise.all로 한꺼번에 만들면 메모리가 튄다.
     for (const seed of SEED_RESTAURANTS) {
       const r = await enrichRestaurant(seed);
       if (r.live.blog) liveBlog = true;
       if (r.live.youtube) liveYt = true;
       list.push(slimForList(r)); // 언어는 아직 안 자른다 — 보낼 때 20곳에만 적용한다
+    }
+    // ⏱️ **이 줄이 없어서 하루를 잃었다** (2026-08-01).
+    //    카카오를 가게마다 부르고 있었는데, 서버는 안 죽고 화면만 '불러오는 중…'이었다.
+    //    로그에 아무것도 안 찍히니 배포판 로그를 봐도 알 수가 없었다.
+    //    이 목록은 **파일만 읽어서** 만든다 — 저장된 데이터라 1초 안쪽이 정상이다.
+    //    몇 초를 넘으면 어딘가에서 **밖으로 나가고 있다는 뜻**이다. 반드시 눈에 띄게 남긴다.
+    const ms = Date.now() - t0;
+    const line = `목록 ${list.length.toLocaleString()}곳 준비 — ${(ms / 1000).toFixed(1)}초`;
+    if (ms > 5000) {
+      console.error(`🐌 ${line}  ← 너무 느리다. 목록을 만들면서 외부 API를 부르고 있지 않은지 확인할 것`);
+      console.error(`   (네이버 BLOG_LIVE=${BLOG_LIVE ? "켬" : "끔"} · 유튜브 YOUTUBE_LIVE=${YOUTUBE_LIVE ? "켬" : "끔"} — 손님 요청에서는 둘 다 꺼져 있어야 한다)`);
+    } else {
+      console.log(`✅ ${line}`);
     }
     // 키가 설정되어 있어도 실제 호출이 전부 실패하면(네트워크 차단 등) 예시 데이터
     // 안내 배너가 뜨도록, "실제로 성공했는지"를 기준으로 한다.
