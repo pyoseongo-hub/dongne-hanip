@@ -121,6 +121,8 @@ const CAT_CUISINE = {
   "카레": "카레", "일식튀김,꼬치": "튀김",
   // 용산구 1회차 (2026-07-31). "브런치"는 있었는데 "브런치카페"가 없어 한 곳이 샜다.
   "브런치카페": "브런치",
+  // 영등포구 2회차 (2026-08-01). GENRE_RE gui의 `오리(?!백숙)`가 이미 잡아 준다.
+  "오리요리": "오리",
   // ✅ 아이스크림·빙수·초콜릿은 2026-07-28 GENRE_RE 수술로 이제 snack·bakery에 걸린다.
   //    (예전 주석: "걸릴 장르가 없다" — 더 이상 사실이 아니다.)
 };
@@ -142,6 +144,7 @@ const EN = {
   "찌개": "Jjigae (Korean stew)", "매운탕": "Maeuntang (spicy fish stew)",
   "샤브샤브": "Shabu-shabu", "닭한마리": "Dak-hanmari (whole chicken hot pot)",
   "백숙": "Baeksuk (whole chicken soup)", "죽": "Juk (Korean rice porridge)",
+  "오리": "Ori (Korean duck dishes)",
   "족발": "Jokbal (braised pig's trotters)", "보쌈": "Bossam (boiled pork wraps)",
   "수육": "Suyuk (boiled sliced pork)", "삼겹살": "Samgyeopsal (grilled pork belly)",
   "갈비": "Galbi (grilled ribs)", "한우": "Hanu (Korean beef)", "고기": "Gogi (Korean grilled meat)",
@@ -183,7 +186,7 @@ const EN = {
 const EMOJI = {
   카페: "☕", 디저트: "🍰", 베이커리: "🥐", 케이크: "🍰", 도넛: "🍩", 마카롱: "🍬",
   타르트: "🥧", 크로플: "🧇", 로스터리: "☕", 전통찻집: "🍵", 팥빙수: "🍧",
-  치킨: "🍗", 통닭: "🍗", 닭강정: "🍗", 닭발: "🍗", 삼겹살: "🥓", 갈비: "🍖", 한우: "🥩",
+  오리: "🦆", 치킨: "🍗", 통닭: "🍗", 닭강정: "🍗", 닭발: "🍗", 삼겹살: "🥓", 갈비: "🍖", 한우: "🥩",
   고기: "🍖", 곱창: "🍢", 막창: "🍢", 대창: "🍢", 불고기: "🍖", 육회: "🥩", 구이: "🍖",
   장어: "🐟", 족발: "🍖", 보쌈: "🍖", 수육: "🍖", 회: "🍣", 물회: "🍣", 해물: "🦐",
   낙지: "🐙", 전복: "🦪", 게장: "🦀", 초밥: "🍣", 스시: "🍣", 일식: "🍱", 라멘: "🍜",
