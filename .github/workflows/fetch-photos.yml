@@ -12,7 +12,16 @@
 name: Fetch real food photos
 
 on:
-  workflow_dispatch: {} # Actions 탭에서 수동 실행 버튼
+  workflow_dispatch: # Actions 탭에서 수동 실행 버튼
+    inputs:
+      limit:
+        description: "몇 곳까지 받을지 (비우면 사진 없는 곳 전부). 처음이면 30으로 맛보기부터."
+        required: false
+        default: ""
+      width:
+        description: "사진 가로 픽셀 (비우면 780 — 390px 카드 × 레티나 2배)"
+        required: false
+        default: ""
 
 jobs:
   fetch-photos:
@@ -36,6 +45,9 @@ jobs:
       - name: 실제 사진 받기
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          # 빈 칸이면 스크립트 기본값(전부 / 780px)을 쓴다
+          PHOTO_LIMIT: ${{ github.event.inputs.limit }}
+          PHOTO_WIDTH: ${{ github.event.inputs.width }}
         run: node scripts/fetch-photos.mjs
 
       - name: 변경분 커밋 & 푸시

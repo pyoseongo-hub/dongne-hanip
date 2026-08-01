@@ -34,6 +34,22 @@ fs.mkdirSync(PHOTOS_DIR, { recursive: true });
 let prev = {};
 try { prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8")); } catch {}
 
+// 📏 **받을 때부터 780px로 받는다** (2026-08-01).
+//   그전에는 기본값 1200px로 받아 두고 나중에 shrink-photos.mjs로 780px으로 줄였다.
+//   두 번 일하는 데다, 줄이는 쪽은 sharp가 필요한데 sharp는 **의존성에 넣으면
+//   배포가 깨진다**(네이티브 모듈. 2026-07-30에 실제로 깨뜨렸다). 그래서 Actions에서는
+//   줄이는 단계가 안 돌고 큰 사진이 그대로 저장소에 쌓였다.
+//   앱은 390px 카드 × 레티나 2배 = 780px이면 충분하다(2026-07-31에 눈으로 확인했다).
+//   → 애초에 780px로 받으면 줄일 일이 없고 저장소도 절반만 큰다.
+//   저장소 크기는 남의 일이 아니다 — 2.5GB짜리 저장소를 하루 수십 번 빌드하다가
+//   Render 빌드 시간을 다 태워 **이틀 동안 배포가 막혔다**.
+const WIDTH = Number(process.env.PHOTO_WIDTH || 780);
+
+// 🔢 **한 번에 몇 곳까지 받을지.** 비워 두면 전부.
+//   Google Places 무료 한도(달마다 Pro 5,000회)와 Actions 실행 시간을 넘기지 않도록
+//   나눠 돌릴 때 쓴다. 맛보기로 30곳만 먼저 받아 품질을 보고 전부 돌리는 걸 권한다.
+const LIMIT = Number(process.env.PHOTO_LIMIT || 0);
+
 const out = { ...prev };
 let ok = 0;
 let skip = 0;
@@ -41,6 +57,7 @@ let fail = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 for (const r of SEED_RESTAURANTS) {
+  if (LIMIT && ok >= LIMIT) break;
   // 📸 **직접 찍은 사진은 --force로도 덮어쓰지 않는다** (2026-07-28 신설).
   //
   //   왜: Google Places 사진은 **올린 사람이 따로 있는 남의 사진**이라(기여자 이름·프로필이
@@ -61,7 +78,7 @@ for (const r of SEED_RESTAURANTS) {
       fail++;
       continue;
     }
-    const { buffer, contentType } = await fetchPhotoBytes(found.photoName);
+    const { buffer, contentType } = await fetchPhotoBytes(found.photoName, WIDTH);
     const ext = contentType.includes("png") ? "png" : "jpg";
     const fileName = `${r.id}.${ext}`;
     fs.writeFileSync(path.join(PHOTOS_DIR, fileName), buffer);
