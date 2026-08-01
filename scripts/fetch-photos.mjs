@@ -54,10 +54,51 @@ const out = { ...prev };
 let ok = 0;
 let skip = 0;
 let fail = 0;
+let miss = 0;                  // 구글 지도에 사진이 없던 곳 (실패와 구분해서 센다)
+let streak = 0;                // 연달아 실패한 횟수
+let stopped = null;            // 중간에 멈춘 까닭
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 💾 **받은 것을 중간중간 적어 둔다** (2026-08-01).
+//   그전에는 맨 끝에서 딱 한 번 적었다. 1,929곳을 돌리다 1,800곳째에 죽으면
+//   **사진 파일은 다 받아 놓고도 photos-data.json이 안 써져 전부 헛일**이 된다.
+//   (앱은 이 파일을 열쇠로 쓰므로, 파일에 없는 사진은 없는 사진이다.)
+const SAVE_EVERY = 20;
+function save() {
+  fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 2) + "\n");
+}
+
+// ✋ **밖에서 끊길 때도 적고 나간다.** Actions가 시간 초과로 작업을 접을 때,
+//   또는 사람이 취소 버튼을 누를 때 SIGTERM/SIGINT가 온다. 그냥 죽으면
+//   마지막으로 적어 둔 뒤에 받은 것들(최대 19곳)이 헛일이 된다.
+for (const sig of ["SIGINT", "SIGTERM"]) {
+  process.on(sig, () => {
+    console.log(`\n✋ ${sig} 받음 — 받아 둔 ${ok}곳을 적고 나간다`);
+    try { save(); } catch (e) { console.error("  적는 데 실패:", e.message); }
+    process.exit(0);
+  });
+}
+
+// 🔁 **일시적인 실패는 두 번까지 다시 해 본다.** 5xx나 그물이 잠깐 나간 것이라면
+//   한 번 더 부르면 대개 된다. 한도 초과·열쇠 문제는 다시 해 봐야 소용없으므로 즉시 던진다.
+async function withRetry(fn) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e.quota || e.fatal || !e.transient || attempt >= 2) throw e;
+      await sleep(1000 * (attempt + 1));   // 1초 → 2초
+    }
+  }
+}
+
+// 🛑 **연달아 실패하면 멈춘다.** 열쇠가 죽었거나 그물이 나갔는데도 1,900번을
+//   끝까지 때리면 시간만 버린다. 한 곳씩 실패하는 것과 '다 실패하는 것'은 다르다.
+const STREAK_STOP = 25;
 
 for (const r of SEED_RESTAURANTS) {
   if (LIMIT && ok >= LIMIT) break;
+  if (stopped) break;
   // 📸 **직접 찍은 사진은 --force로도 덮어쓰지 않는다** (2026-07-28 신설).
   //
   //   왜: Google Places 사진은 **올린 사람이 따로 있는 남의 사진**이라(기여자 이름·프로필이
@@ -72,13 +113,16 @@ for (const r of SEED_RESTAURANTS) {
   if (!FORCE && prev[r.id]) { skip++; continue; }
   const query = `대한민국 ${r.region} ${r.name}`;
   try {
-    const found = await findPlacePhoto(query);
+    const found = await withRetry(() => findPlacePhoto(query));
     if (!found) {
-      console.warn(`  - ${r.id} ${r.name} — Google 지도에서 사진을 찾지 못함`);
-      fail++;
+      // 사진이 없는 것은 '고장'이 아니라 '없는 것'이다 — 연속 실패로 세지 않는다.
+      console.warn(`  - ${r.id} ${r.name} — Google 지도에 사진 없음`);
+      miss++;
+      streak = 0;
+      await sleep(150);
       continue;
     }
-    const { buffer, contentType } = await fetchPhotoBytes(found.photoName, WIDTH);
+    const { buffer, contentType } = await withRetry(() => fetchPhotoBytes(found.photoName, WIDTH));
     const ext = contentType.includes("png") ? "png" : "jpg";
     const fileName = `${r.id}.${ext}`;
     fs.writeFileSync(path.join(PHOTOS_DIR, fileName), buffer);
@@ -90,13 +134,32 @@ for (const r of SEED_RESTAURANTS) {
       updatedAt: new Date().toISOString(),
     };
     ok++;
+    streak = 0;
     console.log(`  ✓ ${r.id} ${r.name}`);
+    if (ok % SAVE_EVERY === 0) { save(); console.log(`    … 여기까지 ${ok}곳 적어 뒀다`); }
   } catch (err) {
     fail++;
-    console.error(`  ✗ ${r.id} ${r.name} — 실패: ${err.message}`);
+    streak++;
+    console.error(`  ✗ ${r.id} ${r.name} — ${err.message}`);
+    if (err.quota) stopped = "한도 초과 — 구글이 더 안 준다";
+    else if (err.fatal) stopped = "열쇠·권한 문제 — 더 돌려도 다 실패한다";
+    else if (streak >= STREAK_STOP) stopped = `연달아 ${STREAK_STOP}곳 실패 — 뭔가 통째로 잘못됐다`;
   }
   await sleep(150); // API에 너무 빠르게 몰아치지 않도록 약간의 간격
 }
 
-fs.writeFileSync(OUT_FILE, JSON.stringify(out, null, 2) + "\n");
-console.log(`\n저장 완료: 새로 받음 ${ok}곳 · 건너뜀(이미 있음) ${skip}곳 · 실패 ${fail}곳 → ${OUT_FILE}`);
+// 멈췄든 끝까지 갔든 **받은 것은 반드시 적고 나간다.**
+save();
+const left = SEED_RESTAURANTS.filter((r) => !out[r.id]).length;
+console.log(
+  `\n저장 완료 → ${OUT_FILE}\n` +
+  `  새로 받음 ${ok}곳 · 사진 없음 ${miss}곳 · 실패 ${fail}곳 · 건너뜀(이미 있음) ${skip}곳\n` +
+  `  아직 사진 없는 곳: ${left}곳`
+);
+if (stopped) {
+  // ⚠️ 여기서 프로세스를 실패로 끝내면 안 된다 — 워크플로의 커밋 단계가 안 돈다.
+  //    이미 받은 사진을 커밋은 해야 하므로, 크게 알리기만 하고 정상 종료한다.
+  console.log(`\n🛑 중간에 멈췄다: ${stopped}`);
+  console.log(`   받아 둔 ${ok}곳은 그대로 커밋된다. 까닭을 고친 뒤 다시 눌러 이어서 받으면 된다`);
+  console.log(`   (이미 받은 곳은 건너뛰므로 처음부터 다시 받지 않는다)`);
+}
