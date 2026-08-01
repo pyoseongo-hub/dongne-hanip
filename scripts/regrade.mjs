@@ -5,11 +5,11 @@
 //
 // 무엇을 보나?
 //   · 유튜브 → server/youtube-data.json (미리 받아 둔 파일. 채널 구독자 수가 들어 있다)
-//   · 블로그 → 네이버·카카오 검색 API를 그 자리에서 호출 (협찬 글은 blog-ads.js가 걸러 낸다)
+//   · 블로그 → 네이버 검색 API를 그 자리에서 호출 (협찬 글은 blog-ads.js가 걸러 낸다)
 //
 // 실행 방법:
 //   보기만 (아무것도 안 고침):
-//     NAVER_CLIENT_ID=.. NAVER_CLIENT_SECRET=.. KAKAO_REST_API_KEY=.. node scripts/regrade.mjs
+//     NAVER_CLIENT_ID=.. NAVER_CLIENT_SECRET=.. node scripts/regrade.mjs
 //   특정 지역만:
 //     node scripts/regrade.mjs --region 의정부,신곡동,민락동(의정부)
 //   실제로 seed.js의 grade를 고치기:
@@ -24,7 +24,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchBlog, naverConfigured, freshItems, parsePostDate, CONTENT_STALE_YEARS } from "../server/naver.js";
-import { searchDaumBlog, kakaoConfigured } from "../server/kakao.js";
 import { sponsoredRatio, splitCounts } from "../server/blog-ads.js";
 import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
 import { localityWords } from "./lib/app-consts.mjs";
@@ -75,16 +74,12 @@ const dongToCityQuery = new Map();
   }
 }
 
-// ⚠️ 카카오(다음)는 블로그 서비스 종료로 쓰지 않는다(2026-07-25 사용자 확인).
-//    네이버 키 2개(NAVER_CLIENT_ID·NAVER_CLIENT_SECRET)만 있으면 정상 동작한다.
-if (!naverConfigured() && !kakaoConfigured()) {
+// 🗑️ 카카오(다음)는 **블로그 서비스가 없어졌다.** 2026-08-01에 코드에서 통째로 걷어냈다.
+//    블로그 언급은 네이버 하나로 센다 — NAVER_CLIENT_ID·NAVER_CLIENT_SECRET 두 개면 된다.
+if (!naverConfigured()) {
   console.error("❌ 블로그 검색 키가 없습니다. NAVER_CLIENT_ID 와 NAVER_CLIENT_SECRET 를 넣어 주세요.");
   console.error("   등급의 그린·블랙은 블로그 언급 수가 유일한 기준이라 이게 없으면 판정할 수 없습니다.");
-  console.error("   (카카오는 다음 블로그 서비스 종료로 쓰지 않습니다.)");
   process.exit(1);
-}
-if (naverConfigured() && !kakaoConfigured()) {
-  console.log("네이버만으로 집계합니다 (카카오는 다음 블로그 종료로 미사용).\n");
 }
 
 let ytData = {};
@@ -137,19 +132,17 @@ for (const r of targets) {
   const bareRegion = r.region.replace(/\(.*?\)/g, "").trim();
   const query = `${CITY || dongToCityQuery.get(r.region) || bareRegion} ${r.name}`;
   let naver = null;
-  let daum = null;
   // 네이버는 짧은 시간에 많이 부르면 HTTP 429(속도 제한)를 낸다. 2026-07-26 첫 실행에서
   // 왕가네숯불구이 한 곳이 이걸로 통째로 빠졌다 — 한 곳이라도 빠지면 등급이 비는 셈이라
   // 잠깐 쉬었다 다시 부른다 (0.6초 → 1.8초 → 5.4초). 캐시에 걸리면 어차피 호출도 안 한다.
   try {
     if (naverConfigured()) naver = await withRetry(() => searchBlog(query, 25), query);
   } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
-  try { if (kakaoConfigured()) daum = await searchDaumBlog(query, 25); } catch (e) { console.error(`  [다음 실패] ${query}: ${e.message}`); }
 
-  if (!naver && !daum) { undecided.push({ r, why: "블로그 검색 실패" }); continue; }
+  if (!naver) { undecided.push({ r, why: "블로그 검색 실패" }); continue; }
 
-  const blogTotal = (naver ? naver.total : 0) + (daum ? daum.total : 0);
-  const sample = [...(naver ? naver.items : []), ...(daum ? daum.items : [])];
+  const blogTotal = naver.total;
+  const sample = naver.items;
   const ratio = sponsoredRatio(sample);
   const { organic, sponsored } = splitCounts(blogTotal, ratio);
 

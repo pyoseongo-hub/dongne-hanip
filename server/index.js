@@ -12,7 +12,6 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
-import { searchDaumBlog, kakaoConfigured } from "./kakao.js";
 import { sponsoredRatio, splitCounts } from "./blog-ads.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
@@ -86,8 +85,8 @@ app.get("/img/:seed", (req, res) => {
 
 // 각 API가 마지막으로 실패한 이유를 기억해 뒀다가 /api/health에서 보여준다.
 // (키는 넣었는데 결과가 안 바뀔 때, 무엇이 문제인지 브라우저에서 바로 확인하기 위함)
-const lastErrors = { naver: null, kakao: null, youtube: null };
-const lastSuccess = { naver: null, kakao: null, youtube: null };
+const lastErrors = { naver: null, youtube: null };
+const lastSuccess = { naver: null, youtube: null };
 
 // 서버와 API 키 설정 상태 확인용
 // 🏷️ **지금 떠 있는 게 어느 커밋인지** 알려 준다 (2026-07-31).
@@ -117,7 +116,6 @@ app.get("/api/health", (req, res) => {
       frontendBuiltAt: frontendBuiltAt(),               // app.js가 만들어진 시각
     },
     naverConfigured: naverConfigured(),
-    kakaoConfigured: kakaoConfigured(),
     youtubeConfigured: youtubeConfigured(),
     youtubeLive: YOUTUBE_LIVE,
     blogLive: BLOG_LIVE,
@@ -145,21 +143,6 @@ app.get("/api/search/blog", async (req, res) => {
   }
 });
 
-// 다음(카카오) 블로그 검색: GET /api/search/daum?query=소문난성수감자탕
-app.get("/api/search/daum", async (req, res) => {
-  const query = (req.query.query || "").trim();
-  if (!query) return res.status(400).json({ error: "query 파라미터가 필요합니다." });
-  if (!kakaoConfigured()) {
-    return res.status(503).json({ error: ".env에 KAKAO_REST_API_KEY를 설정해주세요." });
-  }
-  try {
-    res.json(await searchDaumBlog(query));
-  } catch (err) {
-    console.error(err);
-    res.status(502).json({ error: String(err.message || err) });
-  }
-});
-
 // 유튜브 검색: GET /api/search/youtube?query=성수돈까스
 app.get("/api/search/youtube", async (req, res) => {
   const query = (req.query.query || "").trim();
@@ -180,7 +163,6 @@ app.get("/api/search/youtube", async (req, res) => {
 async function enrichRestaurant(seed) {
   const query = `${seed.region} ${seed.name}`;
   let blog = null; // 네이버 블로그
-  let daum = null; // 다음(카카오) 블로그
   let yt = null;
 
   // 협찬 비율 추정을 위해 표본을 넉넉히(각 25건) 받는다 — API 호출 수는 그대로(1회),
@@ -200,25 +182,12 @@ async function enrichRestaurant(seed) {
     }
   }
   const storedBlog = getBlogData(seed.id);
-  // 🚨 **카카오도 같은 문(BLOG_LIVE)을 지나야 한다** (2026-08-01에 여기서 앱이 멈췄다).
-  //    2026-07-26에 네이버만 문 뒤로 넣고 **카카오는 그대로 뒀다.** 그래서 목록을 만들 때
-  //    가게마다 카카오를 한 번씩, **8,946번을 줄줄이** 불렀다. 한 번에 100ms만 잡아도 15분이고,
-  //    카카오가 429를 뱉기 시작하면 끝이 없다. 요청은 전부 같은 CATALOG 약속을 기다리므로
-  //    화면에는 **'불러오는 중…'만 영원히** 남는다. 서버는 안 죽으니 로그에도 안 보인다.
-  //    · 이 컴퓨터에서는 키가 없어 건너뛰므로 **국지 테스트로는 절대 안 잡힌다.**
-  //      배포판에만 키가 있다 — "느리면 배포판 로그를 보라"는 규칙이 여기에도 해당한다.
-  //    · 곳 수가 늘수록 정비례로 나빠진다. 오늘 용산구 1,217곳이 들어와 7,729 → 8,946이 됐다.
-  //    ⚠️ 정확도 문제이기도 하다: 아래에서 daum이 있으면 **blogCount를 실시간 값으로 덮어쓴다.**
-  //       화면에 뜨는 언급 수는 감사를 거친 blog-data.json이어야지, 그때그때 부른 값이면 안 된다.
-  if (BLOG_LIVE && kakaoConfigured()) {
-    try {
-      daum = await searchDaumBlog(query, 25);
-      lastSuccess.kakao = new Date().toISOString();
-    } catch (err) {
-      console.error(`[다음 검색 실패] ${query}:`, err.message);
-      lastErrors.kakao = `${new Date().toISOString()} ${String(err.message).slice(0, 300)}`;
-    }
-  }
+  // 🗑️ **카카오(다음)는 통째로 걷어냈다** (2026-08-01 사용자 확인: "다음 블로그는 서비스 종료").
+  //    없어진 서비스인데 코드에는 남아 있었고, 그게 **앱이 안 열리던 원인**이었다 —
+  //    목록을 만들 때 가게마다 한 번씩, 8,946번을 줄줄이 불렀다(재현: 45초 지나도 안 끝남).
+  //    네이버는 2026-07-26에 BLOG_LIVE 뒤로 넣었는데 카카오만 그 문을 안 지났다.
+  //    ⚠️ 남겨 두고 문만 달지 않고 **지운** 이유: 서비스가 없으니 되살릴 일이 없고,
+  //       코드가 남아 있으면 언젠가 또 켜진다. 블로그 언급 수는 네이버 하나로 센다.
   // 유튜브는 기본적으로 실시간 호출을 하지 않고, 미리 저장한 파일을 쓴다.
   // (YOUTUBE_LIVE=1 로 켠 경우에만 실시간 검색 — 새 데이터를 만들 때 등 특수 상황용)
   if (YOUTUBE_LIVE && youtubeConfigured()) {
@@ -262,16 +231,15 @@ async function enrichRestaurant(seed) {
     null;
   const ytCount = yt ? yt.total : stored ? stored.ytCount : null;
 
-  // '블로그·유튜브 후기' 칩 목록 = 블로그(네이버·다음) + 유튜브 영상 링크
+  // '블로그·유튜브 후기' 칩 목록 = 네이버 블로그 + 유튜브 영상 링크
   const sources = [
     ...(blog ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
-    ...(daum ? daum.items.slice(0, 2).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
     ...videos.map((v) => ({ type: "youtube", title: v.title, url: v.url })),
   ];
 
   const { fallback, ...rest } = seed;
   // 실시간 결과가 있으면 그걸, 없으면 미리 세어 둔 파일을, 그것도 없으면 seed의 예시 수치를 쓴다.
-  const anyBlog = Boolean(blog) || Boolean(daum) || Boolean(storedBlog);
+  const anyBlog = Boolean(blog) || Boolean(storedBlog);
   const hasYt = ytThumb !== null || ytCount !== null;
   // 카드 이미지 우선순위: Google 지도 실제 사진 > 유튜브 썸네일(가로 영상) > 픽토그램.
   // 실제 사진은 사람·매장 간판보다 음식이 크게 나오는 경우가 많고 부정적 문구가 박힐 일도 없다.
@@ -282,22 +250,22 @@ async function enrichRestaurant(seed) {
     photoAttribution: photo && photo.authorName ? { name: photo.authorName, uri: photo.authorUri } : null,
     gallery: getGalleryPhotos(seed.id), // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
-    // 네이버 + 다음 언급 수를 합산해서 보여준다.
+    // 네이버 블로그 언급 수를 보여준다 (다음은 서비스 종료 — 2026-08-01에 걷어냈다).
     // 🔢 **못 믿을 언급 수는 아예 안 보여준다** (2026-07-27, 수원에서 걸렸다).
     //   상호가 흔한 낱말의 조합이면("수원식당", "행궁맛집") 네이버가 낱말을 따로 세어
     //   917,328건 같은 숫자가 나온다. 그 가게 이야기가 아니다.
     //   regrade가 표본에서 상호가 실제로 나온 비율을 재어 unreliable로 표시해 둔다.
     //   → 그런 곳은 0으로 내려 화면에서 '언급 수' 칸이 뜨지 않게 한다.
     //     CLAUDE.md: 빈 칸이 틀린 정보보다 낫다.
-    blogCount: blog || daum
-      ? (blog ? blog.total : 0) + (daum ? daum.total : 0)
+    blogCount: blog
+      ? blog.total
       : storedBlog ? (storedBlog.unreliable ? 0 : storedBlog.blogTotal) : fallback.blogCount,
     // 화면이 "0건"과 "모른다"를 구별할 수 있게 표시를 같이 보낸다 (app.jsx BlogSplitChips).
-    blogUnreliable: Boolean(storedBlog && storedBlog.unreliable && !blog && !daum),
+    blogUnreliable: Boolean(storedBlog && storedBlog.unreliable && !blog),
     // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
     // ratio를 못 구하면(표본 부족·API 없음) blogSponsored=null → 화면에서 협찬 수 미표시.
     ...(() => {
-      if (!blog && !daum) {
+      if (!blog) {
         // 실시간 검색을 안 한 평상시 경로 — 미리 세어 둔 값을 그대로 쓴다.
         return storedBlog
           ? storedBlog.unreliable
@@ -305,9 +273,8 @@ async function enrichRestaurant(seed) {
             : { blogOrganic: storedBlog.blogOrganic, blogSponsored: storedBlog.blogSponsored }
           : { blogOrganic: fallback.blogCount, blogSponsored: null };
       }
-      const sample = [...(blog ? blog.items : []), ...(daum ? daum.items : [])];
-      const ratio = sponsoredRatio(sample);
-      const { organic, sponsored } = splitCounts((blog ? blog.total : 0) + (daum ? daum.total : 0), ratio);
+      const ratio = sponsoredRatio(blog.items);
+      const { organic, sponsored } = splitCounts(blog.total, ratio);
       return { blogOrganic: organic, blogSponsored: sponsored };
     })(),
     ytCount: ytCount !== null ? ytCount : fallback.ytCount,
@@ -545,7 +512,6 @@ app.listen(PORT, () => {
     console.log(`  📱 휴대폰에서 (같은 와이파이): http://${ip}:${PORT}`);
   }
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
-  console.log(`  카카오(다음) 검색 API: ${kakaoConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  Google Places API: ${placesConfigured() ? "연결됨 ✓" : "키 없음"} (저장된 실제 사진 ${photosDataCount()}곳)`);
 });

@@ -6,7 +6,7 @@
 #
 # 준비물(이미 완료, 2026-07-26): Settings → Secrets and variables → Actions 에
 #   NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
-#   ※ 카카오(다음)는 블로그 서비스 종료로 쓰지 않는다. 네이버만 있어도 정상 동작한다.
+#   ※ 블로그 언급은 네이버 하나로 센다 (카카오는 다음 블로그 종료로 2026-08-01에 걷어냈다).
 #
 # 실행: 저장소 → Actions 탭 → "Regrade (blog counts)" → Run workflow
 #   · apply를 끄면(기본) **보기만** 한다. 로그에 "이 가게는 이 등급이 됩니다"가 쭉 찍힌다.

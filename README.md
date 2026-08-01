@@ -10,7 +10,6 @@ dongne-hanip/
 ├── server/
 │   ├── index.js        ← 서버 본체 (Express)
 │   ├── naver.js        ← 네이버 블로그 검색 API 호출
-│   ├── kakao.js        ← 카카오(다음) 블로그 검색 API 호출
 │   ├── youtube.js      ← 유튜브 Data API 호출
 │   ├── cache.js        ← 검색 결과 24시간 캐시 (유튜브 할당량 절약)
 │   └── seed.js         ← 식당 기본 정보 (이름·메뉴·FAQ 등)
@@ -43,15 +42,7 @@ npm start       # 서버 실행
 4. **비로그인 오픈 API 서비스 환경**: **"WEB 설정"** 선택 → 웹 서비스 URL에 `http://localhost:3000` 입력
 5. 등록을 마치면 **Client ID**와 **Client Secret** 두 값이 나옵니다
 
-### 2. 카카오 검색 API (다음 블로그 검색)
-
-1. https://developers.kakao.com 접속 후 카카오 계정으로 로그인
-2. 오른쪽 위 **"내 애플리케이션"** → **"애플리케이션 추가하기"**
-3. 앱 이름(예: K Food)과 회사명(본인 이름도 가능) 입력 → 저장
-4. 만든 앱을 클릭 → **"앱 키"** 화면에서 **REST API 키**를 복사
-   (여러 키 중 반드시 "REST API 키"여야 해요)
-
-### 3. 유튜브 Data API v3
+### 2. 유튜브 Data API v3
 
 1. https://console.cloud.google.com 접속 후 구글 계정으로 로그인
 2. 화면 왼쪽 위 프로젝트 선택 메뉴 → **"새 프로젝트"** 만들기 (이름: 동네한입 등)
@@ -62,7 +53,7 @@ npm start       # 서버 실행
 > 무료 할당량은 하루 10,000유닛이고 검색 1회에 100유닛을 씁니다(하루 최대 100회 검색).
 > 이 앱은 같은 검색을 24시간 동안 캐시(재사용)해서 할당량을 아낍니다.
 
-### 4. 키 등록
+### 3. 키 등록
 
 프로젝트 폴더에서:
 
@@ -75,7 +66,6 @@ cp .env.example .env
 ```
 NAVER_CLIENT_ID=여기에_클라이언트_ID
 NAVER_CLIENT_SECRET=여기에_클라이언트_시크릿
-KAKAO_REST_API_KEY=여기에_카카오_REST_API_키
 YOUTUBE_API_KEY=여기에_유튜브_API_키
 ```
 
@@ -88,13 +78,12 @@ YOUTUBE_API_KEY=여기에_유튜브_API_키
 |---|---|
 | `GET /api/health` | 서버 상태 + API 키 연결 여부 확인 |
 | `GET /api/search/blog?query=검색어` | 네이버 블로그 검색 결과 (제목·링크·요약) |
-| `GET /api/search/daum?query=검색어` | 다음(카카오) 블로그 검색 결과 (제목·링크·요약) |
 | `GET /api/search/youtube?query=검색어` | 유튜브 영상 검색 결과 (제목·링크·썸네일) |
 | `GET /api/restaurants` | 식당 목록 (실제 언급 횟수·출처 링크 포함) |
 
 ## 저작권 관련
 
-네이버·다음 블로그 **원문은 가져오지 않습니다.** 검색 API가 공식적으로 제공하는
+네이버 블로그 **원문은 가져오지 않습니다.** 검색 API가 공식적으로 제공하는
 제목·링크·짧은 요약 스니펫만 사용하며, 출처 링크를 눌러 원문으로 이동하는 방식입니다.
 
 ## 아직 남은 일 (다음 단계 후보)
