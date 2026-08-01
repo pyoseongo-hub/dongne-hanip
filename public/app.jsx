@@ -1510,7 +1510,9 @@ const GENRE_RE = {
   // 🥩 '육회'를 2026-07-31에 추가 — 용산구 발굴에서 "연어공주 육회왕자"가 어느 탭에도
   //    안 걸렸다. '회'는 hoe에 있지만 그 줄은 낱말 경계를 요구해(`(^|[\s·,])회`) 육회가
   //    빠진다. 생고기라 구이 탭이 아니라고 볼 수도 있으나, 고기집 말고 갈 칸이 없다.
-  gui: /구이|불고기|갈비|삼겹|곱창|막창|장어|떡갈비|바비큐|바베큐|육전|육회|고기|족발(?!.*보쌈)|한우|한돈|정육|불백|차돌|흑돼지|훈제오리|낙곱새|주꾸미볶음|쭈꾸미|문어꼬치|제육|목살|갈빗살|뽈살|특수부위|삼합|오리(?!백숙)|꿩/,
+  //    '대창'은 2026-08-01에 넣었다 — 곱창·막창은 있는데 **대창만 빠져 있었다**(영등포 가화 양대창).
+  //    낱개로 적으면 반드시 샌다는 그 모양이다(면 요리 219곳 · 빵 42곳).
+  gui: /구이|불고기|갈비|삼겹|곱창|막창|대창|장어|떡갈비|바비큐|바베큐|육전|육회|고기|족발(?!.*보쌈)|한우|한돈|정육|불백|차돌|흑돼지|훈제오리|낙곱새|주꾸미볶음|쭈꾸미|문어꼬치|제육|목살|갈빗살|뽈살|특수부위|삼합|오리(?!백숙)|꿩/,
   krmeal: /백반|정식|한정식|비빔밥|쌈밥|보리밥|가정식|한식|솥밥|국시|냉면|(^|[^쌀])국수|밀면|메밀|두부|게국지|곤드레|한상차림|영양굴밥|어죽|컵밥|덮밥/,
   bunsik: /떡볶이|김밥|만두|분식|튀김|호떡|핫도그|빈대떡|완당|어묵|도시락|쫄면|라면|순대(?!국|국밥)|토스트|파전|길거리/,
   jokbal: /족발|보쌈|수육/,
@@ -1717,6 +1719,12 @@ const CHICKEN_BRAND_DESCS = {
 // 가로 스크롤이라 개수가 늘어도 화면은 안 깨진다.
 // ⚠️ 실제로 보이는 건 **가게가 1곳이라도 있는 탭뿐**이다 (visibleCategoryRows 참고).
 //    빈 탭을 눌렀을 때 아무것도 안 나오면 고장난 것처럼 보이기 때문.
+// 🖌️ **수묵 그림으로 바꾼 아이콘들** (2026-08-01 사용자 제공. 첫 7개 샘플).
+//    나머지는 아직 플루언트 3D 이모지다 — 새 그림을 받을 때마다 여기에 열쇠를 더한다.
+//    이 목록에 있는 것만 다크 모드에서 종이 바탕(.cat-ink)을 깔아 준다.
+//    까닭은 아래 타일 그리는 자리의 주석에 적어 뒀다.
+const INK_ICONS = new Set(["jungsik", "ilsik", "bunsik", "juk", "dessert", "gui", "tang"]);
+
 const CATEGORY_ROWS = [
   ["chicken", "tang", "gui", "krmeal", "pizza", "bunsik", "donkatsu", "jokbal", "jungsik", "hoe", "coffee", "bakery",
    "snack", "sandwich", "burger", "dosirak", "ilsik", "yangsik", "asian", "salad", "mexican", "juk", "sul"],
@@ -4499,6 +4507,16 @@ function App() {
                 // 누끼(투명 배경) 3D 아이콘 사용 — MS 플루언트 이모지(MIT, 상업적 사용 가능).
                 // 교체하려면 public/caticons/<key>.png 파일만 바꾸면 됨 (2026-07-22 사용자 선택 1안)
                 const img = "/caticons/" + key + ".png";
+                // 🖌️ 수묵 그림 아이콘은 **종이 바탕**이 있어야 제 모습이다 (2026-08-01 사용자 지적:
+                //    "다크모드에서 부자연스러워").
+                //    플루언트 3D 아이콘은 누끼라 어떤 배경에도 얹히지만, 수묵화는 다르다 —
+                //    그릇 밑 먹 자국과 김이 **흰 종이를 전제로 그려진 것**이라
+                //    어두운 배경에서는 먹이 배경에 묻히고 음식만 붕 떠 보인다.
+                //    → 이 아이콘들만 뒤에 종이색 판을 깐다. 어느 아이콘이 수묵화인지는
+                //      INK_ICONS가 들고 있다(새 그림을 받을 때마다 여기에 열쇠를 더한다).
+                //    ⚠️ 표시는 CSS(.cat-ink)에 맡긴다 — 인라인으로 주면 테마를 바꿀 때
+                //       다시 그려야 하고, 라이트/다크 두 값을 JS가 들고 있어야 한다.
+                const inkPaper = INK_ICONS.has(key);
                 return (
                   <button
                     key={key}
@@ -4506,7 +4524,7 @@ function App() {
                     className="shrink-0 flex flex-col items-center"
                     style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
                   >
-                    <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, background: "transparent", border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
+                    <div className={"flex items-center justify-center" + (inkPaper ? " cat-ink" : "")} style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
                       {/* 🏮 '테마' 칸은 **예전 기와지붕 로고**를 쓴다 (2026-07-30 사용자 요청:
                           "로고 전환하고 원래 로고는 테마 자리에").
                           헤더 로고를 가로로 긴 세리프 워드마크로 바꾸면서, 정사각형이던
