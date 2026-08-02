@@ -3008,15 +3008,17 @@ function openNaverMap(query, mode) {
 }
 
 // 언급 수 배지 — 타베로그의 점수처럼 "이 앱의 핵심 숫자"로 크게 강조한다
-function StampBadge({ blogCount, ytCount, lang }) {
+function StampBadge({ blogCount, ytCount, lang, narrow }) {
   const total = blogCount + ytCount;
   // "0 언급"은 자랑이 아니라 흠으로 보인다 — 아직 안 센 곳이나 한강공원처럼
   // 애초에 언급 수로 줄 세울 대상이 아닌 곳이 그렇다. 0이면 배지를 아예 안 그린다 (2026-07-26).
   if (!total) return null;
+  // 🔢 **언급 수는 2열에서도 그대로 둔다** (2026-08-01 사용자 지시: "언급수 유지").
+  //    이 앱이 별점 대신 내놓는 유일한 근거라 카드가 좁아졌다고 뺄 수 없다. 크기만 줄인다.
   return (
-    <div className="absolute flex items-baseline" style={{ top: 10, left: 10, gap: 5, borderRadius: 999, padding: "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(218,41,28,0.35)" }}>
-      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 15, fontWeight: 700 }}>{fmtCount(total)}</span>
-      <span style={{ fontSize: 10, fontWeight: 700 }}>{STRINGS[lang].mentionsLabel}</span>
+    <div className="absolute flex items-baseline" style={{ top: narrow ? 7 : 10, left: narrow ? 7 : 10, gap: narrow ? 3 : 5, borderRadius: 999, padding: narrow ? "3px 8px" : "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(218,41,28,0.35)" }}>
+      <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: narrow ? 12 : 15, fontWeight: 700 }}>{fmtCount(total)}</span>
+      <span style={{ fontSize: narrow ? 8.5 : 10, fontWeight: 700 }}>{STRINGS[lang].mentionsLabel}</span>
     </div>
   );
 }
@@ -3650,13 +3652,13 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 //       브라우저가 한 번만 받아 재사용한다. 대신 **그리는 비용은 두 배**다 —
 //       흐린 배경 쪽은 blur(14px) 필터가 걸려 있어 장당 합성 비용이 크다.
 //       지연 로딩을 걸면 화면 밖 카드는 받지도 그리지도 않으므로 둘 다 해결된다.
-function ThumbBox({ src, alt, radius, attribution, attributionPos }) {
+function ThumbBox({ src, alt, radius, attribution, attributionPos, ratio }) {
   // attributionPos "top": 상세 화면처럼 사진 아래쪽에 다른 요소(제목 카드)가 겹칠 때
   // 촬영자 표기를 사진 위쪽으로 올려 가려지지 않게 한다.
   // "top"일 때는 상세 화면 우상단 ♥ 버튼과 겹치지 않게 왼쪽으로 비켜 놓는다
   const posStyle = attributionPos === "top" ? { top: 21, right: 58 } : { bottom: 5 };
   return (
-    <div className="relative" style={{ width: "100%", aspectRatio: "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
+    <div className="relative" style={{ width: "100%", aspectRatio: ratio || "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
       {/* loading="lazy" — 화면에 가까워질 때만 받는다. decoding="async" — 해독이 스크롤을 막지 않게. */}
       <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
       <img src={src} alt={alt} loading="lazy" decoding="async" style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
@@ -3766,7 +3768,15 @@ function ScrollRow({ children, gap = 8, rowClassName = "flex", className = "", s
   );
 }
 
-function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
+// 🧱 **narrow = 2열 격자에 들어간 카드** (2026-08-01 사용자 결정: "2번적용").
+//    한 화면에 2곳만 보이던 것이 4곳 보인다. 폭이 절반(약 170px)이 되므로 글자·배지를 줄인다.
+//    ⚠️ **줄이되 빼지 않는 것 두 가지** (사용자 지시: "색테두리 유지 언급수 유지"):
+//       · 등급 색 테두리 — 이 앱이 가게를 가르는 방식 그 자체다
+//       · 언급 수 배지 — 별점을 안 쓰는 대신 내놓는 유일한 근거다
+//    ✂️ 대신 **좁은 칸에서 빼는 것**: 역·혼밥·구이·매운맛 칩. 넷 다 줄바꿈으로 카드 키를
+//       들쭉날쭉하게 만드는데, 상세 화면을 열면 정보 카드에 그대로 다 있다.
+//       3대 맛집·수상 배지는 드물고 결정적이라 남긴다.
+function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
@@ -3778,14 +3788,20 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
   //    --card-shadow가 라이트에서만 카드를 띄우고 다크에서는 none이라, 인라인으로
   //    그림자를 주면 그 테마 규칙을 깨뜨린다.
   return (
-    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: 16, ...(GRADE_COLORS[r.grade] ? { border: `1.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
+    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: narrow ? 0 : 16, ...(narrow ? { padding: "6px 6px 8px", borderRadius: 16 } : {}), ...(GRADE_COLORS[r.grade] ? { border: `1.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
       <div className="relative">
-        <ThumbBox src={r.image} alt={displayName} radius={14} attribution={r.photoAttribution} />
-        <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} />
+        {/* 📷 좁은 칸에서는 사진을 **4:3으로 키운다** (2026-08-01 사용자 지시: "사진을 키우고").
+            폭이 절반이라 16:9 그대로면 사진이 띠처럼 얇아져 무슨 음식인지 안 보인다.
+            같은 폭에서 세로가 33% 길어진다. */}
+        <ThumbBox src={r.image} alt={displayName} radius={narrow ? 11 : 14} attribution={r.photoAttribution} ratio={narrow ? "4 / 3" : null} />
+        <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} narrow={narrow} />
         {/* 등급 칩 — 사진 좌하단 (좌상단은 언급 수, 우상단은 찜 버튼이 차지) */}
-        {GRADE_COLORS[r.grade] && (
-          <span className="absolute" style={{ bottom: 10, left: 10, borderRadius: 999, padding: "3px 10px", fontSize: 10, fontWeight: 900, background: GRADE_COLORS[r.grade], color: "#fff", fontFamily: "'Noto Sans KR', sans-serif", boxShadow: "0 2px 6px rgba(0,0,0,0.25)" }}>
-            {gradeLabel(r.grade, lang)}
+        {!narrow && GRADE_COLORS[r.grade] && (
+          <span className="absolute" style={{ bottom: narrow ? 7 : 10, left: narrow ? 7 : 10, borderRadius: 999, padding: narrow ? "2px 7px" : "3px 10px", fontSize: narrow ? 8.5 : 10, fontWeight: 900, background: GRADE_COLORS[r.grade], color: "#fff", fontFamily: "'Noto Sans KR', sans-serif", boxShadow: "0 2px 6px rgba(0,0,0,0.25)" }}>
+            {/* 좁은 칸에서는 **색 이름만** 남긴다. "레드 · 강력추천"이 통째로 들어가면
+                칩이 사진 폭의 절반을 먹고 오른쪽 사진 출처 글자와 겹친다(실제로 겹쳤다).
+                뜻은 목록 바로 위 등급 범례가 그대로 말해 주고 있어 잃는 게 없다. */}
+            {narrow ? gradeLabel(r.grade, lang).split(" · ")[0] : gradeLabel(r.grade, lang)}
           </span>
         )}
         {/* 찜 버튼 — 카드 열기와 겹치지 않게 클릭 전파를 막는다 (카드가 button이라 span으로 처리) */}
@@ -3794,44 +3810,64 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav }) {
           aria-label="favorite"
           onClick={(e) => { e.stopPropagation(); onToggleFav(r.id); }}
           className="absolute flex items-center justify-center"
-          style={{ top: 10, right: 10, width: 28, height: 28, borderRadius: 999, background: fav ? COLORS.pink : "var(--float)", cursor: "pointer" }}
+          style={{ top: narrow ? 7 : 10, right: narrow ? 7 : 10, width: narrow ? 24 : 28, height: narrow ? 24 : 28, borderRadius: 999, background: fav ? COLORS.pink : "var(--float)", cursor: "pointer" }}
         >
-          <span style={{ fontSize: 13, color: fav ? "#fff" : COLORS.ink }}>{fav ? "♥" : "♡"}</span>
+          <span style={{ fontSize: narrow ? 11 : 13, color: fav ? "#fff" : COLORS.ink }}>{fav ? "♥" : "♡"}</span>
         </span>
       </div>
-      <div style={{ padding: "10px 2px 0" }}>
-        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 16, color: COLORS.ink }}>{displayName}</span>
-        <div className="flex items-center" style={{ gap: 6, marginTop: 4, flexWrap: "wrap" }}>
+      <div style={{ padding: narrow ? "8px 2px 0" : "10px 2px 0", ...(narrow ? { minWidth: 0, overflow: "hidden" } : {}) }}>
+        {/* 🔴 **등급을 사진 밖 텍스트로** (2026-08-01 사용자 지시: "레드를 사진 밖 텍스트로").
+            사진 위에 얹으면 음식을 가리고 사진 출처 글자와도 자리를 다툰다.
+            이 목록에는 등급이 있는 곳만 들어오므로 이 줄은 **모든 카드에 반드시 있다** —
+            줄 수가 같아야 칸이 어긋나지 않는다.
+            ⚠️ 블랙만 --ink로 쓴다. 등급색(#1A1A1A)을 글자색으로 쓰면 다크 모드에서
+               배경(#26262B)에 묻혀 안 보인다. --ink는 테마에 따라 알아서 뒤집힌다. */}
+        {narrow && GRADE_COLORS[r.grade] && (
+          <span className="flex items-center" style={{ gap: 4, marginBottom: 3 }}>
+            <span style={{ width: 6, height: 6, borderRadius: 999, background: GRADE_COLORS[r.grade], display: "inline-block", flexShrink: 0 }} />
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 9.5, letterSpacing: 0.2, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
+              {gradeLabel(r.grade, lang).split(" · ")[0]}
+            </span>
+          </span>
+        )}
+        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: narrow ? 13 : 16, color: COLORS.ink, display: "block", lineHeight: 1.3, ...(narrow ? { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } : {}) }}>{displayName}</span>
+        <div className="flex items-center" style={{ gap: 6, marginTop: 4, flexWrap: narrow ? "nowrap" : "wrap", ...(narrow ? { whiteSpace: "nowrap", overflow: "hidden" } : {}) }}>
           {/* 별점은 실제 데이터가 아니라서 표시하지 않는다(예시 수치 노출 방지 — 언급 수만 근거로 보여줌) */}
-          <span style={{ fontSize: 12, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
-          {r.station && (
+          <span style={{ fontSize: narrow ? 10.5 : 12, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", ...(narrow ? { minWidth: 0, flex: "0 1 auto", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } : {}) }}>{displayCuisine}</span>
+          {!narrow && r.station && (
             <React.Fragment>
               <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
               <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>🚇 {loc(r.station, "name", lang)}</span>
             </React.Fragment>
           )}
-          {r.solo && (
+          {!narrow && r.solo && (
             <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {soloLabel(lang)}</span>
           )}
           {/* 🔥 구워주는 집 — 외국인에게는 1인분 가능 배지만큼 중요한 정보라 카드에서 바로 보이게 한다 */}
-          {r.grill && grillLabel(r.grill, lang) && (
+          {!narrow && r.grill && grillLabel(r.grill, lang) && (
             <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: "#FFF1E0", color: "#B4560A", fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🔥 {grillLabel(r.grill, lang)}</span>
           )}
-          {r.spice > 0 && (
+          {!narrow && r.spice > 0 && (
             <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(r.spice)} {spiceLabel(r.spice, lang)}</span>
           )}
           {showRegion && (
             <React.Fragment>
-              <span style={{ color: COLORS.gray, fontSize: 12 }}>·</span>
-              <span style={{ fontSize: 12, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayRegion}</span>
+              <span style={{ color: COLORS.gray, fontSize: 12, flexShrink: 0 }}>·</span>
+              {/* 도시는 짧고 중요하다 — 메뉴가 길면 메뉴를 …로 줄이고 도시는 끝까지 남긴다 */}
+              <span style={{ fontSize: narrow ? 10.5 : 12, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", flexShrink: 0 }}>{displayRegion}</span>
             </React.Fragment>
           )}
         </div>
-        <BigThreeBadges bigThree={r.bigThree} lang={lang} compact />
-        <AwardBadges awards={r.awards} lang={lang} compact />
+        {/* 🧱 좁은 칸(2열)에서는 **상호·메뉴·도시 세 가지만** 남긴다
+            (2026-08-01 사용자 지시: "칸 맞추게 텍스트 가게 이름 메뉴 도시 만").
+            3대 맛집·수상 배지와 한 줄 설명은 있는 곳과 없는 곳이 섞여 있어
+            카드 키가 제각각이 되고, 그러면 옆 칸과 아래 줄이 어긋난다.
+            뺀 것들은 카드를 누르면 상세 화면에 그대로 다 있다. */}
+        {!narrow && <BigThreeBadges bigThree={r.bigThree} lang={lang} compact />}
+        {!narrow && <AwardBadges awards={r.awards} lang={lang} compact />}
         {/* 멘트 없는 곳(블랙 등급)은 빈 줄이 생기지 않도록 아예 안 그린다 */}
-        {displaySummary && (
-          <p style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray, lineHeight: 1.5 }}>{displaySummary}</p>
+        {!narrow && displaySummary && (
+          <p style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: narrow ? 10.5 : 12, color: COLORS.gray, lineHeight: 1.5, ...(narrow ? { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } : {}) }}>{displaySummary}</p>
         )}
       </div>
     </button>
@@ -4747,9 +4783,17 @@ function App() {
               </p>
             ) : (
               <React.Fragment>
-                {list.map((r) => GRADE_COLORS[r.grade]
-                  ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} />
-                  : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)}
+                {/* 🧱 **가게 카드 2열** (2026-08-01 사용자 결정 "2번적용". 배달앱 화면을 참고했지만
+                    똑같이 베끼지는 않았다 — 별점·배달비·쿠폰·순위 배지는 안 가져왔다).
+                    한 화면에 2곳 보이던 것이 4곳 보인다.
+                    · 등급 없는 곳(CompactCard)은 가로로 긴 줄이라 반 칸에 안 맞는다 → 두 칸을 다 쓴다.
+                    · alignItems를 start로 둔다. stretch면 짧은 카드가 옆 카드 키에 맞춰 늘어나
+                      아래가 텅 빈다. */}
+                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12, alignItems: "start", marginBottom: 12 }}>
+                  {list.map((r) => GRADE_COLORS[r.grade]
+                    ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} narrow />
+                    : <div key={r.id} style={{ gridColumn: "1 / -1" }}><CompactCard r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} /></div>)}
+                </div>
                 {/* 📖 다음 장 (타베로그처럼 한 장씩 받는다). 서버가 알려 준 total과 견줘 남았을 때만 띄운다. */}
                 {list.length < total && (
                   <button onClick={loadMore} disabled={loadingMore}
