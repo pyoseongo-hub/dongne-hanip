@@ -1763,10 +1763,15 @@ const CATEGORY_ROWS = [
   //   맨 앞 'all'은 라벨만 '테마'로 바꿨다 — 누르면 전체가 보이는 건 그대로다(필터 해제 역할).
   //   빠진 것(3대 맛집·음식·디저트·전통한식·루프탑)은 지우지 않고 아래 CATEGORIES에 그대로 둔다.
   //   '전체▼' 격자 시트에서는 여전히 고를 수 있다.
-  ["all", "vegan", "prettycafe", "market", "tea", "oliveyoung", "daiso", "hangang", "experience", "kpop", "film"],
+  // 🎭 **2줄 = 테마.** 순서는 2026-08-01에 사용자가 직접 지정했다:
+  //   테마 · 비건 · 전통시장 · 한강피크닉 · 체험클래스 · 예쁜카페 · 전통차 ·
+  //   올리브영 · 다이소 · 드라마속 음식점
+  //   ⚠️ 지정에 없던 '아이돌 단골(kpop)'은 지우지 않고 뒤에 남겼다 — 줄에서 빼면
+  //      그 테마를 단 가게들이 화면에서 통째로 사라진다. 빼는 건 확인받고 할 일이다.
+  ["all", "vegan", "market", "hangang", "experience", "prettycafe", "tea", "oliveyoung", "daiso", "film", "kpop"],
 ];
 const CATEGORY_LABELS = {
-  ko: { naengmyeon: "냉면", haejang: "해장국", sundaeguk: "순대국", sundubu: "순두부", budae: "부대찌개", seolleongtang: "설렁탕", experience: "체험·클래스", hangang: "한강 피크닉", prettycafe: "예쁜카페", oliveyoung: "올리브영", daiso: "다이소", pizza: "피자", burger: "버거", sandwich: "샌드위치", coffee: "커피·차", bakery: "빵집", snack: "간식", dosirak: "도시락", asian: "아시안", salad: "샐러드", mexican: "멕시칸", juk: "죽", sul: "술집", chicken: "치킨", tang: "찜·탕", gui: "구이", krmeal: "한식", bunsik: "분식", jokbal: "족발·보쌈", ilsik: "일식", yangsik: "양식", donkatsu: "돈까스", jungsik: "중식", hoe: "회·해물", all: "테마", big3: "3대 맛집", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "촬영지" },
+  ko: { naengmyeon: "냉면", haejang: "해장국", sundaeguk: "순대국", sundubu: "순두부", budae: "부대찌개", seolleongtang: "설렁탕", experience: "체험·클래스", hangang: "한강 피크닉", prettycafe: "예쁜카페", oliveyoung: "올리브영", daiso: "다이소", pizza: "피자", burger: "버거", sandwich: "샌드위치", coffee: "커피·차", bakery: "빵집", snack: "간식", dosirak: "도시락", asian: "아시안", salad: "샐러드", mexican: "멕시칸", juk: "죽", sul: "술집", chicken: "치킨", tang: "찜·탕", gui: "구이", krmeal: "한식", bunsik: "분식", jokbal: "족발·보쌈", ilsik: "일식", yangsik: "양식", donkatsu: "돈까스", jungsik: "중식", hoe: "회·해물", all: "테마", big3: "3대 맛집", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "드라마속 음식점" },
   en: { naengmyeon: "Naengmyeon", haejang: "Haejang-guk", sundaeguk: "Sundae-guk", sundubu: "Sundubu", budae: "Budae-jjigae", seolleongtang: "Seolleongtang", experience: "Classes & Experiences", hangang: "Han River Picnic", prettycafe: "Photogenic Cafes", oliveyoung: "Olive Young", daiso: "Daiso", pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Coffee & Tea", bakery: "Bakery", snack: "Snacks", dosirak: "Lunch Box", asian: "Asian", salad: "Salad", mexican: "Mexican", juk: "Rice Porridge", sul: "Bars & Pubs", chicken: "Chicken", tang: "Stew & Soup", gui: "BBQ & Grill", krmeal: "Korean Set", bunsik: "Street Food", jokbal: "Jokbal", ilsik: "Japanese", yangsik: "Western", donkatsu: "Pork Cutlet", jungsik: "Chinese", hoe: "Seafood", all: "Themes", big3: "Big 3 Spots", food: "Food", dessert: "Dessert & Cafe", market: "Markets", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
   ja: { naengmyeon: "冷麺", haejang: "ヘジャンクク", sundaeguk: "スンデグク", sundubu: "スンドゥブ", budae: "プデチゲ", seolleongtang: "ソルロンタン", experience: "体験・クラス", hangang: "漢江ピクニック", prettycafe: "映えるカフェ", oliveyoung: "オリーブヤング", daiso: "ダイソー", pizza: "ピザ", burger: "バーガー", sandwich: "サンドイッチ", coffee: "コーヒー・茶", bakery: "ベーカリー", snack: "軽食", dosirak: "弁当", asian: "アジアン", salad: "サラダ", mexican: "メキシカン", juk: "お粥", sul: "居酒屋・バー", chicken: "チキン", tang: "鍋・スープ", gui: "焼肉", krmeal: "韓国定食", bunsik: "粉食", jokbal: "豚足・ポッサム", ilsik: "日本食", yangsik: "洋食", donkatsu: "トンカツ", jungsik: "中華", hoe: "刺身・海鮮", all: "テーマ", big3: "三大グルメ", food: "食事", dessert: "デザート・カフェ", market: "伝統市場", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
   zh: { naengmyeon: "冷面", haejang: "解酒汤", sundaeguk: "血肠汤", sundubu: "嫩豆腐汤", budae: "部队火锅", seolleongtang: "雪浓汤", experience: "体验·课程", hangang: "汉江野餐", prettycafe: "网红咖啡厅", oliveyoung: "Olive Young", daiso: "大创", pizza: "披萨", burger: "汉堡", sandwich: "三明治", coffee: "咖啡·茶", bakery: "面包店", snack: "小食", dosirak: "便当", asian: "亚洲料理", salad: "沙拉", mexican: "墨西哥菜", juk: "粥", sul: "酒馆", chicken: "炸鸡", tang: "炖·汤", gui: "烤肉", krmeal: "韩式套餐", bunsik: "小吃", jokbal: "猪蹄·包肉", ilsik: "日料", yangsik: "西餐", donkatsu: "炸猪排", jungsik: "中餐", hoe: "生鱼片·海鲜", all: "主题", big3: "三大名店", food: "美食", dessert: "甜点·咖啡", market: "传统市场", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
@@ -4624,16 +4629,12 @@ function App() {
                           `.logo-light/.logo-dark` CSS로 하나만 보여 준다 — **그 방식을 그대로 쓴다.**
                           ⚠️ 인라인 display를 주면 안 된다. 그 CSS보다 우선순위가 높아져
                              다크 모드에서 두 장이 겹쳐 보인다(헤더 주석과 같은 이유). */}
-                      {key === "all" ? (
-                        <>
-                          {/* 🔍 헤더 로고와 같은 이유로 미리 축소해 둔 srcset을 쓴다 (2026-07-31).
-                              원본 520×368을 46px 칸에 그대로 넣으면 기와 선이 11배 축소로 뭉개진다. */}
-                          <img src="/emblem-w46@1x.png" srcSet="/emblem-w46@1x.png 1x, /emblem-w46@2x.png 2x, /emblem-w46@3x.png 3x" alt="" className="logo-light" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                          <img src="/emblem-dark-w46@1x.png" srcSet="/emblem-dark-w46@1x.png 1x, /emblem-dark-w46@2x.png 2x, /emblem-dark-w46@3x.png 3x" alt="" className="logo-dark" style={{ width: "100%", height: "100%", objectFit: "contain" }} />
-                        </>
-                      ) : (
-                      /* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
-                         그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */
+                      {/* 🏮 '테마' 칸도 이제 **다른 칸과 똑같이** caticons/all.png를 쓴다 (2026-08-01).
+                          그전에는 이 칸만 기와지붕 엠블럼을 라이트·다크 두 장 겹쳐 두고 CSS로
+                          갈아 끼웠다. 사용자가 테마용 그림(검은 판 위 금색 기와지붕)을 새로 주면서
+                          그 특별 처리가 필요 없어졌다 — 한 장으로 두 테마 다 읽힌다. */}
+                      {/* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
+                          그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */}
                       <img
                         src={img}
                         alt=""
@@ -4644,7 +4645,6 @@ function App() {
                           if (box && !box.dataset.fallback) { box.dataset.fallback = "1"; box.append(c.emoji || "🗂️"); }
                         }}
                       />
-                      )}
                     </div>
                     <span style={{ fontSize: 10, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
