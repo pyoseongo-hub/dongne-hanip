@@ -14,13 +14,25 @@ import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { sponsoredRatio, splitCounts } from "./blog-ads.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
+import { titleMentions } from "./grade-rules.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
 import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
-import { CATEGORY_ROWS } from "../scripts/lib/app-consts.mjs";
+import { CATEGORY_ROWS, localityWords } from "../scripts/lib/app-consts.mjs";
+
+// 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
+//   그동안 등급은 titleMentions(상호+지역이 제목에 있어야 인정)로 걸렀는데,
+//   '관련 유튜브 영상' 목록은 검색 상위를 그대로 내려보냈다. 그래서 가능동 가게 화면에
+//   파주·포천·고양 영상이 떴다(사용자가 화면 캡처로 짚음). 잣대는 하나여야 한다.
+//   localityWords는 REGION_TREE를 매번 훑으므로 지역별로 한 번만 계산해 둔다.
+const localityMemo = new Map();
+function localityFor(region) {
+  if (!localityMemo.has(region)) localityMemo.set(region, localityWords(region));
+  return localityMemo.get(region);
+}
 
 // 미리 받아 저장해 둔 유튜브 데이터·실제 음식 사진을 서버 시작 시 한 번 읽어 둔다.
 loadYoutubeData();
@@ -215,7 +227,14 @@ async function enrichRestaurant(seed) {
         : [];
   // 정치인·대통령 등이 나오는 영상은 '관련 유튜브 영상' 목록과 후기 칩에서도 뺀다
   // (2026-07-22 사용자 결정 — 이전에는 카드 썸네일에서만 제외했음)
-  const videos = rawVideos.filter((v) => !isPoliticalVideo(v));
+  // 🎯 그리고 **제목에 상호(+지역)가 있는 영상만** 내려보낸다 (2026-08-02, 사용자 화면 캡처로 발견).
+  //   검색 상위를 그대로 쓰면 가능동 가게에 파주·포천 영상이 붙는다. 등급 판정(youtubeSignal)이
+  //   이미 쓰는 titleMentions와 같은 잣대다. ytVerified(사람이 확인한 곳)는 거르지 않는다.
+  //   빈 목록이 되면 섹션 자체가 숨는다 — 빈 칸이 틀린 정보보다 낫다(CLAUDE.md).
+  const verified = seed.ytVerified
+    ? rawVideos
+    : rawVideos.filter((v) => titleMentions(v, seed.name, localityFor(seed.region)));
+  const videos = verified.filter((v) => !isPoliticalVideo(v));
 
   // 쇼츠(세로) 영상의 썸네일은 가로 화면에서 어색하게 잘려 보이므로,
   // '가로 영상'의 썸네일을 우선 고른다. 영상별 isShorts 플래그(갱신 시 영상 길이로 판별)를 우선 쓰고,
@@ -224,16 +243,25 @@ async function enrichRestaurant(seed) {
   // 정치인이 나오거나 부정적 내용인 영상(제목·채널명 기준)의 썸네일은 카드에 쓰지 않는다.
   const usable = videos.filter((v) => v.thumbnail && !isBlockedThumbnail(v));
   const normalVideo = usable.find((v) => !isShortVid(v));
+  // ⚠️ 예전에는 videos가 비면 stored.thumbnail(검색 상위 1번 영상 것)로 받쳤는데 **뺐다** (2026-08-02).
+  //   검증을 통과한 영상이 하나도 없다는 건 그 썸네일도 남의 가게 영상일 확률이 높다는 뜻이다.
+  //   카드 사진은 구글 실측 사진 > 검증된 영상 썸네일 > 픽토그램 순으로만 간다.
   const ytThumb =
     (normalVideo && normalVideo.thumbnail) ||
     (usable[0] && usable[0].thumbnail) ||
-    (videos.length === 0 && stored ? stored.thumbnail : null) ||
     null;
-  const ytCount = yt ? yt.total : stored ? stored.ytCount : null;
+  // ⚠️ ytCount(검색 결과 총수)도 검증된 영상이 0개면 안 내려보낸다 (2026-08-02).
+  //   "▶ 12"라고 떠 있는데 그중 이 가게 영상이 하나도 없으면 그 숫자는 틀린 정보다.
+  const ytCount = yt ? yt.total : stored ? (videos.length > 0 ? stored.ytCount : 0) : null;
 
-  // '블로그·유튜브 후기' 칩 목록 = 네이버 블로그 + 유튜브 영상 링크
+  // '블로그·유튜브 후기' 칩 목록 = 네이버 블로그 + 유튜브 영상 링크.
+  //   블로그 글은 실시간 검색(BLOG_LIVE, 특수 상황) > regrade가 저장해 둔 '상호 확인된 글'(posts) 순.
+  //   posts는 표본에서 제목·본문에 상호가 실제로 나오고 협찬 표시가 없는 글만 담는다(regrade.mjs).
+  const storedPosts = storedBlog && Array.isArray(storedBlog.posts) ? storedBlog.posts : [];
   const sources = [
-    ...(blog ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link })) : []),
+    ...(blog
+      ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link }))
+      : storedPosts.slice(0, 5).map((p) => ({ type: "blog", title: p.title, url: p.link }))),
     ...videos.map((v) => ({ type: "youtube", title: v.title, url: v.url })),
   ];
 

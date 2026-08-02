@@ -24,7 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchBlog, naverConfigured, freshItems, parsePostDate, CONTENT_STALE_YEARS } from "../server/naver.js";
-import { sponsoredRatio, splitCounts } from "../server/blog-ads.js";
+import { sponsoredRatio, splitCounts, isSponsoredPost } from "../server/blog-ads.js";
 import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
 import { localityWords } from "./lib/app-consts.mjs";
 
@@ -183,18 +183,19 @@ for (const r of targets) {
   //      → 상호 전체가 붙어 나오거나, **네 글자 이상인 낱말 하나가 나오면** 인정한다.
   //        네 글자면 한국어에서 충분히 특이하다("장금이네"·"헤올커피로스터즈").
   //        세 글자 이하 낱말("수원"·"카페"·"영통")로는 인정하지 않는다 — 그게 뻥튀김의 원인이다.
-  const clean = (s) => String(s || "").replace(/<[^>]*>/g, " ").toLowerCase();
+  // 🔤 NFC 정규화도 같이 한다 (2026-08-02) — 유튜브 쪽에서 자모 분해형(NFD) 제목이
+  //    비교를 통째로 빗나가게 한 것을 발견했다. 네이버도 같은 위험이 있어 미리 맞춘다.
+  const clean = (s) => String(s || "").normalize("NFC").replace(/<[^>]*>/g, " ").toLowerCase();
   const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts = r.name.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const parts = r.name.normalize("NFC").trim().toLowerCase().split(/\s+/).filter(Boolean);
   const nameRe = parts.length ? new RegExp(parts.map(esc).join("\\s*")) : null;
   const longParts = parts.filter((p) => p.length >= 4).map(esc);
   const longRe = longParts.length ? new RegExp(longParts.join("|")) : null;
-  const nameHits = nameRe
-    ? sample.filter((it) => {
-        const text = clean(`${it.title} ${it.description}`);
-        return nameRe.test(text) || (longRe !== null && parts.length > 1 && longRe.test(text));
-      }).length
-    : 0;
+  const mentionsName = (it) => {
+    const text = clean(`${it.title} ${it.description}`);
+    return Boolean(nameRe) && (nameRe.test(text) || (longRe !== null && parts.length > 1 && longRe.test(text)));
+  };
+  const nameHits = sample.filter(mentionsName).length;
   const nameHitRatio = sample.length ? Math.round((nameHits / sample.length) * 100) : null;
   // 표본이 너무 적으면 판단하지 않는다(=믿을 수 없다고 단정하지 않는다).
   //   ① 표본에 상호가 30%도 안 나오면 그 수치는 이 가게 이야기가 아니다.

@@ -184,9 +184,16 @@ export function isNewsChannel(channelName) {
 //         CLAUDE.md "애매하면 한 단계 낮추고, 그래도 애매하면 비워 둔다"에 따라
 //         **틀린 레드를 주는 쪽보다 놓치는 쪽**을 고른다.
 //
+// 🔤 **유니코드 정규화(NFC)를 반드시 거친다** (2026-08-02 발견 — 조용히 크게 데였다).
+//   유튜브 API가 제목을 **자모 분해형(NFD)**으로 줄 때가 있다. "가보정"이 화면에는 똑같이
+//   보여도 분해형(ㄱ+ㅏ+ㅂ+ㅗ+...)과 조합형은 다른 문자열이라 includes·정규식이 전부 빗나간다.
+//   실측: 수원 가보정 — 제목에 "수원 가보정"이 그대로 있는데도 titleMentions가 false를 냈고,
+//   그 탓에 진짜 소개 영상이 등급 계산에서 통째로 빠져 있었다. 비교 전에 양쪽 다 NFC로 맞춘다.
+const nfc = (s) => String(s || "").normalize("NFC");
+
 /** 제목에서 상호를 찾되, 앞 글자가 한글·영숫자면(=다른 상호의 일부면) 못 찾은 것으로 본다. */
 function hasStandaloneName(rawTitle, rawName) {
-  const name = String(rawName).trim();
+  const name = nfc(rawName).trim();
   if (name.length < 2) return false;
   const esc = (c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   // 상호 안의 공백은 있든 없든 맞춘다 ("본 수원 갈비" ↔ "본수원갈비")
@@ -197,17 +204,17 @@ function hasStandaloneName(rawTitle, rawName) {
 }
 
 export function titleMentions(video, placeName, locality = null) {
-  const raw = String((video && video.title) || "");
+  const raw = nfc((video && video.title) || "");
   if (!raw || !placeName) return false;
   // "싹쓰리삼겹살 신곡본점" → "싹쓰리삼겹살"처럼 지점·괄호 표기를 떼고도 한 번 본다
-  const full = String(placeName).trim();
-  const base = String(placeName).replace(/\(.*?\)/g, "").replace(/\s*\S*(본점|지점|점)$/, "").trim();
+  const full = nfc(placeName).trim();
+  const base = full.replace(/\(.*?\)/g, "").replace(/\s*\S*(본점|지점|점)$/, "").trim();
   const found = hasStandaloneName(raw, full) || (base.replace(/\s+/g, "").length >= 3 && hasStandaloneName(raw, base));
   if (!found) return false;
   // 지역 이름을 안 넘기면(옛 호출부) 예전처럼 이름만으로 인정한다.
   if (!locality || !locality.length) return true;
   const flat = raw.replace(/\s+/g, "");
-  return locality.some((loc) => loc && flat.includes(String(loc).replace(/\s+/g, "")));
+  return locality.some((loc) => loc && flat.includes(nfc(loc).replace(/\s+/g, "")));
 }
 
 // 저장된 유튜브 데이터(server/youtube-data.json의 한 항목)에서 유튜브 신호를 뽑는다.
