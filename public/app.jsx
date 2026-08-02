@@ -930,7 +930,7 @@ function BlogChip({ source }) {
       className="flex items-center w-full" style={{ gap: 10, borderRadius: 16, padding: "10px 12px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}>
       <span className="shrink-0" style={{ color: "#03C75A", fontSize: 13 }}>✎</span>
       <span style={{ minWidth: 0, flex: 1, fontSize: 12, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{source.title}</span>
-      <span className="shrink-0" style={{ fontSize: 10, color: COLORS.gray }}>↗</span>
+      <span className="shrink-0" style={{ fontSize: 11.5, color: COLORS.gray }}>↗</span>
     </a>
   );
 }
@@ -1038,11 +1038,11 @@ function BlogSplitChips({ r, lang }) {
   const L = blogSplitLabel(lang);
   return (
     <span className="inline-flex items-center" style={{ gap: 5, flexWrap: "wrap" }}>
-      <span style={{ borderRadius: 999, padding: "2px 8px", fontSize: 10, fontWeight: 700, background: "rgba(3,199,90,0.12)", color: "#03836A", fontFamily: "'Noto Sans KR', sans-serif" }}>
+      <span style={{ borderRadius: 999, padding: "2px 8px", fontSize: 11.5, fontWeight: 700, background: "rgba(3,199,90,0.12)", color: "#03836A", fontFamily: "'Noto Sans KR', sans-serif" }}>
         ✎ {L.organic} {fmtCount(organic)}
       </span>
       {sponsored != null && sponsored > 0 && (
-        <span style={{ borderRadius: 999, padding: "2px 8px", fontSize: 10, fontWeight: 700, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>
+        <span style={{ borderRadius: 999, padding: "2px 8px", fontSize: 11.5, fontWeight: 700, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>
           {L.sponsored} ~{fmtCount(sponsored)}
         </span>
       )}
@@ -3080,7 +3080,7 @@ function SourceChip({ source }) {
       className="flex items-center shrink-0" style={{ gap: 6, borderRadius: 999, padding: "6px 12px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none", maxWidth: 260 }}>
       <span style={{ fontSize: 12, color: isYt ? COLORS.pink : COLORS.gray }}>{isYt ? "▶" : "✎"}</span>
       <span style={{ fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{source.title}</span>
-      <span style={{ fontSize: 10, color: COLORS.gray }}>↗</span>
+      <span style={{ fontSize: 11.5, color: COLORS.gray }}>↗</span>
     </a>
   );
 }
@@ -3105,18 +3105,18 @@ function VideoChip({ video, featured }) {
           <div className="flex items-center" style={{ gap: 6 }}>
             <span style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.channel}</span>
             {subs && (
-              <span className="shrink-0" style={{ fontSize: 10, fontWeight: 700, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 999, padding: "1px 7px", fontFamily: "'Noto Sans KR', sans-serif" }}>👤 {subs}</span>
+              <span className="shrink-0" style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 999, padding: "1px 7px", fontFamily: "'Noto Sans KR', sans-serif" }}>👤 {subs}</span>
             )}
             {/* 쇼츠 표시 (2026-07-26) — 저장된 영상의 65%가 쇼츠라, 눌렀을 때 30초 세로 영상인 걸
                 미리 알 수 있게 한다. 'Shorts'는 유튜브의 정식 제품명이라 12개 언어 모두 그대로 쓴다. */}
             {video.isShorts && (
-              <span className="shrink-0" style={{ fontSize: 9.5, fontWeight: 700, color: COLORS.gray, background: COLORS.soft, borderRadius: 999, padding: "1px 6px", fontFamily: "'Noto Sans KR', sans-serif" }}>Shorts</span>
+              <span className="shrink-0" style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.gray, background: COLORS.soft, borderRadius: 999, padding: "1px 6px", fontFamily: "'Noto Sans KR', sans-serif" }}>Shorts</span>
             )}
           </div>
         )}
-        <div style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.title}</div>
+        <div style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.title}</div>
       </div>
-      <span className="shrink-0" style={{ fontSize: 11, color: COLORS.gray }}>↗</span>
+      <span className="shrink-0" style={{ fontSize: 11.5, color: COLORS.gray }}>↗</span>
     </a>
   );
 }
@@ -3141,12 +3141,12 @@ function FeaturedVideoBanner({ video, lang }) {
           onError={(e) => { e.currentTarget.style.display = "none"; }} />
       )}
       <div className="absolute" style={{ inset: 0, background: "linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.75))" }} />
-      <span className="absolute" style={{ top: 10, left: 12, background: "rgba(218,41,28,0.95)", color: "#fff", fontSize: 10, fontWeight: 900, borderRadius: 999, padding: "3px 10px", fontFamily: "'Noto Sans KR', sans-serif" }}>
+      <span className="absolute" style={{ top: 10, left: 12, background: "rgba(218,41,28,0.95)", color: "#fff", fontSize: 11.5, fontWeight: 900, borderRadius: 999, padding: "3px 10px", fontFamily: "'Noto Sans KR', sans-serif" }}>
         ▶ {lang === "ko" ? "방송 클립" : "TV CLIP"}
       </span>
       <div className="absolute" style={{ left: 12, right: 12, bottom: 9, color: "#fff" }}>
         <div style={{ fontSize: 12.5, fontWeight: 900, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{video.show || "어서와 한국은 처음이지?"}</div>
-        <div style={{ fontSize: 11, opacity: 0.85, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontFamily: "'Noto Sans KR', sans-serif" }}>{video.title}</div>
+        <div style={{ fontSize: 11.5, opacity: 0.85, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", fontFamily: "'Noto Sans KR', sans-serif" }}>{video.title}</div>
       </div>
     </a>
   );
@@ -3192,7 +3192,7 @@ function ClampText({ text, lang, lines, style }) {
           onClick={() => setOpen(!open)}
           style={{ marginTop: 6, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, fontWeight: 700, color: COLORS.pink, background: "none", border: "none", padding: 0 }}
         >
-          {open ? lessLabel(lang) : moreLabel(lang)} <span style={{ fontSize: 9 }}>{open ? "▲" : "▼"}</span>
+          {open ? lessLabel(lang) : moreLabel(lang)} <span style={{ fontSize: 11.5 }}>{open ? "▲" : "▼"}</span>
         </button>
       )}
     </div>
@@ -3227,7 +3227,7 @@ function GuideSection({ section, lang, defaultOpen, officialVideo, extraDetails 
           <div className="flex flex-col" style={{ gap: 9, paddingLeft: 40 }}>
             {allDetails.map((d, i) => (
               <div key={i} className="flex items-start" style={{ gap: 8 }}>
-                <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 11, marginTop: 4 }}>●</span>
+                <span className="shrink-0" style={{ color: COLORS.pink, fontSize: 11.5, marginTop: 4 }}>●</span>
                 <p style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: "var(--ink-dim)" }}>{d}</p>
               </div>
             ))}
@@ -3241,7 +3241,7 @@ function GuideSection({ section, lang, defaultOpen, officialVideo, extraDetails 
             >
               {/* ✓ 배지는 의미가 불명확해 제거(2026-07-22 점검) — '공식 채널' 문구가 이미 신뢰를 전달 */}
               <span style={{ fontSize: 12 }}>▶</span>{videoText}
-              <span style={{ fontSize: 10, opacity: 0.85 }}>↗</span>
+              <span style={{ fontSize: 11.5, opacity: 0.85 }}>↗</span>
             </a>
           )}
         </div>
@@ -3265,7 +3265,7 @@ function ArrivalGuideScreen({ lang, onClose }) {
       <div style={{ padding: "16px 16px 40px" }}>
         <p style={{ margin: "0 0 6px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: COLORS.gray }}>{g.intro}</p>
         {/* 가격 기준 시점 표시(2026-07-22 점검) — 작게 한 줄 */}
-        <p style={{ margin: "0 0 14px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10.5, color: COLORS.gray, opacity: 0.85 }}>{priceNote(lang)}</p>
+        <p style={{ margin: "0 0 14px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray, opacity: 0.85 }}>{priceNote(lang)}</p>
         {/* 마지막(필수 앱) 섹션에는 배달 앱 안내를 덧붙인다 (사용자 요청) */}
         {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} officialVideo={GUIDE_OFFICIAL_VIDEOS[i]} extraDetails={i === g.sections.length - 1 ? deliveryTips(lang) : null} />)}
       </div>
@@ -3324,8 +3324,8 @@ function MenuTile({ item, lang, onOpen }) {
         <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         <div className="absolute flex items-center justify-center" style={{ top: 6, right: 6, width: 20, height: 20, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 12, lineHeight: 1 }}>›</div>
         <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "var(--overlay)" }}>
-          <span style={{ fontSize: 9 }}>💬</span>
-          <span style={{ color: "#fff", fontSize: 10, fontFamily: "'IBM Plex Mono', monospace" }}>{item.mentionCount}</span>
+          <span style={{ fontSize: 11.5 }}>💬</span>
+          <span style={{ color: "#fff", fontSize: 11.5, fontFamily: "'IBM Plex Mono', monospace" }}>{item.mentionCount}</span>
         </div>
       </div>
       <p style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", lineHeight: 1.3 }}>{name}</p>
@@ -3531,13 +3531,13 @@ function MenuChips({ item, lang }) {
   return (
     <span className="inline-flex items-center" style={{ gap: 5, marginTop: 4, flexWrap: "wrap" }}>
       {item.spice > 0 && (
-        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: "rgba(224,49,73,0.08)", color: "#E03149", fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(Math.min(item.spice, 3))}</span>
+        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 11.5, background: "rgba(224,49,73,0.08)", color: "#E03149", fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(Math.min(item.spice, 3))}</span>
       )}
       {item.solo && (
-        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {MENU_SOLO_LABELS[lang] || MENU_SOLO_LABELS.en}</span>
+        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 11.5, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {MENU_SOLO_LABELS[lang] || MENU_SOLO_LABELS.en}</span>
       )}
       {item.serves && (
-        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 9.5, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{(MENU_SERVES_FMT[lang] || MENU_SERVES_FMT.en)(item.serves)}</span>
+        <span style={{ borderRadius: 999, padding: "1.5px 7px", fontSize: 11.5, background: COLORS.soft, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{(MENU_SERVES_FMT[lang] || MENU_SERVES_FMT.en)(item.serves)}</span>
       )}
     </span>
   );
@@ -3561,14 +3561,14 @@ function MenuRow({ item, lang, onOpen }) {
         <div className="flex items-center" style={{ gap: 7 }}>
           <MenuChips item={item} lang={lang} />
           {item.mentionCount > 0 && (
-            <span className="flex items-center" style={{ gap: 3, marginTop: 4, fontSize: 10, color: COLORS.gray, fontFamily: "'IBM Plex Mono', monospace" }}>💬 {item.mentionCount}</span>
+            <span className="flex items-center" style={{ gap: 3, marginTop: 4, fontSize: 11.5, color: COLORS.gray, fontFamily: "'IBM Plex Mono', monospace" }}>💬 {item.mentionCount}</span>
           )}
         </div>
       </div>
       {hasPhoto ? (
         <div className="relative shrink-0" style={{ width: 84, height: 84, borderRadius: 14, overflow: "hidden", border: `1px solid ${COLORS.border}` }}>
           <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          <div className="absolute flex items-center justify-center" style={{ bottom: 5, right: 5, width: 18, height: 18, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 11, lineHeight: 1 }}>›</div>
+          <div className="absolute flex items-center justify-center" style={{ bottom: 5, right: 5, width: 18, height: 18, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 11.5, lineHeight: 1 }}>›</div>
         </div>
       ) : (
         <span className="shrink-0 flex items-center justify-center" style={{ width: 22, height: 22, borderRadius: 999, background: COLORS.soft, color: COLORS.gray, fontSize: 12, lineHeight: 1 }}>›</span>
@@ -3603,14 +3603,14 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
         {!isPictogram(item.image) && (
           <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 18, marginBottom: 14 }} />
         )}
-        <p style={{ fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 2 }}>{restaurantName}</p>
+        <p style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 2 }}>{restaurantName}</p>
         <div className="flex items-center" style={{ gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
           <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 17, color: COLORS.ink }}>{name}</span>
           {menuPriceText(item.price, lang) && (
             <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14, color: COLORS.pink }}>{menuPriceText(item.price, lang)}</span>
           )}
           {item.mentionCount > 0 && (
-            <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: COLORS.pinkSoft, color: COLORS.pink }}>{item.mentionCount}{t.mentionUnit}</span>
+            <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, background: COLORS.pinkSoft, color: COLORS.pink }}>{item.mentionCount}{t.mentionUnit}</span>
           )}
         </div>
         <div style={{ marginBottom: 12 }}><MenuChips item={item} lang={lang} /></div>
@@ -3623,7 +3623,7 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
         )}
         {summary && (
           <React.Fragment>
-            <p style={{ fontSize: 11, fontWeight: 700, color: COLORS.pink, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 8 }}>{t.menuReviewTitle}</p>
+            <p style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.pink, fontFamily: "'Noto Sans KR', sans-serif", marginBottom: 8 }}>{t.menuReviewTitle}</p>
             <p style={{ marginBottom: 16, borderRadius: 16, padding: 14, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, lineHeight: 1.7, color: COLORS.ink, background: COLORS.soft }}>{summary}</p>
           </React.Fragment>
         )}
@@ -3675,7 +3675,7 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos, ratio }) {
       <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
       <img src={src} alt={alt} loading="lazy" decoding="async" style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       {attribution && (
-        <span style={{ position: "absolute", right: 6, ...posStyle, fontSize: 9, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
+        <span style={{ position: "absolute", right: 6, ...posStyle, fontSize: 11.5, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
           📷 {attribution.name || "Google"}
         </span>
       )}
@@ -3728,7 +3728,7 @@ function CompactCard({ r, onOpen, showRegion, lang }) {
       <span className="flex items-center justify-center shrink-0" style={{ width: 36, height: 36, borderRadius: 10, background: COLORS.soft, fontSize: 17 }}>{SHOP_ICONS[r.category] || "🍽️"}</span>
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontWeight: 800, fontSize: 13.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{displayName}</span>
-        <span style={{ display: "block", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <span style={{ display: "block", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {displayCuisine}{showRegion ? " · " + regionLabel(r.region, lang) : ""}
           {!SHOP_ICONS[r.category] && " · " + gradeLabel(null, lang)}
         </span>
@@ -3837,7 +3837,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
         {narrow && GRADE_COLORS[r.grade] && (
           <span className="flex items-center" style={{ gap: 5, marginBottom: 3, minWidth: 0, overflow: "hidden" }}>
             <span style={{ width: 6, height: 6, borderRadius: 999, background: GRADE_COLORS[r.grade], display: "inline-block", flexShrink: 0 }} />
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 9.5, letterSpacing: 0.2, whiteSpace: "nowrap", flexShrink: 0, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 11.5, letterSpacing: 0.2, whiteSpace: "nowrap", flexShrink: 0, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
               {gradeLabel(r.grade, lang).split(" · ")[0]}
             </span>
             {/* 🏆 **3대 맛집은 등급 옆에 붙인다** (2026-08-01 사용자 지시: "전국 3대 서울 3대 표기 레드옆").
@@ -3846,7 +3846,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
                 ⚠️ 좁은 칸에서는 **첫 개만** 쓴다. 두 개 이상 달린 곳이 있는데 다 넣으면
                    그 카드만 줄이 넘어간다. 전부는 상세 화면에 있다. */}
             {r.bigThree && r.bigThree.length > 0 && (
-              <span className="flex items-center" style={{ gap: 3, borderRadius: 999, padding: "1px 7px", background: "#8E6A00", color: "#fff", fontSize: 9, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+              <span className="flex items-center" style={{ gap: 3, borderRadius: 999, padding: "1px 7px", background: "#8E6A00", color: "#fff", fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
                 🏆 {lang === "ko" ? r.bigThree[0].title : (r.bigThree[0].titleEn || r.bigThree[0].title)}
               </span>
             )}
@@ -3863,14 +3863,14 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
             </React.Fragment>
           )}
           {!narrow && r.solo && (
-            <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {soloLabel(lang)}</span>
+            <span style={{ fontSize: 11.5, borderRadius: 999, padding: "2px 8px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽️ {soloLabel(lang)}</span>
           )}
           {/* 🔥 구워주는 집 — 외국인에게는 1인분 가능 배지만큼 중요한 정보라 카드에서 바로 보이게 한다 */}
           {!narrow && r.grill && grillLabel(r.grill, lang) && (
-            <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: "#FFF1E0", color: "#B4560A", fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🔥 {grillLabel(r.grill, lang)}</span>
+            <span style={{ fontSize: 11.5, borderRadius: 999, padding: "2px 8px", background: "#FFF1E0", color: "#B4560A", fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>🔥 {grillLabel(r.grill, lang)}</span>
           )}
           {!narrow && r.spice > 0 && (
-            <span style={{ fontSize: 10.5, borderRadius: 999, padding: "2px 8px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(r.spice)} {spiceLabel(r.spice, lang)}</span>
+            <span style={{ fontSize: 11.5, borderRadius: 999, padding: "2px 8px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{"🌶️".repeat(r.spice)} {spiceLabel(r.spice, lang)}</span>
           )}
           {showRegion && (
             <React.Fragment>
@@ -3941,7 +3941,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             {GRADE_COLORS[r.grade] && (
               <span className="flex items-center" style={{ gap: 5 }}>
                 <span style={{ width: 7, height: 7, borderRadius: 999, background: GRADE_COLORS[r.grade], display: "inline-block", flexShrink: 0 }} />
-                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 10.5, letterSpacing: 0.2, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 11.5, letterSpacing: 0.2, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
                   {gradeLabel(r.grade, lang)}
                 </span>
               </span>
@@ -3970,7 +3970,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>
                 {loc(r.station, "name", lang)} <span style={{ color: COLORS.pink }}>({loc(r.station, "line", lang)})</span>
               </span>
-              <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginLeft: "auto" }}>{t.nearestStation}</span>
+              <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginLeft: "auto" }}>{t.nearestStation}</span>
             </div>
           )}
           {r.solo && (
@@ -3985,7 +3985,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                 <span style={{ fontSize: 14 }}>🔥</span>
                 <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{grillLabel(r.grill, lang)}</span>
               </div>
-              <p style={{ margin: "3px 0 0", fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{grillHint(r.grill, lang)}</p>
+              <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{grillHint(r.grill, lang)}</p>
             </div>
           )}
           {r.spice > 0 && (
@@ -3994,7 +3994,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                 <span style={{ fontSize: 13 }}>{"🌶️".repeat(r.spice)}</span>
                 <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{spiceLabel(r.spice, lang)}</span>
               </div>
-              <p style={{ margin: "3px 0 0", fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
+              <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
             </div>
           )}
           {/* 한국 내 장소 정확도는 네이버 지도가 가장 좋으므로 모든 언어에서 네이버가 기본.
@@ -4018,14 +4018,14 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             </button>
           </div>
           {!isKo && (
-            <p style={{ textAlign: "center", fontSize: 10, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", margin: "2px 0 4px" }}>
+            <p style={{ textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", margin: "2px 0 4px" }}>
               {t.naverTip || STRINGS.en.naverTip}
             </p>
           )}
           <a
             href={gmapsTransit}
             target="_blank" rel="noopener noreferrer"
-            style={{ display: "block", textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", padding: "2px 0 10px" }}
+            style={{ display: "block", textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", padding: "2px 0 10px" }}
           >
             🌐 {t.googleMapView}
           </a>
@@ -4072,7 +4072,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             <SectionGap />
             <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>📸 {GALLERY_LABELS[lang] || GALLERY_LABELS.en}</span>
-              <span style={{ fontSize: 10, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{GALLERY_HINTS[lang] || GALLERY_HINTS.en}</span>
+              <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{GALLERY_HINTS[lang] || GALLERY_HINTS.en}</span>
             </div>
             <div className="flex" style={{ gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch", marginBottom: 12 }}>
               {r.gallery.map((g, i) => (
@@ -4091,7 +4091,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.menuTitle}</span>
               {/* "사진을 누르면…" 안내는 실제 사진이 있는 메뉴가 있을 때만 표시 */}
               {r.menu.some((m) => !isPictogram(m.image)) && (
-                <span style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.menuHint}</span>
+                <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.menuHint}</span>
               )}
             </div>
             {/* 쿠팡이츠식 메뉴 목록: 왼쪽 이름·설명, 오른쪽 사진 (사용자 요청) */}
@@ -4141,8 +4141,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.summaryTitle}</span>
           {/* 블로그는 일반/협찬(추정)으로 나눠 표시, 유튜브는 그대로 (사용자 요청 2026-07-23) */}
           <BlogSplitChips r={r} lang={lang} />
-          <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: "rgba(255,0,0,0.08)", color: "#FF0000" }}>▶ {fmtCount(r.ytCount)}</span>
-          <button onClick={onShowMentionInfo} style={{ width: 20, height: 20, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontSize: 11, fontWeight: 700, padding: 0 }}>ⓘ</button>
+          <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, background: "rgba(255,0,0,0.08)", color: "#FF0000" }}>▶ {fmtCount(r.ytCount)}</span>
+          <button onClick={onShowMentionInfo} style={{ width: 20, height: 20, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontSize: 11.5, fontWeight: 700, padding: 0 }}>ⓘ</button>
         </div>
         {/* 멘트 없는 곳(블랙 등급)은 빈 상자가 뜨지 않도록 소개 칸 자체를 접는다 */}
         {displaySummary && (
@@ -4154,7 +4154,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             예전엔 한국어·영어가 아닌 모든 언어에서 무조건 떴다. 번역이 들어간 가게에서도
             사과 문구가 남으면 번역이 안 된 것처럼 보인다. */}
         {showEnNote && (
-          <p style={{ marginBottom: 0, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
+          <p style={{ marginBottom: 0, fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.dataNote}</p>
         )}
 
         {/* 실제 유튜브 영상 목록 (유튜브 키가 연결돼 데이터가 있을 때만 표시).
@@ -4227,7 +4227,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             </React.Fragment>
           )}
           <div className="absolute" style={{ bottom: 22, left: 0, right: 0, textAlign: "center" }}>
-            <span style={{ fontSize: 10.5, color: "rgba(255,255,255,0.75)", fontFamily: "'Noto Sans KR', sans-serif" }}>
+            <span style={{ fontSize: 11.5, color: "rgba(255,255,255,0.75)", fontFamily: "'Noto Sans KR', sans-serif" }}>
               {galleryView + 1} / {r.gallery.length}
               {r.gallery[galleryView].authorName ? " · © " + r.gallery[galleryView].authorName : ""}
             </span>
@@ -4545,7 +4545,7 @@ function App() {
               onClick={() => setGuideOpen(true)}
               title={arrivalLabel(lang)}
               className="flex items-center"
-              style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+              style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
             >
               ✈️ {arrivalLabel(lang)}
             </button>
@@ -4572,12 +4572,12 @@ function App() {
               onClick={() => setLangOpen(true)}
               title="Language / 언어"
               className="flex items-center"
-              style={{ gap: 5, borderRadius: 999, padding: "5px 11px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+              style={{ gap: 5, borderRadius: 999, padding: "5px 11px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
             >
               {/* 'Language'라는 단어 대신 **지금 보고 있는 언어**를 보여준다 (2026-07-26).
                   ① 'Language'보다 짧아 헤더가 한 줄에 들어간다
                   ② 지금 어느 언어인지 알 수 있어 정보가 더 많다 (🌐 아이콘이 뜻은 전달한다) */}
-              🌐 {(LANGS.find((l) => l.code === lang) || LANGS[1]).short} <span style={{ fontSize: 8, color: COLORS.gray }}>▼</span>
+              🌐 {(LANGS.find((l) => l.code === lang) || LANGS[1]).short} <span style={{ fontSize: 11.5, color: COLORS.gray }}>▼</span>
             </button>
           </div>
         </div>
@@ -4686,7 +4686,7 @@ function App() {
                       ? regionBtnLabel(lang)
                       : currentDistrict ? areaLabel(currentDistrict, lang)
                       : isCityRegion ? areaLabel(currentCity, lang)
-                      : regionShortLabel(region, lang)} <span style={{ fontSize: 8 }}>▼</span>
+                      : regionShortLabel(region, lang)} <span style={{ fontSize: 11.5 }}>▼</span>
               </button>
               {/* 내위치 버튼은 지역 기능이라 📍 바로 옆에 둔다 */}
               <button
@@ -4724,7 +4724,7 @@ function App() {
               }}
             >
               {/* 미선택 상태에서도 아이콘은 상징색을 유지해 어느 서비스인지 바로 보이게 */}
-              <span style={{ fontSize: 10, color: sortBy === o.key ? "#fff" : o.brand }}>{o.emoji}</span>
+              <span style={{ fontSize: 11.5, color: sortBy === o.key ? "#fff" : o.brand }}>{o.emoji}</span>
               {sortText(o.key, lang)}
             </button>
           ))}
@@ -4756,7 +4756,7 @@ function App() {
       {/* 헤더 줄 수가 바뀌어도 목록이 남은 공간을 자동으로 채우도록 flex 사용 */}
       <div className="relative overflow-y-auto" style={{ padding: "16px 16px 0", flex: 1, minHeight: 0, background: COLORS.paper }}>
         {isMockData && (
-          <p style={{ fontSize: 10.5, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 10, padding: "7px 12px", marginBottom: 12, fontFamily: "'Noto Sans KR', sans-serif" }}>
+          <p style={{ fontSize: 11.5, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 10, padding: "7px 12px", marginBottom: 12, fontFamily: "'Noto Sans KR', sans-serif" }}>
             {t.mockNotice}
           </p>
         )}
@@ -4795,7 +4795,7 @@ function App() {
                       <div className="flex items-center justify-center" style={{ width: 50, height: 50, borderRadius: 14, background: b.bg, boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }}>
                         <span style={{ color: b.fg, fontWeight: 900, fontSize: b.mark.length > 3 ? 11 : 13, letterSpacing: 0.2, fontFamily: "'Noto Sans KR', sans-serif" }}>{b.mark}</span>
                       </div>
-                      <span style={{ fontSize: 9.5, fontWeight: 600, color: COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                      <span style={{ fontSize: 11.5, fontWeight: 600, color: COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                         {lang === "ko" ? b.ko : b.en}
                       </span>
                     </button>
@@ -4807,7 +4807,7 @@ function App() {
             {!isSearching && list.length > 0 && (
               <ScrollRow gap={6} rowClassName="flex items-center" style={{ marginBottom: 12 }} rowStyle={{ paddingBottom: 2 }}>
                 {["red", "green", "black"].map((g) => (
-                  <span key={g} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 9.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
+                  <span key={g} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 11.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
                     <span style={{ width: 8, height: 8, borderRadius: 999, background: GRADE_COLORS[g], display: "inline-block" }} />
                     {gradeLabel(g, lang)}
                   </span>
@@ -4888,7 +4888,7 @@ function App() {
                       >
                         {areaLabel(c, lang)}
                         {!ready && (
-                          <span style={{ display: "block", fontSize: 10, fontWeight: 400, color: COLORS.gray, marginTop: 2 }}>{COMING_SOON[lang] || COMING_SOON.en}</span>
+                          <span style={{ display: "block", fontSize: 11.5, fontWeight: 400, color: COLORS.gray, marginTop: 2 }}>{COMING_SOON[lang] || COMING_SOON.en}</span>
                         )}
                       </button>
                     );
@@ -5039,7 +5039,7 @@ function App() {
                 <p style={{ fontWeight: 800, fontSize: 16, color: COLORS.ink, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>
                   {lang === "ko" ? brandSheet.ko : brandSheet.en}
                 </p>
-                {lang !== "ko" && <p style={{ fontSize: 11, color: COLORS.gray, margin: "2px 0 0" }}>{brandSheet.ko}</p>}
+                {lang !== "ko" && <p style={{ fontSize: 11.5, color: COLORS.gray, margin: "2px 0 0" }}>{brandSheet.ko}</p>}
               </div>
             </div>
             <p style={{ fontSize: 12.5, color: COLORS.ink, lineHeight: 1.65, margin: "0 0 14px", fontFamily: "'Noto Sans KR', sans-serif" }}>

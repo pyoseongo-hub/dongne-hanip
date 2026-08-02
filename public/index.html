@@ -52,8 +52,12 @@
   :root {
     --page-bg: #FCF9F8;
     --ink: #1C1B1B; --paper: #FFFFFF; --soft: #F5EEEB;
-    --pink: #DA291C; --pink-soft: #FCEAE7; --gray: #7C7370; --border: #ECE4E1;
+    --pink: #DA291C; --pink-soft: #FCEAE7; --gray: #736A67; --border: #ECE4E1;
     --scallion: #2D4A3E;
+    /* 🔍 보조 글씨는 2026-08-02에 #7C7370에서 한 단계 진하게 했다.
+       페이지 배경(#FCF9F8) 위에서 대비가 **4.41:1**로 본문 기준(4.5:1)에 미달했다.
+       #736A67이면 5.03:1 — 따뜻한 색기는 그대로 두고 밝기만 낮춘 값이다.
+       (다크 모드의 #A7A7B0은 6.31:1이라 손대지 않았다.) */
     --card: #FFFFFF; --card-line: transparent;
     --card-shadow: 0 6px 22px rgba(28,27,27,0.10);
     --ink-dim: rgba(28,27,27,0.8);
