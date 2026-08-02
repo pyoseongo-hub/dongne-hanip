@@ -4597,6 +4597,10 @@ function App() {
         {/* 쿠팡이츠식 2줄 카테고리(사용자 요청 2026-07-22): 아이콘 위·이름 아래 타일.
             윗줄 = 분류(전체·음식·디저트·시장·비건), 아랫줄 = 테마(전통한식·전통차·루프탑·아이돌·촬영지).
             모든 카테고리가 스크롤 없이 한눈에 보여 이전 '전체▼ 격자 시트'는 더 이상 열지 않는다. */}
+        {/* 📏 **한 화면에 4칸** (2026-08-01 사용자 지시: "아이콘 5에서 4로 줄이고 아이콘 키워줘").
+            화면 390 - 좌우 여백 36 = 354px. 4칸이면 (354 - 사이 8×3) ÷ 4 ≈ 82px.
+            아이콘 상자는 46 → 64로 키웠다 — 그림 원본이 192px이라 레티나 3배에 딱 맞는다.
+            줄은 그대로 옆으로 스크롤한다(사용자 결정). 칸이 커진 만큼 덜 보일 뿐이다. */}
         {/* 쿠팡이츠 벤치마킹(사용자 요청): 작은 사진 + 아래 잔잔한 이름. 테두리 상자 없이
             사진만 살짝 둥글게 — 선택된 것만 가는 링과 빨간 글씨로 표시. 1줄=메뉴, 2줄=테마 */}
         <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 10 }}>
@@ -4613,9 +4617,9 @@ function App() {
                     key={key}
                     onClick={() => setCategory(key)}
                     className="shrink-0 flex flex-col items-center"
-                    style={{ minWidth: 60, gap: 4, background: "transparent", border: "none", padding: 0 }}
+                    style={{ minWidth: 82, gap: 5, background: "transparent", border: "none", padding: 0 }}
                   >
-                    <div className="flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, overflow: "hidden", fontSize: 20, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
+                    <div className="flex items-center justify-center" style={{ width: 64, height: 64, borderRadius: 16, overflow: "hidden", fontSize: 26, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
                       {/* 🏮 '테마' 칸은 **예전 기와지붕 로고**를 쓴다 (2026-07-30 사용자 요청:
                           "로고 전환하고 원래 로고는 테마 자리에").
                           헤더 로고를 가로로 긴 세리프 워드마크로 바꾸면서, 정사각형이던
@@ -4646,7 +4650,7 @@ function App() {
                         }}
                       />
                     </div>
-                    <span style={{ fontSize: 10, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                    <span style={{ fontSize: 11.5, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                       {categoryLabel(key, lang)}
                     </span>
                   </button>
