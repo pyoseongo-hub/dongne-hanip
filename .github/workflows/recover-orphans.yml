@@ -1,0 +1,68 @@
+# 🛟 옛 브랜치에만 남은 가게 되살리기 — 지금도 있는지 네이버로 확인만 한다.
+#
+# 왜 워크플로인가: 네이버 키가 저장소 시크릿에만 있어서 로컬에서는 못 돈다.
+# 무엇을 만드나: `data/orphans-found.json` — 확인된 곳과 못 찾은 곳.
+# ⚠️ seed.js는 건드리지 않는다. 등록은 사람이 register-candidates로 한다.
+name: Recover orphans
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "작업할 브랜치"
+        required: false
+        default: "claude/seoul-expansion-review-yux92v"
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 확인
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: node scripts/recover-orphans.mjs | tee recover.txt
+
+      - name: 결과를 요약 화면에 붙이기
+        if: always()
+        run: |
+          {
+            echo "## 🛟 옛 브랜치에만 있던 가게 확인"
+            echo ""
+            echo '```'
+            cat recover.txt 2>/dev/null || echo "(실행 못 함)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 결과 커밋
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f data/orphans-found.json
+          if git diff --cached --quiet; then
+            echo "바뀐 게 없어 커밋 생략"
+          else
+            git commit -m "옛 브랜치 잔여 38곳 확인 (네이버 지역검색, $(date -u +%Y-%m-%d)) [skip render]"
+            BR=$(git rev-parse --abbrev-ref HEAD)
+            for i in 1 2 3 4 5; do
+              if git push origin "HEAD:$BR"; then exit 0; fi
+              echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
+              git pull --rebase origin "$BR"
+              sleep $((i * 5))
+            done
+            echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
+            exit 1
+          fi
