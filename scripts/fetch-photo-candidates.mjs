@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { placesConfigured, findPlacePhotoCandidates, fetchPhotoBytes } from "../server/google-places.js";
+import { placesConfigured, findPlacePhotoCandidates, fetchPhotoBytes, placeNameMatches } from "../server/google-places.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MANIFEST_FILE = path.join(__dirname, "..", "server", "photo-candidates-manifest.json");
@@ -50,6 +50,12 @@ for (const r of targets) {
       fail++;
       continue;
     }
+    // 🏷️ 구글이 돌려준 가게 이름이 상호와 다르면 남의 가게다 — 후보로도 쓰지 않는다 (2026-08-02)
+    if (!placeNameMatches(candidates[0].placeName, r.name)) {
+      console.warn(`  ✋ ${r.id} ${r.name} — 구글이 다른 가게를 돌려줌: "${candidates[0].placeName || "(이름 없음)"}" → 건너뜀`);
+      fail++;
+      continue;
+    }
     const dir = path.join(CANDIDATES_DIR, String(r.id));
     fs.mkdirSync(dir, { recursive: true });
     const entries = [];
@@ -62,7 +68,7 @@ for (const r of targets) {
       entries.push({ idx: i, file: fileName, photoName: c.photoName, authorName: c.authorName, authorUri: c.authorUri });
       await sleep(100);
     }
-    manifest[r.id] = { name: r.name, region: r.region, candidates: entries };
+    manifest[r.id] = { name: r.name, region: r.region, googleName: candidates[0].placeName || null, candidates: entries };
     ok++;
     console.log(`  ✓ ${r.id} ${r.name} — 후보 ${entries.length}장`);
   } catch (err) {

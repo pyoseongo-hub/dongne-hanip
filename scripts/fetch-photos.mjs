@@ -17,7 +17,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { placesConfigured, findPlacePhoto, fetchPhotoBytes } from "../server/google-places.js";
+import { placesConfigured, findPlacePhoto, fetchPhotoBytes, placeNameMatches } from "../server/google-places.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "photos-data.json");
@@ -122,12 +122,23 @@ for (const r of SEED_RESTAURANTS) {
       await sleep(150);
       continue;
     }
+    // 🏷️ 구글이 돌려준 가게 이름이 상호와 다르면 **남의 가게다** — 사진을 쓰지 않는다
+    //    (2026-08-02 신설. 유튜브에서 검색 결과를 검증 없이 쓰다 데인 것과 같은 구조).
+    if (!placeNameMatches(found.placeName, r.name)) {
+      console.warn(`  ✋ ${r.id} ${r.name} — 구글이 다른 가게를 돌려줌: "${found.placeName || "(이름 없음)"}" → 사진 안 씀`);
+      miss++;
+      streak = 0;
+      await sleep(150);
+      continue;
+    }
     const { buffer, contentType } = await withRetry(() => fetchPhotoBytes(found.photoName, WIDTH));
     const ext = contentType.includes("png") ? "png" : "jpg";
     const fileName = `${r.id}.${ext}`;
     fs.writeFileSync(path.join(PHOTOS_DIR, fileName), buffer);
     out[r.id] = {
       name: r.name,
+      // 구글이 돌려준 가게 이름 — 나중에라도 "이 사진이 정말 그 가게 것인가"를 대조할 수 있게 남긴다
+      googleName: found.placeName || null,
       photo: `/photos/${fileName}`,
       authorName: found.authorName,
       authorUri: found.authorUri,

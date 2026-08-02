@@ -68,6 +68,20 @@ export async function findPlacePhoto(query) {
   return candidates[0] || null;
 }
 
+// 🏷️ **구글이 돌려준 가게가 정말 그 가게인가** (2026-08-02 신설 — 유튜브 사고와 같은 구조).
+//   지금까지는 텍스트 검색 첫 결과의 사진을 **이름 대조 없이** 그대로 썼다.
+//   구글이 그 가게를 못 찾으면 근처 다른 가게를 돌려주는데, 그 사진이 카드에 떴다.
+//   비교 규칙: NFC 정규화 + 소문자 + 공백·괄호 제거 뒤, 한쪽이 다른 쪽을 품으면 같은 가게로
+//   본다("가보정"↔"가보정 본점"). 둘 다 아니면 다른 가게다 — 사진을 쓰지 않는다.
+const squeezeName = (s) =>
+  String(s || "").normalize("NFC").toLowerCase().replace(/\(.*?\)/g, "").replace(/[\s·.,'"\-]/g, "");
+export function placeNameMatches(googleName, seedName) {
+  const a = squeezeName(googleName);
+  const b = squeezeName(seedName);
+  if (!a || !b) return false;
+  return a.includes(b) || b.includes(a);
+}
+
 // 식당 이름+지역으로 Google Places를 검색해 등록된 사진 여러 장의 정보를 받아온다.
 // 반환: [{ photoName, authorName, authorUri }, ...] (사진이 없으면 빈 배열)
 export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
@@ -87,10 +101,13 @@ export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
   const data = await res.json();
   const place = data.places && data.places[0];
   const photos = (place && place.photos) || [];
+  // 구글이 돌려준 가게 이름을 같이 넘긴다 — 받는 쪽이 상호와 대조해 다른 가게면 버려야 한다.
+  const placeName = (place && place.displayName && place.displayName.text) || null;
   return photos.slice(0, maxCandidates).map((photo) => {
     const author = photo.authorAttributions && photo.authorAttributions[0];
     return {
       photoName: photo.name, // 예: "places/PLACE_ID/photos/PHOTO_REF"
+      placeName,
       authorName: (author && author.displayName) || null,
       authorUri: (author && author.uri) || null,
     };

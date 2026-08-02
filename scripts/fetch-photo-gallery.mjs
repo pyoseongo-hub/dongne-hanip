@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { placesConfigured, findPlacePhotoCandidates, fetchPhotoBytes } from "../server/google-places.js";
+import { placesConfigured, findPlacePhotoCandidates, fetchPhotoBytes, placeNameMatches } from "../server/google-places.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_FILE = path.join(__dirname, "..", "server", "photo-gallery.json");
@@ -52,6 +52,12 @@ for (const r of targets) {
       fail++;
       continue;
     }
+    // 🏷️ 구글이 돌려준 가게 이름이 상호와 다르면 남의 가게다 — 갤러리로 쓰지 않는다 (2026-08-02)
+    if (!placeNameMatches(candidates[0].placeName, r.name)) {
+      console.warn(`  ✋ ${r.id} ${r.name} — 구글이 다른 가게를 돌려줌: "${candidates[0].placeName || "(이름 없음)"}" → 건너뜀`);
+      fail++;
+      continue;
+    }
     const dir = path.join(GALLERY_DIR, String(r.id));
     fs.mkdirSync(dir, { recursive: true });
     const photos = [];
@@ -63,7 +69,7 @@ for (const r of targets) {
       photos.push({ src: `/photos/gallery/${r.id}/${fileName}`, authorName: c.authorName, authorUri: c.authorUri });
       await sleep(100);
     }
-    data[r.id] = { name: r.name, photos, updatedAt: new Date().toISOString() };
+    data[r.id] = { name: r.name, googleName: candidates[0].placeName || null, photos, updatedAt: new Date().toISOString() };
     ok++;
     console.log(`  ✓ ${r.id} ${r.name} — ${photos.length}장`);
   } catch (err) {

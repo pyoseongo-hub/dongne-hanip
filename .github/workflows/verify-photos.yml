@@ -1,0 +1,86 @@
+# 🏷️ 이미 받아 둔 사진이 정말 그 가게 것인지 구글에 다시 물어 확인하는 작업 (2026-08-02 신설).
+#
+# 왜 필요한가: fetch-photos가 검색 첫 결과를 이름 대조 없이 저장해 왔다(유튜브 사고와 같은 구조).
+#   기존 사진에는 구글이 알려준 가게 이름(googleName)이 없어서 다시 물어봐야만 검증이 된다.
+#   자세한 것은 scripts/verify-photos.mjs 맨 위 주석.
+#
+# ⚠️ 비용: 텍스트 검색을 곳 수만큼 부른다. 무료 한도 안에서 limit으로 나눠 돌릴 것.
+#   처음에는 limit 100 + apply 끔으로 오염률부터 잰다.
+#
+# 실행: 저장소 → Actions 탭 → "Verify photos (place match)" → Run workflow
+name: Verify photos (place match)
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "몇 곳까지 검증할지 (비우면 전부 — 비용 주의)"
+        required: false
+        default: "100"
+      region:
+        description: "대상 동네 (쉼표 구분, 비우면 전체)"
+        required: false
+        default: ""
+      apply:
+        description: "불일치 항목을 photos-data에서 실제로 뺄지 (끄면 보기만)"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  verify-photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: claude/new-session-in59ck # 배포 브랜치
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 사진 검증
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          LIMIT: ${{ github.event.inputs.limit }}
+          REGION: ${{ github.event.inputs.region }}
+          APPLY: ${{ github.event.inputs.apply }}
+        run: |
+          ARGS=""
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
+          if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
+          echo "실행: node scripts/verify-photos.mjs $ARGS"
+          node scripts/verify-photos.mjs $ARGS
+
+      - name: 변경분 커밋 & 푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add server/photos-data.json
+          if git diff --cached --quiet; then
+            echo "바뀐 게 없음 — 커밋 생략"
+          else
+            git commit -m "사진 검증 — 구글 가게 이름 대조 ($(date -u +%Y-%m-%d))"
+            BR=$(git rev-parse --abbrev-ref HEAD)
+            for i in 1 2 3 4 5; do
+              if git push origin "HEAD:$BR"; then exit 0; fi
+              echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
+              git checkout -- . || true
+              git clean -fd -e node_modules || true
+              if ! git pull --rebase origin "$BR"; then
+                git rebase --abort || true
+              fi
+              sleep $((i * 5))
+            done
+            echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
+            exit 1
+          fi
