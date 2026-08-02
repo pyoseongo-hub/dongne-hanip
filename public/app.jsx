@@ -3914,9 +3914,14 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Korea`);
   const gmapsTransit = `https://www.google.com/maps/dir/?api=1&destination=${gQuery}&travelmode=transit`;
   const isKo = lang === "ko";
-  // 블로그 후기 섹션(유튜브 아래): 모은 출처 중 블로그 글만 골라 목록으로, 더 보기는 네이버 블로그 검색으로
+  // 블로그 후기 섹션(유튜브 아래): 모은 출처 중 블로그 글만 골라 목록으로, 더 보기는 네이버 블로그 검색으로.
+  // 🎯 상호를 **큰따옴표로 묶어 정확 검색**한다 (2026-08-02, 사용자가 화면 캡처로 짚음).
+  //   따옴표 없이 "화로구이 고기명가 가능동"을 던지면 네이버가 낱말을 쪼개(OR)
+  //   광주 남도화로명가·수원 명가일품화로구이 같은 남의 가게 글을 보여준다.
+  //   지역은 괄호 표기("하동(수원)")를 떼고 덧붙인다.
+  const bareRegion = String(r.region || "").replace(/\(.*?\)/g, "").trim();
   const blogSources = (r.sources || []).filter((s) => s.type === "blog");
-  const naverBlogSearch = `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${encodeURIComponent(r.name + " " + r.region)}`;
+  const naverBlogSearch = `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${encodeURIComponent(`"${r.name}" ${bareRegion}`)}`;
   return (
     // 바깥 틀은 고정, 안쪽만 스크롤 — 팝업(메뉴·갤러리)이 스크롤 위치와 무관하게
     // 항상 화면 전체를 덮도록 바깥 틀의 자식으로 둔다 (2026-07-22 구조 수정)

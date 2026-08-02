@@ -266,6 +266,23 @@ for (const r of targets) {
   //    서버가 손님이 올 때마다 네이버를 다시 부르지 않게 하려는 것 — 자세한 이유는
   //    server/blog-store.js 맨 위 주석 참고. 등급이 잠긴 곳도 화면에는 수치가 필요하므로
   //    gradeLocked 건너뛰기보다 **먼저** 저장한다.
+  // 📝 **'상호가 확인된 글'만 골라 링크로 저장한다** (2026-08-02 신설 — 사용자 지시).
+  //   그동안 앱의 "블로그 후기"는 검색어를 네이버에 던지는 링크뿐이었다. 네이버가 낱말을
+  //   쪼개(OR) 남의 가게 글을 보여줬다 — 가능동 화로구이 고기명가에서 광주·수원 글이 떴다.
+  //   이제 표본 25건 중에서 ① 제목·본문에 상호가 실제로 나오고(mentionsName — 언급 수 검사와
+  //   같은 잣대) ② 협찬 표시가 없고(isSponsoredPost — 초심 1번: 광고를 걸러낸 언급만이 무기다)
+  //   ③ 수치를 못 믿는 곳(countUnreliable)이 아닐 때만, 최신순 5건을 골라 담는다.
+  //   서버가 이걸 sources(type: "blog")로 내려보내 카드식 링크로 뜬다. 없으면 안 뜬다 —
+  //   빈 칸이 틀린 정보보다 낫다.
+  const posts = countUnreliable
+    ? []
+    : sample
+        .filter(mentionsName)
+        .filter((it) => !isSponsoredPost(it))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+        .slice(0, 5)
+        .map((it) => ({ title: it.title, link: it.link, date: it.date || null, blogger: it.blogger || null }));
+
   blogData[r.id] = {
     blogTotal, blogOrganic: organic, blogSponsored: sponsored, at: TODAY,
     // 표본 기준 '최근 5년 글 비율'과 가장 최근 글 날짜. 등급에는 안 쓰고 사람이 보라고 남긴다.
@@ -275,6 +292,8 @@ for (const r of targets) {
     // 특이도 = (시+상호) ÷ (상호만). 1에 가까우면 그 가게만 가리키는 말, 0에 가까우면 흔한 낱말.
     ...(specificity !== null ? { specificity: Number(specificity.toFixed(4)) } : {}),
     ...(countUnreliable ? { unreliable: true } : {}),
+    // 상호가 확인된 비협찬 글 링크 (위 주석 참고). 화면 "블로그 후기" 카드가 이걸 쓴다.
+    ...(posts.length ? { posts } : {}),
     // 🔍 **어떤 검색어로 센 수치인지**를 같이 적는다 (2026-07-26 신설).
     //    같은 가게라도 "의정부 그때그집"과 "의정부동 그때그집"은 수치가 열 배 넘게 갈린다.
     //    수치만 남기면 나중에 왜 갑자기 줄었는지 아무도 알 수 없다 — 오늘 실제로 그랬다.

@@ -22,7 +22,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs, REGION_LABELS } from "./lib/app-consts.mjs";
+import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs, REGION_LABELS, localityWords } from "./lib/app-consts.mjs";
+import { titleMentions } from "../server/grade-rules.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -312,6 +313,31 @@ add(blocking, "B6", "cuisine이 비어 있다",
     if (nested.length) bad.push(`${r.id} ${r.region} ${r.name} — 메뉴 안에 ${nested.map((m) => `summary${m[2]}`).join(", ")}`);
   }
   add(blocking, "B9", "가게 소개 번역이 메뉴 칸 안에 들어갔다 (translate.mjs가 자리를 잘못 잡았다)", bad);
+}
+
+// ❌ B10. 📺 **검증 안 된 유튜브 영상이 저장돼 있다** (2026-08-02 신설. 사용자가 화면 캡처로 짚었다).
+//     refresh-youtube.mjs가 검색 상위 15개를 검증 없이 저장해 온 탓에, 가능동 가게 화면에
+//     파주·포천·고양 영상이 떴다. 이제 수집(refresh-youtube)·정리(verify-youtube-data)·
+//     화면(server/index.js) 모두 titleMentions(제목에 상호+지역)로 거르는데, 누군가 옛 스크립트를
+//     돌리거나 파일을 손으로 붙이면 다시 새는 구조다. 그래서 푸시마다 여기서 센다.
+//     · 잣대는 등급 판정(youtubeSignal)과 같다 — 잣대가 둘이면 또 반쪽 적용이 생긴다.
+//     · ytVerified: true(사람이 영상을 직접 확인한 곳)는 검사하지 않는다.
+//     · 고치는 법: node scripts/verify-youtube-data.mjs --apply
+{
+  let ytStore = {};
+  try {
+    ytStore = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "youtube-data.json"), "utf8"));
+  } catch { /* 파일이 없으면 검사 안 함 */ }
+  const offenders = [];
+  for (const r of scope) {
+    if (r.ytVerified) continue;
+    const entry = ytStore[String(r.id)];
+    if (!entry || !Array.isArray(entry.videos) || !entry.videos.length) continue;
+    const loc = localityWords(r.region);
+    const bad = entry.videos.filter((v) => !titleMentions(v, r.name, loc));
+    if (bad.length) offenders.push(`${r.id} ${r.region} ${r.name} — 미검증 영상 ${bad.length}개 (예: "${String(bad[0].title).slice(0, 40)}")`);
+  }
+  add(blocking, "B10", "검증 안 된 유튜브 영상이 저장돼 있다 (verify-youtube-data.mjs --apply 로 거를 것)", offenders);
 }
 
 // W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
