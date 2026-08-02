@@ -16,6 +16,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchVideos, fetchSubscriberCounts, fetchVideoDurations, youtubeConfigured, isBlockedThumbnail } from "../server/youtube.js";
+import { titleMentions } from "../server/grade-rules.js";
+import { localityWords } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
@@ -100,6 +102,17 @@ for (const r of ordered) {
     let videos = yt.items.slice(0, VIDEOS_PER_PLACE).map((it) => ({
       videoId: it.videoId, channel: it.channel, channelId: it.channelId, title: it.title, url: it.link, thumbnail: it.thumbnail,
     }));
+    // 🎯 **저장하기 전에 거른다** (2026-08-02, 사용자가 화면 캡처로 짚은 사고에서).
+    //   유튜브 검색은 정확히 맞는 영상이 부족하면 "지역이 비슷한 맛집 영상"을 채워 준다.
+    //   그걸 그대로 저장했더니 가능동 가게 화면에 파주·포천·고양 영상이 떴다.
+    //   등급 판정이 쓰는 titleMentions(제목에 상호+지역이 있어야 인정)와 **같은 잣대**로,
+    //   수집 단계에서부터 걸러 저장한다. 0개가 되면 0개로 저장한다 — 빈 칸이 틀린 정보보다 낫다.
+    //   ytVerified(사람이 영상을 직접 확인한 곳)는 거르지 않는다.
+    const fetched = videos.length;
+    if (!r.ytVerified) {
+      const loc = localityWords(r.region);
+      videos = videos.filter((v) => titleMentions(v, r.name, loc));
+    }
     // ① 영상 길이로 쇼츠(세로 영상) 판별: 60초 이하면 쇼츠로 본다. videos.list는 아주 저렴(1유닛/50개).
     let durations = {};
     try {
@@ -133,7 +146,7 @@ for (const r of ordered) {
       updatedAt: new Date().toISOString(),
     };
     ok++;
-    console.log(`  ✓ ${r.id} ${r.name} — 영상 약 ${yt.total}개${cardVideo && isShortVid(cardVideo) ? " (가로 영상 없어 쇼츠 사용)" : ""}`);
+    console.log(`  ✓ ${r.id} ${r.name} — 검증 ${videos.length}/${fetched}개 (검색 총 ${yt.total})${cardVideo && isShortVid(cardVideo) ? " (가로 영상 없어 쇼츠 사용)" : ""}`);
   } catch (err) {
     fail++;
     console.error(`  ✗ ${r.id} ${r.name} — 실패: ${err.message}`);
