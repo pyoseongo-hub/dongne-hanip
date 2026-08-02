@@ -3823,11 +3823,21 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
             ⚠️ 블랙만 --ink로 쓴다. 등급색(#1A1A1A)을 글자색으로 쓰면 다크 모드에서
                배경(#26262B)에 묻혀 안 보인다. --ink는 테마에 따라 알아서 뒤집힌다. */}
         {narrow && GRADE_COLORS[r.grade] && (
-          <span className="flex items-center" style={{ gap: 4, marginBottom: 3 }}>
+          <span className="flex items-center" style={{ gap: 5, marginBottom: 3, minWidth: 0, overflow: "hidden" }}>
             <span style={{ width: 6, height: 6, borderRadius: 999, background: GRADE_COLORS[r.grade], display: "inline-block", flexShrink: 0 }} />
-            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 9.5, letterSpacing: 0.2, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
+            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 9.5, letterSpacing: 0.2, whiteSpace: "nowrap", flexShrink: 0, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
               {gradeLabel(r.grade, lang).split(" · ")[0]}
             </span>
+            {/* 🏆 **3대 맛집은 등급 옆에 붙인다** (2026-08-01 사용자 지시: "전국 3대 서울 3대 표기 레드옆").
+                아래로 따로 한 줄을 두면 있는 카드만 키가 커져 칸이 어긋난다 — 등급 줄은
+                모든 카드에 있으니 그 줄에 얹으면 줄 수가 그대로다.
+                ⚠️ 좁은 칸에서는 **첫 개만** 쓴다. 두 개 이상 달린 곳이 있는데 다 넣으면
+                   그 카드만 줄이 넘어간다. 전부는 상세 화면에 있다. */}
+            {r.bigThree && r.bigThree.length > 0 && (
+              <span className="flex items-center" style={{ gap: 3, borderRadius: 999, padding: "1px 7px", background: "#8E6A00", color: "#fff", fontSize: 9, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+                🏆 {lang === "ko" ? r.bigThree[0].title : (r.bigThree[0].titleEn || r.bigThree[0].title)}
+              </span>
+            )}
           </span>
         )}
         <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: narrow ? 13 : 16, color: COLORS.ink, display: "block", lineHeight: 1.3, ...(narrow ? { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } : {}) }}>{displayName}</span>
