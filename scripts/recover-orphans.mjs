@@ -59,8 +59,9 @@ let queries = 0;
 
 for (const [city, name] of WANT) {
   const q = `${city} ${name}`;
+  // ⚠️ searchLocal은 배열이 아니라 `{ total, items }`를 돌려준다 (2026-08-02에 여기서 깨졌다).
   let items = [];
-  try { items = await searchLocal(q, 5, "random"); queries++; }
+  try { items = (await searchLocal(q, 5, "random")).items || []; queries++; }
   catch (e) { console.log(`   ⚠️ ${q} — 검색 실패 (${e.message})`); await sleep(300); continue; }
 
   // 🔍 **상호가 그대로 맞는 것만** 받는다. 지역검색은 비슷한 이름도 섞어 준다 —
