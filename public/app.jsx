@@ -3571,7 +3571,11 @@ function MenuRow({ item, lang, onOpen }) {
 
 // 쿠팡이츠식 섹션 구분 띠 — 좌우 여백(20px)을 뚫고 화면 끝까지 이어지는 옅은 띠
 function SectionGap() {
-  return <div aria-hidden="true" style={{ height: 8, background: COLORS.soft, margin: "22px -20px" }} />;
+  // 절과 절 사이. 그전에는 **8px짜리 분홍 띠**가 화면을 가로질렀다 —
+  // 카드가 머리카락 같은 1px 테두리로 정리된 것과 견주면 혼자 너무 무거웠다
+  // (2026-08-01 사용자 지시: "상세 화면도 카드에 맞춰 정리").
+  // 1px 선으로 낮추고 여백은 그대로 둔다 — 절을 가르는 건 선이 아니라 여백이다.
+  return <div aria-hidden="true" style={{ height: 1, background: COLORS.border, margin: "22px -20px" }} />;
 }
 
 function MenuDetailScreen({ item, restaurant, lang, onClose }) {
@@ -3888,6 +3892,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
+  // 목록 카드와 같은 줄(메뉴 · 도시)을 쓰려고 가져온다 — 상세에는 그동안 동네가 없었다.
+  const displayRegion = regionLabel(r.region, lang);
   const t = STRINGS[lang];
   // 이 가게의 소개글이 **실제로 영어로 떨어졌는지** 본다.
   // loc()는 요청한 언어가 없으면 영어로 대신 내려주는데, 그때만 안내 문구를 띄운다.
@@ -3918,11 +3924,25 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         {/* 찜 버튼 — 쿠팡이츠처럼 사진 우상단 (사용자 요청) */}
         <button onClick={() => onToggleFav(r.id)} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 16, width: 34, height: 34, background: fav ? COLORS.pink : "var(--float)", color: fav ? "#fff" : COLORS.ink, border: "none", fontSize: 15 }}>{fav ? "♥" : "♡"}</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
-          <div className="flex items-center justify-between">
-            <div>
-              <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink }}>{displayName}</div>
-              <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{displayCuisine}</span>
-            </div>
+          {/* 🪪 **목록 카드와 같은 순서로 적는다** (2026-08-01 사용자 지시: "상세 화면도 카드에 맞춰 정리").
+              카드는 등급 → 상호 → 메뉴 · 도시 순인데, 상세는 **등급도 도시도 없었다.**
+              같은 가게를 눌러 들어왔는데 첫 화면이 서로 다른 말을 하고 있던 셈이다.
+              등급은 이 앱이 가게를 가르는 방식 그 자체라 맨 위에 있어야 한다.
+              ⚠️ 블랙만 --ink로 쓴다 — 등급색(#1A1A1A)을 글자색으로 쓰면 다크 모드에서 묻힌다. */}
+          <div className="flex flex-col" style={{ gap: 3 }}>
+            {GRADE_COLORS[r.grade] && (
+              <span className="flex items-center" style={{ gap: 5 }}>
+                <span style={{ width: 7, height: 7, borderRadius: 999, background: GRADE_COLORS[r.grade], display: "inline-block", flexShrink: 0 }} />
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 10.5, letterSpacing: 0.2, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
+                  {gradeLabel(r.grade, lang)}
+                </span>
+              </span>
+            )}
+            <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink, lineHeight: 1.25 }}>{displayName}</div>
+            <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>
+              {displayCuisine}
+              {displayRegion ? <React.Fragment> · <span style={{ color: COLORS.pink, fontWeight: 700 }}>{displayRegion}</span></React.Fragment> : null}
+            </span>
           </div>
         </div>
       </div>
@@ -4110,7 +4130,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
 
         <SectionGap />
         <div className="flex items-center" style={{ gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
-          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.summaryTitle}</span>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.summaryTitle}</span>
           {/* 블로그는 일반/협찬(추정)으로 나눠 표시, 유튜브는 그대로 (사용자 요청 2026-07-23) */}
           <BlogSplitChips r={r} lang={lang} />
           <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, background: "rgba(255,0,0,0.08)", color: "#FF0000" }}>▶ {fmtCount(r.ytCount)}</span>
@@ -4136,7 +4156,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             <SectionGap />
             <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
               <span style={{ color: COLORS.pink, fontSize: 13 }}>▶</span>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.pink, letterSpacing: 0.5 }}>{t.influencerTitle}</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.influencerTitle}</span>
             </div>
             <div className="flex flex-col" style={{ gap: 8 }}>
               {/* 방송(어서와 한국은 처음이지 등) 공식 클립은 항상 맨 위에 고정 (사용자 요청 2026-07-23) */}
@@ -4151,7 +4171,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         <SectionGap />
         <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
           <span style={{ color: "#03C75A", fontSize: 13 }}>✎</span>
-          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{blogSection(lang).title}</span>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{blogSection(lang).title}</span>
         </div>
         {blogSources.length > 0 && (
           <div className="flex flex-col" style={{ gap: 8, marginBottom: 10 }}>
@@ -4174,7 +4194,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           <React.Fragment>
             <SectionGap />
             <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
-              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 13, color: COLORS.ink, letterSpacing: 0.5 }}>{t.faqTitle}</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{t.faqTitle}</span>
             </div>
             <div className="flex flex-col" style={{ gap: 8 }}>
               {r.faqs.map((f, i) => <FaqItem key={i} faq={f} lang={lang} />)}
