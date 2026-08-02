@@ -1754,10 +1754,13 @@ const CATEGORY_ROWS = [
   //   ⚠️ 지정에 없던 기존 칸(한식·회·커피…)은 **지우지 않고 뒤에 남겼다.**
   //      줄에서 빼면 그 가게들이 장르 탭에서 통째로 사라진다 — 2026-07-26에 219곳이
   //      그렇게 사라져 있던 걸 뒤늦게 찾았다. 빼는 건 사용자 확인을 받고 할 일이다.
-  ["gui", "tang", "jungsik", "naengmyeon", "jokbal", "bunsik", "chicken", "pizza", "donkatsu", "snack",
+  //   2026-08-02 사용자 지시로 다시 손봤다: 한식을 맨 앞으로, 찜·탕과 분식은 뒤로,
+  //   그리고 **탕 바로 뒤에** 해장국·순대국·순두부·부대찌개·설렁탕이 붙게 했다.
+  //   (그 다섯은 탕의 갈래라 떨어져 있으면 뜻이 안 통한다.)
+  ["krmeal", "gui", "jungsik", "naengmyeon", "jokbal", "chicken", "pizza", "donkatsu", "snack",
    "juk", "dosirak", "ilsik", "dessert", "yangsik", "salad", "asian",
-   "haejang", "sundaeguk", "sundubu", "budae", "seolleongtang",
-   "krmeal", "hoe", "coffee", "bakery", "sandwich", "burger", "mexican", "sul"],
+   "bunsik", "tang", "haejang", "sundaeguk", "sundubu", "budae", "seolleongtang",
+   "hoe", "coffee", "bakery", "sandwich", "burger", "mexican", "sul"],
   // 2줄 = 테마. 2026-07-26 사용자가 순서를 직접 지정했다:
   //   테마 · 비건 · 예쁜카페 · 전통시장 · 전통차 · 올리브영 · 다이소 · 아이돌단골 · 촬영장소
   //   맨 앞 'all'은 라벨만 '테마'로 바꿨다 — 누르면 전체가 보이는 건 그대로다(필터 해제 역할).
