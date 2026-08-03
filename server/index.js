@@ -20,6 +20,7 @@ import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
 import { loadBadgesData, getBadgeAwards } from "./badges-store.js";
+import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
 import { CATEGORY_ROWS, localityWords } from "../scripts/lib/app-consts.mjs";
@@ -50,6 +51,7 @@ loadBlogData(); // 미리 세어 둔 블로그 언급 수 (없으면 빈 채로 
 loadPhotosData();
 loadGalleryData();
 loadBadgesData(); // 공공 인증 배지(백년가게·착한가격업소) — seed의 손 확인 awards와 응답에서 합친다
+loadCoordsData(); // 📍 길찾기 목적지 확정용 좌표 (없으면 이름 길찾기로 동작)
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
 const YOUTUBE_LIVE = process.env.YOUTUBE_LIVE === "1";
@@ -146,6 +148,7 @@ app.get("/api/health", (req, res) => {
     youtubeStored: youtubeDataCount(), // 미리 저장된 유튜브 데이터 식당 수
     placesConfigured: placesConfigured(),
     photosStored: photosDataCount(), // 미리 저장된 Google 실제 사진 식당 수
+    coordsStored: coordsCount(), // 길찾기 목적지 확정용 좌표를 가진 식당 수
     lastSuccess,
     lastErrors,
   });
@@ -321,6 +324,8 @@ async function enrichRestaurant(seed) {
       return { image: img, photoAttribution };
     })(),
     gallery: galleryPhotos, // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
+    // 📍 좌표가 있으면 실어 보낸다 — 길찾기 딥링크가 목적지를 확정하는 데 쓴다 (2026-08-03)
+    ...(() => { const c = getCoords(seed.id); return c ? { lat: c.lat, lng: c.lng } : {}; })(),
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 블로그 언급 수를 보여준다 (다음은 서비스 종료 — 2026-08-01에 걷어냈다).
     // 🔢 **못 믿을 언급 수는 아예 안 보여준다** (2026-07-27, 수원에서 걸렸다).
