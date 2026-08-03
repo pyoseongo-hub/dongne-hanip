@@ -4869,8 +4869,12 @@ function App() {
           배경을 꼭 칠해야 한다(투명이면 목록이 뒤로 비쳐 보인다). zIndex는 카드보다
           위, 시트(30)·지역 시트(40)보다는 아래. */}
       <div ref={stickyRef} style={{ position: "sticky", top: 0, zIndex: 10, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "10px 18px 14px" }}>
-        {/* 🪗 접힌 칩 줄 — 아이콘 3줄이 화면 밖으로 나간 뒤의 빠른 갈래 전환용 */}
-        {catCollapsed && (
+        {/* 🪗 접힌 칩 줄 — 아이콘 3줄이 화면 밖으로 나간 뒤의 빠른 갈래 전환용.
+            ⚠️ 조건부 렌더로 툭 나타나게 했더니 헤더 키가 급변해 떨리는 느낌이 남았다
+            (2026-08-03 사용자 제보 2차). 항상 렌더해 두고 max-height·투명도를
+            0.25초로 굴려 스르륵 나타나게 한다. 숨었을 때는 visibility hidden이라
+            탭 초점도 안 잡힌다. */}
+        <div style={{ overflow: "hidden", maxHeight: catCollapsed ? 46 : 0, opacity: catCollapsed ? 1 : 0, visibility: catCollapsed ? "visible" : "hidden", transition: "max-height 0.25s ease, opacity 0.25s ease, visibility 0.25s" }}>
           <ScrollRow style={{ marginBottom: 10 }}>
             {[...new Set(visibleCategoryRows.flat())].map((key) => (
               <button
@@ -4884,7 +4888,7 @@ function App() {
               </button>
             ))}
           </ScrollRow>
-        )}
+        </div>
 
         {/* 지역 선택(📍+⟳)과 인기순 정렬을 한 줄로 정돈 — 왼쪽·오른쪽으로 나눠 배치해
             줄 수를 줄이고 위아래 리듬을 맞춘다(사용자 요청: 헤더 정돈). 좁은 언어에선 가로 스크롤. */}
