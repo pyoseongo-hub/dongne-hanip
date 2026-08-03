@@ -96,7 +96,14 @@ async function withRetry(fn) {
 //   끝까지 때리면 시간만 버린다. 한 곳씩 실패하는 것과 '다 실패하는 것'은 다르다.
 const STREAK_STOP = 25;
 
-for (const r of SEED_RESTAURANTS) {
+// 💸 **그린·레드부터 받는다** (2026-08-03 — 무료 크레딧 $300을 태운 뒤 세운 원칙).
+//   사진 예산(월 무료 쿼터)은 추천 등급에 먼저 쓴다. 블랙 9,800여 곳은
+//   검증된 유튜브 썸네일·픽토그램으로 충분하다 — 사진은 등급이 올라오면 그때 받는다.
+const GRADE_ORDER = { red: 0, green: 1 };
+const ordered = [...SEED_RESTAURANTS].sort(
+  (a, b) => (GRADE_ORDER[a.grade] ?? 2) - (GRADE_ORDER[b.grade] ?? 2)
+);
+for (const r of ordered) {
   if (LIMIT && ok >= LIMIT) break;
   if (stopped) break;
   // 📸 **직접 찍은 사진은 --force로도 덮어쓰지 않는다** (2026-07-28 신설).

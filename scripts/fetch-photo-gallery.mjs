@@ -36,6 +36,15 @@ const idFilter = process.env.PHOTO_IDS
   : null;
 const skipExisting = process.env.SKIP_EXISTING === "1";
 let targets = idFilter ? SEED_RESTAURANTS.filter((r) => idFilter.has(r.id)) : SEED_RESTAURANTS;
+// 💸 **갤러리는 레드만** (2026-08-03 — 무료 크레딧 $300을 태운 뒤 세운 원칙).
+//   갤러리는 곳당 사진을 여러 장 받아 **비용이 몇 배**다. 강력추천(레드)에만 쓴다.
+//   id를 콕 집어 넘긴 경우(PHOTO_IDS)는 사람이 고른 것이니 등급을 가리지 않는다.
+//   전 등급을 받아야 할 특별한 사정이 있으면 GALLERY_ALL_GRADES=1 로만 풀 수 있다.
+if (!idFilter && process.env.GALLERY_ALL_GRADES !== "1") {
+  const before = targets.length;
+  targets = targets.filter((r) => r.grade === "red");
+  console.log(`갤러리는 레드만: ${before} → ${targets.length}곳 (GALLERY_ALL_GRADES=1로 해제 가능)`);
+}
 if (skipExisting) targets = targets.filter((r) => !data[String(r.id)]);
 console.log(`처리 대상 ${targets.length}곳 (전체 ${SEED_RESTAURANTS.length}곳)`);
 

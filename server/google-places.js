@@ -10,8 +10,60 @@
 // 비용: Text Search(찾기) + Photo(사진) 호출 각각 과금되지만, 2025년 3월부터
 //   매달 무료 한도(Essentials 10,000회 + Pro 5,000회)가 있어 138곳을 한 번 받는 정도는 무료.
 
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 export function placesConfigured() {
   return Boolean(process.env.GOOGLE_PLACES_API_KEY);
+}
+
+// 💸 **호출 대장(ledger) — 무료 쿼터를 넘기 전에 기계가 멈춘다** (2026-08-03 신설).
+//
+//   왜: 무료 크레딧 $300을 사진 전량 수집(검증 없음, 갤러리 6장씩)으로 태웠다(사용자 확인).
+//   "조심히 쓰자"는 다짐은 장치가 아니다 — 매달 몇 번 불렀는지 **파일에 적고**,
+//   상한에 닿으면 **스크립트가 스스로 멈춘다.** 워크플로가 이 파일을 같이 커밋하므로
+//   Actions에서 나눠 돌려도 이어서 센다.
+//
+//   상한의 근거: Places API(New)는 매달 무료 사용량을 준다(2025-03 개편 —
+//   대략 Essentials 10,000회 · Pro 5,000회. 정확한 수치는 구글 콘솔에서 확인할 것).
+//   텍스트 검색(우리 FieldMask는 Pro급)은 5,000의 90%인 4,500, 사진 바이트는 9,000으로
+//   잡아 여유를 남긴다. 넘겨야 할 특별한 사정이 있으면 PLACES_TEXTSEARCH_CAP /
+//   PLACES_PHOTO_CAP 환경변수로만 올릴 수 있다 — 실수로는 못 넘는다.
+const USAGE_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "places-usage.json");
+const USAGE_CAPS = {
+  textSearch: Number(process.env.PLACES_TEXTSEARCH_CAP || 4500),
+  photoBytes: Number(process.env.PLACES_PHOTO_CAP || 9000),
+};
+let usageCache = null;
+function loadUsage() {
+  if (usageCache === null) {
+    try { usageCache = JSON.parse(fs.readFileSync(USAGE_FILE, "utf8")); } catch { usageCache = {}; }
+  }
+  return usageCache;
+}
+const monthKey = () => new Date().toISOString().slice(0, 7); // "2026-08"
+export function placesUsageThisMonth() {
+  const u = loadUsage()[monthKey()];
+  return { textSearch: (u && u.textSearch) || 0, photoBytes: (u && u.photoBytes) || 0 };
+}
+function bumpUsage(kind) {
+  const all = loadUsage();
+  const m = monthKey();
+  all[m] = all[m] || {};
+  all[m][kind] = (all[m][kind] || 0) + 1;
+  fs.writeFileSync(USAGE_FILE, JSON.stringify(all, null, 2) + "\n");
+}
+function guardUsage(kind) {
+  const used = placesUsageThisMonth()[kind];
+  if (used >= USAGE_CAPS[kind]) {
+    const err = new Error(
+      `이번 달 구글 ${kind} 호출이 ${used}회 — 상한 ${USAGE_CAPS[kind]}회에 닿아 멈춘다 ` +
+      `(무료 쿼터 보호). 다음 달에 이어서 하거나, 비용을 감수하려면 PLACES_TEXTSEARCH_CAP/PLACES_PHOTO_CAP을 올릴 것.`
+    );
+    err.fatal = true; // 부르는 쪽의 '즉시 멈춤' 갈래를 탄다
+    throw err;
+  }
 }
 
 // ⏱️ **응답이 안 오면 끊는다** (2026-08-01).
@@ -86,6 +138,8 @@ export function placeNameMatches(googleName, seedName) {
 // 반환: [{ photoName, authorName, authorUri }, ...] (사진이 없으면 빈 배열)
 export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
   const key = process.env.GOOGLE_PLACES_API_KEY;
+  guardUsage("textSearch");
+  bumpUsage("textSearch");
   const res = await fetchWithTimeout("https://places.googleapis.com/v1/places:searchText", {
     method: "POST",
     headers: {
@@ -117,6 +171,8 @@ export async function findPlacePhotoCandidates(query, maxCandidates = 6) {
 // 사진 실제 이미지 바이트를 받아온다 (Buffer + content-type).
 export async function fetchPhotoBytes(photoName, maxWidthPx = 1200) {
   const key = process.env.GOOGLE_PLACES_API_KEY;
+  guardUsage("photoBytes");
+  bumpUsage("photoBytes");
   const url = `https://places.googleapis.com/v1/${photoName}/media?maxWidthPx=${maxWidthPx}&key=${key}`;
   const res = await fetchWithTimeout(url);
   if (!res.ok) {
