@@ -4623,6 +4623,10 @@ function App() {
     const y = el.scrollTop;
     // 나타날 때와 사라질 때 문턱을 벌려(42px) 경계에서 껌뻑이지 않게 한다
     setCatCollapsed((p) => (p ? y > pin - 44 : y >= pin - 2));
+    // 📖 다음 장 자동 받기 (2026-08-03 사용자 지시 "더보기 없애고 자동으로") —
+    //    바닥까지 600px 안으로 오면 미리 받아 둔다. 중복 호출은 loadMore가 막는다.
+    if (restaurants !== null && !loadError && restaurants.length < total &&
+        el.scrollHeight - y - el.clientHeight < 600) loadMore();
   };
   // 접힌 칩 줄에서 지금 고른 갈래가 보이게 가운데로 굴려 준다 (동네 칩과 같은 방식)
   useEffect(() => {
@@ -5048,11 +5052,12 @@ function App() {
                     ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} narrow />
                     : <div key={r.id} style={{ gridColumn: "1 / -1" }}><CompactCard r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} /></div>)}
                 </div>
-                {/* 📖 다음 장 (타베로그처럼 한 장씩 받는다). 서버가 알려 준 total과 견줘 남았을 때만 띄운다. */}
+                {/* 📖 다음 장은 스크롤이 바닥 근처에 오면 **자동으로** 받는다 (2026-08-03
+                    사용자 지시 — "더 보기" 단추 없앰). 남은 게 있으면 받는 동안 작은 ⟳만.
+                    누르면 즉시 받아지는 예비 단추 역할도 겸한다(스크롤 이벤트가 씹힐 때 대비). */}
                 {list.length < total && (
-                  <button onClick={loadMore} disabled={loadingMore}
-                    style={{ width: "100%", marginTop: 6, marginBottom: 10, padding: "13px 0", borderRadius: 16, background: COLORS.soft, color: COLORS.ink, fontSize: 13, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", opacity: loadingMore ? 0.55 : 1 }}>
-                    {loadingMore ? "…" : `${MORE_LABEL[lang] || MORE_LABEL.en} (${list.length.toLocaleString()} / ${total.toLocaleString()})`}
+                  <button onClick={loadMore} style={{ width: "100%", padding: "12px 0 18px", background: "transparent", border: "none", textAlign: "center" }}>
+                    <span style={{ display: "inline-block", fontSize: 17, color: COLORS.gray, animation: loadingMore ? "spin 0.8s linear infinite" : "none", opacity: loadingMore ? 1 : 0.45 }}>⟳</span>
                   </button>
                 )}
               </React.Fragment>
