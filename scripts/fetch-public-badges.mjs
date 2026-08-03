@@ -12,11 +12,15 @@
 //    따로 저장하고 server/index.js가 응답을 만들 때 seed의 awards와 합친다.
 //    → B9(들여쓰기 사고) 위험이 없고, 되돌리기도 git 한 줄이다.
 //
-// 대조 잣대(잣대가 둘이면 반쪽 적용이 생긴다 — 사진·유튜브와 같은 것을 쓴다):
-//   · 이름: placeNameMatches(NFC + 소문자 + 공백·괄호 제거, 품음 인정)
-//     단, 품음 매칭에서 짧은 쪽이 2자 이하면 버린다(흔한 이름 오폭 방지).
-//   · 지역: 명단의 주소에 localityWords(동/구/시) 중 하나가 있어야 한다.
-//   둘 다 맞아야 붙인다. 애매하면 안 붙인다 — 빈 칸이 틀린 정보보다 낫다.
+// 대조 잣대 — ⚠️ 유튜브의 localityWords를 그대로 쓰면 안 된다 (2026-08-03 1차 실측에서 확인).
+//   localityWords는 "서울"(시·도)까지 포함한다 — 유튜브 제목엔 맞는 설계지만, 주소 대조에서는
+//   서울 안 어디든 통과시켜 이촌동 가게에 동대문구 업소가, '은하수'에 미용실이 붙었다.
+//   그래서 여기서는 등급을 나눠 잰다:
+//   · 이름이 완전히 같으면(squeeze 후) — 주소에 **구(시·군·구)** 낱말이 있어야 한다.
+//   · 품음 매칭(placeNameMatches와 같은 규칙, 짧은 쪽 3자 이상)이면 — **동 + 구 둘 다** 있어야 한다.
+//     ("레스토랑"⊂"그리츠 레스토랑" 같은 흔한 낱말 오폭은 동+구 요구에서 다 죽는다.)
+//   · 시·도 이름(서울·부산…)만 맞는 것은 매칭이 아니다.
+//   애매하면 안 붙인다 — 빈 칸이 틀린 정보보다 낫다.
 //
 // 실행 (CSV 다운로드가 있어 GitHub Actions에서 도는 것을 전제):
 //   node scripts/fetch-public-badges.mjs                # 맛보기: 명단 받고 매칭 결과만 출력
@@ -26,8 +30,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
-import { placeNameMatches } from "../server/google-places.js";
-import { localityWords } from "./lib/app-consts.mjs";
+import { REGION_TREE } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "badges-data.json");
@@ -115,10 +118,34 @@ const squeeze = (s) => String(s || "").normalize("NFC").toLowerCase().replace(/\
 let prev = {};
 try { prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8")); } catch {}
 
+// 동네 낱말을 두 급으로 나눈다 — 주석의 잣대 참고. 시·도 이름은 아예 안 쓴다.
+const regionToGu = new Map();
+for (const p of REGION_TREE) {
+  for (const d of p.districts || []) {
+    for (const dong of d.dongs || []) {
+      if (!regionToGu.has(dong)) regionToGu.set(dong, d.name);
+    }
+  }
+}
+const wordsOf = (region) => {
+  const dong = new Set(), gu = new Set();
+  const add = (set, s) => { const v = String(s || "").replace(/\s+/g, ""); if (v.length >= 2) set.add(v); };
+  const bare = String(region || "").replace(/\(.*?\)/g, "").trim();
+  add(dong, bare);
+  add(dong, bare.replace(/\d+가$/, ""));
+  add(dong, bare.replace(/동$/, ""));
+  const guName = regionToGu.get(region);
+  if (guName) {
+    add(gu, guName);
+    add(gu, String(guName).replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/, ""));
+  }
+  return { dong: [...dong], gu: [...gu] };
+};
+
 const seedPrepared = SEED_RESTAURANTS.filter(Boolean).map((r) => ({
   r,
   sq: squeeze(r.name),
-  loc: localityWords(r.region).map((w) => String(w).replace(/\s+/g, "")).filter(Boolean),
+  ...wordsOf(r.region),
 }));
 
 let totalNew = 0;
@@ -147,12 +174,17 @@ for (const src of SOURCES) {
   })).filter((e) => e.sq);
 
   let matched = 0, already = 0;
-  for (const { r, sq, loc } of seedPrepared) {
-    if (!sq) continue;
-    const hit = list.find((e) =>
-      (e.sq === sq || ((e.sq.includes(sq) || sq.includes(e.sq)) && Math.min(e.sq.length, sq.length) > 2)) &&
-      loc.some((w) => e.addr.includes(w))
-    );
+  for (const { r, sq, dong, gu } of seedPrepared) {
+    if (!sq || !gu.length) continue; // 구를 모르는 지역(REGION_TREE 미등록)은 자동 매칭하지 않는다
+    const hit = list.find((e) => {
+      const exact = e.sq === sq;
+      const contains = !exact && (e.sq.includes(sq) || sq.includes(e.sq)) && Math.min(e.sq.length, sq.length) >= 3;
+      if (!exact && !contains) return false;
+      const guOk = gu.some((w) => e.addr.includes(w));
+      if (!guOk) return false;
+      // 이름이 완전히 같으면 구까지로 충분, 품음이면 동까지 요구(흔한 낱말 오폭 방지)
+      return exact || dong.some((w) => e.addr.includes(w));
+    });
     if (!hit) continue;
     if (Array.isArray(r.awards) && r.awards.includes(src.key)) { already++; continue; }
     const entry = prev[String(r.id)] || { name: r.name, awards: [] };
