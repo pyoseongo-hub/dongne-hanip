@@ -2165,63 +2165,56 @@ function arrivalLabel(lang) { return ARRIVAL_LABELS[lang] || ARRIVAL_LABELS.en; 
 // 섹션마다 붙는 유튜브 설명 영상 링크 라벨 (12개 언어). 실제 링크는 각 섹션의 videoQuery로
 // 유튜브 검색 결과 페이지를 열어, 특정 영상이 삭제돼도 항상 관련 최신 영상이 나오게 한다.
 const VIDEO_LABELS = {
-  ko: "관련 설명 영상 보기", en: "Watch a video guide", ja: "解説動画を見る", zh: "观看讲解视频", zhTW: "觀看講解影片",
-  es: "Ver un vídeo guía", fr: "Voir une vidéo guide", de: "Video-Anleitung ansehen",
-  vi: "Xem video hướng dẫn", th: "ดูวิดีโอแนะนำ", ru: "Смотреть видео-гид", id: "Tonton video panduan",
+  ko: "공식 안내 (영어 지원)", en: "Official guides", ja: "公式ガイド", zh: "官方指南", zhTW: "官方指南",
+  es: "Guías oficiales", fr: "Guides officiels", de: "Offizielle Infos",
+  vi: "Hướng dẫn chính thức", th: "คู่มือทางการ", ru: "Официальные гиды", id: "Panduan resmi",
 };
 function videoLabel(lang) { return VIDEO_LABELS[lang] || VIDEO_LABELS.en; }
 function youtubeSearchUrl(query) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); }
 
-// 🎬 **주제별 영상 카드 — 직접 링크** (2026-08-03 사용자 지시 3차).
-//   1차: 채널 통째 링크 → 한국어 홍보 뭉텅이(폐기). 2차: 좁힌 검색 링크 → 그래도
-//   검색 결과에 잡동사니가 섞였다(사용자 캡처 2회). "도움이 되는 영어 영상을 직접 걸어라."
-//   → **영상 하나하나 확인해 고정 링크로 건다.** 고른 기준:
-//   · 영어 설명(또는 영어 자막) · 제목이 주제와 정확히 일치 · 되도록 2024~2026년 것
-//   · 유튜브 도메인 한정 검색(WebSearch)에서 확인, 여러 검색에 겹쳐 나온 것 우선
-//   ⚠️ 고정 링크는 영상이 지워지면 죽는다 — 카드 아래 "더 보기"가 검색으로 받쳐 준다.
-//      링크 점검일: 2026-08-03. 새 영상으로 갈 때는 위 기준으로 확인하고 바꿀 것.
-const GUIDE_VIDEO_TOPICS = [
+// 🏛️ **공식 안내 카드** (2026-08-03 사용자 지시 4차 — "공식 페이지/공식 채널의 영어 콘텐츠를 1:1로").
+//   1차: 채널 통째 링크(한국어 뭉텅이) → 2차: 좁힌 검색(잡동사니) → 3차: 크리에이터 영상
+//   직접 링크 → 전부 퇴짜. **공식 기관이 외국인용으로 운영하는 영어 콘텐츠만** 건다:
+//   · 한국관광공사 VisitKorea 영문 안내(교통카드·환전·앱) — 영어 외 8개 언어도 지원
+//   · 인천공항 공식 영문 페이지(공항버스·택시) · AREX 운영사 공식 영문 사이트(예매·안내)
+//   · KT 로밍 공식 영문(유심) · 네이버 파파고 공식(영어 화면)
+//   ⚠️ 공식 링크가 바뀌면 **우리가 갱신한다**(사용자 지시 — 검색으로 때우지 않는다).
+//      scripts/check-guide-links.mjs 가 링크 생존을 점검하고, 매달 Actions가 돌린다.
+//      링크 확인일: 2026-08-03 (검색 결과 목록으로 존재 확인).
+const GUIDE_OFFICIAL_LINKS = [
   // 0 공항 → 시내
   [
-    { icon: "🚆", url: "https://www.youtube.com/watch?v=DcPTOpptyqQ", // AREX Express Train Guide (2025)
-      label: { ko: "공항철도 타는 법", en: "How to ride AREX", ja: "空港鉄道の乗り方", zh: "怎么坐机场铁路", zhTW: "怎麼搭機場鐵路" } },
-    { icon: "🚌", url: "https://www.youtube.com/watch?v=haqr18yA1PM", // Airport Limousine Bus | Incheon To Myeongdong (2025)
-      label: { ko: "공항 리무진 버스", en: "Airport limousine bus", ja: "空港リムジンバス", zh: "机场大巴", zhTW: "機場巴士" } },
-    { icon: "🚕", url: "https://www.youtube.com/watch?v=B6ktdTGVxX8", // Taxi line at Incheon Airport, don't get ripped off (2023)
-      label: { ko: "공항 택시", en: "Taxi from airport", ja: "空港からタクシー", zh: "机场打车", zhTW: "機場搭計程車" } },
+    { icon: "🚆", url: "https://www.airportrailroad.com/", // AREX 운영사(공항철도) 공식 영문 — 예매·시간표
+      label: { ko: "공항철도 AREX 공식", en: "AREX official site", ja: "空港鉄道AREX公式", zh: "机场铁路AREX官网", zhTW: "機場鐵路AREX官網" } },
+    { icon: "🚌", url: "https://www.airport.kr/ap_en/1504/subview.do", // 인천공항 공식 영문 — 버스 노선 찾기
+      label: { ko: "공항버스 찾기 (공항 공식)", en: "Airport bus search (official)", ja: "空港バス検索(公式)", zh: "机场大巴查询(官方)", zhTW: "機場巴士查詢(官方)" } },
+    { icon: "🚕", url: "https://www.airport.kr/ap_en/1515/subview.do", // 인천공항 공식 영문 — 택시 안내
+      label: { ko: "택시 안내 (공항 공식)", en: "Taxi guide (official)", ja: "タクシー案内(公式)", zh: "出租车指南(官方)", zhTW: "計程車指南(官方)" } },
   ],
   // 1 교통카드 (T-money)
   [
-    { icon: "🛒", url: "https://www.youtube.com/watch?v=Q_Kpo_Yo6Is", // Buy & Recharge T-money at Incheon Airport (2026-01)
-      label: { ko: "카드 사기·충전", en: "Buy & recharge", ja: "購入・チャージ", zh: "购买·充值", zhTW: "購買·儲值" } },
-    { icon: "🚇", url: "https://www.youtube.com/shorts/06v6mu3sNDk", // How to Use the T-Money Card in South Korea (2025)
-      label: { ko: "지하철·버스 태그", en: "Tap in subway & bus", ja: "地下鉄・バスでタッチ", zh: "地铁公交怎么刷", zhTW: "地鐵公車怎麼刷" } },
+    { icon: "💳", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663", // 한국관광공사 영문 — 교통카드 총정리
+      label: { ko: "교통카드 안내 (관광공사)", en: "Transportation cards (KTO official)", ja: "交通カード案内(観光公社)", zh: "交通卡指南(官方)", zhTW: "交通卡指南(官方)" } },
   ],
   // 2 인터넷 (유심·eSIM·와이파이)
   [
-    { icon: "📱", url: "https://www.youtube.com/watch?v=7Gk7QNIs_hA", // T-money & SIM at Incheon Airport, everything you need (2025)
-      label: { ko: "공항 유심·eSIM", en: "SIM & eSIM at airport", ja: "空港でSIM・eSIM", zh: "机场买SIM·eSIM", zhTW: "機場買SIM·eSIM" } },
-    { icon: "🛜", url: "https://www.youtube.com/watch?v=fMEmK8cMxHs", // Portable/Pocket WiFi | Getting Around Seoul (2024)
-      label: { ko: "포켓 와이파이", en: "Pocket Wi-Fi rental", ja: "ポケットWi-Fi", zh: "随身WiFi租赁", zhTW: "隨身WiFi租借" } },
+    { icon: "📱", url: "https://roaming.kt.com/m/rental/eng/product/presim.asp", // KT 로밍 공식 영문 — 선불 유심
+      label: { ko: "유심 안내 (KT 공식)", en: "Prepaid SIM (KT official)", ja: "プリペイドSIM(KT公式)", zh: "预付SIM卡(KT官方)", zhTW: "預付SIM卡(KT官方)" } },
   ],
   // 3 돈 (환전·카드·ATM)
   [
-    { icon: "💱", url: "https://www.youtube.com/watch?v=4sFL4c7aG2Y", // How to exchange money anytime, 24 hours in Korea (2025)
-      label: { ko: "환전 어디서", en: "Where to exchange money", ja: "両替はどこで", zh: "在哪换钱", zhTW: "在哪換錢" } },
-    { icon: "🏧", url: "https://www.youtube.com/watch?v=PBHrOg5UW44", // How to WITHDRAW cash in South Korea (2024)
-      label: { ko: "ATM 쓰는 법", en: "Using ATMs", ja: "ATMの使い方", zh: "ATM取现", zhTW: "ATM領現" } },
+    { icon: "💱", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=195350", // 한국관광공사 영문 — 환전·공항 은행
+      label: { ko: "환전·은행 안내 (관광공사)", en: "Currency exchange (KTO official)", ja: "両替・銀行案内(観光公社)", zh: "换钱·银行指南(官方)", zhTW: "換錢·銀行指南(官方)" } },
   ],
   // 4 필수 앱
   [
-    { icon: "🗺️", url: "https://www.youtube.com/watch?v=jeD_VkWafgQ", // Naver Map & Kakao Map fully explained for tourists (2025)
-      label: { ko: "네이버 지도", en: "Naver Map tutorial", ja: "NAVERマップの使い方", zh: "Naver地图教程", zhTW: "Naver地圖教學" } },
-    { icon: "🈯", url: "https://www.youtube.com/watch?v=liRxAgtkwXE", // How to Use Papago (English ver.)
-      label: { ko: "파파고 번역", en: "Papago translator", ja: "Papago翻訳", zh: "Papago翻译", zhTW: "Papago翻譯" } },
-    { icon: "🚕", url: "https://www.youtube.com/watch?v=LovDArzNz5E", // How To Use Kakao Taxi | Ordering in English, How To Pay
-      label: { ko: "카카오T 사용법", en: "Kakao T how-to", ja: "Kakao T 使い方", zh: "Kakao T 教程", zhTW: "Kakao T 教學" } },
+    { icon: "🗺️", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=198570", // 한국관광공사 영문 — 여행 필수 앱
+      label: { ko: "필수 앱 안내 (관광공사)", en: "Helpful apps (KTO official)", ja: "便利アプリ案内(観光公社)", zh: "实用App指南(官方)", zhTW: "實用App指南(官方)" } },
+    { icon: "🈯", url: "https://papago.naver.com", // 네이버 파파고 공식 — 영어 화면 지원
+      label: { ko: "파파고 (네이버 공식)", en: "Papago (Naver official)", ja: "Papago(NAVER公式)", zh: "Papago(Naver官方)", zhTW: "Papago(Naver官方)" } },
   ],
 ];
-// 영상 카드 라벨을 보는 언어로 고른다. 없으면 영어. (영상 자체는 전부 영어 설명이다)
+// 카드 라벨을 보는 언어로 고른다. 없으면 영어. (연결되는 페이지는 전부 영어를 지원한다)
 function guideTopicText(t, lang) {
   return { label: t.label[lang] || t.label.en };
 }
@@ -3342,10 +3335,9 @@ function GuideSection({ section, lang, defaultOpen, videoTopics, extraDetails })
               </div>
             ))}
           </div>
-          {/* 🎬 주제별 영상 카드 (2026-08-03 사용자 지시 3차) — **확인된 영어 영상 직접 링크**.
-              검색 링크는 잡동사니가 섞여 폐기했다(사용자 캡처 2회). 카드마다 실제로 확인한
-              영어 설명 영상 하나가 바로 열린다. 맨 아래 '더 보기'가 검색으로 받쳐 준다
-              (고정 링크는 영상이 지워지면 죽으므로). */}
+          {/* 🏛️ 공식 안내 카드 (2026-08-03 사용자 지시 4차) — 공식 기관의 영어 콘텐츠만
+              1:1로 건다(관광공사·인천공항·AREX·KT·네이버). 링크가 바뀌면 검색으로 때우지
+              않고 우리가 갱신한다 — scripts/check-guide-links.mjs 가 매달 생존을 점검한다. */}
           {videoTopics && videoTopics.length > 0 && (
             <div style={{ marginTop: 12, marginLeft: 40 }}>
               <p style={{ margin: "0 0 7px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.gray }}>▶ {videoLabel(lang)}</p>
@@ -3362,21 +3354,11 @@ function GuideSection({ section, lang, defaultOpen, videoTopics, extraDetails })
                     >
                       <span className="shrink-0" style={{ fontSize: 17, lineHeight: 1 }}>{t.icon}</span>
                       <span style={{ flex: 1, minWidth: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.ink, lineHeight: 1.35 }}>{label}</span>
-                      <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20, borderRadius: 999, background: "#FF0000", color: "#fff", fontSize: 9 }}>▶</span>
+                      <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20, borderRadius: 999, background: COLORS.pinkSoft, color: COLORS.pink, fontSize: 11 }}>↗</span>
                     </a>
                   );
                 })}
               </div>
-              {/* 예비: 보는 언어의 좁힌 검색 — 고정 링크가 죽거나 더 찾고 싶을 때 */}
-              {section.videoQuery && (
-                <a
-                  href={youtubeSearchUrl(section.videoQuery)}
-                  target="_blank" rel="noopener noreferrer"
-                  style={{ display: "inline-block", marginTop: 8, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.gray, textDecoration: "none" }}
-                >
-                  {moreLabel(lang)} ↗
-                </a>
-              )}
             </div>
           )}
         </div>
@@ -3402,7 +3384,7 @@ function ArrivalGuideScreen({ lang, onClose }) {
         {/* 가격 기준 시점 표시(2026-07-22 점검) — 작게 한 줄 */}
         <p style={{ margin: "0 0 14px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray, opacity: 0.85 }}>{priceNote(lang)}</p>
         {/* 마지막(필수 앱) 섹션에는 배달 앱 안내를 덧붙인다 (사용자 요청) */}
-        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} videoTopics={GUIDE_VIDEO_TOPICS[i]} extraDetails={i === g.sections.length - 1 ? deliveryTips(lang) : null} />)}
+        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} videoTopics={GUIDE_OFFICIAL_LINKS[i]} extraDetails={i === g.sections.length - 1 ? deliveryTips(lang) : null} />)}
       </div>
     </div>
   );
