@@ -2144,6 +2144,15 @@ function awardLabel(key, lang) { const d = AWARD_DEFS[key]; return d ? (d[lang] 
 //    라벨이 길어지면 줄이 갈라져 로고만 위에 남고 버튼이 아래로 내려간다(사용자가 지적한 화면).
 //    "가이드"라는 뜻은 ✈️ 아이콘이 이미 전하므로 '도착'만 적으면 충분하다.
 //    화면 안 제목(ARRIVAL_GUIDE의 title)은 길게 써도 된다 — 거기는 자리가 넉넉하다.
+// ✈️ 첫 방문 말풍선 — 도착 안내를 아직 안 눌러 본 사람에게만 버튼 아래 잠깐 붙는다 (12개 언어)
+const ARRIVAL_NUDGE = {
+  ko: "막 도착했나요? 여기를 누르세요!", en: "Just landed? Start here!", ja: "着いたばかり?ここをタップ!",
+  zh: "刚到韩国?点这里!", zhTW: "剛到韓國?點這裡!", es: "¿Recién llegado? ¡Empieza aquí!",
+  fr: "Vous venez d'arriver ? Commencez ici !", de: "Gerade gelandet? Hier starten!",
+  vi: "Vừa đến? Bấm vào đây!", th: "เพิ่งถึงเกาหลี? แตะที่นี่!", ru: "Только прилетели? Нажмите здесь!",
+  id: "Baru tiba? Mulai di sini!",
+};
+function arrivalNudge(lang) { return ARRIVAL_NUDGE[lang] || ARRIVAL_NUDGE.en; }
 const ARRIVAL_LABELS = {
   ko: "도착 안내", en: "Arrival", ja: "到着ガイド", zh: "到达指南", zhTW: "抵達指南",
   es: "Llegada", fr: "Arrivée", de: "Ankunft",
@@ -4439,6 +4448,19 @@ function App() {
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
   const [mentionInfo, setMentionInfo] = useState(false); // 언급 수 설명 시트 (ⓘ)
   const [guideOpen, setGuideOpen] = useState(false); // ✈️ 공항 도착 가이드 열림 여부
+  // ✈️ 도착 안내를 **한 번도 안 눌러 본 사람**에게만 맥박 효과 + 말풍선을 보여준다
+  //    (2026-08-03 사용자 요청 "눈에 띄게, 처음에 꼭 누를 수 있게").
+  //    한 번 열어 보면 localStorage에 적어 두고 다시는 안 보챈다 — 계속 깜빡이면 소음이다.
+  const [arrivalSeen, setArrivalSeen] = useState(() => {
+    try { return localStorage.getItem("kfood-arrival-seen") === "1"; } catch (e) { return true; }
+  });
+  const openGuide = () => {
+    setGuideOpen(true);
+    if (!arrivalSeen) {
+      setArrivalSeen(true);
+      try { localStorage.setItem("kfood-arrival-seen", "1"); } catch (e) {}
+    }
+  };
   const [catOpen, setCatOpen] = useState(false); // 카테고리 격자 시트 열림 여부('전체'를 누르면 열림)
   const [regionOpen, setRegionOpen] = useState(false); // 지역 선택 시트 열림 여부
   const [regionCity, setRegionCity] = useState(null); // 시트 안에서 고른 시·도 (null이면 시·도 목록 단계)
@@ -4738,15 +4760,27 @@ function App() {
             <img src="/logo-dark-h28@1x.png" srcSet="/logo-dark-h28@1x.png 1x, /logo-dark-h28@2x.png 2x, /logo-dark-h28@3x.png 3x" alt="Kfood" className="logo-dark" style={{ height: 28, width: "auto" }} />
           </div>
           <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
-            {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼 */}
-            <button
-              onClick={() => setGuideOpen(true)}
-              title={arrivalLabel(lang)}
-              className="flex items-center"
-              style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
-            >
-              ✈️ {arrivalLabel(lang)}
-            </button>
+            {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼.
+                한 번도 안 눌러 봤으면 맥박 파동 + 말풍선으로 시선을 끈다(누르면 영구 해제). */}
+            <div className="relative">
+              <button
+                onClick={openGuide}
+                title={arrivalLabel(lang)}
+                className={"flex items-center" + (arrivalSeen ? "" : " arrival-attn")}
+                style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+              >
+                ✈️ {arrivalLabel(lang)}
+              </button>
+              {!arrivalSeen && (
+                <button
+                  onClick={openGuide}
+                  className="arrival-bubble"
+                  style={{ position: "absolute", top: 34, right: 0, zIndex: 15, whiteSpace: "nowrap", borderRadius: 10, padding: "7px 11px", background: COLORS.ink, color: COLORS.paper, border: "none", fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", boxShadow: "0 4px 14px rgba(0,0,0,0.25)" }}
+                >
+                  {arrivalNudge(lang)}
+                </button>
+              )}
+            </div>
             {/* ℹ️ 이 앱 소개 — 등급을 어떻게 매기는지, 식당에게 돈을 안 받는다는 걸 알리는 곳.
                 이 앱의 유일한 차별점이라 눈에 띄는 자리에 둔다 (2026-07-26). */}
             <button
