@@ -53,6 +53,10 @@ jobs:
           LIMIT: ${{ github.event.inputs.limit }}
           REGION: ${{ github.event.inputs.region }}
           APPLY: ${{ github.event.inputs.apply }}
+          # 💸 이 계정은 구글 무료가 없다(2026-08-03 사용자 확인) — 전 호출 과금.
+          #    호출 상한(예산)을 limit과 같게 걸어, 어떤 오류가 나도 이 실행이
+          #    limit회를 넘겨 부르는 일이 없게 한다 (server/google-places.js 호출 대장).
+          PLACES_TEXTSEARCH_CAP: ${{ github.event.inputs.limit }}
         run: |
           ARGS=""
           if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
