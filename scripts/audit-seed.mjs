@@ -340,6 +340,24 @@ add(blocking, "B6", "cuisine이 비어 있다",
   add(blocking, "B10", "검증 안 된 유튜브 영상이 저장돼 있다 (verify-youtube-data.mjs --apply 로 거를 것)", offenders);
 }
 
+// ❌ B11. 🏅 **id에 붙은 공공 배지가 다른 가게 것이다** (2026-08-03 신설 — B7·B8과 같은 병).
+//     badges-data.json(백년가게·착한가격업소)도 id를 열쇠로 쓴다. id가 재사용되면
+//     지운 가게의 정부 인증이 새 가게에 그대로 붙는다 — "정부가 검증한 가격"이 남의 것이 된다.
+//     · 잡는 법: 저장 때 적어 둔 name과 지금 상호를 대조한다 (B8과 같은 방식).
+//     · 고치는 법: id를 재사용하지 않는다. 해당 항목을 badges-data에서 지우고 다시 대조한다.
+{
+  let badges = {};
+  try {
+    badges = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "badges-data.json"), "utf8"));
+  } catch { /* 파일이 없으면 검사 안 함 */ }
+  const squeeze = (s) => String(s || "").replace(/\s+/g, "");
+  add(blocking, "B11", "id에 붙은 공공 배지가 다른 가게 것이다 (id를 재사용했다)",
+    scope.filter((r) => {
+      const b = badges[String(r.id)];
+      return b && b.name && squeeze(b.name) !== squeeze(r.name);
+    }).map((r) => `${r.id} ${r.region} ${r.name} ← 배지는 "${badges[String(r.id)].name}" 것`));
+}
+
 // W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
 //     사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만,
 //                  가격 등 위치는 변동이 크니."

@@ -2128,6 +2128,9 @@ const AWARD_DEFS = {
   michelin_bib: { emoji: "🍽️", bg: "#C0392B", ko: "미쉐린 빕구르망", en: "Michelin Bib Gourmand", ja: "ミシュラン ビブグルマン", zh: "米其林必比登", zhTW: "米其林必比登", es: "Bib Gourmand Michelin", fr: "Bib Gourmand Michelin", de: "Michelin Bib Gourmand", vi: "Bib Gourmand Michelin", th: "บิบ กูร์มองด์", ru: "Bib Gourmand", id: "Bib Gourmand" },
   bluribbon: { emoji: "🎗️", bg: "#2E5FBF", ko: "블루리본", en: "Blue Ribbon", ja: "ブルーリボン", zh: "蓝丝带", zhTW: "藍絲帶", es: "Blue Ribbon", fr: "Blue Ribbon", de: "Blue Ribbon", vi: "Blue Ribbon", th: "บลูริบบอน", ru: "Blue Ribbon", id: "Blue Ribbon" },
   baengnyeon: { emoji: "🏅", bg: "#B8860B", ko: "백년가게", en: "Centennial Store (gov't-certified)", ja: "百年の店(政府認定)", zh: "百年老店(政府认证)", zhTW: "百年老店(政府認證)", es: "Tienda centenaria (oficial)", fr: "Boutique centenaire (officiel)", de: "Hundertjähriger Laden", vi: "Cửa hàng trăm năm (chứng nhận)", th: "ร้านร้อยปี (รับรองรัฐ)", ru: "Столетний магазин (гос.)", id: "Toko Seabad (resmi)" },
+  // 💰 착한가격업소(행정안전부) — 지자체가 **가격을 검증**한 유일한 공공 인증. 값 정확도에
+  //    여러 번 데인 이 앱에는 급이 다른 신호다. fetch-public-badges.mjs가 명단과 대조해 붙인다.
+  goodprice: { emoji: "💰", bg: "#1E7A46", ko: "착한가격업소 (정부 인증)", en: "Fair Price Shop (gov't-certified)", ja: "良心価格店(政府認定)", zh: "良心价格店(政府认证)", zhTW: "良心價格店(政府認證)", es: "Precio justo (oficial)", fr: "Prix honnête (officiel)", de: "Fairer-Preis-Laden (amtlich)", vi: "Quán giá tốt (chứng nhận)", th: "ร้านราคาย่อมเยา (รับรองรัฐ)", ru: "Честные цены (гос.)", id: "Harga Wajar (resmi)" },
   // 🎬 넷플릭스 음식 다큐 출연 (삼겹살 랩소디 / 맛의 나라 시리즈 / 미친맛집 등).
   //    ⚠️ 등급(레드·그린·블랙)과는 별개인 '표시용' 배지다. 외국인 관광객이 이미 본 프로그램일 확률이
   //    높아 설득력이 크지만, 넷플릭스는 공개 검색 API가 없어 **손으로 확인한 곳만** 붙인다.

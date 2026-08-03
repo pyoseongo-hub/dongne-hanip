@@ -19,6 +19,7 @@ import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-sto
 import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
+import { loadBadgesData, getBadgeAwards } from "./badges-store.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
 import { CATEGORY_ROWS, localityWords } from "../scripts/lib/app-consts.mjs";
@@ -48,6 +49,7 @@ try {
 loadBlogData(); // 미리 세어 둔 블로그 언급 수 (없으면 빈 채로 시작 — 앱은 정상 동작)
 loadPhotosData();
 loadGalleryData();
+loadBadgesData(); // 공공 인증 배지(백년가게·착한가격업소) — seed의 손 확인 awards와 응답에서 합친다
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
 const YOUTUBE_LIVE = process.env.YOUTUBE_LIVE === "1";
@@ -283,6 +285,13 @@ async function enrichRestaurant(seed) {
   const photo = getPhotoData(seed.id);
   return {
     ...rest,
+    // 🏅 인증 배지: seed의 손 확인(awards) + 공공 명단 자동 대조(badges-data.json)를 합친다.
+    //    자동 쪽은 fetch-public-badges.mjs가 이름+지역 대조를 통과시킨 것만 적는다.
+    ...(() => {
+      const auto = getBadgeAwards(seed.id);
+      if (!auto.length) return {};
+      return { awards: [...new Set([...(rest.awards || []), ...auto])] };
+    })(),
     // 📷 카드 이미지 우선순위 (2026-08-03 사용자 결정: "① 공공 음식 사진, ①이 없으면 ② 유튜브 썸네일"):
     //   ⓐ 사장님 제공(manual)·사람이 고른(curated)·공공 TourAPI(source:"tour") 사진 — 음식이 보이는 사진
     //   ⓑ 검증된 유튜브 썸네일 — 먹방 장면이라 음식이 크게 나온다
