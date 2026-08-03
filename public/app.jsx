@@ -4611,17 +4611,21 @@ function App() {
     return CATEGORY_ROWS.map((row) => row.filter((k) => k === "all" || ok.has(k))).filter((row) => row.length > 0);
   }, [meta]);
   // 🪗 **sticky 다이어트** (2026-08-03 사용자 승인, 쿠팡이츠 방식).
-  //    아이콘 3줄이 sticky로 남으니 스크롤해도 화면 절반이 카테고리였다(가게 2곳만 보임).
-  //    스크롤을 내리면 아이콘 3줄을 **글자 칩 한 줄**로 접고, 맨 위로 오면 다시 펼친다.
-  //    문턱을 두 개(140/60) 두는 이유: 하나면 경계에서 접혔다 펴졌다 덜덜거린다.
+  //    아이콘 3줄은 sticky가 아니라 **로고·검색과 함께 자연스럽게 밀려 올라간다.**
+  //    sticky에는 필터 줄만 남고, 실제로 위에 붙는 순간 글자 칩 한 줄이 나타난다.
+  //    ⚠️ 처음엔 아이콘 줄 자체를 sticky 안에서 칩과 갈아 끼웠는데, 붙은 블록의 키가
+  //       250px씩 출렁여 브라우저 **스크롤 앵커링과 되먹임**을 일으켜 위로 굴릴 때
+  //       덜덜 떨렸다(사용자 제보). 키가 출렁이는 구조 자체를 없앤 것이 이 판이다.
   const scrollTubeRef = React.useRef(null);
   const stickyRef = React.useRef(null);
   const [catCollapsed, setCatCollapsed] = useState(false);
   const onTubeScroll = () => {
-    const el = scrollTubeRef.current;
-    if (!el) return;
+    const el = scrollTubeRef.current, st = stickyRef.current;
+    if (!el || !st) return;
+    const pin = st.offsetTop; // sticky가 붙기 시작하는 지점(아이콘 줄이 다 밀려난 곳)
     const y = el.scrollTop;
-    setCatCollapsed((p) => (p ? y > 60 : y > 140));
+    // 나타날 때와 사라질 때 문턱을 벌려(42px) 경계에서 껌뻑이지 않게 한다
+    setCatCollapsed((p) => (p ? y > pin - 44 : y >= pin - 2));
   };
   // 접힌 칩 줄에서 지금 고른 갈래가 보이게 가운데로 굴려 준다 (동네 칩과 같은 방식)
   useEffect(() => {
@@ -4696,7 +4700,9 @@ function App() {
               (카테고리 줄은 이 앱의 주 이동 수단이라 남긴다 — HANDOFF §다음 회차 몫)
           CSS만으로 된다(JS 스크롤 감시 없음). 상세·시트는 프레임에 absolute로 뜨는
           형제라 이 구조와 무관하다. */}
-      <div ref={scrollTubeRef} onScroll={onTubeScroll} className="relative overflow-y-auto" style={{ flex: 1, minHeight: 0, background: COLORS.paper }}>
+      {/* overflowAnchor none: sticky 안 내용이 나타나고 사라질 때 브라우저가 스크롤을
+          멋대로 보정(앵커링)하지 않게 한다 — 이 보정이 되먹임 떨림의 공범이었다 */}
+      <div ref={scrollTubeRef} onScroll={onTubeScroll} className="relative overflow-y-auto" style={{ flex: 1, minHeight: 0, background: COLORS.paper, overflowAnchor: "none" }}>
       <div style={{ padding: "20px 18px 0" }}>
         {/* ⚠️ 좁은 화면(320px)에서 버튼이 늘어나면 로고가 0px까지 눌려 사라진다.
             2026-07-26 ℹ️ 버튼을 넣다가 실제로 그렇게 됐다. 두 가지로 막는다:
@@ -4773,9 +4779,7 @@ function App() {
           </div>
         </div>
 
-        {/* 검색 줄. marginBottom 2 + 아래 sticky 블록의 paddingTop 10 = 12 —
-            접히는 헤더로 나누기 전의 줄 간격(12)을 그대로 유지한다. */}
-        <div className="flex items-center" style={{ gap: 8, marginBottom: 2, background: COLORS.soft, borderRadius: 999, padding: "9px 14px", border: `1px solid ${COLORS.border}` }}>
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 12, background: COLORS.soft, borderRadius: 999, padding: "9px 14px", border: `1px solid ${COLORS.border}` }}>
           <span style={{ fontSize: 13, color: COLORS.gray }}>⌕</span>
           <input
             value={query}
@@ -4787,12 +4791,6 @@ function App() {
             <button onClick={() => setQuery("")} style={{ background: "transparent", border: "none", color: COLORS.gray, fontSize: 13 }}>✕</button>
           )}
         </div>
-      </div>
-
-      {/* ⬇️ 여기부터가 sticky — 로고·검색이 밀려 올라간 뒤에도 위에 붙어 남는 부분.
-          배경을 꼭 칠해야 한다(투명이면 목록이 뒤로 비쳐 보인다). zIndex는 카드보다
-          위, 시트(30)·지역 시트(40)보다는 아래. */}
-      <div ref={stickyRef} style={{ position: "sticky", top: 0, zIndex: 10, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "10px 18px 14px" }}>
 
         {/* 음식/디저트/테마 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다.
             탭이 많아 가로로 스크롤된다. */}
@@ -4805,23 +4803,7 @@ function App() {
             줄은 그대로 옆으로 스크롤한다(사용자 결정). 칸이 커진 만큼 덜 보일 뿐이다. */}
         {/* 쿠팡이츠 벤치마킹(사용자 요청): 작은 사진 + 아래 잔잔한 이름. 테두리 상자 없이
             사진만 살짝 둥글게 — 선택된 것만 가는 링과 빨간 글씨로 표시. 1줄=메뉴, 2줄=테마 */}
-        {/* 🪗 접혔을 때: 아이콘 3줄 대신 글자 칩 한 줄 (지금 고른 갈래는 검은 칩) */}
-        {catCollapsed ? (
-          <ScrollRow style={{ marginBottom: 10 }}>
-            {[...new Set(visibleCategoryRows.flat())].map((key) => (
-              <button
-                key={key}
-                id={"cat-chip-" + key}
-                onClick={() => setCategory(key)}
-                className="shrink-0"
-                style={{ borderRadius: 999, padding: "6px 13px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", background: category === key ? COLORS.ink : "transparent", color: category === key ? COLORS.paper : COLORS.gray, border: `1px solid ${category === key ? COLORS.ink : COLORS.border}` }}
-              >
-                {key === "recommend" ? "⭐ " : ""}{categoryLabel(key, lang)}
-              </button>
-            ))}
-          </ScrollRow>
-        ) : (
-        <div style={{ marginBottom: 10, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ marginBottom: 4, display: "flex", flexDirection: "column", gap: 10 }}>
           {visibleCategoryRows.map((row, ri) => (
             <ScrollRow key={ri}>
               {row.map((key) => {
@@ -4879,6 +4861,28 @@ function App() {
             </ScrollRow>
           ))}
         </div>
+      </div>
+
+      {/* ⬇️ 여기부터가 sticky — 로고·검색·아이콘 3줄이 다 밀려 올라간 뒤에도 위에 붙는 부분.
+          🪗 실제로 붙는 순간(스크롤이 offsetTop을 지남)에만 칩 줄이 나타난다.
+          배경을 꼭 칠해야 한다(투명이면 목록이 뒤로 비쳐 보인다). zIndex는 카드보다
+          위, 시트(30)·지역 시트(40)보다는 아래. */}
+      <div ref={stickyRef} style={{ position: "sticky", top: 0, zIndex: 10, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "10px 18px 14px" }}>
+        {/* 🪗 접힌 칩 줄 — 아이콘 3줄이 화면 밖으로 나간 뒤의 빠른 갈래 전환용 */}
+        {catCollapsed && (
+          <ScrollRow style={{ marginBottom: 10 }}>
+            {[...new Set(visibleCategoryRows.flat())].map((key) => (
+              <button
+                key={key}
+                id={"cat-chip-" + key}
+                onClick={() => setCategory(key)}
+                className="shrink-0"
+                style={{ borderRadius: 999, padding: "6px 13px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", background: category === key ? COLORS.ink : "transparent", color: category === key ? COLORS.paper : COLORS.gray, border: `1px solid ${category === key ? COLORS.ink : COLORS.border}` }}
+              >
+                {key === "recommend" ? "⭐ " : ""}{categoryLabel(key, lang)}
+              </button>
+            ))}
+          </ScrollRow>
         )}
 
         {/* 지역 선택(📍+⟳)과 인기순 정렬을 한 줄로 정돈 — 왼쪽·오른쪽으로 나눠 배치해
