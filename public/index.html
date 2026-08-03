@@ -111,6 +111,22 @@
      의도된 디자인 — 사용자 확인) 아이콘 칸에만 옅은 받침을 깔아 살린다.
      받침은 모든 칸에 똑같이 — 일부만 깔면 줄이 얼룩덜룩해 보인다. 라이트 모드는 투명 그대로. */
   html[data-theme="dark"] .cat-icon-box { background: rgba(255,255,255,0.09); }
+  /* ✈️ 도착 안내 첫 방문 유도 (2026-08-03) — 버튼 둘레로 붉은 파동이 은은하게 퍼진다.
+     깜빡임(점멸)은 눈에 피로해서 안 쓴다. 한 번 누르면 클래스가 빠져 멈춘다. */
+  @keyframes arrival-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(230,60,40,0.45); }
+    70% { box-shadow: 0 0 0 9px rgba(230,60,40,0); }
+    100% { box-shadow: 0 0 0 0 rgba(230,60,40,0); }
+  }
+  .arrival-attn { animation: arrival-pulse 1.8s ease-out infinite; }
+  /* 말풍선이 살짝 위아래로 까딱여 시선을 끈다 */
+  @keyframes bubble-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  .arrival-bubble { animation: bubble-bob 1.6s ease-in-out infinite; }
+  .arrival-bubble::before {
+    content: ""; position: absolute; top: -5px; right: 22px;
+    border-left: 5px solid transparent; border-right: 5px solid transparent;
+    border-bottom: 6px solid var(--ink);
+  }
   /* 💀 스켈레톤 로딩(2026-08-03) — 목록을 기다리는 동안 회색 카드 뼈대가 은은하게 흐른다.
      색은 테마 변수(--soft/--border)를 쓰므로 라이트·다크 모두 자연스럽다. */
   @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
