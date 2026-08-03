@@ -3003,3 +3003,18 @@ sticky에는 필터 줄만 남고, 실제로 붙는 순간(offsetTop 통과)에�
   `scripts/check-guide-links.mjs`가 생존을 점검하고 **매달 1일 Actions**(check-guide-links.yml)가
   돌린다. 죽으면 워크플로가 실패로 표시 → GUIDE_OFFICIAL_LINKS에서 새 공식 주소로 교체.
 - ⚠️ 이 컨테이너는 프록시가 외부를 막아(전부 403) 로컬 점검이 안 된다 — Actions에서 돌 것.
+
+## ⑪ 길찾기 목적지 확정 — 좌표 파이프라인 (2026-08-03 밤, 사용자 지시)
+
+문제: 길찾기(nmap://route)가 dname(이름)만 실어서 네이버 앱이 **도착지 입력 화면**을
+띄웠다 — 손님이 목적지를 직접 골라야 했다. seed에 좌표가 없어서다(후보 파일도 안 남김).
+
+만든 것:
+- `scripts/fetch-coords.mjs` — 네이버 지역검색(mapx/mapy, WGS84×1e7)으로 곳당 1회 채움.
+  **상호(NFC 정규화) + 주소에 동네 낱말** 둘 다 맞아야 저장 — 틀린 좌표는 빈 칸보다
+  나쁘다(손님을 엉뚱한 곳으로 데려간다). 불일치는 건너뛴다.
+- `server/coords-data.json` + coords-store — 응답에 lat/lng 실림. /api/health coordsStored.
+- app.jsx openNaverMap — 좌표 있으면 `dlat/dlng`로 목적지 확정, 웹 예비도 길찾기 화면으로.
+  좌표 없으면 예전(이름) 방식 그대로.
+- Actions **Fetch coords** — max_calls(기본 3,000)·city 입력. ⚠️ 지역검색도 하루 25,000회
+  공용 한도를 쓴다 — 발굴 회차·수원 regrade와 겹치지 않게. 전량은 3,000×4번.

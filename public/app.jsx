@@ -3120,13 +3120,24 @@ function fmtCount(n) {
   return typeof n === "number" ? n.toLocaleString() : n;
 }
 
-function openNaverMap(query, mode) {
+function openNaverMap(query, mode, coords) {
   const enc = encodeURIComponent(query);
+  // 📍 좌표가 있으면 목적지를 **확정해서** 연다 (2026-08-03 사용자 지시 "목적지가 정해지게").
+  //    dname만 주면 네이버 앱이 도착지 입력 화면을 띄워 손님이 직접 골라야 했다.
+  //    dlat/dlng가 붙으면 도착지가 바로 찍힌다. 좌표는 fetch-coords가 상호+동네 대조를
+  //    통과시킨 것만 저장한다 — 틀린 좌표는 손님을 엉뚱한 곳으로 데려간다.
+  const hasCoords = coords && coords.lat && coords.lng;
   const appScheme =
     mode === "route"
-      ? `nmap://route/public?dname=${enc}&appname=com.dongnehanip.app`
+      ? hasCoords
+        ? `nmap://route/public?dlat=${coords.lat}&dlng=${coords.lng}&dname=${enc}&appname=com.dongnehanip.app`
+        : `nmap://route/public?dname=${enc}&appname=com.dongnehanip.app`
       : `nmap://search?query=${enc}&appname=com.dongnehanip.app`;
-  const webFallback = `https://map.naver.com/v5/search/${enc}`;
+  // 웹 예비도 좌표가 있으면 길찾기 화면으로 바로 (없으면 검색 화면)
+  const webFallback =
+    mode === "route" && hasCoords
+      ? `https://map.naver.com/p/directions/-/${coords.lng},${coords.lat},${enc}/-/transit`
+      : `https://map.naver.com/v5/search/${enc}`;
   const start = Date.now();
   window.location.href = appScheme;
   setTimeout(() => {
@@ -4179,7 +4190,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
             </button>
             <button
-              onClick={() => openNaverMap(r.name + " " + r.region, "route")}
+              onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null)}
               className="flex items-center justify-center"
               style={{ flex: 1.3, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
             >
