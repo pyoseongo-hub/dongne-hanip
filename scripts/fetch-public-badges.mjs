@@ -118,14 +118,30 @@ const squeeze = (s) => String(s || "").normalize("NFC").toLowerCase().replace(/\
 let prev = {};
 try { prev = JSON.parse(fs.readFileSync(OUT_FILE, "utf8")); } catch {}
 
-// 동네 낱말을 두 급으로 나눈다 — 주석의 잣대 참고. 시·도 이름은 아예 안 쓴다.
+// 동네 낱말을 두 급으로 나눈다 — 주석의 잣대 참고. 시·도 이름은 넓혀 주는 데는 안 쓰고,
+// **틀린 시·도를 걸러내는 데만** 쓴다 (2차 실측: 서울 중구 가게에 '인천 중구' 업소가 붙었고,
+// 강원 영월 '단종로'가 '종로' 낱말에 걸렸다 — 주소 맨 앞의 시·도가 다르면 볼 것도 없다).
 const regionToGu = new Map();
+const regionToSido = new Map();
 for (const p of REGION_TREE) {
   for (const d of p.districts || []) {
     for (const dong of d.dongs || []) {
-      if (!regionToGu.has(dong)) regionToGu.set(dong, d.name);
+      if (!regionToGu.has(dong)) { regionToGu.set(dong, d.name); regionToSido.set(dong, p.name); }
     }
   }
+}
+// 주소 표기(충청북도)와 REGION_TREE 짧은 이름(충북)이 달라 대응표를 둔다.
+const SIDO_PREFIXES = {
+  서울: ["서울"], 부산: ["부산"], 인천: ["인천"], 대구: ["대구"], 대전: ["대전"], 광주: ["광주"],
+  울산: ["울산"], 세종: ["세종"], 경기: ["경기"], 강원: ["강원"],
+  충북: ["충청북도", "충북"], 충남: ["충청남도", "충남"], 전북: ["전라북도", "전북"],
+  전남: ["전라남도", "전남"], 경북: ["경상북도", "경북"], 경남: ["경상남도", "경남"], 제주: ["제주"],
+};
+function addrSido(addr) {
+  for (const [short, prefixes] of Object.entries(SIDO_PREFIXES)) {
+    if (prefixes.some((p) => addr.startsWith(p))) return short;
+  }
+  return null;
 }
 const wordsOf = (region) => {
   const dong = new Set(), gu = new Set();
@@ -139,7 +155,7 @@ const wordsOf = (region) => {
     add(gu, guName);
     add(gu, String(guName).replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/, ""));
   }
-  return { dong: [...dong], gu: [...gu] };
+  return { dong: [...dong], gu: [...gu], sido: regionToSido.get(region) || null };
 };
 
 const seedPrepared = SEED_RESTAURANTS.filter(Boolean).map((r) => ({
@@ -174,16 +190,24 @@ for (const src of SOURCES) {
   })).filter((e) => e.sq);
 
   let matched = 0, already = 0;
-  for (const { r, sq, dong, gu } of seedPrepared) {
+  for (const { r, sq, dong, gu, sido } of seedPrepared) {
     if (!sq || !gu.length) continue; // 구를 모르는 지역(REGION_TREE 미등록)은 자동 매칭하지 않는다
     const hit = list.find((e) => {
       const exact = e.sq === sq;
       const contains = !exact && (e.sq.includes(sq) || sq.includes(e.sq)) && Math.min(e.sq.length, sq.length) >= 3;
       if (!exact && !contains) return false;
+      // 주소 맨 앞의 시·도가 우리 가게의 시·도와 다르면 볼 것도 없다 (인천 중구 ≠ 서울 중구)
+      const eSido = addrSido(e.addr);
+      if (eSido && sido && eSido !== sido) return false;
       const guOk = gu.some((w) => e.addr.includes(w));
       if (!guOk) return false;
-      // 이름이 완전히 같으면 구까지로 충분, 품음이면 동까지 요구(흔한 낱말 오폭 방지)
-      return exact || dong.some((w) => e.addr.includes(w));
+      // 이름이 완전히 같으면 구까지로 충분, 품음이면 동까지 요구(흔한 낱말 오폭 방지).
+      //   동 낱말은 **구 이름을 지운 주소**에서 찾는다 — '권선동'의 "권선"이 '권선구'에서
+      //   공짜로 맞아 다른 동(호매실동) 업소가 통과한 것을 2차 실측에서 봤다.
+      if (exact) return true;
+      let addrNoGu = e.addr;
+      for (const w of gu) addrNoGu = addrNoGu.split(w).join("");
+      return dong.some((w) => addrNoGu.includes(w));
     });
     if (!hit) continue;
     if (Array.isArray(r.awards) && r.awards.includes(src.key)) { already++; continue; }
