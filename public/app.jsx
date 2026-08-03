@@ -3131,8 +3131,13 @@ function fmtCount(n) {
   return typeof n === "number" ? n.toLocaleString() : n;
 }
 
-function openNaverMap(query, mode, coords) {
+function openNaverMap(query, mode, coords, displayName) {
+  // 🔤 목적지 **표시 이름** (2026-08-03 사용자 지시 "한글을 모르니 최소한 영어 표기로").
+  //    좌표가 있으면 dname은 표시용일 뿐이라 보는 언어의 표기(영어 등)를 쓴다.
+  //    좌표가 없으면 이름으로 '검색'해야 하므로 한글 상호를 그대로 쓴다 — 영어 표기로는
+  //    네이버가 그 가게를 못 찾는다(정확도가 읽기 편함보다 먼저다).
   const enc = encodeURIComponent(query);
+  const encDisplay = encodeURIComponent(displayName || query);
   // 📍 좌표가 있으면 목적지를 **확정해서** 연다 (2026-08-03 사용자 지시 "목적지가 정해지게").
   //    dname만 주면 네이버 앱이 도착지 입력 화면을 띄워 손님이 직접 골라야 했다.
   //    dlat/dlng가 붙으면 도착지가 바로 찍힌다. 좌표는 fetch-coords가 상호+동네 대조를
@@ -3141,13 +3146,13 @@ function openNaverMap(query, mode, coords) {
   const appScheme =
     mode === "route"
       ? hasCoords
-        ? `nmap://route/public?dlat=${coords.lat}&dlng=${coords.lng}&dname=${enc}&appname=com.dongnehanip.app`
+        ? `nmap://route/public?dlat=${coords.lat}&dlng=${coords.lng}&dname=${encDisplay}&appname=com.dongnehanip.app`
         : `nmap://route/public?dname=${enc}&appname=com.dongnehanip.app`
       : `nmap://search?query=${enc}&appname=com.dongnehanip.app`;
   // 웹 예비도 좌표가 있으면 길찾기 화면으로 바로 (없으면 검색 화면)
   const webFallback =
     mode === "route" && hasCoords
-      ? `https://map.naver.com/p/directions/-/${coords.lng},${coords.lat},${enc}/-/transit`
+      ? `https://map.naver.com/p/directions/-/${coords.lng},${coords.lat},${encDisplay}/-/transit`
       : `https://map.naver.com/v5/search/${enc}`;
   const start = Date.now();
   window.location.href = appScheme;
@@ -4201,7 +4206,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
             </button>
             <button
-              onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null)}
+              onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
               className="flex items-center justify-center"
               style={{ flex: 1.3, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
             >
