@@ -44,13 +44,19 @@ const SOURCES = [
   {
     key: "baengnyeon",
     label: "백년가게 (소상공인시장진흥공단)",
-    page: "https://www.data.go.kr/data/15132695/fileData.do",
+    // 15132695는 첨부가 PNG 이미지뿐이었다(4차 실측). 포털 검색에서 찾은 다른 데이터셋을
+    // 앞에 두고 차례로 시도한다 — 15102255(백년가게 현황) · 15117004 · 15132695.
+    pages: [
+      "https://www.data.go.kr/data/15102255/fileData.do",
+      "https://www.data.go.kr/data/15117004/fileData.do",
+      "https://www.data.go.kr/data/15132695/fileData.do",
+    ],
     csvEnv: "BADGE_CSV_BAENGNYEON",
   },
   {
     key: "goodprice",
     label: "착한가격업소 (행정안전부)",
-    page: "https://www.data.go.kr/data/3045247/fileData.do",
+    pages: ["https://www.data.go.kr/data/3045247/fileData.do"],
     csvEnv: "BADGE_CSV_GOODPRICE",
   },
 ];
@@ -114,40 +120,55 @@ async function downloadTable(src) {
     if (!t || !t.rows) throw new Error("파일에 상호/주소 열이 없다 — 열 이름을 보고 pickCol 키워드를 보태 줄 것");
     return t;
   }
-  const pageRes = await fetch(src.page, { signal: AbortSignal.timeout(20000) });
-  if (!pageRes.ok) throw new Error(`상세 페이지 HTTP ${pageRes.status}`);
-  const html = await pageRes.text();
-  // 페이지 안의 첨부파일 내려받기 인자: fn_fileDataDown('FILE_...','1') 또는 atchFileId=FILE_...
-  // ⚠️ 첫 첨부가 표라는 보장이 없다 — 백년가게는 1번 첨부가 PNG 이미지였다(3차 실측).
-  //    페이지의 첨부를 전부 모으고, 같은 묶음의 다른 순번(1~4)까지 표가 나올 때까지 시도한다.
-  const cands = [];
-  for (const m of html.matchAll(/atchFileId=([A-Za-z0-9_]+)[&"'][^>]*?fileDetailSn=(\d+)/g)) cands.push([m[1], m[2]]);
-  for (const m of html.matchAll(/fn_fileDataDown\('([^']+)'\s*,\s*'(\d+)'\)/g)) cands.push([m[1], m[2]]);
-  if (!cands.length) throw new Error("페이지에서 첨부파일 id를 못 찾았다 (포털 구조가 바뀐 듯 — HTML 확인 필요)");
-  for (const sn of ["1", "2", "3", "4"]) cands.push([cands[0][0], sn]);
-  const seen = new Set();
-  for (const [id, sn] of cands) {
-    const key = `${id}:${sn}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const url = `https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=${id}&fileDetailSn=${sn}`;
-    console.log(`  내려받기: ${url}`);
-    let text;
+  for (const page of src.pages) {
+    console.log(`  페이지: ${page}`);
+    let html;
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      text = decodeSmart(Buffer.from(await res.arrayBuffer()));
+      const pageRes = await fetch(page, { signal: AbortSignal.timeout(20000) });
+      if (!pageRes.ok) throw new Error(`HTTP ${pageRes.status}`);
+      html = await pageRes.text();
     } catch (e) {
-      console.log(`  ✗ sn=${sn} 받기 실패: ${e.message} — 다음 첨부`);
+      console.log(`  ✗ 페이지 받기 실패: ${e.message} — 다음 페이지`);
       continue;
     }
-    const t = tableOf(text);
-    if (!t) { console.log(`  ✗ sn=${sn}: 표가 아니다 — 다음 첨부`); continue; }
-    if (!t.rows) {
-      console.log(`  ✗ sn=${sn}: 상호/주소 열 없음 (열: ${t.headers.slice(0, 6).join(" | ").slice(0, 80)}) — 다음 첨부`);
-      continue;
+    // 페이지 안의 첨부파일 내려받기 인자. 포털에 두 세대가 섞여 있다:
+    //   · 옛 방식 — atchFileId=FILE_... / fn_fileDataDown('FILE_...','1')
+    //   · 새 방식 — fn_fileDataDown('15102255','uddi:...', ...) → selectFileDataDownload.do
+    // ⚠️ 첫 첨부가 표라는 보장이 없다 — 15132695는 1번 첨부가 PNG 이미지였다(3차 실측).
+    //    후보를 전부 모으고 표가 나올 때까지 차례로 시도한다.
+    const cands = [];
+    for (const m of html.matchAll(/fn_fileDataDown\(\s*'(\d+)'\s*,\s*'(uddi:[^']+)'/g))
+      cands.push([`https://www.data.go.kr/tcs/dss/selectFileDataDownload.do?publicDataPk=${m[1]}&publicDataDetailPk=${encodeURIComponent(m[2])}`, `uddi(${m[1]})`]);
+    const legacy = [];
+    for (const m of html.matchAll(/atchFileId=([A-Za-z0-9_]+)[&"'][^>]*?fileDetailSn=(\d+)/g)) legacy.push([m[1], m[2]]);
+    for (const m of html.matchAll(/fn_fileDataDown\('(FILE_[^']+)'\s*,\s*'(\d+)'\)/g)) legacy.push([m[1], m[2]]);
+    if (legacy.length) for (const sn of ["1", "2", "3", "4"]) legacy.push([legacy[0][0], sn]);
+    for (const [id, sn] of legacy)
+      cands.push([`https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=${id}&fileDetailSn=${sn}`, `sn=${sn}`]);
+    if (!cands.length) { console.log("  ✗ 첨부파일 id를 못 찾았다 — 다음 페이지"); continue; }
+    const seen = new Set();
+    for (const [url, tag] of cands) {
+      if (seen.has(url)) continue;
+      seen.add(url);
+      console.log(`  내려받기: ${url}`);
+      let text;
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        text = decodeSmart(Buffer.from(await res.arrayBuffer()));
+      } catch (e) {
+        console.log(`  ✗ ${tag} 받기 실패: ${e.message} — 다음 첨부`);
+        continue;
+      }
+      const t = tableOf(text);
+      if (!t) { console.log(`  ✗ ${tag}: 표가 아니다 — 다음 첨부`); continue; }
+      if (!t.rows) {
+        console.log(`  ✗ ${tag}: 상호/주소 열 없음 (열: ${t.headers.slice(0, 6).join(" | ").slice(0, 80)}) — 다음 첨부`);
+        continue;
+      }
+      return t;
     }
-    return t;
+    console.log("  ✗ 이 페이지에는 쓸 수 있는 첨부가 없다 — 다음 페이지");
   }
   throw new Error("쓸 수 있는 첨부(상호·주소 열이 있는 표)를 못 찾았다 — 포털 첨부 구성을 확인할 것");
 }
