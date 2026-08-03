@@ -2192,6 +2192,12 @@ const GUIDE_OFFICIAL_LINKS = [
       label: { ko: "공항버스 찾기 (공항 공식)", en: "Airport bus search (official)", ja: "空港バス検索(公式)", zh: "机场大巴查询(官方)", zhTW: "機場巴士查詢(官方)" } },
     { icon: "🚕", url: "https://www.airport.kr/ap_en/1515/subview.do", // 인천공항 공식 영문 — 택시 안내
       label: { ko: "택시 안내 (공항 공식)", en: "Taxi guide (official)", ja: "タクシー案内(公式)", zh: "出租车指南(官方)", zhTW: "計程車指南(官方)" } },
+    // 🚉 서울역 환승 안내 — **AREX 공식 채널 영상** (2026-08-03 사용자 제공 캡처·링크).
+    //    같은 영상이 언어판 3개로 올라와 있어 **보는 언어에 맞는 판**을 연다:
+    //    ja=乗り換えガイド(UX9bpU0m2cU) · zh/zhTW=换乘指南(wDA2IHyc3iQ, 사용자 제공) ·
+    //    그 외=Transfer Guide 영어판(6LaMrRYxmfA). 셋 다 공항철도[AREX] 공식 채널이다.
+    { icon: "🚉", urls: { en: "https://www.youtube.com/watch?v=6LaMrRYxmfA", ja: "https://www.youtube.com/watch?v=UX9bpU0m2cU", zh: "https://www.youtube.com/watch?v=wDA2IHyc3iQ", zhTW: "https://www.youtube.com/watch?v=wDA2IHyc3iQ" },
+      label: { ko: "서울역 환승 영상 (AREX 공식)", en: "Seoul Stn. transfer (AREX video)", ja: "ソウル駅乗り換え(AREX公式動画)", zh: "首尔站换乘(AREX官方视频)", zhTW: "首爾站轉乘(AREX官方影片)" } },
   ],
   // 1 교통카드 (T-money)
   [
@@ -2216,9 +2222,13 @@ const GUIDE_OFFICIAL_LINKS = [
       label: { ko: "파파고 (네이버 공식)", en: "Papago (Naver official)", ja: "Papago(NAVER公式)", zh: "Papago(Naver官方)", zhTW: "Papago(Naver官方)" } },
   ],
 ];
-// 카드 라벨을 보는 언어로 고른다. 없으면 영어. (연결되는 페이지는 전부 영어를 지원한다)
+// 카드 라벨·링크를 보는 언어로 고른다. 없으면 영어.
+// urls(언어판이 여럿인 영상)가 있으면 그 언어판을, 아니면 url 하나를 그대로 쓴다.
 function guideTopicText(t, lang) {
-  return { label: t.label[lang] || t.label.en };
+  return {
+    label: t.label[lang] || t.label.en,
+    url: t.urls ? (t.urls[lang] || t.urls.en) : t.url,
+  };
 }
 
 // 가격 기준 시점 안내 — 요금·가격이 바뀌어도 오해가 없도록 (2026-07-22 점검 반영)
@@ -3345,11 +3355,11 @@ function GuideSection({ section, lang, defaultOpen, videoTopics, extraDetails })
               <p style={{ margin: "0 0 7px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.gray }}>▶ {videoLabel(lang)}</p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {videoTopics.map((t, i) => {
-                  const { label } = guideTopicText(t, lang);
+                  const { label, url } = guideTopicText(t, lang);
                   return (
                     <a
                       key={i}
-                      href={t.url}
+                      href={url}
                       target="_blank" rel="noopener noreferrer"
                       className="flex items-center"
                       style={{ gap: 8, borderRadius: 13, padding: "9px 11px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
