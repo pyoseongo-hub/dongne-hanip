@@ -4834,7 +4834,9 @@ function App() {
                     className="shrink-0 flex flex-col items-center"
                     style={{ minWidth: 82, gap: 5, background: "transparent", border: "none", padding: 0 }}
                   >
-                    <div className="flex items-center justify-center" style={{ width: 64, height: 64, borderRadius: 16, overflow: "hidden", fontSize: 26, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
+                    {/* cat-icon-box: 다크 모드에서만 옅은 받침이 깔린다(index.html) —
+                        검은 배지형 아이콘이 차콜 배경에 묻히는 것을 막는다 */}
+                    <div className="flex items-center justify-center cat-icon-box" style={{ width: 64, height: 64, borderRadius: 16, overflow: "hidden", fontSize: 26, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
                       {/* 🏮 '테마' 칸은 **예전 기와지붕 로고**를 쓴다 (2026-07-30 사용자 요청:
                           "로고 전환하고 원래 로고는 테마 자리에").
                           헤더 로고를 가로로 긴 세리프 워드마크로 바꾸면서, 정사각형이던
