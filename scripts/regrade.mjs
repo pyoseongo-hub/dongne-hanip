@@ -271,18 +271,27 @@ for (const r of targets) {
   //    서버가 손님이 올 때마다 네이버를 다시 부르지 않게 하려는 것 — 자세한 이유는
   //    server/blog-store.js 맨 위 주석 참고. 등급이 잠긴 곳도 화면에는 수치가 필요하므로
   //    gradeLocked 건너뛰기보다 **먼저** 저장한다.
-  // 📝 **'상호가 확인된 글'만 골라 링크로 저장한다** (2026-08-02 신설 — 사용자 지시).
+  // 📝 **'상호+지역이 확인된 글'만 골라 링크로 저장한다** (2026-08-02 신설, 08-03 지역 검사 추가).
   //   그동안 앱의 "블로그 후기"는 검색어를 네이버에 던지는 링크뿐이었다. 네이버가 낱말을
   //   쪼개(OR) 남의 가게 글을 보여줬다 — 가능동 화로구이 고기명가에서 광주·수원 글이 떴다.
-  //   이제 표본 25건 중에서 ① 제목·본문에 상호가 실제로 나오고(mentionsName — 언급 수 검사와
-  //   같은 잣대) ② 협찬 표시가 없고(isSponsoredPost — 초심 1번: 광고를 걸러낸 언급만이 무기다)
-  //   ③ 수치를 못 믿는 곳(countUnreliable)이 아닐 때만, 최신순 5건을 골라 담는다.
+  //   표본 25건 중에서 ① 제목·본문에 상호가 실제로 나오고(mentionsName — 언급 수 검사와
+  //   같은 잣대) ② **제목·본문에 지역(동·구·시)도 나오고** — 상호만 보면 부산의 동명이인
+  //   가게나 같은 브랜드 다른 지점 글이 낀다(사용자 지시 2026-08-03: "잘못된 가게 링크 없게").
+  //   유튜브 titleMentions가 지역을 요구하는 것과 같은 잣대다.
+  //   ③ 협찬 표시가 없고(isSponsoredPost — 초심 1번: 광고를 걸러낸 언급만이 무기다)
+  //   ④ 수치를 못 믿는 곳(countUnreliable)이 아닐 때만, 최신순 5건을 골라 담는다.
   //   서버가 이걸 sources(type: "blog")로 내려보내 카드식 링크로 뜬다. 없으면 안 뜬다 —
   //   빈 칸이 틀린 정보보다 낫다.
+  const localityFlat = localityWords(r.region).map((w) => String(w).normalize("NFC").toLowerCase().replace(/\s+/g, ""));
+  const mentionsLocality = (it) => {
+    const flat = clean(`${it.title} ${it.description}`).replace(/\s+/g, "");
+    return localityFlat.some((w) => w && flat.includes(w));
+  };
   const posts = countUnreliable
     ? []
     : sample
         .filter(mentionsName)
+        .filter(mentionsLocality)
         .filter((it) => !isSponsoredPost(it))
         .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
         .slice(0, 5)
