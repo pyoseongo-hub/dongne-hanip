@@ -27643,7 +27643,7 @@ export const SEED_RESTAURANTS = [
     summaryEn: "A grilled pork belly spot in Gwonseon-dong.",
     summaryVi: "Một nhà hàng thịt ba chỉ nướng ở Gwonseon-dong.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1944, grade: "black", region: "영동(수원)", category: "food", name: "장터집", nameEn: "Jangteojip", nameJa: "Jangteojip", nameZh: "Jangteojip",
+  { id: 1944, grade: "red", region: "영동(수원)", category: "food", name: "장터집", nameEn: "Jangteojip", nameJa: "Jangteojip", nameZh: "Jangteojip",
     cuisine: "국수", cuisineEn: "Guksu (Korean noodles)", cuisineJa: "Noodles", cuisineZh: "Noodles", image: "/img/jangteojip?e=🍜",
     summary: "영동에 있는 국수 집.",
     summaryEn: "A noodles spot in Yeong-dong (Suwon).",
