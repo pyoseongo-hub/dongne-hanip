@@ -84,26 +84,6 @@ function parseCsv(text) {
   return rows;
 }
 
-async function downloadCsv(src) {
-  if (process.env[src.csvEnv]) {
-    console.log(`  (${src.csvEnv} 파일 사용: ${process.env[src.csvEnv]})`);
-    return decodeSmart(fs.readFileSync(process.env[src.csvEnv]));
-  }
-  const pageRes = await fetch(src.page, { signal: AbortSignal.timeout(20000) });
-  if (!pageRes.ok) throw new Error(`상세 페이지 HTTP ${pageRes.status}`);
-  const html = await pageRes.text();
-  // 페이지 안의 첨부파일 내려받기 인자: fn_fileDataDown('FILE_...','1') 또는 atchFileId=FILE_...
-  const m =
-    html.match(/atchFileId=([A-Za-z0-9_]+)[&"'][^>]*?fileDetailSn=(\d+)/) ||
-    html.match(/fn_fileDataDown\('([^']+)'\s*,\s*'(\d+)'\)/);
-  if (!m) throw new Error("페이지에서 첨부파일 id를 못 찾았다 (포털 구조가 바뀐 듯 — HTML 확인 필요)");
-  const url = `https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=${m[1]}&fileDetailSn=${m[2]}`;
-  console.log(`  내려받기: ${url}`);
-  const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
-  if (!res.ok) throw new Error(`CSV 내려받기 HTTP ${res.status}`);
-  return decodeSmart(Buffer.from(await res.arrayBuffer()));
-}
-
 // 열 이름으로 상호·주소 칸을 찾는다. 명단마다 이름이 달라 키워드로 고른다.
 function pickCol(headers, keywords) {
   for (const kw of keywords) {
@@ -111,6 +91,65 @@ function pickCol(headers, keywords) {
     if (i >= 0) return i;
   }
   return -1;
+}
+
+const NAME_KEYWORDS = ["업소명", "상호", "가게명", "점포명", "업체명"];
+const ADDR_KEYWORDS = ["도로명주소", "소재지", "주소", "지번"];
+
+// 받은 것이 상호·주소 열이 있는 표인지 판정한다. 아니면 null (PNG·안내문 등).
+function tableOf(text) {
+  const rows = parseCsv(text);
+  if (rows.length < 2) return null;
+  const headers = rows[0].map((h) => String(h).trim());
+  const nameCol = pickCol(headers, NAME_KEYWORDS);
+  const addrCol = pickCol(headers, ADDR_KEYWORDS);
+  if (nameCol < 0 || addrCol < 0) return { headers };
+  return { rows, headers, nameCol, addrCol };
+}
+
+async function downloadTable(src) {
+  if (process.env[src.csvEnv]) {
+    console.log(`  (${src.csvEnv} 파일 사용: ${process.env[src.csvEnv]})`);
+    const t = tableOf(decodeSmart(fs.readFileSync(process.env[src.csvEnv])));
+    if (!t || !t.rows) throw new Error("파일에 상호/주소 열이 없다 — 열 이름을 보고 pickCol 키워드를 보태 줄 것");
+    return t;
+  }
+  const pageRes = await fetch(src.page, { signal: AbortSignal.timeout(20000) });
+  if (!pageRes.ok) throw new Error(`상세 페이지 HTTP ${pageRes.status}`);
+  const html = await pageRes.text();
+  // 페이지 안의 첨부파일 내려받기 인자: fn_fileDataDown('FILE_...','1') 또는 atchFileId=FILE_...
+  // ⚠️ 첫 첨부가 표라는 보장이 없다 — 백년가게는 1번 첨부가 PNG 이미지였다(3차 실측).
+  //    페이지의 첨부를 전부 모으고, 같은 묶음의 다른 순번(1~4)까지 표가 나올 때까지 시도한다.
+  const cands = [];
+  for (const m of html.matchAll(/atchFileId=([A-Za-z0-9_]+)[&"'][^>]*?fileDetailSn=(\d+)/g)) cands.push([m[1], m[2]]);
+  for (const m of html.matchAll(/fn_fileDataDown\('([^']+)'\s*,\s*'(\d+)'\)/g)) cands.push([m[1], m[2]]);
+  if (!cands.length) throw new Error("페이지에서 첨부파일 id를 못 찾았다 (포털 구조가 바뀐 듯 — HTML 확인 필요)");
+  for (const sn of ["1", "2", "3", "4"]) cands.push([cands[0][0], sn]);
+  const seen = new Set();
+  for (const [id, sn] of cands) {
+    const key = `${id}:${sn}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const url = `https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId=${id}&fileDetailSn=${sn}`;
+    console.log(`  내려받기: ${url}`);
+    let text;
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      text = decodeSmart(Buffer.from(await res.arrayBuffer()));
+    } catch (e) {
+      console.log(`  ✗ sn=${sn} 받기 실패: ${e.message} — 다음 첨부`);
+      continue;
+    }
+    const t = tableOf(text);
+    if (!t) { console.log(`  ✗ sn=${sn}: 표가 아니다 — 다음 첨부`); continue; }
+    if (!t.rows) {
+      console.log(`  ✗ sn=${sn}: 상호/주소 열 없음 (열: ${t.headers.slice(0, 6).join(" | ").slice(0, 80)}) — 다음 첨부`);
+      continue;
+    }
+    return t;
+  }
+  throw new Error("쓸 수 있는 첨부(상호·주소 열이 있는 표)를 못 찾았다 — 포털 첨부 구성을 확인할 것");
 }
 
 const squeeze = (s) => String(s || "").normalize("NFC").toLowerCase().replace(/\(.*?\)/g, "").replace(/[\s·.,'"\-]/g, "");
@@ -130,12 +169,14 @@ for (const p of REGION_TREE) {
     }
   }
 }
-// 주소 표기(충청북도)와 REGION_TREE 짧은 이름(충북)이 달라 대응표를 둔다.
+// 주소 표기(충청북도·전북특별자치도)와 다를 수 있어 대응표를 둔다.
+// ⚠️ 열쇠는 REGION_TREE 최상위 이름 그대로 — 3차 실측에서 짧은 이름(경기)으로 적었다가
+//    "경기 !== 경기도"로 경기도·지방 정상 매칭 39곳이 전부 탈락했다. 비교 상대와 같은 표기를 쓸 것.
 const SIDO_PREFIXES = {
   서울: ["서울"], 부산: ["부산"], 인천: ["인천"], 대구: ["대구"], 대전: ["대전"], 광주: ["광주"],
-  울산: ["울산"], 세종: ["세종"], 경기: ["경기"], 강원: ["강원"],
-  충북: ["충청북도", "충북"], 충남: ["충청남도", "충남"], 전북: ["전라북도", "전북"],
-  전남: ["전라남도", "전남"], 경북: ["경상북도", "경북"], 경남: ["경상남도", "경남"], 제주: ["제주"],
+  울산: ["울산"], 세종: ["세종"], 경기도: ["경기"], 강원도: ["강원"],
+  충청북도: ["충청북도", "충북"], 충청남도: ["충청남도", "충남"], 전라북도: ["전라북도", "전북"],
+  전라남도: ["전라남도", "전남"], 경상북도: ["경상북도", "경북"], 경상남도: ["경상남도", "경남"], 제주도: ["제주"],
 };
 function addrSido(addr) {
   for (const [short, prefixes] of Object.entries(SIDO_PREFIXES)) {
@@ -151,11 +192,17 @@ const wordsOf = (region) => {
   add(dong, bare.replace(/\d+가$/, ""));
   add(dong, bare.replace(/동$/, ""));
   const guName = regionToGu.get(region);
+  let isDistrict = false;
   if (guName) {
+    const guBare = String(guName).replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/, "");
     add(gu, guName);
-    add(gu, String(guName).replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/, ""));
+    add(gu, guBare);
+    // 지역명 자체가 시·군인 곳(강화·여수·제주시…)은 동 낱말이 곧 구 낱말이라
+    // '구 이름을 지운 주소'에서 동을 찾으면 남는 게 없다 — 구 일치로 충분하다고 표시해 둔다.
+    // (권선동은 bare가 "권선동"이라 guBare "권선"과 달라 여기 안 걸린다 — 동 요구 유지.)
+    isDistrict = bare === guName || bare === guBare;
   }
-  return { dong: [...dong], gu: [...gu], sido: regionToSido.get(region) || null };
+  return { dong: [...dong], gu: [...gu], sido: regionToSido.get(region) || null, isDistrict };
 };
 
 const seedPrepared = SEED_RESTAURANTS.filter(Boolean).map((r) => ({
@@ -167,21 +214,13 @@ const seedPrepared = SEED_RESTAURANTS.filter(Boolean).map((r) => ({
 let totalNew = 0;
 for (const src of SOURCES) {
   console.log(`\n📥 ${src.label}`);
-  let text;
-  try { text = await downloadCsv(src); } catch (e) {
+  let table;
+  try { table = await downloadTable(src); } catch (e) {
     console.error(`  ✗ 받기 실패: ${e.message}`);
     continue;
   }
-  const rows = parseCsv(text);
-  if (rows.length < 2) { console.error("  ✗ 행이 없다 — 원문 앞부분:", text.slice(0, 200)); continue; }
-  const headers = rows[0].map((h) => String(h).trim());
+  const { rows, headers, nameCol, addrCol } = table;
   console.log(`  ${rows.length - 1}행 · 열: ${headers.join(" | ")}`);
-  const nameCol = pickCol(headers, ["업소명", "상호", "가게명", "점포명", "업체명"]);
-  const addrCol = pickCol(headers, ["도로명주소", "소재지", "주소", "지번"]);
-  if (nameCol < 0 || addrCol < 0) {
-    console.error("  ✗ 상호/주소 열을 못 찾았다 — 열 이름을 보고 pickCol 키워드를 보태 줄 것");
-    continue;
-  }
   console.log(`  상호=[${headers[nameCol]}] · 주소=[${headers[addrCol]}]`);
   const list = rows.slice(1).map((row) => ({
     name: String(row[nameCol] || "").trim(),
@@ -190,7 +229,7 @@ for (const src of SOURCES) {
   })).filter((e) => e.sq);
 
   let matched = 0, already = 0;
-  for (const { r, sq, dong, gu, sido } of seedPrepared) {
+  for (const { r, sq, dong, gu, sido, isDistrict } of seedPrepared) {
     if (!sq || !gu.length) continue; // 구를 모르는 지역(REGION_TREE 미등록)은 자동 매칭하지 않는다
     const hit = list.find((e) => {
       const exact = e.sq === sq;
@@ -204,10 +243,20 @@ for (const src of SOURCES) {
       // 이름이 완전히 같으면 구까지로 충분, 품음이면 동까지 요구(흔한 낱말 오폭 방지).
       //   동 낱말은 **구 이름을 지운 주소**에서 찾는다 — '권선동'의 "권선"이 '권선구'에서
       //   공짜로 맞아 다른 동(호매실동) 업소가 통과한 것을 2차 실측에서 봤다.
-      if (exact) return true;
+      if (exact || isDistrict) return true;
       let addrNoGu = e.addr;
       for (const w of gu) addrNoGu = addrNoGu.split(w).join("");
-      return dong.some((w) => addrNoGu.includes(w));
+      // ⚠️ 지운 뒤에도 '권선구'처럼 우리가 구로 안 쓰는 하위 행정구가 남는다 — REGION_TREE의
+      //    수원 구 단위는 '수원시'라 '권선구'는 안 지워지고, "권선"이 거기서 공짜로 맞았다(4차 실측).
+      //    동 낱말 바로 뒤가 구·시·군이면 그 자리는 동 근거로 세지 않는다.
+      return dong.some((w) => {
+        let i = addrNoGu.indexOf(w);
+        while (i >= 0) {
+          if (!"구시군".includes(addrNoGu[i + w.length] || "")) return true;
+          i = addrNoGu.indexOf(w, i + 1);
+        }
+        return false;
+      });
     });
     if (!hit) continue;
     if (Array.isArray(r.awards) && r.awards.includes(src.key)) { already++; continue; }
