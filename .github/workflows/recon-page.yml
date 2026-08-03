@@ -50,17 +50,23 @@ jobs:
           for url in urls:
               print("=" * 90)
               print("📥", url)
-              try:
-                  signal.alarm(45)
-                  req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                  with urllib.request.urlopen(req, timeout=25) as r:
-                      raw = r.read(3_000_000)
-                      print("  status", r.status, "| type", r.headers.get("Content-Type"), "| bytes", len(raw))
-              except Exception as e:
-                  print("  ✗", type(e).__name__, e)
+              raw = None
+              # 대구푸드 하위 페이지는 첫 응답까지 25초를 넘기기도 한다(3차 정찰 전부 timeout).
+              # 40초 + 한 번 재시도, 경보 50초.
+              for attempt in (1, 2):
+                  try:
+                      signal.alarm(50)
+                      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                      with urllib.request.urlopen(req, timeout=40) as r:
+                          raw = r.read(3_000_000)
+                          print("  status", r.status, "| type", r.headers.get("Content-Type"), "| bytes", len(raw))
+                      break
+                  except Exception as e:
+                      print(f"  ✗ ({attempt}차)", type(e).__name__, e)
+                  finally:
+                      signal.alarm(0)
+              if raw is None:
                   continue
-              finally:
-                  signal.alarm(0)
               html = None
               for enc in ("utf-8", "cp949"):
                   try:
