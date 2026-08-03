@@ -2219,12 +2219,21 @@ const GUIDE_OFFICIAL_LINKS = [
     { icon: "💱", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=195350", // 한국관광공사 영문 — 환전·공항 은행
       label: { ko: "환전·은행 안내 (관광공사)", en: "Currency exchange (KTO official)", ja: "両替・銀行案内(観光公社)", zh: "换钱·银行指南(官方)", zhTW: "換錢·銀行指南(官方)" } },
   ],
-  // 4 필수 앱
+  // 4 필수 앱 — **앱마다 공식 페이지 카드** (2026-08-03 사용자 요청 "필수 어플도 전부 링크").
+  //    앱스토어/플레이스토어 링크는 기기마다 갈라져서, 둘 다로 이어지는 공식 페이지를 건다.
   [
-    { icon: "🗺️", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=198570", // 한국관광공사 영문 — 여행 필수 앱
-      label: { ko: "필수 앱 안내 (관광공사)", en: "Helpful apps (KTO official)", ja: "便利アプリ案内(観光公社)", zh: "实用App指南(官方)", zhTW: "實用App指南(官方)" } },
+    { icon: "🗺️", url: "https://map.naver.com", // 네이버 지도 공식 (영어 화면 지원)
+      label: { ko: "네이버 지도 (공식)", en: "Naver Map (official)", ja: "NAVERマップ(公式)", zh: "Naver地图(官方)", zhTW: "Naver地圖(官方)" } },
     { icon: "🈯", url: "https://papago.naver.com", // 네이버 파파고 공식 — 영어 화면 지원
       label: { ko: "파파고 (네이버 공식)", en: "Papago (Naver official)", ja: "Papago(NAVER公式)", zh: "Papago(Naver官方)", zhTW: "Papago(Naver官方)" } },
+    { icon: "🚕", url: "https://www.kakaomobility.com", // 카카오T 운영사(카카오모빌리티) 공식
+      label: { ko: "카카오T (공식)", en: "Kakao T (official)", ja: "Kakao T(公式)", zh: "Kakao T(官方)", zhTW: "Kakao T(官方)" } },
+    { icon: "🛵", url: "https://www.coupangeats.com", // 쿠팡이츠 공식
+      label: { ko: "쿠팡이츠 (공식)", en: "Coupang Eats (official)", ja: "Coupang Eats(公式)", zh: "Coupang Eats(官方)", zhTW: "Coupang Eats(官方)" } },
+    { icon: "🛺", url: "https://www.shuttledelivery.co.kr", // Shuttle(외국인용 배달) 공식 — 영어 화면
+      label: { ko: "Shuttle 배달 (공식)", en: "Shuttle delivery (official)", ja: "Shuttle配達(公式)", zh: "Shuttle外卖(官方)", zhTW: "Shuttle外送(官方)" } },
+    { icon: "📖", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=198570", // 한국관광공사 영문 — 여행 필수 앱 총정리
+      label: { ko: "필수 앱 안내 (관광공사)", en: "Helpful apps (KTO official)", ja: "便利アプリ案内(観光公社)", zh: "实用App指南(官方)", zhTW: "實用App指南(官方)" } },
   ],
 ];
 // 카드 라벨·링크를 보는 언어로 고른다. 없으면 영어.
