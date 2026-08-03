@@ -2173,8 +2173,10 @@ function youtubeSearchUrl(query) { return "https://www.youtube.com/results?searc
 const GUIDE_OFFICIAL_LINKS = [
   // 0 공항 → 시내
   [
-    { icon: "🚆", url: "https://www.airportrailroad.com/", // AREX 운영사(공항철도) 공식 영문 — 예매·시간표
-      label: { ko: "공항철도 AREX 공식", en: "AREX official site", ja: "空港鉄道AREX公式", zh: "机场铁路AREX官网", zhTW: "機場鐵路AREX官網" } },
+    // ⚠️ AREX 운영사 예매 사이트(airportrailroad.com)는 Actions 실측에서 접속이 안 됐다
+    //    (2026-08-03 fetch failed) → 같은 실측에서 200이 확인된 인천공항 공식 페이지로 교체.
+    { icon: "🚆", url: "https://www.airport.kr/ap_en/1499/subview.do", // 인천공항 공식 영문 — 대중교통(공항철도)
+      label: { ko: "공항철도 안내 (공항 공식)", en: "Airport railroad (official)", ja: "空港鉄道案内(公式)", zh: "机场铁路指南(官方)", zhTW: "機場鐵路指南(官方)" } },
     { icon: "🚌", url: "https://www.airport.kr/ap_en/1504/subview.do", // 인천공항 공식 영문 — 버스 노선 찾기
       label: { ko: "공항버스 찾기 (공항 공식)", en: "Airport bus search (official)", ja: "空港バス検索(公式)", zh: "机场大巴查询(官方)", zhTW: "機場巴士查詢(官方)" } },
     { icon: "🚕", url: "https://www.airport.kr/ap_en/1515/subview.do", // 인천공항 공식 영문 — 택시 안내
