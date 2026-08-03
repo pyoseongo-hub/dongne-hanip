@@ -30,11 +30,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_FILE = path.join(__dirname, "..", "server", "photos-data.json");
 const PHOTOS_DIR = path.join(__dirname, "..", "public", "photos");
 
-const KEY = process.env.TOUR_API_KEY;
-if (!KEY) {
+const RAW_KEY = (process.env.TOUR_API_KEY || "").trim();
+if (!RAW_KEY) {
   console.error("TOUR_API_KEY가 없습니다. 공공데이터포털에서 '한국관광공사_국문 관광정보 서비스' 활용신청 후 키를 넘겨 주세요.");
   process.exit(1);
 }
+// 🔑 공공데이터포털 키는 'Encoding(％ 포함)'과 'Decoding' 두 벌이다.
+//    Encoding 키를 encodeURIComponent로 또 감싸면 "등록되지 않은 서비스키"(코드 30)가 난다
+//    (2026-08-03 실측). %가 이미 있으면 그대로, 없으면(Decoding 키) 변환해서 쓴다.
+const KEY_PARAM = RAW_KEY.includes("%") ? RAW_KEY : encodeURIComponent(RAW_KEY);
 
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
@@ -51,7 +55,7 @@ const TOUR_BASE = process.env.TOUR_API_BASE || "https://apis.data.go.kr/B551011/
 async function searchTour(keyword) {
   const url =
     `${TOUR_BASE}/searchKeyword2` +
-    `?serviceKey=${encodeURIComponent(KEY)}&MobileOS=ETC&MobileApp=Kfood&_type=json` +
+    `?serviceKey=${KEY_PARAM}&MobileOS=ETC&MobileApp=Kfood&_type=json` +
     `&numOfRows=10&pageNo=1&arrange=A&contentTypeId=39&keyword=${encodeURIComponent(keyword)}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
   const text = await res.text();
