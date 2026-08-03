@@ -36,6 +36,15 @@ function localityFor(region) {
 
 // 미리 받아 저장해 둔 유튜브 데이터·실제 음식 사진을 서버 시작 시 한 번 읽어 둔다.
 loadYoutubeData();
+// 📷 **사람이(또는 AI가 이미지를 보고) 고른 사진의 명단** (2026-08-03).
+//   photo-decisions.json에 "이 가게는 후보 중 n번 사진"이라고 적혀 있으면 그 사진은
+//   음식 사진을 보고 고른 것이다. 명단에 없는 사진은 구글 '첫 번째 사진'을 자동으로
+//   받은 것 — 대부분 간판·건물 외관이라(사용자가 화면 캡처로 짚음) 카드 우선순위를 낮춘다.
+let curatedPhotoIds = new Set();
+try {
+  const dec = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "photo-decisions.json"), "utf8"));
+  curatedPhotoIds = new Set(Object.keys(dec).filter((k) => dec[k] !== null && dec[k] !== undefined));
+} catch { /* 파일이 없으면 빈 명단 */ }
 loadBlogData(); // 미리 세어 둔 블로그 언급 수 (없으면 빈 채로 시작 — 앱은 정상 동작)
 loadPhotosData();
 loadGalleryData();
@@ -274,7 +283,16 @@ async function enrichRestaurant(seed) {
   const photo = getPhotoData(seed.id);
   return {
     ...rest,
-    image: (photo && photo.photo) || ytThumb || rest.image,
+    // 📷 카드 이미지 우선순위 (2026-08-03 사용자 결정: "① 공공 음식 사진, ①이 없으면 ② 유튜브 썸네일"):
+    //   ⓐ 사장님 제공(manual)·사람이 고른(curated)·공공 TourAPI(source:"tour") 사진 — 음식이 보이는 사진
+    //   ⓑ 검증된 유튜브 썸네일 — 먹방 장면이라 음식이 크게 나온다
+    //   ⓒ 자동으로 받은 구글 첫 장 — 대부분 간판·건물이라 뒤로 미룬다
+    //   ⓓ 픽토그램
+    image: (() => {
+      const good = photo && (photo.manual || photo.source === "tour" || curatedPhotoIds.has(String(seed.id)));
+      if (good) return photo.photo;
+      return ytThumb || (photo && photo.photo) || rest.image;
+    })(),
     photoAttribution: photo && photo.authorName ? { name: photo.authorName, uri: photo.authorUri } : null,
     gallery: getGalleryPhotos(seed.id), // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
