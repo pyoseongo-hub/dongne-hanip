@@ -2140,6 +2140,14 @@ const AWARD_DEFS = {
 };
 function awardLabel(key, lang) { const d = AWARD_DEFS[key]; return d ? (d[lang] || d.en) : key; }
 
+// 🏅 배지 두 급 (2026-08-03 사용자 결정: "썸네일엔 대표 배지만 — 미쉐린·블루리본·백년 세 가지 정도.
+//    나머지는 상세 페이지 자리 많으니 거기에, 설명은 언급 수 쪽에").
+//    카드와 상세 상단(사진 아래)에는 TOP만, 나머지(착한가격·넷플릭스·문화재·지자체 선정…)는
+//    상세의 언급 수 구역에 붙는다 — 배지 종류가 늘어도 카드는 안 붐빈다.
+const TOP_AWARDS = new Set(["michelin_star", "michelin_bib", "bluribbon", "baengnyeon"]);
+const topAwards = (awards) => (awards || []).filter((k) => TOP_AWARDS.has(k));
+const subAwards = (awards) => (awards || []).filter((k) => !TOP_AWARDS.has(k));
+
 // ✈️ 공항 도착 가이드 — 헤더의 ✈️ 버튼으로 여는 전체화면 안내.
 // 버튼·제목 라벨은 12개 언어, 상세 내용은 한/영/일/중 작성 + 영어 폴백(앱의 긴 내용 처리 방식과 동일).
 // ✈️ 버튼에 붙는 짧은 라벨.
@@ -4034,7 +4042,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
             카드 키가 제각각이 되고, 그러면 옆 칸과 아래 줄이 어긋난다.
             뺀 것들은 카드를 누르면 상세 화면에 그대로 다 있다. */}
         {!narrow && <BigThreeBadges bigThree={r.bigThree} lang={lang} compact />}
-        {!narrow && <AwardBadges awards={r.awards} lang={lang} compact />}
+        {!narrow && <AwardBadges awards={topAwards(r.awards)} lang={lang} compact />}
         {/* 멘트 없는 곳(블랙 등급)은 빈 줄이 생기지 않도록 아예 안 그린다 */}
         {!narrow && displaySummary && (
           <p style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: narrow ? 10.5 : 12, color: COLORS.gray, lineHeight: 1.5, ...(narrow ? { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } : {}) }}>{displaySummary}</p>
@@ -4115,8 +4123,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         {r.bigThree && r.bigThree.length > 0 && (
           <div style={{ marginBottom: 12 }}><BigThreeBadges bigThree={r.bigThree} lang={lang} /></div>
         )}
-        {r.awards && r.awards.length > 0 && (
-          <div style={{ marginBottom: 12 }}><AwardBadges awards={r.awards} lang={lang} /></div>
+        {topAwards(r.awards).length > 0 && (
+          <div style={{ marginBottom: 12 }}><AwardBadges awards={topAwards(r.awards)} lang={lang} /></div>
         )}
         {/* 쿠팡이츠식 정보 카드(사용자 요청 2026-07-22): 역·혼밥·매운맛 정보와 지도 버튼을
             한 카드에 모으고, 항목 사이는 얇은 구분선으로 정돈 */}
@@ -4301,6 +4309,11 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           <span style={{ borderRadius: 999, padding: "2px 8px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, background: "rgba(255,0,0,0.08)", color: "#FF0000" }}>▶ {fmtCount(r.ytCount)}</span>
           <button onClick={onShowMentionInfo} style={{ width: 20, height: 20, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontSize: 11.5, fontWeight: 700, padding: 0 }}>ⓘ</button>
         </div>
+        {/* 대표 아닌 배지(착한가격·넷플릭스·문화재·지자체 선정…)는 여기 언급 수 구역에 —
+            카드·사진 아래를 안 붐비게 하려는 사용자 결정(2026-08-03) */}
+        {subAwards(r.awards).length > 0 && (
+          <div style={{ marginBottom: 8 }}><AwardBadges awards={subAwards(r.awards)} lang={lang} /></div>
+        )}
         {/* 멘트 없는 곳(블랙 등급)은 빈 상자가 뜨지 않도록 소개 칸 자체를 접는다 */}
         {displaySummary && (
           <div style={{ marginBottom: showEnNote ? 8 : 0, borderRadius: 16, padding: 16, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
