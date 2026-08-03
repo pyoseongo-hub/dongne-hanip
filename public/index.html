@@ -119,14 +119,6 @@
     100% { box-shadow: 0 0 0 0 rgba(230,60,40,0); }
   }
   .arrival-attn { animation: arrival-pulse 1.8s ease-out infinite; }
-  /* 말풍선이 살짝 위아래로 까딱여 시선을 끈다 */
-  @keyframes bubble-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-  .arrival-bubble { animation: bubble-bob 1.6s ease-in-out infinite; }
-  .arrival-bubble::before {
-    content: ""; position: absolute; top: -5px; right: 22px;
-    border-left: 5px solid transparent; border-right: 5px solid transparent;
-    border-bottom: 6px solid var(--ink);
-  }
   /* 💀 스켈레톤 로딩(2026-08-03) — 목록을 기다리는 동안 회색 카드 뼈대가 은은하게 흐른다.
      색은 테마 변수(--soft/--border)를 쓰므로 라이트·다크 모두 자연스럽다. */
   @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
