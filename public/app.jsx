@@ -2192,6 +2192,11 @@ const GUIDE_OFFICIAL_LINKS = [
   [
     { icon: "💳", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663", // 한국관광공사 영문 — 교통카드 총정리
       label: { ko: "교통카드 안내 (관광공사)", en: "Transportation cards (KTO official)", ja: "交通カード案内(観光公社)", zh: "交通卡指南(官方)", zhTW: "交通卡指南(官方)" } },
+    // 💰 충전법 영상 — **사용자가 직접 보고 고른 영상** (2026-08-03 링크 제공).
+    //    이 작업 환경은 유튜브 접근이 막혀 제목·채널을 기계로 확인하지 못했다 —
+    //    사용자 확인이 근거다. 링크 생존은 매달 Actions가 점검한다.
+    { icon: "💰", url: "https://www.youtube.com/watch?v=UV2KBdk9PpI",
+      label: { ko: "충전하는 법 (영상)", en: "How to top up (video)", ja: "チャージ方法(動画)", zh: "怎么充值(视频)", zhTW: "怎麼儲值(影片)" } },
   ],
   // 2 인터넷 (유심·eSIM·와이파이)
   [
