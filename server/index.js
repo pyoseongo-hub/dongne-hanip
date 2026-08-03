@@ -272,11 +272,20 @@ async function enrichRestaurant(seed) {
   // 카드 이미지 우선순위: Google 지도 실제 사진 > 유튜브 썸네일(가로 영상) > 픽토그램.
   // 실제 사진은 사람·매장 간판보다 음식이 크게 나오는 경우가 많고 부정적 문구가 박힐 일도 없다.
   const photo = getPhotoData(seed.id);
+  const galleryPhotos = getGalleryPhotos(seed.id);
+  // 🖼️ 본사진·검증 썸네일이 없어도 **상세 갤러리에 사진이 있으면 첫 장을 카드에 쓴다**
+  //    (2026-08-03 사용자 지시 "상세엔 이미지가 있는데 첫 썸네일 없는 매장 채워").
+  //    상세에서 이미 보여주는 사진이라 새로 생기는 위험은 없다. 출처 표기도 같이 단다.
+  const galleryFirst = galleryPhotos.length ? galleryPhotos[0] : null;
   return {
     ...rest,
-    image: (photo && photo.photo) || ytThumb || rest.image,
-    photoAttribution: photo && photo.authorName ? { name: photo.authorName, uri: photo.authorUri } : null,
-    gallery: getGalleryPhotos(seed.id), // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
+    image: (photo && photo.photo) || ytThumb || (galleryFirst && galleryFirst.src) || rest.image,
+    photoAttribution: photo && photo.authorName
+      ? { name: photo.authorName, uri: photo.authorUri }
+      : (!(photo && photo.photo) && !ytThumb && galleryFirst && galleryFirst.authorName)
+        ? { name: galleryFirst.authorName, uri: galleryFirst.authorUri }
+        : null,
+    gallery: galleryPhotos, // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 블로그 언급 수를 보여준다 (다음은 서비스 종료 — 2026-08-01에 걷어냈다).
     // 🔢 **못 믿을 언급 수는 아예 안 보여준다** (2026-07-27, 수원에서 걸렸다).
