@@ -2323,7 +2323,7 @@ const ARRIVAL_GUIDE = {
       { icon: "💳", title: "교통카드 구입·충전 (T-money)", summary: "카드 한 장으로 지하철·버스·편의점까지", videoQuery: "티머니 카드 사용법 충전 방법", details: [
         "구입 장소: 공항·지하철역 자판기 또는 편의점(GS25·CU·세븐일레븐·이마트24). 카드값 약 2,500~4,000원",
         "충전 장소: 편의점 계산대에서 '충전(charge)'이라고 말하거나, 지하철역의 파란 충전 기계 이용",
-        "충전은 현금만 되는 곳이 많아요 — 1만원 단위로 넣으면 편해요",
+        "⚠️ 구입·충전은 현금만 돼요 — 원화 현금을 조금 준비하세요. 1만원 단위로 넣으면 편해요",
         "지하철·버스 탈 때 단말기에 카드를 대면(태그) 요금이 자동으로 빠져요",
         "떠날 때 남은 잔액은 편의점에서 환불 가능(수수료 약 500원)",
       ] },
@@ -2360,7 +2360,7 @@ const ARRIVAL_GUIDE = {
       { icon: "💳", title: "Buy & top up a transit card (T-money)", summary: "One card for subway, bus, even convenience stores", videoQuery: "Korea T-money card how to use and charge", details: [
         "Where to buy: vending machines at the airport/stations, or convenience stores (GS25·CU·7-Eleven·emart24). Card costs about ₩2,500–4,000",
         "Where to top up: say 'charge' at a convenience-store counter, or use the blue top-up machines in subway stations",
-        "Top-ups are usually cash only — adding ₩10,000 at a time is convenient",
+        "⚠️ Buying & topping up is CASH ONLY — keep some Korean won ready; ₩10,000 at a time is convenient",
         "Tap the card on the reader when boarding subway/bus and the fare is deducted automatically",
         "When you leave, refund the remaining balance at a convenience store (about ₩500 fee)",
       ] },
@@ -2397,7 +2397,7 @@ const ARRIVAL_GUIDE = {
       { icon: "💳", title: "交通カードの購入・チャージ(T-money)", summary: "1枚で地下鉄・バス・コンビニまで", videoQuery: "韓国 T-money カード 使い方 チャージ", details: [
         "購入場所:空港・駅の自販機、またはコンビニ(GS25・CU・セブン・emart24)。カード代 約2,500~4,000ウォン",
         "チャージ場所:コンビニのレジで「チャージ(charge)」と伝える、または駅の青いチャージ機を利用",
-        "チャージは現金のみの所が多い — 1万ウォン単位が便利",
+        "⚠️ 購入・チャージは現金のみ — ウォンの現金を少し用意。1万ウォン単位が便利",
         "地下鉄・バス乗車時に読み取り機へタッチすると自動で運賃が引かれます",
         "帰国時、残額はコンビニで払い戻し可(手数料 約500ウォン)",
       ] },
@@ -2434,7 +2434,7 @@ const ARRIVAL_GUIDE = {
       { icon: "💳", title: "购买·充值交通卡(T-money)", summary: "一张卡搞定地铁·公交·便利店", videoQuery: "韩国 T-money 交通卡 充值 使用", details: [
         "购买地点:机场·地铁站自助机,或便利店(GS25·CU·7-Eleven·emart24)。卡费约2,500~4,000韩元",
         "充值地点:在便利店收银台说「充值(charge)」,或使用地铁站蓝色充值机",
-        "充值多为只收现金 — 每次充1万韩元较方便",
+        "⚠️ 购买·充值只收现金 — 请备好一些韩元现金,每次充1万韩元较方便",
         "乘地铁·公交时把卡贴近读卡器,车费自动扣除",
         "离开时余额可在便利店退款(手续费约500韩元)",
       ] },
@@ -2471,7 +2471,7 @@ const ARRIVAL_GUIDE = {
       { icon: "💳", title: "購買·儲值交通卡(T-money)", summary: "一張卡搞定地鐵·公車·便利商店", videoQuery: "韓國 T-money 交通卡 儲值 使用", details: [
         "購買地點:機場·地鐵站自助機,或便利商店(GS25·CU·7-Eleven·emart24)。卡費約2,500~4,000韓元",
         "儲值地點:在便利商店收銀台說「charge」,或使用地鐵站藍色儲值機",
-        "儲值多半只收現金 — 每次儲1萬韓元較方便",
+        "⚠️ 購買·儲值只收現金 — 請備好一些韓元現金,每次儲1萬韓元較方便",
         "搭地鐵·公車時把卡貼近感應機,車資自動扣除",
         "離開時餘額可在便利商店退款(手續費約500韓元)",
       ] },
