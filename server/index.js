@@ -283,6 +283,11 @@ async function enrichRestaurant(seed) {
   // 카드 이미지 우선순위: Google 지도 실제 사진 > 유튜브 썸네일(가로 영상) > 픽토그램.
   // 실제 사진은 사람·매장 간판보다 음식이 크게 나오는 경우가 많고 부정적 문구가 박힐 일도 없다.
   const photo = getPhotoData(seed.id);
+  const galleryPhotos = getGalleryPhotos(seed.id);
+  // 🖼️ 본사진·검증 썸네일이 없어도 **상세 갤러리에 사진이 있으면 첫 장을 카드에 쓴다**
+  //    (2026-08-03 사용자 지시 "상세엔 이미지가 있는데 첫 썸네일 없는 매장 채워").
+  //    상세에서 이미 보여주는 사진이라 새로 생기는 위험은 없다. 출처 표기도 같이 단다.
+  const galleryFirst = galleryPhotos.length ? galleryPhotos[0] : null;
   return {
     ...rest,
     // 🏅 인증 배지: seed의 손 확인(awards) + 공공 명단 자동 대조(badges-data.json)를 합친다.
@@ -292,18 +297,30 @@ async function enrichRestaurant(seed) {
       if (!auto.length) return {};
       return { awards: [...new Set([...(rest.awards || []), ...auto])] };
     })(),
-    // 📷 카드 이미지 우선순위 (2026-08-03 사용자 결정: "① 공공 음식 사진, ①이 없으면 ② 유튜브 썸네일"):
+    // 📷 카드 이미지 우선순위 (2026-08-03 사용자 결정 + 같은 날 갤러리 폴백 추가):
     //   ⓐ 사장님 제공(manual)·사람이 고른(curated)·공공 TourAPI(source:"tour") 사진 — 음식이 보이는 사진
     //   ⓑ 검증된 유튜브 썸네일 — 먹방 장면이라 음식이 크게 나온다
     //   ⓒ 자동으로 받은 구글 첫 장 — 대부분 간판·건물이라 뒤로 미룬다
-    //   ⓓ 픽토그램
-    image: (() => {
+    //   ⓓ 상세 갤러리 첫 장 — 상세엔 사진이 있는데 카드만 픽토그램이던 89곳을 채운다(사용자 지시)
+    //   ⓔ 픽토그램
+    //   출처 표기는 **실제로 고른 사진의 것**을 단다(구글 사진이면 구글 출처, 갤러리면 그 사진 출처).
+    ...(() => {
       const good = photo && (photo.manual || photo.source === "tour" || curatedPhotoIds.has(String(seed.id)));
-      if (good) return photo.photo;
-      return ytThumb || (photo && photo.photo) || rest.image;
+      const img =
+        (good && photo.photo) ||
+        ytThumb ||
+        (photo && photo.photo) ||
+        (galleryFirst && galleryFirst.src) ||
+        rest.image;
+      const photoAttribution =
+        photo && img === photo.photo && photo.authorName
+          ? { name: photo.authorName, uri: photo.authorUri }
+          : galleryFirst && img === galleryFirst.src && galleryFirst.authorName
+            ? { name: galleryFirst.authorName, uri: galleryFirst.authorUri }
+            : null;
+      return { image: img, photoAttribution };
     })(),
-    photoAttribution: photo && photo.authorName ? { name: photo.authorName, uri: photo.authorUri } : null,
-    gallery: getGalleryPhotos(seed.id), // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
+    gallery: galleryPhotos, // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 블로그 언급 수를 보여준다 (다음은 서비스 종료 — 2026-08-01에 걷어냈다).
     // 🔢 **못 믿을 언급 수는 아예 안 보여준다** (2026-07-27, 수원에서 걸렸다).
