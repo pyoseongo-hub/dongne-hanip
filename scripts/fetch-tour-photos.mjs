@@ -43,11 +43,14 @@ const LIMIT = Number(argVal("--limit")) || 30;
 const regionArg = argVal("--region");
 const regions = regionArg ? new Set(regionArg.split(",").map((s) => s.trim())) : null;
 
-// TourAPI 4.0 국문 서비스 키워드 검색. 응답 형식이 다르면 원문을 그대로 찍는다 —
+// TourAPI 국문 서비스 키워드 검색. 응답 형식이 다르면 원문을 그대로 찍는다 —
 // 조용히 0건으로 끝나는 것보다 형식 불일치가 바로 보이는 쪽이 낫다.
+// ⚠️ KorService1은 **폐기됐다** (2026-08-03 실측: returnReasonCode 12 "해당 오픈API 서비스가
+//    없거나 폐기됨"). 지금 판은 KorService2 — 또 바뀌면 TOUR_API_BASE로 바꿔 낄 수 있다.
+const TOUR_BASE = process.env.TOUR_API_BASE || "https://apis.data.go.kr/B551011/KorService2";
 async function searchTour(keyword) {
   const url =
-    "https://apis.data.go.kr/B551011/KorService1/searchKeyword1" +
+    `${TOUR_BASE}/searchKeyword2` +
     `?serviceKey=${encodeURIComponent(KEY)}&MobileOS=ETC&MobileApp=Kfood&_type=json` +
     `&numOfRows=10&pageNo=1&arrange=A&contentTypeId=39&keyword=${encodeURIComponent(keyword)}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
