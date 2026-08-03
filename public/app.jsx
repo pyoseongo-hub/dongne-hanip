@@ -2144,15 +2144,6 @@ function awardLabel(key, lang) { const d = AWARD_DEFS[key]; return d ? (d[lang] 
 //    라벨이 길어지면 줄이 갈라져 로고만 위에 남고 버튼이 아래로 내려간다(사용자가 지적한 화면).
 //    "가이드"라는 뜻은 ✈️ 아이콘이 이미 전하므로 '도착'만 적으면 충분하다.
 //    화면 안 제목(ARRIVAL_GUIDE의 title)은 길게 써도 된다 — 거기는 자리가 넉넉하다.
-// ✈️ 첫 방문 말풍선 — 도착 안내를 아직 안 눌러 본 사람에게만 버튼 아래 잠깐 붙는다 (12개 언어)
-const ARRIVAL_NUDGE = {
-  ko: "막 도착했나요? 여기를 누르세요!", en: "Just landed? Start here!", ja: "着いたばかり?ここをタップ!",
-  zh: "刚到韩国?点这里!", zhTW: "剛到韓國?點這裡!", es: "¿Recién llegado? ¡Empieza aquí!",
-  fr: "Vous venez d'arriver ? Commencez ici !", de: "Gerade gelandet? Hier starten!",
-  vi: "Vừa đến? Bấm vào đây!", th: "เพิ่งถึงเกาหลี? แตะที่นี่!", ru: "Только прилетели? Нажмите здесь!",
-  id: "Baru tiba? Mulai di sini!",
-};
-function arrivalNudge(lang) { return ARRIVAL_NUDGE[lang] || ARRIVAL_NUDGE.en; }
 const ARRIVAL_LABELS = {
   ko: "도착 안내", en: "Arrival", ja: "到着ガイド", zh: "到达指南", zhTW: "抵達指南",
   es: "Llegada", fr: "Arrivée", de: "Ankunft",
@@ -2170,61 +2161,58 @@ const VIDEO_LABELS = {
 function videoLabel(lang) { return VIDEO_LABELS[lang] || VIDEO_LABELS.en; }
 function youtubeSearchUrl(query) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); }
 
-// 🎬 **주제별 영상 카드** (2026-08-03 사용자 지시 — 캡처로 짚음).
-//   예전엔 섹션 0·1을 '공식 채널' 링크로 덮었는데, 채널 첫 화면은 한국어 이벤트·홍보
-//   영상이 뭉텅이로 나와 외국인에게 쓸모가 없었다(티머니 채널 캡처로 확인).
-//   → 채널 링크를 없애고, 섹션마다 **할 일 하나 = 카드 하나**로 쪼갠다.
-//   카드는 특정 영상을 고정하지 않고 **좁힌 검색어**로 유튜브를 연다 — 영상이 삭제돼도
-//   항상 최신 결과가 나온다(기존 원칙 유지).
-//   ⚠️ 검색어는 **보는 언어로**: ko는 한국어, ja·zh·zhTW는 그 언어, 나머지는 전부 영어 —
-//      "외국인이 한글을 알 수 있나"(사용자). 영어 검색이면 영어 설명·자막 영상이 나온다.
-//   라벨·검색어는 ko/en/ja/zh/zhTW만 적고 나머지 언어는 영어로 폴백한다(가이드 본문과 동일).
+// 🎬 **주제별 영상 카드 — 직접 링크** (2026-08-03 사용자 지시 3차).
+//   1차: 채널 통째 링크 → 한국어 홍보 뭉텅이(폐기). 2차: 좁힌 검색 링크 → 그래도
+//   검색 결과에 잡동사니가 섞였다(사용자 캡처 2회). "도움이 되는 영어 영상을 직접 걸어라."
+//   → **영상 하나하나 확인해 고정 링크로 건다.** 고른 기준:
+//   · 영어 설명(또는 영어 자막) · 제목이 주제와 정확히 일치 · 되도록 2024~2026년 것
+//   · 유튜브 도메인 한정 검색(WebSearch)에서 확인, 여러 검색에 겹쳐 나온 것 우선
+//   ⚠️ 고정 링크는 영상이 지워지면 죽는다 — 카드 아래 "더 보기"가 검색으로 받쳐 준다.
+//      링크 점검일: 2026-08-03. 새 영상으로 갈 때는 위 기준으로 확인하고 바꿀 것.
 const GUIDE_VIDEO_TOPICS = [
   // 0 공항 → 시내
   [
-    { icon: "🚆", label: { ko: "공항철도 타는 법", en: "How to ride AREX", ja: "空港鉄道の乗り方", zh: "怎么坐机场铁路", zhTW: "怎麼搭機場鐵路" },
-      q: { ko: "인천공항 공항철도 서울역 가는법", en: "how to take AREX Incheon airport to Seoul", ja: "仁川空港 ソウル 空港鉄道 乗り方", zh: "仁川机场 机场铁路 首尔 怎么坐", zhTW: "仁川機場 機場鐵路 首爾 怎麼搭" } },
-    { icon: "🚌", label: { ko: "공항 리무진 버스", en: "Airport limousine bus", ja: "空港リムジンバス", zh: "机场大巴", zhTW: "機場巴士" },
-      q: { ko: "인천공항 리무진 버스 타는법", en: "Incheon airport limousine bus to Seoul guide", ja: "仁川空港 リムジンバス 乗り方", zh: "仁川机场 机场大巴 怎么坐", zhTW: "仁川機場 機場巴士 怎麼搭" } },
-    { icon: "🚕", label: { ko: "공항 택시", en: "Taxi from airport", ja: "空港からタクシー", zh: "机场打车", zhTW: "機場搭計程車" },
-      q: { ko: "인천공항 택시 카카오T 타는법", en: "taxi from Incheon airport Kakao T foreigner", ja: "仁川空港 タクシー 乗り方", zh: "仁川机场 打车 攻略", zhTW: "仁川機場 計程車 攻略" } },
+    { icon: "🚆", url: "https://www.youtube.com/watch?v=DcPTOpptyqQ", // AREX Express Train Guide (2025)
+      label: { ko: "공항철도 타는 법", en: "How to ride AREX", ja: "空港鉄道の乗り方", zh: "怎么坐机场铁路", zhTW: "怎麼搭機場鐵路" } },
+    { icon: "🚌", url: "https://www.youtube.com/watch?v=haqr18yA1PM", // Airport Limousine Bus | Incheon To Myeongdong (2025)
+      label: { ko: "공항 리무진 버스", en: "Airport limousine bus", ja: "空港リムジンバス", zh: "机场大巴", zhTW: "機場巴士" } },
+    { icon: "🚕", url: "https://www.youtube.com/watch?v=B6ktdTGVxX8", // Taxi line at Incheon Airport, don't get ripped off (2023)
+      label: { ko: "공항 택시", en: "Taxi from airport", ja: "空港からタクシー", zh: "机场打车", zhTW: "機場搭計程車" } },
   ],
   // 1 교통카드 (T-money)
   [
-    { icon: "🛒", label: { ko: "카드 사는 곳", en: "Where to buy T-money", ja: "カードの買い方", zh: "在哪买交通卡", zhTW: "在哪買交通卡" },
-      q: { ko: "티머니 카드 사는 법 편의점", en: "how to buy T-money card Korea convenience store", ja: "T-money カード 買い方 コンビニ", zh: "韩国 T-money 交通卡 怎么买", zhTW: "韓國 T-money 交通卡 怎麼買" } },
-    { icon: "💰", label: { ko: "충전하는 법", en: "How to top up", ja: "チャージのやり方", zh: "怎么充值", zhTW: "怎麼儲值" },
-      q: { ko: "티머니 충전 방법", en: "how to recharge T-money card Korea", ja: "T-money チャージ 方法", zh: "T-money 充值 方法", zhTW: "T-money 儲值 方法" } },
-    { icon: "🚇", label: { ko: "지하철·버스 태그", en: "Tap in subway & bus", ja: "地下鉄・バスでタッチ", zh: "地铁公交怎么刷", zhTW: "地鐵公車怎麼刷" },
-      q: { ko: "티머니 지하철 버스 태그 사용법", en: "how to use T-money subway bus Korea", ja: "韓国 地下鉄 バス T-money 使い方", zh: "韩国 地铁 公交 交通卡 怎么用", zhTW: "韓國 地鐵 公車 交通卡 怎麼用" } },
+    { icon: "🛒", url: "https://www.youtube.com/watch?v=Q_Kpo_Yo6Is", // Buy & Recharge T-money at Incheon Airport (2026-01)
+      label: { ko: "카드 사기·충전", en: "Buy & recharge", ja: "購入・チャージ", zh: "购买·充值", zhTW: "購買·儲值" } },
+    { icon: "🚇", url: "https://www.youtube.com/shorts/06v6mu3sNDk", // How to Use the T-Money Card in South Korea (2025)
+      label: { ko: "지하철·버스 태그", en: "Tap in subway & bus", ja: "地下鉄・バスでタッチ", zh: "地铁公交怎么刷", zhTW: "地鐵公車怎麼刷" } },
   ],
   // 2 인터넷 (유심·eSIM·와이파이)
   [
-    { icon: "📱", label: { ko: "공항 유심·eSIM", en: "SIM & eSIM at airport", ja: "空港でSIM・eSIM", zh: "机场买SIM·eSIM", zhTW: "機場買SIM·eSIM" },
-      q: { ko: "인천공항 유심 eSIM 개통", en: "Incheon airport SIM card eSIM setup guide", ja: "仁川空港 SIM eSIM 開通", zh: "仁川机场 SIM eSIM 开通", zhTW: "仁川機場 SIM eSIM 開通" } },
-    { icon: "🛜", label: { ko: "포켓 와이파이", en: "Pocket Wi-Fi rental", ja: "ポケットWi-Fi", zh: "随身WiFi租赁", zhTW: "隨身WiFi租借" },
-      q: { ko: "한국 여행 포켓와이파이 대여", en: "Korea pocket wifi rental airport guide", ja: "韓国 ポケットWi-Fi レンタル", zh: "韩国 随身WiFi 租", zhTW: "韓國 隨身WiFi 租" } },
+    { icon: "📱", url: "https://www.youtube.com/watch?v=7Gk7QNIs_hA", // T-money & SIM at Incheon Airport, everything you need (2025)
+      label: { ko: "공항 유심·eSIM", en: "SIM & eSIM at airport", ja: "空港でSIM・eSIM", zh: "机场买SIM·eSIM", zhTW: "機場買SIM·eSIM" } },
+    { icon: "🛜", url: "https://www.youtube.com/watch?v=fMEmK8cMxHs", // Portable/Pocket WiFi | Getting Around Seoul (2024)
+      label: { ko: "포켓 와이파이", en: "Pocket Wi-Fi rental", ja: "ポケットWi-Fi", zh: "随身WiFi租赁", zhTW: "隨身WiFi租借" } },
   ],
   // 3 돈 (환전·카드·ATM)
   [
-    { icon: "💱", label: { ko: "환전 어디서", en: "Where to exchange money", ja: "両替はどこで", zh: "在哪换钱", zhTW: "在哪換錢" },
-      q: { ko: "한국 여행 환전 어디서", en: "best place to exchange money Seoul guide", ja: "韓国 両替 おすすめ 場所", zh: "首尔 换钱 攻略", zhTW: "首爾 換錢 攻略" } },
-    { icon: "🏧", label: { ko: "ATM 쓰는 법", en: "Using ATMs", ja: "ATMの使い方", zh: "ATM取现", zhTW: "ATM領現" },
-      q: { ko: "한국 ATM 해외카드 출금", en: "foreign card ATM withdrawal Korea how to", ja: "韓国 ATM 海外カード 引き出し", zh: "韩国 ATM 境外卡 取现", zhTW: "韓國 ATM 境外卡 領現" } },
+    { icon: "💱", url: "https://www.youtube.com/watch?v=4sFL4c7aG2Y", // How to exchange money anytime, 24 hours in Korea (2025)
+      label: { ko: "환전 어디서", en: "Where to exchange money", ja: "両替はどこで", zh: "在哪换钱", zhTW: "在哪換錢" } },
+    { icon: "🏧", url: "https://www.youtube.com/watch?v=PBHrOg5UW44", // How to WITHDRAW cash in South Korea (2024)
+      label: { ko: "ATM 쓰는 법", en: "Using ATMs", ja: "ATMの使い方", zh: "ATM取现", zhTW: "ATM領現" } },
   ],
   // 4 필수 앱
   [
-    { icon: "🗺️", label: { ko: "네이버 지도", en: "Naver Map tutorial", ja: "NAVERマップの使い方", zh: "Naver地图教程", zhTW: "Naver地圖教學" },
-      q: { ko: "네이버지도 사용법", en: "Naver Map app English tutorial tourist", ja: "NAVERマップ 使い方 旅行", zh: "Naver地图 使用 教程", zhTW: "Naver地圖 使用 教學" } },
-    { icon: "🈯", label: { ko: "파파고 번역", en: "Papago translator", ja: "Papago翻訳", zh: "Papago翻译", zhTW: "Papago翻譯" },
-      q: { ko: "파파고 사용법", en: "Papago translator app how to use", ja: "Papago 使い方", zh: "Papago 翻译 使用", zhTW: "Papago 翻譯 使用" } },
-    { icon: "🚕", label: { ko: "카카오T 가입", en: "Kakao T sign-up", ja: "Kakao T 登録", zh: "Kakao T 注册", zhTW: "Kakao T 註冊" },
-      q: { ko: "카카오T 가입 사용법", en: "Kakao T app sign up foreigner tutorial", ja: "Kakao T 登録 使い方 外国人", zh: "Kakao T 外国人 注册 教程", zhTW: "Kakao T 外國人 註冊 教學" } },
+    { icon: "🗺️", url: "https://www.youtube.com/watch?v=jeD_VkWafgQ", // Naver Map & Kakao Map fully explained for tourists (2025)
+      label: { ko: "네이버 지도", en: "Naver Map tutorial", ja: "NAVERマップの使い方", zh: "Naver地图教程", zhTW: "Naver地圖教學" } },
+    { icon: "🈯", url: "https://www.youtube.com/watch?v=liRxAgtkwXE", // How to Use Papago (English ver.)
+      label: { ko: "파파고 번역", en: "Papago translator", ja: "Papago翻訳", zh: "Papago翻译", zhTW: "Papago翻譯" } },
+    { icon: "🚕", url: "https://www.youtube.com/watch?v=LovDArzNz5E", // How To Use Kakao Taxi | Ordering in English, How To Pay
+      label: { ko: "카카오T 사용법", en: "Kakao T how-to", ja: "Kakao T 使い方", zh: "Kakao T 教程", zhTW: "Kakao T 教學" } },
   ],
 ];
-// 영상 카드의 라벨·검색어를 보는 언어로 고른다. 없으면 영어(영어 설명·자막 영상이 나온다).
+// 영상 카드 라벨을 보는 언어로 고른다. 없으면 영어. (영상 자체는 전부 영어 설명이다)
 function guideTopicText(t, lang) {
-  return { label: t.label[lang] || t.label.en, q: t.q[lang] || t.q.en };
+  return { label: t.label[lang] || t.label.en };
 }
 
 // 가격 기준 시점 안내 — 요금·가격이 바뀌어도 오해가 없도록 (2026-07-22 점검 반영)
@@ -3343,19 +3331,20 @@ function GuideSection({ section, lang, defaultOpen, videoTopics, extraDetails })
               </div>
             ))}
           </div>
-          {/* 🎬 주제별 영상 카드 (2026-08-03 사용자 지시) — "할 일 하나 = 카드 하나".
-              예전의 '섹션당 링크 하나(채널 통째)'는 한국어 영상 뭉텅이가 나와 폐기했다.
-              카드는 보는 언어의 검색어로 유튜브를 연다(영어 폴백 → 영어 설명·자막 영상). */}
+          {/* 🎬 주제별 영상 카드 (2026-08-03 사용자 지시 3차) — **확인된 영어 영상 직접 링크**.
+              검색 링크는 잡동사니가 섞여 폐기했다(사용자 캡처 2회). 카드마다 실제로 확인한
+              영어 설명 영상 하나가 바로 열린다. 맨 아래 '더 보기'가 검색으로 받쳐 준다
+              (고정 링크는 영상이 지워지면 죽으므로). */}
           {videoTopics && videoTopics.length > 0 && (
             <div style={{ marginTop: 12, marginLeft: 40 }}>
               <p style={{ margin: "0 0 7px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.gray }}>▶ {videoLabel(lang)}</p>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {videoTopics.map((t, i) => {
-                  const { label, q } = guideTopicText(t, lang);
+                  const { label } = guideTopicText(t, lang);
                   return (
                     <a
                       key={i}
-                      href={youtubeSearchUrl(q)}
+                      href={t.url}
                       target="_blank" rel="noopener noreferrer"
                       className="flex items-center"
                       style={{ gap: 8, borderRadius: 13, padding: "9px 11px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
@@ -3367,6 +3356,16 @@ function GuideSection({ section, lang, defaultOpen, videoTopics, extraDetails })
                   );
                 })}
               </div>
+              {/* 예비: 보는 언어의 좁힌 검색 — 고정 링크가 죽거나 더 찾고 싶을 때 */}
+              {section.videoQuery && (
+                <a
+                  href={youtubeSearchUrl(section.videoQuery)}
+                  target="_blank" rel="noopener noreferrer"
+                  style={{ display: "inline-block", marginTop: 8, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.gray, textDecoration: "none" }}
+                >
+                  {moreLabel(lang)} ↗
+                </a>
+              )}
             </div>
           )}
         </div>
@@ -4761,26 +4760,16 @@ function App() {
           </div>
           <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", justifyContent: "flex-end", marginLeft: "auto" }}>
             {/* ✈️ 공항 도착 가이드 — 갓 도착한 관광객이 바로 알아보도록 눈에 띄는 분홍 버튼.
-                한 번도 안 눌러 봤으면 맥박 파동 + 말풍선으로 시선을 끈다(누르면 영구 해제). */}
-            <div className="relative">
-              <button
-                onClick={openGuide}
-                title={arrivalLabel(lang)}
-                className={"flex items-center" + (arrivalSeen ? "" : " arrival-attn")}
-                style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
-              >
-                ✈️ {arrivalLabel(lang)}
-              </button>
-              {!arrivalSeen && (
-                <button
-                  onClick={openGuide}
-                  className="arrival-bubble"
-                  style={{ position: "absolute", top: 34, right: 0, zIndex: 15, whiteSpace: "nowrap", borderRadius: 10, padding: "7px 11px", background: COLORS.ink, color: COLORS.paper, border: "none", fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", boxShadow: "0 4px 14px rgba(0,0,0,0.25)" }}
-                >
-                  {arrivalNudge(lang)}
-                </button>
-              )}
-            </div>
+                한 번도 안 눌러 봤으면 **맥박 파동만** 은은하게 준다(사용자 결정 — 말풍선은 뺐다).
+                한 번 누르면 localStorage에 적혀 다시는 안 깜빡인다. */}
+            <button
+              onClick={openGuide}
+              title={arrivalLabel(lang)}
+              className={"flex items-center" + (arrivalSeen ? "" : " arrival-attn")}
+              style={{ gap: 4, height: 28, borderRadius: 999, padding: "0 11px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.pink}`, color: COLORS.pink, fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}
+            >
+              ✈️ {arrivalLabel(lang)}
+            </button>
             {/* ℹ️ 이 앱 소개 — 등급을 어떻게 매기는지, 식당에게 돈을 안 받는다는 걸 알리는 곳.
                 이 앱의 유일한 차별점이라 눈에 띄는 자리에 둔다 (2026-07-26). */}
             <button
