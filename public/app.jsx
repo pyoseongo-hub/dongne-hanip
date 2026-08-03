@@ -2164,22 +2164,62 @@ const VIDEO_LABELS = {
 function videoLabel(lang) { return VIDEO_LABELS[lang] || VIDEO_LABELS.en; }
 function youtubeSearchUrl(query) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(query); }
 
-// 일부 섹션은 검색 링크 대신 '공식 유튜브 채널'을 고정한다(사용자 요청). 채널은 삭제될 일이 거의 없어 안전.
-// 섹션 순서(0~4)대로: 0 공항→시내(철도)=AREX 공식, 1 교통카드=T-money 공식. 나머지는 null→검색 링크.
-const GUIDE_OFFICIAL_VIDEOS = [
-  "https://www.youtube.com/channel/UCW_kLWMAuHLLcUOzcPH7EYw", // AREX 공항철도 공식 채널
-  "https://www.youtube.com/playtmoney",                       // 티머니(T-money) 공식 채널
-  null, // 유심·eSIM (검색 링크)
-  null, // 환전 (검색 링크)
-  null, // 앱 (검색 링크)
+// 🎬 **주제별 영상 카드** (2026-08-03 사용자 지시 — 캡처로 짚음).
+//   예전엔 섹션 0·1을 '공식 채널' 링크로 덮었는데, 채널 첫 화면은 한국어 이벤트·홍보
+//   영상이 뭉텅이로 나와 외국인에게 쓸모가 없었다(티머니 채널 캡처로 확인).
+//   → 채널 링크를 없애고, 섹션마다 **할 일 하나 = 카드 하나**로 쪼갠다.
+//   카드는 특정 영상을 고정하지 않고 **좁힌 검색어**로 유튜브를 연다 — 영상이 삭제돼도
+//   항상 최신 결과가 나온다(기존 원칙 유지).
+//   ⚠️ 검색어는 **보는 언어로**: ko는 한국어, ja·zh·zhTW는 그 언어, 나머지는 전부 영어 —
+//      "외국인이 한글을 알 수 있나"(사용자). 영어 검색이면 영어 설명·자막 영상이 나온다.
+//   라벨·검색어는 ko/en/ja/zh/zhTW만 적고 나머지 언어는 영어로 폴백한다(가이드 본문과 동일).
+const GUIDE_VIDEO_TOPICS = [
+  // 0 공항 → 시내
+  [
+    { icon: "🚆", label: { ko: "공항철도 타는 법", en: "How to ride AREX", ja: "空港鉄道の乗り方", zh: "怎么坐机场铁路", zhTW: "怎麼搭機場鐵路" },
+      q: { ko: "인천공항 공항철도 서울역 가는법", en: "how to take AREX Incheon airport to Seoul", ja: "仁川空港 ソウル 空港鉄道 乗り方", zh: "仁川机场 机场铁路 首尔 怎么坐", zhTW: "仁川機場 機場鐵路 首爾 怎麼搭" } },
+    { icon: "🚌", label: { ko: "공항 리무진 버스", en: "Airport limousine bus", ja: "空港リムジンバス", zh: "机场大巴", zhTW: "機場巴士" },
+      q: { ko: "인천공항 리무진 버스 타는법", en: "Incheon airport limousine bus to Seoul guide", ja: "仁川空港 リムジンバス 乗り方", zh: "仁川机场 机场大巴 怎么坐", zhTW: "仁川機場 機場巴士 怎麼搭" } },
+    { icon: "🚕", label: { ko: "공항 택시", en: "Taxi from airport", ja: "空港からタクシー", zh: "机场打车", zhTW: "機場搭計程車" },
+      q: { ko: "인천공항 택시 카카오T 타는법", en: "taxi from Incheon airport Kakao T foreigner", ja: "仁川空港 タクシー 乗り方", zh: "仁川机场 打车 攻略", zhTW: "仁川機場 計程車 攻略" } },
+  ],
+  // 1 교통카드 (T-money)
+  [
+    { icon: "🛒", label: { ko: "카드 사는 곳", en: "Where to buy T-money", ja: "カードの買い方", zh: "在哪买交通卡", zhTW: "在哪買交通卡" },
+      q: { ko: "티머니 카드 사는 법 편의점", en: "how to buy T-money card Korea convenience store", ja: "T-money カード 買い方 コンビニ", zh: "韩国 T-money 交通卡 怎么买", zhTW: "韓國 T-money 交通卡 怎麼買" } },
+    { icon: "💰", label: { ko: "충전하는 법", en: "How to top up", ja: "チャージのやり方", zh: "怎么充值", zhTW: "怎麼儲值" },
+      q: { ko: "티머니 충전 방법", en: "how to recharge T-money card Korea", ja: "T-money チャージ 方法", zh: "T-money 充值 方法", zhTW: "T-money 儲值 方法" } },
+    { icon: "🚇", label: { ko: "지하철·버스 태그", en: "Tap in subway & bus", ja: "地下鉄・バスでタッチ", zh: "地铁公交怎么刷", zhTW: "地鐵公車怎麼刷" },
+      q: { ko: "티머니 지하철 버스 태그 사용법", en: "how to use T-money subway bus Korea", ja: "韓国 地下鉄 バス T-money 使い方", zh: "韩国 地铁 公交 交通卡 怎么用", zhTW: "韓國 地鐵 公車 交通卡 怎麼用" } },
+  ],
+  // 2 인터넷 (유심·eSIM·와이파이)
+  [
+    { icon: "📱", label: { ko: "공항 유심·eSIM", en: "SIM & eSIM at airport", ja: "空港でSIM・eSIM", zh: "机场买SIM·eSIM", zhTW: "機場買SIM·eSIM" },
+      q: { ko: "인천공항 유심 eSIM 개통", en: "Incheon airport SIM card eSIM setup guide", ja: "仁川空港 SIM eSIM 開通", zh: "仁川机场 SIM eSIM 开通", zhTW: "仁川機場 SIM eSIM 開通" } },
+    { icon: "🛜", label: { ko: "포켓 와이파이", en: "Pocket Wi-Fi rental", ja: "ポケットWi-Fi", zh: "随身WiFi租赁", zhTW: "隨身WiFi租借" },
+      q: { ko: "한국 여행 포켓와이파이 대여", en: "Korea pocket wifi rental airport guide", ja: "韓国 ポケットWi-Fi レンタル", zh: "韩国 随身WiFi 租", zhTW: "韓國 隨身WiFi 租" } },
+  ],
+  // 3 돈 (환전·카드·ATM)
+  [
+    { icon: "💱", label: { ko: "환전 어디서", en: "Where to exchange money", ja: "両替はどこで", zh: "在哪换钱", zhTW: "在哪換錢" },
+      q: { ko: "한국 여행 환전 어디서", en: "best place to exchange money Seoul guide", ja: "韓国 両替 おすすめ 場所", zh: "首尔 换钱 攻略", zhTW: "首爾 換錢 攻略" } },
+    { icon: "🏧", label: { ko: "ATM 쓰는 법", en: "Using ATMs", ja: "ATMの使い方", zh: "ATM取现", zhTW: "ATM領現" },
+      q: { ko: "한국 ATM 해외카드 출금", en: "foreign card ATM withdrawal Korea how to", ja: "韓国 ATM 海外カード 引き出し", zh: "韩国 ATM 境外卡 取现", zhTW: "韓國 ATM 境外卡 領現" } },
+  ],
+  // 4 필수 앱
+  [
+    { icon: "🗺️", label: { ko: "네이버 지도", en: "Naver Map tutorial", ja: "NAVERマップの使い方", zh: "Naver地图教程", zhTW: "Naver地圖教學" },
+      q: { ko: "네이버지도 사용법", en: "Naver Map app English tutorial tourist", ja: "NAVERマップ 使い方 旅行", zh: "Naver地图 使用 教程", zhTW: "Naver地圖 使用 教學" } },
+    { icon: "🈯", label: { ko: "파파고 번역", en: "Papago translator", ja: "Papago翻訳", zh: "Papago翻译", zhTW: "Papago翻譯" },
+      q: { ko: "파파고 사용법", en: "Papago translator app how to use", ja: "Papago 使い方", zh: "Papago 翻译 使用", zhTW: "Papago 翻譯 使用" } },
+    { icon: "🚕", label: { ko: "카카오T 가입", en: "Kakao T sign-up", ja: "Kakao T 登録", zh: "Kakao T 注册", zhTW: "Kakao T 註冊" },
+      q: { ko: "카카오T 가입 사용법", en: "Kakao T app sign up foreigner tutorial", ja: "Kakao T 登録 使い方 外国人", zh: "Kakao T 外国人 注册 教程", zhTW: "Kakao T 外國人 註冊 教學" } },
+  ],
 ];
-// 인천공항 공식 채널(참고용): https://www.youtube.com/c/IncheonAirport
-const OFFICIAL_LABELS = {
-  ko: "공식 채널 영상 보기", en: "Official channel video", ja: "公式チャンネルの動画", zh: "官方频道视频", zhTW: "官方頻道影片",
-  es: "Vídeo del canal oficial", fr: "Vidéo de la chaîne officielle", de: "Video des offiziellen Kanals",
-  vi: "Video kênh chính thức", th: "วิดีโอช่องทางการ", ru: "Видео официального канала", id: "Video kanal resmi",
-};
-function officialLabel(lang) { return OFFICIAL_LABELS[lang] || OFFICIAL_LABELS.en; }
+// 영상 카드의 라벨·검색어를 보는 언어로 고른다. 없으면 영어(영어 설명·자막 영상이 나온다).
+function guideTopicText(t, lang) {
+  return { label: t.label[lang] || t.label.en, q: t.q[lang] || t.q.en };
+}
 
 // 가격 기준 시점 안내 — 요금·가격이 바뀌어도 오해가 없도록 (2026-07-22 점검 반영)
 const PRICE_NOTE_LABELS = {
@@ -3269,11 +3309,8 @@ function ClampText({ text, lang, lines, style }) {
 
 // ✈️ 도착 가이드 한 섹션 — 큰 이모지 + 제목 + 한 줄 요약은 항상 보이고,
 // 누르면 자세한 내용이 펼쳐진다 (글을 몰라도 이모지로 무슨 항목인지 짐작 가능).
-function GuideSection({ section, lang, defaultOpen, officialVideo, extraDetails }) {
+function GuideSection({ section, lang, defaultOpen, videoTopics, extraDetails }) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
-  // 공식 채널이 지정돼 있으면 그 링크를, 없으면 검색 링크를 쓴다.
-  const videoHref = officialVideo || (section.videoQuery ? youtubeSearchUrl(section.videoQuery) : null);
-  const videoText = officialVideo ? officialLabel(lang) : videoLabel(lang);
   // 섹션 본문 뒤에 덧붙일 추가 항목(예: 필수 앱 섹션의 배달 앱 안내)
   const allDetails = extraDetails ? section.details.concat(extraDetails) : section.details;
   // 헤더(제목 줄)만 여닫는 버튼으로 두고, 펼친 내용(상세·영상 링크)은 그 아래 별도 영역에 둔다.
@@ -3300,17 +3337,31 @@ function GuideSection({ section, lang, defaultOpen, officialVideo, extraDetails 
               </div>
             ))}
           </div>
-          {videoHref && (
-            <a
-              href={videoHref}
-              target="_blank" rel="noopener noreferrer"
-              className="flex items-center"
-              style={{ marginTop: 12, marginLeft: 40, gap: 7, width: "fit-content", borderRadius: 999, padding: "7px 13px", background: "#FF0000", color: "#fff", textDecoration: "none", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, fontWeight: 700 }}
-            >
-              {/* ✓ 배지는 의미가 불명확해 제거(2026-07-22 점검) — '공식 채널' 문구가 이미 신뢰를 전달 */}
-              <span style={{ fontSize: 12 }}>▶</span>{videoText}
-              <span style={{ fontSize: 11.5, opacity: 0.85 }}>↗</span>
-            </a>
+          {/* 🎬 주제별 영상 카드 (2026-08-03 사용자 지시) — "할 일 하나 = 카드 하나".
+              예전의 '섹션당 링크 하나(채널 통째)'는 한국어 영상 뭉텅이가 나와 폐기했다.
+              카드는 보는 언어의 검색어로 유튜브를 연다(영어 폴백 → 영어 설명·자막 영상). */}
+          {videoTopics && videoTopics.length > 0 && (
+            <div style={{ marginTop: 12, marginLeft: 40 }}>
+              <p style={{ margin: "0 0 7px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.gray }}>▶ {videoLabel(lang)}</p>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                {videoTopics.map((t, i) => {
+                  const { label, q } = guideTopicText(t, lang);
+                  return (
+                    <a
+                      key={i}
+                      href={youtubeSearchUrl(q)}
+                      target="_blank" rel="noopener noreferrer"
+                      className="flex items-center"
+                      style={{ gap: 8, borderRadius: 13, padding: "9px 11px", background: COLORS.paper, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
+                    >
+                      <span className="shrink-0" style={{ fontSize: 17, lineHeight: 1 }}>{t.icon}</span>
+                      <span style={{ flex: 1, minWidth: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, fontWeight: 700, color: COLORS.ink, lineHeight: 1.35 }}>{label}</span>
+                      <span className="shrink-0 flex items-center justify-center" style={{ width: 20, height: 20, borderRadius: 999, background: "#FF0000", color: "#fff", fontSize: 9 }}>▶</span>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -3335,7 +3386,7 @@ function ArrivalGuideScreen({ lang, onClose }) {
         {/* 가격 기준 시점 표시(2026-07-22 점검) — 작게 한 줄 */}
         <p style={{ margin: "0 0 14px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray, opacity: 0.85 }}>{priceNote(lang)}</p>
         {/* 마지막(필수 앱) 섹션에는 배달 앱 안내를 덧붙인다 (사용자 요청) */}
-        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} officialVideo={GUIDE_OFFICIAL_VIDEOS[i]} extraDetails={i === g.sections.length - 1 ? deliveryTips(lang) : null} />)}
+        {g.sections.map((s, i) => <GuideSection key={i} section={s} lang={lang} defaultOpen={i === 0} videoTopics={GUIDE_VIDEO_TOPICS[i]} extraDetails={i === g.sections.length - 1 ? deliveryTips(lang) : null} />)}
       </div>
     </div>
   );
@@ -3381,6 +3432,35 @@ function AboutScreen({ lang, onClose }) {
 function mdBold(t) {
   return String(t).replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/\*\*(.+?)\*\*/g, "<b style=\"color:var(--ink)\">$1</b>");
+}
+
+// 💀 목록 로딩 중 카드 뼈대 (2026-08-03, 사용자 승인 4순위).
+//    스피너 하나보다 "곧 카드가 온다"는 모양을 미리 보여주는 쪽이 훨씬 빠르게 느껴진다.
+//    모양은 RestaurantCard(narrow)와 같은 비례 — 사진 자리 + 이름 + 지역 줄.
+function SkeletonCard() {
+  return (
+    <div style={{ borderRadius: 18, border: `1px solid ${COLORS.border}`, overflow: "hidden", background: COLORS.paper }}>
+      <div className="skel" style={{ width: "100%", height: 108 }} />
+      <div style={{ padding: "10px 11px 13px" }}>
+        <div className="skel" style={{ width: "42%", height: 10, borderRadius: 6 }} />
+        <div className="skel" style={{ width: "88%", height: 13, borderRadius: 6, marginTop: 8 }} />
+        <div className="skel" style={{ width: "60%", height: 10, borderRadius: 6, marginTop: 8 }} />
+      </div>
+    </div>
+  );
+}
+function SkeletonList() {
+  return (
+    <React.Fragment>
+      {/* 등급 범례 자리 */}
+      <div className="flex" style={{ gap: 6, marginBottom: 12 }}>
+        {[76, 88, 64].map((w, i) => <div key={i} className="skel" style={{ width: w, height: 24, borderRadius: 999 }} />)}
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12 }}>
+        {Array.from({ length: 6 }, (_, i) => <SkeletonCard key={i} />)}
+      </div>
+    </React.Fragment>
+  );
 }
 
 function MenuTile({ item, lang, onOpen }) {
@@ -4860,10 +4940,8 @@ function App() {
             <button onClick={loadRestaurants} style={{ borderRadius: 999, padding: "8px 20px", background: COLORS.pink, color: "#fff", border: "none", fontSize: 13, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.retry}</button>
           </div>
         ) : restaurants === null ? (
-          <div style={{ textAlign: "center", marginTop: 60 }}>
-            <span style={{ display: "inline-block", fontSize: 22, color: COLORS.pink, animation: "spin 0.8s linear infinite" }}>⟳</span>
-            <p style={{ fontSize: 13, color: COLORS.gray, marginTop: 10 }}>{t.loading}</p>
-          </div>
+          // 💀 스피너 대신 카드 뼈대 — 레이아웃이 미리 잡혀 로딩이 짧게 느껴진다 (2026-08-03)
+          <SkeletonList />
         ) : (
           <React.Fragment>
             {isSearching && (
