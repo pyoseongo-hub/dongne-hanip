@@ -233,7 +233,10 @@ for (const src of SOURCES) {
     if (!sq || !gu.length) continue; // 구를 모르는 지역(REGION_TREE 미등록)은 자동 매칭하지 않는다
     const hit = list.find((e) => {
       const exact = e.sq === sq;
-      const contains = !exact && (e.sq.includes(sq) || sq.includes(e.sq)) && Math.min(e.sq.length, sq.length) >= 3;
+      // 시장 항목(망원시장·동문시장…)은 품음 매칭 금지 — "망원시장손칼국수"의 인증은
+      // 그 가게 것이지 시장 전체 것이 아니다(4차 실측). 방송 이력을 옆 가게에 안 붙이는 것과 같다.
+      const contains = !exact && !sq.endsWith("시장") &&
+        (e.sq.includes(sq) || sq.includes(e.sq)) && Math.min(e.sq.length, sq.length) >= 3;
       if (!exact && !contains) return false;
       // 주소 맨 앞의 시·도가 우리 가게의 시·도와 다르면 볼 것도 없다 (인천 중구 ≠ 서울 중구)
       const eSido = addrSido(e.addr);
