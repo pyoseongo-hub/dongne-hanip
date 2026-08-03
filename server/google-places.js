@@ -7,8 +7,12 @@
 //   Google 지도에 등록된 실제 사진(대부분 음식·매장 사진)을 한 번만 받아서 저장해두면
 //   더 먹음직스럽고 안전한 이미지를 보여줄 수 있다.
 //
-// 비용: Text Search(찾기) + Photo(사진) 호출 각각 과금되지만, 2025년 3월부터
-//   매달 무료 한도(Essentials 10,000회 + Pro 5,000회)가 있어 138곳을 한 번 받는 정도는 무료.
+// 💸 비용: Text Search(찾기) + Photo(사진) 호출이 **전부 과금**이다.
+//   ⚠️ 예전 주석에 "매달 무료 한도(Essentials 10,000 + Pro 5,000)"라고 적혀 있었는데,
+//   **2026-08-03 사용자가 실제 결제 화면으로 확인한 결과 이 계정에 그런 무료는 없다.**
+//   그 주석을 근거로 전량 수집을 돌리다 무료 크레딧 $300을 태웠다. 검증 안 된 지식을
+//   코드 주석에 사실처럼 적으면 다음 사람이 그걸 믿고 돈을 쓴다 — 아래 호출 대장(ledger)이
+//   기본 상한 0으로 잠그는 이유다.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -18,22 +22,20 @@ export function placesConfigured() {
   return Boolean(process.env.GOOGLE_PLACES_API_KEY);
 }
 
-// 💸 **호출 대장(ledger) — 무료 쿼터를 넘기 전에 기계가 멈춘다** (2026-08-03 신설).
+// 💸 **호출 대장(ledger) — 예산 없이는 한 번도 안 부른다** (2026-08-03 신설, 같은 날 잠금 강화).
 //
-//   왜: 무료 크레딧 $300을 사진 전량 수집(검증 없음, 갤러리 6장씩)으로 태웠다(사용자 확인).
-//   "조심히 쓰자"는 다짐은 장치가 아니다 — 매달 몇 번 불렀는지 **파일에 적고**,
-//   상한에 닿으면 **스크립트가 스스로 멈춘다.** 워크플로가 이 파일을 같이 커밋하므로
-//   Actions에서 나눠 돌려도 이어서 센다.
+//   왜: 무료 크레딧 $300을 사진 전량 수집(검증 없음, 갤러리 6장씩)으로 태웠고,
+//   "매달 무료 쿼터가 있다"는 검증 안 된 가정으로 재검증을 돌리다 사용자가 결제 화면으로
+//   **이 계정에 무료는 없다**는 것을 확인해 줬다. "조심히 쓰자"는 다짐은 장치가 아니다.
 //
-//   상한의 근거: Places API(New)는 매달 무료 사용량을 준다(2025-03 개편 —
-//   대략 Essentials 10,000회 · Pro 5,000회. 정확한 수치는 구글 콘솔에서 확인할 것).
-//   텍스트 검색(우리 FieldMask는 Pro급)은 5,000의 90%인 4,500, 사진 바이트는 9,000으로
-//   잡아 여유를 남긴다. 넘겨야 할 특별한 사정이 있으면 PLACES_TEXTSEARCH_CAP /
-//   PLACES_PHOTO_CAP 환경변수로만 올릴 수 있다 — 실수로는 못 넘는다.
+//   규칙: **기본 상한 0.** 즉 아무 예산도 명시하지 않으면 구글 호출이 한 번도 안 나간다.
+//   사진 작업을 돌리려면 사용자가 감수할 호출 수를 PLACES_TEXTSEARCH_CAP /
+//   PLACES_PHOTO_CAP 환경변수(워크플로 입력)로 **직접** 정해야 한다.
+//   매달 몇 번 불렀는지는 places-usage.json에 적는다 — 요금 대조용.
 const USAGE_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "places-usage.json");
 const USAGE_CAPS = {
-  textSearch: Number(process.env.PLACES_TEXTSEARCH_CAP || 4500),
-  photoBytes: Number(process.env.PLACES_PHOTO_CAP || 9000),
+  textSearch: Number(process.env.PLACES_TEXTSEARCH_CAP || 0),
+  photoBytes: Number(process.env.PLACES_PHOTO_CAP || 0),
 };
 let usageCache = null;
 function loadUsage() {
@@ -58,8 +60,10 @@ function guardUsage(kind) {
   const used = placesUsageThisMonth()[kind];
   if (used >= USAGE_CAPS[kind]) {
     const err = new Error(
-      `이번 달 구글 ${kind} 호출이 ${used}회 — 상한 ${USAGE_CAPS[kind]}회에 닿아 멈춘다 ` +
-      `(무료 쿼터 보호). 다음 달에 이어서 하거나, 비용을 감수하려면 PLACES_TEXTSEARCH_CAP/PLACES_PHOTO_CAP을 올릴 것.`
+      USAGE_CAPS[kind] === 0
+        ? `구글 ${kind} 호출은 전부 과금이라 기본 잠금 상태다 — 사용자가 예산(호출 수)을 정해 ` +
+          `PLACES_TEXTSEARCH_CAP/PLACES_PHOTO_CAP으로 넘겨야만 돈다.`
+        : `이번 달 구글 ${kind} 호출이 ${used}회 — 사용자가 정한 상한 ${USAGE_CAPS[kind]}회에 닿아 멈춘다.`
     );
     err.fatal = true; // 부르는 쪽의 '즉시 멈춤' 갈래를 탄다
     throw err;
