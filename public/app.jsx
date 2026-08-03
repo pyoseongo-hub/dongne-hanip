@@ -1495,6 +1495,24 @@ const CATEGORIES = [
   //    처음엔 "포장마차는 한국 문화라 따로 두자"였는데, 사용자가 바로 고쳐 주었다:
   //    갈래를 잘게 쪼개면 칸마다 곳 수가 얇아진다. 한 칸에 모아 **두툼하게** 가는 쪽.
   { key: "sul", emoji: "🍻" },
+  // 🍱 **추천 메뉴 11종** (2026-08-02 사용자 지시, 2026-08-03 신설) — 유튜브에서
+  //    관광객 언급이 많은 메뉴들. 사용자가 직접 고른 목록이고 순서도 그 표 그대로다.
+  //    전부 기존 장르(gui·krmeal·hoe·bunsik·tang)에 이미 걸려 있다 — 겹치는 게 맞다.
+  //    카테고리 줄은 2줄 → 3줄이 됐다(CATEGORY_ROWS 참고). '테마' 칸은 건드리지 않았다.
+  //    ⚠️ 아이콘은 **Fluent Emoji 3D(MIT) 임시본**이다. 다른 메뉴 칸들은 실사풍 음식
+  //       사진(사용자 제공)이라 결이 다르다 — 사용자가 그림을 주면
+  //       public/caticons/<key>.png만 갈아 끼우면 된다(코드 수정 불필요).
+  { key: "nakgopsae", emoji: "🐙" },
+  { key: "dakgalbi", emoji: "🍗" },
+  { key: "bibimbap", emoji: "🥘" },
+  { key: "gejang", emoji: "🦀" },
+  { key: "gimbap", emoji: "🍙" },
+  { key: "dakhanmari", emoji: "🍲" },
+  { key: "bulgogi", emoji: "🥩" },
+  { key: "jeon", emoji: "🥞" },
+  { key: "tteokbokki", emoji: "🍡" },
+  { key: "gamjatang", emoji: "🦴" },
+  { key: "samgyeopsal", emoji: "🥓" },
 ];
 // 장르 판별: 요리 종류(cuisine)와 상호명에서 키워드로 찾는다 (쿠팡이츠식 메뉴 줄)
 const GENRE_RE = {
@@ -1596,6 +1614,34 @@ const GENRE_RE = {
   //   ⚠️ '바'는 한 글자라 넣지 않았다 — "바지락"·"바베큐"까지 걸린다. 대신 '바(BAR)'·
   //      '칵테일바'·'와인바'처럼 붙어 다니는 꼴로만 잡는다.
   sul: /포장마차|포차|이자카야|주점|술집|호프|생맥주|수제맥주|맥주|와인바|와인|칵테일|위스키|하이볼|막걸리|전통주|사케|바\(BAR\)|펍|비어|브루어리|야식|안주/,
+  // ── 2026-08-03 신설: 추천 메뉴 11종 (2026-08-02 사용자 지시) ─────────────────
+  //   유튜브에서 관광객 언급이 많은 메뉴들. 여기 있는 낱말은 **전부 기존 장르에도
+  //   이미 걸린다**(낙곱새·불고기·삼겹살·닭갈비→gui, 비빔밥→krmeal, 게장→hoe,
+  //   김밥·떡볶이→bunsik, 닭한마리·감자탕→tang). 겹치는 게 맞다 — 위 정규식에서
+  //   낱말을 빼면 예전에 걸리던 가게가 그 탭에서 사라진다(2026-07-26 사고).
+  //   ⚠️ 낱말은 **사용자가 지정한 것만** 넣는다(설렁탕 때와 같은 원칙). 불백·오겹살
+  //      같은 이웃 낱말은 안 넣었다 — 확인 못 한 건 넣지 않는다.
+  nakgopsae: /낙곱새/,
+  dakgalbi: /닭갈비/,
+  bibimbap: /비빔밥/,
+  // 사용자 표의 "간장게장 13곳"은 /게장/으로 잰 수다(간장게장만 세면 11곳).
+  // 게장집은 간장·양념을 함께 내는 게 보통이라 '게장' 통째로 잡는다.
+  gejang: /게장/,
+  gimbap: /김밥/,
+  dakhanmari: /닭한마리/,
+  bulgogi: /불고기/,
+  // '전'은 한 글자라 통째로 못 넣는다 — '전골'·'전복'·'정식'·'전주'까지 걸린다.
+  // 사용자 표의 "전 16곳"은 /파전|빈대떡/과 일치했다. 여기에 진짜 전집만 몇 가지 보탠다:
+  //   · 'OO전(?!골)' — 녹두전·감자전·김치전이 '전골'로 이어지면 안 센다
+  //     (돼지김치전골·해물모듬전골이 실제로 있었다)
+  //   · '(^|[^정])육전' — '정육전문'의 '육전'을 피한다 (베이커리↔커리와 같은 수법)
+  jeon: /파전|빈대떡|녹두전(?!골)|감자전(?!골)|김치전(?!골)|해물전(?!골)|모둠전(?!골)|모듬전(?!골)|(^|[^정])육전|동그랑땡|부침개|전집/,
+  // '떡볶이'만 쓰면 '떡볶기' 표기가 빠진다 — '떡볶'으로 잡는다(둘 다 같은 음식 표기다).
+  tteokbokki: /떡볶/,
+  gamjatang: /감자탕/,
+  // 사용자 표의 "삼겹살 83곳"은 /삼겹/으로 잰 수다(삼겹살만 세면 더 적다).
+  // '통삼겹'·'삼겹구이'처럼 '살' 없이 쓰는 상호가 많다.
+  samgyeopsal: /삼겹/,
 };
 // K-치킨 유명 체인 브랜드(사용자 요청 2026-07-22): 치킨 탭 상단에 브랜드 줄을 띄우고,
 // 누르면 간단한 특징 + 가까운 매장 찾기(네이버/구글 지도 검색)를 보여준다.
@@ -1746,7 +1792,14 @@ const CHICKEN_BRAND_DESCS = {
 // ⚠️ 실제로 보이는 건 **가게가 1곳이라도 있는 탭뿐**이다 (visibleCategoryRows 참고).
 //    빈 탭을 눌렀을 때 아무것도 안 나오면 고장난 것처럼 보이기 때문.
 const CATEGORY_ROWS = [
-  // 🍽️ **1줄 = 메뉴.** 순서는 2026-08-01에 사용자가 직접 지정했다:
+  // 🍱 **1줄 = 추천 메뉴 11종** (2026-08-02 사용자 지시 "유튜브에서 관광객 언급이 많은
+  //    메뉴들", 2026-08-03 신설). 순서는 사용자 표를 읽는 순서 그대로다.
+  //    '추천'이라 맨 윗줄에 뒀다 — 기존 메뉴·테마 줄은 순서를 사용자가 정한 것이라
+  //    건드리지 않고 아래로 한 줄씩 내려갔을 뿐이다. 2줄 → 3줄.
+  //    ⚠️ 낙곱새는 전국 3곳뿐이라 칸이 얇다. 사용자에게 보고하고 유지/제외를 정한다.
+  ["nakgopsae", "dakgalbi", "bibimbap", "gejang", "gimbap", "dakhanmari",
+   "bulgogi", "jeon", "tteokbokki", "gamjatang", "samgyeopsal"],
+  // 🍽️ **2줄 = 메뉴.** 순서는 2026-08-01에 사용자가 직접 지정했다:
   //   구이 · 탕찌개 · 중식 · 냉면 · 족발 · 분식 · 치킨 · 피자 · 돈가스 · 간식 ·
   //   죽 · 도시락 · 일식 · 디저트 · 양식 · 샐러드 · 아시안
   //   그 뒤에 **탕·찌개 하위 다섯**(해장국·순대국·순두부·부대찌개·설렁탕)을 붙였다.
@@ -1760,12 +1813,12 @@ const CATEGORY_ROWS = [
    "juk", "dosirak", "ilsik", "dessert", "yangsik", "salad", "asian",
    "bunsik", "tang", "haejang", "sundaeguk", "sundubu", "budae", "seolleongtang",
    "hoe", "coffee", "bakery", "sandwich", "burger", "mexican", "sul"],
-  // 2줄 = 테마. 2026-07-26 사용자가 순서를 직접 지정했다:
+  // 3줄 = 테마. 2026-07-26 사용자가 순서를 직접 지정했다:
   //   테마 · 비건 · 예쁜카페 · 전통시장 · 전통차 · 올리브영 · 다이소 · 아이돌단골 · 촬영장소
   //   맨 앞 'all'은 라벨만 '테마'로 바꿨다 — 누르면 전체가 보이는 건 그대로다(필터 해제 역할).
   //   빠진 것(3대 맛집·음식·디저트·전통한식·루프탑)은 지우지 않고 아래 CATEGORIES에 그대로 둔다.
   //   '전체▼' 격자 시트에서는 여전히 고를 수 있다.
-  // 🎭 **2줄 = 테마.** 순서는 2026-08-01에 사용자가 직접 지정했다:
+  // 🎭 **3줄 = 테마.** 순서는 2026-08-01에 사용자가 직접 지정했다:
   //   테마 · 비건 · 전통시장 · 한강피크닉 · 체험클래스 · 예쁜카페 · 전통차 ·
   //   올리브영 · 다이소 · 드라마속 음식점
   //   ⚠️ 지정에 없던 '아이돌 단골(kpop)'은 지우지 않고 뒤에 남겼다 — 줄에서 빼면
@@ -1773,11 +1826,14 @@ const CATEGORY_ROWS = [
   ["all", "vegan", "market", "hangang", "experience", "prettycafe", "tea", "oliveyoung", "daiso", "film", "kpop"],
 ];
 const CATEGORY_LABELS = {
-  ko: { naengmyeon: "냉면", haejang: "해장국", sundaeguk: "순대국", sundubu: "순두부", budae: "부대찌개", seolleongtang: "설렁탕", experience: "체험·클래스", hangang: "한강 피크닉", prettycafe: "예쁜카페", oliveyoung: "올리브영", daiso: "다이소", pizza: "피자", burger: "버거", sandwich: "샌드위치", coffee: "커피·차", bakery: "빵집", snack: "간식", dosirak: "도시락", asian: "아시안", salad: "샐러드", mexican: "멕시칸", juk: "죽", sul: "술집", chicken: "치킨", tang: "찜·탕", gui: "구이", krmeal: "한식", bunsik: "분식", jokbal: "족발·보쌈", ilsik: "일식", yangsik: "양식", donkatsu: "돈까스", jungsik: "중식", hoe: "회·해물", all: "테마", big3: "3대 맛집", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "드라마속 음식점" },
-  en: { naengmyeon: "Naengmyeon", haejang: "Haejang-guk", sundaeguk: "Sundae-guk", sundubu: "Sundubu", budae: "Budae-jjigae", seolleongtang: "Seolleongtang", experience: "Classes & Experiences", hangang: "Han River Picnic", prettycafe: "Photogenic Cafes", oliveyoung: "Olive Young", daiso: "Daiso", pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Coffee & Tea", bakery: "Bakery", snack: "Snacks", dosirak: "Lunch Box", asian: "Asian", salad: "Salad", mexican: "Mexican", juk: "Rice Porridge", sul: "Bars & Pubs", chicken: "Chicken", tang: "Stew & Soup", gui: "BBQ & Grill", krmeal: "Korean Set", bunsik: "Street Food", jokbal: "Jokbal", ilsik: "Japanese", yangsik: "Western", donkatsu: "Pork Cutlet", jungsik: "Chinese", hoe: "Seafood", all: "Themes", big3: "Big 3 Spots", food: "Food", dessert: "Dessert & Cafe", market: "Markets", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
-  ja: { naengmyeon: "冷麺", haejang: "ヘジャンクク", sundaeguk: "スンデグク", sundubu: "スンドゥブ", budae: "プデチゲ", seolleongtang: "ソルロンタン", experience: "体験・クラス", hangang: "漢江ピクニック", prettycafe: "映えるカフェ", oliveyoung: "オリーブヤング", daiso: "ダイソー", pizza: "ピザ", burger: "バーガー", sandwich: "サンドイッチ", coffee: "コーヒー・茶", bakery: "ベーカリー", snack: "軽食", dosirak: "弁当", asian: "アジアン", salad: "サラダ", mexican: "メキシカン", juk: "お粥", sul: "居酒屋・バー", chicken: "チキン", tang: "鍋・スープ", gui: "焼肉", krmeal: "韓国定食", bunsik: "粉食", jokbal: "豚足・ポッサム", ilsik: "日本食", yangsik: "洋食", donkatsu: "トンカツ", jungsik: "中華", hoe: "刺身・海鮮", all: "テーマ", big3: "三大グルメ", food: "食事", dessert: "デザート・カフェ", market: "伝統市場", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
-  zh: { naengmyeon: "冷面", haejang: "解酒汤", sundaeguk: "血肠汤", sundubu: "嫩豆腐汤", budae: "部队火锅", seolleongtang: "雪浓汤", experience: "体验·课程", hangang: "汉江野餐", prettycafe: "网红咖啡厅", oliveyoung: "Olive Young", daiso: "大创", pizza: "披萨", burger: "汉堡", sandwich: "三明治", coffee: "咖啡·茶", bakery: "面包店", snack: "小食", dosirak: "便当", asian: "亚洲料理", salad: "沙拉", mexican: "墨西哥菜", juk: "粥", sul: "酒馆", chicken: "炸鸡", tang: "炖·汤", gui: "烤肉", krmeal: "韩式套餐", bunsik: "小吃", jokbal: "猪蹄·包肉", ilsik: "日料", yangsik: "西餐", donkatsu: "炸猪排", jungsik: "中餐", hoe: "生鱼片·海鲜", all: "主题", big3: "三大名店", food: "美食", dessert: "甜点·咖啡", market: "传统市场", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
-  zhTW: { naengmyeon: "冷麵", haejang: "解酒湯", sundaeguk: "血腸湯", sundubu: "嫩豆腐湯", budae: "部隊鍋", seolleongtang: "雪濃湯", experience: "體驗·課程", hangang: "漢江野餐", prettycafe: "網美咖啡廳", oliveyoung: "Olive Young", daiso: "大創", pizza: "披薩", burger: "漢堡", sandwich: "三明治", coffee: "咖啡·茶", bakery: "麵包店", snack: "小食", dosirak: "便當", asian: "亞洲料理", salad: "沙拉", mexican: "墨西哥菜", juk: "粥", sul: "酒館", chicken: "炸雞", tang: "燉·湯", gui: "燒烤", krmeal: "韓式套餐", bunsik: "小吃", jokbal: "豬腳·包肉", ilsik: "日式", yangsik: "西餐", donkatsu: "炸豬排", jungsik: "中餐", hoe: "生魚片·海鮮", all: "主題", big3: "三大名店", food: "美食", dessert: "甜點·咖啡", market: "傳統市場", vegan: "純素", hansik: "傳統韓餐", tea: "傳統茶", rooftop: "屋頂夜景", kpop: "愛豆常去", film: "影視取景地" },
+  // 추천 메뉴 11종(2026-08-03)은 냉면 다섯 때처럼 ko·en·ja·zh·zhTW만 적는다 —
+  // 나머지 언어는 categoryLabel이 영어(로마자 표기)로 대신한다. 한국 음식 이름은
+  // 그대로 쓰는 방침(CLAUDE.md)이라 로마자 폴백이 오히려 맞다.
+  ko: { nakgopsae: "낙곱새", dakgalbi: "닭갈비", bibimbap: "비빔밥", gejang: "간장게장", gimbap: "김밥", dakhanmari: "닭한마리", bulgogi: "불고기", jeon: "전", tteokbokki: "떡볶이", gamjatang: "감자탕", samgyeopsal: "삼겹살", naengmyeon: "냉면", haejang: "해장국", sundaeguk: "순대국", sundubu: "순두부", budae: "부대찌개", seolleongtang: "설렁탕", experience: "체험·클래스", hangang: "한강 피크닉", prettycafe: "예쁜카페", oliveyoung: "올리브영", daiso: "다이소", pizza: "피자", burger: "버거", sandwich: "샌드위치", coffee: "커피·차", bakery: "빵집", snack: "간식", dosirak: "도시락", asian: "아시안", salad: "샐러드", mexican: "멕시칸", juk: "죽", sul: "술집", chicken: "치킨", tang: "찜·탕", gui: "구이", krmeal: "한식", bunsik: "분식", jokbal: "족발·보쌈", ilsik: "일식", yangsik: "양식", donkatsu: "돈까스", jungsik: "중식", hoe: "회·해물", all: "테마", big3: "3대 맛집", food: "음식", dessert: "디저트·카페", market: "전통시장", vegan: "비건", hansik: "전통한식", tea: "전통차", rooftop: "루프탑 야경", kpop: "아이돌 단골", film: "드라마속 음식점" },
+  en: { nakgopsae: "Nakgopsae", dakgalbi: "Dak-galbi", bibimbap: "Bibimbap", gejang: "Ganjang-gejang", gimbap: "Gimbap", dakhanmari: "Dak-hanmari", bulgogi: "Bulgogi", jeon: "Jeon", tteokbokki: "Tteokbokki", gamjatang: "Gamja-tang", samgyeopsal: "Samgyeopsal", naengmyeon: "Naengmyeon", haejang: "Haejang-guk", sundaeguk: "Sundae-guk", sundubu: "Sundubu", budae: "Budae-jjigae", seolleongtang: "Seolleongtang", experience: "Classes & Experiences", hangang: "Han River Picnic", prettycafe: "Photogenic Cafes", oliveyoung: "Olive Young", daiso: "Daiso", pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Coffee & Tea", bakery: "Bakery", snack: "Snacks", dosirak: "Lunch Box", asian: "Asian", salad: "Salad", mexican: "Mexican", juk: "Rice Porridge", sul: "Bars & Pubs", chicken: "Chicken", tang: "Stew & Soup", gui: "BBQ & Grill", krmeal: "Korean Set", bunsik: "Street Food", jokbal: "Jokbal", ilsik: "Japanese", yangsik: "Western", donkatsu: "Pork Cutlet", jungsik: "Chinese", hoe: "Seafood", all: "Themes", big3: "Big 3 Spots", food: "Food", dessert: "Dessert & Cafe", market: "Markets", vegan: "Vegan", hansik: "Traditional", tea: "Tea House", rooftop: "Rooftop", kpop: "K-pop Spots", film: "Filming Spots" },
+  ja: { nakgopsae: "ナッコプセ", dakgalbi: "タッカルビ", bibimbap: "ビビンバ", gejang: "カンジャンケジャン", gimbap: "キンパ", dakhanmari: "タッカンマリ", bulgogi: "プルコギ", jeon: "チヂミ・ジョン", tteokbokki: "トッポッキ", gamjatang: "カムジャタン", samgyeopsal: "サムギョプサル", naengmyeon: "冷麺", haejang: "ヘジャンクク", sundaeguk: "スンデグク", sundubu: "スンドゥブ", budae: "プデチゲ", seolleongtang: "ソルロンタン", experience: "体験・クラス", hangang: "漢江ピクニック", prettycafe: "映えるカフェ", oliveyoung: "オリーブヤング", daiso: "ダイソー", pizza: "ピザ", burger: "バーガー", sandwich: "サンドイッチ", coffee: "コーヒー・茶", bakery: "ベーカリー", snack: "軽食", dosirak: "弁当", asian: "アジアン", salad: "サラダ", mexican: "メキシカン", juk: "お粥", sul: "居酒屋・バー", chicken: "チキン", tang: "鍋・スープ", gui: "焼肉", krmeal: "韓国定食", bunsik: "粉食", jokbal: "豚足・ポッサム", ilsik: "日本食", yangsik: "洋食", donkatsu: "トンカツ", jungsik: "中華", hoe: "刺身・海鮮", all: "テーマ", big3: "三大グルメ", food: "食事", dessert: "デザート・カフェ", market: "伝統市場", vegan: "ビーガン", hansik: "伝統韓食", tea: "伝統茶", rooftop: "ルーフトップ", kpop: "アイドル行きつけ", film: "ロケ地" },
+  zh: { nakgopsae: "章鱼肥肠虾锅", dakgalbi: "辣炒鸡排", bibimbap: "拌饭", gejang: "酱油蟹", gimbap: "紫菜包饭", dakhanmari: "一只鸡", bulgogi: "韩式烤牛肉", jeon: "煎饼", tteokbokki: "辣炒年糕", gamjatang: "脊骨土豆汤", samgyeopsal: "烤五花肉", naengmyeon: "冷面", haejang: "解酒汤", sundaeguk: "血肠汤", sundubu: "嫩豆腐汤", budae: "部队火锅", seolleongtang: "雪浓汤", experience: "体验·课程", hangang: "汉江野餐", prettycafe: "网红咖啡厅", oliveyoung: "Olive Young", daiso: "大创", pizza: "披萨", burger: "汉堡", sandwich: "三明治", coffee: "咖啡·茶", bakery: "面包店", snack: "小食", dosirak: "便当", asian: "亚洲料理", salad: "沙拉", mexican: "墨西哥菜", juk: "粥", sul: "酒馆", chicken: "炸鸡", tang: "炖·汤", gui: "烤肉", krmeal: "韩式套餐", bunsik: "小吃", jokbal: "猪蹄·包肉", ilsik: "日料", yangsik: "西餐", donkatsu: "炸猪排", jungsik: "中餐", hoe: "生鱼片·海鲜", all: "主题", big3: "三大名店", food: "美食", dessert: "甜点·咖啡", market: "传统市场", vegan: "纯素", hansik: "传统韩餐", tea: "传统茶", rooftop: "屋顶夜景", kpop: "爱豆常去", film: "影视取景地" },
+  zhTW: { nakgopsae: "章魚肥腸蝦鍋", dakgalbi: "辣炒雞排", bibimbap: "拌飯", gejang: "醬油蟹", gimbap: "紫菜飯捲", dakhanmari: "一隻雞", bulgogi: "韓式烤牛肉", jeon: "煎餅", tteokbokki: "辣炒年糕", gamjatang: "馬鈴薯豬骨湯", samgyeopsal: "烤五花肉", naengmyeon: "冷麵", haejang: "解酒湯", sundaeguk: "血腸湯", sundubu: "嫩豆腐湯", budae: "部隊鍋", seolleongtang: "雪濃湯", experience: "體驗·課程", hangang: "漢江野餐", prettycafe: "網美咖啡廳", oliveyoung: "Olive Young", daiso: "大創", pizza: "披薩", burger: "漢堡", sandwich: "三明治", coffee: "咖啡·茶", bakery: "麵包店", snack: "小食", dosirak: "便當", asian: "亞洲料理", salad: "沙拉", mexican: "墨西哥菜", juk: "粥", sul: "酒館", chicken: "炸雞", tang: "燉·湯", gui: "燒烤", krmeal: "韓式套餐", bunsik: "小吃", jokbal: "豬腳·包肉", ilsik: "日式", yangsik: "西餐", donkatsu: "炸豬排", jungsik: "中餐", hoe: "生魚片·海鮮", all: "主題", big3: "三大名店", food: "美食", dessert: "甜點·咖啡", market: "傳統市場", vegan: "純素", hansik: "傳統韓餐", tea: "傳統茶", rooftop: "屋頂夜景", kpop: "愛豆常去", film: "影視取景地" },
   es: { experience: "Clases y experiencias", hangang: "Picnic en el río Han", prettycafe: "Cafés bonitos", oliveyoung: "Olive Young", daiso: "Daiso", pizza: "Pizza", burger: "Hamburguesa", sandwich: "Sándwich", coffee: "Café y té", bakery: "Panadería", snack: "Snacks", dosirak: "Fiambrera", asian: "Asiática", salad: "Ensalada", mexican: "Mexicana", juk: "Gachas de arroz", sul: "Bares", chicken: "Pollo", tang: "Guisos", gui: "Parrilla", krmeal: "Coreano", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japonés", yangsik: "Occidental", donkatsu: "Tonkatsu", jungsik: "Chino", hoe: "Mariscos", all: "Temas", big3: "Top 3 famosos", food: "Comida", dessert: "Postres y café", market: "Mercados", vegan: "Vegano", hansik: "Tradicional", tea: "Té coreano", rooftop: "Azotea", kpop: "Sitios K-pop", film: "Locaciones" },
   fr: { experience: "Cours & expériences", hangang: "Pique-nique au fleuve Han", prettycafe: "Cafés photogéniques", oliveyoung: "Olive Young", daiso: "Daiso", pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Café & thé", bakery: "Boulangerie", snack: "En-cas", dosirak: "Bento coréen", asian: "Asiatique", salad: "Salade", mexican: "Mexicain", juk: "Porridge de riz", sul: "Bars", chicken: "Poulet", tang: "Mijotés", gui: "Grillades", krmeal: "Coréen", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japonais", yangsik: "Occidental", donkatsu: "Tonkatsu", jungsik: "Chinois", hoe: "Fruits de mer", all: "Thèmes", big3: "Top 3 célèbres", food: "Plats", dessert: "Desserts & café", market: "Marchés", vegan: "Végane", hansik: "Traditionnel", tea: "Thé coréen", rooftop: "Rooftop", kpop: "Adresses K-pop", film: "Lieux de tournage" },
   de: { experience: "Kurse & Erlebnisse", hangang: "Han-Fluss-Picknick", prettycafe: "Schöne Cafés", oliveyoung: "Olive Young", daiso: "Daiso", pizza: "Pizza", burger: "Burger", sandwich: "Sandwich", coffee: "Kaffee & Tee", bakery: "Bäckerei", snack: "Snacks", dosirak: "Lunchbox", asian: "Asiatisch", salad: "Salat", mexican: "Mexikanisch", juk: "Reisbrei", sul: "Bars & Kneipen", chicken: "Hähnchen", tang: "Eintopf", gui: "Grill", krmeal: "Koreanisch", bunsik: "Bunsik", jokbal: "Jokbal", ilsik: "Japanisch", yangsik: "Westlich", donkatsu: "Tonkatsu", jungsik: "Chinesisch", hoe: "Meeresfrüchte", all: "Themen", big3: "Top-3-Klassiker", food: "Essen", dessert: "Dessert & Café", market: "Märkte", vegan: "Vegan", hansik: "Traditionell", tea: "Teehaus", rooftop: "Rooftop", kpop: "K-pop-Spots", film: "Drehorte" },
@@ -4510,7 +4566,16 @@ function App() {
 
   return (
     <div className="app-frame mx-auto relative overflow-hidden flex flex-col" style={{ width: 390, height: 780, maxWidth: "100%", background: COLORS.paper, borderRadius: 40, boxShadow: "0 20px 60px rgba(23,23,26,0.25)", border: `1px solid ${COLORS.border}`, fontFamily: "'Noto Sans KR', sans-serif" }}>
-      <div className="shrink-0" style={{ padding: "20px 18px 14px", background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}` }}>
+      {/* 🪗 **접히는 헤더** (2026-08-02 사용자 지시 "쿠팡이츠처럼", 2026-08-03 구현).
+          예전에는 헤더 전체가 shrink-0이라 절대 안 밀렸다. 이제 화면 전체가 스크롤 통
+          하나이고, 그 안에서
+            · 로고+검색      → 보통 흐름이라 **밀려 올라가 사라진다** (공간 확보)
+            · 카테고리+필터+동네칩 → position:sticky top:0 이라 **위에 붙어 남는다**
+              (카테고리 줄은 이 앱의 주 이동 수단이라 남긴다 — HANDOFF §다음 회차 몫)
+          CSS만으로 된다(JS 스크롤 감시 없음). 상세·시트는 프레임에 absolute로 뜨는
+          형제라 이 구조와 무관하다. */}
+      <div className="relative overflow-y-auto" style={{ flex: 1, minHeight: 0, background: COLORS.paper }}>
+      <div style={{ padding: "20px 18px 0" }}>
         {/* ⚠️ 좁은 화면(320px)에서 버튼이 늘어나면 로고가 0px까지 눌려 사라진다.
             2026-07-26 ℹ️ 버튼을 넣다가 실제로 그렇게 됐다. 두 가지로 막는다:
               ① 로고는 절대 안 줄어들게 shrink-0
@@ -4586,7 +4651,9 @@ function App() {
           </div>
         </div>
 
-        <div className="flex items-center" style={{ gap: 8, marginBottom: 12, background: COLORS.soft, borderRadius: 999, padding: "9px 14px", border: `1px solid ${COLORS.border}` }}>
+        {/* 검색 줄. marginBottom 2 + 아래 sticky 블록의 paddingTop 10 = 12 —
+            접히는 헤더로 나누기 전의 줄 간격(12)을 그대로 유지한다. */}
+        <div className="flex items-center" style={{ gap: 8, marginBottom: 2, background: COLORS.soft, borderRadius: 999, padding: "9px 14px", border: `1px solid ${COLORS.border}` }}>
           <span style={{ fontSize: 13, color: COLORS.gray }}>⌕</span>
           <input
             value={query}
@@ -4598,6 +4665,12 @@ function App() {
             <button onClick={() => setQuery("")} style={{ background: "transparent", border: "none", color: COLORS.gray, fontSize: 13 }}>✕</button>
           )}
         </div>
+      </div>
+
+      {/* ⬇️ 여기부터가 sticky — 로고·검색이 밀려 올라간 뒤에도 위에 붙어 남는 부분.
+          배경을 꼭 칠해야 한다(투명이면 목록이 뒤로 비쳐 보인다). zIndex는 카드보다
+          위, 시트(30)·지역 시트(40)보다는 아래. */}
+      <div style={{ position: "sticky", top: 0, zIndex: 10, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "10px 18px 14px" }}>
 
         {/* 음식/디저트/테마 분류 탭 — 검색 중에도 유지되어 결과를 함께 거른다.
             탭이 많아 가로로 스크롤된다. */}
@@ -4757,8 +4830,8 @@ function App() {
           </ScrollRow>
         )}
       </div>
-      {/* 헤더 줄 수가 바뀌어도 목록이 남은 공간을 자동으로 채우도록 flex 사용 */}
-      <div className="relative overflow-y-auto" style={{ padding: "16px 16px 0", flex: 1, minHeight: 0, background: COLORS.paper }}>
+      {/* 목록 — 이제 자체 스크롤이 아니라 위 스크롤 통에 담긴 보통 흐름이다 */}
+      <div className="relative" style={{ padding: "16px 16px 0", background: COLORS.paper }}>
         {isMockData && (
           <p style={{ fontSize: 11.5, color: COLORS.pink, background: COLORS.pinkSoft, borderRadius: 10, padding: "7px 12px", marginBottom: 12, fontFamily: "'Noto Sans KR', sans-serif" }}>
             {t.mockNotice}
@@ -4846,6 +4919,7 @@ function App() {
             )}
           </React.Fragment>
         )}
+      </div>
       </div>
       {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} fav={favorites.includes(selected.id)} onToggleFav={toggleFavorite} onShowMentionInfo={() => setMentionInfo(true)} />}
       {guideOpen && <ArrivalGuideScreen lang={lang} onClose={() => setGuideOpen(false)} />}
