@@ -14,7 +14,7 @@ const src = fs.readFileSync(path.join(__dirname, "..", "public", "app.jsx"), "ut
 const start = src.indexOf("const GUIDE_OFFICIAL_LINKS");
 const end = src.indexOf("];", start);
 const block = src.slice(start, end);
-const urls = [...block.matchAll(/url:\s*"([^"]+)"/g)].map((m) => m[1]);
+const urls = [...new Set([...block.matchAll(/"(https?:\/\/[^"]+)"/g)].map((m) => m[1]))];
 
 if (urls.length === 0) {
   console.error("❌ GUIDE_OFFICIAL_LINKS에서 url을 하나도 못 찾았다 — 상수 이름이 바뀌었나?");
