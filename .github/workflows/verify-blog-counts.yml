@@ -1,0 +1,44 @@
+# 🔎 블로그 언급 수 정확검색 재검증 (scripts/verify-blog-counts.mjs).
+#    네이버 total은 낱말을 따로 세는 추정치라 흔한 이름이면 부풀려진다.
+#    상호를 큰따옴표로 묶어 다시 세어 blog-data.json에 exact/exactRegion을 적는다.
+#    ⚠️ 곳당 2회. 하루 25,000회 한도를 발굴·regrade와 나눠 쓴다 — max_calls로 예산을 정할 것.
+name: Verify blog counts
+on:
+  workflow_dispatch:
+    inputs:
+      max_calls:
+        description: "이번 실행의 호출 예산 (곳당 2회)"
+        default: "2000"
+        required: true
+      only:
+        description: "red 로 적으면 레드만 검증 (비우면 레드→후보→나머지 차례)"
+        default: ""
+        required: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Verify
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+        run: |
+          if [ -n "${{ github.event.inputs.only }}" ]; then
+            node scripts/verify-blog-counts.mjs --max "${{ github.event.inputs.max_calls }}" --only "${{ github.event.inputs.only }}"
+          else
+            node scripts/verify-blog-counts.mjs --max "${{ github.event.inputs.max_calls }}"
+          fi
+      - name: Commit
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add server/blog-data.json
+          git diff --cached --quiet || git commit -m "블로그 언급 수 정확검색 재검증 (verify-blog-counts) [skip render]"
+          git push
