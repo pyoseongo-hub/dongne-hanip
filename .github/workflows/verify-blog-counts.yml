@@ -4,6 +4,17 @@
 #    ⚠️ 곳당 2회. 하루 25,000회 한도를 발굴·regrade와 나눠 쓴다 — max_calls로 예산을 정할 것.
 name: Verify blog counts
 on:
+  # ⏳ **남은 6,662곳을 매일 밤 자동으로 센다** (2026-08-04 신설. 끝나면 이 schedule을 지울 것).
+  #
+  #   왜 예약이 필요한가: 곳당 2회라 나머지에 약 13,300회가 든다. 하루 한도가 25,000회인데
+  #   오늘 이미 다 썼다(로그: {count/quota=25000/25000}). 이틀 밤이면 끝나는 일을 사람이
+  #   매일 눌러 주는 구조로 두면 반드시 빠진다 — 수원 유튜브에서 겪은 것과 같은 구조다.
+  #
+  #   ⏰ 16:00 UTC = **01:00 KST**. 네이버 한도는 자정(KST)에 초기화되므로 갓 채워진 뒤다.
+  #      regrade 예약은 08:30 UTC에 의정부 13개 동만 돌아 500회쯤 쓴다 — 20,000을 떼도 남는다.
+  #   ✅ 다 세고 나면 대상이 0곳이라 호출 없이 곧바로 끝난다. 그대로 둬도 한도를 축내지 않는다.
+  schedule:
+    - cron: "0 16 * * *"
   workflow_dispatch:
     inputs:
       max_calls:
@@ -34,9 +45,11 @@ jobs:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
         run: |
-          ARGS="--max ${{ github.event.inputs.max_calls }}"
-          [ -n "${{ github.event.inputs.only }}" ] && ARGS="$ARGS --only ${{ github.event.inputs.only }}"
-          [ "${{ github.event.inputs.redo }}" = "yes" ] && ARGS="$ARGS --redo"
+          # 예약 실행(schedule)에는 inputs가 없다 — 그때는 20,000회를 기본 예산으로 쓴다.
+          ARGS="--max ${{ github.event.inputs.max_calls || '20000' }}"
+          # ⚠️ `[ ... ] && ...` 꼴로 쓰면 `bash -e`에서 조건이 거짓일 때 단계가 통째로 죽을 수 있다.
+          if [ -n "${{ github.event.inputs.only }}" ]; then ARGS="$ARGS --only ${{ github.event.inputs.only }}"; fi
+          if [ "${{ github.event.inputs.redo }}" = "yes" ]; then ARGS="$ARGS --redo"; fi
           node scripts/verify-blog-counts.mjs $ARGS
       - name: Commit
         run: |
