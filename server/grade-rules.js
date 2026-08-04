@@ -3,6 +3,7 @@
 // 예전 기준은 "독립 출처 2개 이상" 같은 사람 판단이라 회차마다 흔들렸다.
 // 새 기준은 **유튜브 언급**과 **블로그 언급**이라는 두 숫자만 본다 → 누가 돌려도 같은 답이 나온다.
 //
+//   🥇 골드  : 정확검색으로 **다시 세어 확인한** 블로그 언급이 아주 많은 곳 (전국구)
 //   🔴 레드  : 유튜브 다수 언급(실버 이상 음식 유튜버 or 연예인 먹방) + 블로그 '일반' 언급 다수(협찬 제외)
 //   🟢 그린  : 유튜브 없어도 됨 + 블로그 언급 다수(광고 포함해서 세도 됨)
 //   ⚫ 블랙  : 유튜브 없어도 됨 + 블로그 언급은 있고 그린에 못 미침 (문턱을 낮게 둔다)
@@ -10,6 +11,21 @@
 //
 // 협찬 판별은 server/blog-ads.js의 isSponsoredPost가 이미 해준다 →
 // blogOrganic(협찬 제외 추정) / blogTotal(광고 포함 전체)로 나눠 쓴다.
+//
+// ── 🥇 골드 신설·레드 확장 (2026-08-04 사용자 지시) ─────────────────────────
+// 사용자가 서서갈비 화면으로 짚어 준 문제에서 출발했다:
+//   "서서갈비는 유튜브 블로그 검색하면 스크롤 몇 번을 해도 끝이 안 나오는데" 레드 근거가 없었다.
+//   → **유튜브에 의존하는 레드 조건이 진짜 유명한 집을 놓치고 있었다.**
+// 그래서 두 가지를 바꾼다.
+//   ① 레드에 **블로그 압도 경로**를 더한다 — "유튜브 없어도 블로그 숫자가 압도적이면 레드".
+//   ② 그 위에 **골드**를 새로 둔다 — "블랙은 동네 어디에도 있는 그런 분류니" 넷으로 가른다.
+//
+// 🚨 **단, 지금 저장된 blogTotal로는 절대 못 한다.** 네이버 블로그 검색의 total은 낱말을
+//    따로(OR) 세는 추정치라 이름이 흔하면 통째로 부풀려진다 — '이태원 주식'(술집) 30,023건은
+//    주식(株式) 이야기다. 표본 검사로도 못 잡는다(표본은 검색 상위라 늘 깨끗하게 나온다).
+//    → 골드·블로그레드는 **`"상호" 지역`으로 다시 센 값(blogExact)이 있는 곳에만** 준다.
+//      아직 안 센 곳은 예전 규칙 그대로 — **못 센 것을 근거로 등급을 올리지 않는다.**
+//      다시 세는 일은 scripts/verify-blog-counts.mjs가 한다.
 
 // ── 문턱값. 여기만 고치면 전체 판정이 바뀐다 ────────────────────────────────
 export const THRESHOLDS = {
@@ -38,7 +54,35 @@ export const THRESHOLDS = {
   // 블랙: 언급이 있기만 하면 된다 (사용자 지시 — 기준을 너무 높이지 말 것)
   blackBlogTotal: 1,
   silverSubscribers: 100000, // '실버 버튼' = 구독자 10만
+
+  // ── 🥇 골드 / 🔴 블로그 레드 (2026-08-04) ────────────────────────────────
+  // 여기 두 값만은 **정확검색으로 다시 센 수(blogExact)** 에만 쓴다. blogTotal에는 쓰지 않는다.
+  //
+  // 📊 2,391곳을 다시 세어 보고 정한 값이다 (검증분 기준):
+  //      10,000 이상 →  89곳   ← 골드
+  //       5,000 이상 → 176곳
+  //       3,000 이상 → 267곳
+  //       1,000 이상 → 553곳   ← 레드(블로그 경로)
+  //         500 이상 → 841곳
+  //    10,000 언저리에 있는 집들: 평양면옥(장충동)·삼진어묵 본점(영도)·한국집(전주)·
+  //    목멱산방(남산)·해운대암소갈비집·신승반점(차이나타운) — **전국에서 이름을 아는 집들**이다.
+  //    그 아래로 내려가면 "그 도시에서 유명한 집"이 섞이기 시작한다. 그래서 10,000에서 끊었다.
+  //
+  // ⚠️ **이 표본은 위로 치우쳐 있다.** 레드 625곳 전부와 언급이 많은 그린부터 셌기 때문이다.
+  //    전체 13,174곳을 다 세면 같은 문턱에서도 비율은 더 낮아진다(곳 수는 조금 늘어난다).
+  //    문턱을 다시 볼 때는 **검증이 끝난 뒤** 다시 계산할 것.
+  goldBlogExact: 10000,
+  redBlogExact: 1000,
 };
+
+// 🏅 **이 배지가 있으면 최소 레드는 준다** (2026-08-04).
+//   왜 필요한가 — 블로그 수만으로 끊으면 **작은 도시의 진짜 노포가 통째로 떨어진다.**
+//   실측: 문턱 1,000에서 강등될 뻔한 곳에 신덕식당(고창)·영흥관(전주)·복화루(부평)·
+//   서울식당(괴산)처럼 **백년가게·블루리본**이 41곳이나 들어 있었다.
+//   블로그 글 수는 그 동네에 오는 사람 수를 따라가지, 가게의 됨됨이를 따라가지 않는다.
+//   미쉐린·블루리본·백년가게는 **우리가 아니라 남이 확인해 준 근거**라 숫자보다 앞선다.
+export const RED_FLOOR_AWARDS = new Set(["michelin_star", "michelin_bib", "bluribbon", "baengnyeon"]);
+export const hasRedFloorAward = (awards) => (awards || []).some((a) => RED_FLOOR_AWARDS.has(a));
 
 // 연예인·대형 먹방 채널. 채널명에 이 낱말이 들어가면 구독자 수와 무관하게 '연예인 먹방'으로 본다.
 // 사용자가 예로 든 성시경·풍자·최자를 포함해 두고, 새 채널은 여기에 추가하면 된다.
@@ -299,28 +343,52 @@ export function youtubeSignal(ytEntry, th = THRESHOLDS, placeName = null, locali
 //    regrade.mjs가 아예 건너뛴다(여기 decideGrade까지 오지 않는다). 숫자로는 미달이어도 사람이
 //    판단해 올린 곳을 자동 재분류가 끌어내리지 않게 하는 장치다.
 //    예: 평양면옥 (의정부) — 을지면옥·필동면옥의 본가 / 수락산 숯불닭갈비 — 토밥 '의정부 3미'.
-export function decideGrade({ blogOrganic, blogTotal, yt, redExempt, ytVerified }, th = THRESHOLDS) {
+//   blogExact   : `"상호" 지역`으로 **다시 세어 확인한** 수. 아직 안 센 곳은 null.
+//                 ⚠️ 이 값이 null이면 골드·블로그레드 경로는 아예 안 쓴다 (예전 규칙 그대로).
+//   awards      : seed의 awards 배열 — 미쉐린·블루리본·백년가게는 최소 레드를 보장한다.
+export function decideGrade({ blogOrganic, blogTotal, yt, redExempt, ytVerified, blogExact = null, awards = null }, th = THRESHOLDS) {
   if (blogTotal == null) return null;
   const organic = blogOrganic == null ? blogTotal : blogOrganic;
   // ytVerified: 제목에 상호가 없어 자동 판별이 놓치지만 사람이 확인한 곳 (근거를 seed 주석에 남길 것)
   if (ytVerified && yt) yt = { ...yt, passesRed: true };
+  const exact = typeof blogExact === "number" && blogExact >= 0 ? blogExact : null;
+
   if (redExempt) {
-    // 레드만 막고 그린·블랙 판정은 평소대로
+    // 레드만 막고 그린·블랙 판정은 평소대로.
+    // 🚩 골드도 막는다 — redExempt는 "유명하긴 한데 찾아가서 먹을 집은 아니다"라는 뜻이라
+    //    등급을 더 올리는 건 그 취지에 정면으로 어긋난다.
     return blogTotal >= th.greenBlogTotal ? "green" : blogTotal >= th.blackBlogTotal ? "black" : undefined;
   }
 
+  // 🥇 골드 — 다시 세어 확인한 언급이 아주 많은 곳. **확인한 수치로만** 준다.
+  if (exact !== null && exact >= th.goldBlogExact) return "gold";
+  // 🔴 레드 세 갈래 (하나만 맞아도 된다)
+  //   ① 유튜브 근거 (예전 규칙 그대로)
   if (yt && yt.passesRed && organic >= th.redBlogOrganic) return "red";
+  //   ② 블로그 압도 — 사용자 지시: "유튜브 없어도 블로그 숫자가 압도적이면 레드"
+  if (exact !== null && exact >= th.redBlogExact) return "red";
+  //   ③ 남이 확인해 준 배지 (미쉐린·블루리본·백년가게)
+  if (hasRedFloorAward(awards)) return "red";
+
   if (blogTotal >= th.greenBlogTotal) return "green";
   if (blogTotal >= th.blackBlogTotal) return "black";
   return undefined; // 등급 없음 = 리뷰 수집 중 (줄 카드로 등록)
 }
 
 // 왜 그 등급이 됐는지 사람이 읽을 한 줄.
-export function explainGrade(grade, { blogOrganic, blogTotal, yt }, th = THRESHOLDS) {
+export function explainGrade(grade, { blogOrganic, blogTotal, yt, blogExact = null, awards = null }, th = THRESHOLDS) {
   const ytPart = !yt || !yt.hasData
     ? "유튜브 데이터 없음"
     : `실버 ${yt.silverCount}개${yt.celebCount ? ` · 연예인 ${yt.celebCount}개` : ""}`;
-  const blogPart = `블로그 일반 ${blogOrganic == null ? "?" : blogOrganic} / 전체 ${blogTotal == null ? "?" : blogTotal}`;
+  const exactPart = typeof blogExact === "number" ? `정확검색 ${blogExact.toLocaleString()}` : "정확검색 아직 안 셈";
+  const blogPart = `블로그 일반 ${blogOrganic == null ? "?" : blogOrganic} / 전체 ${blogTotal == null ? "?" : blogTotal} / ${exactPart}`;
+  if (grade === "gold") return `골드 — ${exactPart} (${th.goldBlogExact.toLocaleString()}+ 충족, 전국구)`;
+  if (grade === "red" && yt && yt.passesRed && (blogOrganic == null ? blogTotal : blogOrganic) >= th.redBlogOrganic)
+    return `레드 — ${ytPart}, ${blogPart} (일반 ${th.redBlogOrganic}+ 충족)`;
+  if (grade === "red" && typeof blogExact === "number" && blogExact >= th.redBlogExact)
+    return `레드 — 유튜브 없이 블로그만으로 (${exactPart} ≥ ${th.redBlogExact.toLocaleString()})`;
+  if (grade === "red" && hasRedFloorAward(awards))
+    return `레드 — 배지 보유(${(awards || []).filter((a) => RED_FLOOR_AWARDS.has(a)).join("·")}), ${blogPart}`;
   if (grade === "red") return `레드 — ${ytPart}, ${blogPart} (일반 ${th.redBlogOrganic}+ 충족)`;
   if (grade === "green") return `그린 — ${blogPart} (전체 ${th.greenBlogTotal}+ 충족, 유튜브 불문)`;
   if (grade === "black") return `블랙 — ${blogPart} (언급 있음, 그린 미만)`;

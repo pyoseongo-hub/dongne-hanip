@@ -13,7 +13,7 @@
 // 가장 먼저·가장 꼼꼼히 본다.
 //
 // 검사 항목 (전부 저장된 데이터만 쓴다 — API 호출 0):
-//   ❌ R1  레드인데 유튜브 근거 영상이 0개          — 레드 조건(유튜브 근거)을 못 채운 채 붙은 등급
+//   ❌ R1  레드·골드인데 근거가 하나도 없다          — 유튜브 영상 0개 + 정확검색 블로그 미달 + 배지 없음
 //   ❌ R2  상호 속 지역명이 태그된 동네와 어긋남      — "신촌서서갈비"가 충무로2가에 있다는 식
 //   ❌ R3  블로그 글이 **다른 지점**을 가리킴         — 연남동 가게인데 글은 미사·정자 직영점
 //   ⚠️ R4  블로그 수치를 못 믿는다고 표시됨(unreliable)
@@ -29,6 +29,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { REGION_TREE, localityWords } from "./lib/app-consts.mjs";
+import { THRESHOLDS, hasRedFloorAward } from "../server/grade-rules.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const read = (f) => {
@@ -93,7 +94,8 @@ function branchAreas(text) {
 }
 
 const food = SEED_RESTAURANTS.filter(Boolean);
-const reds = food.filter((r) => r.grade === "red");
+// 🥇 골드도 함께 본다 — 골드는 레드보다 위라 근거가 더 확실해야 한다.
+const reds = food.filter((r) => r.grade === "red" || r.grade === "gold");
 
 const findings = { R1: [], R2: [], R3: [], R4: [], R5: [], R6: [] };
 
@@ -104,8 +106,21 @@ for (const r of reds) {
   const loc = localityWords(r.region);
   const vids = (y && y.videos) || [];
 
-  // R1 — 레드인데 유튜브 근거 영상 0개
-  if (vids.length === 0) findings.R1.push({ r, why: y ? "저장된 영상 0개" : "유튜브 데이터 없음" });
+  // R1 — 레드인데 근거가 하나도 없다.
+  // 🔎 **유튜브만 보지 않는다** (2026-08-04 사용자 지시: "유튜브 없어도 블로그 숫자가
+  //    압도적이면 레드"). 근거로 인정하는 것은 셋 —
+  //      ① 유튜브 근거 영상  ② 다시 세어 확인한 블로그 언급(exactRegion ≥ redBlogExact)
+  //      ③ 남이 확인해 준 배지(미쉐린·블루리본·백년가게)
+  //    ⚠️ blogTotal은 여기서도 근거가 아니다. 부풀려진 수를 근거로 세면 검사가 거짓말을 한다.
+  const exact = b && !b.countUnusable && typeof b.exactRegion === "number" ? b.exactRegion : null;
+  const blogProof = exact !== null && exact >= THRESHOLDS.redBlogExact;
+  const awardProof = hasRedFloorAward(r.awards);
+  if (vids.length === 0 && !blogProof && !awardProof) {
+    findings.R1.push({
+      r,
+      why: `${y ? "저장된 영상 0개" : "유튜브 데이터 없음"} · 블로그 ${exact === null ? "아직 안 셈" : exact.toLocaleString()} · 배지 없음`,
+    });
+  }
 
   // R2 — 상호 속 지역명이 태그된 동네와 어긋남
   const nameAreas = areasInName(r.name);
@@ -140,7 +155,7 @@ for (const r of reds) {
 }
 
 const TITLES = {
-  R1: "❌ R1  레드인데 유튜브 근거 영상 0개",
+  R1: "❌ R1  레드·골드인데 근거가 하나도 없다 (유튜브·정확검색 블로그·배지 전부 없음)",
   R2: "❌ R2  상호 속 지역명이 태그된 동네와 어긋남",
   R3: "❌ R3  블로그 글이 다른 지점을 가리킴",
   R4: "⚠️ R4  블로그 수치를 못 믿는다고 표시됨",
@@ -148,7 +163,7 @@ const TITLES = {
   R6: "⚠️ R6  유튜브 수치 1만 이상(부풀림 의심)",
 };
 
-console.log(`🔴 레드 등급 ${reds.length}곳 전수 검증\n`);
+console.log(`🔴 레드·🥇 골드 ${reds.length}곳 전수 검증\n`);
 let blocking = 0;
 for (const k of ["R1", "R2", "R3", "R4", "R5", "R6"]) {
   if (ONLY && ONLY !== k) continue;

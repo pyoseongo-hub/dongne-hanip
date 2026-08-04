@@ -40,6 +40,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchBlog } from "../server/naver.js";
+import { REGION_TREE } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BLOG_FILE = path.join(__dirname, "..", "server", "blog-data.json");
@@ -79,6 +80,29 @@ function nameTooShort(name) {
   return s.length <= 2;
 }
 
+// 🚫 **상호가 곧 지명이면 정확검색도 못 쓴다** (2026-08-04, 2차에서 드러났다).
+//    연지동(부산 연지동에 있는 한식집)의 "연지동" 정확검색은 **141,273건**인데,
+//    표본을 열어 보면 전부 「연지동 치과 추천」 같은 **동네 이야기**다.
+//    이런 이름은 따옴표를 붙여도 지역명으로 읽혀서, 뒤에 동네를 더 붙여도 걸러지지 않는다
+//    (exact 141,273 = exactRegion 141,273 — 동네를 더해도 한 건도 안 줄었다).
+//    → 이름이 법정동·시·군·구 이름과 통째로 같으면 **못 세는 것으로 표시한다.**
+//    ⚠️ '광장시장'·'강릉 중앙시장'처럼 지명 + 다른 낱말인 곳은 해당 없다. 통째로 같을 때만.
+const PLACE_NAMES = (() => {
+  const s = new Set();
+  for (const c of REGION_TREE) {
+    s.add(String(c.name || "").replace(/(특별시|광역시|특별자치시|특별자치도|도)$/, ""));
+    for (const d of c.districts || []) {
+      s.add(d.name);
+      s.add(String(d.name).replace(/(시|군|구)$/, ""));
+      for (const g of d.dongs || []) { s.add(g); s.add(String(g).replace(/\(.*?\)/g, "").trim()); }
+    }
+  }
+  s.delete("");
+  return s;
+})();
+const nameIsPlaceName = (core) => PLACE_NAMES.has(String(core || "").trim());
+const countUnusableFor = (core) => (nameTooShort(core) || nameIsPlaceName(core)) || undefined;
+
 // ── 검증 차례 정하기 (2026-08-04 사용자 지시: "레드 블랙 전부 다시, 블랙은 수가 많으니 순차적으로") ──
 //   ① 레드   — 이 앱이 "여기는 진짜"라고 말한 곳. 틀리면 가장 크게 다친다.
 //   ② 그린   — 추천으로 내보내는 곳.
@@ -113,7 +137,7 @@ function printReport() {
   console.log(`   부풀림 10배 이상: ${bad.length}곳   ·   3배 미만(거의 정확): ${ok.length}곳`);
   console.log(`\n가장 심하게 부풀려진 곳:`);
   for (const x of bad.slice(0, 15)) {
-    console.log(`   ${String(Math.round(x.ratio)).padStart(5)}배  ${x.r.name} (${x.r.region}) — 지금 ${x.o.toLocaleString()} → 검증 ${Number(x.v).toLocaleString()}${x.b.countUnusable ? " (이름이 짧아 못 믿음)" : ""}`);
+    console.log(`   ${String(Math.round(x.ratio)).padStart(5)}배  ${x.r.name} (${x.r.region}) — 지금 ${x.o.toLocaleString()} → 검증 ${Number(x.v).toLocaleString()}${x.b.countUnusable ? " (못 세는 이름)" : ""}`);
   }
   console.log(`\n정확검색으로도 많이 나오는 곳(진짜 유명):`);
   for (const x of done.filter((y) => y.v >= 1000 && !y.b.countUnusable).sort((a, b) => b.v - a.v).slice(0, 15)) {
@@ -145,7 +169,7 @@ for (const { r, b } of scored) {
     b.exactCore = core !== name ? core : undefined; // 꼬리표를 뗐으면 무엇으로 셌는지 남긴다
     b.exactAt = new Date().toISOString().slice(0, 10);
     // 🚫 이름이 짧고 흔하면 글자 수로는 셀 수 없다 — 숫자를 대는 대신 못 믿는다고 적는다
-    b.countUnusable = nameTooShort(core) || undefined;
+    b.countUnusable = countUnusableFor(core);
     // 눈으로 확인할 표본 제목 — **동네까지 건 검색**의 것이라 이게 곧 근거다
     b.exactSample = (exReg.items || []).slice(0, 2).map((it) => String(it.title || "").replace(/<[^>]+>/g, ""));
     done++;

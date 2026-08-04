@@ -23,7 +23,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs, REGION_LABELS, localityWords } from "./lib/app-consts.mjs";
-import { titleMentions } from "../server/grade-rules.js";
+import { titleMentions, THRESHOLDS } from "../server/grade-rules.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -123,12 +123,25 @@ add(blocking, "B6", "cuisine이 비어 있다",
 // W2. 레드인데 근거를 적어 두지 않았다.
 //     사용자 지시: "레드 등급을 새로 줄 때는 이유를 보고한다." 근거가 코드에 남아야
 //     다음 세션이 그 판단을 검증할 수 있다. 방송·수상·유튜브 중 하나라도 있어야 한다.
+//     🔎 **다시 세어 확인한 블로그 언급도 근거로 인정한다** (2026-08-04 사용자 지시:
+//        "유튜브 없어도 블로그 숫자가 압도적이면 레드"). 단, blogTotal이 아니라
+//        `"상호" 동네` 정확검색으로 다시 센 exactRegion만 — 그게 아니면 부풀린 수를
+//        근거로 인정하는 꼴이 된다. 문턱은 grade-rules.js의 redBlogExact 하나만 본다.
 {
-  const noProof = scope.filter((r) => r.grade === "red" && !r.gradeLocked)
+  let blogExact = {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8"));
+    for (const [id, b] of Object.entries(raw)) {
+      if (!b || b.countUnusable || typeof b.exactRegion !== "number") continue;
+      blogExact[id] = b.exactRegion;
+    }
+  } catch { blogExact = {}; }
+  const noProof = scope.filter((r) => (r.grade === "red" || r.grade === "gold") && !r.gradeLocked)
     .filter((r) => !(r.awards || []).length && !(r.bigThree || []).length)
+    .filter((r) => !((blogExact[String(r.id)] || 0) >= THRESHOLDS.redBlogExact))
     .filter((r) => !/방송|유튜브|먹을텐데|또간집|미쉐린|백년가게|출연|넷플릭스|명인|기사|등재/.test(r.summary || ""));
-  addSplit("W2", "레드인데 근거(방송·배지·기사)가 소개글에도 필드에도 없다", noProof,
-    (r) => `${r.id} ${r.region} ${r.name}`, warning);
+  addSplit("W2", "레드·골드인데 근거(방송·배지·기사·정확검색 언급)가 어디에도 없다", noProof,
+    (r) => `${r.id} ${r.region} ${r.name} (${r.grade})`, warning);
 }
 
 // W6. 등급-멘트 규칙 (2026-07-25 사용자 지시): 레드="강추" / 그린="추천" / 블랙=멘트 없음.
@@ -146,9 +159,9 @@ add(blocking, "B6", "cuisine이 비어 있다",
     if (!r.summary || isPlace(r)) return false;
     const hasRec = /추천|강추/.test(r.summary);
     if (r.grade === "black") return hasRec;
-    return (r.grade === "red" || r.grade === "green") && !hasRec;
+    return (r.grade === "gold" || r.grade === "red" || r.grade === "green") && !hasRec;
   });
-  addSplit("W6", "등급과 멘트가 어긋난다 (레드=강추 / 그린=추천 / 블랙=멘트 없음)", bad,
+  addSplit("W6", "등급과 멘트가 어긋난다 (골드·레드=강추 / 그린=추천 / 블랙=멘트 없음)", bad,
     (r) => `${r.id} ${r.region} ${r.name} (${r.grade})`, warning);
 }
 

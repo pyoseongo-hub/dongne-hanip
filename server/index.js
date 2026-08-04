@@ -334,9 +334,15 @@ async function enrichRestaurant(seed) {
     //   regrade가 표본에서 상호가 실제로 나온 비율을 재어 unreliable로 표시해 둔다.
     //   → 그런 곳은 0으로 내려 화면에서 '언급 수' 칸이 뜨지 않게 한다.
     //     CLAUDE.md: 빈 칸이 틀린 정보보다 낫다.
+    // 🚨 **seed의 fallback은 화면에 절대 안 쓴다** (2026-08-04).
+    //   fallback은 API 키가 없던 시절에 넣어 둔 **예시 숫자**다. 그런데 실측이 없는 곳에서
+    //   그게 그대로 "언급 N건"으로 떴다 — 537곳이 그 상태였고, 출처 링크는 전부
+    //   `blog.example.com/...`라는 **없는 주소**였다. id 542 서서갈비의 "유튜브 9건"이 그것이다.
+    //   지어낸 숫자를 근거처럼 보여 주는 건 이 앱이 가장 하면 안 되는 일이다.
+    //   → 실측이 없으면 **0을 보내 칸 자체를 감춘다**(CLAUDE.md: 빈 칸이 틀린 정보보다 낫다).
     blogCount: blog
       ? blog.total
-      : storedBlog ? (storedBlog.unreliable ? 0 : storedBlog.blogTotal) : fallback.blogCount,
+      : storedBlog ? (storedBlog.unreliable ? 0 : storedBlog.blogTotal) : 0,
     // 화면이 "0건"과 "모른다"를 구별할 수 있게 표시를 같이 보낸다 (app.jsx BlogSplitChips).
     blogUnreliable: Boolean(storedBlog && storedBlog.unreliable && !blog),
     // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
@@ -348,14 +354,14 @@ async function enrichRestaurant(seed) {
           ? storedBlog.unreliable
             ? { blogOrganic: 0, blogSponsored: null } // 위 blogCount 주석 참고 — 못 믿는 수치는 감춘다
             : { blogOrganic: storedBlog.blogOrganic, blogSponsored: storedBlog.blogSponsored }
-          : { blogOrganic: fallback.blogCount, blogSponsored: null };
+          : { blogOrganic: 0, blogSponsored: null }; // 위 주석 참고 — 예시 숫자는 안 쓴다
       }
       const ratio = sponsoredRatio(blog.items);
       const { organic, sponsored } = splitCounts(blog.total, ratio);
       return { blogOrganic: organic, blogSponsored: sponsored };
     })(),
-    ytCount: ytCount !== null ? ytCount : fallback.ytCount,
-    sources: sources.length > 0 ? sources : fallback.sources,
+    ytCount: ytCount !== null ? ytCount : 0,
+    sources, // 실측 출처만. 없으면 빈 배열 → 화면에서 섹션이 숨는다 (fallback.sources는 예시 링크라 안 쓴다)
     live: { blog: anyBlog, youtube: hasYt },
   };
 }

@@ -116,6 +116,8 @@ const undecided = [];
 const stale = [];
 // 🔢 언급 수를 믿을 수 없는 곳 — 상호가 흔한 낱말이라 검색이 엉뚱한 글까지 센 경우.
 const unreliable = [];
+// 🛡️ 아직 정확검색으로 다시 세지 않아 **레드를 그대로 둔** 곳 (아래 판정 고리 참고).
+const unverifiedRedHeld = [];
 
 for (const r of targets) {
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
@@ -297,7 +299,21 @@ for (const r of targets) {
         .slice(0, 5)
         .map((it) => ({ title: it.title, link: it.link, date: it.date || null, blogger: it.blogger || null }));
 
+  // 🔎 **정확검색 재검증 값은 덮어쓰지 않는다** (2026-08-04).
+  //    exact/exactRegion은 verify-blog-counts.mjs가 곳당 2회를 따로 써서 잰 값이다.
+  //    여기서 항목을 통째로 새로 만들면 그게 **말없이 사라지고**, 다음 regrade에서
+  //    골드·블로그레드가 통째로 강등된다 — 화면은 멀쩡해 보여서 아무도 모른다.
+  const keepExact = (() => {
+    const p = blogData[r.id] || {};
+    const out = {};
+    for (const k of ["exact", "exactRegion", "exactCore", "exactAt", "exactSample", "countUnusable"]) {
+      if (p[k] !== undefined) out[k] = p[k];
+    }
+    return out;
+  })();
+
   blogData[r.id] = {
+    ...keepExact,
     blogTotal, blogOrganic: organic, blogSponsored: sponsored, at: TODAY,
     // 표본 기준 '최근 5년 글 비율'과 가장 최근 글 날짜. 등급에는 안 쓰고 사람이 보라고 남긴다.
     sampleSize: sample.length, recentRatio, latestPost,
@@ -351,17 +367,37 @@ for (const r of targets) {
   // redExempt가 켜진 항목(무한리필·프랜차이즈 등)은 조건을 넘어도 레드로 안 올린다.
   // ⚠️ ytVerified를 안 넘기고 있었다 (2026-07-26 수정). 그 탓에 제목에 상호가 안 들어가서
   //    자동 판별이 못 잡지만 사람이 확인해 둔 곳(예: 거진동태탕)이 레드에서 그린으로 끌려 내려갔다.
-  const next = decideGrade({ blogOrganic: organic, blogTotal, yt, redExempt: r.redExempt, ytVerified: r.ytVerified });
+  // 🔎 정확검색으로 다시 센 값이 있으면 골드·블로그레드 경로가 열린다 (없으면 예전 규칙 그대로).
+  //    countUnusable(이름이 너무 짧거나 상호가 곧 지명)인 곳은 **안 센 것으로 친다.**
+  const ex = keepExact.countUnusable ? null : (typeof keepExact.exactRegion === "number" ? keepExact.exactRegion : null);
+  const gradeInput = { blogOrganic: organic, blogTotal, yt, redExempt: r.redExempt, ytVerified: r.ytVerified, blogExact: ex, awards: r.awards };
+  let next = decideGrade(gradeInput);
   const cur = r.grade;
+
+  // 🛡️ **아직 다시 세지 않은 곳의 레드는 내리지 않는다** (2026-08-04).
+  //    새 규칙은 "다시 센 블로그 수"로 레드를 주는데, 아직 안 센 곳은 그 경로를 못 쓴다.
+  //    그 상태로 내려 버리면 **못 센 것을 근거로 등급을 깎는 셈**이다 —
+  //    CLAUDE.md의 "확인 못 한 것은 넣지 않는다"를 등급 쪽으로 옮기면 이 줄이 된다.
+  //    검증(verify-blog-counts)이 그 곳까지 닿으면 그때 제대로 판정된다.
+  if (cur === "red" && ex === null && next !== "red" && next !== "gold") {
+    unverifiedRedHeld.push({ r, would: next });
+    next = "red";
+  }
 
   if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); continue; }
   const same = (cur || undefined) === (next || undefined);
-  const line = `${same ? "  " : "→ "}${r.region} ${r.name}: ${cur || "수집중"}${same ? "" : ` ⇒ ${next || "수집중"}`}  |  ${explainGrade(next, { blogOrganic: organic, blogTotal, yt })}`;
+  const line = `${same ? "  " : "→ "}${r.region} ${r.name}: ${cur || "수집중"}${same ? "" : ` ⇒ ${next || "수집중"}`}  |  ${explainGrade(next, gradeInput)}`;
   console.log(line);
   if (!same) changes.push({ id: r.id, name: r.name, region: r.region, from: cur, to: next });
 }
 
 console.log(`\n판정 완료 — 바뀔 등급 ${changes.length}건 / 판정 불가 ${undecided.length}건`);
+if (unverifiedRedHeld.length) {
+  console.log(`\n🛡️ **아직 다시 세지 않아 레드를 그대로 둔 곳** ${unverifiedRedHeld.length}곳`);
+  console.log(`   (verify-blog-counts가 여기까지 닿으면 그때 제대로 판정된다 — 지금 내리면 못 센 걸 근거로 깎는 셈)`);
+  for (const h of unverifiedRedHeld.slice(0, 20)) console.log(`   · ${h.r.region} ${h.r.name} (그냥 두면 ${h.would || "수집중"})`);
+  if (unverifiedRedHeld.length > 20) console.log(`   … 그리고 ${unverifiedRedHeld.length - 20}곳 더`);
+}
 for (const c of changes) console.log(`  ${c.region} ${c.name}: ${c.from || "수집중"} → ${c.to || "수집중"}`);
 for (const u of undecided) console.log(`  ? ${u.r.region} ${u.r.name} (${u.why})`);
 
