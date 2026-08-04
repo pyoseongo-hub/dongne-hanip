@@ -105,6 +105,40 @@
       border: none !important;
     }
   }
+  /* 📐 **태블릿** (2026-08-04 사용자 지시: "테블릿 사이즈 맞게 하는 작업 필요, 사이드가 비어").
+     그동안 501px부터는 무조건 **390px 폰 틀**이었다. 태블릿(약 800px)에서는 좌우가
+     통째로 비어 화면의 절반을 버리고 있었다.
+     → 틀을 벗기고 화면을 채우되 **900px에서 멈춘다.** 그보다 넓히면 검색창 한 줄이
+       지나치게 늘어나 오히려 읽기 나빠진다. 남는 폭은 **카드를 더 놓는 데** 쓴다(아래).
+     ⚠️ PC(1280px 이상)는 지금은 그대로 폰 틀이다 — 사용자 결정("피씨는 나중에"). */
+  @media (min-width: 501px) and (max-width: 1279px) {
+    body { display: block; background: var(--paper); }
+    .app-frame {
+      width: 100vw !important;
+      max-width: 900px !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      border: none !important;
+    }
+  }
+  /* 🫙 **칸 수는 화면이 아니라 '틀'의 폭으로 정한다** — 컨테이너 쿼리를 쓰는 이유다.
+     화면 폭(@media)으로 재면 PC에서 바로 사고가 난다: 1400px 모니터인데 틀은 390px이라
+     카드 4열이 390px 안에 우겨넣어진다. 틀을 기준으로 재면 폰·태블릿·PC가 한 규칙으로 맞는다. */
+  .app-frame { container-type: inline-size; }
+  .card-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; align-items: start; }
+  .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @container (min-width: 620px) {
+    .card-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .sheet-grid { grid-template-columns: repeat(3, 1fr); }
+    /* 📖 상세 화면은 **한 줄로 읽는 글**이라 폭을 늘리면 눈이 줄을 놓친다.
+       카드 격자와 반대로 720px에서 잘라 가운데 세운다. */
+    .detail-scroll > * { max-width: 720px; margin-left: auto; margin-right: auto; }
+  }
+  @container (min-width: 820px) {
+    .card-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .sheet-grid { grid-template-columns: repeat(4, 1fr); }
+  }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   /* 🌙 다크 모드 아이콘 받침 (2026-08-03) — 검은 배지형 아이콘(테마 기와·비건·카페 배지·
      찻주전자)이 차콜 배경에 통째로 묻혔다. PNG는 손대지 않고(테마 아이콘의 검은 배지는

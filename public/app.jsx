@@ -3517,8 +3517,8 @@ function SkeletonList() {
       <div className="flex" style={{ gap: 6, marginBottom: 12 }}>
         {[76, 88, 64].map((w, i) => <div key={i} className="skel" style={{ width: w, height: 24, borderRadius: 999 }} />)}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12 }}>
-        {Array.from({ length: 6 }, (_, i) => <SkeletonCard key={i} />)}
+      <div className="card-grid">
+        {Array.from({ length: 8 }, (_, i) => <SkeletonCard key={i} />)}
       </div>
     </React.Fragment>
   );
@@ -4156,7 +4156,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
     //    DOM 순서와 무관하게 그 아래로 깔렸다 — 상세를 열어도 카테고리 박스가 위에 남았다.
     //    시트(30)·지역 시트(40)보다는 아래여야 한다.
     <div className="absolute inset-0" style={{ background: COLORS.paper, zIndex: 20 }}>
-    <div className="absolute inset-0 overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto detail-scroll">
       <div className="relative">
         {/* 이미지는 항상 정상 비율(16:9)로 통째로 보여준다. 쇼츠(세로)를 확대/잘라
             깨져 보이던 방식은 없앰(사용자 요청). 남는 공간은 같은 사진을 흐리게 깔아 채운다. */}
@@ -5154,7 +5154,7 @@ function App() {
                     · 등급 없는 곳(CompactCard)은 가로로 긴 줄이라 반 칸에 안 맞는다 → 두 칸을 다 쓴다.
                     · alignItems를 start로 둔다. stretch면 짧은 카드가 옆 카드 키에 맞춰 늘어나
                       아래가 텅 빈다. */}
-                <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 12, alignItems: "start", marginBottom: 12 }}>
+                <div className="card-grid" style={{ marginBottom: 12 }}>
                   {list.map((r) => GRADE_COLORS[r.grade]
                     ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} narrow />
                     : <div key={r.id} style={{ gridColumn: "1 / -1" }}><CompactCard r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} /></div>)}
@@ -5201,7 +5201,7 @@ function App() {
                 >
                   🌏 {allRegionLabel(lang)}
                 </button>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+                <div className="sheet-grid" style={{ paddingBottom: 8 }}>
                   {REGION_TREE.map((c) => {
                     const ready = c.districts.length > 0;
                     return (
@@ -5252,7 +5252,7 @@ function App() {
                       >
                         🌏 {districtAllLabel(district, lang)}
                       </button>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+                      <div className="sheet-grid" style={{ paddingBottom: 8 }}>
                         {district.dongs.map((dong) => (
                           <button
                             key={dong}
@@ -5291,7 +5291,7 @@ function App() {
                     >
                       🌏 {cityAllLabel(city, lang)}
                     </button>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+                    <div className="sheet-grid" style={{ paddingBottom: 8 }}>
                       {city.districts.map((d) => {
                         const here = d.dongs.includes(region);
                         return (
@@ -5434,7 +5434,7 @@ function App() {
           >
             <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 14 }} />
             <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>🌐 Language · 언어</p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, paddingBottom: 8 }}>
+            <div className="sheet-grid" style={{ paddingBottom: 8 }}>
               {LANGS.map((l) => (
                 <button
                   key={l.code}
