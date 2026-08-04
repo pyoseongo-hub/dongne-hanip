@@ -3898,8 +3898,15 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos, ratio }) {
 // 이 문구는 상세·카드 소개글 규칙과도 짝을 이룬다(레드 "강추" 문구, 그린 "추천" 문구, 블랙 문구 없음).
 // 등급 없음(수집 중) = 사진 없는 컴팩트 줄 카드로 표시 (동네 밀도용)
 // ⚠️ 판정 기준 자체는 server/grade-rules.js에 있다 — 여기는 표기만 담당한다.
-const GRADE_COLORS = { red: "#E03131", green: "#2F9E44", black: "#1A1A1A" };
+// 🥇 **골드 신설** (2026-08-04 사용자 결정: "상위 골드 하나 추가해서 골드 레드 그린으로.
+//    블랙은 동네 어디에도 있는 그런 분류니"). 네 칸의 뜻이 이렇게 갈린다:
+//      골드 — 전국에서 손꼽히는 곳    레드 — 그 도시에서 손꼽히는 곳
+//      그린 — 추천할 만한 곳          블랙 — 동네마다 있는 보통 가게
+//    ⚠️ 색은 **다크 모드에서도 읽혀야** 한다. 금색을 밝게 쓰면 흰 배지 글씨가 날아가므로
+//       배지 바탕으로 쓸 수 있는 짙은 금(#B8860B 계열)을 골랐다 — 백년가게 배지와 같은 계열.
+const GRADE_COLORS = { gold: "#B8860B", red: "#E03131", green: "#2F9E44", black: "#1A1A1A" };
 const GRADE_LABELS = {
+  gold: { ko: "골드 · 전국구", en: "GOLD · Nationally famous", ja: "ゴールド · 全国区", zh: "金级 · 全国闻名", zhTW: "金級 · 全國聞名", es: "ORO · Fama nacional", fr: "OR · Renommée nationale", de: "GOLD · Landesweit bekannt", vi: "VÀNG · Nổi tiếng toàn quốc", th: "ทอง · ดังทั่วประเทศ", ru: "ЗОЛОТО · Известно по всей стране", id: "EMAS · Terkenal se-Korea" },
   red: { ko: "레드 · 강력추천", en: "RED · Highly recommended", ja: "レッド · 強くおすすめ", zh: "红级 · 强烈推荐", zhTW: "紅級 · 強烈推薦", es: "ROJO · Muy recomendado", fr: "ROUGE · Vivement recommandé", de: "ROT · Sehr empfohlen", vi: "ĐỎ · Rất nên thử", th: "แดง · แนะนำอย่างยิ่ง", ru: "КРАСНЫЙ · Очень рекомендуем", id: "MERAH · Sangat direkomendasikan" },
   green: { ko: "그린 · 추천", en: "GREEN · Recommended", ja: "グリーン · おすすめ", zh: "绿级 · 推荐", zhTW: "綠級 · 推薦", es: "VERDE · Recomendado", fr: "VERT · Recommandé", de: "GRÜN · Empfohlen", vi: "XANH · Nên thử", th: "เขียว · แนะนำ", ru: "ЗЕЛЁНЫЙ · Рекомендуем", id: "HIJAU · Direkomendasikan" },
   // 블랙은 설명을 붙이지 않는다 (사용자 지시 2026-07-25) — 색 이름만 남긴다.
@@ -3910,8 +3917,9 @@ function gradeLabel(grade, lang) {
   const g = GRADE_LABELS[grade] || GRADE_LABELS.none;
   return g[lang] || g.en;
 }
-// 등급 정렬 가중치: 레드 > 그린 > 블랙 > 수집 중 (같은 등급 안에서는 언급 수 순)
-const GRADE_WEIGHT = { red: 3, green: 2, black: 1 };
+// 등급 정렬 가중치: 골드 > 레드 > 그린 > 블랙 > 수집 중 (같은 등급 안에서는 언급 수 순)
+// ⚠️ server/catalog.js에도 같은 값이 있다 — 한쪽만 고치면 목록 차례가 화면과 어긋난다.
+const GRADE_WEIGHT = { gold: 4, red: 3, green: 2, black: 1 };
 
 // 📖 목록 아래 "더 보기" 단추 문구 (12개 언어).
 const MORE_LABEL = {
@@ -5126,7 +5134,7 @@ function App() {
             {/* 등급 범례 — 색 테두리가 무슨 뜻인지 한 줄로 (가로 스크롤, 12개 언어) */}
             {!isSearching && list.length > 0 && (
               <ScrollRow gap={6} rowClassName="flex items-center" style={{ marginBottom: 12 }} rowStyle={{ paddingBottom: 2 }}>
-                {["red", "green", "black"].map((g) => (
+                {["gold", "red", "green", "black"].map((g) => (
                   <span key={g} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 11.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
                     <span style={{ width: 8, height: 8, borderRadius: 999, background: GRADE_COLORS[g], display: "inline-block" }} />
                     {gradeLabel(g, lang)}

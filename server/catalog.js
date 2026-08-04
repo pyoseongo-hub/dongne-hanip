@@ -18,8 +18,8 @@ import { GENRE_RE, REGION_TREE } from "../scripts/lib/app-consts.mjs";
 
 // app.jsx의 SHOP_ICONS와 같은 뜻 — 올리브영·다이소는 테마 탭에서만 보여준다.
 const SHOP_ONLY_IN_THEME = new Set(["oliveyoung", "daiso"]);
-// app.jsx의 GRADE_WEIGHT와 같은 값.
-const GRADE_WEIGHT = { red: 3, green: 2, black: 1 };
+// app.jsx의 GRADE_WEIGHT와 같은 값. ⚠️ 한쪽만 고치면 목록 차례가 화면과 어긋난다.
+const GRADE_WEIGHT = { gold: 4, red: 3, green: 2, black: 1 };
 
 /** "city:seoul" / "dist:seoul|종로구" / "청운동" / "all" → 이 지역에 속한 동 이름 집합 */
 export function regionDongs(region) {
