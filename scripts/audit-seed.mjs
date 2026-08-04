@@ -371,6 +371,34 @@ add(blocking, "B6", "cuisine이 비어 있다",
     }).map((r) => `${r.id} ${r.region} ${r.name} ← 배지는 "${badges[String(r.id)].name}" 것`));
 }
 
+// ❌ B12. 📉 **곳 수가 갑자기 줄었다 — 옛 브랜치를 병합했을 때 나는 증상** (2026-08-04 신설).
+//     2026-07-31에 다른 세션이 옛 브랜치를 배포 브랜치에 병합해 **6,383곳이 사라졌다.**
+//     그때 배운 것("병합 전후로 곳 수를 세고, 줄었으면 멈춘다")이 지금까지 **문서에만** 있었다 —
+//     사람이 잊으면 그대로 다시 난다. 기계가 짚어 주는 자리로 옮긴다.
+//     · 잡는 법: 직전 커밋(HEAD)의 seed.js와 지금 파일의 곳 수를 견준다.
+//     · 옛 브랜치는 곳 수가 1/10 이하라 병합하면 수천 곳이 한 번에 빠진다 — 문턱 50곳이면 넉넉히 걸린다.
+//     · 정말 지우는 게 맞을 때(중복 정리 등)는 `ALLOW_SEED_DROP=1`로 넘긴다.
+{
+  const DROP_LIMIT = 50;
+  const now = SEED_RESTAURANTS.filter(Boolean).length;
+  let before = null;
+  try {
+    const { execFileSync } = await import("node:child_process");
+    const prev = execFileSync("git", ["show", "HEAD:server/seed.js"], {
+      cwd: path.join(__dirname, ".."), encoding: "utf8", maxBuffer: 200 * 1024 * 1024,
+    });
+    // seed.js는 항목마다 줄 첫머리가 "  {" 로 시작한다 — 파싱 없이 세는 값이라 근사치지만,
+    // 우리가 잡으려는 것은 '수천 곳이 사라지는 사고'라 이 정밀도로 충분하다.
+    before = (prev.match(/^ {2}\{/gm) || []).length;
+  } catch { /* git이 없거나 얕은 체크아웃이면 검사하지 않는다 */ }
+  if (before != null && !process.env.ALLOW_SEED_DROP && before - now > DROP_LIMIT) {
+    add(blocking, "B12", "곳 수가 갑자기 줄었다 — 옛 브랜치를 병합했는지 확인할 것", [
+      `직전 커밋 ${before.toLocaleString()}곳 → 지금 ${now.toLocaleString()}곳 (${(before - now).toLocaleString()}곳 감소)`,
+      `정말 지우는 게 맞으면 ALLOW_SEED_DROP=1 을 붙여 다시 돌린다`,
+    ]);
+  }
+}
+
 // W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
 //     사용자 지시: "블로그 내용 5년 이상 지난 건 내용에서 빼. 언급 카운팅은 하지만,
 //                  가격 등 위치는 변동이 크니."
