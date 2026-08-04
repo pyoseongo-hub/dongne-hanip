@@ -13,12 +13,18 @@
   "20": {
     "name": "송정떡갈비",
     "awards": [
-      "baengnyeon"
+      "baengnyeon",
+      "muni_gwangju"
     ],
     "baengnyeon": {
       "officialName": "송정떡갈비",
       "officialAddr": "광주광역시광산구광산로29번길1(송정동)",
       "at": "2026-08-03"
+    },
+    "muni_gwangju": {
+      "officialName": "송정떡갈비 1호점",
+      "officialAddr": "광주광역시광산구광산로29번길1(송정2동)",
+      "at": "2026-08-04"
     }
   },
   "45": {
@@ -134,12 +140,18 @@
   "126": {
     "name": "송정떡갈비 1호점",
     "awards": [
-      "baengnyeon"
+      "baengnyeon",
+      "muni_gwangju"
     ],
     "baengnyeon": {
       "officialName": "송정떡갈비",
       "officialAddr": "광주광역시광산구광산로29번길1(송정동)",
       "at": "2026-08-03"
+    },
+    "muni_gwangju": {
+      "officialName": "송정떡갈비 1호점",
+      "officialAddr": "광주광역시광산구광산로29번길1(송정2동)",
+      "at": "2026-08-04"
     }
   },
   "134": {
@@ -432,6 +444,28 @@
       "officialName": "이원화구포국시전문점",
       "officialAddr": "부산광역시북구구포시장1길6(구포동)",
       "at": "2026-08-03"
+    }
+  },
+  "430": {
+    "name": "대광식당 (광주)",
+    "awards": [
+      "muni_gwangju"
+    ],
+    "muni_gwangju": {
+      "officialName": "대광식당",
+      "officialAddr": "광주광역시서구상무대로695번길15(마륵동)",
+      "at": "2026-08-04"
+    }
+  },
+  "431": {
+    "name": "미미원",
+    "awards": [
+      "muni_gwangju"
+    ],
+    "muni_gwangju": {
+      "officialName": "미미원",
+      "officialAddr": "광주광역시동구백서로218(동명동)",
+      "at": "2026-08-04"
     }
   },
   "444": {
@@ -916,12 +950,29 @@
   "1162": {
     "name": "박순자녹두집",
     "awards": [
-      "goodprice"
+      "goodprice",
+      "muni_gwangju"
     ],
     "goodprice": {
       "officialName": "박순자녹두집",
       "officialAddr": "광주광역시동구구성로204번길26(대인동)",
       "at": "2026-08-03"
+    },
+    "muni_gwangju": {
+      "officialName": "박순자녹두집",
+      "officialAddr": "광주광역시동구구성로204번길26(충장동)",
+      "at": "2026-08-04"
+    }
+  },
+  "1177": {
+    "name": "남가정",
+    "awards": [
+      "muni_gwangju"
+    ],
+    "muni_gwangju": {
+      "officialName": "남가정",
+      "officialAddr": "광주광역시동구지호로137-7(지산2동)",
+      "at": "2026-08-04"
     }
   },
   "1197": {
@@ -1903,6 +1954,28 @@
       "at": "2026-08-03"
     }
   },
+  "10182": {
+    "name": "황솔촌 운암점",
+    "awards": [
+      "muni_gwangju"
+    ],
+    "muni_gwangju": {
+      "officialName": "황솔촌 운암점",
+      "officialAddr": "광주광역시북구북문대로167(운암동)",
+      "at": "2026-08-04"
+    }
+  },
+  "10183": {
+    "name": "남해가든",
+    "awards": [
+      "muni_gwangju"
+    ],
+    "muni_gwangju": {
+      "officialName": "남해가든",
+      "officialAddr": "광주광역시남구봉선로133번길23(봉선2동)",
+      "at": "2026-08-04"
+    }
+  },
   "10186": {
     "name": "솔밭묵집",
     "awards": [
@@ -2022,6 +2095,270 @@
       "officialName": "벌떼식당",
       "officialAddr": "서울특별시마포구신촌로20길12(노고산동,1층)",
       "at": "2026-08-03"
+    }
+  },
+  "11802": {
+    "name": "평양옥",
+    "awards": [
+      "baengnyeon"
+    ],
+    "baengnyeon": {
+      "officialName": "평양옥",
+      "officialAddr": "서울특별시서대문구통일로107-23(미근동)",
+      "at": "2026-08-04"
+    }
+  },
+  "11808": {
+    "name": "가마솥꽈배기",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "가마솥 꽈배기",
+      "officialAddr": "서울특별시서대문구통일로189-11층",
+      "at": "2026-08-04"
+    }
+  },
+  "11816": {
+    "name": "자가제면 홍제우동",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "자가제면 홍제우동",
+      "officialAddr": "서울특별시서대문구세무서7길12-6(홍제동,대흥주택)1층",
+      "at": "2026-08-04"
+    }
+  },
+  "11829": {
+    "name": "수신당",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "수신당",
+      "officialAddr": "서울특별시서대문구수색로2길39,110-4호",
+      "at": "2026-08-04"
+    }
+  },
+  "11849": {
+    "name": "아콘스톨",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "아콘스톨",
+      "officialAddr": "서울특별시서대문구신촌역로17,1층110호(대현동,현대캠퍼빌)",
+      "at": "2026-08-04"
+    }
+  },
+  "11938": {
+    "name": "카페떡마을",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "카페,떡마을",
+      "officialAddr": "서울특별시서대문구통일로189-1",
+      "at": "2026-08-04"
+    }
+  },
+  "11956": {
+    "name": "배나무집소반",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "배나무집소반",
+      "officialAddr": "서울특별시서대문구홍제원4길8,1층(홍제동)",
+      "at": "2026-08-04"
+    }
+  },
+  "11967": {
+    "name": "늘우짜",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "늘우짜",
+      "officialAddr": "서울특별시서대문구남가좌동211-24,1층(남가좌동)",
+      "at": "2026-08-04"
+    }
+  },
+  "11969": {
+    "name": "참숯대박갈비",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "참숯대박갈비",
+      "officialAddr": "서울특별시서대문구통일로442-9,1층",
+      "at": "2026-08-04"
+    }
+  },
+  "12064": {
+    "name": "소오",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "소오",
+      "officialAddr": "서울특별시서대문구이화여대길50-10",
+      "at": "2026-08-04"
+    }
+  },
+  "12135": {
+    "name": "제인버거",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "제인버거",
+      "officialAddr": "서울특별시서대문구연희로245",
+      "at": "2026-08-04"
+    }
+  },
+  "12304": {
+    "name": "해피돈까스",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "해피돈까스",
+      "officialAddr": "서울특별시서대문구세검정로52-10(홍제동)1층",
+      "at": "2026-08-04"
+    }
+  },
+  "12330": {
+    "name": "까루나",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "까루나",
+      "officialAddr": "서울특별시서대문구홍제내길42,1층(홍제동)",
+      "at": "2026-08-04"
+    }
+  },
+  "12332": {
+    "name": "더 치킨맨",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "더 치킨맨",
+      "officialAddr": "서울특별시서대문구통일로364,1층(홍제동)",
+      "at": "2026-08-04"
+    }
+  },
+  "12383": {
+    "name": "한잎",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "한잎",
+      "officialAddr": "서울특별시서대문구홍은중앙로9길10,1층",
+      "at": "2026-08-04"
+    }
+  },
+  "12428": {
+    "name": "빠오돈",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "빠오돈",
+      "officialAddr": "서울특별시서대문구거북골로174-1,1층좌측(북가좌동)",
+      "at": "2026-08-04"
+    }
+  },
+  "12492": {
+    "name": "밀",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "밀",
+      "officialAddr": "서울특별시서대문구증가로8길8-1(남가좌동)1층",
+      "at": "2026-08-04"
+    }
+  },
+  "12511": {
+    "name": "유일한베이커리",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "유일한베이커리",
+      "officialAddr": "서울특별시서대문구거북골로120(남가좌동,DMC센트레빌)상가2동지하2층2-1A호(남가좌동)",
+      "at": "2026-08-04"
+    }
+  },
+  "12831": {
+    "name": "할루우치킨호프",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "할루우치킨",
+      "officialAddr": "서울특별시성동구용답19길10-2(용답동)1층",
+      "at": "2026-08-04"
+    }
+  },
+  "12867": {
+    "name": "5오 돈까스",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "5오돈까스",
+      "officialAddr": "서울특별시성동구용답중앙길57-1,1층(용답동)",
+      "at": "2026-08-04"
+    }
+  },
+  "12872": {
+    "name": "꾸리찌바베이커리",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "꾸리찌바 베이커리",
+      "officialAddr": "서울특별시성동구광나루로11길14-1(송정동)",
+      "at": "2026-08-04"
+    }
+  },
+  "12913": {
+    "name": "서울맛집",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "서울맛집",
+      "officialAddr": "서울특별시성동구아차산로7길29,1층",
+      "at": "2026-08-04"
+    }
+  },
+  "12941": {
+    "name": "수제비먹는닭갈비",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "수제비먹는닭갈비",
+      "officialAddr": "서울특별시성동구왕십리로21다길39,1층",
+      "at": "2026-08-04"
+    }
+  },
+  "12957": {
+    "name": "베네토",
+    "awards": [
+      "goodprice"
+    ],
+    "goodprice": {
+      "officialName": "베네토",
+      "officialAddr": "서울특별시성동구마조로3길7-1,1층",
+      "at": "2026-08-04"
     }
   }
 }
