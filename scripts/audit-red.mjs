@@ -18,7 +18,7 @@
 //   ❌ R3  블로그 글이 **다른 지점**을 가리킴         — 연남동 가게인데 글은 미사·정자 직영점
 //   ⚠️ R4  블로그 수치를 못 믿는다고 표시됨(unreliable)
 //   ⚠️ R5  사진이 미검증(googleName 없음)           — 남의 가게 사진일 수 있다
-//   ⚠️ R6  유튜브 수치가 1만 이상                   — 검색 총계라 이름이 흔하면 부풀려진다
+//   ⚠️ R6  유튜브 추정 총계 1만 이상               — 확인된 영상 수와 차이가 크면 상호가 흔한 낱말이다
 //
 // 쓰는 법:
 //   node scripts/audit-red.mjs               # 요약
@@ -150,8 +150,12 @@ for (const r of reds) {
     findings.R5.push({ r, why: "googleName 없음 — 이름 대조를 안 거친 사진" });
   }
 
-  // R6 — 유튜브 수치 부풀림 의심
-  if (y && y.ytCount >= 10000) findings.R6.push({ r, why: `ytCount ${Number(y.ytCount).toLocaleString()} — 검색 총계라 흔한 이름이면 부풀려진다` });
+  // R6 — 저장된 ytCount(유튜브의 추정 총계)와 실제 확인된 영상 수의 차이.
+  //   2026-08-04부터 **화면에는 검증 영상 수만 나간다**(server/index.js). 그래도 이 항목은 남긴다 —
+  //   차이가 크면 그 상호가 흔한 낱말이라는 뜻이라, 블로그 쪽 수치도 의심해 볼 신호가 된다.
+  if (y && y.ytCount >= 10000) {
+    findings.R6.push({ r, why: `유튜브 추정 총계 ${Number(y.ytCount).toLocaleString()} vs 확인된 영상 ${vids.length}개 — 상호가 흔한 낱말일 수 있다` });
+  }
 }
 
 const TITLES = {
@@ -160,7 +164,7 @@ const TITLES = {
   R3: "❌ R3  블로그 글이 다른 지점을 가리킴",
   R4: "⚠️ R4  블로그 수치를 못 믿는다고 표시됨",
   R5: "⚠️ R5  사진이 미검증(googleName 없음)",
-  R6: "⚠️ R6  유튜브 수치 1만 이상(부풀림 의심)",
+  R6: "⚠️ R6  유튜브 추정 총계가 1만 이상 — 확인된 영상 수와 견줘 볼 것",
 };
 
 console.log(`🔴 레드·🥇 골드 ${reds.length}곳 전수 검증\n`);

@@ -264,9 +264,20 @@ async function enrichRestaurant(seed) {
     (normalVideo && normalVideo.thumbnail) ||
     (usable[0] && usable[0].thumbnail) ||
     null;
-  // ⚠️ ytCount(검색 결과 총수)도 검증된 영상이 0개면 안 내려보낸다 (2026-08-02).
-  //   "▶ 12"라고 떠 있는데 그중 이 가게 영상이 하나도 없으면 그 숫자는 틀린 정보다.
-  const ytCount = yt ? yt.total : stored ? (videos.length > 0 ? stored.ytCount : 0) : null;
+  // 📺 **화면에 내보내는 유튜브 수는 '검증된 영상 수'다** (2026-08-04, 블로그와 같은 이유).
+  //
+  //   예전에는 저장해 둔 `ytCount`를 그대로 보냈는데, 그건 유튜브가 주는
+  //   `pageInfo.totalResults`다 — **구글이 스스로 '추정치'라고 적어 둔 수**이고 상한이 100만이다.
+  //   실제로 이런 것들이 화면에 "언급"으로 떠 있었다:
+  //     · 진국집(서산) **1,000,000** ← 상한값이 그대로 · 실제 확인된 영상은 13개
+  //     · 한국집(전주) **1,000,000** ← 같은 상한값 · 확인된 영상 7개
+  //     · 골목식당(의정부동) 343,897 ← 백종원 프로그램 이름과 겹쳐서다
+  //   전체를 더하면 **955만 vs 실제 확인 3,270개.** 자릿수가 셋 다르다.
+  //
+  //   등급 판정은 이미 이 수를 단독 근거로 안 쓴다(grade-rules.js). 그런데 **화면만 그대로**였다.
+  //   → 제목에 상호와 지역이 있는 것만 센 `videos.length`를 보낸다. 적게 나오지만 전부 진짜다.
+  //   ⚠️ 저장하는 쪽(refresh-youtube)은 ytCount를 계속 적어 둔다 — 나중에 견줄 근거로는 쓴다.
+  const ytCount = videos.length;
 
   // '블로그·유튜브 후기' 칩 목록 = 네이버 블로그 + 유튜브 영상 링크.
   //   블로그 글은 실시간 검색(BLOG_LIVE, 특수 상황) > regrade가 저장해 둔 '상호 확인된 글'(posts) 순.
@@ -282,7 +293,8 @@ async function enrichRestaurant(seed) {
   const { fallback, ...rest } = seed;
   // 실시간 결과가 있으면 그걸, 없으면 미리 세어 둔 파일을, 그것도 없으면 seed의 예시 수치를 쓴다.
   const anyBlog = Boolean(blog) || Boolean(storedBlog);
-  const hasYt = ytThumb !== null || ytCount !== null;
+  // ⚠️ ytCount는 이제 항상 숫자다(검증 영상 수). null 비교로는 늘 참이 되므로 0인지를 본다.
+  const hasYt = ytThumb !== null || ytCount > 0;
   // 카드 이미지 우선순위: Google 지도 실제 사진 > 유튜브 썸네일(가로 영상) > 픽토그램.
   // 실제 사진은 사람·매장 간판보다 음식이 크게 나오는 경우가 많고 부정적 문구가 박힐 일도 없다.
   const photo = getPhotoData(seed.id);
@@ -360,7 +372,7 @@ async function enrichRestaurant(seed) {
       const { organic, sponsored } = splitCounts(blog.total, ratio);
       return { blogOrganic: organic, blogSponsored: sponsored };
     })(),
-    ytCount: ytCount !== null ? ytCount : 0,
+    ytCount, // 검증된 영상 수 (위 주석 참고 — 유튜브의 추정 총계는 안 보낸다)
     sources, // 실측 출처만. 없으면 빈 배열 → 화면에서 섹션이 숨는다 (fallback.sources는 예시 링크라 안 쓴다)
     live: { blog: anyBlog, youtube: hasYt },
   };
