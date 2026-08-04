@@ -2144,8 +2144,29 @@ function awardLabel(key, lang) { const d = AWARD_DEFS[key]; return d ? (d[lang] 
 //    나머지는 상세 페이지 자리 많으니 거기에, 설명은 언급 수 쪽에").
 //    카드와 상세 상단(사진 아래)에는 TOP만, 나머지(착한가격·넷플릭스·문화재·지자체 선정…)는
 //    상세의 언급 수 구역에 붙는다 — 배지 종류가 늘어도 카드는 안 붐빈다.
-const TOP_AWARDS = new Set(["michelin_star", "michelin_bib", "bluribbon", "baengnyeon"]);
-const topAwards = (awards) => (awards || []).filter((k) => TOP_AWARDS.has(k));
+// ⚠️ **순서가 뜻을 가진다** (2026-08-04). 좁은 카드의 등급 옆 자리는 한 개만 들어가므로
+//    여기 적힌 차례대로 앞선 것이 그 자리를 쓴다. seed의 awards 적힌 순서는 제각각이라
+//    그대로 쓰면 어떤 배지가 뜰지 들쭉날쭉해진다 — 이 목록 순서로 다시 세운다.
+const TOP_AWARDS_ORDER = ["michelin_star", "michelin_bib", "bluribbon", "baengnyeon"];
+// 🏷️ **좁은 카드용 짧은 이름** (2026-08-04). 등급 옆 자리는 한 줄뿐이라 정식 이름은 잘린다 —
+//    "Centennial Store (gov't-certified)"가 "Centennial Sto…"가 되면 무슨 배지인지 못 읽는다
+//    (백년가게가 94곳 중 73곳이라 이게 가장 흔한 꼴이다). 상세 화면은 자리가 넉넉해 정식 이름 그대로.
+//    ⚠️ 인증 이름은 발행처가 정한 고유명이라 **줄이되 바꾸지는 않는다**(빕구르망 → Bib Gourmand ○,
+//       "미쉐린 추천" 같은 임의 표현 ✗). 안 적힌 언어는 영어로 대신한다.
+const AWARD_SHORT = {
+  michelin_star: { ko: "미쉐린 스타", en: "Michelin Star", ja: "ミシュラン星", zh: "米其林星级", zhTW: "米其林星級" },
+  michelin_bib: { ko: "빕구르망", en: "Bib Gourmand", ja: "ビブグルマン", zh: "必比登", zhTW: "必比登" },
+  bluribbon: { ko: "블루리본", en: "Blue Ribbon", ja: "ブルーリボン", zh: "蓝丝带", zhTW: "藍絲帶" },
+  baengnyeon: { ko: "백년가게", en: "100-Year Shop", ja: "百年の店", zh: "百年老店", zhTW: "百年老店" },
+};
+function awardShortLabel(key, lang) {
+  const s = AWARD_SHORT[key];
+  return s ? (s[lang] || s.en) : awardLabel(key, lang);
+}
+const TOP_AWARDS = new Set(TOP_AWARDS_ORDER);
+const topAwards = (awards) =>
+  (awards || []).filter((k) => TOP_AWARDS.has(k))
+    .sort((a, b) => TOP_AWARDS_ORDER.indexOf(a) - TOP_AWARDS_ORDER.indexOf(b));
 const subAwards = (awards) => (awards || []).filter((k) => !TOP_AWARDS.has(k));
 
 // ✈️ 공항 도착 가이드 — 헤더의 ✈️ 버튼으로 여는 전체화면 안내.
@@ -4028,16 +4049,24 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
             <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 11.5, letterSpacing: 0.2, whiteSpace: "nowrap", flexShrink: 0, color: r.grade === "black" ? COLORS.ink : GRADE_COLORS[r.grade] }}>
               {gradeLabel(r.grade, lang).split(" · ")[0]}
             </span>
-            {/* 🏆 **3대 맛집은 등급 옆에 붙인다** (2026-08-01 사용자 지시: "전국 3대 서울 3대 표기 레드옆").
-                아래로 따로 한 줄을 두면 있는 카드만 키가 커져 칸이 어긋난다 — 등급 줄은
-                모든 카드에 있으니 그 줄에 얹으면 줄 수가 그대로다.
-                ⚠️ 좁은 칸에서는 **첫 개만** 쓴다. 두 개 이상 달린 곳이 있는데 다 넣으면
-                   그 카드만 줄이 넘어간다. 전부는 상세 화면에 있다. */}
-            {r.bigThree && r.bigThree.length > 0 && (
-              <span className="flex items-center" style={{ gap: 3, borderRadius: 999, padding: "1px 7px", background: "#8E6A00", color: "#fff", fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
-                🏆 {lang === "ko" ? r.bigThree[0].title : (r.bigThree[0].titleEn || r.bigThree[0].title)}
-              </span>
-            )}
+            {/* 🎗️ **등급 옆 자리는 대표 인증 배지가 쓴다** (2026-08-04 사용자 지시:
+                "3대 맛집은 상세 페이지로 옮기고 블루리본을 그 자리로").
+                이 자리에 3대 맛집을 뒀던 이유는 그대로다(2026-08-01) — 아래로 한 줄을 더
+                두면 있는 카드만 키가 커져 칸이 어긋나는데, 등급 줄은 모든 카드에 있으니
+                거기 얹으면 줄 수가 그대로다. **무엇을 얹느냐만 바뀌었다.**
+                · 3대 맛집은 널리 쓰이되 출처가 제각각인 통칭이고,
+                  블루리본·미쉐린은 발행처가 분명한 인증이라 외국인에게 더 잘 읽힌다.
+                ⚠️ 좁은 칸에서는 **첫 개만** 쓴다 — 두 개 이상 달린 곳을 다 넣으면 그 카드만
+                   줄이 넘어간다. 전부(3대 맛집 포함)는 상세 화면에 있다. */}
+            {topAwards(r.awards).length > 0 && (() => {
+              const k = topAwards(r.awards)[0];
+              const d = AWARD_DEFS[k];
+              return d ? (
+                <span className="flex items-center" style={{ gap: 3, borderRadius: 999, padding: "1px 7px", background: d.bg, color: "#fff", fontSize: 11.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {d.emoji} {awardShortLabel(k, lang)}
+                </span>
+              ) : null;
+            })()}
           </span>
         )}
         <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: narrow ? 13 : 16, color: COLORS.ink, display: "block", lineHeight: 1.3, ...(narrow ? { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } : {}) }}>{displayName}</span>
@@ -4073,7 +4102,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
             3대 맛집·수상 배지와 한 줄 설명은 있는 곳과 없는 곳이 섞여 있어
             카드 키가 제각각이 되고, 그러면 옆 칸과 아래 줄이 어긋난다.
             뺀 것들은 카드를 누르면 상세 화면에 그대로 다 있다. */}
-        {!narrow && <BigThreeBadges bigThree={r.bigThree} lang={lang} compact />}
+        {/* 🏆 3대 맛집은 **상세 화면에만** 둔다 (2026-08-04 사용자 지시). 카드에는 인증 배지만. */}
         {!narrow && <AwardBadges awards={topAwards(r.awards)} lang={lang} compact />}
         {/* 멘트 없는 곳(블랙 등급)은 빈 줄이 생기지 않도록 아예 안 그린다 */}
         {!narrow && displaySummary && (
@@ -4152,11 +4181,14 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         </div>
       </div>
       <div style={{ paddingTop: 40, paddingLeft: 20, paddingRight: 20, paddingBottom: 32 }}>
-        {r.bigThree && r.bigThree.length > 0 && (
-          <div style={{ marginBottom: 12 }}><BigThreeBadges bigThree={r.bigThree} lang={lang} /></div>
-        )}
+        {/* 🏅 인증 배지(미쉐린·블루리본·백년)를 먼저, 🏆 3대 맛집을 그 아래.
+            카드에서는 인증 배지만 보이므로 상세에서도 같은 차례로 둬야 눈이 헷갈리지 않는다.
+            3대 맛집은 **여기가 유일한 자리**다 (2026-08-04 사용자 지시로 카드에서 옮겨 왔다). */}
         {topAwards(r.awards).length > 0 && (
           <div style={{ marginBottom: 12 }}><AwardBadges awards={topAwards(r.awards)} lang={lang} /></div>
+        )}
+        {r.bigThree && r.bigThree.length > 0 && (
+          <div style={{ marginBottom: 12 }}><BigThreeBadges bigThree={r.bigThree} lang={lang} /></div>
         )}
         {/* 쿠팡이츠식 정보 카드(사용자 요청 2026-07-22): 역·혼밥·매운맛 정보와 지도 버튼을
             한 카드에 모으고, 항목 사이는 얇은 구분선으로 정돈 */}
