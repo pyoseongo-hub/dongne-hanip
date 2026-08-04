@@ -20,6 +20,7 @@ import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
 import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGalleryPhotos } from "./photos-store.js";
 import { loadBadgesData, getBadgeAwards } from "./badges-store.js";
+import { loadMuniVideos, getMuniVideos } from "./muni-videos-store.js";
 import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
@@ -51,6 +52,7 @@ loadBlogData(); // 미리 세어 둔 블로그 언급 수 (없으면 빈 채로 
 loadPhotosData();
 loadGalleryData();
 loadBadgesData(); // 공공 인증 배지(백년가게·착한가격업소) — seed의 손 확인 awards와 응답에서 합친다
+loadMuniVideos(); // 🏛️ 지자체 공식 채널 영상 — '관련 유튜브 영상' 목록에 합친다 (등급 계산에는 안 씀)
 loadCoordsData(); // 📍 길찾기 목적지 확정용 좌표 (없으면 이름 길찾기로 동작)
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
@@ -248,7 +250,12 @@ async function enrichRestaurant(seed) {
   const verified = seed.ytVerified
     ? rawVideos
     : rawVideos.filter((v) => titleMentions(v, seed.name, localityFor(seed.region)));
-  const videos = verified.filter((v) => !isPoliticalVideo(v));
+  // 🏛️ 지자체 공식 채널 영상(fetch-muni-youtube — 수집 때 이미 titleMentions를 통과한 것만
+  //    저장된다)을 **맨 앞에** 합친다. 시청이 직접 만든 소개 영상이라 관광객에게 신뢰가 가장 높다.
+  //    같은 영상이 검색 수집분에도 있으면 url로 겹침을 지운다. 등급 계산에는 안 섞는다(배지 급).
+  const muni = getMuniVideos(seed.id);
+  const merged = [...muni, ...verified.filter((v) => !muni.some((m) => m.url === v.url))];
+  const videos = merged.filter((v) => !isPoliticalVideo(v));
 
   // 쇼츠(세로) 영상의 썸네일은 가로 화면에서 어색하게 잘려 보이므로,
   // '가로 영상'의 썸네일을 우선 고른다. 영상별 isShorts 플래그(갱신 시 영상 길이로 판별)를 우선 쓰고,

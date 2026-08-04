@@ -59,6 +59,24 @@ const SOURCES = [
     pages: ["https://www.data.go.kr/data/3045247/fileData.do"],
     csvEnv: "BADGE_CSV_GOODPRICE",
   },
+  // 🏛️ 지자체 선정 맛집 (2026-08-04 신설 — docs/전국-공식홍보-소스.md 실행 순서 1번).
+  //   시·도가 직접 선정·발표하는 명단이라 광고가 끼어들 수 없다 — 백년가게·착한가격과 같은 급.
+  //   화면 표기는 전부 "지자체 선정" 하나로 묶는다(키 접두어 muni_ — app.jsx가 접두어로 알아본다).
+  //   ⚠️ 없는 가게를 이 소스로 새로 만들지 않는다(사용자 지시) — 커버리지는 발굴 절차 소관.
+  //   ⚠️ 대전(맛집 100선)·서울(테이스트오브서울)은 구조화 데이터(CSV)를 아직 못 찾았다 —
+  //      정찰(Recon page) 결과가 나오면 여기 소스로 보탠다. PDF 책자뿐이면 보류.
+  {
+    key: "muni_gwangju",
+    label: "광주맛집 제9기 (광주광역시 선정)",
+    pages: ["https://www.data.go.kr/data/3082925/fileData.do"],
+    csvEnv: "BADGE_CSV_MUNI_GWANGJU",
+  },
+  // ⏸️ 경기도 으뜸맛집 — **소스 보류** (2026-08-04 실측):
+  //   · data.go.kr 15066516 → HTTP 404 (검색이 이 id를 주지만 페이지가 없다)
+  //   · 경기데이터드림(data.gg.go.kr, infId=6T98794V0223GQQ9O1P42464027)은 GitHub 러너에서
+  //     타임아웃(정찰 2회 다 40초 초과). OpenAPI는 키 등록이 필요하다.
+  //   확인된 내려받기 경로가 생기면(키 등록 or 포털 CSV) 여기 소스로 되살린다:
+  //   { key: "muni_gyeonggi", label: "경기도 으뜸맛집 (경기도 선정)", pages: [...], csvEnv: "BADGE_CSV_MUNI_GYEONGGI" }
 ];
 
 // 정부 CSV는 EUC-KR인 경우가 많다. UTF-8로 읽어 깨진 글자(�)가 나오면 EUC-KR로 다시 읽는다.
