@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 같이 점수판 앱 아이콘. 108x108 적응형 아이콘 판, 안전 영역 안에 그린다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFD600"
+        android:pathData="M30,24 H54 A10,10 0 0 1 64,34 V58 A10,10 0 0 1 54,68 H30 A10,10 0 0 1 20,58 V34 A10,10 0 0 1 30,24 Z" />
+    <path
+        android:fillColor="#1A2138"
+        android:pathData="M28.299999999999997,36.3 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#1A2138"
+        android:pathData="M47.7,36.3 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#1A2138"
+        android:pathData="M38,46 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#1A2138"
+        android:pathData="M28.299999999999997,55.7 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#1A2138"
+        android:pathData="M47.7,55.7 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0 Z" />
+    <path
+        android:fillColor="#1A2138"
+        android:pathData="M55,43 H81 A12,12 0 0 1 93,55 V81 A12,12 0 0 1 81,93 H55 A12,12 0 0 1 43,81 V55 A12,12 0 0 1 55,43 Z" />
+    <path
+        android:fillColor="#3E8BFF"
+        android:pathData="M57,48 H79 A9,9 0 0 1 88,57 V79 A9,9 0 0 1 79,88 H57 A9,9 0 0 1 48,79 V57 A9,9 0 0 1 57,48 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56.4,60 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M72.4,60 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56.4,76 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M72.4,76 a3.6,3.6 0 1,0 7.2,0 a3.6,3.6 0 1,0 -7.2,0 Z" />
+</vector>

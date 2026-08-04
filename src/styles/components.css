@@ -1,0 +1,671 @@
+/* 화면별 모양. 색·버튼 규격은 global.css에 있다. */
+
+/* ---------- 홈 ---------- */
+
+.home__logo {
+  text-align: center;
+  padding: 22px 0 18px;
+}
+
+.home__dice {
+  font-size: 62px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35));
+}
+
+.home__title {
+  font-size: 38px;
+  margin: 8px 0 4px;
+  color: var(--accent);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.home__actions {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.home__foot {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.resume {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 2px solid var(--accent);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.resume__players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+
+.resume__player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+/* ---------- 대기실 ---------- */
+
+.lobby__code {
+  text-align: center;
+}
+
+.lobby__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* ---------- 점수판 ---------- */
+
+.board__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.board__round {
+  background: var(--panel);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.turnbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(90deg, var(--panel-2), var(--panel));
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-left: 6px solid var(--accent);
+}
+
+.turnbar__label {
+  font-size: 12px;
+  color: var(--ink-dim);
+  font-weight: 700;
+}
+
+.turnbar__name {
+  flex: 1;
+  font-family: var(--font-title);
+  font-size: 23px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board__target {
+  margin: -4px 0 10px 4px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.pcard {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 12px;
+  border: 3px solid transparent;
+  transition: border-color 0.15s ease;
+}
+
+.pcard--turn {
+  border-color: var(--pc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 22%, transparent);
+}
+
+.pcard__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pcard__name {
+  font-family: var(--font-title);
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pcard__crown {
+  font-size: 15px;
+}
+
+.pcard__score {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-title);
+  font-size: 54px;
+  line-height: 1.1;
+  padding: 4px 0 6px;
+  cursor: pointer;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.pcard__score:active {
+  color: var(--accent);
+}
+
+.pcard__btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pcard__btn {
+  font-size: 26px;
+  padding: 10px 0;
+  --drop: 5px;
+}
+
+.pcard__btn--minus {
+  background: var(--panel-2);
+}
+
+.pcard__btn--plus {
+  background: var(--pc);
+  color: #10131f;
+  box-shadow: 0 var(--drop) 0 rgba(0, 0, 0, 0.45);
+}
+
+/* 폰 너비에서는 한 줄에 둘을 넣으면 글씨가 세로로 깨진다. 각자 한 줄씩 쓴다. */
+.board__tools {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (min-width: 560px) {
+  .board__tools {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ---------- 주사위 ---------- */
+
+.dice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 10px;
+  flex: 1;
+}
+
+.dice__faces {
+  display: flex;
+  gap: 6px;
+}
+
+.die {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: #f7f9ff;
+  box-shadow: 0 4px 0 #b9c2d8;
+  flex: none;
+}
+
+.die--rolling {
+  animation: die-shake 0.12s infinite;
+}
+
+@keyframes die-shake {
+  0% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg) translateY(-2px);
+  }
+  100% {
+    transform: rotate(-7deg);
+  }
+}
+
+.die__pip {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1a2138;
+  transform: translate(-50%, -50%);
+}
+
+.dice__side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.dice__sum {
+  color: var(--accent);
+  font-family: var(--font-title);
+}
+
+/* ---------- 타이머 ---------- */
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.timer__count {
+  font-family: var(--font-title);
+  font-size: 30px;
+  min-width: 52px;
+  text-align: center;
+}
+
+.timer__presets {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.timer__presets .chip {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.timer--done {
+  animation: timer-flash 0.5s steps(1) 6;
+}
+
+.timer__count--done {
+  color: var(--danger);
+}
+
+@keyframes timer-flash {
+  0% {
+    background: var(--danger);
+  }
+  50% {
+    background: var(--panel);
+  }
+}
+
+/* ---------- 숫자판 ---------- */
+
+.pad__modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pad__modes .chip {
+  flex: 1;
+  text-align: center;
+}
+
+.pad__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--bg);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.pad__now {
+  font-size: 26px;
+  color: var(--ink-dim);
+}
+
+.pad__arrow {
+  color: var(--ink-dim);
+}
+
+.pad__next {
+  font-size: 38px;
+  color: var(--accent);
+}
+
+.pad__quick {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pad__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pad__key {
+  font-size: 24px;
+  padding: 14px 0;
+  --drop: 5px;
+}
+
+/* ---------- 기록시트 ---------- */
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.log__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.log__row:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- 결과 ---------- */
+
+.result {
+  position: relative;
+  text-align: center;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.result__crown {
+  font-size: 66px;
+  line-height: 1;
+  margin-top: 10px;
+  animation: pop 0.4s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.result__winner {
+  font-family: var(--font-title);
+  font-size: 32px;
+  color: var(--accent);
+  margin: 4px 0 16px;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.result__winner-sub {
+  display: block;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.rankrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.rankrow:last-child {
+  border-bottom: 0;
+}
+
+.rankrow__medal {
+  width: 30px;
+  text-align: center;
+  font-size: 19px;
+  font-family: var(--font-title);
+}
+
+.rankrow__name {
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rankrow__score {
+  font-family: var(--font-title);
+  font-size: 25px;
+}
+
+.rankrow--first .rankrow__score {
+  color: var(--accent);
+}
+
+.result__actions {
+  display: grid;
+  gap: 10px;
+  position: relative;
+  z-index: 10;
+}
+
+/* ---------- 기록 ---------- */
+
+.wins {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.wins th {
+  font-size: 12px;
+  color: var(--ink-dim);
+  text-align: right;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wins th:first-child,
+.wins td:first-child {
+  text-align: left;
+}
+
+.wins td {
+  padding: 10px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+.wins tr:last-child td {
+  border-bottom: 0;
+}
+
+.wins__win {
+  color: var(--accent);
+  font-family: var(--font-title);
+  font-size: 18px;
+}
+
+.record__champ {
+  font-family: var(--font-title);
+  font-size: 19px;
+  margin: 8px 0 2px;
+}
+
+.record__rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.record__row {
+  background: var(--panel-2);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 13px;
+}
+
+/* ---------- 설정 ---------- */
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 2px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.toggle:last-child {
+  border-bottom: 0;
+}
+
+.toggle__label {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 17px;
+}
+
+.toggle__hint {
+  display: block;
+}
+
+.toggle__track {
+  width: 56px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  position: relative;
+  flex: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.toggle__track--on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.toggle__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink-dim);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.toggle__track--on .toggle__knob {
+  transform: translateX(24px);
+  background: #1a2138;
+}
+
+/* ---------- 가로 모드(전광판) ----------
+   상을 가운데 두고 폰을 눕혀 놓는 자리. 점수를 최대한 키우고,
+   되돌리기는 그대로 둔다 — 급할 때 제일 많이 찾는 단추다. */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen {
+    max-width: none;
+    padding: calc(8px + env(safe-area-inset-top)) 14px 10px;
+  }
+
+  .board__tools,
+  .board__target {
+    display: none;
+  }
+
+  .turnbar {
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
+
+  .turnbar__name {
+    font-size: 19px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pcard {
+    padding: 8px;
+  }
+
+  .pcard__score {
+    font-size: 62px;
+    padding: 0;
+  }
+
+  .pcard__btns {
+    gap: 6px;
+  }
+
+  .pcard__btn {
+    font-size: 20px;
+    padding: 6px 0;
+    --drop: 4px;
+  }
+
+  .home__logo {
+    padding: 10px 0;
+  }
+
+  .home__dice {
+    font-size: 40px;
+  }
+
+  .home__title {
+    font-size: 28px;
+  }
+}

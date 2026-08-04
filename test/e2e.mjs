@@ -1,5 +1,7 @@
-// 브라우저로 한 판을 끝까지 해 보는 검사. 서버는 이 스크립트가 직접 띄운다.
+// 만든 그대로(dist)를 브라우저로 한 판 돌려 보는 검사.
+// 안드로이드에 담기는 것과 같은 파일을 검사한다.
 //
+//   npm run build
 //   npx playwright install chromium   (처음 한 번)
 //   npm run test:e2e
 //
@@ -11,30 +13,28 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = process.env.PORT || 3100;
+const PORT = 4173;
 const BASE = `http://localhost:${PORT}`;
+const PHONE = { width: 390, height: 844 };
 
-/* ---------- 서버 띄우기 ---------- */
-
-const server = spawn(process.execPath, [path.join(ROOT, 'server', 'index.js')], {
-  env: { ...process.env, PORT: String(PORT) },
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
+  cwd: ROOT,
   stdio: 'ignore',
+  shell: process.platform === 'win32',
 });
 
 async function waitForServer() {
-  for (let i = 0; i < 50; i++) {
+  for (let i = 0; i < 80; i++) {
     try {
-      const res = await fetch(`${BASE}/healthz`);
+      const res = await fetch(BASE);
       if (res.ok) return;
     } catch {
       /* 아직 안 떴다 */
     }
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 150));
   }
-  throw new Error('서버가 뜨지 않았습니다');
+  throw new Error('preview 서버가 뜨지 않았습니다. 먼저 npm run build 를 하세요.');
 }
-
-/* ---------- 검사 ---------- */
 
 const errors = [];
 let failed = 0;
@@ -45,9 +45,10 @@ async function main() {
   const browser = await chromium.launch(
     process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}
   );
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({ viewport: PHONE, hasTouch: true });
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message));
+  page.on('dialog', (d) => d.accept());
 
   const step = async (label, fn) => {
     try {
@@ -59,303 +60,258 @@ async function main() {
     }
   };
 
-  const totals = () => page.locator('tfoot td[data-total-for]').allTextContents();
-  const cells = () => page.locator('.cell-input');
+  /** 이름으로 카드를 찾아 지금 점수를 읽는다 */
+  const scoreOf = async (name) =>
+    Number(await page.locator(`.pcard[data-player="${name}"] .pcard__score`).textContent());
+
+  const plus = (name) => page.locator(`.pcard[data-player="${name}"] .pcard__btn--plus`);
+  const minus = (name) => page.locator(`.pcard[data-player="${name}"] .pcard__btn--minus`);
 
   await page.goto(BASE, { waitUntil: 'networkidle' });
 
   await step('홈이 열린다', async () => {
-    await page.waitForSelector('[data-action="new-game"]');
+    await page.waitForSelector('text=같이 점수판');
+    if (!(await page.locator('text=방 만들기').isVisible())) throw new Error('방 만들기가 없음');
   });
 
-  await step('게임 이름을 고른다', async () => {
-    await page.click('[data-action="new-game"]');
-    await page.waitForSelector('#gameName');
-    await page.click('.chip[data-name="루미큐브"]');
-    if ((await page.getAttribute('.chip[data-name="루미큐브"]', 'aria-pressed')) !== 'true')
-      throw new Error('선택 표시가 안 됨');
+  await step('코드 참여는 아직 안 된다고 알려 준다', async () => {
+    await page.click('text=코드로 참여');
+    const toast = await page.locator('.toast').textContent();
+    if (!toast.includes('한 폰 모드')) throw new Error('안내가 다름: ' + toast);
   });
 
-  await step('플레이어를 3명 넣는다', async () => {
-    await page.click('[data-action="add-player"]');
-    const inputs = page.locator('[data-player-index]');
-    if ((await inputs.count()) !== 3) throw new Error('칸이 3개가 아님');
-    await inputs.nth(0).fill('민수');
-    await inputs.nth(1).fill('지연');
-    await inputs.nth(2).fill('현우');
+  let code = '';
+  await step('방을 만들면 코드 4자리가 뜬다', async () => {
+    await page.click('text=방 만들기');
+    await page.waitForSelector('.roomcode');
+    code = (await page.locator('.roomcode').first().textContent()).trim();
+    if (!/^\d{4}$/.test(code)) throw new Error('코드가 4자리가 아님: ' + code);
   });
 
-  await step('같은 이름 둘은 막는다', async () => {
-    await page.locator('[data-player-index]').nth(2).fill('민수');
-    await page.click('[data-action="start-game"]');
-    const toast = await page.textContent('#toast');
-    if (!toast.includes('같은 이름')) throw new Error('그냥 통과함: ' + toast);
-    await page.locator('[data-player-index]').nth(2).fill('현우');
+  await step('두 명 미만이면 시작할 수 없다', async () => {
+    await page.locator('[data-name-index="0"]').fill('서연');
+    await page.click('text=시작!');
+    const toast = await page.locator('.toast').textContent();
+    if (!toast.includes('두 명')) throw new Error('막지 않음: ' + toast);
   });
 
-  await step('게임이 시작된다', async () => {
-    await page.click('[data-action="start-game"]');
-    await page.waitForSelector('.cell-input');
-    if ((await cells().count()) !== 3) throw new Error('1라운드 칸이 3개가 아님');
-    if ((await page.textContent('#topTitle')) !== '루미큐브') throw new Error('제목이 다름');
+  await step('세 명과 목표 30점을 고른다', async () => {
+    await page.locator('[data-name-index="1"]').fill('민준');
+    await page.click('text=자리 늘리기');
+    await page.locator('[data-name-index="2"]').fill('하윤');
+    await page.click('[data-target="30"]');
+    if ((await page.getAttribute('[data-target="30"]', 'aria-pressed')) !== 'true')
+      throw new Error('목표가 안 골라짐');
   });
 
-  await step('점수를 넣으면 합계와 순위가 바로 바뀐다', async () => {
-    await cells().nth(0).fill('10');
-    await cells().nth(1).fill('25');
-    await cells().nth(2).fill('-5');
-    const t = (await totals()).join(',');
-    if (t !== '10,25,-5') throw new Error('합계가 틀림: ' + t);
-    const first = await page.locator('#rankBox .rank').first().textContent();
-    if (!first.includes('지연')) throw new Error('1위가 틀림: ' + first);
+  await step('시작하면 점수판이 열린다', async () => {
+    await page.click('text=시작!');
+    await page.waitForSelector('.pcard');
+    if ((await page.locator('.pcard').count()) !== 3) throw new Error('카드가 3장이 아님');
+    const shown = (await page.locator('.board__top .roomcode').textContent()).trim();
+    if (shown !== code) throw new Error(`방 코드가 다름: 대기실 ${code} / 점수판 ${shown}`);
+    if ((await page.locator('.board__round').textContent()) !== '1R') throw new Error('1라운드가 아님');
   });
 
-  await step('라운드를 더하면 점수가 쌓인다', async () => {
-    await page.click('[data-action="add-round"]');
-    await page.waitForFunction(() => document.querySelectorAll('.cell-input').length === 6);
-    await cells().nth(3).fill('40');
-    await cells().nth(4).fill('1');
-    await cells().nth(5).fill('7');
-    const t = (await totals()).join(',');
-    if (t !== '50,26,2') throw new Error('누적이 틀림: ' + t);
+  await step('＋를 누르면 점수가 오른다', async () => {
+    await plus('서연').click();
+    await plus('서연').click();
+    if ((await scoreOf('서연')) !== 2) throw new Error('점수가 안 오름');
+    if ((await scoreOf('민준')) !== 0) throw new Error('다른 사람 점수가 바뀜');
   });
 
-  await step('숫자가 아닌 글자는 걸러진다', async () => {
-    await cells().nth(0).fill('ab12');
-    if ((await cells().nth(0).inputValue()) !== '12') throw new Error('글자가 남음');
+  await step('길게 누르면 점점 빨라진다', async () => {
+    const box = await plus('민준').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1500);
+    await page.mouse.up();
+    const got = await scoreOf('민준');
+    if (got < 5) throw new Error(`가속이 안 됨(1.5초에 ${got}점)`);
   });
 
-  await step('되돌리기가 된다', async () => {
-    await page.click('[data-action="undo"]');
-    const v = await cells().nth(0).inputValue();
-    if (v !== '10') throw new Error('안 돌아옴: ' + v);
+  await step('−를 누르면 내려간다', async () => {
+    const before = await scoreOf('민준');
+    await minus('민준').click();
+    if ((await scoreOf('민준')) !== before - 1) throw new Error('안 내려감');
   });
 
-  await step('새로고침해도 점수가 남는다', async () => {
+  await step('점수를 누르면 숫자판이 열린다', async () => {
+    await page.locator('.pcard[data-player="하윤"] .pcard__score').click();
+    await page.waitForSelector('.pad__grid');
+    if (!(await page.locator('.sheet').textContent()).includes('하윤'))
+      throw new Error('다른 사람 숫자판');
+  });
+
+  await step('숫자판으로 더한다', async () => {
+    await page.click('.pad__grid >> text="1"');
+    await page.click('.pad__grid >> text="2"');
+    await page.click('text=+12 넣기');
+    if ((await scoreOf('하윤')) !== 12) throw new Error('12점이 안 들어감');
+  });
+
+  await step('빠른 버튼(+10)이 바로 들어간다', async () => {
+    await page.locator('.pcard[data-player="하윤"] .pcard__score').click();
+    await page.waitForSelector('.pad__quick');
+    await page.click('.pad__quick >> text="+10"');
+    if ((await scoreOf('하윤')) !== 22) throw new Error('빠른 버튼이 안 먹음');
+  });
+
+  await step('빼기 모드로 뺀다', async () => {
+    await page.locator('.pcard[data-player="하윤"] .pcard__score').click();
+    await page.click('.pad__modes >> text=빼기');
+    await page.click('.pad__quick >> text="−5"');
+    if ((await scoreOf('하윤')) !== 17) throw new Error('빼기가 안 먹음');
+  });
+
+  await step('바로 설정으로 점수를 정한다', async () => {
+    await page.locator('.pcard[data-player="하윤"] .pcard__score').click();
+    await page.click('.pad__modes >> text=바로 설정');
+    await page.click('.pad__grid >> text="8"');
+    await page.click('text=8점으로 정하기');
+    if ((await scoreOf('하윤')) !== 8) throw new Error('설정이 안 먹음');
+  });
+
+  await step('되돌리기로 마지막 변경을 무른다', async () => {
+    await page.click('[aria-label="되돌리기"]');
+    if ((await scoreOf('하윤')) !== 17) throw new Error('안 돌아옴');
+  });
+
+  await step('기록시트에서 줄 하나만 무른다', async () => {
+    await page.click('[aria-label="점수 기록"]');
+    await page.waitForSelector('.log__row');
+    const rows = await page.locator('.log__row').allTextContents();
+    if (!rows[0].includes('하윤') || !rows[0].includes('방금'))
+      throw new Error('기록 줄이 이상함: ' + rows[0]);
+    // 맨 위(가장 최근) 줄 = 하윤 −5 → 취소하면 22로 돌아온다
+    await page.locator('.log__row').first().locator('text=취소').click();
+    await page.click('[aria-label="닫기"]');
+    if ((await scoreOf('하윤')) !== 22) throw new Error('줄 취소가 안 먹음');
+  });
+
+  await step('차례가 넘어가고 한 바퀴 돌면 라운드가 오른다', async () => {
+    const first = await page.locator('.turnbar__name').textContent();
+    if (first !== '서연') throw new Error('첫 차례가 다름: ' + first);
+    await page.click('text=다음 ▶');
+    if ((await page.locator('.turnbar__name').textContent()) !== '민준') throw new Error('차례가 안 넘어감');
+    await page.click('text=다음 ▶');
+    await page.click('text=다음 ▶');
+    if ((await page.locator('.turnbar__name').textContent()) !== '서연') throw new Error('한 바퀴가 안 돎');
+    if ((await page.locator('.board__round').textContent()) !== '2R') throw new Error('라운드가 안 오름');
+  });
+
+  await step('앱을 껐다 켜도 점수가 그대로다', async () => {
+    const before = await scoreOf('하윤');
     await page.reload({ waitUntil: 'networkidle' });
-    await page.waitForSelector('.cell-input');
-    const t = (await totals()).join(',');
-    if (t !== '50,26,2') throw new Error('사라짐: ' + t);
+    await page.waitForSelector('.pcard');
+    if ((await scoreOf('하윤')) !== before) throw new Error('점수가 사라짐');
+    if ((await page.locator('.board__round').textContent()) !== '2R') throw new Error('라운드가 사라짐');
   });
 
-  await step('라운드를 지우고 되돌린다', async () => {
-    page.once('dialog', (d) => d.accept());
-    await page.click('[data-action="delete-round"]');
-    await page.waitForFunction(() => document.querySelectorAll('.cell-input').length === 3);
-    const t = (await totals()).join(',');
-    if (t !== '40,1,7') throw new Error('지운 뒤 합계가 틀림: ' + t);
-    await page.click('[data-action="undo"]');
-    await page.waitForFunction(() => document.querySelectorAll('.cell-input').length === 6);
+  await step('목표 점수에 닿으면 결과가 열린다', async () => {
+    await page.locator('.pcard[data-player="하윤"] .pcard__score').click();
+    await page.click('.pad__modes >> text=바로 설정');
+    await page.click('.pad__grid >> text="3"');
+    await page.click('.pad__grid >> text="0"');
+    await page.click('text=30점으로 정하기');
+    await page.waitForSelector('.result__winner', { timeout: 3000 });
+    const winner = await page.locator('.result__winner').textContent();
+    if (!winner.includes('하윤')) throw new Error('우승자가 다름: ' + winner);
   });
 
-  await step('이름을 바꾼다', async () => {
-    page.once('dialog', (d) => d.accept('민수형'));
-    await page.click('[data-action="rename"]');
-    if (!(await page.textContent('#rankBox')).includes('민수형')) throw new Error('안 바뀜');
+  await step('계속 이어 하기로 돌아가도 결과로 튕기지 않는다', async () => {
+    await page.click('text=계속 이어 하기');
+    await page.waitForSelector('.pcard');
+    await page.waitForTimeout(500);
+    if (page.url().includes('result')) throw new Error('결과로 다시 튕김');
   });
 
-  await step('끝내면 기록으로 넘어간다', async () => {
-    page.once('dialog', (d) => d.accept());
-    await page.click('[data-action="finish"]');
-    await page.waitForSelector('[data-action="delete-history"]');
-    const rank = await page.locator('#app .rank').first().textContent();
-    if (!rank.includes('민수형') || !rank.includes('50')) throw new Error('기록 순위가 틀림: ' + rank);
+  await step('한 판 더 하면 점수만 0으로 돌아온다', async () => {
+    await page.click('[aria-label="끝내기"]');
+    await page.waitForSelector('.result__winner');
+    await page.click('text=한 판 더');
+    await page.waitForSelector('.pcard');
+    if ((await scoreOf('하윤')) !== 0) throw new Error('점수가 안 비워짐');
+    if ((await page.locator('.pcard').count()) !== 3) throw new Error('사람이 안 넘어옴');
+    if ((await page.locator('.board__round').textContent()) !== '1R') throw new Error('라운드가 1R이 아님');
   });
 
-  await step('전적이 쌓인다', async () => {
-    await page.goto(`${BASE}/#/stats`);
-    await page.waitForSelector('.stat-table');
-    const row = await page.locator('.stat-table tbody tr').first().textContent();
-    if (!row.includes('민수형') || !row.includes('100%')) throw new Error('전적이 틀림: ' + row);
+  await step('저장하고 끝내면 홈으로 간다', async () => {
+    await plus('서연').click();
+    await page.click('[aria-label="끝내기"]');
+    await page.waitForSelector('.result__winner');
+    await page.click('text=저장하고 끝');
+    await page.waitForSelector('text=방 만들기');
+    if (await page.locator('.resume').count()) throw new Error('진행 중 카드가 남음');
   });
 
-  await step('낮은 점수 승도 제대로 센다', async () => {
-    await page.goto(`${BASE}/#/`);
-    await page.click('[data-action="new-game"]');
-    await page.fill('#gameName', '골프');
-    await page.click('[data-action="scoring"][data-value="low"]');
-    await page.locator('[data-player-index]').nth(0).fill('가');
-    await page.locator('[data-player-index]').nth(1).fill('나');
-    await page.click('[data-action="start-game"]');
-    await page.waitForSelector('.cell-input');
-    await cells().nth(0).fill('30');
-    await cells().nth(1).fill('12');
-    const first = await page.locator('#rankBox .rank').first().textContent();
-    if (!first.includes('나')) throw new Error('1위가 틀림: ' + first);
+  await step('기록에 두 판과 누적 승수가 쌓인다', async () => {
+    await page.click('text=📚 기록');
+    await page.waitForSelector('.wins');
+    const rows = await page.locator('.wins tbody tr').allTextContents();
+    if (rows.length !== 3) throw new Error('사람 수가 다름: ' + rows.length);
+    if ((await page.locator('.record').count()) !== 2) throw new Error('지난 게임이 2판이 아님');
+    const champ = await page.locator('.record__champ').first().textContent();
+    if (!champ.includes('서연')) throw new Error('마지막 판 우승자가 다름: ' + champ);
   });
 
-  await step('전에 같이 한 사람을 다시 부른다', async () => {
-    page.once('dialog', (d) => d.accept());
-    await page.goto(`${BASE}/#/`);
-    await page.click('[data-action="new-game"]');
-    await page.waitForSelector('#gameName');
-    await page.waitForTimeout(200);
-    const known = page.locator('[data-action="add-known"]');
-    if ((await known.count()) === 0) throw new Error('목록이 비었음');
-    await known.first().click();
-    if (!(await page.locator('[data-player-index]').first().inputValue()))
+  await step('자주 하는 친구가 대기실에 남는다', async () => {
+    await page.goto(`${BASE}#/lobby`);
+    await page.waitForSelector('[data-friend]');
+    const names = await page.locator('[data-friend]').allTextContents();
+    for (const n of ['서연', '민준', '하윤'])
+      if (!names.some((t) => t.includes(n))) throw new Error(`${n}이(가) 없음: ` + names);
+    await page.locator('[data-friend="하윤"]').click();
+    if ((await page.locator('[data-name-index="0"]').inputValue()) !== '하윤')
       throw new Error('이름이 안 채워짐');
   });
 
-  await step('게임에 쓴 이름이 사람 목록에 저장된다', async () => {
-    await page.goto(`${BASE}/#/people`);
-    await page.waitForSelector('.person');
-    const names = await page.locator('.person .list-item__title').allTextContents();
-    for (const n of ['민수형', '지연', '현우', '가', '나'])
-      if (!names.includes(n)) throw new Error(`${n}이(가) 없음: ` + names);
+  await step('설정 토글이 저장된다', async () => {
+    await page.goto(`${BASE}#/settings`);
+    await page.waitForSelector('[role="switch"]');
+    const sound = page.locator('[aria-label="소리"]');
+    await sound.click();
+    if ((await sound.getAttribute('aria-checked')) !== 'false') throw new Error('안 꺼짐');
+    await page.reload({ waitUntil: 'networkidle' });
+    if ((await page.locator('[aria-label="소리"]').getAttribute('aria-checked')) !== 'false')
+      throw new Error('새로고침 뒤 되돌아감');
+    await page.locator('[aria-label="소리"]').click();
   });
 
-  await step('사람 목록에 전적이 함께 보인다', async () => {
-    const row = await page
-      .locator('.person', { has: page.getByText('민수형', { exact: true }) })
-      .textContent();
-    if (!row.includes('1판') || !row.includes('1승')) throw new Error('전적이 안 보임: ' + row);
-  });
-
-  await step('이름을 직접 추가한다', async () => {
-    await page.fill('#newPersonName', '동생');
-    await page.click('[data-action="add-person"]');
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll('.person .list-item__title')].some((e) => e.textContent === '동생')
-    );
-    if ((await page.locator('#newPersonName').inputValue()) !== '')
-      throw new Error('입력칸이 안 비워짐');
-  });
-
-  await step('같은 이름은 두 번 안 들어간다', async () => {
-    await page.fill('#newPersonName', ' 동생 ');
-    await page.click('[data-action="add-person"]');
-    const toast = await page.textContent('#toast');
-    if (!toast.includes('이미 있는')) throw new Error('그냥 들어감: ' + toast);
-    const count = await page
-      .locator('.person .list-item__title')
-      .filter({ hasText: /^동생$/ })
-      .count();
-    if (count !== 1) throw new Error('중복으로 들어감: ' + count);
-  });
-
-  await step('이미 있는 이름으로는 못 바꾼다', async () => {
-    const row = page.locator('.person', { has: page.getByText('지연', { exact: true }) });
-    page.once('dialog', (d) => d.accept('동생'));
-    await row.locator('[data-action="rename-person"]').click();
-    const toast = await page.textContent('#toast');
-    if (!toast.includes('이미 있는')) throw new Error('그냥 바뀜: ' + toast);
-    if ((await page.locator('.person', { hasText: '지연' }).count()) === 0)
-      throw new Error('옛 이름이 사라짐');
-  });
-
-  await step('목록 이름을 바꾸면 지난 기록도 함께 바뀐다', async () => {
-    const row = page.locator('.person', { has: page.getByText('민수형', { exact: true }) });
-    // 대화상자가 둘 연달아 뜬다(이름 입력 → 기록도 바꿀지). once를 두 번 걸면
-    // 둘 다 첫 번째 것에 반응하므로 하나로 받아 순서대로 답한다.
-    const asked = [];
-    const onDialog = (d) => {
-      asked.push(d.message());
-      if (d.type() === 'prompt') d.accept('민수형님');
-      else d.accept();
-    };
-    page.on('dialog', onDialog);
-    await row.locator('[data-action="rename-person"]').click();
-    await page.waitForFunction(() =>
-      [...document.querySelectorAll('.person .list-item__title')].some(
-        (e) => e.textContent === '민수형님'
-      )
-    );
-    page.off('dialog', onDialog);
-    if (!asked.some((m) => m.includes('지난 기록'))) throw new Error('기록도 바꿀지 안 물음');
-    await page.goto(`${BASE}/#/stats`);
-    await page.waitForSelector('.stat-table');
-    const names = await page.locator('.stat-table tbody td:first-child').allTextContents();
-    if (names.includes('민수형')) throw new Error('지난 기록에 옛 이름이 남음: ' + names);
-    if (!names.includes('민수형님')) throw new Error('바뀐 이름이 전적에 없음: ' + names);
-  });
-
-  await step('목록에서 빼도 전적은 남는다', async () => {
-    await page.goto(`${BASE}/#/people`);
-    const row = page.locator('.person', { has: page.getByText('민수형님', { exact: true }) });
-    page.once('dialog', (d) => d.accept());
-    await row.locator('[data-action="delete-person"]').click();
-    await page.waitForFunction(
-      () =>
-        ![...document.querySelectorAll('.person .list-item__title')].some(
-          (e) => e.textContent === '민수형님'
-        )
-    );
-    await page.goto(`${BASE}/#/stats`);
-    await page.waitForSelector('.stat-table');
-    const names = await page.locator('.stat-table tbody td:first-child').allTextContents();
-    if (!names.includes('민수형님')) throw new Error('전적까지 사라짐: ' + names);
-  });
-
-  await step('새 게임 화면에서 저장된 이름을 부른다', async () => {
-    await page.goto(`${BASE}/#/`);
-    await page.click('[data-action="new-game"]');
-    await page.waitForSelector('#gameName');
-    const chip = page.locator('[data-action="add-known"][data-name="동생"]');
-    if ((await chip.count()) === 0) throw new Error('저장한 이름이 안 보임');
-    await chip.click();
-    if ((await page.locator('[data-player-index]').first().inputValue()) !== '동생')
-      throw new Error('이름이 안 채워짐');
-  });
-
-  await step('기록을 지운다', async () => {
-    await page.goto(`${BASE}/#/history`);
-    await page.click('.list-item');
-    page.once('dialog', (d) => d.accept());
-    await page.click('[data-action="delete-history"]');
+  await step('기록 지우기가 된다', async () => {
+    await page.click('text=지난 기록 지우기');
+    await page.waitForTimeout(300);
+    await page.goto(`${BASE}#/records`);
     await page.waitForSelector('.empty');
   });
 
   await step('이름에 태그를 넣어도 화면이 안 깨진다', async () => {
-    page.once('dialog', (d) => d.accept());
-    await page.goto(`${BASE}/#/`);
-    await page.click('[data-action="new-game"]');
-    await page.locator('[data-player-index]').nth(0).fill('<img src=x onerror=alert(1)>');
-    await page.locator('[data-player-index]').nth(1).fill('나');
-    await page.click('[data-action="start-game"]');
-    await page.waitForSelector('.cell-input');
-    if ((await page.locator('#app img').count()) !== 0) throw new Error('HTML이 그대로 들어감');
+    await page.goto(`${BASE}#/lobby`);
+    await page.locator('[data-name-index="0"]').fill('<img src=x>');
+    await page.locator('[data-name-index="1"]').fill('나');
+    await page.click('text=시작!');
+    await page.waitForSelector('.pcard');
+    if ((await page.locator('.pcard img').count()) !== 0) throw new Error('HTML이 그대로 들어감');
   });
 
-  await step('밝기 전환이 남는다', async () => {
-    const before = await page.getAttribute('html', 'data-theme');
-    await page.click('#themeBtn');
-    const after = await page.getAttribute('html', 'data-theme');
-    if (!after || after === before) throw new Error(`안 바뀜: ${before} → ${after}`);
-    await page.reload({ waitUntil: 'networkidle' });
-    if ((await page.getAttribute('html', 'data-theme')) !== after)
-      throw new Error('새로고침 뒤 되돌아감');
-  });
-
-  await step('폰 너비에서 가로로 넘치지 않는다', async () => {
-    await page.goto(`${BASE}/#/play`);
-    await page.waitForSelector('.cell-input');
+  await step('세로에서 가로로 넘치지 않는다', async () => {
     const over = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
     if (over) throw new Error('가로 스크롤이 생김');
   });
 
-  await step('옛 형식(v1)으로 저장된 기록도 읽는다', async () => {
-    await page.evaluate(() => {
-      localStorage.setItem(
-        'bgs.v1',
-        JSON.stringify({
-          version: 1,
-          theme: null,
-          current: null,
-          history: [],
-          recentPlayers: ['옛사람', '옛친구'],
-        })
-      );
-    });
-    await page.goto(`${BASE}/#/people`);
-    await page.reload({ waitUntil: 'networkidle' }); // 해시만 바꾸면 문서를 다시 읽지 않는다
-    await page.waitForSelector('.person');
-    const names = await page.locator('.person .list-item__title').allTextContents();
-    if (names.join(',') !== '옛사람,옛친구') throw new Error('옮겨지지 않음: ' + names);
-    const version = await page.evaluate(() => window.__scoreboard.store.getState().version);
-    if (version !== 2) throw new Error('형식 번호가 안 올라감: ' + version);
+  await step('폰을 눕히면 전광판이 된다', async () => {
+    await page.setViewportSize({ width: PHONE.height, height: PHONE.width });
+    await page.waitForTimeout(200);
+    if (await page.locator('.board__tools').isVisible())
+      throw new Error('가로에서는 주사위·타이머를 접어야 함');
+    if (!(await page.locator('[aria-label="되돌리기"]').isVisible()))
+      throw new Error('되돌리기는 가로에서도 있어야 함');
+    const cards = await page.locator('.pcard').all();
+    const tops = await Promise.all(cards.map(async (c) => (await c.boundingBox()).y));
+    if (new Set(tops).size !== 1) throw new Error('카드가 한 줄이 아님');
+    await page.setViewportSize(PHONE);
   });
 
   await browser.close();
