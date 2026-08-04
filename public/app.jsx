@@ -2138,7 +2138,14 @@ const AWARD_DEFS = {
   netflix: { emoji: "🎬", bg: "#8B1A1A", ko: "넷플릭스 음식 다큐 출연", en: "Featured on a Netflix food doc", ja: "Netflix グルメドキュメンタリー出演", zh: "Netflix 美食纪录片登场", zhTW: "Netflix 美食紀錄片登場", es: "En un documental gastronómico de Netflix", fr: "Vu dans un documentaire culinaire Netflix", de: "In einer Netflix-Food-Doku", vi: "Xuất hiện trên phim tài liệu ẩm thực Netflix", th: "ออกสารคดีอาหารทาง Netflix", ru: "В кулинарном документальном фильме Netflix", id: "Tampil di dokumenter kuliner Netflix" },
   heritage: { emoji: "🏛️", bg: "#6B5B4B", ko: "국가등록문화재", en: "Nat'l Registered Heritage", ja: "国家登録文化財", zh: "国家登录文化遗产", zhTW: "國家登錄文化遺產", es: "Patrimonio nacional", fr: "Patrimoine national", de: "Nationales Kulturerbe", vi: "Di sản quốc gia", th: "มรดกชาติ", ru: "Национальное наследие", id: "Warisan Nasional" },
 };
-function awardLabel(key, lang) { const d = AWARD_DEFS[key]; return d ? (d[lang] || d.en) : key; }
+// 🎖️ 지자체 선정 맛집 (2026-08-04) — 시·도가 직접 선정·발표하는 명단(광주맛집·경기 으뜸맛집…).
+//    fetch-public-badges.mjs가 muni_<지역> 키로 붙인다. 소스(지역)마다 키는 다르지만
+//    화면 표기는 **"지자체 선정" 하나로 묶는다**(사용자 지시) — 접두어로 알아보므로
+//    새 지자체 소스를 보태도 여기는 손댈 것이 없다. TOP_AWARDS가 아니라서
+//    카드에는 안 뜨고 상세의 언급 수 구역에만 붙는다(배지 두 급 결정과 같은 자리).
+const MUNI_AWARD_DEF = { emoji: "🎖️", bg: "#4A5FA5", ko: "지자체 선정 맛집", en: "City-Selected (official)", ja: "自治体選定の店(公式)", zh: "地方政府评选(官方)", zhTW: "地方政府評選(官方)", es: "Selección municipal (oficial)", fr: "Sélection municipale (officiel)", de: "Städtische Auswahl (amtlich)", vi: "Do chính quyền bình chọn", th: "คัดเลือกโดยเทศบาล (ทางการ)", ru: "Выбор администрации (офиц.)", id: "Pilihan Pemkot (resmi)" };
+const awardDef = (key) => AWARD_DEFS[key] || (String(key).startsWith("muni_") ? MUNI_AWARD_DEF : null);
+function awardLabel(key, lang) { const d = awardDef(key); return d ? (d[lang] || d.en) : key; }
 
 // 🏅 배지 두 급 (2026-08-03 사용자 결정: "썸네일엔 대표 배지만 — 미쉐린·블루리본·백년 세 가지 정도.
 //    나머지는 상세 페이지 자리 많으니 거기에, 설명은 언급 수 쪽에").
@@ -3206,7 +3213,7 @@ function AwardBadges({ awards, lang, compact }) {
   return (
     <div className="flex items-center" style={{ gap: 5, flexWrap: "wrap", marginTop: compact ? 5 : 0 }}>
       {awards.map((k) => {
-        const d = AWARD_DEFS[k];
+        const d = awardDef(k);
         if (!d) return null;
         return (
           <span key={k} className="flex items-center" style={{ gap: 3, borderRadius: 999, padding: compact ? "2px 8px" : "4px 10px", background: d.bg, color: "#fff", fontSize: compact ? 9.5 : 11, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
