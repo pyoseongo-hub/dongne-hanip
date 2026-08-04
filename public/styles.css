@@ -567,6 +567,39 @@ table.score tfoot td {
   border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
 }
 
+/* ---------- 사람 목록 ---------- */
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.person:last-child {
+  border-bottom: 0;
+}
+
+.person__name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 12px 4px;
+  cursor: pointer;
+}
+
+.person__name .list-item__title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ---------- 전적 표 ---------- */
 
 .stat-table {

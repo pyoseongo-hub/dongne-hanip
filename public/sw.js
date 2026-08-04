@@ -1,6 +1,6 @@
 // 전파가 약한 곳에서도 점수판은 열려야 한다. 껍데기를 통째로 받아 둔다.
 // 파일을 고치면 CACHE 이름의 숫자를 올릴 것 — 그래야 새 것을 받아 간다.
-const CACHE = 'scoreboard-v1';
+const CACHE = 'scoreboard-v2';
 const SHELL = [
   '/',
   '/index.html',

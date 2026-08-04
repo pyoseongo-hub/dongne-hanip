@@ -36,11 +36,11 @@ export const GAME_PRESETS = [
 /** @typedef {{id:string, scores:Record<string, number|null>}} Round */
 
 const emptyState = () => ({
-  version: 1,
+  version: 2,
   theme: null, // null이면 기기 설정을 따른다
   current: null,
   history: [],
-  recentPlayers: [], // 다음 게임에서 이름을 다시 치지 않게 해 주는 목록
+  people: [], // 저장해 둔 사람 목록. 최근에 같이 한 사람이 위로 올라온다
 });
 
 let state = emptyState();
@@ -52,8 +52,7 @@ export function load() {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      state = { ...emptyState(), ...parsed };
+      state = { ...emptyState(), ...migrate(JSON.parse(raw)) };
     }
   } catch (err) {
     // 저장된 것이 깨졌더라도 앱은 열려야 한다. 기록은 버리되 조용히 넘어가지는 않는다.
@@ -61,6 +60,21 @@ export function load() {
     state = emptyState();
   }
   return state;
+}
+
+/** 옛 형식으로 저장된 기록을 지금 형식으로 올린다. 기록은 사용자 기기에만 있어서
+ *  한 번 못 읽으면 그대로 사라진다 — 옛 형식을 읽는 코드는 지우지 말 것. */
+function migrate(saved) {
+  const out = { ...saved };
+
+  // v1: 이름을 문자열 배열(recentPlayers)로만 들고 있었고 지울 방법이 없었다.
+  if (!(out.version >= 2)) {
+    out.people = (out.recentPlayers || []).map((name) => ({ id: newId('u'), name }));
+    delete out.recentPlayers;
+    out.version = 2;
+  }
+
+  return out;
 }
 
 function save() {
@@ -131,23 +145,77 @@ export function startGame({ gameName, scoring, playerNames }) {
     players,
     rounds: [],
   };
-  rememberPlayers(players.map((p) => p.name));
+  rememberPeople(players.map((p) => p.name));
   addRound(); // 빈 표만 있으면 뭘 해야 할지 모른다. 1라운드는 미리 깔아 둔다.
   save();
   return state.current;
 }
 
-function rememberPlayers(names) {
-  const merged = [...names, ...state.recentPlayers];
-  const seen = new Set();
-  state.recentPlayers = merged
-    .map((n) => n.trim())
-    .filter((n) => {
-      if (!n || seen.has(n)) return false;
-      seen.add(n);
-      return true;
-    })
-    .slice(0, 16);
+/* ---------- 사람 목록 ----------
+   사람 목록은 되돌리기(undo)에 넣지 않는다. 되돌리기 단추는 점수판에만 있고,
+   거기서 누른 것이 다른 화면에서 고친 이름을 슬그머니 되돌리면 안 된다. */
+
+/** 이름은 앞뒤 공백과 겹친 공백만 정리한다 — 대소문자나 띄어쓰기는 사용자 뜻대로 둔다. */
+export function normalizeName(name) {
+  return String(name ?? '').trim().replace(/\s+/g, ' ');
+}
+
+export function findPerson(name) {
+  const key = normalizeName(name);
+  return state.people.find((p) => p.name === key) || null;
+}
+
+/** 게임을 시작할 때 부른다. 이미 있는 사람은 맨 위로 올리고, 없으면 새로 넣는다. */
+function rememberPeople(names) {
+  for (const raw of [...names].reverse()) {
+    const name = normalizeName(raw);
+    if (!name) continue;
+    const at = state.people.findIndex((p) => p.name === name);
+    if (at >= 0) state.people.unshift(state.people.splice(at, 1)[0]);
+    else state.people.unshift({ id: newId('u'), name });
+  }
+}
+
+export function addPerson(rawName) {
+  const name = normalizeName(rawName);
+  if (!name) return { ok: false, reason: 'empty' };
+  if (findPerson(name)) return { ok: false, reason: 'duplicate' };
+  const person = { id: newId('u'), name };
+  state.people.unshift(person);
+  save();
+  return { ok: true, person };
+}
+
+export function renamePerson(id, rawName, { alsoHistory = false } = {}) {
+  const name = normalizeName(rawName);
+  const person = state.people.find((p) => p.id === id);
+  if (!person) return { ok: false, reason: 'missing' };
+  if (!name) return { ok: false, reason: 'empty' };
+  if (name === person.name) return { ok: true, person };
+  if (state.people.some((p) => p.id !== id && p.name === name))
+    return { ok: false, reason: 'duplicate' };
+
+  const before = person.name;
+  person.name = name;
+  if (alsoHistory) {
+    for (const game of state.history) {
+      for (const p of game.players) if (p.name === before) p.name = name;
+      for (const r of game.ranking || []) if (r.name === before) r.name = name;
+    }
+  }
+  save();
+  return { ok: true, person };
+}
+
+export function deletePerson(id) {
+  state.people = state.people.filter((p) => p.id !== id);
+  save();
+}
+
+/** 이 이름으로 남아 있는 지난 게임 수. 이름을 고칠 때 기록도 함께 고칠지 묻는 데 쓴다. */
+export function gamesWithName(name) {
+  const key = normalizeName(name);
+  return state.history.filter((g) => (g.ranking || []).some((r) => r.name === key)).length;
 }
 
 export function addRound() {
@@ -191,7 +259,7 @@ export function renamePlayer(playerId, name) {
   if (!p || !trimmed || p.name === trimmed) return;
   snapshot();
   p.name = trimmed;
-  rememberPlayers([trimmed]);
+  rememberPeople([trimmed]);
   save();
 }
 

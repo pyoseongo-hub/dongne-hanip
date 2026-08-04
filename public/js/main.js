@@ -8,6 +8,7 @@ import {
   historyDetailView,
   historyView,
   newGameView,
+  peopleView,
   playView,
   rankListHtml,
   statsView,
@@ -62,6 +63,8 @@ lightQuery.addEventListener('change', () => {
 
 /* ---------- 화면 전환 ---------- */
 
+let cameFrom = null; // 바로 앞 화면. 뒤로 단추가 어디로 갈지 정할 때만 쓴다.
+
 function go(hash) {
   if (location.hash === hash) render();
   else location.hash = hash;
@@ -110,6 +113,13 @@ function render() {
         back = '#/';
         html = historyView(state);
       }
+      break;
+
+    case 'people':
+      title = '사람 목록';
+      // 새 게임을 짜다가 들어온 것이면 짜던 자리로 돌려보낸다.
+      back = cameFrom === '#/new' ? '#/new' : '#/';
+      html = peopleView(state, store.playerStats());
       break;
 
     case 'stats':
@@ -281,6 +291,54 @@ function handleAction(action, el) {
       break;
     }
 
+    /* --- 사람 목록 --- */
+    case 'add-person': {
+      const input = document.getElementById('newPersonName');
+      if (!input) return;
+      const result = store.addPerson(input.value);
+      if (!result.ok) {
+        toast(result.reason === 'duplicate' ? '이미 있는 이름입니다' : '이름을 적어 주세요');
+        input.focus();
+        return;
+      }
+      render();
+      document.getElementById('newPersonName')?.focus();
+      toast(`${result.person.name} 추가`);
+      break;
+    }
+
+    case 'rename-person': {
+      const person = state.people.find((p) => p.id === el.dataset.id);
+      if (!person) return;
+      const next = prompt('이름 바꾸기', person.name);
+      if (next === null) return;
+
+      // 지난 기록에 옛 이름이 남아 있으면 전적이 둘로 갈린다. 함께 고칠지 묻는다.
+      const played = store.gamesWithName(person.name);
+      const alsoHistory =
+        played > 0 &&
+        store.normalizeName(next) !== person.name &&
+        confirm(`지난 기록 ${played}판에 남은 "${person.name}"도 함께 바꿀까요?\n안 바꾸면 전적이 둘로 나뉩니다.`);
+
+      const result = store.renamePerson(person.id, next, { alsoHistory });
+      if (!result.ok) {
+        toast(result.reason === 'duplicate' ? '이미 있는 이름입니다' : '이름을 적어 주세요');
+        return;
+      }
+      render();
+      break;
+    }
+
+    case 'delete-person': {
+      const person = state.people.find((p) => p.id === el.dataset.id);
+      if (!person) return;
+      if (!confirm(`${person.name} 님을 목록에서 뺄까요?\n지난 기록과 전적은 그대로 남습니다.`)) return;
+      store.deletePerson(person.id);
+      render();
+      toast('목록에서 뺐습니다');
+      break;
+    }
+
     /* --- 기록·전적 --- */
     case 'delete-history':
       if (!confirm('이 기록을 지울까요?')) return;
@@ -290,7 +348,8 @@ function handleAction(action, el) {
       break;
 
     case 'reset-all':
-      if (!confirm('진행 중인 게임과 지난 기록을 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return;
+      if (!confirm('진행 중인 게임, 지난 기록, 사람 목록을 모두 지웁니다.\n되돌릴 수 없습니다. 계속할까요?'))
+        return;
       store.clearEverything();
       applyTheme();
       go('#/');
@@ -354,6 +413,12 @@ app.addEventListener('keydown', (e) => {
     const next = inputs[inputs.indexOf(e.target) + 1];
     if (next) next.focus();
     else handleAction('add-player', e.target);
+    return;
+  }
+
+  if (e.target.id === 'newPersonName') {
+    e.preventDefault();
+    handleAction('add-person', e.target);
   }
 });
 
@@ -368,7 +433,11 @@ app.addEventListener('keydown', (e) => {
 
 /* ---------- 시작 ---------- */
 
-window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', (e) => {
+  const from = new URL(e.oldURL).hash;
+  cameFrom = from || '#/';
+  render();
+});
 
 store.load();
 applyTheme();

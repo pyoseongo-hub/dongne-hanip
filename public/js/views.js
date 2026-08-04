@@ -92,8 +92,9 @@ export function homeView(state) {
 
   html += `
     <div class="btn-row" style="margin-top:14px">
-      <button class="btn" data-go="#/stats">전적 보기</button>
-      <button class="btn" data-go="#/history">기록 보기</button>
+      <button class="btn btn--sm" data-go="#/stats">전적</button>
+      <button class="btn btn--sm" data-go="#/history">기록</button>
+      <button class="btn btn--sm" data-go="#/people">사람 목록</button>
     </div>
   `;
 
@@ -118,9 +119,13 @@ function historyRow(game) {
 
 /* ---------- 새 게임 ---------- */
 
+const SUGGEST_LIMIT = 12;
+
 export function newGameView(draft, state) {
   const used = new Set(draft.players.map((n) => n.trim()).filter(Boolean));
-  const suggestions = state.recentPlayers.filter((n) => !used.has(n)).slice(0, 10);
+  const pool = state.people.filter((p) => !used.has(p.name));
+  const suggestions = pool.slice(0, SUGGEST_LIMIT);
+  const hidden = pool.length - suggestions.length;
 
   return `
     <div class="card">
@@ -165,18 +170,24 @@ export function newGameView(draft, state) {
       <button type="button" class="btn btn--block" data-action="add-player"
               ${draft.players.length >= COLORS.length ? 'disabled' : ''}>+ 플레이어 추가</button>
 
+      <div class="row row--between" style="margin-top:18px">
+        <span class="field__label" style="margin:0">저장해 둔 사람</span>
+        <button type="button" class="btn btn--sm" data-go="#/people">목록 관리</button>
+      </div>
       ${
         suggestions.length
-          ? `<div class="field__label" style="margin-top:16px">전에 같이 한 사람</div>
-             <div class="chips">
+          ? `<div class="chips" style="margin-top:8px">
                ${suggestions
                  .map(
-                   (n) =>
-                     `<button type="button" class="chip" data-action="add-known" data-name="${esc(n)}">+ ${esc(n)}</button>`
+                   (p) =>
+                     `<button type="button" class="chip" data-action="add-known" data-name="${esc(p.name)}">+ ${esc(p.name)}</button>`
                  )
                  .join('')}
-             </div>`
-          : ''
+             </div>
+             ${hidden > 0 ? `<p class="muted" style="margin:8px 0 0">…외 ${hidden}명은 목록 관리에서 볼 수 있습니다.</p>` : ''}`
+          : `<p class="muted" style="margin:8px 0 0">
+               게임을 시작하면 여기 적은 이름이 목록에 저장됩니다.
+             </p>`
       }
     </div>
 
@@ -303,6 +314,52 @@ export function historyDetailView(game) {
   `;
 }
 
+/* ---------- 사람 목록 ---------- */
+
+export function peopleView(state, stats) {
+  const byName = new Map(stats.map((s) => [s.name, s]));
+
+  const rows = state.people
+    .map((p) => {
+      const s = byName.get(p.name);
+      const record = s ? `${s.games}판 · ${s.wins}승` : '아직 함께한 기록 없음';
+      return `
+      <div class="person">
+        <button class="person__name" data-action="rename-person" data-id="${esc(p.id)}"
+                aria-label="${esc(p.name)} 이름 바꾸기">
+          <span class="list-item__title">${esc(p.name)}</span>
+          <span class="list-item__sub">${record}</span>
+        </button>
+        <button class="icon-btn" data-action="delete-person" data-id="${esc(p.id)}"
+                aria-label="${esc(p.name)} 목록에서 빼기">✕</button>
+      </div>`;
+    })
+    .join('');
+
+  return `
+    <div class="card">
+      <label class="field__label" for="newPersonName">이름 추가</label>
+      <div class="row">
+        <input class="input grow" id="newPersonName" placeholder="이름"
+               autocomplete="off" enterkeyhint="done" />
+        <button class="btn btn--primary" data-action="add-person">추가</button>
+      </div>
+    </div>
+
+    ${
+      state.people.length
+        ? `<div class="section-title">저장된 사람 ${state.people.length}명</div>
+           <div class="card" style="padding:6px 10px">${rows}</div>
+           <p class="muted" style="margin:0 4px">
+             이름을 누르면 바꿀 수 있습니다. 목록에서 빼도 지난 기록과 전적은 그대로 남습니다.
+           </p>`
+        : `<div class="card card--flat empty">
+             저장된 이름이 없습니다.<br />직접 추가하거나, 게임을 시작하면 자동으로 쌓입니다.
+           </div>`
+    }
+  `;
+}
+
 /* ---------- 전적 ---------- */
 
 export function statsView(stats, state) {
@@ -336,6 +393,6 @@ export function statsView(stats, state) {
       끝낸 게임 ${state.history.length}판을 이름 기준으로 모았습니다.
       동점 1위는 모두 승으로 셉니다.
     </p>
-    <button class="btn btn--danger btn--block" data-action="reset-all">기록 전부 지우기</button>
+    <button class="btn btn--danger btn--block" data-action="reset-all">기록·사람 목록 전부 지우기</button>
   `;
 }

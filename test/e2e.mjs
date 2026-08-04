@@ -197,6 +197,107 @@ async function main() {
       throw new Error('이름이 안 채워짐');
   });
 
+  await step('게임에 쓴 이름이 사람 목록에 저장된다', async () => {
+    await page.goto(`${BASE}/#/people`);
+    await page.waitForSelector('.person');
+    const names = await page.locator('.person .list-item__title').allTextContents();
+    for (const n of ['민수형', '지연', '현우', '가', '나'])
+      if (!names.includes(n)) throw new Error(`${n}이(가) 없음: ` + names);
+  });
+
+  await step('사람 목록에 전적이 함께 보인다', async () => {
+    const row = await page
+      .locator('.person', { has: page.getByText('민수형', { exact: true }) })
+      .textContent();
+    if (!row.includes('1판') || !row.includes('1승')) throw new Error('전적이 안 보임: ' + row);
+  });
+
+  await step('이름을 직접 추가한다', async () => {
+    await page.fill('#newPersonName', '동생');
+    await page.click('[data-action="add-person"]');
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.person .list-item__title')].some((e) => e.textContent === '동생')
+    );
+    if ((await page.locator('#newPersonName').inputValue()) !== '')
+      throw new Error('입력칸이 안 비워짐');
+  });
+
+  await step('같은 이름은 두 번 안 들어간다', async () => {
+    await page.fill('#newPersonName', ' 동생 ');
+    await page.click('[data-action="add-person"]');
+    const toast = await page.textContent('#toast');
+    if (!toast.includes('이미 있는')) throw new Error('그냥 들어감: ' + toast);
+    const count = await page
+      .locator('.person .list-item__title')
+      .filter({ hasText: /^동생$/ })
+      .count();
+    if (count !== 1) throw new Error('중복으로 들어감: ' + count);
+  });
+
+  await step('이미 있는 이름으로는 못 바꾼다', async () => {
+    const row = page.locator('.person', { has: page.getByText('지연', { exact: true }) });
+    page.once('dialog', (d) => d.accept('동생'));
+    await row.locator('[data-action="rename-person"]').click();
+    const toast = await page.textContent('#toast');
+    if (!toast.includes('이미 있는')) throw new Error('그냥 바뀜: ' + toast);
+    if ((await page.locator('.person', { hasText: '지연' }).count()) === 0)
+      throw new Error('옛 이름이 사라짐');
+  });
+
+  await step('목록 이름을 바꾸면 지난 기록도 함께 바뀐다', async () => {
+    const row = page.locator('.person', { has: page.getByText('민수형', { exact: true }) });
+    // 대화상자가 둘 연달아 뜬다(이름 입력 → 기록도 바꿀지). once를 두 번 걸면
+    // 둘 다 첫 번째 것에 반응하므로 하나로 받아 순서대로 답한다.
+    const asked = [];
+    const onDialog = (d) => {
+      asked.push(d.message());
+      if (d.type() === 'prompt') d.accept('민수형님');
+      else d.accept();
+    };
+    page.on('dialog', onDialog);
+    await row.locator('[data-action="rename-person"]').click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.person .list-item__title')].some(
+        (e) => e.textContent === '민수형님'
+      )
+    );
+    page.off('dialog', onDialog);
+    if (!asked.some((m) => m.includes('지난 기록'))) throw new Error('기록도 바꿀지 안 물음');
+    await page.goto(`${BASE}/#/stats`);
+    await page.waitForSelector('.stat-table');
+    const names = await page.locator('.stat-table tbody td:first-child').allTextContents();
+    if (names.includes('민수형')) throw new Error('지난 기록에 옛 이름이 남음: ' + names);
+    if (!names.includes('민수형님')) throw new Error('바뀐 이름이 전적에 없음: ' + names);
+  });
+
+  await step('목록에서 빼도 전적은 남는다', async () => {
+    await page.goto(`${BASE}/#/people`);
+    const row = page.locator('.person', { has: page.getByText('민수형님', { exact: true }) });
+    page.once('dialog', (d) => d.accept());
+    await row.locator('[data-action="delete-person"]').click();
+    await page.waitForFunction(
+      () =>
+        ![...document.querySelectorAll('.person .list-item__title')].some(
+          (e) => e.textContent === '민수형님'
+        )
+    );
+    await page.goto(`${BASE}/#/stats`);
+    await page.waitForSelector('.stat-table');
+    const names = await page.locator('.stat-table tbody td:first-child').allTextContents();
+    if (!names.includes('민수형님')) throw new Error('전적까지 사라짐: ' + names);
+  });
+
+  await step('새 게임 화면에서 저장된 이름을 부른다', async () => {
+    await page.goto(`${BASE}/#/`);
+    await page.click('[data-action="new-game"]');
+    await page.waitForSelector('#gameName');
+    const chip = page.locator('[data-action="add-known"][data-name="동생"]');
+    if ((await chip.count()) === 0) throw new Error('저장한 이름이 안 보임');
+    await chip.click();
+    if ((await page.locator('[data-player-index]').first().inputValue()) !== '동생')
+      throw new Error('이름이 안 채워짐');
+  });
+
   await step('기록을 지운다', async () => {
     await page.goto(`${BASE}/#/history`);
     await page.click('.list-item');
@@ -233,6 +334,28 @@ async function main() {
       () => document.documentElement.scrollWidth > window.innerWidth + 1
     );
     if (over) throw new Error('가로 스크롤이 생김');
+  });
+
+  await step('옛 형식(v1)으로 저장된 기록도 읽는다', async () => {
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'bgs.v1',
+        JSON.stringify({
+          version: 1,
+          theme: null,
+          current: null,
+          history: [],
+          recentPlayers: ['옛사람', '옛친구'],
+        })
+      );
+    });
+    await page.goto(`${BASE}/#/people`);
+    await page.reload({ waitUntil: 'networkidle' }); // 해시만 바꾸면 문서를 다시 읽지 않는다
+    await page.waitForSelector('.person');
+    const names = await page.locator('.person .list-item__title').allTextContents();
+    if (names.join(',') !== '옛사람,옛친구') throw new Error('옮겨지지 않음: ' + names);
+    const version = await page.evaluate(() => window.__scoreboard.store.getState().version);
+    if (version !== 2) throw new Error('형식 번호가 안 올라감: ' + version);
   });
 
   await browser.close();
