@@ -49,12 +49,35 @@ const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] :
 const MAX = Number(arg("--max", 2000));
 const ONLY = arg("--only", null); // "red" | null
 const REPORT_ONLY = args.includes("--report");
+// --redo: 이미 검증한 곳도 다시 잰다. 세는 방법을 고쳤을 때 쓴다
+// (2026-08-04: 전체 상호 → 코어 상호로 바꾸면서 레드 625곳을 다시 쟀다).
+const REDO = args.includes("--redo");
 
 const blog = JSON.parse(fs.readFileSync(BLOG_FILE, "utf8"));
 const food = SEED_RESTAURANTS.filter(Boolean);
 
 const bareRegion = (r) => String(r || "").replace(/\(.*?\)/g, "").trim();
 const organicOf = (b) => (b && (b.blogOrganic != null ? b.blogOrganic : b.blogTotal)) || 0;
+
+// 🧩 **코어 상호** — 1차 검증에서 배운 것 (2026-08-04).
+//    등록 상호를 통째로 따옴표에 넣으면 **0건이 나오는 곳이 있다.** 사람들은 그렇게 안 쓴다:
+//      "원조기장손칼국수 기장시장본점" → 정확 0 · "델리만쥬 명동역점" → 정확 0
+//    지점 꼬리표(본점·역점·직영점·○○점)와 괄호를 떼어 **손님이 실제로 쓰는 이름**으로 센다.
+//    ⚠️ 떼고 나서 2글자 미만이면 원래 이름을 쓴다 — 지나치게 깎으면 아무 글이나 걸린다.
+function coreName(name) {
+  let s = String(name || "").replace(/\(.*?\)/g, " ").replace(/\s+/g, " ").trim();
+  s = s.replace(/\s*[가-힣A-Za-z0-9]{0,8}(직영점|본점|지점|역점|점)$/, "").trim();
+  return s.length >= 2 ? s : String(name || "").trim();
+}
+
+// 🚫 **이름이 짧고 흔하면 글자 수로는 못 센다** — 이것도 1차 검증에서 드러났다.
+//    "림"(청라동) 정확검색 813,490건은 자동차 휠 '림' 글이다. "향미"·"까사"·"산촌"도 같다.
+//    이런 곳은 **어떤 검색어를 써도 그 가게 수를 알 수 없다.** 억지로 숫자를 대는 대신
+//    못 믿는다고 표시한다 (CLAUDE.md: 빈 칸이 틀린 정보보다 낫다).
+function nameTooShort(name) {
+  const s = String(name || "").replace(/[^가-힣A-Za-z0-9]/g, "");
+  return s.length <= 2;
+}
 
 // ── 검증 차례 정하기 (2026-08-04 사용자 지시: "레드 블랙 전부 다시, 블랙은 수가 많으니 순차적으로") ──
 //   ① 레드   — 이 앱이 "여기는 진짜"라고 말한 곳. 틀리면 가장 크게 다친다.
@@ -66,7 +89,7 @@ const scored = [];
 for (const r of food) {
   const b = blog[String(r.id)];
   if (!b || b.blogTotal == null) continue;
-  if (b.exact != null) continue; // 이미 검증한 곳은 건너뛴다 (여러 번에 나눠 돌 수 있게)
+  if (b.exact != null && !REDO) continue; // 이미 검증한 곳은 건너뛴다 (여러 번에 나눠 돌 수 있게)
   const o = organicOf(b);
   const pri = PRI[r.grade] != null ? PRI[r.grade] : 3; // 등급 없는 곳은 맨 뒤
   if (ONLY && ONLY !== r.grade) continue;
@@ -80,7 +103,7 @@ function printReport() {
     const b = blog[String(r.id)];
     if (!b || b.exact == null) continue;
     const o = organicOf(b);
-    done.push({ r, b, o, ratio: b.exact > 0 ? o / b.exact : Infinity });
+    const v = b.exactRegion ?? b.exact; done.push({ r, b, o, v, ratio: v > 0 ? o / v : Infinity });
   }
   if (!done.length) { console.log("아직 검증한 곳이 없다."); return; }
   done.sort((a, b) => b.ratio - a.ratio);
@@ -90,11 +113,11 @@ function printReport() {
   console.log(`   부풀림 10배 이상: ${bad.length}곳   ·   3배 미만(거의 정확): ${ok.length}곳`);
   console.log(`\n가장 심하게 부풀려진 곳:`);
   for (const x of bad.slice(0, 15)) {
-    console.log(`   ${String(Math.round(x.ratio)).padStart(5)}배  ${x.r.name} (${x.r.region}) — 지금 ${x.o.toLocaleString()} → 정확 ${x.b.exact.toLocaleString()} / 동네까지 ${x.b.exactRegion?.toLocaleString?.() ?? "?"}`);
+    console.log(`   ${String(Math.round(x.ratio)).padStart(5)}배  ${x.r.name} (${x.r.region}) — 지금 ${x.o.toLocaleString()} → 검증 ${Number(x.v).toLocaleString()}${x.b.countUnusable ? " (이름이 짧아 못 믿음)" : ""}`);
   }
   console.log(`\n정확검색으로도 많이 나오는 곳(진짜 유명):`);
-  for (const x of done.filter((y) => y.b.exact >= 1000).sort((a, b) => b.b.exact - a.b.exact).slice(0, 15)) {
-    console.log(`   정확 ${String(x.b.exact.toLocaleString()).padStart(8)}  ${x.r.name} (${x.r.region}) — 지금값 ${x.o.toLocaleString()} (${x.ratio.toFixed(1)}배)`);
+  for (const x of done.filter((y) => y.v >= 1000 && !y.b.countUnusable).sort((a, b) => b.v - a.v).slice(0, 15)) {
+    console.log(`   검증 ${String(Number(x.v).toLocaleString()).padStart(8)}  ${x.r.name} (${x.r.region}) — 지금값 ${x.o.toLocaleString()} (${x.ratio.toFixed(1)}배)`);
   }
 }
 
@@ -109,16 +132,22 @@ for (const { r, b } of scored) {
   const name = String(r.name || "").trim();
   if (!name) continue;
   const region = bareRegion(r.region);
+  const core = coreName(name);
   try {
-    const ex = await searchBlog(`"${name}"`, 3);
+    // ① "코어상호" 동네 — **이게 우리가 믿을 수**다. 상호는 문구 그대로 있어야 하고 동네가 걸린다.
+    const exReg = await searchBlog(`"${core}" ${region}`, 3);
     calls++;
-    const exReg = await searchBlog(`"${name}" ${region}`, 3);
+    // ② "코어상호" 단독 — 동네 없이도 얼마나 나오는지. ①과 견주면 지역 쏠림을 볼 수 있다.
+    const ex = await searchBlog(`"${core}"`, 3);
     calls++;
     b.exact = ex.total;
     b.exactRegion = exReg.total;
+    b.exactCore = core !== name ? core : undefined; // 꼬리표를 뗐으면 무엇으로 셌는지 남긴다
     b.exactAt = new Date().toISOString().slice(0, 10);
-    // 눈으로 확인할 표본 제목 (정확검색 결과라 이게 곧 근거다)
-    b.exactSample = (ex.items || []).slice(0, 2).map((it) => String(it.title || "").replace(/<[^>]+>/g, ""));
+    // 🚫 이름이 짧고 흔하면 글자 수로는 셀 수 없다 — 숫자를 대는 대신 못 믿는다고 적는다
+    b.countUnusable = nameTooShort(core) || undefined;
+    // 눈으로 확인할 표본 제목 — **동네까지 건 검색**의 것이라 이게 곧 근거다
+    b.exactSample = (exReg.items || []).slice(0, 2).map((it) => String(it.title || "").replace(/<[^>]+>/g, ""));
     done++;
     if (done % 50 === 0) {
       fs.writeFileSync(BLOG_FILE, JSON.stringify(blog, null, 1));
