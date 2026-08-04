@@ -54,7 +54,9 @@ const MUNI_CHANNELS = [
     sido: "대구",
     label: "대구는 맛있다TV (대구푸드 공식)",
     channelId: "UCvBqykGSd7CYkj9VC3z2T-A",
-    playlists: ["PLzo_ZjCmkys3Rko5RyhapUcUeTv4Ts6tL"], // 구군별 홍보영상
+    // 구군별 홍보영상 재생목록 PLzo_ZjCmkys3Rko5RyhapUcUeTv4Ts6tL 은 1차 실측(2026-08-04)에서
+    // 404였다(삭제·비공개로 보임). 채널 업로드 전체(301개)가 어차피 다 담고 있어 뺐다.
+    playlists: [],
     // 정찰 2026-08-03 (docs/전국-공식홍보-소스.md §2 대구 — daegufood.go.kr 메인 embed에서)
   },
 ];

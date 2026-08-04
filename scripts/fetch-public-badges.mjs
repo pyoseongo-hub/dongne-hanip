@@ -71,14 +71,12 @@ const SOURCES = [
     pages: ["https://www.data.go.kr/data/3082925/fileData.do"],
     csvEnv: "BADGE_CSV_MUNI_GWANGJU",
   },
-  {
-    key: "muni_gyeonggi",
-    label: "경기도 으뜸맛집 (경기도 선정)",
-    // 15066516은 '경기도 으뜸맛집 파일데이터' 검색 1순위 — 첨부가 표인지는 dry 로그로 확인.
-    // 아니면 경기데이터드림(data.gg.go.kr, infId=6T98794V0223GQQ9O1P42464027) 쪽을 정찰해 보탠다.
-    pages: ["https://www.data.go.kr/data/15066516/fileData.do"],
-    csvEnv: "BADGE_CSV_MUNI_GYEONGGI",
-  },
+  // ⏸️ 경기도 으뜸맛집 — **소스 보류** (2026-08-04 실측):
+  //   · data.go.kr 15066516 → HTTP 404 (검색이 이 id를 주지만 페이지가 없다)
+  //   · 경기데이터드림(data.gg.go.kr, infId=6T98794V0223GQQ9O1P42464027)은 GitHub 러너에서
+  //     타임아웃(정찰 2회 다 40초 초과). OpenAPI는 키 등록이 필요하다.
+  //   확인된 내려받기 경로가 생기면(키 등록 or 포털 CSV) 여기 소스로 되살린다:
+  //   { key: "muni_gyeonggi", label: "경기도 으뜸맛집 (경기도 선정)", pages: [...], csvEnv: "BADGE_CSV_MUNI_GYEONGGI" }
 ];
 
 // 정부 CSV는 EUC-KR인 경우가 많다. UTF-8로 읽어 깨진 글자(�)가 나오면 EUC-KR로 다시 읽는다.
