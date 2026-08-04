@@ -371,6 +371,24 @@ add(blocking, "B6", "cuisine이 비어 있다",
     }).map((r) => `${r.id} ${r.region} ${r.name} ← 배지는 "${badges[String(r.id)].name}" 것`));
 }
 
+// ❌ B13. 🏛️📺 **id에 붙은 지자체 공식 영상이 다른 가게 것이다** (2026-08-04 신설 — B11과 같은 병).
+//     muni-videos-data.json(지자체 공식 채널 영상, fetch-muni-youtube.mjs)도 id를 열쇠로 쓴다.
+//     id가 재사용되면 시청이 만든 남의 가게 소개 영상이 새 가게에 그대로 붙는다.
+//     · 잡는 법: 저장 때 적어 둔 name과 지금 상호를 대조한다 (B8·B11과 같은 방식).
+//     · 고치는 법: id를 재사용하지 않는다. 해당 항목을 지우고 fetch-muni-youtube를 다시 돌린다.
+{
+  let muni = {};
+  try {
+    muni = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "muni-videos-data.json"), "utf8"));
+  } catch { /* 파일이 없으면 검사 안 함 */ }
+  const squeeze = (s) => String(s || "").replace(/\s+/g, "");
+  add(blocking, "B13", "id에 붙은 지자체 공식 영상이 다른 가게 것이다 (id를 재사용했다)",
+    scope.filter((r) => {
+      const m = muni[String(r.id)];
+      return m && m.name && squeeze(m.name) !== squeeze(r.name);
+    }).map((r) => `${r.id} ${r.region} ${r.name} ← 영상은 "${muni[String(r.id)].name}" 것`));
+}
+
 // ❌ B12. 📉 **곳 수가 갑자기 줄었다 — 옛 브랜치를 병합했을 때 나는 증상** (2026-08-04 신설).
 //     2026-07-31에 다른 세션이 옛 브랜치를 배포 브랜치에 병합해 **6,383곳이 사라졌다.**
 //     그때 배운 것("병합 전후로 곳 수를 세고, 줄었으면 멈춘다")이 지금까지 **문서에만** 있었다 —
