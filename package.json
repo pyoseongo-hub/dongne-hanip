@@ -1,21 +1,22 @@
 {
-  "name": "k-food",
-  "version": "0.1.0",
+  "name": "board-game-scoreboard",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "K Food — 블로그·유튜브 맛집 정보 모음 앱",
+  "description": "보드게임 점수판 — 라운드별 점수 기록·순위·전적",
   "scripts": {
-    "prestart": "node scripts/compile-frontend.mjs",
-    "start": "node --max-old-space-size=384 server/index.js",
-    "dev": "node --watch server/index.js"
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test:e2e": "node test/e2e.mjs"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "@babel/standalone": "^7.23.5",
     "compression": "^1.8.1",
-    "dotenv": "^16.4.5",
     "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0"
   }
 }
