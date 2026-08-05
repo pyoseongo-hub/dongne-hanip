@@ -1,13 +1,34 @@
 # 📍 가게 좌표 채우기 — 길찾기 목적지 확정용 (scripts/fetch-coords.mjs).
-#    지역검색도 하루 25,000회 공용 한도를 쓴다. max_calls로 예산을 정하고,
-#    그날 발굴 회차(≈7,860)·수원 regrade(≈3,454)와 겹치지 않게 돌릴 것.
-#    전량(≈11,700곳)은 3,000씩 4번이면 끝난다.
+#    지역검색도 하루 25,000회 공용 한도를 발굴·regrade·정확검색과 나눠 쓴다.
+#    ⚠️ 상호와 지번이 **둘 다** 맞아야만 저장한다. 실측 저장률은 약 72%다
+#       (틀린 좌표는 빈 칸보다 나쁘다 — 손님을 남의 가게로 데려간다).
 name: Fetch coords
 on:
+  # ⏳ **남은 곳을 매일 조금씩 채운다** (2026-08-06 사용자 결정. 다 채우면 이 schedule을 지울 것).
+  #
+  #   왜 예약인가 — 손으로 돌리면 **매번 발굴 회차와 자리를 다툰다.**
+  #   실제로 8/5에 다른 세션이 강남구 발굴(≈8,000회)을 돌린 뒤라 좌표 3,000을 넣자
+  #   그날 남은 몫이 거의 사라졌다. 사람이 매일 한도를 계산해 누르는 구조는 반드시 빠진다
+  #   (수원 유튜브에서 겪은 것과 같다). **작게 떼어 매일 가져가는 쪽**이 맞다.
+  #
+  #   ⏰ 23:00 UTC = **08:00 KST**. 이 시각을 고른 이유는 한도 배분이다:
+  #        15:00 UTC  네이버 한도 25,000회 초기화 (00:00 KST)
+  #        15:10 UTC  구 발굴 예약 — 회차 하나에 ≈8,000회, 260분까지 돈다 (≈19:30에 끝)
+  #        20:00 UTC  정확검색 재검증 예약 — 8,500 (남은 5,448곳 = 10,896회라 이틀이면 끝난다)
+  #        23:00 UTC  ← 여기. 앞의 둘이 끝난 뒤라 남은 몫만 조용히 가져간다
+  #        08:30 UTC  regrade 예약 — 의정부 13개 동뿐이라 ≈500회
+  #      25,000 − 8,000 − 8,500 − 500 = **8,000 여유.** 2,000은 넉넉히 들어간다.
+  #
+  #   📊 예산 2,000을 고른 근거: 남은 6,583곳 ÷ 2,000 ≈ **4일**이면 끝난다.
+  #      더 키우면 발굴이 밀리고, 더 줄이면 열흘 넘게 끈다.
+  #   ✅ 다 채우면 대상이 0곳이라 호출 없이 끝난다. 그대로 둬도 한도를 축내지 않는다.
+  #   ✅ 429가 나도 **그 자리에서 멈추고 받은 것까지 저장**한다 — 겹쳐도 잃는 게 없다.
+  schedule:
+    - cron: "0 23 * * *"
   workflow_dispatch:
     inputs:
       max_calls:
-        description: "이번 실행의 호출 예산 (곳당 1회)"
+        description: "이번 실행의 호출 예산 (곳당 1회). 비우면 3000 — 예약 실행은 2000"
         default: "3000"
         required: true
       city:
@@ -30,11 +51,11 @@ jobs:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
         run: |
-          if [ -n "${{ github.event.inputs.city }}" ]; then
-            node scripts/fetch-coords.mjs --max "${{ github.event.inputs.max_calls }}" --city "${{ github.event.inputs.city }}"
-          else
-            node scripts/fetch-coords.mjs --max "${{ github.event.inputs.max_calls }}"
-          fi
+          # 예약 실행(schedule)에는 inputs가 없다 — 그때는 2,000회를 기본 예산으로 쓴다.
+          ARGS="--max ${{ github.event.inputs.max_calls || '2000' }}"
+          # ⚠️ `[ … ] && …` 꼴로 쓰면 bash -e에서 조건이 거짓일 때 단계가 통째로 죽는다.
+          if [ -n "${{ github.event.inputs.city }}" ]; then ARGS="$ARGS --city ${{ github.event.inputs.city }}"; fi
+          node scripts/fetch-coords.mjs $ARGS
       - name: Commit
         run: |
           git config user.name "Claude"
