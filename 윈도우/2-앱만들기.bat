@@ -5,7 +5,7 @@ title 같이 점수판 - 2단계 앱 파일 만들기
 
 echo.
 echo ============================================================
-echo   같이 점수판 - 2단계 : 앱 파일 만들기
+echo   같이 점수판 - 2단계 : 앱 파일 만들기   [파일 버전 3]
 echo ============================================================
 echo.
 echo  구글 플레이에 올릴 파일(.aab)과
@@ -68,8 +68,12 @@ set "JVER="
 for /f "tokens=3" %%V in ('java -version 2^>^&1 ^| findstr /i "version"') do if not defined JVER set "JVER=%%~V"
 set "JMAJOR="
 for /f "delims=." %%A in ("%JVER%") do set "JMAJOR=%%A"
-echo  자바 확인 : %JAVA_HOME%
-echo  자바 버전 : %JVER%
+echo.
+echo  **********************************************************
+echo  *  자바 버전 : %JVER%
+echo  *  있는 곳   : %JAVA_HOME%
+echo  **********************************************************
+echo.
 if not defined JMAJOR goto havejava
 if "%JMAJOR%"=="1" goto javaold
 if %JMAJOR% LSS 17 goto javaold
@@ -172,7 +176,7 @@ echo ------------------------------------------------------------
 echo  [4/4] 앱 파일 굽는 중... (가장 오래 걸립니다)
 echo ------------------------------------------------------------
 pushd android
-call gradlew.bat bundleRelease assembleRelease --no-daemon
+call gradlew.bat bundleRelease assembleRelease --no-daemon "-Dorg.gradle.java.home=%JAVA_HOME%"
 set "GRADLE_RESULT=%ERRORLEVEL%"
 popd
 if not "%GRADLE_RESULT%"=="0" goto failed
