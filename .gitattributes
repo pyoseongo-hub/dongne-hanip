@@ -1,0 +1,14 @@
+# 윈도우 배치 파일은 바이트를 그대로 둔다.
+#
+# 왜 : cmd.exe는 줄바꿈이 CRLF가 아니면 파일을 한 줄씩 못 읽는다.
+#      여러 줄로 된 if·for 블록의 안쪽 줄들을 저마다 하나의 명령으로 잘못 실행해서
+#      "내부 또는 외부 명령이 아닙니다"가 줄줄이 뜬다. 2026-08-05에 실제로 겪었다.
+#      글자도 UTF-8이 아니라 CP949여야 한글이 안 깨진다.
+#      git이 손대면 둘 다 어긋나므로 아예 바이너리로 취급한다.
+#
+# 고칠 때 : 리눅스에서 고쳤으면 반드시 CRLF+CP949로 되돌려 놓을 것.
+#   python3 -c "import sys;p=sys.argv[1];s=open(p,encoding='utf-8').read();open(p,'wb').write(s.replace('\r\n','\n').replace('\n','\r\n').encode('cp949'))" 윈도우/파일.bat
+*.bat -text
+
+# 안드로이드 래퍼도 마찬가지
+gradlew.bat -text
