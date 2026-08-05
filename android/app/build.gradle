@@ -1,5 +1,13 @@
 apply plugin: 'com.android.application'
 
+// 서명 열쇠는 저장소에 담지 않는다. `키만들기.bat`이 android/keystore.properties 를 만들고
+// 여기서 그것을 읽는다. 파일이 없으면 서명 없이(=디버그로만) 빌드된다 — 스토어에는 못 올린다.
+def keystorePropsFile = rootProject.file("keystore.properties")
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
 android {
     namespace = "com.gachi.scoreboard"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,10 +24,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystoreProps['storeFile']) {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // 열쇠가 있을 때만 서명한다. 없으면 gradle이 서명 안 된 결과물을 낸다.
+            if (keystoreProps['storeFile']) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

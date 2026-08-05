@@ -11,7 +11,9 @@
     "test:e2e": "node test/e2e.mjs",
     "android": "npm run build && cap sync android && cap open android",
     "android:apk": "npm run build && cap sync android && cd android && gradlew.bat assembleDebug",
-    "single": "node scripts/singlefile.mjs"
+    "single": "node scripts/singlefile.mjs",
+    "store:assets": "node scripts/store-assets.mjs",
+    "android:bundle": "npm run build && cap sync android && cd android && gradlew.bat bundleRelease"
   },
   "dependencies": {
     "@fontsource/jua": "^5.2.5",

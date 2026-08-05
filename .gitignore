@@ -16,4 +16,11 @@ android/app/release/
 *.apk
 *.aab
 *.keystore
+완성된-앱/
+
+# 서명 열쇠와 암호 — 저장소에 절대 들어오면 안 된다.
+# 이게 새면 남이 이 앱의 가짜 갱신본을 만들 수 있다.
+*.jks
+android/keystore.properties
+
 !android/gradle/wrapper/gradle-wrapper.jar
