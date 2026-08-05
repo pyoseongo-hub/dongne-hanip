@@ -1,0 +1,639 @@
+<title>같이 점수판 — 구글 플레이 출시 길잡이</title>
+
+<style>
+  @font-face {
+    font-family: 'Jua';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(data:font/woff2;base64,{{FONT_JUA_LATIN}}) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F, U+2190-21BB, U+2212, U+2215;
+  }
+  @font-face {
+    font-family: 'Jua';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url(data:font/woff2;base64,{{FONT_JUA_KR}}) format('woff2');
+  }
+
+  :root {
+    --ground: #131A2B;
+    --ground-2: #0E1421;
+    --panel: #1E2740;
+    --panel-2: #253052;
+    --edge: #2F3A5C;
+    --ink: #E9EEF9;
+    --muted: #8D9BBD;
+    --accent: #FFD600;
+    --accent-ink: #1A2138;
+    --blue: #3E8BFF;
+    --done: #35C77E;
+    --warn: #FF7A7A;
+    --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+
+    --display: 'Jua', system-ui, sans-serif;
+    --body: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --ground: #EDF1F8;
+      --ground-2: #E2E8F4;
+      --panel: #FFFFFF;
+      --panel-2: #F4F7FC;
+      --edge: #D2DAEB;
+      --ink: #151C2E;
+      --muted: #5D6987;
+      --accent: #E5A800;
+      --accent-ink: #FFFFFF;
+      --blue: #1F63D6;
+      --done: #17945A;
+      --warn: #D63C3C;
+      --shadow: 0 14px 34px rgba(28, 44, 84, .13);
+    }
+  }
+  :root[data-theme="light"] {
+    --ground: #EDF1F8;  --ground-2: #E2E8F4;
+    --panel: #FFFFFF;   --panel-2: #F4F7FC;
+    --edge: #D2DAEB;    --ink: #151C2E;      --muted: #5D6987;
+    --accent: #E5A800;  --accent-ink: #FFFFFF;
+    --blue: #1F63D6;    --done: #17945A;     --warn: #D63C3C;
+    --shadow: 0 14px 34px rgba(28, 44, 84, .13);
+  }
+  :root[data-theme="dark"] {
+    --ground: #131A2B;  --ground-2: #0E1421;
+    --panel: #1E2740;   --panel-2: #253052;
+    --edge: #2F3A5C;    --ink: #E9EEF9;      --muted: #8D9BBD;
+    --accent: #FFD600;  --accent-ink: #1A2138;
+    --blue: #3E8BFF;    --done: #35C77E;     --warn: #FF7A7A;
+    --shadow: 0 18px 44px rgba(0, 0, 0, .45);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(120% 60% at 50% -10%, var(--ground-2) 0%, var(--ground) 60%);
+    background-color: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 60rem;
+    margin: 0 auto;
+    padding: 3rem 1.15rem 7rem;
+    display: flex;
+    flex-direction: column;
+    gap: 3.25rem;
+  }
+
+  h1, h2, h3, .num, .big { font-family: var(--display); font-weight: 400; }
+  h1, h2, h3 { text-wrap: balance; margin: 0; letter-spacing: -.01em; }
+
+  a { color: var(--blue); text-underline-offset: .18em; }
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px;
+  }
+
+  code, .path {
+    font-family: var(--mono);
+    font-size: .87em;
+    background: color-mix(in srgb, var(--blue) 14%, transparent);
+    padding: .12em .42em;
+    border-radius: .3em;
+    word-break: break-all;
+  }
+
+  /* ── 표지 ───────────────────────────────────────── */
+  .hero { display: flex; flex-direction: column; gap: 1.5rem; }
+  .hero__art {
+    border-radius: 1.1rem; overflow: hidden;
+    border: 1px solid var(--edge); box-shadow: var(--shadow);
+  }
+  .hero__art img { display: block; width: 100%; }
+  .hero h1 { font-size: clamp(1.9rem, 5.2vw, 2.9rem); line-height: 1.2; }
+  .hero p { margin: 0; color: var(--muted); font-size: 1.05rem; max-width: 40ch; }
+
+  .eyebrow {
+    font-family: var(--display);
+    font-size: .82rem; letter-spacing: .16em;
+    color: var(--accent); text-transform: uppercase;
+  }
+
+  /* ── 상태판 ─────────────────────────────────────── */
+  .board {
+    background: var(--panel); border: 1px solid var(--edge);
+    border-radius: 1.1rem; padding: 1.4rem 1.5rem;
+    box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .board h2 { font-size: 1.3rem; }
+  .board__list { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+  .board__row {
+    display: grid; grid-template-columns: 1.5rem 1fr auto;
+    gap: .75rem; align-items: baseline;
+    padding: .55rem .2rem; border-bottom: 1px solid var(--edge);
+  }
+  .board__row:last-child { border-bottom: 0; }
+  .mark { font-size: 1rem; line-height: 1.4; }
+  .mark--done { color: var(--done); }
+  .mark--todo { color: var(--muted); }
+  .chip {
+    font-family: var(--display); font-size: .78rem;
+    padding: .15rem .6rem; border-radius: 999px; white-space: nowrap;
+  }
+  .chip--done { background: color-mix(in srgb, var(--done) 20%, transparent); color: var(--done); }
+  .chip--todo { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+  .chip--wait { background: color-mix(in srgb, var(--muted) 22%, transparent); color: var(--muted); }
+  @media (prefers-color-scheme: light) {
+    .chip--done { color: #0E7444; }
+    .chip--todo { background: color-mix(in srgb, var(--accent) 26%, transparent); color: #8A6400; }
+  }
+
+  /* ── 흐름 그림 ──────────────────────────────────── */
+  .flow { overflow-x: auto; }
+  .flow svg { display: block; min-width: 640px; width: 100%; height: auto; }
+
+  /* ── 단계 ───────────────────────────────────────── */
+  .steps { display: flex; flex-direction: column; gap: 1.5rem; }
+  .step {
+    background: var(--panel); border: 1px solid var(--edge);
+    border-radius: 1.1rem; padding: 1.6rem 1.5rem;
+    display: grid; grid-template-columns: 3.6rem 1fr; gap: 0 1.15rem;
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 34rem) {
+    .step { grid-template-columns: 1fr; gap: .9rem; }
+  }
+  /* 단계 번호는 주사위 눈 모양 타일 — 앱 아이콘이 주사위 두 개다 */
+  .die {
+    width: 3.6rem; height: 3.6rem; border-radius: .95rem;
+    background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center;
+    font-family: var(--display); font-size: 1.7rem; line-height: 1;
+    box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .18);
+  }
+  .die--wait { background: var(--panel-2); color: var(--muted); box-shadow: inset 0 -5px 0 rgba(0,0,0,.14); }
+  .step__body { display: flex; flex-direction: column; gap: .85rem; min-width: 0; }
+  .step h2 { font-size: 1.45rem; }
+  .step p { margin: 0; }
+  .step ul, .step ol { margin: 0; padding-left: 1.3rem; display: grid; gap: .35rem; }
+  .lede { color: var(--muted); }
+
+  /* ── 강조 상자 ──────────────────────────────────── */
+  .note {
+    border-left: 4px solid var(--blue);
+    background: color-mix(in srgb, var(--blue) 10%, transparent);
+    border-radius: 0 .7rem .7rem 0; padding: .9rem 1.1rem;
+    display: grid; gap: .4rem;
+  }
+  .note--warn { border-left-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+  .note strong { font-family: var(--display); font-weight: 400; }
+  .note p { margin: 0; }
+
+  /* ── 두 번 누르는 파일 카드 ─────────────────────── */
+  .bats { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem; }
+  .bat {
+    background: var(--panel-2); border: 1px dashed var(--edge);
+    border-radius: .9rem; padding: 1rem 1.1rem; display: grid; gap: .35rem;
+  }
+  .bat__name { font-family: var(--mono); font-size: .95rem; color: var(--accent); word-break: break-all; }
+  .bat__what { color: var(--muted); font-size: .93rem; }
+
+  /* ── 표 ─────────────────────────────────────────── */
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; min-width: 22rem; }
+  th, td { border: 1px solid var(--edge); padding: .55rem .7rem; text-align: left; vertical-align: top; }
+  th { background: var(--panel-2); font-family: var(--display); font-weight: 400; }
+  td.num { font-variant-numeric: tabular-nums; }
+
+  /* ── 스토어 그림 모음 ───────────────────────────── */
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .8rem; }
+  .shots img {
+    display: block; width: 100%; border-radius: .7rem;
+    border: 1px solid var(--edge);
+  }
+  .iconrow { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .iconrow img { width: 5rem; height: 5rem; border-radius: 1.1rem; border: 1px solid var(--edge); }
+
+  /* ── 12명 × 14일 그림 ───────────────────────────── */
+  .testers { display: grid; gap: 1rem; }
+  .days { display: flex; gap: .3rem; flex-wrap: wrap; }
+  .day {
+    width: 2.1rem; height: 2.1rem; border-radius: .45rem;
+    background: var(--panel-2); border: 1px solid var(--edge);
+    display: grid; place-items: center;
+    font-size: .8rem; color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .day--last { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .people { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
+  .person {
+    width: 1.75rem; height: 1.75rem; border-radius: 50%;
+    background: var(--blue); opacity: .85;
+  }
+  .person--spare { background: transparent; border: 2px dashed var(--muted); }
+
+  footer {
+    color: var(--muted); font-size: .9rem;
+    border-top: 1px solid var(--edge); padding-top: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <!-- ═══ 표지 ═══ -->
+  <header class="hero">
+    <div class="hero__art"><img src="{{IMG_FEATURE}}" alt="같이 점수판 — 보드게임 점수, 폰 하나면 끝" /></div>
+    <div>
+      <div class="eyebrow">구글 플레이 출시</div>
+      <h1>여기까지 왔습니다</h1>
+      <p>앱은 다 만들어졌습니다. 이제 남은 건 <strong>내 컴퓨터에서 파일 두 개를 두 번 누르는 것</strong>과
+        <strong>구글에 등록하는 것</strong>뿐입니다.</p>
+    </div>
+  </header>
+
+  <!-- ═══ 상태판 ═══ -->
+  <section class="board">
+    <h2>지금 어디까지 됐나</h2>
+    <ul class="board__list">
+      <li class="board__row"><span class="mark mark--done">●</span>
+        <span>앱 만들기 — 화면 6개, 검사 29가지 전부 통과</span><span class="chip chip--done">끝</span></li>
+      <li class="board__row"><span class="mark mark--done">●</span>
+        <span>서명 설정 — 열쇠만 만들면 바로 서명됩니다</span><span class="chip chip--done">끝</span></li>
+      <li class="board__row"><span class="mark mark--done">●</span>
+        <span>앱 만드는 것을 두 번 누르기로 자동화</span><span class="chip chip--done">끝</span></li>
+      <li class="board__row"><span class="mark mark--done">●</span>
+        <span>스토어에 올릴 그림 8장 · 소개글 · 설문 답안지</span><span class="chip chip--done">끝</span></li>
+      <li class="board__row"><span class="mark mark--todo">○</span>
+        <span>Node.js 설치 · 안드로이드 스튜디오 첫 실행</span><span class="chip chip--todo">지금 할 것</span></li>
+      <li class="board__row"><span class="mark mark--todo">○</span>
+        <span>개인정보처리방침을 인터넷에 올리기</span><span class="chip chip--todo">지금 할 것</span></li>
+      <li class="board__row"><span class="mark mark--todo">○</span>
+        <span>플레이 콘솔 가입 (25달러)</span><span class="chip chip--todo">지금 할 것</span></li>
+      <li class="board__row"><span class="mark mark--todo">○</span>
+        <span>테스터 12명 × 14일</span><span class="chip chip--wait">그다음</span></li>
+    </ul>
+  </section>
+
+  <!-- ═══ 전체 흐름 ═══ -->
+  <section>
+    <div class="eyebrow">전체 그림</div>
+    <h2 style="font-size:1.6rem;margin-bottom:1rem;">어디서 무엇을 하나</h2>
+    <div class="flow">
+      <svg viewBox="0 0 900 300" role="img"
+           aria-label="세 곳에서 일이 일어납니다. 내 컴퓨터에서 키만들기와 앱만들기, 웹에서 개인정보처리방침 올리기, 구글에서 콘솔 가입과 테스트와 출시.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="currentColor" />
+          </marker>
+        </defs>
+
+        <!-- 레인 배경 -->
+        <g fill="var(--panel)" stroke="var(--edge)">
+          <rect x="8" y="14" width="278" height="272" rx="16" />
+          <rect x="304" y="14" width="278" height="272" rx="16" />
+          <rect x="600" y="14" width="292" height="272" rx="16" />
+        </g>
+
+        <!-- 레인 이름 -->
+        <g font-family="Jua" font-size="17" fill="var(--muted)">
+          <text x="30" y="44">💻 내 컴퓨터</text>
+          <text x="326" y="44">🌐 웹</text>
+          <text x="622" y="44">▶ 구글 플레이</text>
+        </g>
+
+        <!-- 내 컴퓨터 -->
+        <g>
+          <rect x="30" y="66" width="234" height="52" rx="11" fill="var(--panel-2)" stroke="var(--edge)" />
+          <text x="48" y="97" font-family="Jua" font-size="16" fill="var(--ink)">준비물 설치</text>
+
+          <rect x="30" y="134" width="234" height="52" rx="11" fill="var(--accent)" />
+          <text x="48" y="165" font-family="Jua" font-size="16" fill="var(--accent-ink)">1-키만들기.bat</text>
+
+          <rect x="30" y="202" width="234" height="52" rx="11" fill="var(--accent)" />
+          <text x="48" y="233" font-family="Jua" font-size="16" fill="var(--accent-ink)">2-앱만들기.bat</text>
+        </g>
+
+        <!-- 웹 -->
+        <g>
+          <rect x="326" y="134" width="234" height="52" rx="11" fill="var(--panel-2)" stroke="var(--edge)" />
+          <text x="344" y="158" font-family="Jua" font-size="15" fill="var(--ink)">개인정보처리방침</text>
+          <text x="344" y="177" font-family="Jua" font-size="15" fill="var(--muted)">올리고 주소 받기</text>
+        </g>
+
+        <!-- 구글 -->
+        <g>
+          <rect x="622" y="66" width="252" height="46" rx="11" fill="var(--panel-2)" stroke="var(--edge)" />
+          <text x="640" y="95" font-family="Jua" font-size="16" fill="var(--ink)">콘솔 가입 · 25달러</text>
+
+          <rect x="622" y="126" width="252" height="46" rx="11" fill="var(--panel-2)" stroke="var(--edge)" />
+          <text x="640" y="155" font-family="Jua" font-size="16" fill="var(--ink)">등록정보 채우고 올리기</text>
+
+          <rect x="622" y="186" width="252" height="46" rx="11" fill="var(--panel-2)" stroke="var(--edge)" />
+          <text x="640" y="215" font-family="Jua" font-size="16" fill="var(--ink)">테스트 12명 × 14일</text>
+
+          <rect x="622" y="246" width="252" height="30" rx="9" fill="var(--done)" />
+          <text x="640" y="267" font-family="Jua" font-size="15" fill="#08281A">출시 🎉</text>
+        </g>
+
+        <!-- 화살표 -->
+        <g stroke="var(--muted)" stroke-width="2" fill="none" color="var(--muted)" marker-end="url(#ar)">
+          <path d="M147 118 L147 130" />
+          <path d="M147 186 L147 198" />
+          <path d="M264 228 L610 228" opacity=".55" />
+          <path d="M560 160 L612 150" opacity=".55" />
+        </g>
+        <text x="380" y="248" font-family="Jua" font-size="13" fill="var(--muted)">완성된 .aab 파일을 들고</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ═══ 단계 ═══ -->
+  <div class="steps">
+
+    <!-- 0 -->
+    <section class="step">
+      <div class="die">0</div>
+      <div class="step__body">
+        <h2>준비물 두 가지</h2>
+        <p class="lede">한 번만 하면 됩니다. 둘 다 무료입니다.</p>
+        <div class="tablewrap">
+          <table>
+            <tr><th>준비물</th><th>어디서</th><th>주의</th></tr>
+            <tr>
+              <td><strong>Node.js</strong></td>
+              <td><a href="https://nodejs.org">nodejs.org</a> 의 <strong>LTS</strong> 큰 버튼</td>
+              <td>계속 “다음”만 누르면 됩니다</td>
+            </tr>
+            <tr>
+              <td><strong>안드로이드 스튜디오</strong></td>
+              <td><a href="https://developer.android.com/studio">developer.android.com/studio</a></td>
+              <td>설치 후 <strong>한 번은 실행</strong>할 것</td>
+            </tr>
+          </table>
+        </div>
+        <div class="note note--warn">
+          <strong>⚠ 안드로이드 스튜디오는 설치만 하면 안 됩니다</strong>
+          <p>처음 실행할 때 앱 만들기에 꼭 필요한 부품(SDK)을 내려받습니다.
+            창이 뜨면 계속 <em>Next</em>를 눌러 끝내 주세요. 프로젝트를 만들 필요는 없습니다.
+            이걸 건너뛰면 2단계에서 멈춥니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 -->
+    <section class="step">
+      <div class="die">1</div>
+      <div class="step__body">
+        <h2>서명 열쇠 만들기</h2>
+        <p>구글은 “이 앱을 만든 사람이 맞다”는 <strong>도장</strong>을 요구합니다.
+          그 도장이 서명 열쇠입니다. 만드는 건 30초면 끝납니다.</p>
+        <div class="bats">
+          <div class="bat">
+            <div class="bat__name">윈도우 ▸ 1-키만들기.bat</div>
+            <div class="bat__what">두 번 누르고, 암호와 이름을 적어 넣으면 끝</div>
+          </div>
+        </div>
+        <div class="note note--warn">
+          <strong>🚨 이건 잃어버리면 되돌릴 수 없습니다</strong>
+          <p>스토어에 한 번 올린 뒤 열쇠를 잃으면 <strong>그 앱을 두 번 다시 업데이트할 수 없습니다.</strong>
+            새 열쇠로 올리면 구글이 완전히 다른 앱으로 봅니다.</p>
+          <p>만들자마자 <strong>① <span class="path">gachi-release.jks</span> 파일을 USB와 구글 드라이브 두 군데에 복사</strong>,
+            <strong>② 암호를 종이에도 적어 두기</strong>. 지금 하세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="step">
+      <div class="die">2</div>
+      <div class="step__body">
+        <h2>앱 파일 만들기</h2>
+        <div class="bats">
+          <div class="bat">
+            <div class="bat__name">윈도우 ▸ 2-앱만들기.bat</div>
+            <div class="bat__what">두 번 누르고 기다리기 — 처음엔 10~20분</div>
+          </div>
+        </div>
+        <p>검은 창에 글자가 주르륵 흐르는 것은 <strong>정상</strong>입니다. 창을 닫지 마세요.
+          필요한 것을 인터넷에서 받아 오느라 처음이 오래 걸리고, 두 번째부터는 훨씬 빠릅니다.</p>
+        <p>끝나면 <span class="path">완성된-앱</span> 폴더가 저절로 열립니다.</p>
+        <div class="tablewrap">
+          <table>
+            <tr><th>나오는 파일</th><th>어디에 쓰나</th></tr>
+            <tr><td><span class="path">같이점수판.aab</span></td><td><strong>구글 플레이에 올리는 파일</strong></td></tr>
+            <tr><td><span class="path">같이점수판.apk</span></td><td>카톡으로 보내서 <strong>내 폰에 바로 설치</strong>해 보는 파일</td></tr>
+          </table>
+        </div>
+        <div class="note">
+          <strong>💡 먼저 .apk로 내 폰에서 확인해 보세요</strong>
+          <p>스토어에 올리기 전에 진짜 폰에서 어떻게 보이는지 볼 수 있습니다.
+            설치할 때 “출처를 알 수 없는 앱” 경고가 뜨면 허용해 주면 됩니다.</p>
+        </div>
+        <h3 style="font-size:1.05rem;margin-top:.4rem;">멈추면 — 흔한 경우는 셋뿐입니다</h3>
+        <div class="tablewrap">
+          <table>
+            <tr><th>창에 뜨는 말</th><th>할 일</th></tr>
+            <tr><td>Node.js 가 없습니다</td><td>0단계 Node.js 설치</td></tr>
+            <tr><td>안드로이드 스튜디오를 찾지 못했습니다</td><td>0단계 스튜디오 설치</td></tr>
+            <tr><td>안드로이드 SDK 폴더를 못 찾았습니다</td><td>스튜디오를 <strong>한 번 실행</strong>해서 첫 설정 끝내기</td></tr>
+          </table>
+        </div>
+        <p class="lede">그 밖의 말이 뜨면 창의 글자를 그대로 복사해서 알려 주세요.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="step">
+      <div class="die">3</div>
+      <div class="step__body">
+        <h2>개인정보처리방침을 인터넷에 올리기</h2>
+        <p>구글은 <strong>방침이 올라간 인터넷 주소</strong>를 요구합니다.
+          없으면 출시 버튼 자체가 안 눌립니다. 올릴 파일은 이미 만들어 두었습니다 —
+          <span class="path">store/개인정보처리방침.html</span></p>
+        <ol>
+          <li><a href="https://app.netlify.com/drop">app.netlify.com/drop</a> 에 들어갑니다</li>
+          <li>파일을 <strong>화면 위로 끌어다 놓습니다</strong></li>
+          <li>주소가 바로 나옵니다</li>
+          <li><strong>무료 계정을 만들어 그 사이트를 저장합니다</strong></li>
+          <li>주소를 복사해 둡니다</li>
+        </ol>
+        <div class="note note--warn">
+          <strong>⚠ 4번을 건너뛰지 마세요</strong>
+          <p>계정으로 저장하지 않으면 주소가 얼마 뒤 사라집니다.
+            구글은 심사할 때 이 주소를 실제로 열어 보고, <strong>주소가 죽으면 앱이 내려갑니다.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="step">
+      <div class="die">4</div>
+      <div class="step__body">
+        <h2>플레이 콘솔 가입 — 25달러</h2>
+        <p><a href="https://play.google.com/console">play.google.com/console</a> 에서 가입합니다.
+          <strong>25달러(약 35,000원)는 평생 한 번</strong>이고, 앱을 몇 개 내든 추가 비용이 없습니다.
+          신분 확인에 하루이틀 걸릴 수 있습니다.</p>
+        <div class="note">
+          <strong>ℹ️ 이미 가입한 Google Developer Program은 이것과 다릅니다</strong>
+          <p>플레이 콘솔은 따로 등록해야 합니다. 이름이 비슷해서 헷갈리기 쉬운 부분입니다.</p>
+        </div>
+        <p><strong>개인</strong>으로 등록하면 사업자등록이 필요 없습니다.
+          대신 6단계의 <em>12명 × 14일</em> 관문이 붙습니다. 가족이 쓰는 앱 하나라면 이쪽이 현실적입니다.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="step">
+      <div class="die">5</div>
+      <div class="step__body">
+        <h2>앱 정보 채우기 — 적을 것은 다 준비돼 있습니다</h2>
+        <p>콘솔이 물어보는 칸이 꽤 많은데, <strong>뭐라고 답할지 전부 미리 적어 두었습니다.</strong>
+          <span class="path">store/구글-플레이-적을-것.md</span> 를 열어 놓고 복사해서 붙여 넣으면 됩니다.</p>
+
+        <div class="note note--warn">
+          <strong>🇰🇷 카테고리는 ‘게임’이 아니라 ‘앱 → 도구’로 고르세요</strong>
+          <p>앱 안에서 게임을 하는 게 아니라 <em>남의 보드게임 점수를 세어 주는 도구</em>라 사실이 그렇고,
+            <strong>한국에서 ‘게임’으로 올리면 게임물관리위원회 등급분류를 따로 받아야 합니다.</strong>
+            없는 절차를 만들 이유가 없습니다.</p>
+        </div>
+
+        <h3 style="font-size:1.05rem;">올릴 그림 — 이미 다 만들어 놨습니다</h3>
+        <div class="iconrow">
+          <img src="{{IMG_ICON}}" alt="같이 점수판 앱 아이콘" />
+          <div class="lede" style="flex:1;min-width:12rem;">
+            아이콘 512×512 · 큰 그래픽 1024×500 · 스크린샷 6장 1080×1920.<br />
+            전부 <span class="path">store/</span> 폴더에 있습니다. 순서대로 올리면 됩니다.
+          </div>
+        </div>
+        <div class="shots">
+          <img src="{{IMG_SHOT1}}" alt="스크린샷 1 — 홈 화면" />
+          <img src="{{IMG_SHOT3}}" alt="스크린샷 2 — 점수판" />
+          <img src="{{IMG_SHOT5}}" alt="스크린샷 3 — 점수 기록과 되돌리기" />
+          <img src="{{IMG_SHOT6}}" alt="스크린샷 4 — 결과 화면" />
+        </div>
+        <p class="lede">그린 그림이 아니라 <strong>진짜 앱을 한 판 돌려서 찍은 것</strong>입니다.
+          앱 화면을 고치면 <span class="path">npm run store:assets</span> 로 다시 찍으면 됩니다.</p>
+
+        <h3 style="font-size:1.05rem;">까다로워 보이는 두 칸의 답</h3>
+        <div class="tablewrap">
+          <table>
+            <tr><th>묻는 것</th><th>답</th><th>왜</th></tr>
+            <tr>
+              <td>데이터를 수집하거나 공유하나요?</td>
+              <td><strong>아니요</strong></td>
+              <td>서버가 없습니다. 이름·점수는 그 폰 안에만 있습니다</td>
+            </tr>
+            <tr>
+              <td>콘텐츠 등급 설문</td>
+              <td><strong>전부 아니요</strong></td>
+              <td>폭력·도박·대화 기능이 없습니다 → 전체이용가</td>
+            </tr>
+          </table>
+        </div>
+        <p><strong>그리고 프로덕션이 아니라 ‘비공개 테스트’ 쪽에</strong>
+          <span class="path">같이점수판.aab</span> 를 올립니다.</p>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="step">
+      <div class="die">6</div>
+      <div class="step__body">
+        <h2>비공개 테스트 — 12명 × 14일</h2>
+        <p>개인 계정으로 <strong>처음</strong> 앱을 내는 사람에게만 있는 관문입니다.
+          구글이 정한 규칙이라 건너뛸 수 없습니다.</p>
+
+        <div class="testers">
+          <div>
+            <div class="eyebrow" style="color:var(--muted);">테스터 — 12명 이상</div>
+            <div class="people" aria-label="파란 동그라미 12개와 점선 동그라미 3개">
+              <span class="person"></span><span class="person"></span><span class="person"></span>
+              <span class="person"></span><span class="person"></span><span class="person"></span>
+              <span class="person"></span><span class="person"></span><span class="person"></span>
+              <span class="person"></span><span class="person"></span><span class="person"></span>
+              <span class="person person--spare"></span>
+              <span class="person person--spare"></span>
+              <span class="person person--spare"></span>
+              <span class="lede" style="font-size:.9rem;">← 여유분 3명</span>
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow" style="color:var(--muted);">기간 — 끊기지 않고 14일</div>
+            <div class="days" aria-label="1일부터 14일까지">
+              <span class="day">1</span><span class="day">2</span><span class="day">3</span>
+              <span class="day">4</span><span class="day">5</span><span class="day">6</span>
+              <span class="day">7</span><span class="day">8</span><span class="day">9</span>
+              <span class="day">10</span><span class="day">11</span><span class="day">12</span>
+              <span class="day">13</span><span class="day day--last">14</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <strong>💡 14~15명을 넣어 두세요</strong>
+          <p>한 명이 중간에 빠져 12명 아래로 내려가면 <strong>그 시점부터 다시 셀 수 있습니다.</strong>
+            여유분을 두면 안전합니다. 미리 “14일 동안 지우지 말아 달라”고 말해 두세요.</p>
+        </div>
+        <ul>
+          <li>테스터마다 <strong>구글 계정(지메일) 주소</strong>가 필요합니다</li>
+          <li>콘솔이 주는 <strong>참여 링크</strong>를 보내면, 각자 눌러서 참여하고 설치합니다</li>
+          <li>매일 쓸 필요는 없습니다 — <strong>참여 상태를 유지</strong>하는 게 핵심입니다</li>
+        </ul>
+        <div class="note">
+          <strong>🎁 이 14일은 그냥 기다리는 시간이 아닙니다</strong>
+          <p>아이들이 실제로 쓰면서 나오는 불편이 다음에 고칠 목록이 됩니다.
+            고친 뒤 <span class="path">2-앱만들기.bat</span> 을 다시 돌려 새 파일을 올리면 됩니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="step">
+      <div class="die die--wait">7</div>
+      <div class="step__body">
+        <h2>프로덕션 신청 → 심사 → 출시</h2>
+        <p>14일이 지나면 콘솔에 <strong>‘프로덕션 액세스 신청’</strong> 버튼이 열립니다.
+          테스트에서 무엇을 확인했는지 몇 줄 적어 내면 됩니다.</p>
+        <p>심사는 보통 <strong>며칠에서 2주</strong>. 통과하면 스토어에 뜹니다.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ═══ 절대 -->
+  <section class="board" style="border-color:var(--warn);">
+    <h2 style="color:var(--warn);">🚫 절대 바꾸면 안 되는 것 두 가지</h2>
+    <div class="tablewrap">
+      <table>
+        <tr><th>무엇</th><th>바꾸면 / 잃으면</th></tr>
+        <tr>
+          <td><span class="path">com.gachi.scoreboard</span><br /><span class="lede" style="font-size:.85rem;">패키지 이름</span></td>
+          <td>구글이 <strong>완전히 다른 앱</strong>으로 봅니다. 스토어에 한 번 올리면 영영 못 바꿉니다</td>
+        </tr>
+        <tr>
+          <td><span class="path">gachi-release.jks</span> + 암호<br /><span class="lede" style="font-size:.85rem;">서명 열쇠</span></td>
+          <td>그 앱을 <strong>두 번 다시 업데이트할 수 없습니다</strong></td>
+        </tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    같이 점수판 · 2026년 8월 5일 기준 ·
+    자세한 글은 저장소의 <span class="path">docs/구글-출시-길잡이.md</span> 와
+    <span class="path">store/구글-플레이-적을-것.md</span> 에 있습니다.
+  </footer>
+
+</div>
