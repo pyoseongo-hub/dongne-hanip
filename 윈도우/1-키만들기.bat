@@ -40,23 +40,64 @@ del "%JKS%"
 
 rem ---- 자바(keytool) 찾기 : 안드로이드 스튜디오에 들어 있는 것을 먼저 쓴다 ----
 :findjava
+echo  자바 도구(keytool)를 찾는 중...
 set "KEYTOOL="
+set "ASDIR="
+
+rem ---- 흔한 자리 먼저 ----
 if exist "%LOCALAPPDATA%\Programs\Android Studio\jbr\bin\keytool.exe" set "KEYTOOL=%LOCALAPPDATA%\Programs\Android Studio\jbr\bin\keytool.exe"
 if not defined KEYTOOL if exist "%ProgramFiles%\Android\Android Studio\jbr\bin\keytool.exe" set "KEYTOOL=%ProgramFiles%\Android\Android Studio\jbr\bin\keytool.exe"
 if not defined KEYTOOL if exist "%ProgramFiles%\Android\Android Studio\jre\bin\keytool.exe" set "KEYTOOL=%ProgramFiles%\Android\Android Studio\jre\bin\keytool.exe"
-if not defined KEYTOOL for /f "delims=" %%K in ('where keytool 2^>nul') do set "KEYTOOL=%%K"
-if defined KEYTOOL goto askpw
+if not defined KEYTOOL if exist "%ProgramW6432%\Android\Android Studio\jbr\bin\keytool.exe" set "KEYTOOL=%ProgramW6432%\Android\Android Studio\jbr\bin\keytool.exe"
+
+rem ---- 윈도우 등록정보에 적힌 안드로이드 스튜디오 자리 ----
+for /f "tokens=2,*" %%A in ('reg query "HKLM\SOFTWARE\Android Studio" /v Path 2^>nul ^| findstr /i "REG_SZ"') do set "ASDIR=%%B"
+if not defined KEYTOOL if defined ASDIR if exist "%ASDIR%\jbr\bin\keytool.exe" set "KEYTOOL=%ASDIR%\jbr\bin\keytool.exe"
+
+rem ---- 이미 길에 있거나 JAVA_HOME 이 잡혀 있으면 ----
+if not defined KEYTOOL for /f "delims=" %%K in ('where keytool 2^>nul') do if not defined KEYTOOL set "KEYTOOL=%%K"
+if not defined KEYTOOL if defined JAVA_HOME if exist "%JAVA_HOME%\bin\keytool.exe" set "KEYTOOL=%JAVA_HOME%\bin\keytool.exe"
+if defined KEYTOOL goto foundjava
+
+rem ---- 그래도 없으면 컴퓨터를 뒤진다 ----
+echo  흔한 자리에 없어서 컴퓨터를 뒤져 봅니다. 1분쯤 걸릴 수 있습니다...
+for /f "delims=" %%K in ('dir /s /b "%LOCALAPPDATA%\Programs\keytool.exe" 2^>nul') do if not defined KEYTOOL set "KEYTOOL=%%K"
+if not defined KEYTOOL for /f "delims=" %%K in ('dir /s /b "%ProgramFiles%\keytool.exe" 2^>nul') do if not defined KEYTOOL set "KEYTOOL=%%K"
+if not defined KEYTOOL for /f "delims=" %%K in ('dir /s /b "%LOCALAPPDATA%\JetBrains\keytool.exe" 2^>nul') do if not defined KEYTOOL set "KEYTOOL=%%K"
+if defined KEYTOOL goto foundjava
 
 echo.
-echo  [멈춤] keytool 을 찾지 못했습니다.
-echo  안드로이드 스튜디오가 설치되어 있는지 확인해 주세요.
-echo  https://developer.android.com/studio
+echo ============================================================
+echo   [멈춤] keytool 을 찾지 못했습니다.
+echo ============================================================
+echo.
+echo   keytool 은 안드로이드 스튜디오 안에 들어 있는 도구입니다.
+echo.
+echo   [먼저 확인해 주세요]
+echo   윈도우 시작 버튼을 누르고  Android Studio  를 검색해 보세요.
+echo.
+echo    - 안 나오면 : 아직 설치가 안 된 것입니다.
+echo                  다운로드 폴더의 android-studio-...-windows.exe 를
+echo                  두 번 눌러 설치하고, 한 번 실행해 주세요.
+echo.
+echo    - 나오면    : 설치 자리가 특이한 곳입니다.
+echo                  아래 [찾아본 자리]를 그대로 알려 주시면 맞춰 드립니다.
+echo.
+echo   [찾아본 자리]
+echo    1. %LOCALAPPDATA%\Programs\Android Studio
+if exist "%LOCALAPPDATA%\Programs\Android Studio" (echo        =^> 폴더 있음) else (echo        =^> 없음)
+echo    2. %ProgramFiles%\Android\Android Studio
+if exist "%ProgramFiles%\Android\Android Studio" (echo        =^> 폴더 있음) else (echo        =^> 없음)
+echo    3. 등록정보  : "%ASDIR%"
+echo    4. JAVA_HOME : "%JAVA_HOME%"
 echo.
 pause
 exit /b 1
 
+:foundjava
+echo  찾았습니다 : %KEYTOOL%
+
 :askpw
-echo  자바 도구를 찾았습니다.
 echo.
 echo ------------------------------------------------------------
 echo  암호를 정합니다. 영문+숫자로 6자 이상 (예: gachi2026)
