@@ -4491,6 +4491,15 @@ function App() {
   // 기본은 "전국 전체" — 비건처럼 지역이 몇 곳뿐인 테마도 바로 보이도록 (사용자 결정)
   const [region, setRegion] = useState("all");
   const [locatedRegion, setLocatedRegion] = useState(null); // 내위치 버튼으로 찾은 동네
+  // 📍 **사람이 직접 고른 지역인지**를 기억한다 (2026-08-06).
+  //   앱을 열면 현위치를 스스로 잡는데(아래 useEffect), 손님이 전에 다른 동네를 골라 뒀다면
+  //   그걸 위치로 덮어쓰면 안 된다 — 고른 사람에게는 앱이 제멋대로 움직이는 것으로 보인다.
+  //   그래서 **지역을 손으로 고르는 자리는 전부 이 함수를 쓴다.** setRegion을 직접 부르는 곳은
+  //   자동 감지 하나뿐이어야 한다.
+  const pickRegion = (rg) => {
+    try { localStorage.setItem("kfood-region-picked", "1"); } catch (e) { /* 사파리 비공개 모드 */ }
+    setRegion(rg);
+  };
   const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페 / 테마
   const [brandSheet, setBrandSheet] = useState(null); // 치킨 브랜드 시트 (CHICKEN_BRANDS 항목)
   const [sortBy, setSortBy] = useState("blog"); // 인기순 정렬 기준: 블로그 / 유튜브
@@ -4670,20 +4679,57 @@ function App() {
       .finally(() => setLoadingMore(false));
   };
 
-  const locate = () => {
+  // 📍 현위치로 동네를 잡는다. `auto`면 앱을 열 때 스스로 부른 것이다.
+  const locate = (opts = {}) => {
     if (!navigator.geolocation) { setLocating(false); return; }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const near = nearestRegion(pos.coords.latitude, pos.coords.longitude);
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        const near = nearestRegion(lat, lng);
+        // 🌏 **너무 멀면 자동으로는 안 옮긴다** (손으로 누른 것은 그대로 옮긴다).
+        //   nearestRegion은 '가장 가까운 동네'를 **늘 하나** 돌려준다 — 도쿄에서 열어도
+        //   한국 어딘가가 나온다. 이 앱은 방한 전에 열어 보는 외국인이 주 손님이라
+        //   그런 일이 실제로 생긴다. 앱이 알아서 옮기는 자리라면 엉뚱한 동네로 데려가느니
+        //   '전국'에 그대로 두는 편이 낫다 (CLAUDE.md: 빈 칸이 틀린 정보보다 낫다).
+        //   위도 1° ≈ 111km, 경도 1° ≈ 88km(북위 37.5° 기준).
+        const c = REGION_COORDS[near];
+        const km = c ? Math.hypot((c.lat - lat) * 111, (c.lng - lng) * 88) : Infinity;
+        if (opts.auto && km > 40) { setLocating(false); return; }
         setRegion(near);
         setLocatedRegion(near);
         setLocating(false);
       },
       () => setLocating(false),
-      { timeout: 5000 }
+      // maximumAge: 5분 안에 받아 둔 위치가 있으면 그대로 쓴다 — 다시 열 때 즉시 잡힌다.
+      { timeout: opts.auto ? 8000 : 5000, maximumAge: 5 * 60 * 1000 }
     );
   };
+
+  // 📍 **앱을 열면 현위치를 스스로 잡는다** (2026-08-06 사용자 지시:
+  //    "어플을 키면 자동으로 현위치를 잡아주게 해줘").
+  //
+  //    지키는 것 세 가지 —
+  //    ① **직접 고른 지역은 안 건드린다.** 전에 동네를 골라 본 사람(kfood-region-picked)은
+  //       그 선택이 우선이다. 자동이 사람의 선택을 덮으면 앱이 제멋대로 구는 것이 된다.
+  //    ② **거절한 사람에게 다시 묻지 않는다.** 권한 상태를 먼저 보고 'denied'면 아예 안 부른다.
+  //       그냥 부르면 브라우저에 따라 열 때마다 창이 떠서 성가시다.
+  //    ③ **한 번만 시도한다.** 나중에 결과가 와서 보고 있던 목록이 갑자기 바뀌면 안 되므로
+  //       열자마자(마운트 직후) 부른다.
+  const autoLocated = React.useRef(false);
+  useEffect(() => {
+    if (autoLocated.current) return;
+    autoLocated.current = true;
+    if (!navigator.geolocation) return;
+    try { if (localStorage.getItem("kfood-region-picked")) return; } catch (e) { /* 비공개 모드 */ }
+    const run = () => locate({ auto: true });
+    // Permissions API가 없는 브라우저(사파리 일부)에서는 그냥 물어본다.
+    if (navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: "geolocation" })
+        .then((p) => { if (p.state !== "denied") run(); })
+        .catch(run);
+    } else run();
+  }, []);
 
   // 📖 지역·분류·정렬·언어·♡만보기가 바뀌면 **서버에서 첫 장부터 다시** 받는다.
   //    예전에는 전국을 통째로 들고 브라우저가 걸렀다. 이제 조건이 곧 요청이다.
@@ -5027,7 +5073,7 @@ function App() {
               </button>
               {/* 내위치 버튼은 지역 기능이라 📍 바로 옆에 둔다 */}
               <button
-                onClick={locate}
+                onClick={() => locate()}
                 title={t.locateTitle}
                 className="shrink-0 flex items-center justify-center"
                 style={{ width: 30, height: 30, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 14 }}
@@ -5079,11 +5125,11 @@ function App() {
         {/* 지역을 고른 경우에만 동네 칩 줄이 따로 나타난다 — 한 줄 전체를 써서 칩이 넉넉히 보임 */}
         {!isSearching && region !== "all" && (
           <ScrollRow style={{ marginTop: 10 }}>
-            <button id="region-chip-all" onClick={() => setRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: "transparent", color: COLORS.gray, border: `1px solid ${COLORS.border}` }}>
+            <button id="region-chip-all" onClick={() => pickRegion("all")} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: "transparent", color: COLORS.gray, border: `1px solid ${COLORS.border}` }}>
               🌏 {allRegionLabel(lang)}
             </button>
             {cityDongs.map((rg) => (
-              <button key={rg} id={"region-chip-" + rg} onClick={() => setRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
+              <button key={rg} id={"region-chip-" + rg} onClick={() => pickRegion(rg)} className="shrink-0" style={{ borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif", background: region === rg ? COLORS.ink : "transparent", color: region === rg ? COLORS.paper : COLORS.gray, border: `1px solid ${region === rg ? COLORS.ink : COLORS.border}` }}>
                 {regionShortLabel(rg, lang)}{locatedRegion === rg ? t.myLocationSuffix : ""}
               </button>
             ))}
@@ -5197,7 +5243,7 @@ function App() {
                 <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>📍 Region · 지역</p>
                 {/* 전국 전체 — 기본값이자 지역 필터 해제 버튼 */}
                 <button
-                  onClick={() => { setRegion("all"); setRegionOpen(false); }}
+                  onClick={() => { pickRegion("all"); setRegionOpen(false); }}
                   style={{
                     width: "100%", marginBottom: 8, padding: "13px 8px", borderRadius: 13, fontSize: 13.5, fontWeight: 800,
                     textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif",
@@ -5236,7 +5282,7 @@ function App() {
               (() => {
                 const city = REGION_TREE.find((c) => c.key === regionCity) || REGION_TREE[0];
                 const district = regionDistrict ? city.districts.find((d) => d.name === regionDistrict) : null;
-                const closeWith = (rg) => { setRegion(rg); setRegionOpen(false); setRegionCity(null); setRegionDistrict(null); };
+                const closeWith = (rg) => { pickRegion(rg); setRegionOpen(false); setRegionCity(null); setRegionDistrict(null); };
                 // 3단계: 고른 시·군·구의 동네만 보여준다
                 if (district) {
                   return (
