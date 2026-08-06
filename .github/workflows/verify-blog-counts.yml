@@ -58,10 +58,35 @@ jobs:
           if [ -n "${{ github.event.inputs.only }}" ]; then ARGS="$ARGS --only ${{ github.event.inputs.only }}"; fi
           if [ "${{ github.event.inputs.redo }}" = "yes" ]; then ARGS="$ARGS --redo"; fi
           node scripts/verify-blog-counts.mjs $ARGS
+      # 🚨 **2026-08-05에 여기서 33분치 측정이 통째로 버려졌다.**
+      #   Verify 단계는 성공(약 8,500회를 다 쓰고 계산 완료)했는데 `git push` 한 줄이
+      #   "[rejected] (fetch first)"로 죽었다 — 그 사이 다른 세션이 배포 브랜치에 밀었기 때문이다.
+      #   **네이버 한도는 이미 썼는데 저장만 못 한 것**이라 손해가 두 배다
+      #   (regrade가 2026-07-26에 같은 자리에서 1,423곳을 날린 것과 같은 사고).
+      #   → 다른 워크플로(regrade·fetch-badges·discover-local)가 쓰는 **받아서 얹고 다시 밀기**
+      #     루프를 여기에도 넣는다. 이 워크플로만 빠져 있었다.
+      #   ⚠️ `bash -e`라서 `git pull --rebase`가 실패하면 그 자리에서 죽는다 —
+      #     실패해도 넘어가도록 if로 감싸고, 손대지 않은 변경은 먼저 치운다.
       - name: Commit
         run: |
           git config user.name "Claude"
           git config user.email "noreply@anthropic.com"
           git add server/blog-data.json
-          git diff --cached --quiet || git commit -m "블로그 언급 수 정확검색 재검증 (verify-blog-counts) [skip render]"
-          git push
+          if git diff --cached --quiet; then
+            echo "바뀐 게 없음 — 커밋 생략"
+          else
+            git commit -m "블로그 언급 수 정확검색 재검증 (verify-blog-counts) [skip render]"
+            BR=$(git rev-parse --abbrev-ref HEAD)
+            for i in 1 2 3 4 5; do
+              if git push origin "HEAD:$BR"; then exit 0; fi
+              echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
+              git checkout -- . || true
+              git clean -fd -e node_modules || true
+              if ! git pull --rebase origin "$BR"; then
+                git rebase --abort || true
+              fi
+              sleep $((i * 5))
+            done
+            echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
+            exit 1
+          fi
