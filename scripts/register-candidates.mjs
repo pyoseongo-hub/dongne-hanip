@@ -235,11 +235,28 @@ for (const f of ["blog-data.json", "photos-data.json", "youtube-data.json", "pho
 console.log(`\n🔢 새 id는 ${maxId + 1}부터 (seed·blog·photos·youtube·gallery 통틀어 최대값 ${maxId})`);
 
 // ── 고르기 ──────────────────────────────────────────────────────────────────
+// 🍞 체인점을 예외로 받아 주는 테마 칸 (2026-08-05 사용자 지시). 아래 루프 주석 참고.
+const CHAIN_OK_THEMES = ["ktoast"];
+let chainKept = 0;
+
 const skipped = { franchise: 0, brand: 0, known: 0, noRegion: 0, common: 0, noCuisine: 0, noGenre: 0 };
 const noGenreCats = {}, noCuisineCats = {};
 const picked = [];
 for (const x of cand) {
-  if (x.franchise) { skipped.franchise++; continue; }
+  // 🍞 **테마 칸은 체인점도 넣는다** (2026-08-05 사용자 지시:
+  //    "테마에는 외국인이 생소하거나 즐기는 먹거리 상품이니 체인점도 넣게 해").
+  //
+  //   왜 예외를 두나: 프랜차이즈를 거르는 이유는 "이 앱이 따로 줄 정보가 없어서"다.
+  //   그런데 **K토스트 같은 테마는 '가게'가 아니라 '먹거리'를 보여 주는 칸**이다.
+  //   외국인에게는 이삭토스트·에그드랍이 바로 그 음식이고, 체인이라는 게 흠이 아니라
+  //   **어디서나 같은 걸 먹을 수 있다는 장점**이다. 그래서 이 테마에 걸리면 체인도 넣는다.
+  //
+  //   ⚠️ **BRANDS(호텔·백화점 건물)는 그대로 막는다** — 그건 '먹거리'가 아니라 건물이다.
+  //   ⚠️ 여기 넣는 테마는 **먹거리 상품 칸만** 골라야 한다. 일반 장르(치킨·카페…)를 넣으면
+  //      프랜차이즈 거르기가 통째로 무력해진다. 새 테마를 보탤 때 이 줄을 다시 읽을 것.
+  const chainOkTheme = CHAIN_OK_THEMES.some((k) => GENRE_RE[k] && GENRE_RE[k].test(`${leafCat(x.naverCategory)} ${x.name}`));
+  if (x.franchise && !chainOkTheme) { skipped.franchise++; continue; }
+  if (x.franchise) chainKept++;
   if (BRANDS.test(x.name)) { skipped.brand++; continue; }
   if (!x.regionOk || !VALID_REGIONS.has(x.region)) { skipped.noRegion++; continue; }
   if (known.has(norm(x.name))) { skipped.known++; continue; }
@@ -264,6 +281,7 @@ for (const x of cand) {
 
 console.log(`\n📋 ${CITY} 후보 ${cand.length}곳 중 **${picked.length}곳** 등록 대상`);
 console.log(`   건너뜀 — 프랜차이즈 ${skipped.franchise} · 브랜드/호텔 ${skipped.brand} · 이미등록 ${skipped.known}`);
+if (chainKept) console.log(`   🍞 테마(${CHAIN_OK_THEMES.join("·")})라서 **체인점인데도 받은 곳** ${chainKept}곳`);
 console.log(`            동네모름 ${skipped.noRegion} · 흔한이름 ${skipped.common} · 업종모름 ${skipped.noCuisine} · 장르안걸림 ${skipped.noGenre}`);
 
 const byCuisine = {};
