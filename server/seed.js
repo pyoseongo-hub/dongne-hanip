@@ -31358,7 +31358,7 @@ export const SEED_RESTAURANTS = [
     summaryJa: "Uman-dongのベーカリーハウス。ブログの言及が着実におすすめ。",
     summaryVi: "Một tiệm bánh ở Uman-dong. Được đề xuất vì thường xuyên được nhắc đến trên các blog.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 2062, grade: "green", region: "신풍동", category: "dessert", name: "미트테일", nameEn: "Miteuteil", nameJa: "Miteuteil", nameZh: "Miteuteil",
+  { id: 2062, grade: "red", region: "신풍동", category: "dessert", name: "미트테일", nameEn: "Miteuteil", nameJa: "Miteuteil", nameZh: "Miteuteil",
     cuisine: "카페", cuisineEn: "Cafe", cuisineJa: "Cafe", cuisineZh: "Cafe", image: "/img/miteuteil?e=☕",
     summary: "신풍동에 있는 카페 집. 블로그 언급이 꾸준해 추천.",
     summaryEn: "A cafe spot in Sinpung-dong. Recommended — it comes up steadily in Korean blogs.",
