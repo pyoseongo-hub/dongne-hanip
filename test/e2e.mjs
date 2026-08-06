@@ -314,6 +314,129 @@ async function main() {
     await page.setViewportSize(PHONE);
   });
 
+  /* ── 게임별 점수 규칙 ─────────────────────────────────── */
+
+  await step('게임을 고르면 목표 점수가 그 게임에 맞춰진다', async () => {
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(BASE + '#/lobby', { waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.click('[data-preset="uno"]');
+    if ((await page.getAttribute('[data-target="500"]', 'aria-pressed')) !== 'true')
+      throw new Error('우노를 골랐는데 목표가 500이 아님');
+    const hint = await page.locator('[data-preset-hint]').textContent();
+    if (!hint.includes('500')) throw new Error('안내가 다름: ' + hint);
+  });
+
+  await step('규칙 보기를 열면 그 게임의 점수 규칙이 나온다', async () => {
+    await page.click('text=📖 규칙 보기');
+    const rule = await page.locator('[data-rule]').textContent();
+    if (!rule.includes('20점') || !rule.includes('50점'))
+      throw new Error('우노 카드 점수가 안 보임: ' + rule);
+    await page.click('text=규칙 접기');
+  });
+
+  await step('규칙 글에 마크다운 기호가 그대로 찍히지 않는다', async () => {
+    // rule 은 그냥 글이라 **굵게** 같은 표시가 화면에 그대로 나온다.
+    for (const id of ['free', 'uno', 'rummikub', 'sixnimmt', 'halligalli', 'splendor', 'catan']) {
+      await page.click(`[data-preset="${id}"]`);
+      await page.click('text=📖 규칙 보기');
+      const rule = await page.locator('[data-rule]').textContent();
+      if (rule.includes('**') || rule.includes('__'))
+        throw new Error(`${id} 규칙에 마크다운 기호가 남음: ${rule}`);
+      await page.click('text=규칙 접기');
+    }
+  });
+
+  await step('낮은 점수가 이기는 게임은 미리 알려 준다', async () => {
+    await page.click('[data-preset="sixnimmt"]');
+    if (!(await page.locator('.lobby__lowwins').isVisible()))
+      throw new Error('젝스님트인데 경고가 없음');
+    if ((await page.getAttribute('[data-target="66"]', 'aria-pressed')) !== 'true')
+      throw new Error('목표가 66이 아님');
+  });
+
+  await step('숫자판 빠른 버튼이 그 게임 것으로 바뀐다', async () => {
+    await page.locator('[data-name-index="0"]').fill('서연');
+    await page.locator('[data-name-index="1"]').fill('민준');
+    await page.click('text=시작!');
+    await page.waitForSelector('.pcard');
+    await page.locator('.pcard[data-player="서연"] .pcard__score').click();
+    await page.waitForSelector('.pad__quick');
+    const quick = (await page.locator('.pad__quick').textContent()).replace(/\s/g, '');
+    if (!quick.includes('+1') || !quick.includes('+2') || !quick.includes('+3'))
+      throw new Error('젝스님트 소머리 버튼이 아님: ' + quick);
+    if (quick.includes('+100')) throw new Error('자유 모드 버튼이 그대로임: ' + quick);
+    await page.click('[aria-label="닫기"]');
+  });
+
+  await step('젝스님트는 점수가 낮은 사람이 이긴다', async () => {
+    // 서연 70점(66 넘김 = 판 끝), 민준 10점 → 민준이 우승이어야 한다
+    await page.locator('.pcard[data-player="민준"] .pcard__score').click();
+    await page.waitForSelector('.pad__grid');
+    await page.click('.pad__grid >> text="1"');
+    await page.click('.pad__grid >> text="0"');
+    await page.click('text=+10 넣기');
+
+    await page.locator('.pcard[data-player="서연"] .pcard__score').click();
+    await page.waitForSelector('.pad__grid');
+    await page.click('.pad__modes >> text=바로 설정');
+    await page.click('.pad__grid >> text="7"');
+    await page.click('.pad__grid >> text="0"');
+    await page.click('text=70점으로 정하기');
+
+    await page.waitForSelector('.result__winner', { timeout: 4000 });
+    const winner = await page.locator('.result__winner').textContent();
+    if (!winner.includes('민준')) throw new Error('낮은 점수가 이겨야 하는데 우승자가 ' + winner);
+    if (winner.includes('서연')) throw new Error('66을 넘긴 사람이 이겨 버림: ' + winner);
+    const why = await page.locator('.result__why').textContent();
+    if (!why.includes('낮아서')) throw new Error('이유 설명이 없음: ' + why);
+  });
+
+  await step('낮은 점수 게임도 1등이 맨 위에 온다', async () => {
+    const first = await page.locator('.rankrow').first().textContent();
+    if (!first.includes('민준')) throw new Error('1등 줄이 민준이 아님: ' + first);
+  });
+
+  await step('옛 저장 형식(v1)을 읽어도 기록이 안 사라진다', async () => {
+    // 게임 종류가 없던 시절의 기록을 그대로 넣어 본다.
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'gachi.v1',
+        JSON.stringify({
+          version: 1,
+          current: null,
+          friends: [],
+          settings: { sound: true, vibrate: true, keepAwake: true },
+          records: [
+            {
+              id: 'g_old',
+              code: '1234',
+              startedAt: 1750000000000,
+              endedAt: 1750000600000,
+              target: 30,
+              players: [
+                { id: 'p1', name: '옛서연', color: 0 },
+                { id: 'p2', name: '옛민준', color: 1 },
+              ],
+              rounds: 3,
+              ranking: [
+                { playerId: 'p1', name: '옛서연', score: 30, rank: 1 },
+                { playerId: 'p2', name: '옛민준', score: 12, rank: 2 },
+              ],
+            },
+          ],
+        })
+      );
+    });
+    await page.goto(BASE + '#/records', { waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });
+    const body = await page.locator('.screen').textContent();
+    if (!body.includes('옛서연')) throw new Error('옛 기록이 사라짐');
+    if (!body.includes('30')) throw new Error('옛 점수가 사라짐');
+    const ver = await page.evaluate(() => JSON.parse(localStorage.getItem('gachi.v1')).version);
+    if (ver !== 2) throw new Error('버전이 안 올라감: ' + ver);
+  });
+
   await browser.close();
 }
 

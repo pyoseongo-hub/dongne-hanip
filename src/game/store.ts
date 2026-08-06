@@ -2,14 +2,16 @@
 // 저장은 localStorage — 서버도 계정도 없다(1차는 한 폰 모드).
 
 import { toFinished } from './engine';
+import { DEFAULT_PRESET, findPreset } from './presets';
 import type { Friend, Game, Move, Persisted, Player, Settings } from './types';
 import { MAX_PLAYERS } from './types';
 
 const KEY = 'gachi.v1';
+const VERSION = 2;
 const MAX_RECORDS = 60;
 
 const emptyState = (): Persisted => ({
-  version: 1,
+  version: VERSION,
   current: null,
   records: [],
   friends: [],
@@ -24,19 +26,44 @@ const listeners = new Set<() => void>();
 function migrate(saved: Partial<Persisted>): Partial<Persisted> {
   // 저장 형식을 바꿀 때 옛 형식을 읽는 가지를 여기에 더한다.
   // 기록이 사용자 기기에만 있어서, 한 번 못 읽으면 그대로 사라진다.
-  return saved;
+  let out = saved;
+
+  // v1 → v2 : 게임 종류(preset)와 승패 방향(lowWins)이 생겼다.
+  // 옛 판은 전부 '자유'에 높은 점수 승이었다. 그대로 채워 넣으면 등수가 그대로 남는다.
+  if ((out.version ?? 1) < 2) {
+    out = {
+      ...out,
+      version: 2,
+      current: out.current
+        ? { ...out.current, preset: out.current.preset ?? 'free', lowWins: out.current.lowWins ?? false }
+        : out.current,
+      records: (out.records ?? []).map((r) => ({
+        ...r,
+        preset: r.preset ?? 'free',
+        lowWins: r.lowWins ?? false,
+      })),
+    };
+  }
+
+  return out;
 }
 
 export function load(): void {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const parsed = migrate(JSON.parse(raw) as Partial<Persisted>);
+      const saved = JSON.parse(raw) as Partial<Persisted>;
+      const before = saved.version ?? 1;
+      const parsed = migrate(saved);
       state = {
         ...emptyState(),
         ...parsed,
         settings: { ...emptyState().settings, ...(parsed.settings ?? {}) },
       };
+      // 옛 형식을 읽었으면 **곧바로** 새 형식으로 다시 써 둔다.
+      // 안 그러면 판을 한 번도 안 하고 앱을 끄면 옛 형식 그대로 남고,
+      // 나중에 옮기는 코드를 지우는 날 그 기록이 통째로 사라진다.
+      if (before < VERSION) save();
     }
   } catch (err) {
     console.error('저장된 기록을 읽지 못했습니다. 새로 시작합니다.', err);
@@ -88,13 +115,19 @@ export function normalizeName(name: string): string {
 
 /* ---------- 방 ---------- */
 
-export function createRoom(names: string[], target: number | null, code?: string): Game {
+export function createRoom(
+  names: string[],
+  target: number | null,
+  code?: string,
+  presetId: string = DEFAULT_PRESET.id
+): Game {
   const players: Player[] = names
     .map(normalizeName)
     .filter(Boolean)
     .slice(0, MAX_PLAYERS)
     .map((name, i) => ({ id: newId('p'), name, color: i }));
 
+  const preset = findPreset(presetId);
   const game: Game = {
     id: newId('g'),
     code: code ?? makeRoomCode(),
@@ -102,6 +135,8 @@ export function createRoom(names: string[], target: number | null, code?: string
     players,
     moves: [],
     target,
+    preset: preset.id,
+    lowWins: preset.lowWins,
   };
 
   commit({ ...state, current: game, friends: mergeFriends(state.friends, players.map((p) => p.name)) });
@@ -175,7 +210,12 @@ export function finishGame(): void {
 }
 
 /** 같은 사람·같은 목표로 한 판 더. 점수만 0부터 다시 시작한다. */
-export function playAgain(from: { players: Player[]; target: number | null }): Game {
+export function playAgain(from: {
+  players: Player[];
+  target: number | null;
+  preset?: string;
+  lowWins?: boolean;
+}): Game {
   const game: Game = {
     id: newId('g'),
     code: makeRoomCode(),
@@ -183,6 +223,8 @@ export function playAgain(from: { players: Player[]; target: number | null }): G
     players: from.players.map((p, i) => ({ ...p, id: newId('p'), color: i })),
     moves: [],
     target: from.target,
+    preset: from.preset ?? DEFAULT_PRESET.id,
+    lowWins: from.lowWins ?? false,
   };
   commit({ ...state, current: game });
   return game;
@@ -231,7 +273,9 @@ export function winCounts(): { name: string; games: number; wins: number; best: 
       const s = map.get(key) ?? { name: key, games: 0, wins: 0, best: 0 };
       s.games += 1;
       if (row.rank === 1) s.wins += 1;
-      s.best = Math.max(s.best, row.score);
+      // 최고점은 '높은 점수가 이기는' 판만 센다.
+      // 젝스님트 같은 벌점 게임의 점수를 섞으면 최고 기록이 뒤집힌다.
+      if (!rec.lowWins) s.best = Math.max(s.best, row.score);
       map.set(key, s);
     }
   }

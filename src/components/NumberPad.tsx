@@ -8,6 +8,8 @@ export type PadMode = 'add' | 'sub' | 'set';
 interface Props {
   playerName: string;
   currentScore: number;
+  /** 그 게임에서 자주 넣는 점수. 게임을 고르면 우노는 20·50, 젝스님트는 1·2·3·5가 된다 */
+  quick?: number[];
   onClose: () => void;
   onApply: (mode: PadMode, value: number) => void;
 }
@@ -16,7 +18,7 @@ const QUICK_DELTA = [5, 10, 50, 100];
 const QUICK_SET = [0, 10, 50, 100];
 
 /** 점수를 눌렀을 때 올라오는 숫자판. 더하기·빼기·바로 설정 세 가지. */
-export function NumberPad({ playerName, currentScore, onClose, onApply }: Props) {
+export function NumberPad({ playerName, currentScore, quick: quickProp, onClose, onApply }: Props) {
   const [mode, setMode] = useState<PadMode>('add');
   const [text, setText] = useState('');
 
@@ -37,7 +39,7 @@ export function NumberPad({ playerName, currentScore, onClose, onApply }: Props)
     onClose();
   };
 
-  const quick = mode === 'set' ? QUICK_SET : QUICK_DELTA;
+  const quick = mode === 'set' ? QUICK_SET : quickProp?.length ? quickProp : QUICK_DELTA;
   const sign = mode === 'sub' ? '−' : mode === 'add' ? '+' : '';
 
   return (

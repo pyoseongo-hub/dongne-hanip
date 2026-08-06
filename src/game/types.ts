@@ -31,6 +31,12 @@ export interface Game {
   moves: Move[];
   /** 목표 점수. null이면 끝없이 간다 */
   target: number | null;
+  /** 어떤 게임인가 (presets.ts의 id). 화면에 이름을 보여 주는 데 쓴다 */
+  preset: string;
+  /** 낮은 점수가 이기는 게임인가.
+   *  프리셋 id만 두면 나중에 프리셋을 고칠 때 지난 판의 우승자가 뒤집힌다.
+   *  그래서 판마다 값을 박아 둔다. */
+  lowWins: boolean;
 }
 
 export interface RankRow {
@@ -45,6 +51,8 @@ export interface FinishedGame {
   startedAt: number;
   endedAt: number;
   target: number | null;
+  preset: string;
+  lowWins: boolean;
   players: Player[];
   rounds: number;
   ranking: { playerId: string; name: string; score: number; rank: number }[];

@@ -5,6 +5,7 @@ import { feedback } from '../app/feedback';
 import * as store from '../game/store';
 import { useStore } from '../game/useStore';
 import { MAX_PLAYERS, PLAYER_COLORS } from '../game/types';
+import { DEFAULT_PRESET, PRESETS, findPreset } from '../game/presets';
 
 interface Props {
   go: (route: string) => void;
@@ -17,8 +18,20 @@ export function Lobby({ go }: Props) {
   const { friends } = useStore();
   const [code] = useState(() => store.makeRoomCode());
   const [names, setNames] = useState<string[]>(['', '']);
+  const [presetId, setPresetId] = useState<string>(DEFAULT_PRESET.id);
   const [target, setTarget] = useState<number | null>(null);
+  const [showRule, setShowRule] = useState(false);
   const [typed, setTyped] = useState('');
+
+  const preset = findPreset(presetId);
+
+  /** 게임을 고르면 그 게임의 목표 점수로 맞춰 준다. 그래도 직접 바꿀 수 있다. */
+  const pickGame = (id: string) => {
+    feedback('tap', 6);
+    setPresetId(id);
+    setTarget(findPreset(id).target);
+    setShowRule(false);
+  };
 
   const filled = names.map((n) => n.trim()).filter(Boolean);
   const suggestions = useMemo(
@@ -52,7 +65,7 @@ export function Lobby({ go }: Props) {
       return;
     }
     feedback('turn');
-    store.createRoom(filled, target, code);
+    store.createRoom(filled, target, code, presetId);
     go('#/board');
   };
 
@@ -72,6 +85,53 @@ export function Lobby({ go }: Props) {
           <p className="muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
             지금은 이 폰 하나로 적어요. 친구 폰 연결은 다음 판올림에서.
           </p>
+        </div>
+
+        <div className="panel">
+          <div className="label">무슨 게임 하나요?</div>
+          <div className="chips">
+            {PRESETS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                className="chip chip--game"
+                aria-pressed={presetId === g.id}
+                data-preset={g.id}
+                onClick={() => pickGame(g.id)}
+              >
+                {g.emoji} {g.name}
+              </button>
+            ))}
+          </div>
+
+          <p className="muted" style={{ margin: '10px 0 0' }} data-preset-hint>
+            {preset.hint}
+          </p>
+
+          {preset.lowWins && (
+            <p className="lobby__lowwins">⚠️ 점수가 낮은 사람이 이기는 게임이에요</p>
+          )}
+
+          <Button3D
+            size="sm"
+            variant="ghost"
+            block
+            aria-expanded={showRule}
+            onClick={() => {
+              feedback('tap', 6);
+              setShowRule((v) => !v);
+            }}
+          >
+            {showRule ? '규칙 접기' : '📖 규칙 보기'}
+          </Button3D>
+
+          {showRule && (
+            <div className="lobby__rule" data-rule>
+              {preset.rule.map((line, i) =>
+                line === '' ? <br key={i} /> : <p key={i}>{line}</p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="panel">
@@ -160,7 +220,10 @@ export function Lobby({ go }: Props) {
         <div className="panel">
           <div className="label">목표 점수</div>
           <div className="chips">
-            {TARGETS.map((t) => (
+            {(preset.target && !TARGETS.includes(preset.target)
+              ? [preset.target, ...TARGETS]
+              : TARGETS
+            ).map((t) => (
               <button
                 key={t}
                 type="button"
@@ -185,7 +248,11 @@ export function Lobby({ go }: Props) {
             </button>
           </div>
           <p className="muted" style={{ margin: '10px 0 0' }}>
-            {target ? `${target}점에 닿으면 결과 화면이 열려요.` : '목표 없이 계속 적어요.'}
+            {target
+              ? preset.lowWins
+                ? `누군가 ${target}점을 넘으면 판이 끝나고, 점수가 가장 낮은 사람이 이겨요.`
+                : `${target}점에 닿으면 결과 화면이 열려요.`
+              : '목표 없이 계속 적어요.'}
           </p>
         </div>
       </div>

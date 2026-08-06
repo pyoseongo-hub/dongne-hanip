@@ -7,6 +7,7 @@ import * as store from '../game/store';
 import { useStore } from '../game/useStore';
 import { ranking } from '../game/engine';
 import { PLAYER_COLORS } from '../game/types';
+import { findPreset } from '../game/presets';
 
 interface Props {
   go: (route: string) => void;
@@ -36,12 +37,15 @@ export function Result({ go }: Props) {
   const rows = ranking(current);
   const winners = rows.filter((r) => r.rank === 1);
 
+  const preset = findPreset(current.preset);
+
   const saveAnd = (after: () => void) => {
     const players = current.players;
     const target = current.target;
+    const { preset: presetId, lowWins } = current;
     store.finishGame();
     after();
-    return { players, target };
+    return { players, target, preset: presetId, lowWins };
   };
 
   return (
@@ -54,6 +58,9 @@ export function Result({ go }: Props) {
         <span className="result__winner-sub">
           {winners.length > 1 ? '공동 우승!' : '우승!'}
         </span>
+        {current.lowWins && (
+          <span className="result__why">{preset.emoji} {preset.name} — 점수가 가장 낮아서 이겼어요</span>
+        )}
       </div>
 
       <div className="screen__scroll">

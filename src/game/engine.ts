@@ -30,12 +30,13 @@ export function replay(game: Game): {
   return { scores, round, turnIndex };
 }
 
-/** 점수가 높은 사람이 이긴다. 동점은 등수를 나눠 갖는다(1,1,3). */
+/** 등수. 보통은 높은 점수가 이기지만, 젝스님트처럼 **낮은 점수가 이기는** 게임도 있다.
+ *  동점은 등수를 나눠 갖는다(1,1,3). */
 export function ranking(game: Game): RankRow[] {
   const { scores } = replay(game);
   const rows = game.players
     .map((player) => ({ player, score: scores[player.id] ?? 0 }))
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => (game.lowWins ? a.score - b.score : b.score - a.score));
 
   let rank = 0;
   let prev: number | null = null;
@@ -46,14 +47,21 @@ export function ranking(game: Game): RankRow[] {
   });
 }
 
+/** 왕관을 쓸 사람. 아직 아무도 점수를 안 냈으면 아무도 안 쓴다. */
 export function leaderIds(game: Game): string[] {
   const rows = ranking(game);
   const top = rows[0];
-  if (!top || top.score === 0) return []; // 다 0점이면 왕관은 아무도 안 쓴다
+  if (!top) return [];
+  // 다 0점이면(=아직 시작 안 함) 왕관 없음.
+  // 낮은 점수가 이기는 게임에서는 0점이 최고점이라 이 검사를 따로 한다.
+  if (rows.every((r) => r.score === 0)) return [];
   return rows.filter((r) => r.score === top.score).map((r) => r.player.id);
 }
 
-/** 목표 점수에 닿은 사람. 목표가 없으면 빈 배열. */
+/** 목표 점수에 닿아서 **판을 끝내게 만든** 사람. 목표가 없으면 빈 배열.
+ *
+ *  닿은 사람이 이긴다는 뜻이 아니다 — 젝스님트는 66에 닿은 사람이 지고
+ *  벌점이 가장 적은 사람이 이긴다. 누가 이기는지는 ranking()이 정한다. */
 export function reachedTarget(game: Game): string[] {
   if (!game.target) return [];
   const { scores } = replay(game);
@@ -85,6 +93,8 @@ export function toFinished(game: Game, endedAt: number): FinishedGame {
     startedAt: game.startedAt,
     endedAt,
     target: game.target,
+    preset: game.preset,
+    lowWins: game.lowWins,
     players: game.players,
     rounds: round,
     ranking: ranking(game).map((r) => ({

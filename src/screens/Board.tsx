@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button3D } from '../components/Button3D';
 import { PlayerCard } from '../components/PlayerCard';
 import { NumberPad } from '../components/NumberPad';
+import { findPreset } from '../game/presets';
 import type { PadMode } from '../components/NumberPad';
 import { HistorySheet } from '../components/HistorySheet';
 import { Dice } from '../components/Dice';
@@ -146,6 +147,7 @@ export function Board({ go }: Props) {
         <NumberPad
           playerName={padPlayer.name}
           currentScore={scores[padPlayer.id] ?? 0}
+          quick={findPreset(current.preset).quick}
           onClose={() => setPadFor(null)}
           onApply={applyPad}
         />

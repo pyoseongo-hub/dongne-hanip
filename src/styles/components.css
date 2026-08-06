@@ -669,3 +669,34 @@
     font-size: 28px;
   }
 }
+
+/* ── 대기실: 게임 고르기 ────────────────────────────────── */
+.chip--game { font-family: var(--font-title, inherit); }
+
+.lobby__lowwins {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 71, 87, 0.16);
+  color: #FF8A93;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lobby__rule {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.lobby__rule p { margin: 0; }
+.lobby__rule br { line-height: 0.6; }
+
+.result__why {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  color: var(--muted, #9FAAC9);
+}
