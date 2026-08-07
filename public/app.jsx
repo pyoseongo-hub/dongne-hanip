@@ -1046,7 +1046,18 @@ function blogTranslateGuide(lang) { return BLOG_TRANSLATE_GUIDE[lang] || BLOG_TR
 //   ⚠️ **남의 블로그 화면을 캡처해 쓰지 않는다** — 저작권 문제이고(CLAUDE.md '타사 사진 금지'),
 //      브라우저가 바뀌면 그림이 거짓말이 된다. 그래서 **직접 그린 SVG**로 모양만 흉내 낸다.
 //   ⚠️ 색은 전부 CSS 변수(COLORS)를 쓴다 — 다크 모드에서 그림만 하얗게 뜨면 안 된다.
-const RING = { fill: "none", stroke: COLORS.pink, strokeWidth: 2 };
+// 🚨 **함수여야 한다. 상수로 두면 앱 전체가 안 뜬다** (2026-08-06에 실제로 죽였다).
+//
+//    처음엔 `const RING = { stroke: COLORS.pink, … }`로 적었다. 문법도 멀쩡하고
+//    `node --check`도 통과하고 빌드도 성공한다. 그런데 **COLORS는 이 파일 3,441번째 줄**에
+//    있고 이 줄은 1,049번째다. const는 정의 전에 읽으면 그 자리에서 터진다(TDZ).
+//    이 줄은 **파일을 불러오는 순간** 실행되므로 → `Cannot access 'COLORS' before
+//    initialization` → 리액트가 시작도 못 하고 **화면이 하얗게 빈다.**
+//
+//    ⚠️ 어떤 검사로도 안 잡혔다: 문법 검사·빌드·감사 전부 통과했고, 앱을 열어야만 보인다.
+//       그래서 화면을 고친 뒤에는 **브라우저로 실제로 띄워 보는 것**이 유일한 확인이다.
+//    → 함수로 두면 COLORS를 **그림을 그릴 때**(= 모듈 평가가 끝난 뒤) 읽으므로 안전하다.
+const ring = () => ({ fill: "none", stroke: COLORS.pink, strokeWidth: 2 });
 
 /** ① 브라우저 위쪽 띠 — 오른쪽 끝 점 세 개에 빨간 동그라미 */
 function ArtThreeDots() {
@@ -1061,7 +1072,7 @@ function ArtThreeDots() {
       <circle cx="213" cy="15" r="1.9" fill={COLORS.ink} />
       <circle cx="213" cy="22" r="1.9" fill={COLORS.ink} />
       <circle cx="213" cy="29" r="1.9" fill={COLORS.ink} />
-      <ellipse cx="213" cy="22" rx="11" ry="15" {...RING} />
+      <ellipse cx="213" cy="22" rx="11" ry="15" {...ring()} />
     </svg>
   );
 }
@@ -1080,7 +1091,7 @@ function ArtMenuTranslate({ label }) {
       {/* 번역 줄 — 여기가 핵심이라 글자를 그대로 적는다 */}
       <rect x="74" y="79" width="11" height="11" rx="2.5" fill="none" stroke={COLORS.pink} />
       <text x="94" y="89" fontSize="10" fill={COLORS.ink} fontFamily="sans-serif" fontWeight="700">{label}</text>
-      <rect x="66" y="76" width="167" height="18" rx="9" {...RING} />
+      <rect x="66" y="76" width="167" height="18" rx="9" {...ring()} />
     </svg>
   );
 }
@@ -1108,7 +1119,7 @@ function ArtTranslateBar({ langWord, target }) {
       <text x="38" y="34" fontSize="8.5" fill={COLORS.gray} fontFamily="sans-serif">{langWord} → {target}</text>
       <circle cx="196" cy="23" r="8" fill="none" stroke={COLORS.gray} />
       <text x="191" y="27" fontSize="9" fill={COLORS.gray} fontFamily="sans-serif">⚙</text>
-      <circle cx="196" cy="23" r="13" {...RING} />
+      <circle cx="196" cy="23" r="13" {...ring()} />
     </svg>
   );
 }
