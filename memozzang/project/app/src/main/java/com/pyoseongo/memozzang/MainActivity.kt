@@ -1,6 +1,7 @@
-package com.example.memooverlay
+package com.pyoseongo.memozzang
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -38,6 +39,15 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
         }
+        // 화면 구성은 onResume 이 맡는다 — onCreate 뒤에 반드시 한 번 불리므로 여기서는 부르지 않는다.
+    }
+
+    /**
+     * 알림의 '고정 해제' 버튼이나 퀵 설정 타일로 상태를 바꾸고 돌아올 수 있다.
+     * 그때 화면의 켜짐/꺼짐 표시가 틀어지지 않도록 다시 그린다.
+     */
+    override fun onResume() {
+        super.onResume()
         buildUi()
     }
 
@@ -76,6 +86,66 @@ class MainActivity : AppCompatActivity() {
         card.addView(dot)
         card.addView(textCol)
         return card
+    }
+
+    /**
+     * "메모가 보이는 곳" 목록의 카드 한 장.
+     *
+     * [state] 가 있으면 오른쪽에 켜짐/꺼짐을 표시하는 카드(누를 수 있는 것),
+     * 없으면 안내만 하는 카드다.
+     */
+    private fun placeCard(
+        title: String,
+        hint: String,
+        state: TextView? = null,
+        onClick: (() -> Unit)? = null
+    ): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = roundBg(Color.parseColor("#1B212C"), 18, Color.parseColor("#262D3A"))
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+            onClick?.let { handler -> setOnClickListener { handler() } }
+        }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(TextView(this).apply {
+            text = title
+            textSize = 15.5f
+            setTextColor(Color.parseColor("#F2F4F8"))
+        })
+        col.addView(TextView(this).apply {
+            text = hint
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#7C8598"))
+            setPadding(0, dp(3), 0, 0)
+        })
+        card.addView(
+            col,
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        state?.let { card.addView(it) }
+        return card
+    }
+
+    /** 알림 권한(API 33+)이 있어야 알림 메모가 실제로 뜬다. */
+    private fun hasNotifPermission(): Boolean =
+        Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun styleStateChip(tv: TextView, on: Boolean) {
+        tv.text = Lang.s(this, if (on) "on" else "off")
+        tv.textSize = 13f
+        tv.typeface = Typeface.DEFAULT_BOLD
+        tv.setTextColor(
+            if (on) Color.parseColor("#141414") else Color.parseColor("#9AA3B5")
+        )
+        tv.background = roundBg(
+            if (on) Color.parseColor("#FFCB4D") else Color.TRANSPARENT,
+            20,
+            if (on) 0 else Color.parseColor("#333B4C")
+        )
+        tv.setPadding(dp(14), dp(6), dp(14), dp(6))
     }
 
     private fun buildUi() {
@@ -157,6 +227,43 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_HORIZONTAL
             topMargin = dp(10); bottomMargin = dp(26)
         })
+
+        // ---- v2: 메모가 보이는 곳 ----
+        // 오버레이 창은 잠금화면보다 아래에 그려져서 폰을 잠그면 안 보인다.
+        // 알림·위젯은 그 자리를 메우고, 둘 다 '다른 앱 위에 표시' 권한이 필요 없다.
+        root.addView(TextView(this).apply {
+            text = Lang.s(this@MainActivity, "more_places")
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#7C8598"))
+            letterSpacing = 0.08f
+            setPadding(dp(4), 0, 0, dp(10))
+        })
+
+        val pinChip = TextView(this)
+        styleStateChip(pinChip, MemoPin.isOn(this))
+        addCard(
+            placeCard(
+                Lang.s(this, "pin_label"),
+                Lang.s(this, "pin_hint"),
+                state = pinChip
+            ) {
+                val turningOn = !MemoPin.isOn(this)
+                if (turningOn && !hasNotifPermission()) {
+                    Toast.makeText(this, Lang.s(this, "notif_needed"), Toast.LENGTH_LONG).show()
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+                    return@placeCard
+                }
+                MemoPin.setOn(this, turningOn)
+                styleStateChip(pinChip, turningOn)
+            }
+        )
+        addCard(placeCard(Lang.s(this, "widget_label"), Lang.s(this, "widget_hint")))
+        addCard(placeCard(Lang.s(this, "tile_label"), Lang.s(this, "tile_hint")))
+
+        root.addView(View(this), LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(16)
+        ))
 
         val langCard = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL

@@ -1,21 +1,23 @@
-package com.example.memooverlay
+package com.pyoseongo.memozzang
 
 import android.app.AlertDialog
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
-import android.content.Context
+import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
+import android.service.quicksettings.TileService
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -25,19 +27,28 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import org.json.JSONArray
-import org.json.JSONObject
+import kotlin.math.abs
 
 class OverlayService : Service() {
+
+    companion object {
+        /** 퀵 설정 타일이 켜짐/꺼짐을 표시하려면 서비스가 떠 있는지 알아야 한다. */
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+    }
 
     private lateinit var wm: WindowManager
     private lateinit var memoLayer: FrameLayout
     private lateinit var ctrlButton: View
     private var editMode = true
-    private val memos = mutableListOf<MemoData>()
+    private val memos = mutableListOf<Memo>()
 
     private val RED = Color.parseColor("#E53935")
     private val GREEN = Color.parseColor("#43A047")
+
+    /** 손가락이 이만큼 움직이면 '탭'이 아니라 '끌기'로 본다. 기기 설정을 따른다. */
+    private val touchSlop: Int by lazy { ViewConfiguration.get(this).scaledTouchSlop }
 
     // 폰트 옵션: 키, 실제 Typeface 패밀리명
     private val fontOptions = listOf(
@@ -53,19 +64,9 @@ class OverlayService : Service() {
         return try {
             val family = fontOptions.find { it.first == key }?.second ?: "sans-serif"
             Typeface.create(family, Typeface.NORMAL) ?: Typeface.DEFAULT
-        } catch (e: Exception) { Typeface.DEFAULT }
-    }
-
-    data class MemoData(
-        var text: String,
-        var x: Int,
-        var y: Int,
-        var textSize: Float = 20f,
-        var textColor: Int = Color.parseColor("#FFEB3B"),
-        var bgAlpha: Int = 0,
-        var font: String = "sans-serif"
-    ) {
-        var view: TextView? = null
+        } catch (e: Exception) {
+            Typeface.DEFAULT
+        }
     }
 
     private fun layerParams(touchable: Boolean): WindowManager.LayoutParams {
@@ -79,9 +80,7 @@ class OverlayService : Service() {
         )
     }
 
-    private fun overlayType(): Int =
-        if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-        else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+    private fun overlayType(): Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -99,16 +98,33 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         startForeground(1, buildNotification())
+
+        // 권한이 없는 상태로 여기까지 오면(설정에서 방금 껐다든지) addView 가 예외를 던진다.
+        // 조용히 죽는 것보다 이유를 알려 주고 끝내는 편이 낫다.
+        if (!Settings.canDrawOverlays(this)) {
+            Toast.makeText(this, Lang.s(this, "need_permission"), Toast.LENGTH_LONG).show()
+            stopSelf()
+            return
+        }
+
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
 
         memoLayer = FrameLayout(this)
-        wm.addView(memoLayer, layerParams(touchable = true))
+        val attached = runCatching { wm.addView(memoLayer, layerParams(touchable = true)) }.isSuccess
+        if (!attached) {
+            Toast.makeText(this, Lang.s(this, "need_permission"), Toast.LENGTH_LONG).show()
+            stopSelf()
+            return
+        }
+
+        isRunning = true
+        refreshTile()
 
         addControlButton()
 
-        loadMemos()
+        memos.addAll(MemoStore.load(this))
         if (memos.isEmpty()) {
-            memos.add(MemoData(Lang.s(this, "first_memo"), dp(30), dp(160)))
+            memos.add(Memo(Lang.s(this, "first_memo"), dp(30), dp(160)))
         }
         memos.forEach { attachMemoView(it) }
 
@@ -116,6 +132,8 @@ class OverlayService : Service() {
         showEditBar()
         Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_LONG).show()
     }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
     private fun circleDrawable(color: Int): GradientDrawable =
         GradientDrawable().apply {
@@ -138,8 +156,12 @@ class OverlayService : Service() {
             x = dp(12); y = dp(90)
         }
 
-        var downX = 0f; var downY = 0f; var startX = 0; var startY = 0
-        var moved = false; var downTime = 0L
+        var downX = 0f
+        var downY = 0f
+        var startX = 0
+        var startY = 0
+        var moved = false
+        var downTime = 0L
         ctrlButton.setOnTouchListener { _, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
@@ -149,12 +171,13 @@ class OverlayService : Service() {
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    // gravity 가 END 라 x 는 오른쪽에서부터 잰다 — 부호가 반대다
                     val dx = downX - e.rawX
                     val dy = e.rawY - downY
-                    if (Math.abs(dx) > 15 || Math.abs(dy) > 15) moved = true
+                    if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
                     p.x = startX + dx.toInt()
                     p.y = startY + dy.toInt()
-                    wm.updateViewLayout(ctrlButton, p)
+                    runCatching { wm.updateViewLayout(ctrlButton, p) }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
@@ -172,9 +195,11 @@ class OverlayService : Service() {
 
     private fun toggleMode() {
         editMode = !editMode
-        wm.updateViewLayout(memoLayer, layerParams(touchable = editMode))
+        runCatching { wm.updateViewLayout(memoLayer, layerParams(touchable = editMode)) }
         ctrlButton.background = circleDrawable(if (editMode) RED else GREEN)
-        memoLayer.setBackgroundColor(if (editMode) Color.parseColor("#22000000") else Color.TRANSPARENT)
+        memoLayer.setBackgroundColor(
+            if (editMode) Color.parseColor("#22000000") else Color.TRANSPARENT
+        )
         if (editMode) {
             showEditBar()
             Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_SHORT).show()
@@ -186,6 +211,7 @@ class OverlayService : Service() {
     }
 
     private var editBar: LinearLayout? = null
+
     private fun showEditBar() {
         if (editBar != null) return
         val bar = LinearLayout(this).apply {
@@ -198,7 +224,7 @@ class OverlayService : Service() {
             text = Lang.s(this@OverlayService, "new_memo")
             textSize = 17f
             setOnClickListener {
-                val m = MemoData(
+                val m = Memo(
                     Lang.s(this@OverlayService, "new_memo_text"),
                     dp(40), dp(300)
                 )
@@ -220,7 +246,7 @@ class OverlayService : Service() {
         editBar = null
     }
 
-    private fun attachMemoView(m: MemoData) {
+    private fun attachMemoView(m: Memo) {
         val tv = TextView(this).apply {
             text = m.text
             textSize = m.textSize
@@ -237,24 +263,43 @@ class OverlayService : Service() {
         ).apply { leftMargin = m.x; topMargin = m.y }
         memoLayer.addView(tv, lp)
 
-        var dX = 0f; var dY = 0f; var moved = false
+        var downRawX = 0f
+        var downRawY = 0f
+        var startLeft = 0
+        var startTop = 0
+        var moved = false
+
         tv.setOnTouchListener { v, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    dX = e.rawX - lp.leftMargin
-                    dY = e.rawY - lp.topMargin
-                    moved = false; true
+                    downRawX = e.rawX; downRawY = e.rawY
+                    startLeft = lp.leftMargin; startTop = lp.topMargin
+                    moved = false
+                    true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    val nx = (e.rawX - dX).toInt()
-                    val ny = (e.rawY - dY).toInt()
-                    if (Math.abs(nx - m.x) > 10 || Math.abs(ny - m.y) > 10) moved = true
-                    lp.leftMargin = nx; lp.topMargin = ny
+                    val dx = e.rawX - downRawX
+                    val dy = e.rawY - downRawY
+                    // 반드시 '누른 지점'과 비교해야 한다.
+                    // v1 은 직전 프레임과 비교해서(m.x 를 매 프레임 덮어썼다),
+                    // 천천히 끌면 문턱을 한 번도 못 넘어 손을 뗄 때 편집창이 떴다.
+                    if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
+                    lp.leftMargin = startLeft + dx.toInt()
+                    lp.topMargin = startTop + dy.toInt()
                     v.layoutParams = lp
-                    m.x = nx; m.y = ny; true
+                    true
                 }
                 MotionEvent.ACTION_UP -> {
-                    if (!moved) editMemo(m)
+                    m.x = lp.leftMargin
+                    m.y = lp.topMargin
+                    // 옮긴 위치는 바로 저장한다.
+                    // v1 은 모드를 전환할 때만 저장해서, 옮기다 앱이 죽으면 위치가 되돌아갔다.
+                    if (moved) saveMemos() else editMemo(m)
+                    true
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    m.x = lp.leftMargin
+                    m.y = lp.topMargin
                     true
                 }
                 else -> false
@@ -263,7 +308,7 @@ class OverlayService : Service() {
     }
 
     // ---------- 메모 편집 (폰트 선택 + 실시간 미리보기) ----------
-    private fun editMemo(m: MemoData) {
+    private fun editMemo(m: Memo) {
         val origText = m.text
         val origSize = m.textSize
         val origAlpha = m.bgAlpha
@@ -339,6 +384,7 @@ class OverlayService : Service() {
                     sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
                     m.view?.textSize = newSize
                 }
+
                 override fun onStartTrackingTouch(s: SeekBar?) {}
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
@@ -357,6 +403,7 @@ class OverlayService : Service() {
                     alphaLabel.text = "${Lang.s(this@OverlayService, "bg_alpha")}: $v"
                     m.view?.background = memoBg(v)
                 }
+
                 override fun onStartTrackingTouch(s: SeekBar?) {}
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
@@ -399,55 +446,41 @@ class OverlayService : Service() {
         dialog.show()
     }
 
-    private fun saveMemos() {
-        val arr = JSONArray()
-        memos.forEach {
-            arr.put(JSONObject().apply {
-                put("text", it.text); put("x", it.x); put("y", it.y)
-                put("size", it.textSize.toDouble())
-                put("color", it.textColor); put("alpha", it.bgAlpha)
-                put("font", it.font)
-            })
-        }
-        getSharedPreferences("memos", Context.MODE_PRIVATE)
-            .edit().putString("data", arr.toString()).apply()
+    /** 저장하면 알림 메모와 홈 위젯도 같이 갱신된다 ([MemoStore.save] 안에서 처리). */
+    private fun saveMemos() = MemoStore.save(this, memos)
+
+    private fun buildNotification(): Notification {
+        val chId = "overlay"
+        val ch = NotificationChannel(
+            chId, Lang.s(this, "overlay_channel"), NotificationManager.IMPORTANCE_MIN
+        )
+        (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
+            .createNotificationChannel(ch)
+        return Notification.Builder(this, chId)
+            .setContentTitle(Lang.s(this, "app_title"))
+            .setContentText(Lang.s(this, "overlay_running"))
+            .setSmallIcon(R.drawable.ic_tile_memo)
+            .setOngoing(true)
+            .build()
     }
 
-    private fun loadMemos() {
-        val raw = getSharedPreferences("memos", Context.MODE_PRIVATE)
-            .getString("data", null) ?: return
-        val arr = JSONArray(raw)
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            memos.add(
-                MemoData(
-                    o.getString("text"), o.getInt("x"), o.getInt("y"),
-                    o.getDouble("size").toFloat(),
-                    o.getInt("color"), o.getInt("alpha"),
-                    if (o.has("font")) o.getString("font") else "sans-serif"
-                )
+    /** 퀵 설정 타일에 "상태가 바뀌었으니 다시 물어보라"고 알린다. */
+    private fun refreshTile() {
+        runCatching {
+            TileService.requestListeningState(
+                this, ComponentName(this, MemoTileService::class.java)
             )
         }
     }
 
-    private fun buildNotification(): Notification {
-        val chId = "overlay"
-        if (Build.VERSION.SDK_INT >= 26) {
-            val ch = NotificationChannel(chId, "MemoZzang", NotificationManager.IMPORTANCE_MIN)
-            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(ch)
-        }
-        val builder = if (Build.VERSION.SDK_INT >= 26)
-            Notification.Builder(this, chId) else @Suppress("DEPRECATION") Notification.Builder(this)
-        return builder
-            .setContentTitle(Lang.s(this, "app_title"))
-            .setSmallIcon(android.R.drawable.ic_menu_edit)
-            .build()
-    }
-
     override fun onDestroy() {
-        saveMemos()
-        runCatching { wm.removeView(memoLayer) }
-        runCatching { wm.removeView(ctrlButton) }
+        if (isRunning) {
+            saveMemos()
+            runCatching { wm.removeView(memoLayer) }
+            runCatching { wm.removeView(ctrlButton) }
+        }
+        isRunning = false
+        refreshTile()
         super.onDestroy()
     }
 

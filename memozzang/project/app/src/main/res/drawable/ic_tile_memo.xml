@@ -1,0 +1,30 @@
+<!--
+  퀵 설정 타일 / 알림 아이콘.
+  시스템이 알파 채널만 보고 색을 새로 입힌다. 그래서 '칠한 면 + 안쪽에 다른 색'으로는
+  줄이 보이지 않는다(전부 한 덩어리로 뭉개진다). 테두리는 선으로, 글줄은 면으로 그려서
+  그 사이가 투명하게 비도록 한다.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+
+    <!-- 모서리가 접힌 메모지 (테두리만) -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M5,3 L14,3 L19,8 L19,21 L5,21 Z" />
+
+    <!-- 접힌 귀퉁이 -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M14,3 L14,8 L19,8" />
+
+    <!-- 글줄 3개 -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M7.6,11.4 h8.8 v1.5 h-8.8 Z M7.6,14.6 h8.8 v1.5 h-8.8 Z M7.6,17.8 h5.4 v1.5 h-5.4 Z" />
+</vector>

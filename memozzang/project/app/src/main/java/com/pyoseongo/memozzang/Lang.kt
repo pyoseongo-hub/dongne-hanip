@@ -1,4 +1,4 @@
-package com.example.memooverlay
+package com.pyoseongo.memozzang
 
 import android.content.Context
 
@@ -214,6 +214,162 @@ object Lang {
             KO to "삭제", EN to "Delete", JA to "削除", ZH to "删除", ES to "Eliminar",
             FR to "Supprimer", DE to "Löschen", RU to "Удалить", PT to "Excluir",
             VI to "Xóa", TH to "ลบ", ID to "Hapus", HI to "हटाएं", AR to "حذف"
+        ),
+
+        // ---------- v2: 메모가 보이는 자리가 셋으로 늘었다 ----------
+        "no_memo" to mapOf(
+            KO to "메모 없음", EN to "No memos", JA to "メモなし", ZH to "暂无便签",
+            ES to "Sin notas", FR to "Aucun mémo", DE to "Keine Notizen",
+            RU to "Нет заметок", PT to "Sem notas", VI to "Chưa có ghi chú",
+            TH to "ไม่มีบันทึก", ID to "Tidak ada catatan", HI to "कोई मेमो नहीं",
+            AR to "لا توجد مذكرات"
+        ),
+        "more_places" to mapOf(
+            KO to "메모가 보이는 곳", EN to "Where memos show up", JA to "メモが表示される場所",
+            ZH to "便签显示的位置", ES to "Dónde aparecen las notas",
+            FR to "Où les mémos apparaissent", DE to "Wo Notizen erscheinen",
+            RU to "Где видны заметки", PT to "Onde as notas aparecem",
+            VI to "Nơi hiển thị ghi chú", TH to "ที่ที่บันทึกจะแสดง",
+            ID to "Tempat catatan muncul", HI to "मेमो कहाँ दिखते हैं",
+            AR to "أين تظهر المذكرات"
+        ),
+        "pin_label" to mapOf(
+            KO to "알림에 고정", EN to "Pin to notifications", JA to "通知に固定",
+            ZH to "固定到通知栏", ES to "Fijar en notificaciones",
+            FR to "Épingler aux notifications", DE to "An Benachrichtigungen anheften",
+            RU to "Закрепить в уведомлениях", PT to "Fixar nas notificações",
+            VI to "Ghim vào thông báo", TH to "ปักหมุดในการแจ้งเตือน",
+            ID to "Sematkan di notifikasi", HI to "सूचनाओं में पिन करें",
+            AR to "تثبيت في الإشعارات"
+        ),
+        "pin_hint" to mapOf(
+            KO to "잠금화면에서도 보입니다 · 권한 필요 없음",
+            EN to "Visible on the lock screen · No permission needed",
+            JA to "ロック画面にも表示 · 権限不要",
+            ZH to "锁屏也能看到 · 无需权限",
+            ES to "Visible en la pantalla de bloqueo · Sin permisos",
+            FR to "Visible sur l'écran de verrouillage · Aucune autorisation",
+            DE to "Auch auf dem Sperrbildschirm · Keine Berechtigung nötig",
+            RU to "Видно на экране блокировки · Без разрешений",
+            PT to "Visível na tela de bloqueio · Sem permissão",
+            VI to "Hiện trên màn hình khóa · Không cần quyền",
+            TH to "เห็นได้บนหน้าจอล็อก · ไม่ต้องขอสิทธิ์",
+            ID to "Terlihat di layar kunci · Tanpa izin",
+            HI to "लॉक स्क्रीन पर दिखता है · अनुमति नहीं चाहिए",
+            AR to "يظهر على شاشة القفل · بدون أذونات"
+        ),
+        "widget_label" to mapOf(
+            KO to "홈 화면 위젯", EN to "Home screen widget", JA to "ホーム画面ウィジェット",
+            ZH to "主屏幕小组件", ES to "Widget de inicio", FR to "Widget d'accueil",
+            DE to "Startbildschirm-Widget", RU to "Виджет на экране",
+            PT to "Widget da tela inicial", VI to "Tiện ích màn hình chính",
+            TH to "วิดเจ็ตหน้าจอหลัก", ID to "Widget layar utama",
+            HI to "होम स्क्रीन विजेट", AR to "أداة الشاشة الرئيسية"
+        ),
+        "widget_hint" to mapOf(
+            KO to "홈 화면을 길게 눌러 위젯을 추가하세요",
+            EN to "Long-press your home screen to add the widget",
+            JA to "ホーム画面を長押しでウィジェット追加",
+            ZH to "长按主屏幕添加小组件",
+            ES to "Mantén pulsada la pantalla de inicio para añadir el widget",
+            FR to "Appui long sur l'écran d'accueil pour ajouter le widget",
+            DE to "Startbildschirm lange drücken, um das Widget hinzuzufügen",
+            RU to "Удерживайте главный экран, чтобы добавить виджет",
+            PT to "Toque e segure a tela inicial para adicionar o widget",
+            VI to "Nhấn giữ màn hình chính để thêm tiện ích",
+            TH to "กดหน้าจอหลักค้างไว้เพื่อเพิ่มวิดเจ็ต",
+            ID to "Tekan lama layar utama untuk menambah widget",
+            HI to "विजेट जोड़ने के लिए होम स्क्रीन देर तक दबाएं",
+            AR to "اضغط مطولاً على الشاشة الرئيسية لإضافة الأداة"
+        ),
+        "tile_label" to mapOf(
+            KO to "퀵 설정 타일", EN to "Quick settings tile", JA to "クイック設定タイル",
+            ZH to "快捷设置磁贴", ES to "Mosaico de ajustes rápidos",
+            FR to "Tuile de réglages rapides", DE to "Schnelleinstellungs-Kachel",
+            RU to "Плитка быстрых настроек", PT to "Bloco de configurações rápidas",
+            VI to "Ô cài đặt nhanh", TH to "ไทล์การตั้งค่าด่วน",
+            ID to "Tile setelan cepat", HI to "क्विक सेटिंग्स टाइल",
+            AR to "مربع الإعدادات السريعة"
+        ),
+        "tile_hint" to mapOf(
+            KO to "알림창을 내려 타일 편집에서 추가하세요",
+            EN to "Pull down the shade and add the tile in edit mode",
+            JA to "通知パネルを開きタイル編集から追加",
+            ZH to "下拉通知栏，在编辑磁贴中添加",
+            ES to "Despliega el panel y añade el mosaico en editar",
+            FR to "Ouvrez le volet et ajoutez la tuile en mode édition",
+            DE to "Benachrichtigungsleiste öffnen und Kachel hinzufügen",
+            RU to "Откройте шторку и добавьте плитку в режиме правки",
+            PT to "Abra o painel e adicione o bloco na edição",
+            VI to "Kéo bảng thông báo và thêm ô trong chế độ sửa",
+            TH to "เลื่อนแถบแจ้งเตือนลงแล้วเพิ่มไทล์ในโหมดแก้ไข",
+            ID to "Tarik panel notifikasi dan tambahkan tile di mode edit",
+            HI to "नोटिफिकेशन शेड खोलें और एडिट में टाइल जोड़ें",
+            AR to "اسحب لوحة الإشعارات وأضف المربع من وضع التحرير"
+        ),
+        "on" to mapOf(
+            KO to "켜짐", EN to "On", JA to "オン", ZH to "已开启", ES to "Activado",
+            FR to "Activé", DE to "An", RU to "Вкл", PT to "Ligado", VI to "Bật",
+            TH to "เปิด", ID to "Aktif", HI to "चालू", AR to "مفعّل"
+        ),
+        "off" to mapOf(
+            KO to "꺼짐", EN to "Off", JA to "オフ", ZH to "已关闭", ES to "Desactivado",
+            FR to "Désactivé", DE to "Aus", RU to "Выкл", PT to "Desligado", VI to "Tắt",
+            TH to "ปิด", ID to "Nonaktif", HI to "बंद", AR to "معطّل"
+        ),
+        "unpin" to mapOf(
+            KO to "고정 해제", EN to "Unpin", JA to "解除", ZH to "取消固定",
+            ES to "Quitar", FR to "Détacher", DE to "Lösen", RU to "Открепить",
+            PT to "Desafixar", VI to "Bỏ ghim", TH to "เลิกปักหมุด", ID to "Lepas",
+            HI to "हटाएं", AR to "إلغاء التثبيت"
+        ),
+        "notif_needed" to mapOf(
+            KO to "알림 권한을 허용해 주세요", EN to "Please allow notifications",
+            JA to "通知の許可が必要です", ZH to "请允许通知权限",
+            ES to "Permite las notificaciones", FR to "Autorisez les notifications",
+            DE to "Bitte Benachrichtigungen erlauben", RU to "Разрешите уведомления",
+            PT to "Permita as notificações", VI to "Vui lòng cho phép thông báo",
+            TH to "โปรดอนุญาตการแจ้งเตือน", ID to "Izinkan notifikasi",
+            HI to "कृपया सूचनाओं की अनुमति दें", AR to "يرجى السماح بالإشعارات"
+        ),
+        "pin_channel" to mapOf(
+            KO to "알림 메모", EN to "Pinned memo", JA to "メモ通知", ZH to "便签通知",
+            ES to "Nota fijada", FR to "Mémo épinglé", DE to "Angeheftete Notiz",
+            RU to "Закреплённая заметка", PT to "Nota fixada", VI to "Ghi chú đã ghim",
+            TH to "บันทึกที่ปักหมุด", ID to "Catatan tersemat", HI to "पिन किया मेमो",
+            AR to "مذكرة مثبتة"
+        ),
+        "pin_channel_desc" to mapOf(
+            KO to "잠금화면에도 보이는 메모 알림",
+            EN to "Memo notification, also visible on the lock screen",
+            JA to "ロック画面にも表示されるメモ通知",
+            ZH to "锁屏也可见的便签通知",
+            ES to "Notificación de nota, visible en la pantalla de bloqueo",
+            FR to "Notification de mémo, visible sur l'écran de verrouillage",
+            DE to "Notiz-Benachrichtigung, auch auf dem Sperrbildschirm sichtbar",
+            RU to "Уведомление с заметкой, видно на экране блокировки",
+            PT to "Notificação de nota, visível na tela de bloqueio",
+            VI to "Thông báo ghi chú, hiện cả trên màn hình khóa",
+            TH to "การแจ้งเตือนบันทึก แสดงบนหน้าจอล็อกด้วย",
+            ID to "Notifikasi catatan, terlihat juga di layar kunci",
+            HI to "मेमो सूचना, लॉक स्क्रीन पर भी दिखती है",
+            AR to "إشعار المذكرة، يظهر أيضاً على شاشة القفل"
+        ),
+        "overlay_channel" to mapOf(
+            KO to "오버레이 실행 중", EN to "Overlay running", JA to "オーバーレイ実行中",
+            ZH to "悬浮便签运行中", ES to "Superposición activa", FR to "Superposition active",
+            DE to "Overlay aktiv", RU to "Оверлей активен", PT to "Sobreposição ativa",
+            VI to "Lớp phủ đang chạy", TH to "โอเวอร์เลย์กำลังทำงาน",
+            ID to "Overlay berjalan", HI to "ओवरले चल रहा है", AR to "التراكب قيد التشغيل"
+        ),
+        "overlay_running" to mapOf(
+            KO to "화면에 메모를 띄우고 있습니다", EN to "Showing memos on your screen",
+            JA to "画面にメモを表示しています", ZH to "正在屏幕上显示便签",
+            ES to "Mostrando notas en pantalla", FR to "Mémos affichés à l'écran",
+            DE to "Notizen werden angezeigt", RU to "Заметки показаны на экране",
+            PT to "Mostrando notas na tela", VI to "Đang hiển thị ghi chú trên màn hình",
+            TH to "กำลังแสดงบันทึกบนหน้าจอ", ID to "Menampilkan catatan di layar",
+            HI to "स्क्रीन पर मेमो दिख रहे हैं", AR to "عرض المذكرات على الشاشة"
         )
     )
 
