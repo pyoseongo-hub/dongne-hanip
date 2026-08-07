@@ -363,6 +363,14 @@ object Lang {
             TH to "สีตัวอักษร", ID to "Warna teks", HI to "अक्षर का रंग",
             AR to "لون النص"
         ),
+        "custom_color" to mapOf(
+            KO to "색 직접 맞추기", EN to "Pick any color", JA to "色を細かく調整",
+            ZH to "自定义颜色", ES to "Elegir cualquier color", FR to "Choisir une couleur",
+            DE to "Beliebige Farbe wählen", RU to "Выбрать любой цвет",
+            PT to "Escolher qualquer cor", VI to "Chọn màu tùy ý",
+            TH to "เลือกสีเอง", ID to "Pilih warna sendiri",
+            HI to "कोई भी रंग चुनें", AR to "اختر أي لون"
+        ),
         "outline" to mapOf(
             KO to "글자 테두리 (배경이 밝아도 보이게)",
             EN to "Text outline (readable on any background)",

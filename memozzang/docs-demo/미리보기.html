@@ -1,0 +1,779 @@
+<title>메모짱 — 동작 미리보기</title>
+<style>
+  /* ── 토큰: 밝은 화면이 기본, 어두운 화면은 아래에서 값만 갈아 끼운다 ───────── */
+  :root {
+    --ground:      #EDEFF3;
+    --surface:     #FFFFFF;
+    --surface-2:   #F5F6F9;
+    --hairline:    #D7DCE5;
+    --ink:         #171B23;
+    --ink-muted:   #5B6577;
+    --ink-faint:   #8A93A3;
+    --accent:      #FFCB4D;   /* 앱 아이콘의 포스트잇 노랑 */
+    --accent-ink:  #3A2E00;
+    --edit:        #E53935;   /* 앱의 편집 모드 빨강 */
+    --pass:        #2E7D32;   /* 앱의 활성화 모드 초록 */
+    --shadow:      0 1px 2px rgba(23,27,35,.06), 0 8px 24px rgba(23,27,35,.08);
+    --radius:      14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:    #0E1219;
+      --surface:   #1B212C;
+      --surface-2: #161B24;
+      --hairline:  #2A3242;
+      --ink:       #F2F4F8;
+      --ink-muted: #9AA3B5;
+      --ink-faint: #6C7689;
+      --accent:    #FFCB4D;
+      --accent-ink:#2A2000;
+      --edit:      #FF5A54;
+      --pass:      #4CAF50;
+      --shadow:    0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:    #0E1219;
+    --surface:   #1B212C;
+    --surface-2: #161B24;
+    --hairline:  #2A3242;
+    --ink:       #F2F4F8;
+    --ink-muted: #9AA3B5;
+    --ink-faint: #6C7689;
+    --accent:    #FFCB4D;
+    --accent-ink:#2A2000;
+    --edit:      #FF5A54;
+    --pass:      #4CAF50;
+    --shadow:    0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+                 "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 72px; }
+
+  /* ── 머리말 ──────────────────────────────────────────────────────── */
+  header { margin-bottom: 26px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 700; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--ink-faint); margin: 0 0 8px;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(27px, 6.2vw, 40px);
+    font-weight: 800; letter-spacing: -.025em; line-height: 1.15;
+    text-wrap: balance;
+  }
+  .thesis {
+    margin: 0; max-width: 62ch; color: var(--ink-muted); font-size: 16.5px;
+  }
+  .thesis b { color: var(--ink); font-weight: 700; }
+
+  .caveat {
+    margin-top: 18px; padding: 13px 15px;
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px; font-size: 14px; color: var(--ink-muted);
+  }
+  .caveat b { color: var(--ink); }
+
+  /* ── 2단: 화면 + 조작 ────────────────────────────────────────────── */
+  .cols { display: grid; grid-template-columns: 1fr; gap: 22px; margin-top: 26px; }
+  @media (min-width: 900px) {
+    .cols { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; }
+    .stage-col { position: sticky; top: 20px; }
+  }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .panel + .panel { margin-top: 18px; }
+  .panel-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 14px 16px 0;
+  }
+  .panel-title { font-size: 13px; font-weight: 700; letter-spacing: .06em;
+                 text-transform: uppercase; color: var(--ink-faint); margin: 0; }
+  .panel-body { padding: 14px 16px 18px; }
+
+  /* ── 배경 앱 고르기 ──────────────────────────────────────────────── */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 12px 0; }
+  .tab {
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 7px 13px; border-radius: 99px; cursor: pointer;
+    background: var(--surface-2); color: var(--ink-muted);
+    border: 1px solid var(--hairline);
+  }
+  .tab[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink);
+                              border-color: transparent; }
+  .tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ── 화면 ───────────────────────────────────────────────────────── */
+  .screen-frame { padding: 12px; }
+  .screen {
+    position: relative; overflow: hidden;
+    aspect-ratio: 9 / 16; max-height: 66vh; margin: 0 auto; width: 100%;
+    border-radius: 20px; border: 1px solid var(--hairline);
+    background: #fff; touch-action: none; user-select: none;
+  }
+  @media (min-width: 900px) { .screen { max-height: none; } }
+
+  /* 아래에서 돌아가는 '진짜 앱' 흉내 */
+  .under { position: absolute; inset: 0; padding: 18px 16px; overflow: hidden; }
+  .under h4 { margin: 0 0 6px; font-size: 17px; }
+  .under p  { margin: 0 0 12px; font-size: 13.5px; line-height: 1.6; }
+  .hit {
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    padding: 9px 15px; border-radius: 10px; border: 1px solid transparent;
+    transition: transform .12s ease, filter .12s ease;
+  }
+  .hit:active { transform: scale(.96); }
+  .hit.flash { animation: flash .45s ease; }
+  @keyframes flash { 0%,100% { filter: none; } 35% { filter: brightness(1.45); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hit, .hit.flash { transition: none; animation: none; }
+  }
+
+  .under-light { background: #FFFFFF; color: #1A1A1A; }
+  .under-light .hit { background: #1A73E8; color: #fff; }
+  .under-dark  { background: #0D1015; color: #E8EAF0; }
+  .under-dark .hit { background: #2C333F; color: #E8EAF0; }
+  .under-photo {
+    background:
+      radial-gradient(120% 90% at 12% 8%,  #FFD86B 0%, transparent 55%),
+      radial-gradient(110% 80% at 88% 18%, #FF7B6B 0%, transparent 52%),
+      radial-gradient(120% 95% at 25% 92%, #3E7BFA 0%, transparent 58%),
+      radial-gradient(130% 100% at 85% 80%, #16C79A 0%, transparent 60%),
+      #24304A;
+    color: #fff;
+  }
+  .under-photo .hit { background: rgba(255,255,255,.22); color: #fff;
+                      border-color: rgba(255,255,255,.4); }
+  .under-home {
+    background: linear-gradient(165deg, #2B3550 0%, #1B2334 55%, #141A28 100%);
+    color: #fff;
+  }
+  .icon-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px;
+               margin-top: 8px; }
+  .app-icon {
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    background: none; border: 0; padding: 0; cursor: pointer; font: inherit;
+    color: rgba(255,255,255,.88);
+  }
+  .app-icon i {
+    width: 46px; height: 46px; border-radius: 13px; display: block;
+    box-shadow: 0 3px 8px rgba(0,0,0,.3);
+  }
+  .app-icon span { font-size: 10.5px; }
+  .app-icon:active i { transform: scale(.93); }
+
+  /* 메모 레이어 — 앱의 memoLayer 와 같은 자리 */
+  .memo-layer { position: absolute; inset: 0; }
+  .memo-layer[data-mode="edit"] { background: rgba(0,0,0,.13); }
+  .memo-layer[data-mode="pass"] { background: transparent; pointer-events: none; }
+
+  .memo {
+    position: absolute; cursor: grab; padding: 8px 10px; border-radius: 10px;
+    white-space: pre-wrap; max-width: 82%; word-break: break-word;
+    font-size: 20px; line-height: 1.35;
+  }
+  .memo.sel { outline: 2px dashed rgba(255,203,77,.9); outline-offset: 3px; }
+  .memo-layer[data-mode="pass"] .memo { cursor: default; }
+
+  /* 모드 원 — 앱의 ctrlButton */
+  .circle {
+    position: absolute; top: 14px; right: 12px; width: 52px; height: 52px;
+    border-radius: 50%; border: 3px solid #fff; cursor: pointer; padding: 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,.35); transition: background-color .18s ease;
+    z-index: 5;
+  }
+  .circle:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  .mode-line {
+    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    padding: 12px 16px 0; font-size: 14px; color: var(--ink-muted);
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .mode-line b { color: var(--ink); }
+
+  /* 증거 줄 */
+  .proof {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 12px 12px 14px; padding: 11px 14px; border-radius: 11px;
+    background: var(--surface-2); border: 1px solid var(--hairline);
+    font-size: 13.5px; color: var(--ink-muted);
+  }
+  .proof strong {
+    font-variant-numeric: tabular-nums; font-size: 19px; color: var(--ink);
+    display: block; line-height: 1.2;
+  }
+  .ghost {
+    font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    padding: 6px 11px; border-radius: 8px; background: transparent;
+    border: 1px solid var(--hairline); color: var(--ink-muted); flex: none;
+  }
+  .ghost:hover { color: var(--ink); }
+
+  /* ── 조작부 ──────────────────────────────────────────────────────── */
+  .field { margin-bottom: 17px; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label, .field-label {
+    display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px;
+    color: var(--ink-muted);
+  }
+  .field-label .val {
+    float: right; font-weight: 600; color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  textarea, input[type="range"], select { width: 100%; font: inherit; }
+  textarea {
+    padding: 10px 12px; border-radius: 10px; resize: vertical; min-height: 76px;
+    background: var(--surface-2); color: var(--ink);
+    border: 1px solid var(--hairline); font-size: 15px; line-height: 1.5;
+  }
+  textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent);
+                                                 outline-offset: 1px; }
+  input[type="range"] { accent-color: var(--accent); height: 26px; }
+  select {
+    padding: 9px 11px; border-radius: 10px; background: var(--surface-2);
+    color: var(--ink); border: 1px solid var(--hairline); font-size: 15px;
+  }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .sw {
+    width: 34px; height: 34px; border-radius: 50%; cursor: pointer; padding: 0;
+    border: 1px solid #EEE;
+  }
+  .sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
+  .sw:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  input[type="color"] {
+    width: 46px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer;
+    background: none; border: 1px solid var(--hairline);
+  }
+
+  .btnrow { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 4px; }
+  .btn {
+    font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    padding: 9px 15px; border-radius: 10px; border: 1px solid transparent;
+    background: var(--accent); color: var(--accent-ink);
+  }
+  .btn.sec { background: var(--surface-2); color: var(--ink);
+             border-color: var(--hairline); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ── 알림 / 위젯 미리보기 ────────────────────────────────────────── */
+  .previews { display: grid; grid-template-columns: 1fr; gap: 13px; }
+  @media (min-width: 560px) { .previews { grid-template-columns: 1fr 1fr; } }
+  .mini-label { font-size: 12px; font-weight: 700; color: var(--ink-faint);
+                margin: 0 0 7px; letter-spacing: .04em; }
+  .lock {
+    background: linear-gradient(160deg, #223049, #101623);
+    border-radius: 13px; padding: 13px; color: #fff;
+  }
+  .lock-time { font-size: 27px; font-weight: 300; letter-spacing: -.01em;
+               margin-bottom: 9px; font-variant-numeric: tabular-nums; }
+  .noti {
+    background: rgba(255,255,255,.13); border-radius: 11px; padding: 10px 12px;
+    backdrop-filter: blur(6px);
+  }
+  .noti-head { font-size: 11px; opacity: .72; margin-bottom: 3px; }
+  .noti-body { font-size: 13.5px; white-space: pre-wrap; line-height: 1.45; }
+  .widget {
+    background: rgba(27,33,44,.92); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 18px; padding: 14px; color: #F2F4F8; min-height: 108px;
+  }
+  .widget-title { font-size: 11px; font-weight: 700; color: #7C8598;
+                  margin-bottom: 6px; }
+  .widget-body { font-size: 15px; white-space: pre-wrap; line-height: 1.5; }
+
+  footer {
+    margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--hairline);
+    font-size: 13.5px; color: var(--ink-muted);
+  }
+  footer h3 { font-size: 14px; margin: 0 0 9px; color: var(--ink); }
+  footer ul { margin: 0; padding-left: 19px; }
+  footer li { margin-bottom: 5px; }
+  footer b { color: var(--ink); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: .88em; background: var(--surface-2); padding: 1px 5px;
+    border-radius: 5px; border: 1px solid var(--hairline);
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">메모짱 v2 · 동작 미리보기</p>
+    <h1>가리지 않는 메모, 정말 그런지 눌러 보세요</h1>
+    <p class="thesis">
+      메모의 <b>글자만 남기고 나머지는 투명</b>하게 두고, 활성화 모드에서는
+      <b>터치가 그대로 아래 앱으로 통과</b>합니다. 아래 화면에서 배경 앱을 바꿔 가며
+      글자가 읽히는지, 아래 앱이 정상으로 눌리는지 직접 확인해 보세요.
+    </p>
+    <div class="caveat">
+      <b>이건 앱이 아니라 동작을 흉내 낸 웹 페이지입니다.</b>
+      색·테두리·투명도 계산식과 터치 통과 방식은 실제 코드와 같게 맞췄지만,
+      이 페이지가 잘 돈다고 해서 안드로이드 코드가 컴파일된다는 뜻은 아닙니다.
+      글꼴은 브라우저에 있는 것으로 대신 보여 줍니다.
+    </div>
+  </header>
+
+  <div class="cols">
+    <!-- ─────────── 화면 ─────────── -->
+    <div class="stage-col">
+      <section class="panel">
+        <div class="tabs" role="group" aria-label="배경 앱 고르기">
+          <button class="tab" data-bg="light" aria-pressed="true">흰 배경 앱</button>
+          <button class="tab" data-bg="dark"  aria-pressed="false">어두운 앱</button>
+          <button class="tab" data-bg="photo" aria-pressed="false">사진</button>
+          <button class="tab" data-bg="home"  aria-pressed="false">홈 화면</button>
+        </div>
+
+        <div class="mode-line">
+          <span class="dot" id="modeDot"></span>
+          <span id="modeText"></span>
+        </div>
+
+        <div class="screen-frame">
+          <div class="screen" id="screen">
+            <div class="under" id="under"></div>
+            <div class="memo-layer" id="layer" data-mode="edit"></div>
+            <button class="circle" id="circle" aria-label="모드 바꾸기"></button>
+          </div>
+        </div>
+
+        <div class="proof">
+          <div>
+            아래 앱이 반응한 횟수
+            <strong id="hitCount">0</strong>
+          </div>
+          <button class="ghost" id="resetHits">0으로</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ─────────── 조작 ─────────── -->
+    <div>
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title">메모 꾸미기</h2></div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="memoText">메모 내용</label>
+            <textarea id="memoText" spellcheck="false"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field-label">글자 색</span>
+            <div class="swatches" id="swatches">
+              <input type="color" id="colorPick" aria-label="색 직접 고르기">
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="outlineLbl">
+              글자 테두리 <span class="val" id="outlineVal"></span>
+            </span>
+            <input type="range" id="outline" min="0" max="14" aria-labelledby="outlineLbl">
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="sizeLbl">
+              글자 크기 <span class="val" id="sizeVal"></span>
+            </span>
+            <input type="range" id="size" min="10" max="70" aria-labelledby="sizeLbl">
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="alphaLbl">
+              배경 진하기 <span class="val" id="alphaVal"></span>
+            </span>
+            <input type="range" id="alpha" min="0" max="200" aria-labelledby="alphaLbl">
+          </div>
+
+          <div class="field">
+            <label for="font">글꼴</label>
+            <select id="font"></select>
+          </div>
+
+          <div class="btnrow">
+            <button class="btn" id="addMemo">메모 추가</button>
+            <button class="btn sec" id="delMemo">이 메모 지우기</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title">같은 메모가 다른 자리에서는</h2></div>
+        <div class="panel-body">
+          <div class="previews">
+            <div>
+              <p class="mini-label">잠금화면 알림</p>
+              <div class="lock">
+                <div class="lock-time">9:41</div>
+                <div class="noti">
+                  <div class="noti-head">메모짱</div>
+                  <div class="noti-body" id="notiBody"></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <p class="mini-label">홈 화면 위젯</p>
+              <div class="widget">
+                <div class="widget-title">메모짱</div>
+                <div class="widget-body" id="widgetBody"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <h3>이 페이지로 확인할 수 있는 것 / 없는 것</h3>
+    <ul>
+      <li><b>확인됩니다</b> — 색·테두리 조합이 어떤 배경에서 읽히는지. 계산식이
+          실제 코드와 같습니다(밝기 <code>0.299R+0.587G+0.114B</code>가 140을 넘으면
+          검은 테, 아니면 흰 테).</li>
+      <li><b>확인됩니다</b> — 활성화 모드의 터치 통과. 안드로이드의
+          <code>FLAG_NOT_TOUCHABLE</code>을 웹의 <code>pointer-events:none</code>으로
+          같게 옮겼습니다. 초록일 때 메모 위를 눌러 보세요.</li>
+      <li><b>확인됩니다</b> — 끌기 판정. 누른 지점 기준 8px을 넘어야 '이동'으로 봅니다.
+          천천히 끌어도 편집창이 열리지 않아야 정상입니다.</li>
+      <li><b>확인 안 됩니다</b> — 코틀린 코드가 컴파일되는지, 실제 안드로이드에서
+          오버레이·알림·위젯·타일·녹음이 뜨는지. 그건 스튜디오에서 돌려 봐야 압니다.</li>
+      <li><b>다릅니다</b> — 글꼴. 안드로이드의 6종은 기기 내장 글꼴이라 여기서는
+          비슷한 것으로 대신 보여 줍니다.</li>
+    </ul>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── 앱과 똑같이 맞춘 계산식 ─────────────────────────────────────── */
+
+  // OverlayService.outlineColorFor 와 같다
+  function outlineColorFor(hex) {
+    var r = parseInt(hex.slice(1, 3), 16),
+        g = parseInt(hex.slice(3, 5), 16),
+        b = parseInt(hex.slice(5, 7), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 140 ? "#000000" : "#FFFFFF";
+  }
+
+  // OverlayService.memoBg 와 같다 (알파 0~200, 12 넘으면 테두리)
+  function memoBg(alpha) {
+    return {
+      background: "rgba(22,24,30," + (alpha / 255).toFixed(3) + ")",
+      border: alpha > 12
+        ? "1px solid rgba(255,255,255," + (Math.min(alpha + 50, 220) / 255).toFixed(3) + ")"
+        : "1px solid transparent"
+    };
+  }
+
+  // setShadowLayer(radius, 0, 0, color) 를 흉내 낸다.
+  // 같은 그림자를 겹쳐 진하게 만들어야 안드로이드의 테두리처럼 보인다.
+  function outlineShadow(px, color) {
+    if (px <= 0) return "none";
+    var s = [];
+    for (var i = 0; i < 3; i++) s.push("0 0 " + px + "px " + color);
+    s.push("0 0 " + Math.max(1, Math.round(px * 0.5)) + "px " + color);
+    return s.join(", ");
+  }
+
+  var FONTS = [
+    ["sans-serif", "기본",   "-apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif"],
+    ["serif",      "명조",   "'Nanum Myeongjo', 'Apple SD Gothic Neo', Georgia, serif"],
+    ["monospace",  "타자기", "ui-monospace, Menlo, 'Courier New', monospace"],
+    ["casual",     "손글씨", "'Comic Sans MS', 'Apple SD Gothic Neo', cursive"],
+    ["condensed",  "슬림",   "'Arial Narrow', 'Apple SD Gothic Neo', sans-serif"],
+    ["black",      "굵은체", "-apple-system, 'Apple SD Gothic Neo', sans-serif"]
+  ];
+  var SWATCHES = ["#FFEB3B", "#FFFFFF", "#111111", "#FF5252", "#69F0AE", "#40C4FF", "#FF9100"];
+
+  /* ── 상태 ────────────────────────────────────────────────────────── */
+
+  var memos = [
+    { text: "약 먹기 — 저녁 8시", x: 22, y: 92,  size: 22, color: "#FFEB3B",
+      alpha: 0, font: "sans-serif", outline: 6 },
+    { text: "이 메모 위를 눌러 보세요", x: 22, y: 250, size: 19, color: "#FFFFFF",
+      alpha: 0, font: "sans-serif", outline: 6 }
+  ];
+  var selected = 0;
+  var mode = "edit";          // edit = 빨강, pass = 초록
+  var hits = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var layer = $("layer"), under = $("under"), circle = $("circle");
+
+  /* ── 아래에서 도는 '진짜 앱' 흉내 ────────────────────────────────── */
+
+  var BGS = {
+    light: {
+      cls: "under-light",
+      html: '<h4>오늘의 뉴스</h4>' +
+            '<p>흰 배경 위에서 메모가 읽히는지 보는 화면입니다. ' +
+            '노란 글씨는 테두리를 끄면 거의 사라집니다 — 테두리를 0으로 내려 보세요.</p>' +
+            '<button class="hit">기사 열기</button>'
+    },
+    dark: {
+      cls: "under-dark",
+      html: '<h4>어두운 앱</h4>' +
+            '<p>어두운 배경에서는 밝은 글씨가 잘 보입니다. ' +
+            '반대로 검은 글씨는 테두리 없이는 묻힙니다.</p>' +
+            '<button class="hit">재생</button>'
+    },
+    photo: {
+      cls: "under-photo",
+      html: '<h4>사진 위</h4>' +
+            '<p>밝은 곳과 어두운 곳이 섞여 있어 가장 까다롭습니다. ' +
+            '어떤 색이든 테두리가 있어야 읽힙니다.</p>' +
+            '<button class="hit">공유</button>'
+    },
+    home: {
+      cls: "under-home",
+      html: '<div class="icon-grid">' + [
+        ["#4285F4", "전화"], ["#34A853", "메시지"], ["#FBBC05", "카메라"], ["#EA4335", "지도"],
+        ["#7E57C2", "음악"],  ["#26A69A", "달력"],   ["#EC407A", "사진"],   ["#8D6E63", "설정"]
+      ].map(function (a) {
+        return '<button class="app-icon hit"><i style="background:' + a[0] + '"></i>' +
+               '<span>' + a[1] + '</span></button>';
+      }).join("") + '</div>'
+    }
+  };
+
+  function drawUnder(key) {
+    var b = BGS[key];
+    under.className = "under " + b.cls;
+    under.innerHTML = b.html;
+    Array.prototype.forEach.call(under.querySelectorAll(".hit"), function (el) {
+      el.addEventListener("click", function () {
+        hits++;
+        $("hitCount").textContent = hits;
+        el.classList.remove("flash");
+        void el.offsetWidth;          // 애니메이션 다시 태우기
+        el.classList.add("flash");
+      });
+    });
+  }
+
+  /* ── 메모 그리기 ─────────────────────────────────────────────────── */
+
+  function fontStack(key) {
+    for (var i = 0; i < FONTS.length; i++) if (FONTS[i][0] === key) return FONTS[i][2];
+    return FONTS[0][2];
+  }
+
+  function drawMemos() {
+    layer.innerHTML = "";
+    memos.forEach(function (m, i) {
+      var el = document.createElement("div");
+      el.className = "memo" + (i === selected && mode === "edit" ? " sel" : "");
+      el.textContent = m.text;
+      el.style.left = m.x + "px";
+      el.style.top = m.y + "px";
+      el.style.fontSize = m.size + "px";
+      el.style.color = m.color;
+      el.style.fontFamily = fontStack(m.font);
+      el.style.fontWeight = (m.font === "black") ? "900" : "400";
+      el.style.textShadow = outlineShadow(m.outline, outlineColorFor(m.color));
+      var bg = memoBg(m.alpha);
+      el.style.background = bg.background;
+      el.style.border = bg.border;
+      attachDrag(el, i);
+      layer.appendChild(el);
+    });
+    paintPreviews();
+  }
+
+  /* 끌기 — 앱과 같은 판정: '누른 지점'과 비교한다(직전 프레임이 아니라) */
+  var SLOP = 8;
+  function attachDrag(el, index) {
+    var downX = 0, downY = 0, startX = 0, startY = 0, moved = false;
+
+    el.addEventListener("pointerdown", function (e) {
+      if (mode !== "edit") return;
+      selected = index;
+      downX = e.clientX; downY = e.clientY;
+      startX = memos[index].x; startY = memos[index].y;
+      moved = false;
+      el.setPointerCapture(e.pointerId);
+      el.style.cursor = "grabbing";
+      syncControls();
+      drawSelection();
+      e.preventDefault();
+    });
+
+    el.addEventListener("pointermove", function (e) {
+      if (mode !== "edit" || !el.hasPointerCapture(e.pointerId)) return;
+      var dx = e.clientX - downX, dy = e.clientY - downY;
+      if (Math.abs(dx) > SLOP || Math.abs(dy) > SLOP) moved = true;
+      var m = memos[index];
+      m.x = Math.max(0, startX + dx);
+      m.y = Math.max(0, startY + dy);
+      el.style.left = m.x + "px";
+      el.style.top = m.y + "px";
+    });
+
+    el.addEventListener("pointerup", function (e) {
+      el.style.cursor = "grab";
+      if (mode !== "edit") return;
+      if (!moved) $("memoText").focus();   // 앱에서는 편집창이 열리는 자리
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    });
+  }
+
+  function drawSelection() {
+    Array.prototype.forEach.call(layer.children, function (el, i) {
+      el.classList.toggle("sel", i === selected && mode === "edit");
+    });
+  }
+
+  /* ── 모드 ────────────────────────────────────────────────────────── */
+
+  function paintMode() {
+    var edit = (mode === "edit");
+    var css = getComputedStyle(document.documentElement);
+    var col = css.getPropertyValue(edit ? "--edit" : "--pass").trim();
+    circle.style.background = col;
+    layer.dataset.mode = mode;
+    $("modeDot").style.background = col;
+    $("modeText").innerHTML = edit
+      ? "<b>편집 모드</b> · 메모를 끌어 옮기고 고칠 수 있습니다. 아래 앱은 눌리지 않습니다."
+      : "<b>활성화 모드</b> · 메모 위를 눌러 보세요. 손가락이 그대로 아래 앱으로 갑니다.";
+    drawSelection();
+  }
+
+  circle.addEventListener("click", function () {
+    mode = (mode === "edit") ? "pass" : "edit";
+    paintMode();
+  });
+
+  /* ── 조작부 ──────────────────────────────────────────────────────── */
+
+  function cur() { return memos[selected]; }
+
+  function syncControls() {
+    var m = cur();
+    if (!m) return;
+    $("memoText").value = m.text;
+    $("outline").value = m.outline;  $("outlineVal").textContent = m.outline;
+    $("size").value = m.size;        $("sizeVal").textContent = m.size;
+    $("alpha").value = m.alpha;      $("alphaVal").textContent = m.alpha;
+    $("font").value = m.font;
+    $("colorPick").value = m.color.length === 7 ? m.color : "#FFEB3B";
+    Array.prototype.forEach.call($("swatches").querySelectorAll(".sw"), function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.c.toLowerCase() === m.color.toLowerCase()));
+    });
+  }
+
+  function bindRange(id, key, valId) {
+    $(id).addEventListener("input", function () {
+      var m = cur(); if (!m) return;
+      m[key] = parseInt(this.value, 10);
+      $(valId).textContent = this.value;
+      drawMemos();
+    });
+  }
+  bindRange("outline", "outline", "outlineVal");
+  bindRange("size", "size", "sizeVal");
+  bindRange("alpha", "alpha", "alphaVal");
+
+  $("memoText").addEventListener("input", function () {
+    var m = cur(); if (!m) return;
+    m.text = this.value;
+    drawMemos();
+  });
+
+  $("colorPick").addEventListener("input", function () {
+    var m = cur(); if (!m) return;
+    m.color = this.value;
+    syncControls();
+    drawMemos();
+  });
+
+  SWATCHES.forEach(function (c) {
+    var b = document.createElement("button");
+    b.className = "sw";
+    b.dataset.c = c;
+    b.style.background = c;
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", "글자 색 " + c);
+    b.addEventListener("click", function () {
+      var m = cur(); if (!m) return;
+      m.color = c;
+      syncControls();
+      drawMemos();
+    });
+    $("swatches").insertBefore(b, $("colorPick"));
+  });
+
+  FONTS.forEach(function (f) {
+    var o = document.createElement("option");
+    o.value = f[0]; o.textContent = f[1];
+    $("font").appendChild(o);
+  });
+  $("font").addEventListener("change", function () {
+    var m = cur(); if (!m) return;
+    m.font = this.value;
+    drawMemos();
+  });
+
+  $("addMemo").addEventListener("click", function () {
+    memos.push({
+      text: "새 메모", x: 30, y: 150 + memos.length * 20, size: 20,
+      color: "#FFEB3B", alpha: 0, font: "sans-serif", outline: 6
+    });
+    selected = memos.length - 1;
+    if (mode !== "edit") { mode = "edit"; paintMode(); }
+    syncControls(); drawMemos();
+  });
+
+  $("delMemo").addEventListener("click", function () {
+    if (memos.length === 0) return;
+    memos.splice(selected, 1);
+    selected = Math.max(0, selected - 1);
+    syncControls(); drawMemos();
+  });
+
+  $("resetHits").addEventListener("click", function () {
+    hits = 0; $("hitCount").textContent = "0";
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
+    t.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (o) {
+        o.setAttribute("aria-pressed", String(o === t));
+      });
+      drawUnder(t.dataset.bg);
+    });
+  });
+
+  /* 알림·위젯 미리보기 — MemoStore.textLines 와 같은 규칙 */
+  function paintPreviews() {
+    var lines = memos.map(function (m) { return m.text.trim(); })
+                     .filter(function (t) { return t.length > 0; });
+    var body = lines.length ? lines.join("\n") : "메모 없음";
+    $("notiBody").textContent = body;
+    $("widgetBody").textContent = body;
+  }
+
+  /* ── 시작 ────────────────────────────────────────────────────────── */
+  drawUnder("light");
+  paintMode();
+  syncControls();
+  drawMemos();
+})();
+</script>

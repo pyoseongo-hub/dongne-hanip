@@ -440,14 +440,28 @@ class OverlayService : Service() {
             }
         }
 
+        // 슬라이더로 색을 맞추면 슬라이더가 다시 자기 자신을 부르게 된다. 그걸 막는 빗장.
+        var syncingColor = false
+        // 아래에서 만들 R·G·B 슬라이더. 견본을 눌렀을 때 같이 움직여야 한다.
+        val rgbBars = mutableListOf<SeekBar>()
+
+        fun setColor(c: Int, moveBars: Boolean) {
+            m.textColor = c
+            refreshMemoView(m)              // 화면의 진짜 메모로 바로 미리보기
+            refreshColorSelection(c)
+            if (moveBars && rgbBars.size == 3) {
+                syncingColor = true
+                rgbBars[0].progress = Color.red(c)
+                rgbBars[1].progress = Color.green(c)
+                rgbBars[2].progress = Color.blue(c)
+                syncingColor = false
+            }
+        }
+
         textColors.forEach { c ->
             val btn = TextView(this).apply {
                 tag = c
-                setOnClickListener {
-                    m.textColor = c
-                    refreshMemoView(m)          // 화면의 진짜 메모로 바로 미리보기
-                    refreshColorSelection(c)
-                }
+                setOnClickListener { setColor(c, moveBars = true) }
             }
             val lp = LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(10) }
             colorRow.addView(btn, lp)
@@ -455,6 +469,60 @@ class OverlayService : Service() {
         }
         refreshColorSelection(m.textColor)
         box.addView(HorizontalScrollView(this).apply { addView(colorRow) })
+
+        // ---- 색 직접 맞추기 ----
+        // 견본 7개로는 결국 "내 배경에 맞는 색이 없다"가 된다.
+        // 배경이 무엇일지 모르는 앱이라 색은 사용자가 끝까지 맞출 수 있어야 한다.
+        box.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "custom_color")
+            textSize = 14f
+            setPadding(0, dp(14), 0, dp(2))
+        })
+
+        listOf("R" to Color.RED, "G" to Color.GREEN, "B" to Color.BLUE)
+            .forEachIndexed { i, (name, tint) ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                row.addView(TextView(this).apply {
+                    text = name
+                    textSize = 14f
+                    setTextColor(tint)
+                    typeface = Typeface.DEFAULT_BOLD
+                    width = dp(22)
+                })
+                val bar = SeekBar(this).apply {
+                    max = 255
+                    progress = when (i) {
+                        0 -> Color.red(m.textColor)
+                        1 -> Color.green(m.textColor)
+                        else -> Color.blue(m.textColor)
+                    }
+                    setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                            if (syncingColor || rgbBars.size < 3) return
+                            setColor(
+                                Color.rgb(
+                                    rgbBars[0].progress,
+                                    rgbBars[1].progress,
+                                    rgbBars[2].progress
+                                ),
+                                moveBars = false    // 자기 자신을 다시 움직이지 않게
+                            )
+                        }
+
+                        override fun onStartTrackingTouch(s: SeekBar?) {}
+                        override fun onStopTrackingTouch(s: SeekBar?) {}
+                    })
+                }
+                rgbBars.add(bar)
+                row.addView(
+                    bar,
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                )
+                box.addView(row)
+            }
 
         // ---- 글자 테두리 (가독성) ----
         val outlineLabel = TextView(this).apply {
