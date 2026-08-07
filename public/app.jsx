@@ -934,47 +934,140 @@ function blogSection(lang) { return BLOG_SECTION_LABELS[lang] || BLOG_SECTION_LA
 //   ⚠️ 여기 적는 것은 **브라우저 기능**이라 우리가 번역하지 않는다 — 손님이 직접 누른다.
 //      기기마다 자리가 달라 안드로이드·아이폰을 나눠 적는다(캡처는 안드로이드 크롬).
 //   ⚠️ 접어 둔다. 늘 펼쳐 두면 블로그 목록보다 안내가 더 커진다.
-const TRANSLATE_TIP = {
-  ko: { hint: "글은 한국어예요 — 브라우저 번역으로 읽을 수 있어요", android: "안드로이드 크롬: 오른쪽 위 ⋮ → 번역…", ios: "아이폰 사파리: 주소창의 AA → 웹사이트 번역", note: "언어를 바꾸려면 번역 막대의 ⚙ → 다른 언어" },
-  en: { hint: "Posts are in Korean — your browser can translate them", android: "Android Chrome: ⋮ (top right) → Translate…", ios: "iPhone Safari: AA in the address bar → Translate Website", note: "To change language: ⚙ on the translate bar → Choose another language" },
-  ja: { hint: "記事は韓国語です — ブラウザの翻訳で読めます", android: "Android Chrome: 右上の ⋮ → 翻訳…", ios: "iPhone Safari: アドレスバーの AA → Web サイトを翻訳", note: "言語を変えるには翻訳バーの ⚙ → 別の言語" },
-  zh: { hint: "博客为韩语 — 可用浏览器翻译阅读", android: "安卓 Chrome：右上角 ⋮ → 翻译…", ios: "iPhone Safari：地址栏的 AA → 翻译网站", note: "更改语言：翻译栏的 ⚙ → 选择其他语言" },
-  zhTW: { hint: "文章為韓文 — 可用瀏覽器翻譯閱讀", android: "Android Chrome：右上角 ⋮ → 翻譯…", ios: "iPhone Safari：網址列的 AA → 翻譯網站", note: "更改語言：翻譯列的 ⚙ → 選擇其他語言" },
-  es: { hint: "Las entradas están en coreano — tu navegador puede traducirlas", android: "Chrome en Android: ⋮ (arriba a la derecha) → Traducir…", ios: "Safari en iPhone: AA en la barra de direcciones → Traducir sitio web", note: "Para cambiar de idioma: ⚙ en la barra de traducción → Elegir otro idioma" },
-  fr: { hint: "Les articles sont en coréen — votre navigateur peut les traduire", android: "Chrome Android : ⋮ (en haut à droite) → Traduire…", ios: "Safari iPhone : AA dans la barre d'adresse → Traduire le site", note: "Pour changer de langue : ⚙ sur la barre de traduction → Choisir une autre langue" },
-  de: { hint: "Die Beiträge sind auf Koreanisch — Ihr Browser kann übersetzen", android: "Android Chrome: ⋮ (oben rechts) → Übersetzen…", ios: "iPhone Safari: AA in der Adressleiste → Website übersetzen", note: "Sprache ändern: ⚙ in der Übersetzungsleiste → Andere Sprache" },
-  vi: { hint: "Bài viết bằng tiếng Hàn — trình duyệt có thể dịch giúp bạn", android: "Chrome Android: ⋮ (góc trên bên phải) → Dịch…", ios: "Safari iPhone: AA trên thanh địa chỉ → Dịch trang web", note: "Đổi ngôn ngữ: ⚙ trên thanh dịch → Chọn ngôn ngữ khác" },
-  th: { hint: "บทความเป็นภาษาเกาหลี — เบราว์เซอร์แปลให้ได้", android: "Chrome บน Android: ⋮ (มุมขวาบน) → แปล…", ios: "Safari บน iPhone: AA ในแถบที่อยู่ → แปลเว็บไซต์", note: "เปลี่ยนภาษา: ⚙ บนแถบแปล → เลือกภาษาอื่น" },
-  ru: { hint: "Записи на корейском — браузер может их перевести", android: "Chrome на Android: ⋮ (вверху справа) → Перевести…", ios: "Safari на iPhone: AA в адресной строке → Перевести сайт", note: "Сменить язык: ⚙ на панели перевода → Другой язык" },
-  id: { hint: "Artikel berbahasa Korea — peramban bisa menerjemahkannya", android: "Chrome Android: ⋮ (kanan atas) → Terjemahkan…", ios: "Safari iPhone: AA di bilah alamat → Terjemahkan Situs", note: "Ganti bahasa: ⚙ di bilah terjemahan → Pilih bahasa lain" },
+//   📱 **도착 안내 팝업과 같은 전체화면 안내로 만든다** (2026-08-06 사용자 지시:
+//      "번역 설정 들어가서 나라별 언어 바꿀 수 있다는 안내를 **도착안내팝업처럼** 만들어").
+//      처음엔 한 줄 접힘으로 만들었는데, 그러면 **가장 중요한 3단계(⋮ → 번역… → ⚙ 다른 언어)가
+//      작은 글씨로 묻힌다.** 도착 안내(ArrivalGuideScreen)와 같은 급의 화면이 맞다 —
+//      손님이 처음 부딪히는 벽이고, 이 벽을 못 넘으면 이 앱의 근거가 통째로 안 읽힌다.
+const BLOG_TRANSLATE_GUIDE = {
+  ko: { hint: "블로그가 한국어로 열려요 — 번역해서 읽는 법", title: "블로그 번역해서 읽기",
+    intro: "후기는 한국인이 쓴 글이라 한국어로 열려요. 브라우저 번역으로 내 언어로 바꿔 읽을 수 있어요.",
+    steps: [["⋮", "블로그 창에서 점 세 개를 누르세요", "오른쪽 위 모서리에 있어요"],
+            ["🌐", "‘번역…’을 고르세요", "페이지가 통째로 번역돼요"],
+            ["⚙️", "언어는 설정에서 바꿔요", "번역 막대의 ⚙ → ‘다른 언어’에서 나라별 언어를 고르세요"]],
+    ios: "아이폰 사파리라면: 주소창의 AA → ‘웹사이트 번역’", note: "번역은 브라우저 기능이라 무료예요." },
+  en: { hint: "Blogs open in Korean — how to translate them", title: "Read blogs in your language",
+    intro: "Reviews are written by Koreans, so they open in Korean. Your browser can translate the whole page.",
+    steps: [["⋮", "Tap the three dots in the blog window", "Top-right corner"],
+            ["🌐", "Choose ‘Translate…’", "The whole page gets translated"],
+            ["⚙️", "Change the language in settings", "⚙ on the translate bar → ‘Choose another language’"]],
+    ios: "On iPhone Safari: tap AA in the address bar → ‘Translate Website’", note: "Translation is a free browser feature." },
+  ja: { hint: "ブログは韓国語で開きます — 翻訳して読む方法", title: "ブログを自分の言語で読む",
+    intro: "レビューは韓国人が書いた記事なので韓国語で開きます。ブラウザでページ全体を翻訳できます。",
+    steps: [["⋮", "ブログ画面の点三つをタップ", "右上にあります"],
+            ["🌐", "「翻訳…」を選ぶ", "ページ全体が翻訳されます"],
+            ["⚙️", "言語は設定で変えられます", "翻訳バーの ⚙ →「別の言語」で国ごとの言語を選べます"]],
+    ios: "iPhone Safari の場合: アドレスバーの AA →「Web サイトを翻訳」", note: "翻訳はブラウザの無料機能です。" },
+  zh: { hint: "博客以韩语打开 — 翻译阅读方法", title: "用你的语言阅读博客",
+    intro: "点评由韩国人撰写，因此以韩语打开。浏览器可翻译整个页面。",
+    steps: [["⋮", "点击博客窗口右上角的三个点", "在右上角"],
+            ["🌐", "选择“翻译…”", "整页都会被翻译"],
+            ["⚙️", "在设置中更改语言", "翻译栏的 ⚙ →“选择其他语言”"]],
+    ios: "iPhone Safari：点地址栏的 AA →“翻译网站”", note: "翻译是浏览器的免费功能。" },
+  zhTW: { hint: "部落格以韓文開啟 — 翻譯閱讀方法", title: "用你的語言閱讀部落格",
+    intro: "評論由韓國人撰寫，因此以韓文開啟。瀏覽器可翻譯整個頁面。",
+    steps: [["⋮", "點部落格視窗右上角的三個點", "在右上角"],
+            ["🌐", "選擇「翻譯…」", "整頁都會被翻譯"],
+            ["⚙️", "在設定中更改語言", "翻譯列的 ⚙ →「選擇其他語言」"]],
+    ios: "iPhone Safari：點網址列的 AA →「翻譯網站」", note: "翻譯是瀏覽器的免費功能。" },
+  es: { hint: "Los blogs se abren en coreano — cómo traducirlos", title: "Lee los blogs en tu idioma",
+    intro: "Las reseñas las escriben coreanos, así que se abren en coreano. Tu navegador puede traducir toda la página.",
+    steps: [["⋮", "Toca los tres puntos en la ventana del blog", "Arriba a la derecha"],
+            ["🌐", "Elige ‘Traducir…’", "Se traduce toda la página"],
+            ["⚙️", "Cambia el idioma en ajustes", "⚙ en la barra de traducción → ‘Elegir otro idioma’"]],
+    ios: "En Safari (iPhone): AA en la barra de direcciones → ‘Traducir sitio web’", note: "La traducción es una función gratuita del navegador." },
+  fr: { hint: "Les blogs s'ouvrent en coréen — comment les traduire", title: "Lire les blogs dans votre langue",
+    intro: "Les avis sont écrits par des Coréens, donc en coréen. Votre navigateur peut traduire toute la page.",
+    steps: [["⋮", "Appuyez sur les trois points dans la fenêtre du blog", "En haut à droite"],
+            ["🌐", "Choisissez « Traduire… »", "Toute la page est traduite"],
+            ["⚙️", "Changez la langue dans les réglages", "⚙ sur la barre de traduction → « Choisir une autre langue »"]],
+    ios: "Sur Safari (iPhone) : AA dans la barre d'adresse → « Traduire le site »", note: "La traduction est une fonction gratuite du navigateur." },
+  de: { hint: "Blogs öffnen auf Koreanisch — so übersetzen Sie sie", title: "Blogs in Ihrer Sprache lesen",
+    intro: "Die Bewertungen stammen von Koreanern und öffnen auf Koreanisch. Ihr Browser kann die ganze Seite übersetzen.",
+    steps: [["⋮", "Tippen Sie im Blog-Fenster auf die drei Punkte", "Oben rechts"],
+            ["🌐", "Wählen Sie „Übersetzen…“", "Die ganze Seite wird übersetzt"],
+            ["⚙️", "Sprache in den Einstellungen ändern", "⚙ in der Übersetzungsleiste → „Andere Sprache“"]],
+    ios: "iPhone Safari: AA in der Adressleiste → „Website übersetzen“", note: "Übersetzen ist eine kostenlose Browser-Funktion." },
+  vi: { hint: "Blog mở bằng tiếng Hàn — cách dịch để đọc", title: "Đọc blog bằng ngôn ngữ của bạn",
+    intro: "Bài đánh giá do người Hàn viết nên mở bằng tiếng Hàn. Trình duyệt có thể dịch cả trang.",
+    steps: [["⋮", "Chạm ba chấm trong cửa sổ blog", "Ở góc trên bên phải"],
+            ["🌐", "Chọn ‘Dịch…’", "Cả trang sẽ được dịch"],
+            ["⚙️", "Đổi ngôn ngữ trong cài đặt", "⚙ trên thanh dịch → ‘Chọn ngôn ngữ khác’"]],
+    ios: "Safari trên iPhone: chạm AA ở thanh địa chỉ → ‘Dịch trang web’", note: "Dịch là tính năng miễn phí của trình duyệt." },
+  th: { hint: "บล็อกเปิดเป็นภาษาเกาหลี — วิธีแปลอ่าน", title: "อ่านบล็อกเป็นภาษาของคุณ",
+    intro: "รีวิวเขียนโดยคนเกาหลี จึงเปิดเป็นภาษาเกาหลี เบราว์เซอร์แปลทั้งหน้าให้ได้",
+    steps: [["⋮", "แตะจุดสามจุดในหน้าต่างบล็อก", "มุมขวาบน"],
+            ["🌐", "เลือก ‘แปล…’", "ทั้งหน้าจะถูกแปล"],
+            ["⚙️", "เปลี่ยนภาษาในการตั้งค่า", "⚙ บนแถบแปล → ‘เลือกภาษาอื่น’"]],
+    ios: "Safari บน iPhone: แตะ AA ในแถบที่อยู่ → ‘แปลเว็บไซต์’", note: "การแปลเป็นฟีเจอร์ฟรีของเบราว์เซอร์" },
+  ru: { hint: "Блоги открываются на корейском — как перевести", title: "Читайте блоги на своём языке",
+    intro: "Отзывы написаны корейцами, поэтому открываются на корейском. Браузер может перевести всю страницу.",
+    steps: [["⋮", "Нажмите три точки в окне блога", "Вверху справа"],
+            ["🌐", "Выберите «Перевести…»", "Переведётся вся страница"],
+            ["⚙️", "Смените язык в настройках", "⚙ на панели перевода → «Другой язык»"]],
+    ios: "Safari на iPhone: AA в адресной строке → «Перевести сайт»", note: "Перевод — бесплатная функция браузера." },
+  id: { hint: "Blog terbuka dalam bahasa Korea — cara menerjemahkan", title: "Baca blog dalam bahasamu",
+    intro: "Ulasan ditulis orang Korea, jadi terbuka dalam bahasa Korea. Peramban bisa menerjemahkan seluruh halaman.",
+    steps: [["⋮", "Ketuk tiga titik di jendela blog", "Pojok kanan atas"],
+            ["🌐", "Pilih ‘Terjemahkan…’", "Seluruh halaman diterjemahkan"],
+            ["⚙️", "Ganti bahasa di pengaturan", "⚙ di bilah terjemahan → ‘Pilih bahasa lain’"]],
+    ios: "Safari iPhone: ketuk AA di bilah alamat → ‘Terjemahkan Situs’", note: "Terjemahan adalah fitur gratis peramban." },
 };
-function translateTip(lang) { return TRANSLATE_TIP[lang] || TRANSLATE_TIP.en; }
+function blogTranslateGuide(lang) { return BLOG_TRANSLATE_GUIDE[lang] || BLOG_TRANSLATE_GUIDE.en; }
 
-/** 블로그 목록 위의 번역 안내 — 한 줄로 접혀 있고 누르면 기기별 순서가 펼쳐진다. */
-function TranslateTip({ lang }) {
-  const [open, setOpen] = React.useState(false);
-  const tip = translateTip(lang);
+/** 🌐 블로그 번역 안내 — 도착 안내(ArrivalGuideScreen)와 같은 전체화면 구조. */
+function BlogTranslateGuideScreen({ lang, onClose }) {
+  const g = blogTranslateGuide(lang);
   return (
-    <div style={{ marginBottom: 8 }}>
-      <button
-        onClick={() => setOpen(!open)}
-        className="flex items-center w-full"
-        style={{ gap: 7, borderRadius: 14, padding: "9px 12px", background: COLORS.soft, border: `1px solid ${COLORS.border}`, textAlign: "left" }}
-      >
-        <span className="shrink-0" style={{ fontSize: 13 }}>🌐</span>
-        <span style={{ minWidth: 0, flex: 1, fontSize: 11.5, lineHeight: 1.45, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{tip.hint}</span>
-        <span className="shrink-0" style={{ fontSize: 11, color: COLORS.gray }}>{open ? "▲" : "▼"}</span>
-      </button>
-      {open && (
-        <div className="flex flex-col" style={{ gap: 5, padding: "9px 12px 2px 12px" }}>
-          {[tip.android, tip.ios, tip.note].map((line, i) => (
-            <span key={i} style={{ fontSize: 11.5, lineHeight: 1.5, color: i === 2 ? COLORS.gray : COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
-              {i === 2 ? line : `${i + 1}. ${line}`}
-            </span>
+    // ⚠️ zIndex 30 — 상세 화면(20) 위에 덮여야 한다(도착 안내와 같은 층).
+    <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 30 }}>
+      <div style={{ position: "sticky", top: 0, zIndex: 2, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "15px 16px" }}>
+        <div className="flex items-center" style={{ gap: 10 }}>
+          <button onClick={onClose} className="flex items-center justify-center rounded-full shrink-0" style={{ width: 34, height: 34, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink }}>‹</button>
+          <span style={{ fontSize: 22 }}>🌐</span>
+          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 17, color: COLORS.ink, letterSpacing: 0.5 }}>{g.title}</span>
+        </div>
+      </div>
+      <div style={{ padding: "16px 16px 40px" }}>
+        <p style={{ margin: "0 0 16px", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, lineHeight: 1.6, color: COLORS.gray }}>{g.intro}</p>
+        <div className="flex flex-col" style={{ gap: 10 }}>
+          {g.steps.map(([icon, title, detail], i) => (
+            <div key={i} className="flex" style={{ gap: 12, borderRadius: 16, padding: "14px 14px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+              {/* 번호 + 아이콘을 함께 둔다 — 순서가 중요한 안내라 번호가 눈에 먼저 들어와야 한다 */}
+              <div className="flex flex-col items-center shrink-0" style={{ gap: 3, width: 34 }}>
+                <span className="flex items-center justify-center rounded-full" style={{ width: 22, height: 22, background: COLORS.pink, color: "#fff", fontSize: 12, fontWeight: 800, fontFamily: "'Noto Sans KR', sans-serif" }}>{i + 1}</span>
+                <span style={{ fontSize: 17, lineHeight: 1 }}>{icon}</span>
+              </div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 13, lineHeight: 1.45, color: COLORS.ink }}>{title}</div>
+                <div style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, lineHeight: 1.55, color: COLORS.gray }}>{detail}</div>
+              </div>
+            </div>
           ))}
         </div>
-      )}
+        {/* 아이폰은 자리가 달라 따로 적는다 — 안드로이드 크롬 기준으로 3단계를 적었기 때문 */}
+        <div style={{ marginTop: 12, borderRadius: 16, padding: "12px 14px", background: COLORS.paper, border: `1px dashed ${COLORS.border}` }}>
+          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, lineHeight: 1.55, color: COLORS.ink }}>{g.ios}</span>
+        </div>
+        <p style={{ margin: "10px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray }}>{g.note}</p>
+      </div>
     </div>
+  );
+}
+
+/** 블로그 목록 위의 한 줄 — 누르면 위 전체화면 안내가 열린다. */
+function TranslateTip({ lang, onOpen }) {
+  const g = blogTranslateGuide(lang);
+  return (
+    <button
+      onClick={onOpen}
+      className="flex items-center w-full"
+      style={{ gap: 7, borderRadius: 14, padding: "9px 12px", marginBottom: 8, background: COLORS.soft, border: `1px solid ${COLORS.border}`, textAlign: "left" }}
+    >
+      <span className="shrink-0" style={{ fontSize: 13 }}>🌐</span>
+      <span style={{ minWidth: 0, flex: 1, fontSize: 11.5, lineHeight: 1.45, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>{g.hint}</span>
+      <span className="shrink-0" style={{ fontSize: 11.5, color: COLORS.gray }}>›</span>
+    </button>
   );
 }
 
@@ -4208,6 +4301,8 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
 }
 
 function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) {
+  // 🌐 블로그 번역 안내(전체화면) 열림 상태 — 도착 안내와 같은 급의 화면이라 상세 위에 덮는다.
+  const [translateGuideOpen, setTranslateGuideOpen] = React.useState(false);
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
@@ -4512,7 +4607,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         {/* 🌐 번역 안내는 **한국어 화면에서는 뜻이 없다** — 한국어로 보는 손님에게는
             "글이 한국어예요"가 당연한 말이라 자리만 차지한다. 그 외 언어에서만 띄운다.
             저장된 글이 없어도 바로 아래 '네이버에서 더 보기'가 한국어 검색 화면으로 가므로 늘 띄운다. */}
-        {lang !== "ko" && <TranslateTip lang={lang} />}
+        {lang !== "ko" && <TranslateTip lang={lang} onOpen={() => setTranslateGuideOpen(true)} />}
         {blogSources.length > 0 && (
           <div className="flex flex-col" style={{ gap: 8, marginBottom: 10 }}>
             {blogSources.slice(0, 5).map((s, i) => <BlogChip key={i} source={s} />)}
@@ -4566,6 +4661,9 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           </div>
         </div>
       )}
+      {/* 🌐 블로그 번역 안내 — 갤러리·메뉴 팝업과 같은 자리(바깥 틀의 자식)에 둔다.
+          그래야 스크롤 위치와 무관하게 화면 전체를 덮는다. */}
+      {translateGuideOpen && <BlogTranslateGuideScreen lang={lang} onClose={() => setTranslateGuideOpen(false)} />}
     </div>
   );
 }
