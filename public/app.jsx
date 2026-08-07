@@ -945,7 +945,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "블로그 창에서 점 세 개를 누르세요", "오른쪽 위 모서리에 있어요"],
             ["🌐", "‘번역…’을 고르세요", "페이지가 통째로 번역돼요"],
             ["⚙️", "언어는 설정에서 바꿔요", "번역 막대의 ⚙ → ‘다른 언어’에서 나라별 언어를 고르세요"]],
-    barWord: "한국어 → 내 언어",
+    barWord: "한국어",
     menu: "번역…",
     ios: "아이폰 사파리라면: 주소창의 AA → ‘웹사이트 번역’", note: "번역은 브라우저 기능이라 무료예요." },
   en: { hint: "Blogs open in Korean — how to translate them", title: "Read blogs in your language",
@@ -953,7 +953,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "Tap the three dots in the blog window", "Top-right corner"],
             ["🌐", "Choose ‘Translate…’", "The whole page gets translated"],
             ["⚙️", "Change the language in settings", "⚙ on the translate bar → ‘Choose another language’"]],
-    barWord: "Korean → your language",
+    barWord: "Korean",
     menu: "Translate…",
     ios: "On iPhone Safari: tap AA in the address bar → ‘Translate Website’", note: "Translation is a free browser feature." },
   ja: { hint: "ブログは韓国語で開きます — 翻訳して読む方法", title: "ブログを自分の言語で読む",
@@ -961,7 +961,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "ブログ画面の点三つをタップ", "右上にあります"],
             ["🌐", "「翻訳…」を選ぶ", "ページ全体が翻訳されます"],
             ["⚙️", "言語は設定で変えられます", "翻訳バーの ⚙ →「別の言語」で国ごとの言語を選べます"]],
-    barWord: "韓国語 → あなたの言語",
+    barWord: "韓国語",
     menu: "翻訳…",
     ios: "iPhone Safari の場合: アドレスバーの AA →「Web サイトを翻訳」", note: "翻訳はブラウザの無料機能です。" },
   zh: { hint: "博客以韩语打开 — 翻译阅读方法", title: "用你的语言阅读博客",
@@ -969,7 +969,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "点击博客窗口右上角的三个点", "在右上角"],
             ["🌐", "选择“翻译…”", "整页都会被翻译"],
             ["⚙️", "在设置中更改语言", "翻译栏的 ⚙ →“选择其他语言”"]],
-    barWord: "韩语 → 你的语言",
+    barWord: "韩语",
     menu: "翻译…",
     ios: "iPhone Safari：点地址栏的 AA →“翻译网站”", note: "翻译是浏览器的免费功能。" },
   zhTW: { hint: "部落格以韓文開啟 — 翻譯閱讀方法", title: "用你的語言閱讀部落格",
@@ -977,7 +977,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "點部落格視窗右上角的三個點", "在右上角"],
             ["🌐", "選擇「翻譯…」", "整頁都會被翻譯"],
             ["⚙️", "在設定中更改語言", "翻譯列的 ⚙ →「選擇其他語言」"]],
-    barWord: "韓文 → 你的語言",
+    barWord: "韓文",
     menu: "翻譯…",
     ios: "iPhone Safari：點網址列的 AA →「翻譯網站」", note: "翻譯是瀏覽器的免費功能。" },
   es: { hint: "Los blogs se abren en coreano — cómo traducirlos", title: "Lee los blogs en tu idioma",
@@ -985,7 +985,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "Toca los tres puntos en la ventana del blog", "Arriba a la derecha"],
             ["🌐", "Elige ‘Traducir…’", "Se traduce toda la página"],
             ["⚙️", "Cambia el idioma en ajustes", "⚙ en la barra de traducción → ‘Elegir otro idioma’"]],
-    barWord: "Coreano → tu idioma",
+    barWord: "Coreano",
     menu: "Traducir…",
     ios: "En Safari (iPhone): AA en la barra de direcciones → ‘Traducir sitio web’", note: "La traducción es una función gratuita del navegador." },
   fr: { hint: "Les blogs s'ouvrent en coréen — comment les traduire", title: "Lire les blogs dans votre langue",
@@ -993,7 +993,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "Appuyez sur les trois points dans la fenêtre du blog", "En haut à droite"],
             ["🌐", "Choisissez « Traduire… »", "Toute la page est traduite"],
             ["⚙️", "Changez la langue dans les réglages", "⚙ sur la barre de traduction → « Choisir une autre langue »"]],
-    barWord: "Coréen → votre langue",
+    barWord: "Coréen",
     menu: "Traduire…",
     ios: "Sur Safari (iPhone) : AA dans la barre d'adresse → « Traduire le site »", note: "La traduction est une fonction gratuite du navigateur." },
   de: { hint: "Blogs öffnen auf Koreanisch — so übersetzen Sie sie", title: "Blogs in Ihrer Sprache lesen",
@@ -1001,7 +1001,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "Tippen Sie im Blog-Fenster auf die drei Punkte", "Oben rechts"],
             ["🌐", "Wählen Sie „Übersetzen…“", "Die ganze Seite wird übersetzt"],
             ["⚙️", "Sprache in den Einstellungen ändern", "⚙ in der Übersetzungsleiste → „Andere Sprache“"]],
-    barWord: "Koreanisch → Ihre Sprache",
+    barWord: "Koreanisch",
     menu: "Übersetzen…",
     ios: "iPhone Safari: AA in der Adressleiste → „Website übersetzen“", note: "Übersetzen ist eine kostenlose Browser-Funktion." },
   vi: { hint: "Blog mở bằng tiếng Hàn — cách dịch để đọc", title: "Đọc blog bằng ngôn ngữ của bạn",
@@ -1009,7 +1009,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "Chạm ba chấm trong cửa sổ blog", "Ở góc trên bên phải"],
             ["🌐", "Chọn ‘Dịch…’", "Cả trang sẽ được dịch"],
             ["⚙️", "Đổi ngôn ngữ trong cài đặt", "⚙ trên thanh dịch → ‘Chọn ngôn ngữ khác’"]],
-    barWord: "Tiếng Hàn → ngôn ngữ của bạn",
+    barWord: "Tiếng Hàn",
     menu: "Dịch…",
     ios: "Safari trên iPhone: chạm AA ở thanh địa chỉ → ‘Dịch trang web’", note: "Dịch là tính năng miễn phí của trình duyệt." },
   th: { hint: "บล็อกเปิดเป็นภาษาเกาหลี — วิธีแปลอ่าน", title: "อ่านบล็อกเป็นภาษาของคุณ",
@@ -1017,7 +1017,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "แตะจุดสามจุดในหน้าต่างบล็อก", "มุมขวาบน"],
             ["🌐", "เลือก ‘แปล…’", "ทั้งหน้าจะถูกแปล"],
             ["⚙️", "เปลี่ยนภาษาในการตั้งค่า", "⚙ บนแถบแปล → ‘เลือกภาษาอื่น’"]],
-    barWord: "เกาหลี → ภาษาของคุณ",
+    barWord: "เกาหลี",
     menu: "แปล…",
     ios: "Safari บน iPhone: แตะ AA ในแถบที่อยู่ → ‘แปลเว็บไซต์’", note: "การแปลเป็นฟีเจอร์ฟรีของเบราว์เซอร์" },
   ru: { hint: "Блоги открываются на корейском — как перевести", title: "Читайте блоги на своём языке",
@@ -1025,7 +1025,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "Нажмите три точки в окне блога", "Вверху справа"],
             ["🌐", "Выберите «Перевести…»", "Переведётся вся страница"],
             ["⚙️", "Смените язык в настройках", "⚙ на панели перевода → «Другой язык»"]],
-    barWord: "Корейский → ваш язык",
+    barWord: "Корейский",
     menu: "Перевести…",
     ios: "Safari на iPhone: AA в адресной строке → «Перевести сайт»", note: "Перевод — бесплатная функция браузера." },
   id: { hint: "Blog terbuka dalam bahasa Korea — cara menerjemahkan", title: "Baca blog dalam bahasamu",
@@ -1033,7 +1033,7 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "Ketuk tiga titik di jendela blog", "Pojok kanan atas"],
             ["🌐", "Pilih ‘Terjemahkan…’", "Seluruh halaman diterjemahkan"],
             ["⚙️", "Ganti bahasa di pengaturan", "⚙ di bilah terjemahan → ‘Pilih bahasa lain’"]],
-    barWord: "Korea → bahasamu",
+    barWord: "Korea",
     menu: "Terjemahkan…",
     ios: "Safari iPhone: ketuk AA di bilah alamat → ‘Terjemahkan Situs’", note: "Terjemahan adalah fitur gratis peramban." },
 };
@@ -1085,15 +1085,27 @@ function ArtMenuTranslate({ label }) {
   );
 }
 
-/** ③ 번역 막대 — 톱니바퀴(설정)에 빨간 동그라미 */
-function ArtTranslateBar({ langWord }) {
+/** ③ 번역 막대 — 톱니바퀴(설정)에 빨간 동그라미.
+ *  🌐 **도착 언어는 앱에 설정된 언어를 그대로 적는다** (2026-08-06 사용자 지시:
+ *     "언어는 설정한 언어로 하게끔"). "당신의 언어" 같은 두루뭉술한 말 대신
+ *     `한국어 → English`처럼 **손님이 지금 보고 있는 언어 이름**을 붙인다 —
+ *     번역 막대에서 실제로 골라야 할 값이 바로 그것이기 때문이다.
+ *     이름은 언어 고르기 시트와 같은 값(LANGS.label)을 쓴다. 두 곳이 다르면 헷갈린다. */
+// ⚠️ LANGS는 이 파일 아래쪽(언어 시트 옆)에 있다. **함수 선언**으로 둔 이유가 그것이다 —
+//    호이스팅되므로 위에서 불러도 되고, 실제로 읽는 시점은 그림을 그릴 때(=모듈 평가 이후)다.
+function langLabel(code) {
+  const hit = LANGS.find((l) => l.code === code);
+  return hit ? hit.label : code;
+}
+
+function ArtTranslateBar({ langWord, target }) {
   return (
     <svg viewBox="0 0 240 46" style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-hidden="true">
       <rect x="1" y="1" width="238" height="44" rx="10" fill={COLORS.soft} stroke={COLORS.border} />
       <rect x="12" y="14" width="18" height="18" rx="4" fill="none" stroke={COLORS.gray} />
       <text x="16" y="27" fontSize="9" fill={COLORS.gray} fontFamily="sans-serif">文</text>
       <rect x="38" y="15" width="120" height="6" rx="3" fill={COLORS.border} />
-      <text x="38" y="34" fontSize="8.5" fill={COLORS.gray} fontFamily="sans-serif">{langWord}</text>
+      <text x="38" y="34" fontSize="8.5" fill={COLORS.gray} fontFamily="sans-serif">{langWord} → {target}</text>
       <circle cx="196" cy="23" r="8" fill="none" stroke={COLORS.gray} />
       <text x="191" y="27" fontSize="9" fill={COLORS.gray} fontFamily="sans-serif">⚙</text>
       <circle cx="196" cy="23" r="13" {...RING} />
@@ -1131,7 +1143,7 @@ function BlogTranslateGuideScreen({ lang, onClose }) {
                 <div style={{ marginTop: 9 }}>
                   {i === 0 && <ArtThreeDots />}
                   {i === 1 && <ArtMenuTranslate label={g.menu} />}
-                  {i === 2 && <ArtTranslateBar langWord={g.barWord} />}
+                  {i === 2 && <ArtTranslateBar langWord={g.barWord} target={langLabel(lang)} />}
                 </div>
               </div>
             </div>
