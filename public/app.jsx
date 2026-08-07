@@ -945,75 +945,161 @@ const BLOG_TRANSLATE_GUIDE = {
     steps: [["⋮", "블로그 창에서 점 세 개를 누르세요", "오른쪽 위 모서리에 있어요"],
             ["🌐", "‘번역…’을 고르세요", "페이지가 통째로 번역돼요"],
             ["⚙️", "언어는 설정에서 바꿔요", "번역 막대의 ⚙ → ‘다른 언어’에서 나라별 언어를 고르세요"]],
+    barWord: "한국어 → 내 언어",
+    menu: "번역…",
     ios: "아이폰 사파리라면: 주소창의 AA → ‘웹사이트 번역’", note: "번역은 브라우저 기능이라 무료예요." },
   en: { hint: "Blogs open in Korean — how to translate them", title: "Read blogs in your language",
     intro: "Reviews are written by Koreans, so they open in Korean. Your browser can translate the whole page.",
     steps: [["⋮", "Tap the three dots in the blog window", "Top-right corner"],
             ["🌐", "Choose ‘Translate…’", "The whole page gets translated"],
             ["⚙️", "Change the language in settings", "⚙ on the translate bar → ‘Choose another language’"]],
+    barWord: "Korean → your language",
+    menu: "Translate…",
     ios: "On iPhone Safari: tap AA in the address bar → ‘Translate Website’", note: "Translation is a free browser feature." },
   ja: { hint: "ブログは韓国語で開きます — 翻訳して読む方法", title: "ブログを自分の言語で読む",
     intro: "レビューは韓国人が書いた記事なので韓国語で開きます。ブラウザでページ全体を翻訳できます。",
     steps: [["⋮", "ブログ画面の点三つをタップ", "右上にあります"],
             ["🌐", "「翻訳…」を選ぶ", "ページ全体が翻訳されます"],
             ["⚙️", "言語は設定で変えられます", "翻訳バーの ⚙ →「別の言語」で国ごとの言語を選べます"]],
+    barWord: "韓国語 → あなたの言語",
+    menu: "翻訳…",
     ios: "iPhone Safari の場合: アドレスバーの AA →「Web サイトを翻訳」", note: "翻訳はブラウザの無料機能です。" },
   zh: { hint: "博客以韩语打开 — 翻译阅读方法", title: "用你的语言阅读博客",
     intro: "点评由韩国人撰写，因此以韩语打开。浏览器可翻译整个页面。",
     steps: [["⋮", "点击博客窗口右上角的三个点", "在右上角"],
             ["🌐", "选择“翻译…”", "整页都会被翻译"],
             ["⚙️", "在设置中更改语言", "翻译栏的 ⚙ →“选择其他语言”"]],
+    barWord: "韩语 → 你的语言",
+    menu: "翻译…",
     ios: "iPhone Safari：点地址栏的 AA →“翻译网站”", note: "翻译是浏览器的免费功能。" },
   zhTW: { hint: "部落格以韓文開啟 — 翻譯閱讀方法", title: "用你的語言閱讀部落格",
     intro: "評論由韓國人撰寫，因此以韓文開啟。瀏覽器可翻譯整個頁面。",
     steps: [["⋮", "點部落格視窗右上角的三個點", "在右上角"],
             ["🌐", "選擇「翻譯…」", "整頁都會被翻譯"],
             ["⚙️", "在設定中更改語言", "翻譯列的 ⚙ →「選擇其他語言」"]],
+    barWord: "韓文 → 你的語言",
+    menu: "翻譯…",
     ios: "iPhone Safari：點網址列的 AA →「翻譯網站」", note: "翻譯是瀏覽器的免費功能。" },
   es: { hint: "Los blogs se abren en coreano — cómo traducirlos", title: "Lee los blogs en tu idioma",
     intro: "Las reseñas las escriben coreanos, así que se abren en coreano. Tu navegador puede traducir toda la página.",
     steps: [["⋮", "Toca los tres puntos en la ventana del blog", "Arriba a la derecha"],
             ["🌐", "Elige ‘Traducir…’", "Se traduce toda la página"],
             ["⚙️", "Cambia el idioma en ajustes", "⚙ en la barra de traducción → ‘Elegir otro idioma’"]],
+    barWord: "Coreano → tu idioma",
+    menu: "Traducir…",
     ios: "En Safari (iPhone): AA en la barra de direcciones → ‘Traducir sitio web’", note: "La traducción es una función gratuita del navegador." },
   fr: { hint: "Les blogs s'ouvrent en coréen — comment les traduire", title: "Lire les blogs dans votre langue",
     intro: "Les avis sont écrits par des Coréens, donc en coréen. Votre navigateur peut traduire toute la page.",
     steps: [["⋮", "Appuyez sur les trois points dans la fenêtre du blog", "En haut à droite"],
             ["🌐", "Choisissez « Traduire… »", "Toute la page est traduite"],
             ["⚙️", "Changez la langue dans les réglages", "⚙ sur la barre de traduction → « Choisir une autre langue »"]],
+    barWord: "Coréen → votre langue",
+    menu: "Traduire…",
     ios: "Sur Safari (iPhone) : AA dans la barre d'adresse → « Traduire le site »", note: "La traduction est une fonction gratuite du navigateur." },
   de: { hint: "Blogs öffnen auf Koreanisch — so übersetzen Sie sie", title: "Blogs in Ihrer Sprache lesen",
     intro: "Die Bewertungen stammen von Koreanern und öffnen auf Koreanisch. Ihr Browser kann die ganze Seite übersetzen.",
     steps: [["⋮", "Tippen Sie im Blog-Fenster auf die drei Punkte", "Oben rechts"],
             ["🌐", "Wählen Sie „Übersetzen…“", "Die ganze Seite wird übersetzt"],
             ["⚙️", "Sprache in den Einstellungen ändern", "⚙ in der Übersetzungsleiste → „Andere Sprache“"]],
+    barWord: "Koreanisch → Ihre Sprache",
+    menu: "Übersetzen…",
     ios: "iPhone Safari: AA in der Adressleiste → „Website übersetzen“", note: "Übersetzen ist eine kostenlose Browser-Funktion." },
   vi: { hint: "Blog mở bằng tiếng Hàn — cách dịch để đọc", title: "Đọc blog bằng ngôn ngữ của bạn",
     intro: "Bài đánh giá do người Hàn viết nên mở bằng tiếng Hàn. Trình duyệt có thể dịch cả trang.",
     steps: [["⋮", "Chạm ba chấm trong cửa sổ blog", "Ở góc trên bên phải"],
             ["🌐", "Chọn ‘Dịch…’", "Cả trang sẽ được dịch"],
             ["⚙️", "Đổi ngôn ngữ trong cài đặt", "⚙ trên thanh dịch → ‘Chọn ngôn ngữ khác’"]],
+    barWord: "Tiếng Hàn → ngôn ngữ của bạn",
+    menu: "Dịch…",
     ios: "Safari trên iPhone: chạm AA ở thanh địa chỉ → ‘Dịch trang web’", note: "Dịch là tính năng miễn phí của trình duyệt." },
   th: { hint: "บล็อกเปิดเป็นภาษาเกาหลี — วิธีแปลอ่าน", title: "อ่านบล็อกเป็นภาษาของคุณ",
     intro: "รีวิวเขียนโดยคนเกาหลี จึงเปิดเป็นภาษาเกาหลี เบราว์เซอร์แปลทั้งหน้าให้ได้",
     steps: [["⋮", "แตะจุดสามจุดในหน้าต่างบล็อก", "มุมขวาบน"],
             ["🌐", "เลือก ‘แปล…’", "ทั้งหน้าจะถูกแปล"],
             ["⚙️", "เปลี่ยนภาษาในการตั้งค่า", "⚙ บนแถบแปล → ‘เลือกภาษาอื่น’"]],
+    barWord: "เกาหลี → ภาษาของคุณ",
+    menu: "แปล…",
     ios: "Safari บน iPhone: แตะ AA ในแถบที่อยู่ → ‘แปลเว็บไซต์’", note: "การแปลเป็นฟีเจอร์ฟรีของเบราว์เซอร์" },
   ru: { hint: "Блоги открываются на корейском — как перевести", title: "Читайте блоги на своём языке",
     intro: "Отзывы написаны корейцами, поэтому открываются на корейском. Браузер может перевести всю страницу.",
     steps: [["⋮", "Нажмите три точки в окне блога", "Вверху справа"],
             ["🌐", "Выберите «Перевести…»", "Переведётся вся страница"],
             ["⚙️", "Смените язык в настройках", "⚙ на панели перевода → «Другой язык»"]],
+    barWord: "Корейский → ваш язык",
+    menu: "Перевести…",
     ios: "Safari на iPhone: AA в адресной строке → «Перевести сайт»", note: "Перевод — бесплатная функция браузера." },
   id: { hint: "Blog terbuka dalam bahasa Korea — cara menerjemahkan", title: "Baca blog dalam bahasamu",
     intro: "Ulasan ditulis orang Korea, jadi terbuka dalam bahasa Korea. Peramban bisa menerjemahkan seluruh halaman.",
     steps: [["⋮", "Ketuk tiga titik di jendela blog", "Pojok kanan atas"],
             ["🌐", "Pilih ‘Terjemahkan…’", "Seluruh halaman diterjemahkan"],
             ["⚙️", "Ganti bahasa di pengaturan", "⚙ di bilah terjemahan → ‘Pilih bahasa lain’"]],
+    barWord: "Korea → bahasamu",
+    menu: "Terjemahkan…",
     ios: "Safari iPhone: ketuk AA di bilah alamat → ‘Terjemahkan Situs’", note: "Terjemahan adalah fitur gratis peramban." },
 };
 function blogTranslateGuide(lang) { return BLOG_TRANSLATE_GUIDE[lang] || BLOG_TRANSLATE_GUIDE.en; }
+
+// 🖼️ **어디를 누르는지 그림으로 보여 준다** (2026-08-06 사용자 지시: "이미지를 비슷하게
+//    구현해 위치를 친절히 설명했으면 좋겠어"). 사용자가 준 캡처는 브라우저 화면에 빨간 동그라미로
+//    자리를 표시한 것이었다 — 글로만 "오른쪽 위"라고 적으면 **손님은 여전히 못 찾는다.**
+//
+//   ⚠️ **남의 블로그 화면을 캡처해 쓰지 않는다** — 저작권 문제이고(CLAUDE.md '타사 사진 금지'),
+//      브라우저가 바뀌면 그림이 거짓말이 된다. 그래서 **직접 그린 SVG**로 모양만 흉내 낸다.
+//   ⚠️ 색은 전부 CSS 변수(COLORS)를 쓴다 — 다크 모드에서 그림만 하얗게 뜨면 안 된다.
+const RING = { fill: "none", stroke: COLORS.pink, strokeWidth: 2 };
+
+/** ① 브라우저 위쪽 띠 — 오른쪽 끝 점 세 개에 빨간 동그라미 */
+function ArtThreeDots() {
+  return (
+    <svg viewBox="0 0 240 44" style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-hidden="true">
+      <rect x="1" y="1" width="238" height="42" rx="9" fill={COLORS.soft} stroke={COLORS.border} />
+      <rect x="12" y="13" width="150" height="18" rx="9" fill={COLORS.paper} stroke={COLORS.border} />
+      <text x="22" y="26" fontSize="9" fill={COLORS.gray} fontFamily="sans-serif">m.blog.naver.com</text>
+      <circle cx="182" cy="22" r="6" fill="none" stroke={COLORS.border} />
+      <text x="178" y="26" fontSize="9" fill={COLORS.gray} fontFamily="sans-serif">＋</text>
+      {/* 점 세 개 = 크롬 메뉴 */}
+      <circle cx="213" cy="15" r="1.9" fill={COLORS.ink} />
+      <circle cx="213" cy="22" r="1.9" fill={COLORS.ink} />
+      <circle cx="213" cy="29" r="1.9" fill={COLORS.ink} />
+      <ellipse cx="213" cy="22" rx="11" ry="15" {...RING} />
+    </svg>
+  );
+}
+
+/** ② 열린 메뉴 — '번역…' 줄에 빨간 동그라미 */
+function ArtMenuTranslate({ label }) {
+  return (
+    <svg viewBox="0 0 240 108" style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-hidden="true">
+      <rect x="60" y="1" width="179" height="106" rx="10" fill={COLORS.soft} stroke={COLORS.border} />
+      {[18, 40, 62].map((y, i) => (
+        <React.Fragment key={i}>
+          <rect x="74" y={y - 5} width="11" height="11" rx="2.5" fill="none" stroke={COLORS.gray} />
+          <rect x="94" y={y - 3} width={[70, 58, 82][i]} height="7" rx="3.5" fill={COLORS.border} />
+        </React.Fragment>
+      ))}
+      {/* 번역 줄 — 여기가 핵심이라 글자를 그대로 적는다 */}
+      <rect x="74" y="79" width="11" height="11" rx="2.5" fill="none" stroke={COLORS.pink} />
+      <text x="94" y="89" fontSize="10" fill={COLORS.ink} fontFamily="sans-serif" fontWeight="700">{label}</text>
+      <rect x="66" y="76" width="167" height="18" rx="9" {...RING} />
+    </svg>
+  );
+}
+
+/** ③ 번역 막대 — 톱니바퀴(설정)에 빨간 동그라미 */
+function ArtTranslateBar({ langWord }) {
+  return (
+    <svg viewBox="0 0 240 46" style={{ width: "100%", height: "auto", display: "block" }} role="img" aria-hidden="true">
+      <rect x="1" y="1" width="238" height="44" rx="10" fill={COLORS.soft} stroke={COLORS.border} />
+      <rect x="12" y="14" width="18" height="18" rx="4" fill="none" stroke={COLORS.gray} />
+      <text x="16" y="27" fontSize="9" fill={COLORS.gray} fontFamily="sans-serif">文</text>
+      <rect x="38" y="15" width="120" height="6" rx="3" fill={COLORS.border} />
+      <text x="38" y="34" fontSize="8.5" fill={COLORS.gray} fontFamily="sans-serif">{langWord}</text>
+      <circle cx="196" cy="23" r="8" fill="none" stroke={COLORS.gray} />
+      <text x="191" y="27" fontSize="9" fill={COLORS.gray} fontFamily="sans-serif">⚙</text>
+      <circle cx="196" cy="23" r="13" {...RING} />
+    </svg>
+  );
+}
 
 /** 🌐 블로그 번역 안내 — 도착 안내(ArrivalGuideScreen)와 같은 전체화면 구조. */
 function BlogTranslateGuideScreen({ lang, onClose }) {
@@ -1041,6 +1127,12 @@ function BlogTranslateGuideScreen({ lang, onClose }) {
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 13, lineHeight: 1.45, color: COLORS.ink }}>{title}</div>
                 <div style={{ marginTop: 4, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, lineHeight: 1.55, color: COLORS.gray }}>{detail}</div>
+                {/* 🖼️ 자리를 그림으로 — 빨간 동그라미가 누를 곳이다 (사용자가 준 캡처와 같은 방식) */}
+                <div style={{ marginTop: 9 }}>
+                  {i === 0 && <ArtThreeDots />}
+                  {i === 1 && <ArtMenuTranslate label={g.menu} />}
+                  {i === 2 && <ArtTranslateBar langWord={g.barWord} />}
+                </div>
               </div>
             </div>
           ))}
