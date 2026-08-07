@@ -3482,9 +3482,25 @@ function openNaverMap(query, mode, coords, displayName) {
       : `https://map.naver.com/v5/search/${enc}`;
   const start = Date.now();
   window.location.href = appScheme;
+  // 🚨 **예비 화면은 '새 창'이 아니라 '이동'으로 연다** (2026-08-06 — 링크가 안 열린다는 제보).
+  //
+  //    예전에는 `window.open(webFallback, "_blank")`였다. 그런데 이 줄은 **누른 순간이 아니라
+  //    1.2초 뒤 타이머 안에서** 돈다 — 그 시점엔 브라우저가 보기에 손가락이 시킨 일이 아니라서
+  //    **팝업으로 판단해 막는다.** 크롬은 주소창에 작은 표시만 띄우고, 사파리는 조용히 삼킨다.
+  //    → 네이버 지도 앱이 없는 손님에게는 **단추를 눌러도 아무 일도 안 일어났다.**
+  //
+  //    ⚠️ 이게 몇 명에게나 해당되나: 이 앱은 **외국인 손님**이 쓴다. 네이버 지도 앱을 미리
+  //       깔고 오는 사람은 드물다. 즉 소수의 예외가 아니라 **기본 경로가 막혀 있었다.**
+  //       게다가 naverPlaceId가 있는 곳이 16,309곳 중 33곳뿐이라, '메뉴 보기'도 결국
+  //       이 함수로 떨어진다 — 지도·길찾기·메뉴 세 단추가 한꺼번에 먹통이었다.
+  //
+  //    같은 탭 '이동'은 팝업이 아니라서 막히지 않는다. 앱이 열렸으면 화면이 가려지므로
+  //    (document.hidden) 이동하지 않는다 — 앱으로 가는 길은 그대로다.
+  //    🙅 여기서 새 탭을 미리 열어 두는 수법(window.open("") 먼저)은 쓰지 않는다:
+  //       빈 탭이 앞으로 나오면서 **원래 탭이 뒤로 밀려 앱 열기 자체가 안 먹는다.**
   setTimeout(() => {
     if (Date.now() - start < 2200 && !document.hidden) {
-      window.open(webFallback, "_blank");
+      window.location.href = webFallback;
     }
   }, 1200);
 }
