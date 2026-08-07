@@ -29,6 +29,13 @@ on:
         description: "블로그 검색어를 '이 시 이름 + 상호'로 통일. 전국을 돌릴 때는 '없음'이라고 적으세요"
         required: false
         default: "의정부"
+      grade:
+        # 🎫 블로그 카드(posts)는 이 워크플로만 채운다 — 발굴은 안 채운다.
+        #    그래서 발굴만 돌린 곳은 상세 화면 '블로그 후기'가 비어 보인다.
+        #    곳당 1회라 red만 돌리면 550회면 끝난다 (2026-08-07 사용자 지시: "레드부터").
+        description: "등급으로 좁히기: red / green / black (쉼표 가능). 비우면 전부"
+        required: false
+        default: ""
       apply:
         description: "실제로 seed.js를 고칠지 (끄면 보기만 — 처음엔 끈 채로 한 번 돌려 보세요)"
         required: false
@@ -87,6 +94,7 @@ jobs:
           #       전국을 돌리려면 '전국' / '없음'이라고 적는다.
           REGION: ${{ github.event.inputs.region }}
           CITY: ${{ github.event.inputs.city }}
+          GRADE: ${{ github.event.inputs.grade }}
           APPLY: ${{ github.event.inputs.apply }}
         run: |
           # ⚠️ 2026-07-26에 데인 곳: 전국을 돌리려고 region/city를 **빈 칸으로** 넣었더니
@@ -98,6 +106,7 @@ jobs:
           ARGS=""
           if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
           if [ -n "$CITY" ]; then ARGS="$ARGS --city $CITY"; fi
+          if [ -n "$GRADE" ]; then ARGS="$ARGS --grade $GRADE"; fi
           if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
           echo "실행: node scripts/regrade.mjs $ARGS"
           node scripts/regrade.mjs $ARGS

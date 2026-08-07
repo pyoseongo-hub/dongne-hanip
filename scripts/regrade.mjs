@@ -108,7 +108,17 @@ try { blogData = JSON.parse(fs.readFileSync(BLOG_FILE, "utf8")); } catch {}
 // 날짜는 "언제 센 수치인지" 표시용. 스크립트 시작 시각으로 한 번만 찍는다.
 const TODAY = new Date().toISOString().slice(0, 10);
 
-const targets = SEED_RESTAURANTS.filter((r) => !regions || regions.includes(r.region));
+// 🎫 **등급으로 고르기** (2026-08-07 신설. 사용자 지적: "블로그 카드가 비어 있다, 레드부터").
+//   블로그 카드(posts)는 이 스크립트만 채운다 — 발굴은 안 채운다.
+//   그래서 발굴만 돌린 곳은 상세 화면 '블로그 후기'가 '더 보기' 단추 하나로 비어 보인다.
+//   레드 635곳 중 548곳이 그 상태였다. 곳당 1회라 레드만 돌리면 550회면 끝난다.
+//   예: node scripts/regrade.mjs --grade red --apply
+const gradeArg = args.includes("--grade") ? args[args.indexOf("--grade") + 1] : null;
+const grades = gradeArg ? gradeArg.split(",").map((s) => s.trim()) : null;
+
+const targets = SEED_RESTAURANTS
+  .filter((r) => !regions || regions.includes(r.region))
+  .filter((r) => !grades || grades.includes(r.grade || "none"));
 console.log(`대상 ${targets.length}곳 / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
 
 const changes = [];
