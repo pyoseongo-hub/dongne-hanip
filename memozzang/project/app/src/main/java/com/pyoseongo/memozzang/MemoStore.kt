@@ -20,12 +20,24 @@ data class Memo(
     var textColor: Int = DEFAULT_COLOR,
     var bgAlpha: Int = 0,
     var font: String = "sans-serif",
-    var voice: String? = null
+    var voice: String? = null,
+    /**
+     * 글자 외곽선 굵기(0이면 없음).
+     *
+     * 이 앱은 배경을 투명하게 두는 것이 전부라, **글자가 어떤 배경 위에 놓일지 알 수 없다.**
+     * 흰 배경 앱 위의 노란 글씨처럼 안 보이는 조합이 생기면
+     * "중요한 메모를 잊지 않게 한다"는 목적 자체가 깨진다.
+     * 글자색 반대쪽 색으로 테를 둘러 어떤 배경에서도 읽히게 한다.
+     */
+    var outline: Int = DEFAULT_OUTLINE
 ) {
     var view: TextView? = null
 
     companion object {
         val DEFAULT_COLOR: Int = Color.parseColor("#FFEB3B")
+
+        /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
+        const val DEFAULT_OUTLINE = 6
     }
 }
 
@@ -69,7 +81,9 @@ object MemoStore {
                         o.optInt("alpha", 0),
                         o.optString("font", "sans-serif"),
                         // optString 는 값이 없으면 "" 를 준다. 없음은 null 로 통일한다.
-                        o.optString("voice", "").ifEmpty { null }
+                        o.optString("voice", "").ifEmpty { null },
+                        // v1 메모에는 이 칸이 없다 → 기본값을 줘서 읽히게 만든다
+                        o.optInt("outline", Memo.DEFAULT_OUTLINE)
                     )
                 )
             }
@@ -88,6 +102,7 @@ object MemoStore {
                 put("color", it.textColor)
                 put("alpha", it.bgAlpha)
                 put("font", it.font)
+                put("outline", it.outline)
                 it.voice?.let { v -> put("voice", v) }
             })
         }

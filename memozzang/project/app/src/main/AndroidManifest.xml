@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 재부팅 후 메모 다시 띄우기. 일반(normal) 권한이라 사용자에게 묻지 않는다.
+         실제 동작은 앱에서 사용자가 켠 경우에만 한다 (BootReceiver 참고). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!--
       음성 메모는 폰에 있는 녹음 앱을 열어서 처리한다 — RECORD_AUDIO 권한을 쓰지 않는다.
@@ -56,6 +59,16 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the user's on-screen memo overlay visible while the user works in other apps" />
         </service>
+
+        <!-- 재부팅 후 자동으로 다시 띄우기 (사용자가 켠 경우에만) -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true"
+            android:directBootAware="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- ② 알림 메모: 잠금화면에서도 보인다. 오버레이 권한이 필요 없다 -->
         <receiver

@@ -61,6 +61,49 @@ class OverlayService : Service() {
         "black" to "sans-serif-black"
     )
 
+    /** 고를 수 있는 글자 색. 밝은 배경·어두운 배경 양쪽을 고려해 골랐다. */
+    private val textColors = listOf(
+        "#FFEB3B", // 노랑 (기본)
+        "#FFFFFF", // 흰색
+        "#111111", // 검정
+        "#FF5252", // 빨강
+        "#69F0AE", // 연두
+        "#40C4FF", // 하늘
+        "#FF9100"  // 주황
+    ).map { Color.parseColor(it) }
+
+    /**
+     * 글자를 두를 테의 색.
+     *
+     * 밝은 글자엔 검은 테, 어두운 글자엔 흰 테. 이래야 **배경이 무엇이든** 읽힌다.
+     */
+    private fun outlineColorFor(textColor: Int): Int {
+        val lum = 0.299 * Color.red(textColor) +
+                0.587 * Color.green(textColor) +
+                0.114 * Color.blue(textColor)
+        return if (lum > 140) Color.BLACK else Color.WHITE
+    }
+
+    /**
+     * 메모 한 장의 겉모습을 한곳에서 정한다.
+     *
+     * 미리보기와 실제 화면이 서로 다른 코드로 그려지면 반드시 어긋난다.
+     * 그리는 곳을 여기 하나로 모아 둔다.
+     */
+    private fun applyLook(tv: TextView, m: Memo) {
+        tv.text = memoLabel(m)
+        tv.textSize = m.textSize
+        tv.setTextColor(m.textColor)
+        tv.typeface = resolveTypeface(m.font)
+        tv.background = memoBg(m.bgAlpha)
+        if (m.outline > 0) {
+            // 치우침 없는(offset 0) 그림자는 사방으로 퍼져 테두리처럼 보인다.
+            tv.setShadowLayer(m.outline.toFloat(), 0f, 0f, outlineColorFor(m.textColor))
+        } else {
+            tv.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
+        }
+    }
+
     private fun resolveTypeface(key: String): Typeface {
         return try {
             val family = fontOptions.find { it.first == key }?.second ?: "sans-serif"
@@ -254,14 +297,9 @@ class OverlayService : Service() {
 
     private fun attachMemoView(m: Memo) {
         val tv = TextView(this).apply {
-            text = memoLabel(m)
-            textSize = m.textSize
-            setTextColor(m.textColor)
-            typeface = resolveTypeface(m.font)
-            background = memoBg(m.bgAlpha)
-            setShadowLayer(3f, 1.5f, 1.5f, Color.parseColor("#66000000"))
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
+        applyLook(tv, m)
         m.view = tv
         val lp = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -319,6 +357,8 @@ class OverlayService : Service() {
         val origSize = m.textSize
         val origAlpha = m.bgAlpha
         val origFont = m.font
+        val origColor = m.textColor
+        val origOutline = m.outline
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -375,6 +415,68 @@ class OverlayService : Service() {
         }
         refreshFontSelection(m.font)
         box.addView(HorizontalScrollView(this).apply { addView(fontRow) })
+
+        // ---- 글자 색 ----
+        // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
+        // 색을 못 고르면 흰 배경 앱 위에서 노란 글씨가 사라진다.
+        box.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "text_color")
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(4))
+        })
+
+        val colorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val colorButtons = mutableListOf<TextView>()
+
+        fun refreshColorSelection(selected: Int) {
+            colorButtons.forEach { btn ->
+                val c = btn.tag as Int
+                btn.background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(c)
+                    // 고른 색은 테를 굵게 해서 티가 나게 한다
+                    setStroke(dp(if (c == selected) 4 else 1), Color.parseColor("#EEEEEE"))
+                }
+            }
+        }
+
+        textColors.forEach { c ->
+            val btn = TextView(this).apply {
+                tag = c
+                setOnClickListener {
+                    m.textColor = c
+                    refreshMemoView(m)          // 화면의 진짜 메모로 바로 미리보기
+                    refreshColorSelection(c)
+                }
+            }
+            val lp = LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(10) }
+            colorRow.addView(btn, lp)
+            colorButtons.add(btn)
+        }
+        refreshColorSelection(m.textColor)
+        box.addView(HorizontalScrollView(this).apply { addView(colorRow) })
+
+        // ---- 글자 테두리 (가독성) ----
+        val outlineLabel = TextView(this).apply {
+            text = "${Lang.s(this@OverlayService, "outline")}: ${m.outline}"
+            textSize = 16f
+            setPadding(0, dp(16), 0, 0)
+        }
+        val outlineBar = SeekBar(this).apply {
+            max = 14
+            progress = m.outline
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    outlineLabel.text = "${Lang.s(this@OverlayService, "outline")}: $v"
+                    m.outline = v
+                    refreshMemoView(m)
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+        box.addView(outlineLabel); box.addView(outlineBar)
 
         // ---- 글자 크기 ----
         val sizeLabel = TextView(this).apply {
@@ -497,6 +599,7 @@ class OverlayService : Service() {
             .setNegativeButton(Lang.s(this, "cancel")) { _, _ ->
                 // 녹음은 되돌리지 않는다 — 이 창 밖에서 이미 저장까지 끝난 일이다
                 m.text = origText; m.textSize = origSize; m.bgAlpha = origAlpha; m.font = origFont
+                m.textColor = origColor; m.outline = origOutline
                 refreshMemoView(m)
             }
             .setNeutralButton(Lang.s(this, "delete")) { _, _ ->
@@ -513,14 +616,9 @@ class OverlayService : Service() {
         dialog.show()
     }
 
-    /** 메모 글씨·배경을 지금 값으로 다시 그린다. 🎙 표시도 여기서 붙는다. */
+    /** 메모를 지금 값으로 다시 그린다. 🎙 표시도 여기서 붙는다. */
     private fun refreshMemoView(m: Memo) {
-        m.view?.apply {
-            text = memoLabel(m)
-            textSize = m.textSize
-            typeface = resolveTypeface(m.font)
-            background = memoBg(m.bgAlpha)
-        }
+        m.view?.let { applyLook(it, m) }
     }
 
     /** 녹음이 붙은 메모는 화면에서도 티가 나야 한다. */

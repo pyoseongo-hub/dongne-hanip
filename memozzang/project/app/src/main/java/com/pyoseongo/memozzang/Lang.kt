@@ -355,6 +355,56 @@ object Lang {
             HI to "मेमो सूचना, लॉक स्क्रीन पर भी दिखती है",
             AR to "إشعار المذكرة، يظهر أيضاً على شاشة القفل"
         ),
+        // ---------- 가독성: 배경이 투명하니 글자가 어디에 놓일지 알 수 없다 ----------
+        "text_color" to mapOf(
+            KO to "글자 색", EN to "Text color", JA to "文字色", ZH to "文字颜色",
+            ES to "Color del texto", FR to "Couleur du texte", DE to "Textfarbe",
+            RU to "Цвет текста", PT to "Cor do texto", VI to "Màu chữ",
+            TH to "สีตัวอักษร", ID to "Warna teks", HI to "अक्षर का रंग",
+            AR to "لون النص"
+        ),
+        "outline" to mapOf(
+            KO to "글자 테두리 (배경이 밝아도 보이게)",
+            EN to "Text outline (readable on any background)",
+            JA to "文字の縁取り (どんな背景でも読める)",
+            ZH to "文字描边 (任何背景都清晰)",
+            ES to "Borde del texto (legible en cualquier fondo)",
+            FR to "Contour du texte (lisible sur tout fond)",
+            DE to "Textkontur (auf jedem Hintergrund lesbar)",
+            RU to "Обводка текста (читается на любом фоне)",
+            PT to "Contorno do texto (legível em qualquer fundo)",
+            VI to "Viền chữ (đọc được trên mọi nền)",
+            TH to "เส้นขอบตัวอักษร (อ่านได้ทุกพื้นหลัง)",
+            ID to "Garis tepi teks (terbaca di latar apa pun)",
+            HI to "अक्षर की रूपरेखा (किसी भी पृष्ठभूमि पर पढ़ने योग्य)",
+            AR to "حدود النص (يُقرأ على أي خلفية)"
+        ),
+        "autostart_label" to mapOf(
+            KO to "재부팅 후 자동으로 띄우기", EN to "Restore after reboot",
+            JA to "再起動後に自動で表示", ZH to "重启后自动显示",
+            ES to "Restaurar tras reiniciar", FR to "Rétablir après redémarrage",
+            DE to "Nach Neustart wiederherstellen", RU to "Восстанавливать после перезагрузки",
+            PT to "Restaurar após reiniciar", VI to "Bật lại sau khi khởi động",
+            TH to "แสดงอีกครั้งหลังรีสตาร์ท", ID to "Tampilkan lagi setelah mulai ulang",
+            HI to "रीबूट के बाद फिर दिखाएं", AR to "الاستعادة بعد إعادة التشغيل"
+        ),
+        "autostart_hint" to mapOf(
+            KO to "폰을 껐다 켜도 메모가 그대로 남습니다",
+            EN to "Your memos come back after you restart the phone",
+            JA to "電源を入れ直してもメモが残ります",
+            ZH to "重启手机后便签依然在",
+            ES to "Tus notas vuelven al reiniciar el teléfono",
+            FR to "Vos mémos reviennent après le redémarrage",
+            DE to "Notizen kehren nach dem Neustart zurück",
+            RU to "Заметки вернутся после перезагрузки",
+            PT to "Suas notas voltam após reiniciar o telefone",
+            VI to "Ghi chú trở lại sau khi khởi động lại máy",
+            TH to "บันทึกจะกลับมาหลังรีสตาร์ทเครื่อง",
+            ID to "Catatan kembali setelah ponsel dinyalakan ulang",
+            HI to "फ़ोन दोबारा चालू करने पर मेमो वापस आ जाते हैं",
+            AR to "تعود مذكراتك بعد إعادة تشغيل الهاتف"
+        ),
+
         // ---------- 음성 메모 (녹음은 폰의 녹음 앱이 한다) ----------
         "voice" to mapOf(
             KO to "음성 메모", EN to "Voice memo", JA to "音声メモ", ZH to "语音便签",

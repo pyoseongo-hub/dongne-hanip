@@ -261,6 +261,22 @@ class MainActivity : AppCompatActivity() {
         addCard(placeCard(Lang.s(this, "widget_label"), Lang.s(this, "widget_hint")))
         addCard(placeCard(Lang.s(this, "tile_label"), Lang.s(this, "tile_hint")))
 
+        // 재부팅하면 오버레이가 사라진다 — '항상 띄워 둔다'는 목적과 어긋난다.
+        // 다만 묻지도 않고 부팅 때 뭔가 띄우면 안 되므로 사용자가 켜야 동작한다.
+        val bootChip = TextView(this)
+        styleStateChip(bootChip, BootReceiver.isOn(this))
+        addCard(
+            placeCard(
+                Lang.s(this, "autostart_label"),
+                Lang.s(this, "autostart_hint"),
+                state = bootChip
+            ) {
+                val turningOn = !BootReceiver.isOn(this)
+                BootReceiver.setOn(this, turningOn)
+                styleStateChip(bootChip, turningOn)
+            }
+        )
+
         root.addView(View(this), LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(16)
         ))
