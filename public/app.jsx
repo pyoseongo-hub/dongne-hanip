@@ -2186,6 +2186,13 @@ const GRILL_HINTS = {
     ja: "言葉が通じなくても座っているだけでOK。焦がす心配がありません。",
     zh: "语言不通也没关系，坐着等就好，不用担心烤焦。",
     zhTW: "語言不通也沒關係，坐著等就好，不用擔心烤焦。",
+    es: "Solo siéntate y come: no hace falta hablar coreano y nada se quema.",
+    fr: "Asseyez-vous et mangez : pas besoin de parler coréen, rien ne brûle.",
+    de: "Einfach hinsetzen und essen — keine Sprachkenntnisse nötig, nichts brennt an.",
+    vi: "Chỉ cần ngồi và ăn — không cần nói tiếng Hàn, thịt không bị cháy.",
+    th: "แค่นั่งรอแล้วกินได้เลย ไม่ต้องพูดเกาหลี และไม่ต้องกลัวไหม้",
+    ru: "Просто сидите и ешьте — язык не нужен, и ничего не подгорит.",
+    id: "Cukup duduk dan makan — tidak perlu bahasa Korea, dan tidak ada yang gosong.",
   },
   assist: {
     ko: "직원이 초벌이나 가위질을 도와줍니다. 마무리만 직접 하면 돼요.",
@@ -2193,6 +2200,13 @@ const GRILL_HINTS = {
     ja: "スタッフが下焼きやカットを手伝ってくれます。仕上げだけ自分で。",
     zh: "店员会帮忙初烤或剪肉，您只需最后烤一下。",
     zhTW: "店員會幫忙初烤或剪肉，您只需最後烤一下。",
+    es: "El personal asa un poco o corta la carne; tú solo terminas de asarla.",
+    fr: "Le personnel pré-grille ou coupe la viande ; vous n'avez qu'à finir.",
+    de: "Das Personal grillt vor oder schneidet das Fleisch; Sie grillen nur fertig.",
+    vi: "Nhân viên nướng sơ hoặc cắt thịt giúp; bạn chỉ cần nướng nốt.",
+    th: "พนักงานช่วยย่างตอนแรกหรือตัดเนื้อให้ คุณแค่ย่างต่อให้สุก",
+    ru: "Персонал предварительно обжарит или нарежет мясо — вам останется дожарить.",
+    id: "Staf memanggang awal atau memotong daging; Anda tinggal menyelesaikannya.",
   },
 };
 function grillLabel(kind, lang) { const d = GRILL_LABELS[kind]; return d ? (d[lang] || d.en) : null; }
@@ -2436,11 +2450,19 @@ const TOP_AWARDS_ORDER = ["michelin_star", "michelin_bib", "bluribbon", "baengny
 //    (백년가게가 94곳 중 73곳이라 이게 가장 흔한 꼴이다). 상세 화면은 자리가 넉넉해 정식 이름 그대로.
 //    ⚠️ 인증 이름은 발행처가 정한 고유명이라 **줄이되 바꾸지는 않는다**(빕구르망 → Bib Gourmand ○,
 //       "미쉐린 추천" 같은 임의 표현 ✗). 안 적힌 언어는 영어로 대신한다.
+//    ℹ️ 라틴 문자 언어(es·fr·de·id)에서 미쉐린·블루리본은 **영어와 같은 글자**가 맞다 —
+//       고유명을 옮기지 않는 것이 위 규칙이다. 그래도 **비워 두지 않고 그대로 적어 둔다**:
+//       비워 두면 "빠뜨린 것"과 "일부러 같게 둔 것"을 나중에 구분할 수 없다.
+//       백년가게만 고유명이 아니라 설명이라 언어마다 옮긴다(AWARD_DEFS와 같은 말을 줄여 쓴다).
 const AWARD_SHORT = {
-  michelin_star: { ko: "미쉐린 스타", en: "Michelin Star", ja: "ミシュラン星", zh: "米其林星级", zhTW: "米其林星級" },
-  michelin_bib: { ko: "빕구르망", en: "Bib Gourmand", ja: "ビブグルマン", zh: "必比登", zhTW: "必比登" },
-  bluribbon: { ko: "블루리본", en: "Blue Ribbon", ja: "ブルーリボン", zh: "蓝丝带", zhTW: "藍絲帶" },
-  baengnyeon: { ko: "백년가게", en: "100-Year Shop", ja: "百年の店", zh: "百年老店", zhTW: "百年老店" },
+  michelin_star: { ko: "미쉐린 스타", en: "Michelin Star", ja: "ミシュラン星", zh: "米其林星级", zhTW: "米其林星級",
+    es: "Estrella Michelin", fr: "Étoile Michelin", de: "Michelin-Stern", vi: "Sao Michelin", th: "ดาวมิชลิน", ru: "Звезда Michelin", id: "Bintang Michelin" },
+  michelin_bib: { ko: "빕구르망", en: "Bib Gourmand", ja: "ビブグルマン", zh: "必比登", zhTW: "必比登",
+    es: "Bib Gourmand", fr: "Bib Gourmand", de: "Bib Gourmand", vi: "Bib Gourmand", th: "บิบ กูร์มองด์", ru: "Bib Gourmand", id: "Bib Gourmand" },
+  bluribbon: { ko: "블루리본", en: "Blue Ribbon", ja: "ブルーリボン", zh: "蓝丝带", zhTW: "藍絲帶",
+    es: "Blue Ribbon", fr: "Blue Ribbon", de: "Blue Ribbon", vi: "Blue Ribbon", th: "บลูริบบอน", ru: "Blue Ribbon", id: "Blue Ribbon" },
+  baengnyeon: { ko: "백년가게", en: "100-Year Shop", ja: "百年の店", zh: "百年老店", zhTW: "百年老店",
+    es: "Tienda centenaria", fr: "Boutique centenaire", de: "Hundertjähriger Laden", vi: "Cửa hàng trăm năm", th: "ร้านร้อยปี", ru: "Столетний магазин", id: "Toko Seabad" },
 };
 function awardShortLabel(key, lang) {
   const s = AWARD_SHORT[key];
