@@ -2117,8 +2117,11 @@ const CATEGORY_ROWS = [
   //       테마 줄은 전통시장·올리브영처럼 **'가 볼 곳'** 성격이다. 길거리 토스트는 앞쪽이다.
   //       ⚠️ 자리는 **맨 뒤**로 잡았다 — 앞 11개 순서는 사용자가 그림으로 지정한 것이라
   //          중간에 끼우면 그 지정이 흐트러진다.
-  //       ⚠️ `caticons/ktoast.png`는 아직 없다 — 아이콘이 없으면 이모지(🍞)로 대신 뜬다
-  //          (바로 아래 onError 처리). 그림을 받으면 파일만 넣으면 된다.
+  //       ✅ `caticons/ktoast.png`는 2026-08-07에 넣었다 (사용자가 준 그림).
+  //          초록 배경(크로마키)을 지우고 192×192 투명 PNG로 맞췄다 — 다른 아이콘과 같은 규격이다.
+  //          ⚠️ 초록을 '색깔 하나'로 지우면 가장자리에 초록 테두리가 남는다. 초록이 빨강·파랑보다
+  //             얼마나 튀는지로 재고(chroma key), 남은 초록기는 깎아 냈다(despill).
+  //          교체하려면 이 파일만 갈아 끼우면 된다. 없으면 이모지(🍞)로 대신 뜬다(아래 onError).
   ["recommend", "nakgopsae", "dakgalbi", "bibimbap", "gejang", "gimbap", "dakhanmari",
    "bulgogi", "jeon", "tteokbokki", "gamjatang", "samgyeopsal", "ktoast"],
 ];
