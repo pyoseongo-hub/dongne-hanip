@@ -27,6 +27,7 @@ import { searchBlog, naverConfigured, freshItems, parsePostDate, CONTENT_STALE_Y
 import { sponsoredRatio, splitCounts, isSponsoredPost } from "../server/blog-ads.js";
 import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
 import { localityWords } from "./lib/app-consts.mjs";
+import { saveBlogData } from "./lib/blog-store.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEED_FILE = path.join(__dirname, "..", "server", "seed.js");
@@ -465,7 +466,7 @@ if (unreliable.length) {
 
 // 📦 블로그 수치 파일은 --apply 여부와 상관없이 항상 저장한다.
 // 등급을 안 고치더라도 "센 숫자"는 서버가 바로 쓸 수 있어야 하기 때문이다.
-fs.writeFileSync(BLOG_FILE, JSON.stringify(blogData, null, 2) + "\n");
+saveBlogData(BLOG_FILE, blogData);
 console.log(`📦 server/blog-data.json 저장 — 누적 ${Object.keys(blogData).length}곳`);
 
 if (!APPLY) {

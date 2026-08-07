@@ -41,6 +41,7 @@ import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchBlog } from "../server/naver.js";
 import { REGION_TREE } from "./lib/app-consts.mjs";
+import { saveBlogData } from "./lib/blog-store.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BLOG_FILE = path.join(__dirname, "..", "server", "blog-data.json");
@@ -174,7 +175,7 @@ for (const { r, b } of scored) {
     b.exactSample = (exReg.items || []).slice(0, 2).map((it) => String(it.title || "").replace(/<[^>]+>/g, ""));
     done++;
     if (done % 50 === 0) {
-      fs.writeFileSync(BLOG_FILE, JSON.stringify(blog, null, 1));
+      saveBlogData(BLOG_FILE, blog);
       console.log(`  … ${done}곳 검증 (호출 ${calls})`);
     }
   } catch (e) {
@@ -184,6 +185,6 @@ for (const { r, b } of scored) {
   }
 }
 
-fs.writeFileSync(BLOG_FILE, JSON.stringify(blog, null, 1));
+saveBlogData(BLOG_FILE, blog);
 console.log(`\n검증 ${done}곳 · 호출 ${calls}회 저장 완료`);
 printReport();
