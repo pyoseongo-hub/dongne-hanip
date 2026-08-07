@@ -10,6 +10,7 @@ import org.json.JSONObject
  * 메모 한 장.
  *
  * [view] 는 오버레이 화면에 붙었을 때만 채워진다. 저장 대상이 아니다.
+ * [voice] 는 앱 전용 폴더에 있는 녹음 파일 이름. 없으면 null ([VoiceMemo] 참고).
  */
 data class Memo(
     var text: String,
@@ -18,7 +19,8 @@ data class Memo(
     var textSize: Float = 20f,
     var textColor: Int = DEFAULT_COLOR,
     var bgAlpha: Int = 0,
-    var font: String = "sans-serif"
+    var font: String = "sans-serif",
+    var voice: String? = null
 ) {
     var view: TextView? = null
 
@@ -38,6 +40,16 @@ object MemoStore {
     private const val PREF = "memos"
     private const val KEY = "data"
 
+    /**
+     * 오버레이 밖에서 메모가 바뀌었을 때 "다시 그려라"고 알리는 자리.
+     *
+     * 녹음을 붙이는 일은 [VoiceAttachActivity] 에서 벌어진다(서비스는 액티비티 결과를
+     * 받을 수 없기 때문이다). 같은 프로세스라 이 한 칸이면 충분하다 —
+     * 브로드캐스트를 쓸 이유가 없다. 서비스가 떠 있지 않으면 null 이라 그냥 넘어간다.
+     */
+    @Volatile
+    var onExternalChange: (() -> Unit)? = null
+
     fun load(ctx: Context): MutableList<Memo> {
         val raw = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
             .getString(KEY, null) ?: return mutableListOf()
@@ -55,7 +67,9 @@ object MemoStore {
                         o.optDouble("size", 20.0).toFloat(),
                         o.optInt("color", Memo.DEFAULT_COLOR),
                         o.optInt("alpha", 0),
-                        o.optString("font", "sans-serif")
+                        o.optString("font", "sans-serif"),
+                        // optString 는 값이 없으면 "" 를 준다. 없음은 null 로 통일한다.
+                        o.optString("voice", "").ifEmpty { null }
                     )
                 )
             }
@@ -74,6 +88,7 @@ object MemoStore {
                 put("color", it.textColor)
                 put("alpha", it.bgAlpha)
                 put("font", it.font)
+                it.voice?.let { v -> put("voice", v) }
             })
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
@@ -87,7 +102,12 @@ object MemoStore {
         MemoWidgetProvider.refresh(ctx)
     }
 
-    /** 알림·위젯에 뿌릴 줄 목록. 빈 메모는 뺀다. */
+    /** 알림·위젯에 뿌릴 줄 목록. 빈 메모는 뺀다. 녹음이 붙은 메모는 🎙 를 앞에 단다. */
     fun textLines(ctx: Context): List<String> =
-        load(ctx).map { it.text.trim() }.filter { it.isNotEmpty() }
+        load(ctx).mapNotNull { m ->
+            val body = m.text.trim()
+            val mark = if (VoiceMemo.exists(ctx, m.voice)) "🎙 " else ""
+            // 글 없이 녹음만 붙은 메모도 있으니 둘 다 비었을 때만 뺀다
+            if (body.isEmpty() && mark.isEmpty()) null else mark + body
+        }
 }

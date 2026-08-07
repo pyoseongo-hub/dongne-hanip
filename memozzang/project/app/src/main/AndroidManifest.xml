@@ -6,6 +6,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!--
+      음성 메모는 폰에 있는 녹음 앱을 열어서 처리한다 — RECORD_AUDIO 권한을 쓰지 않는다.
+      ⚠️ API 30+ 는 패키지 가시성 제한이 있어, 이 <queries> 가 없으면
+         녹음 앱이 깔려 있어도 resolveActivity 가 null 을 돌려준다.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.provider.MediaStore.RECORD_SOUND" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
         android:label="@string/app_name"
@@ -21,6 +32,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+          녹음을 붙일 때만 잠깐 떴다 사라지는 투명 화면.
+          서비스는 다른 앱의 결과를 받을 수 없어서 이 중간 화면이 필요하다.
+        -->
+        <activity
+            android:name=".VoiceAttachActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- noHistory 를 쓰면 안 된다: 녹음 앱으로 넘어가는 순간 이 화면이 끝나 버려
+             결과(onActivityResult)를 영영 못 받는다. -->
 
         <!-- ① 오버레이 메모 (기존) -->
         <service

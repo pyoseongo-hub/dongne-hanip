@@ -355,6 +355,83 @@ object Lang {
             HI to "मेमो सूचना, लॉक स्क्रीन पर भी दिखती है",
             AR to "إشعار المذكرة، يظهر أيضاً على شاشة القفل"
         ),
+        // ---------- 음성 메모 (녹음은 폰의 녹음 앱이 한다) ----------
+        "voice" to mapOf(
+            KO to "음성 메모", EN to "Voice memo", JA to "音声メモ", ZH to "语音便签",
+            ES to "Nota de voz", FR to "Mémo vocal", DE to "Sprachnotiz",
+            RU to "Голосовая заметка", PT to "Nota de voz", VI to "Ghi chú giọng nói",
+            TH to "บันทึกเสียง", ID to "Catatan suara", HI to "वॉइस मेमो",
+            AR to "مذكرة صوتية"
+        ),
+        "voice_add" to mapOf(
+            KO to "🎙 녹음 붙이기", EN to "🎙 Add recording", JA to "🎙 録音を追加",
+            ZH to "🎙 添加录音", ES to "🎙 Añadir grabación", FR to "🎙 Ajouter un enregistrement",
+            DE to "🎙 Aufnahme hinzufügen", RU to "🎙 Добавить запись",
+            PT to "🎙 Adicionar gravação", VI to "🎙 Thêm bản ghi",
+            TH to "🎙 เพิ่มเสียงที่บันทึก", ID to "🎙 Tambah rekaman",
+            HI to "🎙 रिकॉर्डिंग जोड़ें", AR to "🎙 إضافة تسجيل"
+        ),
+        "voice_again" to mapOf(
+            KO to "🎙 다시 녹음", EN to "🎙 Record again", JA to "🎙 録音し直す",
+            ZH to "🎙 重新录音", ES to "🎙 Grabar de nuevo", FR to "🎙 Réenregistrer",
+            DE to "🎙 Neu aufnehmen", RU to "🎙 Записать заново",
+            PT to "🎙 Gravar de novo", VI to "🎙 Ghi lại",
+            TH to "🎙 บันทึกใหม่", ID to "🎙 Rekam ulang",
+            HI to "🎙 फिर रिकॉर्ड करें", AR to "🎙 إعادة التسجيل"
+        ),
+        "voice_play" to mapOf(
+            KO to "▶ 재생", EN to "▶ Play", JA to "▶ 再生", ZH to "▶ 播放",
+            ES to "▶ Reproducir", FR to "▶ Lire", DE to "▶ Abspielen",
+            RU to "▶ Воспроизвести", PT to "▶ Reproduzir", VI to "▶ Phát",
+            TH to "▶ เล่น", ID to "▶ Putar", HI to "▶ चलाएं", AR to "▶ تشغيل"
+        ),
+        "voice_delete" to mapOf(
+            KO to "🗑 녹음 삭제", EN to "🗑 Remove", JA to "🗑 録音を削除",
+            ZH to "🗑 删除录音", ES to "🗑 Quitar", FR to "🗑 Supprimer",
+            DE to "🗑 Entfernen", RU to "🗑 Удалить", PT to "🗑 Remover",
+            VI to "🗑 Xóa bản ghi", TH to "🗑 ลบเสียง", ID to "🗑 Hapus rekaman",
+            HI to "🗑 हटाएं", AR to "🗑 حذف التسجيل"
+        ),
+        "voice_removed" to mapOf(
+            KO to "녹음을 뗐습니다", EN to "Recording removed", JA to "録音を外しました",
+            ZH to "已移除录音", ES to "Grabación eliminada", FR to "Enregistrement supprimé",
+            DE to "Aufnahme entfernt", RU to "Запись удалена", PT to "Gravação removida",
+            VI to "Đã xóa bản ghi", TH to "ลบเสียงแล้ว", ID to "Rekaman dihapus",
+            HI to "रिकॉर्डिंग हटाई गई", AR to "تم حذف التسجيل"
+        ),
+        "voice_saved" to mapOf(
+            KO to "녹음을 붙였습니다", EN to "Recording attached", JA to "録音を追加しました",
+            ZH to "已添加录音", ES to "Grabación añadida", FR to "Enregistrement ajouté",
+            DE to "Aufnahme hinzugefügt", RU to "Запись добавлена", PT to "Gravação adicionada",
+            VI to "Đã thêm bản ghi", TH to "เพิ่มเสียงแล้ว", ID to "Rekaman ditambahkan",
+            HI to "रिकॉर्डिंग जोड़ी गई", AR to "تمت إضافة التسجيل"
+        ),
+        "voice_failed" to mapOf(
+            KO to "녹음을 가져오지 못했습니다", EN to "Couldn't get the recording",
+            JA to "録音を取得できませんでした", ZH to "无法获取录音",
+            ES to "No se pudo obtener la grabación", FR to "Impossible de récupérer l'enregistrement",
+            DE to "Aufnahme konnte nicht geholt werden", RU to "Не удалось получить запись",
+            PT to "Não foi possível obter a gravação", VI to "Không lấy được bản ghi",
+            TH to "ไม่สามารถรับไฟล์เสียงได้", ID to "Tidak bisa mengambil rekaman",
+            HI to "रिकॉर्डिंग नहीं मिल सकी", AR to "تعذر الحصول على التسجيل"
+        ),
+        "voice_no_app" to mapOf(
+            KO to "이 폰에서 쓸 수 있는 녹음 앱을 찾지 못했습니다",
+            EN to "No recorder app found on this phone",
+            JA to "この端末で使える録音アプリが見つかりません",
+            ZH to "未找到可用的录音应用",
+            ES to "No se encontró una app de grabación en este teléfono",
+            FR to "Aucune application d'enregistrement trouvée sur ce téléphone",
+            DE to "Keine Aufnahme-App auf diesem Telefon gefunden",
+            RU to "На этом телефоне не найдено приложение для записи",
+            PT to "Nenhum app de gravação encontrado neste telefone",
+            VI to "Không tìm thấy ứng dụng ghi âm trên máy này",
+            TH to "ไม่พบแอปบันทึกเสียงในเครื่องนี้",
+            ID to "Tidak menemukan aplikasi perekam di ponsel ini",
+            HI to "इस फ़ोन में कोई रिकॉर्डर ऐप नहीं मिला",
+            AR to "لم يتم العثور على تطبيق تسجيل على هذا الهاتف"
+        ),
+
         "overlay_channel" to mapOf(
             KO to "오버레이 실행 중", EN to "Overlay running", JA to "オーバーレイ実行中",
             ZH to "悬浮便签运行中", ES to "Superposición activa", FR to "Superposition active",

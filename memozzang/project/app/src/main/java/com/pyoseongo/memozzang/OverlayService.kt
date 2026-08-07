@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.media.MediaPlayer
 import android.os.IBinder
 import android.provider.Settings
 import android.service.quicksettings.TileService
@@ -119,6 +120,11 @@ class OverlayService : Service() {
 
         isRunning = true
         refreshTile()
+
+        // 녹음을 붙이는 일은 VoiceAttachActivity 에서 벌어진다. 끝나면 여기로 알려 온다.
+        MemoStore.onExternalChange = { reloadMemos() }
+        // 메모에서 떨어져 나온 녹음 파일이 있으면 지운다
+        VoiceMemo.purgeOrphans(this)
 
         addControlButton()
 
@@ -248,7 +254,7 @@ class OverlayService : Service() {
 
     private fun attachMemoView(m: Memo) {
         val tv = TextView(this).apply {
-            text = m.text
+            text = memoLabel(m)
             textSize = m.textSize
             setTextColor(m.textColor)
             typeface = resolveTypeface(m.font)
@@ -412,6 +418,72 @@ class OverlayService : Service() {
         box.addView(sizeLabel); box.addView(sizeBar)
         box.addView(alphaLabel); box.addView(alphaBar)
 
+        // ---- 음성 메모 ----
+        // 녹음은 폰의 녹음 앱이 한다. 우리는 결과 파일만 받는다 ([VoiceMemo] 참고).
+        // 녹음 버튼을 누르면 이 편집창을 닫아야 해서, 아래에서 만들 대화상자를 미리 담아 둔다.
+        var dialogRef: AlertDialog? = null
+
+        val voiceLabel = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "voice")
+            textSize = 16f
+            setPadding(0, dp(18), 0, dp(6))
+        }
+        box.addView(voiceLabel)
+
+        val voiceRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+
+        fun voiceButton(label: String, onTap: () -> Unit) = TextView(this).apply {
+            text = label
+            textSize = 15f
+            setTextColor(Color.parseColor("#111111"))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor("#FFD54F"))
+            }
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            setOnClickListener { onTap() }
+        }
+
+        val hasVoice = VoiceMemo.exists(this, m.voice)
+        if (hasVoice) {
+            voiceRow.addView(
+                voiceButton(Lang.s(this, "voice_play")) { playVoice(m) },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(8) }
+            )
+            voiceRow.addView(
+                voiceButton(Lang.s(this, "voice_delete")) {
+                    VoiceMemo.delete(this, m.voice)
+                    m.voice = null
+                    saveMemos()
+                    refreshMemoView(m)
+                    Toast.makeText(
+                        this, Lang.s(this, "voice_removed"), Toast.LENGTH_SHORT
+                    ).show()
+                },
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(8) }
+            )
+        }
+        voiceRow.addView(
+            voiceButton(Lang.s(this, if (hasVoice) "voice_again" else "voice_add")) {
+                // 편집 중인 내용을 먼저 확정해 둔다.
+                // 녹음은 다른 화면에서 저장되므로, 여기서 안 굳히면 돌아올 때 덮여 사라진다.
+                m.text = input.text.toString()
+                m.textSize = (sizeBar.progress + 10).toFloat()
+                m.bgAlpha = alphaBar.progress
+                refreshMemoView(m)
+                saveMemos()
+                dialogRef?.dismiss()
+                startVoiceAttach(m)
+            }
+        )
+        box.addView(HorizontalScrollView(this).apply { addView(voiceRow) })
+
         val dialog = AlertDialog.Builder(this)
             .setTitle(Lang.s(this, "edit_title"))
             .setView(box)
@@ -419,31 +491,103 @@ class OverlayService : Service() {
                 m.text = input.text.toString()
                 m.textSize = (sizeBar.progress + 10).toFloat()
                 m.bgAlpha = alphaBar.progress
-                m.view?.apply {
-                    text = m.text
-                    textSize = m.textSize
-                    typeface = resolveTypeface(m.font)
-                    background = memoBg(m.bgAlpha)
-                }
+                refreshMemoView(m)
                 saveMemos()
             }
             .setNegativeButton(Lang.s(this, "cancel")) { _, _ ->
+                // 녹음은 되돌리지 않는다 — 이 창 밖에서 이미 저장까지 끝난 일이다
                 m.text = origText; m.textSize = origSize; m.bgAlpha = origAlpha; m.font = origFont
-                m.view?.apply {
-                    text = origText
-                    textSize = origSize
-                    typeface = resolveTypeface(origFont)
-                    background = memoBg(origAlpha)
-                }
+                refreshMemoView(m)
             }
             .setNeutralButton(Lang.s(this, "delete")) { _, _ ->
+                stopVoice()
+                // 메모를 지우면 붙어 있던 녹음 파일도 같이 지운다. 안 그러면 파일만 남는다.
+                VoiceMemo.delete(this, m.voice)
                 m.view?.let { memoLayer.removeView(it) }
                 memos.remove(m)
                 saveMemos()
             }
             .create()
+        dialogRef = dialog
         dialog.window?.setType(overlayType())
         dialog.show()
+    }
+
+    /** 메모 글씨·배경을 지금 값으로 다시 그린다. 🎙 표시도 여기서 붙는다. */
+    private fun refreshMemoView(m: Memo) {
+        m.view?.apply {
+            text = memoLabel(m)
+            textSize = m.textSize
+            typeface = resolveTypeface(m.font)
+            background = memoBg(m.bgAlpha)
+        }
+    }
+
+    /** 녹음이 붙은 메모는 화면에서도 티가 나야 한다. */
+    private fun memoLabel(m: Memo): String =
+        if (VoiceMemo.exists(this, m.voice)) "🎙 ${m.text}" else m.text
+
+    // ---------- 음성 메모 ----------
+
+    private var player: MediaPlayer? = null
+
+    private fun playVoice(m: Memo) {
+        val name = m.voice ?: return
+        val f = VoiceMemo.file(this, name)
+        if (!f.exists()) {
+            Toast.makeText(this, Lang.s(this, "voice_failed"), Toast.LENGTH_SHORT).show()
+            return
+        }
+        stopVoice()
+        val ok = runCatching {
+            player = MediaPlayer().apply {
+                setDataSource(f.absolutePath)
+                setOnCompletionListener { stopVoice() }
+                prepare()
+                start()
+            }
+        }.isSuccess
+        if (!ok) {
+            stopVoice()
+            Toast.makeText(this, Lang.s(this, "voice_failed"), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun stopVoice() {
+        player?.let { p -> runCatching { p.stop() }; runCatching { p.release() } }
+        player = null
+    }
+
+    /**
+     * 녹음 앱을 연다.
+     *
+     * 서비스는 다른 앱의 결과를 받을 수 없어서 [VoiceAttachActivity] 를 거친다.
+     * 메모는 목록에서의 자리(index)로 넘긴다 — 바로 앞에서 저장했으므로 저장본과 순서가 같다.
+     */
+    private fun startVoiceAttach(m: Memo) {
+        if (!VoiceMemo.isRecorderAvailable(this)) {
+            Toast.makeText(this, Lang.s(this, "voice_no_app"), Toast.LENGTH_LONG).show()
+            return
+        }
+        val index = memos.indexOf(m)
+        if (index < 0) return
+        runCatching { startActivity(VoiceAttachActivity.intentFor(this, index)) }
+    }
+
+    /**
+     * 오버레이 밖(녹음 붙이기)에서 메모가 바뀌었을 때 화면을 다시 만든다.
+     *
+     * 편집 바는 나중에 붙은 것이 위로 오므로, 메모를 다시 붙인 뒤 맨 위로 올려 준다.
+     */
+    private fun reloadMemos() {
+        memos.forEach { m -> m.view?.let { v -> runCatching { memoLayer.removeView(v) } } }
+        memos.clear()
+        memos.addAll(MemoStore.load(this))
+        memos.forEach { attachMemoView(it) }
+        if (editMode) {
+            hideEditBar()
+            showEditBar()
+        }
     }
 
     /** 저장하면 알림 메모와 홈 위젯도 같이 갱신된다 ([MemoStore.save] 안에서 처리). */
@@ -474,6 +618,8 @@ class OverlayService : Service() {
     }
 
     override fun onDestroy() {
+        MemoStore.onExternalChange = null
+        stopVoice()
         if (isRunning) {
             saveMemos()
             runCatching { wm.removeView(memoLayer) }
