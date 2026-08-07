@@ -119,6 +119,22 @@ const unreliable = [];
 // 🛡️ 아직 정확검색으로 다시 세지 않아 **레드를 그대로 둔** 곳 (아래 판정 고리 참고).
 const unverifiedRedHeld = [];
 
+// 🚨 **한도를 다 쓴 채로 계속 도는 것을 막는다** (2026-08-07에 당했다).
+//
+//   그날 07:09~07:56 UTC 회차는 **47분을 다 돌고 "성공"으로 끝났는데 바뀐 값이 하나도 없었다.**
+//   송파 가게가 줄줄이 "블로그 검색 실패"로 찍혔다 — 네이버 하루 한도(25,000회)를
+//   앞선 작업들이 이미 다 쓴 상태였다. 실패는 그냥 '판정 불가'로 쌓이기만 해서
+//   **로그를 한 줄 한 줄 읽기 전에는 아무도 몰랐다.** 커밋까지 남아서 겉보기엔 일한 것 같다.
+//
+//   이게 CLAUDE.md가 말하는 "잡은 success인데 저장은 0건"의 정확한 모습이다.
+//   → 연속 실패가 이 수를 넘으면 **그 자리에서 멈추고 실패로 끝낸다.** 저장도 커밋도 안 한다.
+//   ⚠️ 캐시에 걸린 곳은 호출 자체를 안 하므로 이 셈에 들어오지 않는다 —
+//      즉 이 연속 실패는 '진짜로 부른 것이 연달아 실패했다'는 뜻이다.
+const FAIL_STREAK_LIMIT = 30;
+let failStreak = 0;
+let attempted = 0;
+let failed = 0;
+
 for (const r of targets) {
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
   //
@@ -146,7 +162,20 @@ for (const r of targets) {
     if (naverConfigured()) naver = await withRetry(() => searchBlog(query, 25), query);
   } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
 
-  if (!naver) { undecided.push({ r, why: "블로그 검색 실패" }); continue; }
+  if (!naver) {
+    undecided.push({ r, why: "블로그 검색 실패" });
+    attempted++; failed++; failStreak++;
+    if (failStreak >= FAIL_STREAK_LIMIT) {
+      console.error(`\n❌ 네이버 검색이 ${failStreak}번 **연속으로** 실패했습니다 — 여기서 멈춥니다.`);
+      console.error(`   거의 틀림없이 하루 한도(25,000회)를 다 쓴 것입니다.`);
+      console.error(`   한도는 **매일 15:00 UTC(00:00 KST)**에 초기화됩니다. 그 뒤에 다시 돌리세요.`);
+      console.error(`   (여기서 멈추지 않으면 몇십 분을 더 돌고도 바뀐 값 없이 '성공'으로 끝납니다 —`);
+      console.error(`    2026-08-07에 47분을 그렇게 버렸습니다. 저장도 커밋도 하지 않습니다.)`);
+      process.exit(1);
+    }
+    continue;
+  }
+  attempted++; failStreak = 0;
 
   const blogTotal = naver.total;
   const sample = naver.items;
@@ -391,7 +420,17 @@ for (const r of targets) {
   if (!same) changes.push({ id: r.id, name: r.name, region: r.region, from: cur, to: next });
 }
 
+// 🚨 연속은 아니어도 **거의 다 실패**했다면 그 회차는 믿을 게 없다 (위 FAIL_STREAK_LIMIT과 짝).
+//    연속 실패는 한도가 '중간에' 떨어졌을 때 잡고, 이 검사는 실패가 띄엄띄엄 섞였을 때 잡는다.
+if (attempted >= 30 && failed / attempted >= 0.9) {
+  console.error(`\n❌ 부른 ${attempted}건 중 ${failed}건(${Math.round((failed / attempted) * 100)}%)이 실패했습니다.`);
+  console.error(`   한도를 다 썼거나 네이버가 막고 있습니다 — 이 회차의 수치는 믿을 수 없어 저장하지 않습니다.`);
+  console.error(`   한도는 매일 15:00 UTC(00:00 KST)에 초기화됩니다.`);
+  process.exit(1);
+}
+
 console.log(`\n판정 완료 — 바뀔 등급 ${changes.length}건 / 판정 불가 ${undecided.length}건`);
+if (failed) console.log(`   (부른 ${attempted}건 중 ${failed}건 실패)`);
 if (unverifiedRedHeld.length) {
   console.log(`\n🛡️ **아직 다시 세지 않아 레드를 그대로 둔 곳** ${unverifiedRedHeld.length}곳`);
   console.log(`   (verify-blog-counts가 여기까지 닿으면 그때 제대로 판정된다 — 지금 내리면 못 센 걸 근거로 깎는 셈)`);
