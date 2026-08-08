@@ -244,6 +244,13 @@ function 시나리오8_소스에서_규칙_확인() {
   });
   check(`원 아닌 addView ${sites}곳 모두 뒤에 bringControlToFront`, bad.length === 0,
     bad.length ? `${bad.join(', ')}번째 줄` : '');
+  // 🚨 setView 에 그냥 넣은 뷰는 스크롤되지 않는다 → 화면보다 길면 잘리고 손이 안 닿는다.
+  //    2026-08-08: 글자 크기 슬라이더와 음성 메모가 통째로 그 상태였다.
+  const setViews = lines.filter(l => l.includes('.setView('));
+  check(`setView ${setViews.length}곳 모두 스크롤 안에 있다`,
+    setViews.every(l => /setView\(\s*scroll/.test(l)),
+    setViews.filter(l => !/setView\(\s*scroll/.test(l)).join(' / '));
+
   check('붙인 창을 뗄 때 removeViewImmediate 를 쓴다',
     !lines.some(l => /wm\.removeView\(/.test(l) && !l.includes('ctrlButton')),
     '지연 삭제(removeView)가 남아 있으면 창이 쌓인다');

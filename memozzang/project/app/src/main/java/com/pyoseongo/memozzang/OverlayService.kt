@@ -37,6 +37,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -245,6 +246,22 @@ class OverlayService : Service() {
     private fun overlayType(): Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    /**
+     * 슬라이더를 스크롤 안에서도 제대로 끌 수 있게 한다.
+     *
+     * 스크롤 뷰는 손가락이 조금만 위아래로 흔들려도 **동작을 가로채** 스크롤해 버린다.
+     * 그러면 슬라이더가 손에서 빠져나간다 — 값을 맞추려다 화면만 움직인다.
+     * 손가락을 댄 순간 "이 동작은 내 것"이라고 못을 박는다.
+     */
+    private fun SeekBar.keepDragInScroll() {
+        setOnTouchListener { v, e ->
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                v.parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            false   // 나머지는 SeekBar 가 알아서 한다
+        }
+    }
 
     // 메모 카드 배경 (둥근 모서리 + 살짝 테두리)
     private fun memoBg(alpha: Int): GradientDrawable {
@@ -772,7 +789,9 @@ class OverlayService : Service() {
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(10), dp(20), dp(4))
+            // 맨 아래 여백을 넉넉히 — 마지막 항목이 삭제/취소/저장 단추에 딱 붙으면
+            // 손가락으로 잡기가 어렵다
+            setPadding(dp(20), dp(10), dp(20), dp(16))
         }
         val input = EditText(this).apply {
             setText(m.text); minLines = 2; textSize = 18f
@@ -1067,6 +1086,7 @@ class OverlayService : Service() {
                     width = dp(22)
                 })
                 val bar = SeekBar(this).apply {
+                    keepDragInScroll()
                     max = 255
                     progress = when (i) {
                         0 -> Color.red(m.textColor)
@@ -1105,6 +1125,7 @@ class OverlayService : Service() {
             setPadding(0, dp(16), 0, 0)
         }
         val outlineBar = SeekBar(this).apply {
+            keepDragInScroll()
             max = 14
             progress = m.outline
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -1128,6 +1149,7 @@ class OverlayService : Service() {
             setPadding(0, dp(16), 0, 0)
         }
         val sizeBar = SeekBar(this).apply {
+            keepDragInScroll()
             max = SIZE_MAX - SIZE_MIN
             progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -1151,6 +1173,7 @@ class OverlayService : Service() {
             setPadding(0, dp(14), 0, 0)
         }
         val alphaBar = SeekBar(this).apply {
+            keepDragInScroll()
             max = 200; progress = m.bgAlpha
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
@@ -1280,9 +1303,25 @@ class OverlayService : Service() {
         }
         repaintPresets?.invoke()
 
+        /**
+         * 🚨 **편집창은 반드시 스크롤 안에 들어가야 한다** (2026-08-08 사용자 보고:
+         * "이제 다 되는데 글씨 크기가 잘려서 기능을 못 해").
+         *
+         * `AlertDialog.setView` 에 그냥 넣은 뷰는 **스크롤되지 않는다.** 화면보다 길면
+         * 넘치는 부분이 잘리고, 그 자리는 **영영 손이 닿지 않는다.**
+         * 글자 크기 슬라이더와 그 아래 음성 메모가 통째로 그 상태였다.
+         *
+         * ⚠️ 항목을 더 넣을수록 이 문제는 조용히 커진다. 폰이 크면 안 보이고,
+         *    작은 폰·큰 글꼴 설정에서만 잘린다 — 만든 사람 눈에는 잘 안 띈다.
+         */
+        val scroll = ScrollView(this).apply {
+            addView(box)
+            isFillViewport = true
+        }
+
         val dialog = AlertDialog.Builder(this)
             .setTitle(Lang.s(this, "edit_title"))
-            .setView(box)
+            .setView(scroll)
             .setPositiveButton(Lang.s(this, "save")) { _, _ ->
                 m.text = input.text.toString()
                 m.textSize = (sizeBar.progress + SIZE_MIN).toFloat()
