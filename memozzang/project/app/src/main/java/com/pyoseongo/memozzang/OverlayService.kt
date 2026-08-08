@@ -159,13 +159,34 @@ class OverlayService : Service() {
         }
     }
 
+    /**
+     * 글꼴 이름을 실제 [Typeface] 로 바꾼다.
+     *
+     * ⚠️ **안드로이드 기본 글꼴 이름이 모든 폰에 다 있는 게 아니다.**
+     * `casual`(손글씨)은 AOSP 에는 정의돼 있지만 **삼성 같은 제조사 폰에는 없는 경우가 많다.**
+     * 없으면 `Typeface.create` 가 **아무 말 없이 기본 글꼴을 돌려준다** —
+     * 사용자 눈에는 "손글씨를 골랐는데 아무 일도 안 일어남"으로 보인다
+     * (2026-08-08 사용자 보고: **"이게 손글씨인데 전혀 손글씨가 아닌데"**).
+     *
+     * 그래서 **정말 바뀌었는지 확인하고**, 그대로면 눈에 띄게 다른 것으로 대신한다.
+     * 조용히 실패하느니 비슷한 것이라도 보여 주는 편이 낫다.
+     */
     private fun resolveTypeface(key: String): Typeface {
-        return try {
-            val family = fontOptions.find { it.first == key }?.second ?: "sans-serif"
-            Typeface.create(family, Typeface.NORMAL) ?: Typeface.DEFAULT
-        } catch (e: Exception) {
-            Typeface.DEFAULT
-        }
+        val family = fontOptions.find { it.first == key }?.second ?: "sans-serif"
+        val tf = runCatching { Typeface.create(family, Typeface.NORMAL) }.getOrNull()
+            ?: Typeface.DEFAULT
+        // 기본 글꼴이 그대로 돌아왔다 = 이 폰에 그 글꼴이 없다는 뜻
+        if (family != "sans-serif" && tf == Typeface.DEFAULT) return fallbackTypeface(key)
+        return tf
+    }
+
+    /** 그 폰에 글꼴이 없을 때 대신 쓸 것. **눈에 띄게 달라야** 고른 보람이 있다. */
+    private fun fallbackTypeface(key: String): Typeface = when (key) {
+        // 손글씨가 없으면 기울인 명조가 그나마 '사람이 쓴 글씨'에 가깝다
+        "casual" -> Typeface.create(Typeface.SERIF, Typeface.ITALIC)
+        "black" -> Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD)
+        "condensed" -> Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+        else -> Typeface.DEFAULT
     }
 
     /**
@@ -552,6 +573,8 @@ class OverlayService : Service() {
         // 아래 조절 칸들보다 **먼저** 놓는다. 대부분은 여기서 끝내고, 더 만지고 싶은 사람만
         // 아래로 내려간다. 실제 적용은 조절 칸들이 다 만들어진 뒤에 채워 넣는다.
         var applyPreset: ((Preset) -> Unit)? = null
+        // 값이 바뀔 때마다 '지금 어느 모드인지' 표시를 다시 칠한다
+        var repaintPresets: (() -> Unit)? = null
 
         box.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "preset")
@@ -560,18 +583,17 @@ class OverlayService : Service() {
         })
 
         val presetRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val presetChips = mutableListOf<TextView>()
         presets.forEach { p ->
             val chip = TextView(this).apply {
                 text = Lang.s(this@OverlayService, p.key)
                 textSize = 15f
+                tag = p
                 setTextColor(Color.parseColor("#111111"))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(20).toFloat()
-                    setColor(Color.parseColor(p.color))
-                }
                 setPadding(dp(15), dp(9), dp(15), dp(9))
                 setOnClickListener { applyPreset?.invoke(p) }
             }
+            presetChips.add(chip)
             val lp = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -739,12 +761,13 @@ class OverlayService : Service() {
                 text = "Aa"
                 textSize = 18f
                 tag = key
-                typeface = Typeface.create(family, Typeface.NORMAL) ?: Typeface.DEFAULT
+                typeface = resolveTypeface(key)   // 없는 글꼴이면 대체품이 그대로 보인다
                 setPadding(dp(18), dp(10), dp(18), dp(10))
                 setOnClickListener {
                     m.font = key
                     m.view?.typeface = resolveTypeface(key)
                     refreshFontSelection(key)
+                    repaintPresets?.invoke()
                 }
             }
             val lp = LinearLayout.LayoutParams(
@@ -789,6 +812,7 @@ class OverlayService : Service() {
             m.textColor = c
             refreshMemoView(m)              // 화면의 진짜 메모로 바로 미리보기
             refreshColorSelection(c)
+            repaintPresets?.invoke()
             if (moveBars && rgbBars.size == 3) {
                 syncingColor = true
                 rgbBars[0].progress = Color.red(c)
@@ -878,6 +902,7 @@ class OverlayService : Service() {
                     outlineLabel.text = "${Lang.s(this@OverlayService, "outline")}: $v"
                     m.outline = v
                     refreshMemoView(m)
+                    repaintPresets?.invoke()
                 }
 
                 override fun onStartTrackingTouch(s: SeekBar?) {}
@@ -899,7 +924,9 @@ class OverlayService : Service() {
                 override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
                     val newSize = (v + SIZE_MIN).toFloat()
                     sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
+                    m.textSize = newSize
                     m.view?.textSize = newSize
+                    repaintPresets?.invoke()
                 }
 
                 override fun onStartTrackingTouch(s: SeekBar?) {}
@@ -918,7 +945,9 @@ class OverlayService : Service() {
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
                     alphaLabel.text = "${Lang.s(this@OverlayService, "bg_alpha")}: $v"
+                    m.bgAlpha = v
                     m.view?.background = memoBg(v)
+                    repaintPresets?.invoke()
                 }
 
                 override fun onStartTrackingTouch(s: SeekBar?) {}
@@ -1015,7 +1044,31 @@ class OverlayService : Service() {
             refreshFontSelection(p.font)
 
             refreshMemoView(m)
+            repaintPresets?.invoke()
         }
+
+        // 지금 메모 값이 어느 모드와 똑같은지 보고 그 단추에 굵은 테를 두른다.
+        // 사용자가 슬라이더를 건드려 값이 달라지면 테가 사라진다 — 그게 사실이라 맞다.
+        // (2026-08-08 사용자 지적: "모드 선택하면 테두리 같은 게 있어야 선택한 줄 알지")
+        repaintPresets = {
+            presetChips.forEach { chip ->
+                val p = chip.tag as Preset
+                val on = m.textColor == Color.parseColor(p.color) &&
+                        m.outline == p.outline &&
+                        m.textSize == p.size &&
+                        m.font == p.font &&
+                        m.bgAlpha == p.alpha
+                chip.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(p.color))
+                    setStroke(
+                        dp(if (on) 4 else 1),
+                        Color.parseColor(if (on) "#FFFFFF" else "#00000000")
+                    )
+                }
+            }
+        }
+        repaintPresets?.invoke()
 
         val dialog = AlertDialog.Builder(this)
             .setTitle(Lang.s(this, "edit_title"))
