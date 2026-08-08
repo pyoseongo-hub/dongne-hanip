@@ -29,7 +29,22 @@ data class Memo(
      * "중요한 메모를 잊지 않게 한다"는 목적 자체가 깨진다.
      * 글자색 반대쪽 색으로 테를 둘러 어떤 배경에서도 읽히게 한다.
      */
-    var outline: Int = DEFAULT_OUTLINE
+    var outline: Int = DEFAULT_OUTLINE,
+
+    /**
+     * 시간 알람.
+     *
+     * [ALARM_OFF] 안 씀 · [ALARM_SHOW] 그때 띄우기 · [ALARM_SOUND] 계속 띄우고 소리.
+     * 사용자가 정한 두 가지다(2026-08-08) — 사람들이 원하는 상황이 딱 둘이라서다:
+     * "오후 3시 병원"(그때만 보여 줘) 과 "아침 8시 약"(계속 보이되 그때 알려 줘).
+     */
+    var alarmMode: Int = ALARM_OFF,
+    var alarmHour: Int = 8,
+    var alarmMinute: Int = 0,
+    /** 매일 반복할지. [ALARM_SHOW] 는 성격상 한 번뿐이라 이 값을 안 본다. */
+    var alarmDaily: Boolean = true,
+    /** [ALARM_SHOW] 가 이미 떴는지. 뜨기 전에는 화면에서 숨긴다. */
+    var alarmShown: Boolean = false
 ) {
     var view: TextView? = null
 
@@ -38,7 +53,14 @@ data class Memo(
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
         const val DEFAULT_OUTLINE = 6
+
+        const val ALARM_OFF = 0
+        const val ALARM_SHOW = 1    // 그때 띄우기 (그전에는 숨어 있다)
+        const val ALARM_SOUND = 2   // 계속 띄우고, 그 시각에 소리
     }
+
+    /** 아직 뜰 때가 안 된 예약 메모인가. 활성화 모드에서는 숨긴다. */
+    fun waitingForAlarm(): Boolean = alarmMode == ALARM_SHOW && !alarmShown
 }
 
 /**
@@ -83,7 +105,12 @@ object MemoStore {
                         // optString 는 값이 없으면 "" 를 준다. 없음은 null 로 통일한다.
                         o.optString("voice", "").ifEmpty { null },
                         // v1 메모에는 이 칸이 없다 → 기본값을 줘서 읽히게 만든다
-                        o.optInt("outline", Memo.DEFAULT_OUTLINE)
+                        o.optInt("outline", Memo.DEFAULT_OUTLINE),
+                        o.optInt("alarmMode", Memo.ALARM_OFF),
+                        o.optInt("alarmHour", 8),
+                        o.optInt("alarmMinute", 0),
+                        o.optBoolean("alarmDaily", true),
+                        o.optBoolean("alarmShown", false)
                     )
                 )
             }
@@ -103,6 +130,13 @@ object MemoStore {
                 put("alpha", it.bgAlpha)
                 put("font", it.font)
                 put("outline", it.outline)
+                if (it.alarmMode != Memo.ALARM_OFF) {
+                    put("alarmMode", it.alarmMode)
+                    put("alarmHour", it.alarmHour)
+                    put("alarmMinute", it.alarmMinute)
+                    put("alarmDaily", it.alarmDaily)
+                    put("alarmShown", it.alarmShown)
+                }
                 it.voice?.let { v -> put("voice", v) }
             })
         }
@@ -120,6 +154,9 @@ object MemoStore {
     /** 알림·위젯에 뿌릴 줄 목록. 빈 메모는 뺀다. 녹음이 붙은 메모는 🎙 를 앞에 단다. */
     fun textLines(ctx: Context): List<String> =
         load(ctx).mapNotNull { m ->
+            // 아직 뜰 때가 안 된 예약 메모는 알림·위젯에도 나오면 안 된다.
+            // 화면에서만 숨기고 여기서 새어 나가면 '그때 띄우기'가 아니게 된다.
+            if (m.waitingForAlarm()) return@mapNotNull null
             val body = m.text.trim()
             val mark = if (VoiceMemo.exists(ctx, m.voice)) "🎙 " else ""
             // 글 없이 녹음만 붙은 메모도 있으니 둘 다 비었을 때만 뺀다

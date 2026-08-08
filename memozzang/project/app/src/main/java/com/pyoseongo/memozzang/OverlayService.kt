@@ -1,9 +1,12 @@
 package com.pyoseongo.memozzang
 
+import android.app.AlarmManager
 import android.app.AlertDialog
+import android.app.TimePickerDialog
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.ComponentName
 import android.content.Intent
@@ -30,6 +33,7 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import java.util.Calendar
 import kotlin.math.abs
 
 class OverlayService : Service() {
@@ -49,6 +53,9 @@ class OverlayService : Service() {
          */
         @Volatile
         var refreshNotification: (() -> Unit)? = null
+
+        /** 알람 알림 번호 시작점. 1(실행 중)·2(알림 메모)와 겹치지 않게 멀리 띄운다. */
+        private const val ALARM_NOTI_BASE = 100
     }
 
     private lateinit var wm: WindowManager
@@ -260,6 +267,8 @@ class OverlayService : Service() {
             memos.add(Memo(Lang.s(this, "first_memo"), dp(30), dp(160)))
         }
         memos.forEach { attachMemoView(it) }
+        refreshVisibility()
+        scheduleAlarms()
 
         memoLayer.setBackgroundColor(Color.parseColor("#22000000"))
         showEditBar()
@@ -353,6 +362,7 @@ class OverlayService : Service() {
         memoLayer.setBackgroundColor(
             if (editMode) Color.parseColor("#22000000") else Color.TRANSPARENT
         )
+        refreshVisibility()   // 예약 메모는 활성화 모드에서만 숨는다
         if (editMode) {
             showEditBar()
             Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_SHORT).show()
@@ -463,6 +473,11 @@ class OverlayService : Service() {
         val origFont = m.font
         val origColor = m.textColor
         val origOutline = m.outline
+        val origAlarmMode = m.alarmMode
+        val origAlarmHour = m.alarmHour
+        val origAlarmMinute = m.alarmMinute
+        val origAlarmDaily = m.alarmDaily
+        val origAlarmShown = m.alarmShown
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -504,6 +519,135 @@ class OverlayService : Service() {
             presetRow.addView(chip, lp)
         }
         box.addView(HorizontalScrollView(this).apply { addView(presetRow) })
+
+        // ---- 시간 알람 ----
+        box.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "alarm")
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(4))
+        })
+
+        val alarmModes = listOf(
+            Memo.ALARM_OFF to "alarm_off",
+            Memo.ALARM_SHOW to "alarm_show",
+            Memo.ALARM_SOUND to "alarm_sound"
+        )
+        val alarmRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val alarmChips = mutableListOf<TextView>()
+
+        // 시각·반복 줄은 '안 씀'일 때 숨긴다 — 안 쓸 사람에게 보일 이유가 없다
+        val alarmDetail = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, 0)
+        }
+        val alarmHint = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "alarm_hint")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, dp(6), 0, 0)
+        }
+
+        fun timeText() = String.format("%02d:%02d", m.alarmHour, m.alarmMinute)
+
+        val timeBtn = TextView(this).apply {
+            text = timeText()
+            textSize = 20f
+            setTextColor(Color.parseColor("#111111"))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor("#FFD54F"))
+            }
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+        }
+        val repeatBtn = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+        }
+
+        fun paintRepeat() {
+            repeatBtn.text = Lang.s(
+                this@OverlayService, if (m.alarmDaily) "alarm_daily" else "alarm_once"
+            )
+            repeatBtn.setTextColor(Color.parseColor(if (m.alarmDaily) "#111111" else "#CCCCCC"))
+            repeatBtn.background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor(if (m.alarmDaily) "#FFD54F" else "#2A2E36"))
+            }
+        }
+
+        fun paintAlarm() {
+            alarmChips.forEach { chip ->
+                val mode = chip.tag as Int
+                val on = mode == m.alarmMode
+                chip.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+                chip.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+                }
+            }
+            val used = m.alarmMode != Memo.ALARM_OFF
+            alarmDetail.visibility = if (used) View.VISIBLE else View.GONE
+            alarmHint.visibility = if (used) View.VISIBLE else View.GONE
+            // '그때 띄우기'는 성격상 한 번뿐이다. 반복을 물으면 헷갈리기만 한다.
+            repeatBtn.visibility =
+                if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
+            paintRepeat()
+        }
+
+        alarmModes.forEach { (mode, key) ->
+            val chip = TextView(this).apply {
+                text = Lang.s(this@OverlayService, key)
+                textSize = 15f
+                tag = mode
+                setPadding(dp(14), dp(9), dp(14), dp(9))
+                setOnClickListener {
+                    m.alarmMode = mode
+                    // 시간을 새로 정했으면 '이미 떴음' 표시를 지운다. 안 그러면 다시 안 뜬다.
+                    if (mode == Memo.ALARM_SHOW) m.alarmShown = false
+                    paintAlarm()
+                    refreshMemoView(m)
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) }
+            alarmRow.addView(chip, lp)
+            alarmChips.add(chip)
+        }
+        box.addView(HorizontalScrollView(this).apply { addView(alarmRow) })
+
+        timeBtn.setOnClickListener {
+            val picker = TimePickerDialog(
+                this,
+                { _, h, min ->
+                    m.alarmHour = h; m.alarmMinute = min
+                    m.alarmShown = false          // 시각이 바뀌었으니 다시 기다린다
+                    timeBtn.text = timeText()
+                },
+                m.alarmHour, m.alarmMinute, false
+            )
+            // 서비스에서 띄우는 창이라 오버레이 종류로 바꿔 줘야 뜬다
+            picker.window?.setType(overlayType())
+            picker.show()
+        }
+        repeatBtn.setOnClickListener {
+            m.alarmDaily = !m.alarmDaily
+            paintRepeat()
+        }
+
+        alarmDetail.addView(
+            timeBtn,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(10) }
+        )
+        alarmDetail.addView(repeatBtn)
+        box.addView(alarmDetail)
+        box.addView(alarmHint)
+        paintAlarm()
 
         // ---- 폰트 선택 줄 ----
         val fontLabel = TextView(this).apply {
@@ -821,13 +965,18 @@ class OverlayService : Service() {
                 m.textSize = (sizeBar.progress + SIZE_MIN).toFloat()
                 m.bgAlpha = alphaBar.progress
                 refreshMemoView(m)
+                refreshVisibility()
                 saveMemos()
             }
             .setNegativeButton(Lang.s(this, "cancel")) { _, _ ->
                 // 녹음은 되돌리지 않는다 — 이 창 밖에서 이미 저장까지 끝난 일이다
                 m.text = origText; m.textSize = origSize; m.bgAlpha = origAlpha; m.font = origFont
                 m.textColor = origColor; m.outline = origOutline
+                m.alarmMode = origAlarmMode
+                m.alarmHour = origAlarmHour; m.alarmMinute = origAlarmMinute
+                m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
                 refreshMemoView(m)
+                refreshVisibility()
             }
             .setNeutralButton(Lang.s(this, "delete")) { _, _ ->
                 stopVoice()
@@ -835,7 +984,7 @@ class OverlayService : Service() {
                 VoiceMemo.delete(this, m.voice)
                 m.view?.let { memoLayer.removeView(it) }
                 memos.remove(m)
-                saveMemos()
+                saveMemos()   // 안에서 알람을 통째로 다시 잡으므로 지운 메모 것은 사라진다
             }
             .create()
         dialogRef = dialog
@@ -848,9 +997,14 @@ class OverlayService : Service() {
         m.view?.let { applyLook(it, m) }
     }
 
-    /** 녹음이 붙은 메모는 화면에서도 티가 나야 한다. */
-    private fun memoLabel(m: Memo): String =
-        if (VoiceMemo.exists(this, m.voice)) "🎙 ${m.text}" else m.text
+    /** 녹음·예약이 붙은 메모는 화면에서도 티가 나야 한다. */
+    private fun memoLabel(m: Memo): String {
+        val mark = StringBuilder()
+        if (VoiceMemo.exists(this, m.voice)) mark.append("🎙 ")
+        // 아직 안 뜬 예약 메모에만 붙인다. 뜨고 나면 표시가 사라져 깔끔해진다.
+        if (m.waitingForAlarm()) mark.append("⏰ ")
+        return mark.toString() + m.text
+    }
 
     // ---------- 음성 메모 ----------
 
@@ -909,14 +1063,142 @@ class OverlayService : Service() {
         memos.clear()
         memos.addAll(MemoStore.load(this))
         memos.forEach { attachMemoView(it) }
+        refreshVisibility()
         if (editMode) {
             hideEditBar()
             showEditBar()
         }
     }
 
-    /** 저장하면 알림 메모와 홈 위젯도 같이 갱신된다 ([MemoStore.save] 안에서 처리). */
-    private fun saveMemos() = MemoStore.save(this, memos)
+    /**
+     * 저장하면 알림 메모·홈 위젯이 같이 갱신되고([MemoStore.save] 안에서 처리),
+     * 시간 알람도 다시 잡힌다.
+     */
+    private fun saveMemos() {
+        MemoStore.save(this, memos)
+        scheduleAlarms()
+    }
+
+    // ---------- 시간 알람 ----------
+
+    /**
+     * 잡아 둔 알람들. 취소하려면 들고 있어야 한다.
+     *
+     * 🔑 **권한이 필요 없는 이유가 여기 있다.**
+     * `AlarmManager` 에 `PendingIntent` 대신 **`OnAlarmListener`** 를 넘기면
+     * 안드로이드가 `SCHEDULE_EXACT_ALARM` 권한을 요구하지 않는다(공식 문서 명시).
+     * 대신 **우리 프로세스가 살아 있어야** 하는데 —
+     * 메모짱은 오버레이가 켜져 있는 동안 포그라운드 서비스로 이미 살아 있다.
+     * 남들은 못 맞추는 조건을 우리는 공짜로 맞춘다.
+     *
+     * ⚠️ 한계: 화면을 오래 끄고 두면(Doze) 늦어질 수 있다. Doze 를 뚫는
+     *    `...AndAllowWhileIdle` 계열은 리스너 방식에 없기 때문이다.
+     *    사용자가 배터리 최적화에서 빼 주면 영향이 크게 준다.
+     * ⚠️ 메모짱을 끄면 알람도 안 울린다. 이 앱은 '메모를 띄워 두는 앱'이라
+     *    꺼져 있는데 알람만 우는 것이 오히려 이상하다.
+     */
+    private val alarmListeners = mutableListOf<AlarmManager.OnAlarmListener>()
+
+    private fun alarmManager() = getSystemService(ALARM_SERVICE) as AlarmManager
+
+    private fun cancelAlarms() {
+        val am = alarmManager()
+        alarmListeners.forEach { runCatching { am.cancel(it) } }
+        alarmListeners.clear()
+    }
+
+    /** 다음에 울릴 시각. 오늘 그 시각이 지났으면 내일로 넘긴다. */
+    private fun nextTriggerAt(m: Memo): Long {
+        val c = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, m.alarmHour)
+            set(Calendar.MINUTE, m.alarmMinute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (c.timeInMillis <= System.currentTimeMillis()) {
+            c.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return c.timeInMillis
+    }
+
+    /** 메모가 바뀔 때마다 통째로 다시 잡는다. 개별로 관리하면 반드시 어긋난다. */
+    private fun scheduleAlarms() {
+        cancelAlarms()
+        if (!isRunning) return
+        val am = alarmManager()
+        memos.forEach { m ->
+            if (m.alarmMode == Memo.ALARM_OFF) return@forEach
+            // 이미 뜬 예약 메모는 더 잡을 것이 없다
+            if (m.alarmMode == Memo.ALARM_SHOW && m.alarmShown) return@forEach
+
+            val listener = AlarmManager.OnAlarmListener { onAlarmFired(m) }
+            alarmListeners.add(listener)
+            runCatching {
+                am.setExact(
+                    AlarmManager.RTC_WAKEUP, nextTriggerAt(m),
+                    "memozzang", listener, null   // null = 메인 스레드에서 받는다
+                )
+            }
+        }
+    }
+
+    private fun onAlarmFired(m: Memo) {
+        when (m.alarmMode) {
+            Memo.ALARM_SHOW -> {
+                // 숨어 있던 메모가 나타난다. 이게 알림 자체다 — 소리는 내지 않는다.
+                m.alarmShown = true
+                refreshMemoView(m)
+            }
+            Memo.ALARM_SOUND -> {
+                ringAlarm(m)
+                // 한 번짜리는 울리고 끝. 매일이면 아래 saveMemos 가 내일로 다시 잡아 준다.
+                if (!m.alarmDaily) m.alarmMode = Memo.ALARM_OFF
+            }
+        }
+        refreshVisibility()
+        saveMemos()
+    }
+
+    /** 소리 나는 알림. 잠깐 떴다 사라지므로 상시 알림 하나 원칙과 부딪히지 않는다. */
+    private fun ringAlarm(m: Memo) {
+        val chId = "memo_alarm"
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(
+            NotificationChannel(
+                chId, Lang.s(this, "alarm_channel"), NotificationManager.IMPORTANCE_HIGH
+            ).apply { description = Lang.s(this@OverlayService, "alarm_channel_desc") }
+        )
+        val body = m.text.trim().ifEmpty { Lang.s(this, "no_memo") }
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val n = Notification.Builder(this, chId)
+            .setSmallIcon(R.drawable.ic_tile_memo)
+            .setContentTitle(Lang.s(this, "app_title"))
+            .setContentText(body)
+            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(open)
+            .build()
+        // 메모마다 다른 번호를 줘야 여러 개가 겹쳐 사라지지 않는다
+        runCatching { nm.notify(ALARM_NOTI_BASE + memos.indexOf(m), n) }
+    }
+
+    /**
+     * 아직 뜰 때가 안 된 예약 메모를 숨긴다.
+     *
+     * **편집 모드에서는 숨기지 않고 흐리게만 보여 준다.** 안 보이면 고칠 수도 지울 수도 없다.
+     */
+    private fun refreshVisibility() {
+        memos.forEach { m ->
+            val waiting = m.waitingForAlarm()
+            m.view?.visibility = if (waiting && !editMode) View.GONE else View.VISIBLE
+            m.view?.alpha = if (waiting) 0.45f else 1f
+        }
+    }
 
     /**
      * 오버레이가 도는 동안 반드시 떠 있어야 하는 알림.
@@ -974,6 +1256,7 @@ class OverlayService : Service() {
         MemoStore.onExternalChange = null
         refreshNotification = null
         stopVoice()
+        cancelAlarms()
         if (isRunning) {
             saveMemos()
             runCatching { wm.removeView(memoLayer) }

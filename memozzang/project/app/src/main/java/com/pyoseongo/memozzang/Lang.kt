@@ -363,6 +363,86 @@ object Lang {
             TH to "สีตัวอักษร", ID to "Warna teks", HI to "अक्षर का रंग",
             AR to "لون النص"
         ),
+        // ---------- 시간 알람 ----------
+        // 사용자가 정한 두 가지 (2026-08-08): "그때 띄우기" 와 "계속 띄우고 소리".
+        "alarm" to mapOf(
+            KO to "시간", EN to "Time", JA to "時間", ZH to "时间",
+            ES to "Hora", FR to "Heure", DE to "Zeit", RU to "Время",
+            PT to "Hora", VI to "Thời gian", TH to "เวลา", ID to "Waktu",
+            HI to "समय", AR to "الوقت"
+        ),
+        "alarm_off" to mapOf(
+            KO to "안 씀", EN to "Off", JA to "使わない", ZH to "不使用",
+            ES to "No usar", FR to "Non", DE to "Aus", RU to "Выкл", PT to "Não usar",
+            VI to "Không dùng", TH to "ไม่ใช้", ID to "Tidak dipakai",
+            HI to "बंद", AR to "غير مستخدم"
+        ),
+        "alarm_show" to mapOf(
+            KO to "그때 띄우기", EN to "Show then", JA to "その時に表示",
+            ZH to "到时显示", ES to "Mostrar entonces", FR to "Afficher alors",
+            DE to "Dann zeigen", RU to "Показать тогда", PT to "Mostrar então",
+            VI to "Hiện lúc đó", TH to "แสดงตอนนั้น", ID to "Tampil saat itu",
+            HI to "तब दिखाएं", AR to "أظهر حينها"
+        ),
+        "alarm_sound" to mapOf(
+            KO to "계속 + 소리", EN to "Always + sound", JA to "常時 + 音",
+            ZH to "常显 + 提示音", ES to "Siempre + sonido", FR to "Toujours + son",
+            DE to "Immer + Ton", RU to "Всегда + звук", PT to "Sempre + som",
+            VI to "Luôn hiện + âm", TH to "แสดงตลอด + เสียง", ID to "Selalu + suara",
+            HI to "हमेशा + ध्वनि", AR to "دائماً + صوت"
+        ),
+        "alarm_daily" to mapOf(
+            KO to "매일", EN to "Daily", JA to "毎日", ZH to "每天",
+            ES to "Diario", FR to "Chaque jour", DE to "Täglich", RU to "Каждый день",
+            PT to "Diário", VI to "Hằng ngày", TH to "ทุกวัน", ID to "Setiap hari",
+            HI to "रोज़", AR to "يومياً"
+        ),
+        "alarm_once" to mapOf(
+            KO to "한 번", EN to "Once", JA to "一回", ZH to "一次",
+            ES to "Una vez", FR to "Une fois", DE to "Einmal", RU to "Один раз",
+            PT to "Uma vez", VI to "Một lần", TH to "ครั้งเดียว", ID to "Sekali",
+            HI to "एक बार", AR to "مرة واحدة"
+        ),
+        "alarm_hint" to mapOf(
+            KO to "메모짱이 켜져 있을 때만 울립니다",
+            EN to "Only rings while MemoZzang is on",
+            JA to "メモちゃんが起動中のみ鳴ります",
+            ZH to "仅在便签酱开启时提醒",
+            ES to "Solo suena mientras la app está activa",
+            FR to "Sonne uniquement quand l'app est active",
+            DE to "Klingelt nur, solange die App läuft",
+            RU to "Звучит, только пока приложение включено",
+            PT to "Só toca enquanto o app estiver ativo",
+            VI to "Chỉ báo khi ứng dụng đang bật",
+            TH to "ดังเฉพาะตอนที่แอปเปิดอยู่",
+            ID to "Hanya berbunyi saat aplikasi aktif",
+            HI to "ऐप चालू होने पर ही बजेगा",
+            AR to "يرن فقط أثناء تشغيل التطبيق"
+        ),
+        "alarm_channel" to mapOf(
+            KO to "메모 알람", EN to "Memo alarm", JA to "メモアラーム", ZH to "便签提醒",
+            ES to "Alarma de nota", FR to "Alarme de mémo", DE to "Notiz-Alarm",
+            RU to "Будильник заметки", PT to "Alarme de nota", VI to "Báo thức ghi chú",
+            TH to "การเตือนบันทึก", ID to "Alarm catatan", HI to "मेमो अलार्म",
+            AR to "منبه المذكرة"
+        ),
+        "alarm_channel_desc" to mapOf(
+            KO to "정한 시각에 메모를 소리로 알립니다",
+            EN to "Sounds at the time you set",
+            JA to "設定した時刻に音で知らせます",
+            ZH to "在设定时间以声音提醒",
+            ES to "Suena a la hora que elijas",
+            FR to "Sonne à l'heure choisie",
+            DE to "Ertönt zur eingestellten Zeit",
+            RU to "Звучит в назначенное время",
+            PT to "Toca na hora escolhida",
+            VI to "Báo âm vào giờ đã đặt",
+            TH to "ส่งเสียงตามเวลาที่ตั้งไว้",
+            ID to "Berbunyi pada waktu yang diatur",
+            HI to "तय समय पर आवाज़ देता है",
+            AR to "يصدر صوتاً في الوقت المحدد"
+        ),
+
         // ---------- 모드(프리셋) ----------
         // ⚠️ '시니어'라는 말을 쓰지 않는다. 늙었다는 인상을 주면 정작 필요한 사람이 안 누른다.
         "preset" to mapOf(
