@@ -171,6 +171,50 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * 폰이 알림에 대해 실제로 답하는 값을 **그대로** 적는다. 해석하지 않는다.
+     *
+     * 이 줄 하나면 "알림이 안 보인다"의 원인이 셋 중 어디인지 바로 갈린다:
+     * 권한 · 앱 전체 스위치 · 채널 스위치.
+     */
+    private fun notifDiagnosis(): String {
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        val perm = if (Build.VERSION.SDK_INT < 33) "필요없음(≤12)"
+        else if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) "허용" else "거부"
+        val appOn = runCatching { nm.areNotificationsEnabled() }.getOrDefault(true)
+        val ch = runCatching { nm.getNotificationChannel("overlay_v2") }.getOrNull()
+        val chTxt = when {
+            ch == null -> "아직없음"
+            ch.importance == android.app.NotificationManager.IMPORTANCE_NONE -> "꺼짐"
+            else -> "켜짐(중요도 ${ch.importance})"
+        }
+        return "권한 $perm · 앱알림 ${if (appOn) "켜짐" else "꺼짐"} · 채널 $chTxt"
+    }
+
+    /** 시험 알림. 이것도 안 뜨면 원인은 앱 밖(폰 설정)에 있다. */
+    private fun sendTestNotification() {
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        runCatching {
+            nm.createNotificationChannel(
+                android.app.NotificationChannel(
+                    "test", "시험 알림", android.app.NotificationManager.IMPORTANCE_DEFAULT
+                )
+            )
+            nm.notify(
+                999,
+                android.app.Notification.Builder(this, "test")
+                    .setSmallIcon(R.drawable.ic_tile_memo)
+                    .setContentTitle(Lang.s(this, "app_title"))
+                    .setContentText(Lang.s(this, "notif_test"))
+                    .setAutoCancel(true)
+                    .build()
+            )
+        }
+        Toast.makeText(this, notifDiagnosis(), Toast.LENGTH_LONG).show()
+    }
+
     private fun styleStateChip(tv: TextView, on: Boolean) {
         tv.text = Lang.s(this, if (on) "on" else "off")
         tv.textSize = 13f
@@ -320,6 +364,23 @@ class MainActivity : AppCompatActivity() {
                 styleStateChip(pinChip, turningOn)
             }
         )
+        // 🔎 **알림 진단 줄.**
+        //    "알림이 안 보인다"를 두 번 눈감고 고쳤다가 두 번 다 못 맞혔다 (2026-08-08).
+        //    추측을 멈추고 **폰이 실제로 답하는 값을 그대로 보여 준다.**
+        //    누르면 시험 알림을 하나 띄운다 — 그것도 안 뜨면 원인이 앱 밖에 있다는 뜻이다.
+        root.addView(TextView(this).apply {
+            text = notifDiagnosis() + "\n" + Lang.s(this@MainActivity, "notif_test")
+            textSize = 12f
+            typeface = Typeface.MONOSPACE
+            setTextColor(Color.parseColor("#8A93A6"))
+            background = roundBg(Color.parseColor("#141A24"), 12, Color.parseColor("#232B39"))
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setOnClickListener { sendTestNotification() }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(10) })
+
         addCard(placeCard(Lang.s(this, "widget_label"), Lang.s(this, "widget_hint")))
         addCard(placeCard(Lang.s(this, "tile_label"), Lang.s(this, "tile_hint")))
 

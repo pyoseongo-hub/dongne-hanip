@@ -379,6 +379,42 @@ class OverlayService : Service() {
         return InsetDrawable(dot, pad, pad, pad, pad)
     }
 
+    /**
+     * 모드 원의 창 설정. **필드로 들고 있어야 다시 띄울 때 그 자리 그대로 뜬다.**
+     * ([bringControlToFront] 가 이걸 쓴다)
+     */
+    private lateinit var ctrlParams: WindowManager.LayoutParams
+
+    /**
+     * 🚨 **모드 원을 맨 위로 다시 올린다. 이 앱이 먹통이 되던 진짜 원인이 여기였다.**
+     *
+     * 2026-08-08 사용자 보고: "두어 번 터치하고 밀리는 느낌 들더니 다시 먹통."
+     *
+     * 안드로이드는 `addView` 로 붙인 창을 **먼저 붙어 있던 창들 위에** 올린다.
+     * 그런데 우리는 모드를 바꿀 때마다 전체 화면 편집 레이어를 **뗐다 다시 붙인다.**
+     * 그래서 두 번째로 편집 모드에 들어가는 순간 —
+     *
+     * | 순서 | 위에 있는 창 |
+     * |---|---|
+     * | 앱을 켠 직후 | 원 (나중에 붙었으니 위) ✅ |
+     * | 활성화 모드로 갔다가 **다시 편집 모드** | **전체 화면 레이어** (방금 붙었으니 위) ❌ |
+     *
+     * 전체 화면 레이어는 터치를 **받는** 창이다. 원 위에 올라앉으면
+     * **원을 누를 수 없고, 화면 전체의 터치도 그 창이 먹는다.** 폰이 죽은 것처럼 보인다.
+     *
+     * 📜 **첫 버전에는 이 문제가 없었다** (사용자 지적: "제일 처음 만든 건 이런 거 없었는데").
+     *    그때는 창을 한 번만 붙이고 `updateViewLayout` 으로 깃발만 바꿨다 → 순서가 안 바뀐다.
+     *    b69c1536 에서 '전체 화면 창을 걷어낸다'로 바꾸면서 이 함정이 생겼다.
+     *
+     * ⚠️ **`wm.addView` 를 새로 부르는 곳을 만들면 반드시 이 함수를 뒤에 붙일 것.**
+     */
+    private fun bringControlToFront() {
+        if (!::ctrlButton.isInitialized || !::ctrlParams.isInitialized) return
+        // 바로 떼야(removeViewImmediate) 그 자리에서 다시 붙일 수 있다
+        runCatching { wm.removeViewImmediate(ctrlButton) }
+        runCatching { wm.addView(ctrlButton, ctrlParams) }
+    }
+
     private fun addControlButton() {
         ctrlButton = View(this).apply {
             background = circleDrawable(RED)
@@ -392,6 +428,7 @@ class OverlayService : Service() {
             gravity = Gravity.TOP or Gravity.END
             x = dp(12); y = dp(90)
         }
+        ctrlParams = p
 
         var downX = 0f
         var downY = 0f
@@ -525,6 +562,9 @@ class OverlayService : Service() {
         if (layerAttached) return
         if (runCatching { wm.addView(memoLayer, editLayerParams()) }.isSuccess) {
             layerAttached = true
+            // 🚨 방금 붙인 전체 화면 창이 **원 위에 올라앉았다.** 원을 다시 맨 위로.
+            //    이걸 빼면 두 번째 편집 모드부터 원을 누를 수 없다 (= 먹통).
+            bringControlToFront()
         }
     }
 
@@ -561,7 +601,10 @@ class OverlayService : Service() {
     }
 
     private fun clearPassViews() {
-        passViews.forEach { runCatching { wm.removeView(it) } }
+        // ⚠️ removeView 가 아니라 removeViewImmediate.
+        //    removeView 는 다음 프레임에 처리된다 — 모드를 빨리 여러 번 바꾸면
+        //    걷힌 줄 알았던 창들이 **쌓인다.** 사용자가 느낀 "밀리는 느낌"이 이것이다.
+        passViews.forEach { runCatching { wm.removeViewImmediate(it) } }
         passViews.clear()
     }
 
@@ -592,6 +635,9 @@ class OverlayService : Service() {
             }
             runCatching { wm.addView(tv, p); passViews.add(tv) }
         }
+        // 메모 창들도 방금 붙었으니 원보다 위다. 통과 창이라 터치를 막지는 않지만,
+        // 메모가 원과 겹치면 원이 가려져 보인다 — 원은 늘 맨 위에 보여야 한다.
+        if (passViews.isNotEmpty()) bringControlToFront()
     }
 
     private fun toggleMode() {

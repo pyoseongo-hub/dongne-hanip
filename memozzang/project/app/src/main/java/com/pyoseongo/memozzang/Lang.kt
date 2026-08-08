@@ -392,6 +392,20 @@ object Lang {
             TH to "ปิด MemoZzang แล้ว", ID to "MemoZzang dimatikan",
             HI to "MemoZzang बंद हो गया", AR to "تم إيقاف MemoZzang"
         ),
+        "notif_test" to mapOf(
+            KO to "눌러서 시험 알림 보내기", EN to "Tap to send a test notification",
+            JA to "タップしてテスト通知", ZH to "点击发送测试通知",
+            ES to "Toca para enviar una notificación de prueba",
+            FR to "Appuyez pour envoyer une notification test",
+            DE to "Tippen für Test-Benachrichtigung",
+            RU to "Нажмите, чтобы отправить тестовое уведомление",
+            PT to "Toque para enviar uma notificação de teste",
+            VI to "Chạm để gửi thông báo thử",
+            TH to "แตะเพื่อส่งการแจ้งเตือนทดสอบ",
+            ID to "Ketuk untuk mengirim notifikasi uji",
+            HI to "परीक्षण सूचना भेजने के लिए दबाएं",
+            AR to "اضغط لإرسال إشعار تجريبي"
+        ),
         "pin_channel" to mapOf(
             KO to "알림 메모", EN to "Pinned memo", JA to "メモ通知", ZH to "便签通知",
             ES to "Nota fijada", FR to "Mémo épinglé", DE to "Angeheftete Notiz",
