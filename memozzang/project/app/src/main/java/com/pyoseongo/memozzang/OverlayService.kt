@@ -61,6 +61,42 @@ class OverlayService : Service() {
         "black" to "sans-serif-black"
     )
 
+    /**
+     * 메모 모양 한 벌.
+     *
+     * 리뷰 조사에서 나온 결론이 **"슬라이더를 직접 만지게 하면 안 된다"** 였다.
+     * 글자를 키워야 하는 사람일수록 설정을 안 찾는다 — 그래서 **고르는 것**으로 만들었다.
+     *
+     * ⚠️ **'시니어'라고 이름 붙이지 않는다** (사용자 지시 2026-08-08).
+     * 늙었다는 인상을 주는 순간 정작 필요한 사람이 안 누른다. **'큰글씨'** 로 부른다.
+     */
+    private class Preset(
+        val key: String,        // Lang 키
+        val color: String,
+        val outline: Int,
+        val size: Float,
+        val font: String,
+        val alpha: Int
+    )
+
+    /** 큰글씨가 맨 앞이다 — 가장 도움이 절실한 사람이 먼저 만나야 한다. */
+    private val presets = listOf(
+        Preset("preset_big",    "#FFFFFF", 14, 48f, "black",      130),
+        Preset("preset_hand",   "#FFD180",  7, 23f, "casual",       0),
+        Preset("preset_neon",   "#FFEB3B",  8, 26f, "black",        0),
+        Preset("preset_sharp",  "#FFFFFF", 12, 24f, "sans-serif",   0),
+        Preset("preset_pastel", "#FFB3C7",  7, 21f, "serif",        0)
+    )
+
+    /**
+     * 글자 크기 슬라이더의 위 끝.
+     *
+     * 예전에는 70이 한계였다. **큰글씨가 필요한 사람에게는 70도 작다** — 120까지 열었다.
+     * 프리셋을 고른 뒤에도 크기·색을 계속 만질 수 있어야 한다는 게 사용자 지시다.
+     */
+    private val SIZE_MIN = 10
+    private val SIZE_MAX = 120
+
     /** 고를 수 있는 글자 색. 밝은 배경·어두운 배경 양쪽을 고려해 골랐다. */
     private val textColors = listOf(
         "#FFEB3B", // 노랑 (기본)
@@ -400,6 +436,38 @@ class OverlayService : Service() {
         }
         box.addView(input)
 
+        // ---- 모드 (프리셋) ----
+        // 아래 조절 칸들보다 **먼저** 놓는다. 대부분은 여기서 끝내고, 더 만지고 싶은 사람만
+        // 아래로 내려간다. 실제 적용은 조절 칸들이 다 만들어진 뒤에 채워 넣는다.
+        var applyPreset: ((Preset) -> Unit)? = null
+
+        box.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "preset")
+            textSize = 16f
+            setPadding(0, dp(14), 0, dp(4))
+        })
+
+        val presetRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        presets.forEach { p ->
+            val chip = TextView(this).apply {
+                text = Lang.s(this@OverlayService, p.key)
+                textSize = 15f
+                setTextColor(Color.parseColor("#111111"))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(p.color))
+                }
+                setPadding(dp(15), dp(9), dp(15), dp(9))
+                setOnClickListener { applyPreset?.invoke(p) }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) }
+            presetRow.addView(chip, lp)
+        }
+        box.addView(HorizontalScrollView(this).apply { addView(presetRow) })
+
         // ---- 폰트 선택 줄 ----
         val fontLabel = TextView(this).apply {
             text = Lang.s(this@OverlayService, "font")
@@ -584,10 +652,11 @@ class OverlayService : Service() {
             setPadding(0, dp(16), 0, 0)
         }
         val sizeBar = SeekBar(this).apply {
-            max = 60; progress = m.textSize.toInt() - 10
+            max = SIZE_MAX - SIZE_MIN
+            progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                    val newSize = (v + 10).toFloat()
+                    val newSize = (v + SIZE_MIN).toFloat()
                     sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
                     m.view?.textSize = newSize
                 }
@@ -675,7 +744,7 @@ class OverlayService : Service() {
                 // 편집 중인 내용을 먼저 확정해 둔다.
                 // 녹음은 다른 화면에서 저장되므로, 여기서 안 굳히면 돌아올 때 덮여 사라진다.
                 m.text = input.text.toString()
-                m.textSize = (sizeBar.progress + 10).toFloat()
+                m.textSize = (sizeBar.progress + SIZE_MIN).toFloat()
                 m.bgAlpha = alphaBar.progress
                 refreshMemoView(m)
                 saveMemos()
@@ -685,12 +754,34 @@ class OverlayService : Service() {
         )
         box.addView(HorizontalScrollView(this).apply { addView(voiceRow) })
 
+        // ---- 모드를 누르면 아래 조절 칸들이 다 같이 움직인다 ----
+        // 여기서 채우는 이유: 위 조절 칸들이 이제야 전부 만들어졌기 때문이다.
+        // 프리셋은 '한 번에 맞춰 주는 것'이지 '잠그는 것'이 아니다 —
+        // 고른 뒤에도 크기·색·테두리를 계속 만질 수 있어야 한다(사용자 지시).
+        applyPreset = { p ->
+            m.textColor = Color.parseColor(p.color)
+            m.outline = p.outline
+            m.textSize = p.size
+            m.font = p.font
+            m.bgAlpha = p.alpha
+
+            // 조절 칸을 실제 값으로 되돌려 놓는다. 안 그러면 다음에 슬라이더를 건드리는 순간
+            // 옛 값으로 튄다.
+            sizeBar.progress = (p.size.toInt() - SIZE_MIN).coerceIn(0, sizeBar.max)
+            alphaBar.progress = p.alpha.coerceIn(0, alphaBar.max)
+            outlineBar.progress = p.outline.coerceIn(0, outlineBar.max)
+            setColor(m.textColor, moveBars = true)
+            refreshFontSelection(p.font)
+
+            refreshMemoView(m)
+        }
+
         val dialog = AlertDialog.Builder(this)
             .setTitle(Lang.s(this, "edit_title"))
             .setView(box)
             .setPositiveButton(Lang.s(this, "save")) { _, _ ->
                 m.text = input.text.toString()
-                m.textSize = (sizeBar.progress + 10).toFloat()
+                m.textSize = (sizeBar.progress + SIZE_MIN).toFloat()
                 m.bgAlpha = alphaBar.progress
                 refreshMemoView(m)
                 saveMemos()

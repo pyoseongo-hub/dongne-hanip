@@ -363,6 +363,45 @@ object Lang {
             TH to "สีตัวอักษร", ID to "Warna teks", HI to "अक्षर का रंग",
             AR to "لون النص"
         ),
+        // ---------- 모드(프리셋) ----------
+        // ⚠️ '시니어'라는 말을 쓰지 않는다. 늙었다는 인상을 주면 정작 필요한 사람이 안 누른다.
+        "preset" to mapOf(
+            KO to "모드", EN to "Modes", JA to "モード", ZH to "模式",
+            ES to "Modos", FR to "Modes", DE to "Modi", RU to "Режимы",
+            PT to "Modos", VI to "Chế độ", TH to "โหมด", ID to "Mode",
+            HI to "मोड", AR to "الأوضاع"
+        ),
+        "preset_big" to mapOf(
+            KO to "큰글씨", EN to "Big text", JA to "大きい文字", ZH to "大字",
+            ES to "Texto grande", FR to "Gros texte", DE to "Große Schrift",
+            RU to "Крупный текст", PT to "Texto grande", VI to "Chữ lớn",
+            TH to "ตัวใหญ่", ID to "Teks besar", HI to "बड़े अक्षर", AR to "خط كبير"
+        ),
+        "preset_hand" to mapOf(
+            KO to "손글씨", EN to "Handwritten", JA to "手書き", ZH to "手写",
+            ES to "Manuscrito", FR to "Manuscrit", DE to "Handschrift",
+            RU to "От руки", PT to "Manuscrito", VI to "Viết tay",
+            TH to "ลายมือ", ID to "Tulisan tangan", HI to "हस्तलेख", AR to "خط اليد"
+        ),
+        "preset_neon" to mapOf(
+            KO to "형광", EN to "Highlighter", JA to "蛍光", ZH to "荧光",
+            ES to "Fluorescente", FR to "Surligneur", DE to "Leuchtstift",
+            RU to "Маркер", PT to "Marca-texto", VI to "Dạ quang",
+            TH to "ไฮไลต์", ID to "Stabilo", HI to "हाइलाइटर", AR to "فسفوري"
+        ),
+        "preset_sharp" to mapOf(
+            KO to "또렷", EN to "Crisp", JA to "くっきり", ZH to "清晰",
+            ES to "Nítido", FR to "Net", DE to "Klar", RU to "Чёткий",
+            PT to "Nítido", VI to "Sắc nét", TH to "คมชัด", ID to "Tajam",
+            HI to "स्पष्ट", AR to "واضح"
+        ),
+        "preset_pastel" to mapOf(
+            KO to "파스텔", EN to "Pastel", JA to "パステル", ZH to "柔彩",
+            ES to "Pastel", FR to "Pastel", DE to "Pastell", RU to "Пастель",
+            PT to "Pastel", VI to "Pastel", TH to "พาสเทล", ID to "Pastel",
+            HI to "पेस्टल", AR to "باستيل"
+        ),
+
         "custom_color" to mapOf(
             KO to "색 직접 맞추기", EN to "Pick any color", JA to "色を細かく調整",
             ZH to "自定义颜色", ES to "Elegir cualquier color", FR to "Choisir une couleur",
