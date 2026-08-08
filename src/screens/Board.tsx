@@ -5,6 +5,7 @@ import { NumberPad } from '../components/NumberPad';
 import { findPreset } from '../game/presets';
 import type { PadMode } from '../components/NumberPad';
 import { HistorySheet } from '../components/HistorySheet';
+import { RenameSheet } from '../components/RenameSheet';
 import { Dice } from '../components/Dice';
 import { Timer } from '../components/Timer';
 import { toast } from '../app/toast';
@@ -22,6 +23,7 @@ interface Props {
 export function Board({ go }: Props) {
   const { current, settings } = useStore();
   const [padFor, setPadFor] = useState<string | null>(null);
+  const [renameFor, setRenameFor] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState(false);
   const seenWinners = useRef<number | null>(null);
 
@@ -59,6 +61,7 @@ export function Board({ go }: Props) {
   const leaders = leaderIds(current);
   const turnPlayer = current.players[turnIndex];
   const padPlayer = current.players.find((p) => p.id === padFor) ?? null;
+  const renamePlayer = current.players.find((p) => p.id === renameFor) ?? null;
 
   const step = (playerId: string, amount: number) => {
     store.addScore(playerId, amount);
@@ -133,6 +136,10 @@ export function Board({ go }: Props) {
                 feedback('tap', 6);
                 setPadFor(p.id);
               }}
+              onRename={() => {
+                feedback('tap', 6);
+                setRenameFor(p.id);
+              }}
             />
           ))}
         </div>
@@ -150,6 +157,17 @@ export function Board({ go }: Props) {
           quick={findPreset(current.preset).quick}
           onClose={() => setPadFor(null)}
           onApply={applyPad}
+        />
+      )}
+
+      {renamePlayer && (
+        <RenameSheet
+          name={renamePlayer.name}
+          onClose={() => setRenameFor(null)}
+          onSave={(name) => {
+            store.renamePlayer(renamePlayer.id, name);
+            toast('이름을 바꿨어요');
+          }}
         />
       )}
 

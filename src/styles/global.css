@@ -78,10 +78,17 @@ input {
 
 /* ---------- 화면 뼈대 ---------- */
 
+/* height 여야 한다. min-height로 두면 내용이 길어질 때 이 상자가 같이 늘어나서
+   안쪽(.screen__scroll)이 넘칠 일이 없어지고, 그래서 스크롤이 안 걸린다.
+   대신 화면 전체가 늘어나 맨 아래 '시작!' 같은 단추가 화면 밖으로 밀려난다.
+   (6명 + 규칙 펼침이면 시작 단추가 y=1462, 창은 844였다) */
 .screen {
-  min-height: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
+  /* 안쪽에 .screen__scroll이 없는 화면(홈)은 여기서 스크롤된다.
+     있는 화면은 안쪽이 먼저 줄어들어서 여기까지 넘칠 일이 없다. */
+  overflow-y: auto;
   padding: calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
   max-width: 720px;
   margin: 0 auto;
@@ -89,6 +96,9 @@ input {
 
 .screen__scroll {
   flex: 1;
+  /* flex 아이템은 기본값이 min-height:auto라 내용보다 작아지지 못한다.
+     0으로 풀어 줘야 여기서 스크롤이 걸린다. */
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }

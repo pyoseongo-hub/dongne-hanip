@@ -264,18 +264,20 @@ export function updateSettings(patch: Partial<Settings>): void {
   commit({ ...state, settings: { ...state.settings, ...patch } });
 }
 
-/** 사람별 누적 승수. 이름 기준으로 모은다. */
-export function winCounts(): { name: string; games: number; wins: number; best: number }[] {
-  const map = new Map<string, { name: string; games: number; wins: number; best: number }>();
+/** 사람별 누적 승수. 이름 기준으로 모은다.
+ *  best가 null이면 최고점을 셀 판이 아직 없다는 뜻이다(화면에는 —로 나온다). */
+export function winCounts(): { name: string; games: number; wins: number; best: number | null }[] {
+  const map = new Map<string, { name: string; games: number; wins: number; best: number | null }>();
   for (const rec of state.records) {
     for (const row of rec.ranking) {
       const key = row.name;
-      const s = map.get(key) ?? { name: key, games: 0, wins: 0, best: 0 };
+      const s = map.get(key) ?? { name: key, games: 0, wins: 0, best: null };
       s.games += 1;
       if (row.rank === 1) s.wins += 1;
       // 최고점은 '높은 점수가 이기는' 판만 센다.
       // 젝스님트 같은 벌점 게임의 점수를 섞으면 최고 기록이 뒤집힌다.
-      if (!rec.lowWins) s.best = Math.max(s.best, row.score);
+      // 그런 판만 한 사람은 0점이 아니라 —로 둔다. 0점은 거짓말이다.
+      if (!rec.lowWins) s.best = s.best === null ? row.score : Math.max(s.best, row.score);
       map.set(key, s);
     }
   }

@@ -48,7 +48,7 @@ export function Records({ go }: Props) {
                       </td>
                       <td className="num">{w.games}</td>
                       <td className="num wins__win">{w.wins}</td>
-                      <td className="num">{w.best}</td>
+                      <td className="num">{w.best === null ? '—' : w.best}</td>
                     </tr>
                   ))}
                 </tbody>

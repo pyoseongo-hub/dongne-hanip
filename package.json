@@ -14,7 +14,8 @@
     "single": "node scripts/singlefile.mjs",
     "store:assets": "node scripts/store-assets.mjs",
     "android:bundle": "npm run build && cap sync android && cd android && gradlew.bat bundleRelease",
-    "guide": "node scripts/guide-build.mjs"
+    "guide": "node scripts/guide-build.mjs",
+    "test:sim": "node test/sim.mjs"
   },
   "dependencies": {
     "@fontsource/jua": "^5.2.5",

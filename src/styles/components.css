@@ -153,6 +153,15 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* 눌러서 이름을 고치는 자리. 버튼 티는 안 내고 밑줄만 흐리게 둔다 */
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.22);
+  text-underline-offset: 3px;
 }
 
 .pcard__crown {
@@ -171,6 +180,22 @@
   padding: 4px 0 6px;
   cursor: pointer;
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* 자릿수가 늘면 글씨를 줄인다. 안 그러면 카드 밖으로 삐져나간다.
+   −가 붙으면 그것도 한 자로 센다(−1234 는 5자). */
+.pcard__score[data-len='4'] {
+  font-size: 46px;
+}
+.pcard__score[data-len='5'] {
+  font-size: 38px;
+}
+.pcard__score[data-len='6'] {
+  font-size: 31px;
+}
+.pcard__score[data-len='7'],
+.pcard__score[data-len='8'] {
+  font-size: 25px;
 }
 
 .pcard__score:active {
@@ -645,6 +670,24 @@
   .pcard__score {
     font-size: 62px;
     padding: 0;
+  }
+
+  /* 가로에서는 카드가 더 좁다(6명이면 한 장에 130px 남짓). 더 많이 줄인다. */
+  .pcard__score[data-len='3'] {
+    font-size: 52px;
+  }
+  .pcard__score[data-len='4'] {
+    font-size: 40px;
+  }
+  .pcard__score[data-len='5'] {
+    font-size: 32px;
+  }
+  .pcard__score[data-len='6'] {
+    font-size: 27px;
+  }
+  .pcard__score[data-len='7'],
+  .pcard__score[data-len='8'] {
+    font-size: 22px;
   }
 
   .pcard__btns {

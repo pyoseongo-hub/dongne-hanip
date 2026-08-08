@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button3D } from './Button3D';
 import { feedback } from '../app/feedback';
 
@@ -52,6 +52,10 @@ export function Dice() {
   const [values, setValues] = useState<number[]>([1, 1]);
   const [rolling, setRolling] = useState(false);
   const timer = useRef<number | undefined>(undefined);
+
+  // 굴리는 중에 판이 끝나면 이 화면이 사라진다. 그때 타이머를 안 끄면
+  // 없어진 화면을 계속 고치려 든다.
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const roll = () => {
     if (rolling) return;

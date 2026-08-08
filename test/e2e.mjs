@@ -437,6 +437,56 @@ async function main() {
     if (ver !== 2) throw new Error('버전이 안 올라감: ' + ver);
   });
 
+  await step('내용이 길어져도 아래 단추가 화면 밖으로 안 나간다', async () => {
+    // .screen 을 min-height 로 두면 안쪽이 스크롤되는 대신 화면 전체가 늘어나서
+    // 대기실의 '시작!' 단추가 화면 밖(y=1462, 창 844)으로 밀려났었다.
+    await page.evaluate(() => localStorage.clear());
+    await page.goto(BASE + '#/lobby', { waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });
+    for (const n of ['가', '나', '다', '라', '마', '바', '사', '아']) {
+      await page.fill('[placeholder="친구 이름 저장"]', n);
+      await page.click('button:has-text("저장")');
+    }
+    for (let i = 2; i < 6; i++) await page.click('text=＋ 자리 늘리기');
+    await page.click('text=📖 규칙 보기');
+    const box = await page.locator('button:has-text("시작!")').boundingBox();
+    if (box.y + box.height > PHONE.height) {
+      throw new Error(`시작! 단추가 화면 밖에 있음 (y=${Math.round(box.y)}, 창 ${PHONE.height})`);
+    }
+    const scrolls = await page.evaluate(() => {
+      const s = document.querySelector('.screen__scroll');
+      return s.scrollHeight > s.clientHeight + 1;
+    });
+    if (!scrolls) throw new Error('안쪽이 스크롤되지 않음 — 화면 전체가 늘어난 것');
+  });
+
+  await step('점수가 다섯 자리여도 카드 밖으로 안 넘친다', async () => {
+    await page.fill('[data-name-index="0"]', '하윤');
+    await page.fill('[data-name-index="1"]', '서연');
+    await page.click('button:has-text("시작!")');
+    await page.waitForSelector('.pcard');
+    await page.click('.pcard[data-player="하윤"] .pcard__score');
+    await page.waitForSelector('.pad__grid');
+    await page.click('.pad__modes >> text=바로 설정');
+    for (const d of '99999') await page.click(`.pad__grid >> text="${d}" >> nth=0`);
+    await page.click('text=99999점으로 정하기');
+    const over = await page.evaluate(() => {
+      const el = document.querySelector('.pcard[data-player="하윤"] .pcard__score');
+      return { w: el.scrollWidth, box: el.clientWidth };
+    });
+    if (over.w > over.box + 1) throw new Error(`숫자가 칸을 넘침 (글자 ${over.w}px, 칸 ${over.box}px)`);
+  });
+
+  await step('판을 하다가 이름을 고칠 수 있다', async () => {
+    await page.click('.pcard[data-player="서연"] .pcard__name');
+    await page.waitForSelector('[data-rename-input]');
+    await page.fill('[data-rename-input]', '서연이');
+    await page.click('text=바꾸기');
+    await page.waitForSelector('.pcard[data-player="서연이"]');
+    const score = await scoreOf('하윤');
+    if (score !== 99999) throw new Error('이름을 고쳤더니 점수가 바뀜: ' + score);
+  });
+
   await browser.close();
 }
 
