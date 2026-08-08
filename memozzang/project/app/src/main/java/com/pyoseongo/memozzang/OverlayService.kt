@@ -10,7 +10,9 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.media.MediaPlayer
 import android.os.IBinder
 import android.provider.Settings
@@ -266,18 +268,38 @@ class OverlayService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
 
-    private fun circleDrawable(color: Int): GradientDrawable =
-        GradientDrawable().apply {
+    /**
+     * 모드 원의 크기 — **보이는 것과 눌리는 것을 따로 둔다.**
+     *
+     * 사용자 지시(2026-08-08): "버튼을 좀 줄이자. 터치만 가능한 크기면 됨."
+     * 실제로 쇼핑 앱 위에 띄운 화면에서 **원이 앱의 프로필 아이콘을 덮고 있었다.**
+     * '가리지 않는다'가 이 앱의 전부인데 정작 우리 버튼이 가리고 있었던 셈이다.
+     *
+     * 다만 **눌리는 자리까지 같이 줄이면 안 된다.** 잘 안 눌리면 사용자가 짜증을 낸다.
+     * 그렇다고 눌리는 자리를 너무 넓게 두면 **안 보이는 곳이 터치를 먹는다** —
+     * 사용자는 왜 안 눌리는지 모른다. 이것도 '가리지 않는다'를 어기는 것이다.
+     * 그래서 둘의 차이를 **한 변에 6dp** 로만 뒀다.
+     */
+    private val CTRL_TOUCH = 40   // 창 크기 = 눌리는 자리
+    private val CTRL_DOT = 28     // 실제로 보이는 원
+
+    private fun circleDrawable(color: Int): Drawable {
+        val dot = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(color)
-            setStroke(dp(3), Color.WHITE)
+            // 원이 작아졌으니 테두리도 같이 얇게. 3dp 는 28dp 원에서 너무 두껍다.
+            setStroke(dp(2), Color.WHITE)
         }
+        // 보이는 원만 안쪽으로 밀어 넣는다. 창(=눌리는 자리)은 그대로다.
+        val pad = dp((CTRL_TOUCH - CTRL_DOT) / 2)
+        return InsetDrawable(dot, pad, pad, pad, pad)
+    }
 
     private fun addControlButton() {
         ctrlButton = View(this).apply {
             background = circleDrawable(RED)
         }
-        val size = dp(52)
+        val size = dp(CTRL_TOUCH)
         val p = WindowManager.LayoutParams(
             size, size, overlayType(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
