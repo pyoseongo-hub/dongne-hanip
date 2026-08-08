@@ -1,0 +1,353 @@
+<title>메모짱 — 리뷰 조사와 메모 프리셋 10</title>
+<style>
+  :root{
+    --ground:#EDEFF3;--surface:#FFFFFF;--surface-2:#F5F6F9;--hairline:#D7DCE5;
+    --ink:#171B23;--ink-muted:#5B6577;--ink-faint:#8A93A3;
+    --accent:#FFCB4D;--accent-ink:#3A2E00;
+    --hot:#B4432B;--hot-bg:#FCEDE8;--ok:#0F7B4F;--ok-bg:#E4F5EC;
+    --shadow:0 1px 2px rgba(23,27,35,.06),0 8px 24px rgba(23,27,35,.09);
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --ground:#0B0E14;--surface:#171D27;--surface-2:#12171F;--hairline:#29313F;
+    --ink:#F2F4F8;--ink-muted:#9AA3B5;--ink-faint:#6C7689;
+    --accent:#FFCB4D;--accent-ink:#2A2000;
+    --hot:#FF9D7E;--hot-bg:#38180F;--ok:#5FD6A0;--ok-bg:#10301F;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.5);
+  }}
+  :root[data-theme="dark"]{
+    --ground:#0B0E14;--surface:#171D27;--surface-2:#12171F;--hairline:#29313F;
+    --ink:#F2F4F8;--ink-muted:#9AA3B5;--ink-faint:#6C7689;
+    --accent:#FFCB4D;--accent-ink:#2A2000;
+    --hot:#FF9D7E;--hot-bg:#38180F;--ok:#5FD6A0;--ok-bg:#10301F;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ground);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Pretendard,
+      "Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+  .wrap{max-width:1100px;margin:0 auto;padding:26px 18px 72px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--ink-faint);margin:0 0 8px}
+  h1{margin:0 0 10px;font-size:clamp(26px,6vw,38px);font-weight:800;
+    letter-spacing:-.025em;line-height:1.15;text-wrap:balance}
+  h2{margin:36px 0 4px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .lede{margin:0;max-width:64ch;color:var(--ink-muted)}
+  .lede b{color:var(--ink)}
+  .sec-note{margin:2px 0 16px;color:var(--ink-muted);font-size:14.5px;max-width:66ch}
+
+  .panel{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;
+    box-shadow:var(--shadow);margin-top:16px}
+  .panel-body{padding:15px 17px}
+
+  /* 개선점 */
+  .finds{display:grid;gap:12px;margin-top:16px}
+  .find{background:var(--surface);border:1px solid var(--hairline);border-radius:13px;
+    box-shadow:var(--shadow);padding:14px 16px;display:grid;
+    grid-template-columns:auto 1fr;gap:12px;align-items:start}
+  .rank{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+    font-size:12px;font-weight:800;background:var(--surface-2);
+    border:1px solid var(--hairline);color:var(--ink-faint);margin-top:2px}
+  .find.p1 .rank{background:var(--hot-bg);color:var(--hot);border-color:transparent}
+  .find h3{margin:0 0 3px;font-size:16.5px;font-weight:800;letter-spacing:-.01em}
+  .find p{margin:0 0 7px;font-size:14.5px;color:var(--ink-muted);line-height:1.6}
+  .find p:last-child{margin-bottom:0}
+  .find b{color:var(--ink)}
+  .tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;
+    padding:2px 8px;border-radius:20px;margin-right:6px;vertical-align:2px}
+  .tag.have{background:var(--ok-bg);color:var(--ok)}
+  .tag.miss{background:var(--hot-bg);color:var(--hot)}
+
+  /* 프리셋 */
+  .bgbar{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 14px}
+  .bgbtn{font:inherit;font-size:13.5px;font-weight:600;padding:7px 13px;border-radius:99px;
+    cursor:pointer;background:var(--surface-2);color:var(--ink-muted);
+    border:1px solid var(--hairline)}
+  .bgbtn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);
+    border-color:transparent}
+  .bgbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+  @media(min-width:1000px){.grid{grid-template-columns:1fr 1fr 1fr}}
+
+  .card{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;
+    box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+  .card-top{padding:13px 15px 10px}
+  .who{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--ink-faint);
+    text-transform:uppercase}
+  .card h3{margin:3px 0 4px;font-size:17.5px;font-weight:800;letter-spacing:-.02em}
+  .why{margin:0;font-size:13.5px;color:var(--ink-muted);line-height:1.5}
+
+  .stage{height:118px;position:relative;overflow:hidden;
+    border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+  .stage .memo{position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    max-width:calc(100% - 24px);padding:8px 10px;border-radius:10px;
+    line-height:1.3;white-space:pre-wrap;word-break:break-word}
+
+  .vals{padding:11px 15px 14px;font-size:12.5px;color:var(--ink-muted);
+    display:grid;grid-template-columns:auto 1fr;gap:3px 10px;
+    font-variant-numeric:tabular-nums}
+  .vals dt{font-weight:700;color:var(--ink-faint)}
+  .vals dd{margin:0}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:50%;
+    vertical-align:-1px;margin-right:5px;border:1px solid rgba(128,128,128,.5)}
+
+  .note{margin-top:16px;padding:13px 15px;background:var(--surface);
+    border:1px solid var(--hairline);border-left:3px solid var(--accent);
+    border-radius:10px;font-size:14px;color:var(--ink-muted)}
+  .note b{color:var(--ink)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.87em;
+    background:var(--surface-2);padding:1px 5px;border-radius:5px;
+    border:1px solid var(--hairline)}
+  .srcs{margin-top:30px;padding-top:18px;border-top:1px solid var(--hairline);
+    font-size:13px;color:var(--ink-muted)}
+  .srcs a{color:inherit}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">메모짱 · 리뷰 조사 + 메모 프리셋</p>
+  <h1>남들이 욕먹는 지점과, 우리가 팔 수 있는 모양</h1>
+  <p class="lede">
+    메모·플로팅 메모 앱들의 리뷰에서 <b>반복되는 불만</b>을 추렸습니다.
+    그리고 그 조사에서 나온 요구를 <b>바로 쓸 수 있는 메모 프리셋 10개</b>로 만들었습니다 —
+    전부 지금 코드의 값(<code>textColor</code>·<code>outline</code>·<code>textSize</code>·<code>font</code>·<code>bgAlpha</code>)만으로 됩니다.
+  </p>
+
+  <h2>① 리뷰에서 반복되는 불만 — 우선순위대로</h2>
+  <p class="sec-note">우리가 이미 가진 것과 없는 것을 갈라 뒀습니다.</p>
+
+  <div class="finds">
+    <div class="find p1"><span class="rank">1</span><div>
+      <h3>“메모가 자꾸 사라져요”</h3>
+      <p>플로팅 메모 앱 리뷰에서 가장 아픈 불만입니다. 화면이 꺼진 뒤 메모가 사라지고,
+         <b>매일 알람을 걸어 앱을 다시 켜는 사용자</b>까지 있습니다.
+         진짜 범인은 앱이 아니라 <b>제조사의 절전 기능</b>입니다 —
+         삼성 '디바이스 케어'가 절전 상태로 판단한 앱을 재워 버립니다.</p>
+      <p><span class="tag miss">없음</span>
+         <b>우리도 똑같이 당합니다.</b> 재부팅 복구는 넣었지만,
+         <b>절전에 재워지는 것</b>은 못 막습니다.
+         앱이 먼저 “배터리 최적화에서 빼 주세요”를 안내해야 합니다.</p>
+      <p><b>이게 1순위인 이유</b> — 우리 대표 문구가 “<b>절대 까먹을 수 없는</b>”입니다.
+         메모가 사라지면 문구가 거짓말이 됩니다.</p>
+    </div></div>
+
+    <div class="find p1"><span class="rank">2</span><div>
+      <h3>배터리를 먹는다</h3>
+      <p>플로팅 메모가 <b>시간당 1.4~2.8%</b>를 더 먹는다는 측정이 있고,
+         “높은 배터리 사용” 경고를 봤다는 리뷰가 흔합니다.
+         별점을 깎는 단골 사유입니다(“이것만 아니면 별 하나 더”).</p>
+      <p><span class="tag have">유리함</span>
+         메모짱은 <b>인터넷을 아예 안 쓰고</b>, 화면은 움직이지 않는 글자뿐입니다.
+         구조적으로 훨씬 가볍습니다 — <b>이걸 스토어 설명에 적어야 합니다.</b>
+         지금 설명에는 “인터넷 권한 없음”만 있고 <b>배터리 얘기가 없습니다.</b></p>
+    </div></div>
+
+    <div class="find"><span class="rank">3</span><div>
+      <h3>글씨가 작아서 못 읽는다 — 시니어</h3>
+      <p>수요가 얼마나 큰지는 <b>‘큰 글씨 메모’ 앱이 따로 장르를 이룬다</b>는 게 증거입니다.
+         시니어 노트, 큰 글씨 메모, 큰글씨 음성 메모… 노안이 핵심입니다.</p>
+      <p><span class="tag have">있음</span> 글자 크기 10~70, 테두리, <b>음성 메모</b>까지
+         이미 있습니다. 저 앱들이 파는 걸 우리가 다 갖고 있습니다.
+         <span class="tag miss">없음</span> 다만 <b>한 번에 맞춰 주는 버튼이 없습니다.</b>
+         슬라이더 셋을 직접 만지게 하면 그 연령대는 포기합니다 → <b>아래 프리셋</b>이 답입니다.</p>
+    </div></div>
+
+    <div class="find"><span class="rank">4</span><div>
+      <h3>광고·구독에 대한 거부감</h3>
+      <p>국내 메모위젯 앱은 <b>동기화를 월 2,900원</b>에 팝니다.
+         “광고 없는 메모 앱”을 일부러 만들어 알리는 개발자가 있을 만큼 피로가 큽니다.</p>
+      <p><span class="tag have">있음</span> 광고 없음·수집 없음·서버 없음.
+         <b>이건 자산입니다.</b> 스토어 설명 맨 아래에 한 줄로 묻어 두지 말고
+         <b>위로 올릴 만합니다.</b></p>
+    </div></div>
+
+    <div class="find"><span class="rank">5</span><div>
+      <h3>알림이 거슬린다</h3>
+      <p>상시 알림이 알림창을 차지한다는 불만이 있습니다.
+         포그라운드 서비스라 없앨 수는 없습니다.</p>
+      <p><span class="tag have">있음</span> 이미 <code>IMPORTANCE_MIN</code>이라 소리·배지가 없습니다.
+         <span class="tag miss">확인 필요</span> 다만 <b>알림 메모를 켜면 알림이 둘</b>이 됩니다.
+         실기기에서 얼마나 거슬리는지 봐야 합니다.</p>
+    </div></div>
+  </div>
+
+  <div class="note">
+    <b>바로 할 수 있는 것 두 가지.</b>
+    ① 첫 화면에 <b>“메모가 사라지지 않게 하기”</b> 한 줄을 넣고 누르면 배터리 최적화 설정으로
+    보냅니다(권한을 새로 받지 않고 설정 화면만 엽니다).
+    ② 스토어 설명에 <b>“인터넷을 쓰지 않아 배터리를 거의 안 먹습니다”</b>를 추가합니다.
+  </div>
+
+  <h2>② 메모 프리셋 10 — 누르면 바로 그 모양이 되는 것</h2>
+  <p class="sec-note">
+    조사에서 나온 결론은 <b>“슬라이더를 직접 만지게 하면 안 된다”</b>였습니다.
+    그래서 디자인을 <b>고르는 것</b>으로 만들었습니다. 아래 값은 전부 지금 코드에 있는 칸이라
+    <b>새 기능을 만들 필요가 없습니다</b> — 값 묶음만 넣으면 됩니다.
+    배경을 바꿔 가며 읽히는지 보세요.
+  </p>
+
+  <div class="bgbar" role="group" aria-label="배경 바꾸기">
+    <button class="bgbtn" data-bg="light" aria-pressed="true">흰 배경 앱</button>
+    <button class="bgbtn" data-bg="dark" aria-pressed="false">어두운 앱</button>
+    <button class="bgbtn" data-bg="photo" aria-pressed="false">사진</button>
+    <button class="bgbtn" data-bg="home" aria-pressed="false">홈 화면</button>
+  </div>
+
+  <h3 style="margin:22px 0 10px;font-size:15px;color:var(--ink-faint);letter-spacing:.06em">연령별 5</h3>
+  <div class="grid" id="ageGrid"></div>
+
+  <h3 style="margin:30px 0 10px;font-size:15px;color:var(--ink-faint);letter-spacing:.06em">취향별 5</h3>
+  <div class="grid" id="tasteGrid"></div>
+
+  <div class="note">
+    <b>성별로 자동으로 정해 주지는 마세요.</b> 리뷰를 보면 갈리는 건 성별이 아니라
+    <b>무엇에 쓰느냐</b>였습니다 — 시험 D-day, 장 볼 목록, 약 먹는 시간, 코드 조각.
+    그래서 위 10개를 <b>누구나 고르는 목록</b>으로 두는 편이 낫습니다.
+    다만 <b>첫 실행 때 “글씨가 잘 안 보이시나요?” 한 번만 물어</b> 시니어 프리셋을
+    권하는 것은 값어치가 큽니다 — 그 연령대는 설정을 안 찾습니다.
+  </div>
+
+  <div class="srcs">
+    출처:
+    <a href="https://play.google.com/store/apps/details?id=dev.yuhapps.floatingnotes">Floating Notes (Play)</a> ·
+    <a href="https://play.google.com/store/apps/details?id=com.applay.overlay">Overlays – Floating Launcher (Play)</a> ·
+    <a href="https://play.google.com/store/apps/details?id=com.kptech.bigmemo">큰 글씨 메모 (Play)</a> ·
+    <a href="https://play.google.com/store/apps/details?id=com.hadam.bigvoice">큰글씨 음성 메모 (Play)</a> ·
+    <a href="https://play.google.com/store/apps/details?id=yjpublishing.adfree_notes">광고 없는 노트 메모 앱 (Play)</a> ·
+    <a href="https://www.samsungsvc.co.kr/solution/42405">삼성 디바이스 케어 안내</a> ·
+    <a href="https://www.clien.net/service/board/use/18189963">클리앙 메모앱 후기</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 앱과 같은 계산식 */
+  function outlineColorFor(hex){
+    var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+    return (0.299*r+0.587*g+0.114*b)>140?"#000000":"#FFFFFF";
+  }
+  function outlineShadow(px,c){
+    if(px<=0) return "none";
+    var s=[]; for(var i=0;i<3;i++) s.push("0 0 "+px+"px "+c);
+    s.push("0 0 "+Math.max(1,Math.round(px*0.5))+"px "+c);
+    return s.join(", ");
+  }
+  function memoBg(a){
+    return {bg:"rgba(22,24,30,"+(a/255).toFixed(3)+")",
+            bd:a>12?"1px solid rgba(255,255,255,"+(Math.min(a+50,220)/255).toFixed(3)+")"
+                   :"1px solid transparent"};
+  }
+  var FONTS={
+    "sans-serif":"-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif",
+    "serif":"'Nanum Myeongjo','Apple SD Gothic Neo',Georgia,serif",
+    "monospace":"ui-monospace,Menlo,'Courier New',monospace",
+    "casual":"'Comic Sans MS','Apple SD Gothic Neo',cursive",
+    "condensed":"'Arial Narrow','Apple SD Gothic Neo',sans-serif",
+    "black":"-apple-system,'Apple SD Gothic Neo',sans-serif"
+  };
+
+  var AGE=[
+    {who:"10대 · 학생",name:"형광펜",text:"수학 수행 D-3",
+     why:"짧고 굵게 한 방. 형광 노랑은 어떤 화면에서도 먼저 눈에 든다.",
+     color:"#FFEB3B",outline:8,size:25,font:"black",alpha:0},
+    {who:"20대",name:"미니멀 화이트",text:"11시 면접 · 서류 챙기기",
+     why:"군더더기 없이. 배경을 안 깔고 흰 글씨만 남긴다.",
+     color:"#FFFFFF",outline:5,size:19,font:"condensed",alpha:0},
+    {who:"30–40대 · 직장인",name:"차분한 목록",text:"· 세금계산서 발행\n· 어린이집 준비물\n· 차 점검 예약",
+     why:"여러 줄을 오래 띄워 둔다. 옅은 판을 깔아 줄이 섞이지 않게.",
+     color:"#40C4FF",outline:6,size:19,font:"sans-serif",alpha:38},
+    {who:"50대",name:"크고 또렷",text:"오후 3시 병원",
+     why:"슬슬 작은 글씨가 불편해지는 나이. 굵기와 테두리를 함께 올린다.",
+     color:"#FF9100",outline:9,size:31,font:"black",alpha:0},
+    {who:"60대 이상 · 시니어",name:"아주 크게",text:"혈압약\n아침 8시",
+     why:"‘큰 글씨 메모’가 따로 장르를 이룰 만큼 수요가 크다. 최대 대비로 간다.",
+     color:"#FFFFFF",outline:14,size:44,font:"black",alpha:130}
+  ];
+
+  var TASTE=[
+    {who:"또렷한 것을 좋아하면",name:"굵은 검정",text:"장 보기 · 우유",
+     why:"밝은 화면을 주로 쓰는 사람에게. 검은 글씨 + 흰 테두리.",
+     color:"#111111",outline:14,size:26,font:"black",alpha:0},
+    {who:"부드러운 것을 좋아하면",name:"파스텔 다이어리",text:"오늘 하루도 수고했어",
+     why:"명조체 + 연한 색. 할 일보다 기분·문장을 적는 사람에게.",
+     color:"#FFB3C7",outline:7,size:21,font:"serif",alpha:0},
+    {who:"손으로 쓰는 느낌",name:"손글씨 메모",text:"엄마 생신 선물!",
+     why:"포스트잇 감성. ‘스티커 메모’ 키워드와 가장 잘 맞는다.",
+     color:"#69F0AE",outline:6,size:23,font:"casual",alpha:0},
+    {who:"개발자 · 실무",name:"터미널",text:"git rebase -i HEAD~3",
+     why:"코드·번호를 적는 사람에게. 고정폭이라 자리가 안 흔들린다.",
+     color:"#69F0AE",outline:4,size:16,font:"monospace",alpha:95},
+    {who:"눈에 안 띄게",name:"무채색",text:"주차 B2 · 41",
+     why:"화면을 어지럽히기 싫은 사람. 있는 듯 없는 듯.",
+     color:"#E0E0E0",outline:3,size:18,font:"condensed",alpha:0}
+  ];
+
+  var BG={
+    light:{css:"background:#FFFFFF"},
+    dark:{css:"background:#0D1015"},
+    photo:{css:"background:"+
+      "radial-gradient(120% 90% at 12% 8%,#FFD86B 0%,transparent 55%),"+
+      "radial-gradient(110% 80% at 88% 18%,#FF7B6B 0%,transparent 52%),"+
+      "radial-gradient(120% 95% at 25% 92%,#3E7BFA 0%,transparent 58%),"+
+      "radial-gradient(130% 100% at 85% 80%,#16C79A 0%,transparent 60%),#24304A"},
+    home:{css:"background:linear-gradient(165deg,#2B3550 0%,#1B2334 55%,#141A28 100%)"}
+  };
+  var curBg="light";
+
+  function card(p){
+    var el=document.createElement("article");
+    el.className="card";
+    var bg=memoBg(p.alpha);
+    el.innerHTML=
+      '<div class="card-top">'+
+        '<div class="who">'+p.who+'</div>'+
+        '<h3>'+p.name+'</h3>'+
+        '<p class="why">'+p.why+'</p>'+
+      '</div>'+
+      '<div class="stage"><div class="memo"></div></div>'+
+      '<dl class="vals">'+
+        '<dt>글자색</dt><dd><span class="sw" style="background:'+p.color+'"></span>'+p.color+'</dd>'+
+        '<dt>테두리</dt><dd>'+p.outline+' <span style="color:var(--ink-faint)">('+
+          (outlineColorFor(p.color)==="#000000"?"검정 테":"흰 테")+' 자동)</span></dd>'+
+        '<dt>크기</dt><dd>'+p.size+'</dd>'+
+        '<dt>글꼴</dt><dd>'+p.font+'</dd>'+
+        '<dt>배경</dt><dd>'+p.alpha+(p.alpha===0?" (완전 투명)":"")+'</dd>'+
+      '</dl>';
+    var m=el.querySelector(".memo");
+    m.textContent=p.text;
+    m.style.color=p.color;
+    m.style.fontSize=p.size+"px";
+    m.style.fontFamily=FONTS[p.font];
+    m.style.fontWeight=(p.font==="black")?"900":"400";
+    m.style.textShadow=outlineShadow(p.outline,outlineColorFor(p.color));
+    m.style.background=bg.bg;
+    m.style.border=bg.bd;
+    el.querySelector(".stage").setAttribute("style",BG[curBg].css);
+    return el;
+  }
+
+  function render(){
+    var a=document.getElementById("ageGrid"),t=document.getElementById("tasteGrid");
+    a.innerHTML="";t.innerHTML="";
+    AGE.forEach(function(p){a.appendChild(card(p));});
+    TASTE.forEach(function(p){t.appendChild(card(p));});
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll(".bgbtn"),function(b){
+    b.addEventListener("click",function(){
+      Array.prototype.forEach.call(document.querySelectorAll(".bgbtn"),function(o){
+        o.setAttribute("aria-pressed",String(o===b));
+      });
+      curBg=b.dataset.bg;
+      Array.prototype.forEach.call(document.querySelectorAll(".stage"),function(s){
+        s.setAttribute("style",BG[curBg].css);
+      });
+    });
+  });
+
+  render();
+})();
+</script>
