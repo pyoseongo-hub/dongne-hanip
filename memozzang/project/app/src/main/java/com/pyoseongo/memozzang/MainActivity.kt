@@ -24,8 +24,8 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
-    private val langCodes = Lang.codes
-    private val langNames = Lang.names
+    // 맨 앞이 '자동(폰 설정)'이다. 외국인이 깔았을 때 폰 언어를 그대로 따르게 하려는 것.
+    private val langCodes = Lang.pickerCodes
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -301,14 +301,15 @@ class MainActivity : AppCompatActivity() {
         langCard.addView(Spinner(this).apply {
             adapter = ArrayAdapter(
                 this@MainActivity,
-                android.R.layout.simple_spinner_dropdown_item, langNames
+                android.R.layout.simple_spinner_dropdown_item,
+                Lang.pickerNames(this@MainActivity)
             )
-            setSelection(langCodes.indexOf(Lang.get(this@MainActivity)))
+            setSelection(langCodes.indexOf(Lang.saved(this@MainActivity)).coerceAtLeast(0))
             onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(
                     p: android.widget.AdapterView<*>?, v: android.view.View?, pos: Int, id: Long
                 ) {
-                    if (langCodes[pos] != Lang.get(this@MainActivity)) {
+                    if (langCodes[pos] != Lang.saved(this@MainActivity)) {
                         Lang.set(this@MainActivity, langCodes[pos])
                         recreate()
                     }

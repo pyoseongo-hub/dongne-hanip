@@ -363,6 +363,13 @@ object Lang {
             TH to "สีตัวอักษร", ID to "Warna teks", HI to "अक्षर का रंग",
             AR to "لون النص"
         ),
+        "lang_auto" to mapOf(
+            KO to "자동", EN to "Automatic", JA to "自動", ZH to "自动",
+            ES to "Automático", FR to "Automatique", DE to "Automatisch",
+            RU to "Автоматически", PT to "Automático", VI to "Tự động",
+            TH to "อัตโนมัติ", ID to "Otomatis", HI to "स्वचालित", AR to "تلقائي"
+        ),
+
         // ---------- 시간 알람 ----------
         // 사용자가 정한 두 가지 (2026-08-08): "그때 띄우기" 와 "계속 띄우고 소리".
         "alarm" to mapOf(
@@ -627,15 +634,58 @@ object Lang {
         )
     )
 
-    fun get(ctx: Context): String =
-        ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
-            .getString("lang", KO) ?: KO
+    private const val PREF = "settings"
+    private const val KEY = "lang"
 
-    fun set(ctx: Context, lang: String) {
-        ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
-            .edit().putString("lang", lang).apply()
+    /** 이 값이 저장돼 있으면 "폰 설정을 따른다"는 뜻. 기본값이기도 하다. */
+    const val AUTO = "auto"
+
+    /** 언어 고르는 칸에 보여 줄 목록. **맨 앞이 '자동'이다.** */
+    val pickerCodes = listOf(AUTO) + codes
+
+    fun pickerNames(ctx: Context): List<String> = listOf(autoName(ctx)) + names
+
+    /** 사용자가 직접 고른 값. 안 골랐으면 [AUTO]. */
+    fun saved(ctx: Context): String =
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getString(KEY, AUTO) ?: AUTO
+
+    /** 실제로 화면에 쓸 언어. */
+    fun get(ctx: Context): String {
+        val picked = saved(ctx)
+        if (picked != AUTO && picked in codes) return picked
+        return systemLang(ctx)
     }
 
+    /**
+     * 폰에 설정된 언어.
+     *
+     * ⚠️ **모르는 언어일 때 한국어로 떨어뜨리면 안 된다.**
+     * 예전에는 저장된 값이 없으면 무조건 한국어였다 —
+     * **외국인이 깔면 첫 화면부터 한국어**가 떴다 (2026-08-08 사용자 지적).
+     * 우리가 가진 14개에 없으면 **영어**로 간다.
+     */
+    private fun systemLang(ctx: Context): String {
+        val raw = runCatching {
+            ctx.resources.configuration.locales[0].language.lowercase()
+        }.getOrNull().orEmpty()
+        // ⚠️ 자바는 인도네시아어를 옛 코드 'in' 으로 준다. 'id' 로 바꿔 줘야 걸린다.
+        val code = if (raw == "in") ID else raw
+        return if (code in codes) code else EN
+    }
+
+    /** '자동'이 지금 어느 말로 풀리는지 같이 보여 준다 — "자동 · 한국어" */
+    private fun autoName(ctx: Context): String {
+        val sys = systemLang(ctx)
+        val native = codes.indexOf(sys).let { if (it >= 0) names[it] else "English" }
+        return "${s(ctx, "lang_auto")} · $native"
+    }
+
+    fun set(ctx: Context, lang: String) {
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+            .edit().putString(KEY, lang).apply()
+    }
+
+    // 뜻을 못 찾으면 영어로 대신한다. 여기서도 한국어로 떨어뜨리면 안 된다.
     fun s(ctx: Context, key: String): String =
-        strings[key]?.get(get(ctx)) ?: strings[key]?.get(KO) ?: key
+        strings[key]?.get(get(ctx)) ?: strings[key]?.get(EN) ?: key
 }
