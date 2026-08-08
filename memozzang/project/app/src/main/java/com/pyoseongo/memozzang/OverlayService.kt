@@ -37,6 +37,16 @@ class OverlayService : Service() {
         @Volatile
         var isRunning: Boolean = false
             private set
+
+        /**
+         * '실행 중' 알림을 다시 그리라고 서비스에 알리는 자리.
+         *
+         * **알림 합치기의 연결 고리다.** 메모가 바뀌거나 '알림에 고정'을 켜고 끄면
+         * [MemoPin.refresh] 가 여기를 불러, 서비스가 자기 알림에 메모를 다시 싣는다.
+         * 서비스가 떠 있지 않으면 null 이라 그냥 넘어간다.
+         */
+        @Volatile
+        var refreshNotification: (() -> Unit)? = null
     }
 
     private lateinit var wm: WindowManager
@@ -233,6 +243,11 @@ class OverlayService : Service() {
 
         // 녹음을 붙이는 일은 VoiceAttachActivity 에서 벌어진다. 끝나면 여기로 알려 온다.
         MemoStore.onExternalChange = { reloadMemos() }
+
+        // 알림 합치기: 메모가 바뀌거나 '알림에 고정'을 켜고 끄면 이 알림을 다시 그린다.
+        refreshNotification = { runCatching { startForeground(1, buildNotification()) } }
+        // 서비스가 막 떴다 → 따로 떠 있던 알림 메모가 있으면 지우고 이 알림에 합친다
+        MemoPin.refresh(this)
         // 메모에서 떨어져 나온 녹음 파일이 있으면 지운다
         VoiceMemo.purgeOrphans(this)
 
@@ -881,19 +896,47 @@ class OverlayService : Service() {
     /** 저장하면 알림 메모와 홈 위젯도 같이 갱신된다 ([MemoStore.save] 안에서 처리). */
     private fun saveMemos() = MemoStore.save(this, memos)
 
+    /**
+     * 오버레이가 도는 동안 반드시 떠 있어야 하는 알림.
+     *
+     * **'알림에 고정'이 켜져 있으면 여기에 메모를 실어 보낸다.**
+     * 그래야 알림이 둘로 늘지 않는다 ([MemoPin] 의 표 참고).
+     *
+     * 채널이 둘인 이유: 메모를 실을 때는 잠금화면에 보여야 해서 `IMPORTANCE_LOW` 가 필요하고,
+     * 그냥 '실행 중'일 때는 `IMPORTANCE_MIN` 으로 최대한 조용히 있는 편이 낫다.
+     * ⚠️ 안드로이드는 **이미 만들어진 채널의 중요도를 코드로 바꾸지 못하게** 한다.
+     *    그래서 하나를 고쳐 쓰는 대신 **채널 둘을 두고 갈아 끼운다.**
+     */
     private fun buildNotification(): Notification {
-        val chId = "overlay"
-        val ch = NotificationChannel(
-            chId, Lang.s(this, "overlay_channel"), NotificationManager.IMPORTANCE_MIN
-        )
-        (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
-            .createNotificationChannel(ch)
-        return Notification.Builder(this, chId)
-            .setContentTitle(Lang.s(this, "app_title"))
-            .setContentText(Lang.s(this, "overlay_running"))
-            .setSmallIcon(R.drawable.ic_tile_memo)
+        val pinned = MemoPin.isOn(this)
+
+        val b: Notification.Builder
+        if (pinned) {
+            MemoPin.ensureChannel(this)
+            b = Notification.Builder(this, MemoPin.CHANNEL)
+        } else {
+            val chId = "overlay"
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
+                .createNotificationChannel(
+                    NotificationChannel(
+                        chId, Lang.s(this, "overlay_channel"),
+                        NotificationManager.IMPORTANCE_MIN
+                    )
+                )
+            b = Notification.Builder(this, chId)
+        }
+
+        b.setSmallIcon(R.drawable.ic_tile_memo)
             .setOngoing(true)
-            .build()
+            .setShowWhen(false)
+
+        return if (pinned) {
+            MemoPin.decorate(this, b).build()
+        } else {
+            b.setContentTitle(Lang.s(this, "app_title"))
+                .setContentText(Lang.s(this, "overlay_running"))
+                .build()
+        }
     }
 
     /** 퀵 설정 타일에 "상태가 바뀌었으니 다시 물어보라"고 알린다. */
@@ -907,6 +950,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         MemoStore.onExternalChange = null
+        refreshNotification = null
         stopVoice()
         if (isRunning) {
             saveMemos()
@@ -914,6 +958,10 @@ class OverlayService : Service() {
             runCatching { wm.removeView(ctrlButton) }
         }
         isRunning = false
+        // 오버레이가 내려가면 '실행 중' 알림도 함께 사라진다.
+        // '알림에 고정'이 켜져 있었다면 여기서 단독 알림으로 되살린다 —
+        // 안 그러면 메모가 통째로 안 보이게 된다.
+        runCatching { MemoPin.refresh(this) }
         refreshTile()
         super.onDestroy()
     }
