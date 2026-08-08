@@ -45,20 +45,26 @@ for (const r of rows) {
 const placesByDong = {};
 for (const r of SEED_RESTAURANTS) placesByDong[r.region] = (placesByDong[r.region] || 0) + 1;
 
-// REGION_TREE의 시·도 이름(짧은 이름)을 법정동 자료의 정식 이름에 맞춘다.
-const SIDO_FULL = {
-  서울: "서울특별시", 부산: "부산광역시", 대구: "대구광역시", 인천: "인천광역시",
-  광주: "광주광역시", 대전: "대전광역시", 울산: "울산광역시", 세종: "세종특별자치시",
-  경기: "경기도", 강원: "강원특별자치도", 충북: "충청북도", 충남: "충청남도",
-  전북: "전북특별자치도", 전남: "전라남도", 경북: "경상북도", 경남: "경상남도",
-  제주: "제주특별자치도",
+// REGION_TREE의 시·도를 법정동 자료의 정식 이름에 맞춘다.
+//
+// ⚠️ **이름이 아니라 열쇠(key)로 잇는다.** 이름으로 이었다가 틀렸다:
+//    REGION_TREE는 `강원도`·`전라북도`·`제주도`인데 법정동 자료(행정표준코드)는
+//    **`강원특별자치도`·`전북특별자치도`·`제주특별자치도`**다. 이름이 안 맞으니
+//    그 셋이 **0%로 찍혔다** — 실제로는 강원 8동·전북 8동·제주 13동을 채운 상태였다.
+//    (특별자치도 개편으로 이름이 바뀐 곳들이다. 앞으로 또 바뀔 수 있으니 열쇠로 잇는다)
+const SIDO_BY_KEY = {
+  seoul: "서울특별시", busan: "부산광역시", daegu: "대구광역시", incheon: "인천광역시",
+  gwangju: "광주광역시", daejeon: "대전광역시", ulsan: "울산광역시", sejong: "세종특별자치시",
+  gyeonggi: "경기도", gangwon: "강원특별자치도", chungbuk: "충청북도", chungnam: "충청남도",
+  jeonbuk: "전북특별자치도", jeonnam: "전라남도", gyeongbuk: "경상북도", gyeongnam: "경상남도",
+  jeju: "제주특별자치도",
 };
 
 const sidoDone = {};                 // 시·도 → 채운 동 수
 const sidoPlaces = {};               // 시·도 → 곳 수
 const districts = [];                // {sido, name, done, total, places}
 for (const prov of REGION_TREE) {
-  const sido = SIDO_FULL[prov.name] || prov.name;
+  const sido = SIDO_BY_KEY[prov.key] || prov.name;
   for (const d of prov.districts || []) {
     const done = (d.dongs || []).filter((g) => placesByDong[g]).length;
     const places = (d.dongs || []).reduce((a, g) => a + (placesByDong[g] || 0), 0);
@@ -88,7 +94,7 @@ const totalDongs = Object.values(sidoTotal).reduce((a, b) => a + b, 0);
 const totalDone = Object.values(sidoDone).reduce((a, b) => a + b, 0);
 
 if (ONLY_SIDO) {
-  const full = SIDO_FULL[ONLY_SIDO] || ONLY_SIDO;
+  const full = SIDO_BY_KEY[ONLY_SIDO] || Object.values(SIDO_BY_KEY).find((v) => v.startsWith(ONLY_SIDO)) || ONLY_SIDO;
   console.log(`📊 ${full} — 시·군·구별\n`);
   const list = districts.filter((d) => d.sido === full).sort((a, b) => (b.done / b.total) - (a.done / a.total));
   for (const d of list) console.log(line(d.name, d.done, d.total, d.places, 10));
@@ -106,9 +112,17 @@ if (ONLY_SIDO) {
   const seoul = districts.filter((d) => d.sido === "서울특별시").sort((a, b) => (b.done / b.total) - (a.done / a.total));
   for (const d of seoul) console.log(line(d.name, d.done, d.total, d.places, 10));
 
-  const others = districts.filter((d) => d.sido !== "서울특별시").sort((a, b) => (b.done / b.total) - (a.done / a.total));
+  // 🏙️ **'대도시별'만 보여 준다** (사용자 요청: "도별 대도시별 서울은 구별").
+  //    동이 10개도 안 되는 군까지 다 적으면 150줄이 넘어가 한눈에 안 들어온다.
+  //    (군 지역은 대부분 읍·면이라 도시형 동이 1~2개뿐 — 1곳만 넣어도 100%로 찍혀 오해를 부른다)
+  const BIG = 10;   // 도시형 동 10개 이상이면 '도시'로 본다
+  const MAX_ROWS = 20;
+  const all = districts.filter((d) => d.sido !== "서울특별시");
+  const others = all.filter((d) => d.total >= BIG && d.done > 0)
+    .sort((a, b) => (b.done / b.total) - (a.done / a.total)).slice(0, MAX_ROWS);
+  const smallDone = all.filter((d) => d.total < BIG && d.done > 0);
   if (others.length) {
-    console.log("\n── 그 밖에 손댄 시·군 ───────────────────────────────────");
+    console.log("\n── 그 밖에 손댄 대도시 (동 10개 이상) ───────────────────");
     // ⚠️ 시·도를 함께 적는다 — '남구'는 부산에도 대구에도 광주에도 울산에도 있다.
     const SHORT = { 서울특별시: "서울", 부산광역시: "부산", 대구광역시: "대구", 인천광역시: "인천",
       광주광역시: "광주", 대전광역시: "대전", 울산광역시: "울산", 세종특별자치시: "세종",
@@ -116,6 +130,12 @@ if (ONLY_SIDO) {
       전북특별자치도: "전북", 전라남도: "전남", 경상북도: "경북", 경상남도: "경남",
       제주특별자치도: "제주" };
     for (const d of others) console.log(line(`${SHORT[d.sido] || d.sido} ${d.name}`, d.done, d.total, d.places, 12));
+    const hidden = all.filter((d) => d.total >= BIG && d.done > 0).length - others.length;
+    if (hidden > 0) console.log(`   … 그리고 ${hidden}곳 더 (--sido 로 시·도별로 보세요)`);
+    if (smallDone.length) {
+      const p = smallDone.reduce((a, d) => a + d.places, 0);
+      console.log(`   ＋ 읍·면 위주 군 지역 ${smallDone.length}곳에 ${p.toLocaleString()}곳 (동이 1~2개뿐이라 따로 안 적는다)`);
+    }
   }
 
   const untouched = sidos.filter((s) => !sidoDone[s]);
