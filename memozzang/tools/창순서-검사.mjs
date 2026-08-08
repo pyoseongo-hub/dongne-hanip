@@ -251,6 +251,17 @@ function 시나리오8_소스에서_규칙_확인() {
     setViews.every(l => /setView\(\s*scroll/.test(l)),
     setViews.filter(l => !/setView\(\s*scroll/.test(l)).join(' / '));
 
+  // 슬라이더는 ① 스크롤과 안 싸우고 ② 오른쪽에 넘길 자리를 비워 둬야 한다.
+  const bars = lines.filter(l => l.includes('SeekBar(this).apply {')).length;
+  const guards = lines.filter(l => l.includes('keepDragInScroll()')).length - 1;  // 정의 줄 제외
+  check(`슬라이더 ${bars}개 모두 keepDragInScroll`, bars > 0 && bars === guards, `가드 ${guards}개`);
+  // sliderParams() 를 '정의'하는 줄들은 세면 안 된다 — 쓰는 곳만 센다
+  const defAt = lines.findIndex(l => l.includes('private fun sliderParams'));
+  const 쓰는곳 = lines.filter((l, i) => (i < defAt || i > defAt + 5) &&
+    /sliderParams\(\)|marginEnd = dp\(SCROLL_STRIP\)/.test(l));
+  const strips = 쓰는곳.length;
+  check(`슬라이더 ${bars}개 모두 오른쪽 띠를 비운다`, bars === strips, `띠 ${strips}개`);
+
   check('붙인 창을 뗄 때 removeViewImmediate 를 쓴다',
     !lines.some(l => /wm\.removeView\(/.test(l) && !l.includes('ctrlButton')),
     '지연 삭제(removeView)가 남아 있으면 창이 쌓인다');

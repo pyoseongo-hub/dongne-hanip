@@ -248,18 +248,54 @@ class OverlayService : Service() {
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
     /**
-     * 슬라이더를 스크롤 안에서도 제대로 끌 수 있게 한다.
+     * 편집창 오른쪽에 비워 두는 세로 띠의 너비.
      *
-     * 스크롤 뷰는 손가락이 조금만 위아래로 흔들려도 **동작을 가로채** 스크롤해 버린다.
-     * 그러면 슬라이더가 손에서 빠져나간다 — 값을 맞추려다 화면만 움직인다.
-     * 손가락을 댄 순간 "이 동작은 내 것"이라고 못을 박는다.
+     * 사용자 요청(2026-08-08): "표시한 데 비워도. 크기·색상 바에 걸려 드래그가 잘 안 됨."
+     * 슬라이더가 폭을 꽉 채우고 있으면 **화면을 위아래로 넘길 자리가 없다.**
+     * 어디를 잡아도 슬라이더가 잡힌다. 그래서 오른쪽 한 줄을 통째로 비워
+     * **언제나 여기를 잡고 넘길 수 있게** 한다.
+     */
+    private val SCROLL_STRIP = 56
+
+    /** 슬라이더를 넣을 때 쓰는 자리 설정 — 오른쪽 띠를 비워 둔다. */
+    private fun sliderParams(): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(SCROLL_STRIP) }
+
+    /**
+     * 슬라이더와 스크롤이 **서로 뺏지 않게** 가른다.
+     *
+     * 두 동작이 한 자리에서 부딪힌다:
+     * · 가로로 그으면 → 값을 맞추려는 것 (슬라이더가 가져야 한다)
+     * · 세로로 그으면 → 화면을 넘기려는 것 (스크롤이 가져야 한다)
+     *
+     * 🚨 처음에는 손가락이 닿는 순간 무조건 슬라이더가 가져가게 했다. 그러면
+     *    **슬라이더 위에서는 화면이 안 넘어간다** — 사용자가 겪은 "드래그가 잘 안 됨"이다.
+     *    그래서 일단 잡아 두되, **세로가 더 크면 곧바로 놓아 준다.**
      */
     private fun SeekBar.keepDragInScroll() {
+        var x0 = 0f
+        var y0 = 0f
         setOnTouchListener { v, e ->
-            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
-                v.parent?.requestDisallowInterceptTouchEvent(true)
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    x0 = e.x; y0 = e.y
+                    // 먼저 잡아 둔다. 안 그러면 스크롤이 판단하기도 전에 채 간다.
+                    v.parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = abs(e.x - x0)
+                    val dy = abs(e.y - y0)
+                    if (dy > dx && dy > touchSlop) {
+                        v.parent?.requestDisallowInterceptTouchEvent(false)   // 넘기려는 것
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    v.parent?.requestDisallowInterceptTouchEvent(false)
             }
-            false   // 나머지는 SeekBar 가 알아서 한다
+            false   // 값 계산은 SeekBar 가 알아서 한다
         }
     }
 
@@ -1114,6 +1150,7 @@ class OverlayService : Service() {
                 row.addView(
                     bar,
                     LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        .apply { marginEnd = dp(SCROLL_STRIP) }
                 )
                 box.addView(row)
             }
@@ -1140,7 +1177,7 @@ class OverlayService : Service() {
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
         }
-        box.addView(outlineLabel); box.addView(outlineBar)
+        box.addView(outlineLabel); box.addView(outlineBar, sliderParams())
 
         // ---- 글자 크기 ----
         val sizeLabel = TextView(this).apply {
@@ -1188,8 +1225,8 @@ class OverlayService : Service() {
             })
         }
 
-        box.addView(sizeLabel); box.addView(sizeBar)
-        box.addView(alphaLabel); box.addView(alphaBar)
+        box.addView(sizeLabel); box.addView(sizeBar, sliderParams())
+        box.addView(alphaLabel); box.addView(alphaBar, sliderParams())
 
         // ---- 음성 메모 ----
         // 녹음은 폰의 녹음 앱이 한다. 우리는 결과 파일만 받는다 ([VoiceMemo] 참고).
