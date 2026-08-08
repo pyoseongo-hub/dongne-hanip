@@ -2688,6 +2688,13 @@ const ARRIVAL_GUIDE = {
         "전통시장·노점·작은 가게에서는 현금이 필요할 수 있어요",
         "'Global ATM' 표시가 있는 기계(편의점·은행)에서 해외 카드로 원화를 뽑을 수 있어요",
       ] },
+      { icon: "🚇", title: "지하철·버스 타기", summary: "지도 앱 하나면 환승·도착 시각까지 다 나와요", videoQuery: "서울 지하철 버스 타는 법 외국인", details: [
+        "교통 앱을 따로 더 깔 필요는 없어요 — 아래 지도 앱(네이버 지도·카카오맵)의 '길찾기'가 지하철·버스 환승과 실시간 도착 시각까지 알려 줍니다",
+        "지하철: 몇 번 출구로 나가야 하는지, 어느 칸이 환승에 가까운지까지 나와요. 역 이름·노선 번호는 역 안에도 영어로 적혀 있습니다",
+        "버스: 정류장 안내가 한국어로만 나올 수 있어요. 앱 지도에서 내 위치를 보며 내리는 게 확실합니다",
+        "⚠️ 버스는 내릴 때도 카드를 대세요 — 안 대면 환승 할인이 안 되고 다음 요금이 더 나옵니다",
+        "지하철 막차는 자정 무렵입니다. 늦게 다닐 계획이면 앱에서 막차 시각을 미리 확인하세요",
+      ] },
       { icon: "🗺️", title: "꼭 깔아야 할 앱 (로그인 안내 포함)", summary: "지도·번역·택시 3가지면 충분해요", videoQuery: "카카오택시 외국인 사용법 가입", details: [
         "🗺️ 네이버 지도 / 카카오맵 — 한국은 구글 지도가 부정확해요. 이 앱들이 정확합니다. 네이버 지도는 로그인 없이 검색·길찾기를 바로 쓸 수 있어요",
         "💬 파파고(Papago) — 사진·음성·실시간 번역. 메뉴판을 찍으면 바로 번역돼요(로그인 불필요)",
@@ -2724,6 +2731,13 @@ const ARRIVAL_GUIDE = {
         "Private exchange shops downtown (e.g., Myeongdong) usually give better rates than the airport",
         "Traditional markets, street stalls and small shops may need cash",
         "Withdraw Korean won with a foreign card at machines marked 'Global ATM' (in stores & banks)",
+      ] },
+      { icon: "🚇", title: "Riding the subway & bus", summary: "One map app shows transfers and live arrival times", videoQuery: "Seoul subway and bus guide for foreigners", details: [
+        "You don't need an extra transit app — the 'directions' feature in the map apps below (Naver Map, KakaoMap) covers subway/bus transfers and live arrival times",
+        "Subway: it even tells you which exit to take and which car is closest to your transfer. Station names and line numbers are written in English inside stations too",
+        "Bus: stop announcements may be in Korean only. Watching your position on the app map is the sure way to know when to get off",
+        "⚠️ On buses, tap your card again when getting OFF — if you don't, you lose the transfer discount and pay more next ride",
+        "The last subway runs around midnight. If you'll be out late, check the last-train time in the app first",
       ] },
       { icon: "🗺️", title: "Apps to install (with login tips)", summary: "Maps, translation and taxi — three is enough", videoQuery: "Kakao T taxi app for foreigners how to sign up", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps is inaccurate in Korea; these are the accurate ones. Naver Map works for search & directions without any login",
@@ -2762,6 +2776,13 @@ const ARRIVAL_GUIDE = {
         "伝統市場・屋台・小さな店では現金が必要な場合があります",
         "「Global ATM」表示の機械(コンビニ・銀行)で海外カードからウォンを引き出せます",
       ] },
+      { icon: "🚇", title: "地下鉄・バスの乗り方", summary: "地図アプリ一つで乗り換えも到着時刻も分かります", videoQuery: "ソウル 地下鉄 バス 乗り方 外国人", details: [
+        "交通アプリを別に入れる必要はありません — 下の地図アプリ(NAVER地図・カカオマップ)の「経路検索」で地下鉄・バスの乗り換えとリアルタイム到着時刻まで分かります",
+        "地下鉄: 何番出口か、どの車両が乗り換えに近いかまで出ます。駅名と路線番号は駅構内にも英語で書かれています",
+        "バス: 停留所の案内が韓国語だけの場合があります。アプリの地図で自分の位置を見ながら降りるのが確実です",
+        "⚠️ バスは降りるときもカードをタッチしてください — しないと乗り換え割引が効かず、次の運賃が高くなります",
+        "地下鉄の終電は0時前後です。遅くなる予定なら、アプリで終電時刻を先に確認しておきましょう",
+      ] },
       { icon: "🗺️", title: "入れておくアプリ(ログイン案内あり)", summary: "地図・翻訳・タクシーの3つで十分", videoQuery: "カカオタクシー 外国人 使い方 登録", details: [
         "🗺️ NAVERマップ / カカオマップ — 韓国ではGoogleマップは不正確。この2つが正確です。NAVERマップはログインなしで検索・経路検索が可能",
         "💬 パパゴ(Papago) — 写真・音声・リアルタイム翻訳。メニューを撮ればすぐ翻訳(ログイン不要)",
@@ -2798,6 +2819,13 @@ const ARRIVAL_GUIDE = {
         "换汇通常市区(如明洞)的私人换钱所比机场汇率更好",
         "传统市场·路边摊·小店可能需要现金",
         "在标有「Global ATM」的机器(便利店·银行)可用境外卡取韩元",
+      ] },
+      { icon: "🚇", title: "地铁·公交乘坐方法", summary: "一个地图App就能查换乘和实时到站", videoQuery: "首尔 地铁 公交 乘坐方法 外国人", details: [
+        "不用另外装交通App — 下面地图App(NAVER地图·KakaoMap)的「路线」功能就能查地铁·公交换乘和实时到站时间",
+        "地铁: 连从几号出口出、哪节车厢离换乘最近都会显示。站名和线路号在站内也有英文标识",
+        "公交: 报站可能只有韩语。在App地图上看着自己的位置下车最稳妥",
+        "⚠️ 坐公交下车时也要刷卡 — 不刷就享受不到换乘优惠，下一程会多付钱",
+        "地铁末班车在午夜前后。如果要玩到很晚，先在App里确认末班车时间",
       ] },
       { icon: "🗺️", title: "必装的App(含登录说明)", summary: "地图·翻译·打车三个就够", videoQuery: "Kakao T 打车 外国人 注册 使用", details: [
         "🗺️ Naver地图 / KakaoMap — 韩国的谷歌地图不准,这两个才准确。Naver地图无需登录即可搜索·导航",
@@ -2836,6 +2864,13 @@ const ARRIVAL_GUIDE = {
         "傳統市場·路邊攤·小店可能需要現金",
         "在標有「Global ATM」的機器(便利商店·銀行)可用海外卡提領韓元",
       ] },
+      { icon: "🚇", title: "地鐵·公車搭乘方法", summary: "一個地圖App就能查轉乘和即時到站", videoQuery: "首爾 地鐵 公車 搭乘方法 外國人", details: [
+        "不用另外裝交通App — 下面地圖App(NAVER地圖·KakaoMap)的「路線」功能就能查地鐵·公車轉乘和即時到站時間",
+        "地鐵: 連從幾號出口出、哪節車廂離轉乘最近都會顯示。站名和路線號在站內也有英文標示",
+        "公車: 報站可能只有韓語。在App地圖上看著自己的位置下車最穩妥",
+        "⚠️ 搭公車下車時也要刷卡 — 不刷就享受不到轉乘優惠，下一程會多付錢",
+        "地鐵末班車在午夜前後。如果要玩到很晚，先在App裡確認末班車時間",
+      ] },
       { icon: "🗺️", title: "必裝的App(含登入說明)", summary: "地圖·翻譯·叫車三個就夠", videoQuery: "Kakao T 叫車 外國人 註冊 使用", details: [
         "🗺️ Naver地圖 / KakaoMap — 韓國的Google地圖不準,這兩個才準確。Naver地圖免登入即可搜尋·導航",
         "💬 Papago — 照片·語音·即時翻譯,拍下菜單即可翻譯(免登入)",
@@ -2872,6 +2907,13 @@ const ARRIVAL_GUIDE = {
         "Las casas de cambio del centro (p. ej., Myeongdong) suelen dar mejor tasa que el aeropuerto",
         "En mercados tradicionales, puestos callejeros y tiendas pequeñas puede hacer falta efectivo",
         "Saca wones con una tarjeta extranjera en cajeros marcados como 'Global ATM' (en tiendas y bancos)",
+      ] },
+      { icon: "🚇", title: "Cómo usar metro y autobús", summary: "Una app de mapas ya muestra transbordos y llegadas en vivo", videoQuery: "Seúl metro autobús guía extranjeros", details: [
+        "No necesitas otra app de transporte: la función de rutas de las apps de mapas de abajo (Naver Map, KakaoMap) incluye transbordos de metro/bus y horarios de llegada en tiempo real",
+        "Metro: te indica incluso por qué salida salir y qué vagón queda más cerca del transbordo. Los nombres de estación y números de línea también están en inglés dentro de las estaciones",
+        "Autobús: los avisos de parada pueden ser solo en coreano. Mirar tu posición en el mapa de la app es la forma segura de saber cuándo bajar",
+        "⚠️ En el autobús, pasa la tarjeta también AL BAJAR: si no, pierdes el descuento por transbordo y pagas más en el siguiente viaje",
+        "El último metro pasa alrededor de medianoche. Si vas a salir tarde, consulta antes la hora del último tren en la app",
       ] },
       { icon: "🗺️", title: "Apps para instalar (con consejos de registro)", summary: "Mapas, traducción y taxi: con tres basta", videoQuery: "Kakao T taxi extranjeros cómo registrarse", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps es impreciso en Corea; estas son las precisas. Naver Map permite buscar y navegar sin iniciar sesión",
@@ -2910,6 +2952,13 @@ const ARRIVAL_GUIDE = {
         "Marchés traditionnels, stands de rue et petites boutiques peuvent exiger des espèces",
         "Retirez des wons avec une carte étrangère aux distributeurs marqués 'Global ATM' (en boutique et en banque)",
       ] },
+      { icon: "🚇", title: "Prendre le métro et le bus", summary: "Une appli de cartes suffit : correspondances et arrivées en direct", videoQuery: "Séoul métro bus guide étrangers", details: [
+        "Pas besoin d'une appli de transport en plus : l'itinéraire des applis de cartes ci-dessous (Naver Map, KakaoMap) couvre les correspondances métro/bus et les horaires en temps réel",
+        "Métro : elle indique même quelle sortie prendre et quelle voiture est la plus proche de la correspondance. Les noms de station et numéros de ligne sont aussi en anglais dans les stations",
+        "Bus : les annonces d'arrêt peuvent être uniquement en coréen. Suivre sa position sur la carte de l'appli est le moyen sûr de savoir quand descendre",
+        "⚠️ Dans le bus, repassez votre carte EN DESCENDANT : sinon vous perdez la réduction de correspondance et payez plus au trajet suivant",
+        "Le dernier métro passe vers minuit. Si vous sortez tard, vérifiez d'abord l'heure du dernier train dans l'appli",
+      ] },
       { icon: "🗺️", title: "Applis à installer (avec conseils de connexion)", summary: "Cartes, traduction et taxi — trois suffisent", videoQuery: "Kakao T taxi étrangers comment s'inscrire", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps est imprécis en Corée ; ce sont ces applis qui sont fiables. Naver Map permet la recherche et l'itinéraire sans connexion",
         "💬 Papago — traduction par photo, voix et en direct. Photographiez un menu, il le traduit aussitôt (sans compte)",
@@ -2946,6 +2995,13 @@ const ARRIVAL_GUIDE = {
         "Wechselstuben in der Innenstadt (z. B. Myeongdong) bieten oft bessere Kurse als der Flughafen",
         "Auf traditionellen Märkten, an Straßenständen und in kleinen Läden kann Bargeld nötig sein",
         "Won mit einer ausländischen Karte an Automaten mit 'Global ATM' (in Läden & Banken) abheben",
+      ] },
+      { icon: "🚇", title: "U-Bahn & Bus fahren", summary: "Eine Karten-App zeigt Umstiege und Live-Ankunftszeiten", videoQuery: "Seoul U-Bahn Bus Anleitung Ausländer", details: [
+        "Sie brauchen keine zusätzliche Verkehrs-App — die Routenfunktion der Karten-Apps unten (Naver Map, KakaoMap) deckt U-Bahn-/Bus-Umstiege und Live-Ankunftszeiten ab",
+        "U-Bahn: Sie sehen sogar, welchen Ausgang Sie nehmen und welcher Wagen dem Umstieg am nächsten ist. Stationsnamen und Liniennummern stehen auch auf Englisch in den Stationen",
+        "Bus: Haltestellenansagen kommen eventuell nur auf Koreanisch. Am sichersten verfolgen Sie Ihre Position auf der Karte in der App",
+        "⚠️ Im Bus die Karte auch BEIM AUSSTEIGEN auflegen — sonst verfällt der Umstiegsrabatt und die nächste Fahrt kostet mehr",
+        "Die letzte U-Bahn fährt gegen Mitternacht. Wenn Sie spät unterwegs sind, prüfen Sie die Zeit vorher in der App",
       ] },
       { icon: "🗺️", title: "Apps zum Installieren (mit Login-Tipps)", summary: "Karten, Übersetzung und Taxi — drei reichen", videoQuery: "Kakao T Taxi Ausländer Anmeldung", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps ist in Korea ungenau; diese sind die genauen. Naver Map funktioniert für Suche & Route ohne Login",
@@ -2984,6 +3040,13 @@ const ARRIVAL_GUIDE = {
         "Chợ truyền thống, hàng rong và cửa hàng nhỏ có thể cần tiền mặt",
         "Rút tiền won bằng thẻ nước ngoài tại máy có ghi 'Global ATM' (ở cửa hàng & ngân hàng)",
       ] },
+      { icon: "🚇", title: "Đi tàu điện ngầm & xe buýt", summary: "Chỉ một app bản đồ là có cả chuyển tuyến và giờ đến", videoQuery: "Seoul tàu điện ngầm xe buýt hướng dẫn người nước ngoài", details: [
+        "Bạn không cần cài thêm app giao thông — tính năng chỉ đường của các app bản đồ bên dưới (Naver Map, KakaoMap) đã có chuyển tuyến tàu/buýt và giờ đến theo thời gian thực",
+        "Tàu điện ngầm: app còn cho biết ra cửa số mấy và toa nào gần chỗ chuyển tuyến nhất. Tên ga và số tuyến trong ga cũng có tiếng Anh",
+        "Xe buýt: thông báo điểm dừng có thể chỉ bằng tiếng Hàn. Nhìn vị trí của mình trên bản đồ app là cách chắc chắn nhất để biết khi nào xuống",
+        "⚠️ Với xe buýt, hãy quẹt thẻ cả KHI XUỐNG — không quẹt thì mất ưu đãi chuyển tuyến và chuyến sau sẽ đắt hơn",
+        "Chuyến tàu điện ngầm cuối khoảng nửa đêm. Nếu định đi chơi khuya, hãy xem giờ tàu cuối trong app trước",
+      ] },
       { icon: "🗺️", title: "App nên cài (kèm hướng dẫn đăng nhập)", summary: "Bản đồ, dịch và taxi — ba app là đủ", videoQuery: "Kakao T taxi người nước ngoài cách đăng ký", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps không chính xác ở Hàn Quốc; hai app này mới chuẩn. Naver Map tìm kiếm & chỉ đường được mà không cần đăng nhập",
         "💬 Papago — dịch bằng ảnh, giọng nói và trực tiếp. Chụp thực đơn là dịch ngay (không cần đăng nhập)",
@@ -3020,6 +3083,13 @@ const ARRIVAL_GUIDE = {
         "ร้านแลกเงินในเมือง (เช่น เมียงดง) มักให้เรตดีกว่าที่สนามบิน",
         "ตลาดดั้งเดิม แผงลอย และร้านเล็ก ๆ อาจต้องใช้เงินสด",
         "ถอนเงินวอนด้วยบัตรต่างประเทศได้ที่ตู้ที่มีป้าย 'Global ATM' (ในร้านสะดวกซื้อและธนาคาร)",
+      ] },
+      { icon: "🚇", title: "วิธีขึ้นรถไฟใต้ดินและรถเมล์", summary: "แอปแผนที่ตัวเดียวก็ดูการต่อรถและเวลามาถึงได้", videoQuery: "โซล รถไฟใต้ดิน รถเมล์ วิธีขึ้น ชาวต่างชาติ", details: [
+        "ไม่ต้องลงแอปขนส่งเพิ่ม — ฟังก์ชันนำทางของแอปแผนที่ด้านล่าง (Naver Map, KakaoMap) มีทั้งการต่อรถไฟใต้ดิน/รถเมล์และเวลามาถึงแบบเรียลไทม์",
+        "รถไฟใต้ดิน: บอกได้ถึงว่าต้องออกทางออกหมายเลขอะไร และตู้ไหนใกล้จุดต่อรถที่สุด ชื่อสถานีและหมายเลขสายในสถานีก็มีภาษาอังกฤษ",
+        "รถเมล์: ประกาศป้ายอาจมีแค่ภาษาเกาหลี ดูตำแหน่งตัวเองบนแผนที่ในแอปคือวิธีที่ชัวร์ที่สุด",
+        "⚠️ ขึ้นรถเมล์ต้องแตะบัตรตอนลงด้วย — ถ้าไม่แตะจะไม่ได้ส่วนลดต่อรถ และเที่ยวถัดไปจะแพงขึ้น",
+        "รถไฟใต้ดินเที่ยวสุดท้ายประมาณเที่ยงคืน ถ้าจะเที่ยวดึก ให้เช็กเวลารถเที่ยวสุดท้ายในแอปก่อน",
       ] },
       { icon: "🗺️", title: "แอปที่ควรติดตั้ง (พร้อมวิธีล็อกอิน)", summary: "แผนที่ แปลภาษา แท็กซี่ — สามแอปก็พอ", videoQuery: "Kakao T แท็กซี่ ชาวต่างชาติ วิธีสมัคร", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps ไม่แม่นในเกาหลี สองแอปนี้แม่นกว่า Naver Map ค้นหาและนำทางได้โดยไม่ต้องล็อกอิน",
@@ -3058,6 +3128,13 @@ const ARRIVAL_GUIDE = {
         "На традиционных рынках, у уличных лотков и в маленьких лавках могут понадобиться наличные",
         "Снять воны иностранной картой можно в банкоматах с надписью 'Global ATM' (в магазинах и банках)",
       ] },
+      { icon: "🚇", title: "Метро и автобусы", summary: "Одного картографического приложения хватает: пересадки и прибытие", videoQuery: "Сеул метро автобус инструкция для иностранцев", details: [
+        "Отдельное транспортное приложение не нужно — построение маршрута в картах ниже (Naver Map, KakaoMap) уже включает пересадки в метро и на автобусах и время прибытия в реальном времени",
+        "Метро: приложение подскажет даже нужный выход и вагон, ближайший к пересадке. Названия станций и номера линий внутри станций продублированы на английском",
+        "Автобус: объявления остановок могут быть только на корейском. Надёжнее следить за своим положением на карте в приложении",
+        "⚠️ В автобусе прикладывайте карту и ПРИ ВЫХОДЕ — иначе пропадёт скидка на пересадку и следующая поездка обойдётся дороже",
+        "Последний поезд метро — около полуночи. Если задержитесь допоздна, заранее проверьте время в приложении",
+      ] },
       { icon: "🗺️", title: "Приложения для установки (с советами по входу)", summary: "Карты, перевод и такси — трёх достаточно", videoQuery: "Kakao T такси иностранцы как зарегистрироваться", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps в Корее неточен; эти приложения точные. Naver Map ищет и строит маршруты без входа в аккаунт",
         "💬 Papago — перевод по фото, голосу и в реальном времени. Сфотографируйте меню — переведёт сразу (без регистрации)",
@@ -3094,6 +3171,13 @@ const ARRIVAL_GUIDE = {
         "Money changer di pusat kota (mis. Myeongdong) biasanya memberi kurs lebih baik daripada bandara",
         "Pasar tradisional, pedagang kaki lima, dan toko kecil mungkin butuh tunai",
         "Tarik won dengan kartu asing di mesin bertanda 'Global ATM' (di toko & bank)",
+      ] },
+      { icon: "🚇", title: "Naik subway & bus", summary: "Satu aplikasi peta sudah menampilkan transit dan waktu kedatangan", videoQuery: "Seoul subway bus panduan orang asing", details: [
+        "Anda tidak perlu aplikasi transportasi tambahan — fitur rute pada aplikasi peta di bawah (Naver Map, KakaoMap) sudah mencakup transit subway/bus dan waktu kedatangan real-time",
+        "Subway: aplikasi bahkan memberi tahu pintu keluar nomor berapa dan gerbong mana yang paling dekat ke titik transit. Nama stasiun dan nomor jalur juga tertulis dalam bahasa Inggris di dalam stasiun",
+        "Bus: pengumuman halte bisa jadi hanya bahasa Korea. Memantau posisi Anda di peta aplikasi adalah cara paling pasti untuk tahu kapan turun",
+        "⚠️ Di bus, tempelkan kartu lagi SAAT TURUN — kalau tidak, diskon transit hangus dan perjalanan berikutnya jadi lebih mahal",
+        "Subway terakhir sekitar tengah malam. Kalau berencana pulang larut, cek dulu jam kereta terakhir di aplikasi",
       ] },
       { icon: "🗺️", title: "Aplikasi yang perlu diinstal (dengan tips login)", summary: "Peta, terjemahan, dan taksi — tiga sudah cukup", videoQuery: "Kakao T taksi orang asing cara daftar", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps tidak akurat di Korea; dua ini yang akurat. Naver Map bisa mencari & menunjukkan rute tanpa login",
