@@ -113,6 +113,24 @@ class OverlayService : Service() {
         }
     }
 
+    /**
+     * 활성화 모드에서 메모 창에 씌우는 투명도.
+     *
+     * 🚨 **이 앱의 목숨줄이다. 1.0으로 되돌리지 말 것.**
+     *
+     * 안드로이드 12(API 31)부터 '믿을 수 없는 터치(untrusted touch events)'를 막는다.
+     * 다른 앱 위에 뜬 창을 **통과하는** 터치는, 그 창이 충분히 투명하지 않으면
+     * 시스템이 **아예 차단한다.** 안 보이는 창으로 속여서 누르게 하는 공격(탭재킹)을
+     * 막으려는 것인데, 우리 핵심 기능이 정확히 그 모양이라 그대로 걸린다.
+     *
+     * 걸리면 초록 모드에서 메모 위를 눌러도 **아래 앱에 아무 일도 안 일어난다.**
+     * 화면은 멀쩡해 보이므로 눈으로는 원인을 못 찾는다.
+     *
+     * 기준값은 0.8이고 **넘으면** 막힌다. 기기마다 더 낮게 잡을 수 있어 여유를 뒀다.
+     * ⚠️ **뷰 배경만 투명하게 해서는 소용없다 — 창(window) 알파여야 한다.**
+     */
+    private val PASS_ALPHA = 0.78f
+
     private fun layerParams(touchable: Boolean): WindowManager.LayoutParams {
         var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
@@ -121,7 +139,10 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             overlayType(), flags, PixelFormat.TRANSLUCENT
-        )
+        ).apply {
+            // 편집 모드는 터치를 '받으므로' 통과 제한과 무관하다 → 또렷하게 1.0
+            alpha = if (touchable) 1f else PASS_ALPHA
+        }
     }
 
     private fun overlayType(): Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
