@@ -196,19 +196,23 @@ class OverlayService : Service() {
      */
     private val PASS_ALPHA = 0.78f
 
-    private fun layerParams(touchable: Boolean): WindowManager.LayoutParams {
-        var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-        if (!touchable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        return WindowManager.LayoutParams(
+    /**
+     * **편집 모드 전용** 전체 화면 레이어.
+     *
+     * 활성화 모드에서는 이 창을 아예 쓰지 않는다 — 걷어내고 [rebuildPassViews] 가
+     * 메모마다 작은 창을 띄운다. 화면 전체를 덮는 창이 어떤 앱의 터치를 막았기 때문이다.
+     *
+     * 이 창은 터치를 **받는** 창이라 통과 제한과 무관하다 → 또렷하게 1.0.
+     */
+    private fun editLayerParams(): WindowManager.LayoutParams =
+        WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
-            overlayType(), flags, PixelFormat.TRANSLUCENT
-        ).apply {
-            // 편집 모드는 터치를 '받으므로' 통과 제한과 무관하다 → 또렷하게 1.0
-            alpha = if (touchable) 1f else PASS_ALPHA
-        }
-    }
+            overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        )
 
     private fun overlayType(): Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
@@ -240,7 +244,7 @@ class OverlayService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
 
         memoLayer = FrameLayout(this)
-        val attached = runCatching { wm.addView(memoLayer, layerParams(touchable = true)) }.isSuccess
+        val attached = runCatching { wm.addView(memoLayer, editLayerParams()) }.isSuccess
         if (!attached) {
             Toast.makeText(this, Lang.s(this, "need_permission"), Toast.LENGTH_LONG).show()
             stopSelf()
@@ -355,20 +359,76 @@ class OverlayService : Service() {
         wm.addView(ctrlButton, p)
     }
 
+    /**
+     * 활성화 모드에서 띄우는 **메모 한 장짜리 작은 창들.**
+     *
+     * 🚨 **이 앱이 화면 전체를 덮는 창을 갖고 있던 것이 문제였다** (2026-08-08 사용자 보고:
+     * "다른 앱에서는 잘 되는데 이미지 앱에서 터치가 안 된다").
+     *
+     * 손가락을 통과시키더라도 **창은 여전히 거기 있었다.** 어떤 앱에서는 그게 걸린다.
+     * '가리지 않는다'가 전부인 앱이 화면 전체를 덮는 창을 두는 것 자체가 모순이었다.
+     *
+     * 그래서 활성화 모드에서는 **전체 화면 창을 통째로 걷어내고**,
+     * 메모가 있는 자리에만 글자 크기만 한 작은 창을 띄운다.
+     * → **메모가 없는 자리에는 창이 아예 없다.** 막힐 것이 없다.
+     *
+     * 편집 모드는 그대로 전체 화면 레이어를 쓴다 — 터치를 '받는' 창이라
+     * 통과 제한과 무관하고, 끌기·편집이 그 안에서 이뤄지기 때문이다.
+     */
+    private val passViews = mutableListOf<View>()
+
+    private fun clearPassViews() {
+        passViews.forEach { runCatching { wm.removeView(it) } }
+        passViews.clear()
+    }
+
+    /** 활성화 모드의 메모들을 다시 띄운다. 메모가 바뀌었을 때도 이걸 부른다. */
+    private fun rebuildPassViews() {
+        clearPassViews()
+        if (editMode || !isRunning) return
+        memos.forEach { m ->
+            if (m.waitingForAlarm()) return@forEach   // 아직 뜰 때가 안 됐다
+            val tv = TextView(this).apply {
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+            }
+            applyLook(tv, m)
+            val p = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                overlayType(),
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+            ).apply {
+                // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다
+                gravity = Gravity.TOP or Gravity.START
+                x = m.x
+                y = m.y
+                alpha = PASS_ALPHA
+            }
+            runCatching { wm.addView(tv, p); passViews.add(tv) }
+        }
+    }
+
     private fun toggleMode() {
         editMode = !editMode
-        runCatching { wm.updateViewLayout(memoLayer, layerParams(touchable = editMode)) }
         ctrlButton.background = circleDrawable(if (editMode) RED else GREEN)
-        memoLayer.setBackgroundColor(
-            if (editMode) Color.parseColor("#22000000") else Color.TRANSPARENT
-        )
-        refreshVisibility()   // 예약 메모는 활성화 모드에서만 숨는다
+
         if (editMode) {
+            // 작은 창들을 걷고 편집 레이어를 다시 올린다
+            clearPassViews()
+            memoLayer.setBackgroundColor(Color.parseColor("#22000000"))
+            runCatching { wm.addView(memoLayer, editLayerParams()) }
+            refreshVisibility()
             showEditBar()
             Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_SHORT).show()
         } else {
             hideEditBar()
             saveMemos()
+            // 🚨 전체 화면 창을 **통째로 걷어낸다.** 이게 이 모드의 핵심이다.
+            runCatching { wm.removeView(memoLayer) }
+            rebuildPassViews()
             Toast.makeText(this, Lang.s(this, "pass_hint"), Toast.LENGTH_SHORT).show()
         }
     }
@@ -1064,6 +1124,7 @@ class OverlayService : Service() {
         memos.addAll(MemoStore.load(this))
         memos.forEach { attachMemoView(it) }
         refreshVisibility()
+        rebuildPassViews()
         if (editMode) {
             hideEditBar()
             showEditBar()
@@ -1157,6 +1218,7 @@ class OverlayService : Service() {
         }
         refreshVisibility()
         saveMemos()
+        rebuildPassViews()   // 활성화 모드면 방금 나타난 메모의 창을 띄운다
     }
 
     /** 소리 나는 알림. 잠깐 떴다 사라지므로 상시 알림 하나 원칙과 부딪히지 않는다. */
@@ -1259,7 +1321,8 @@ class OverlayService : Service() {
         cancelAlarms()
         if (isRunning) {
             saveMemos()
-            runCatching { wm.removeView(memoLayer) }
+            clearPassViews()
+            runCatching { wm.removeView(memoLayer) }   // 활성화 모드였으면 이미 없다
             runCatching { wm.removeView(ctrlButton) }
         }
         isRunning = false
