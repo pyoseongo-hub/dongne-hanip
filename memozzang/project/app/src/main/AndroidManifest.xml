@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- 모드 원을 눌렀을 때 짧게 울리는 진동. 일반(normal) 권한이라 사용자에게 묻지 않는다.
+         "눌렸다 안 눌렸다" 하던 문제(2026-08-08)의 절반은 **눌린 것이 느껴지지 않던 것**이었다. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 재부팅 후 메모 다시 띄우기. 일반(normal) 권한이라 사용자에게 묻지 않는다.
          실제 동작은 앱에서 사용자가 켠 경우에만 한다 (BootReceiver 참고). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

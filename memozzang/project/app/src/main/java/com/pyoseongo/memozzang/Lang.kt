@@ -332,6 +332,66 @@ object Lang {
             TH to "โปรดอนุญาตการแจ้งเตือน", ID to "Izinkan notifikasi",
             HI to "कृपया सूचनाओं की अनुमति दें", AR to "يرجى السماح بالإشعارات"
         ),
+        // 알림 권한이 없으면 '실행 중' 알림 자체가 알림창에 안 뜬다(안드로이드 13 규칙).
+        // 그러면 🆘 비상 끄기 단추도 같이 사라진다 — 그래서 이유를 또렷이 알려 준다.
+        "notif_blocked" to mapOf(
+            KO to "알림이 꺼져 있어요 — 눌러서 켜기",
+            EN to "Notifications are off — tap to turn on",
+            JA to "通知がオフです — タップしてオン",
+            ZH to "通知已关闭 — 点击开启",
+            ES to "Notificaciones desactivadas — toca para activar",
+            FR to "Notifications désactivées — appuyez pour activer",
+            DE to "Benachrichtigungen aus — zum Einschalten tippen",
+            RU to "Уведомления выключены — нажмите, чтобы включить",
+            PT to "Notificações desativadas — toque para ativar",
+            VI to "Thông báo đang tắt — chạm để bật",
+            TH to "การแจ้งเตือนปิดอยู่ — แตะเพื่อเปิด",
+            ID to "Notifikasi mati — ketuk untuk menyalakan",
+            HI to "सूचनाएं बंद हैं — चालू करने के लिए दबाएं",
+            AR to "الإشعارات مغلقة — اضغط للتشغيل"
+        ),
+        "notif_why" to mapOf(
+            KO to "알림이 꺼져 있으면 비상 '메모 끄기' 단추도 보이지 않습니다",
+            EN to "With notifications off, the emergency Stop button is hidden too",
+            JA to "通知がオフだと緊急の「停止」ボタンも表示されません",
+            ZH to "通知关闭时，紧急关闭按钮也不会显示",
+            ES to "Sin notificaciones, el botón de parada de emergencia tampoco aparece",
+            FR to "Sans notifications, le bouton d'arrêt d'urgence est aussi masqué",
+            DE to "Ohne Benachrichtigungen fehlt auch der Not-Aus-Knopf",
+            RU to "Без уведомлений кнопка аварийного выключения тоже не видна",
+            PT to "Sem notificações, o botão de parada de emergência também some",
+            VI to "Tắt thông báo thì nút Dừng khẩn cấp cũng bị ẩn",
+            TH to "ถ้าปิดการแจ้งเตือน ปุ่มหยุดฉุกเฉินก็จะไม่แสดง",
+            ID to "Jika notifikasi mati, tombol Berhenti darurat juga tersembunyi",
+            HI to "सूचनाएं बंद होने पर आपात 'बंद करें' बटन भी नहीं दिखता",
+            AR to "عند إيقاف الإشعارات يختفي أيضًا زر الإيقاف الطارئ"
+        ),
+        // 원을 오래 누르면 앱이 꺼진다. 조용히 꺼지면 사용자는 "고장 났다"고 느낀다.
+        "hold_to_quit" to mapOf(
+            KO to "손을 떼면 메모짱이 꺼집니다",
+            EN to "Release to stop MemoZzang",
+            JA to "指を離すとメモちゃんが停止します",
+            ZH to "松手即可关闭便签酱",
+            ES to "Suelta para detener MemoZzang",
+            FR to "Relâchez pour arrêter MemoZzang",
+            DE to "Loslassen, um MemoZzang zu beenden",
+            RU to "Отпустите, чтобы выключить MemoZzang",
+            PT to "Solte para parar o MemoZzang",
+            VI to "Thả tay để tắt MemoZzang",
+            TH to "ปล่อยนิ้วเพื่อปิด MemoZzang",
+            ID to "Lepaskan untuk mematikan MemoZzang",
+            HI to "छोड़ने पर MemoZzang बंद हो जाएगा",
+            AR to "ارفع إصبعك لإيقاف MemoZzang"
+        ),
+        "stopped" to mapOf(
+            KO to "메모짱을 껐습니다", EN to "MemoZzang stopped",
+            JA to "メモちゃんを停止しました", ZH to "已关闭便签酱",
+            ES to "MemoZzang detenido", FR to "MemoZzang arrêté",
+            DE to "MemoZzang beendet", RU to "MemoZzang выключен",
+            PT to "MemoZzang parado", VI to "Đã tắt MemoZzang",
+            TH to "ปิด MemoZzang แล้ว", ID to "MemoZzang dimatikan",
+            HI to "MemoZzang बंद हो गया", AR to "تم إيقاف MemoZzang"
+        ),
         "pin_channel" to mapOf(
             KO to "알림 메모", EN to "Pinned memo", JA to "メモ通知", ZH to "便签通知",
             ES to "Nota fijada", FR to "Mémo épinglé", DE to "Angeheftete Notiz",

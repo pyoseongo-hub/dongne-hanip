@@ -18,7 +18,13 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
 import android.graphics.drawable.InsetDrawable
 import android.media.MediaPlayer
+import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.view.Gravity
@@ -299,6 +305,34 @@ class OverlayService : Service() {
         memoLayer.setBackgroundColor(Color.parseColor("#22000000"))
         showEditBar()
         Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_LONG).show()
+
+        watchdogHandler.postDelayed(watchdog, 3000)
+
+        // 🆘 알림이 막혀 있으면 비상 '끄기' 단추가 통째로 안 보인다 —
+        //    안드로이드 13부터는 알림 권한이 없으면 '실행 중' 알림도 알림창에 안 뜬다.
+        //    조용히 두면 사용자는 나중에야 알게 된다. 켤 때 미리 말해 준다.
+        if (!notificationsVisible()) {
+            Toast.makeText(this, Lang.s(this, "notif_why"), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /**
+     * 알림이 실제로 알림창에 뜨는 상태인가.
+     *
+     * 🚨 **"알림도 안 보여"의 정체가 여기다** (2026-08-08 사용자 보고).
+     * 안드로이드 13 규칙: 알림 권한을 거절하면 **포그라운드 서비스 알림도 알림창에서 감춰진다**
+     * (작업 관리자에만 남는다). 앱은 정상 동작하므로 코드 어디에서도 티가 안 난다.
+     *
+     * 권한만 보면 안 된다 — 사용자가 설정에서 앱 알림을 통째로 끌 수도 있다.
+     */
+    private fun notificationsVisible(): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return false
+        return runCatching {
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).areNotificationsEnabled()
+        }.getOrDefault(true)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -313,10 +347,25 @@ class OverlayService : Service() {
      * 다만 **눌리는 자리까지 같이 줄이면 안 된다.** 잘 안 눌리면 사용자가 짜증을 낸다.
      * 그렇다고 눌리는 자리를 너무 넓게 두면 **안 보이는 곳이 터치를 먹는다** —
      * 사용자는 왜 안 눌리는지 모른다. 이것도 '가리지 않는다'를 어기는 것이다.
-     * 그래서 둘의 차이를 **한 변에 6dp** 로만 뒀다.
+     *
+     * ⚠️ **2026-08-08 다시 키웠다 (40 → 48).** 사용자 보고: "버튼이 작아서 그런가
+     * 눌렸다 안눌렸다." 40dp 는 구글이 권하는 최소 터치 크기(48dp)보다 작았다.
+     * **보이는 원은 28dp 그대로다** — 사용자가 줄이라고 한 것은 '보이는 것'이었다.
      */
-    private val CTRL_TOUCH = 40   // 창 크기 = 눌리는 자리
+    private val CTRL_TOUCH = 48   // 창 크기 = 눌리는 자리 (구글 권장 최소치)
     private val CTRL_DOT = 28     // 실제로 보이는 원
+
+    /**
+     * 길게 눌러 앱을 끄기까지 걸리는 시간.
+     *
+     * 🚨 **예전 값은 0.6초였고, 그게 "작동 안 됨"의 정체였다** (2026-08-08).
+     * 28dp 짜리 작은 원을 조준해서 누르면 0.6초는 **그냥 넘는다.**
+     * 그러면 앱이 **아무 말 없이 꺼졌다.** 사용자 눈에는 "눌렀는데 아무 일도 안 일어남"이다.
+     *
+     * 그래서 ① 1.2초로 늘리고 ② 그 시점에 **진동 + 안내를 띄운다.**
+     * 이제 앱이 조용히 사라지는 일은 없다.
+     */
+    private val HOLD_TO_QUIT = 1200L
 
     private fun circleDrawable(color: Int): Drawable {
         val dot = GradientDrawable().apply {
@@ -349,39 +398,93 @@ class OverlayService : Service() {
         var startX = 0
         var startY = 0
         var moved = false
-        var downTime = 0L
+        // 길게 눌러 끄기가 '예약'된 상태인가. 안내를 띄운 뒤에만 켜진다.
+        var quitArmed = false
+
+        // 끌기로 볼지 누르기로 볼지 가르는 거리.
+        // 🚨 예전에는 touchSlop 그대로였다. 28dp 원을 누르면 손가락이 조금 구르는 것만으로도
+        //    '끌기'가 되어 **아무 일도 안 일어났다.** 두 배로 늘려 여유를 준다.
+        val dragSlop = touchSlop * 2
+
+        val holdHandler = Handler(Looper.getMainLooper())
+        val armQuit = Runnable {
+            quitArmed = true
+            vibrate()
+            Toast.makeText(this, Lang.s(this, "hold_to_quit"), Toast.LENGTH_SHORT).show()
+        }
+        fun endPress() {
+            holdHandler.removeCallbacks(armQuit)
+            ctrlButton.alpha = 1f
+        }
+
         ctrlButton.setOnTouchListener { _, e ->
-            when (e.action) {
+            when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.rawX; downY = e.rawY
                     startX = p.x; startY = p.y
-                    moved = false; downTime = System.currentTimeMillis()
+                    moved = false; quitArmed = false
+                    ctrlButton.alpha = 0.55f          // 눌렸다는 것이 눈에 보이게
+                    holdHandler.postDelayed(armQuit, HOLD_TO_QUIT)
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     // gravity 가 END 라 x 는 오른쪽에서부터 잰다 — 부호가 반대다
                     val dx = downX - e.rawX
                     val dy = e.rawY - downY
-                    if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
-                    // 🆘 화면 밖으로 끌려 나가면 다시 누를 수가 없다 — 안쪽에 가둔다.
-                    //    이 원은 갇혔을 때 빠져나오는 길 중 하나다. 잃어버리면 안 된다.
-                    val dm = resources.displayMetrics
-                    p.x = (startX + dx.toInt()).coerceIn(0, maxOf(0, dm.widthPixels - size))
-                    p.y = (startY + dy.toInt()).coerceIn(0, maxOf(0, dm.heightPixels - size))
-                    runCatching { wm.updateViewLayout(ctrlButton, p) }
+                    if (!moved && (abs(dx) > dragSlop || abs(dy) > dragSlop)) {
+                        moved = true
+                        // 끌기로 바뀌면 '끄기 예약'은 취소한다 — 옮기려다 꺼지면 안 된다
+                        holdHandler.removeCallbacks(armQuit)
+                        quitArmed = false
+                    }
+                    if (moved) {
+                        // 🆘 화면 밖으로 끌려 나가면 다시 누를 수가 없다 — 안쪽에 가둔다.
+                        //    이 원은 갇혔을 때 빠져나오는 길 중 하나다. 잃어버리면 안 된다.
+                        val dm = resources.displayMetrics
+                        p.x = (startX + dx.toInt()).coerceIn(0, maxOf(0, dm.widthPixels - size))
+                        p.y = (startY + dy.toInt()).coerceIn(0, maxOf(0, dm.heightPixels - size))
+                        runCatching { wm.updateViewLayout(ctrlButton, p) }
+                    }
                     true
                 }
                 MotionEvent.ACTION_UP -> {
+                    endPress()
                     if (!moved) {
-                        if (System.currentTimeMillis() - downTime > 600) stopSelf()
-                        else toggleMode()
+                        // 안내를 본 뒤에 뗐을 때만 끈다. 그 전이면 무조건 모드 전환이다.
+                        if (quitArmed) quitByUser() else { vibrate(); toggleMode() }
                     }
+                    true
+                }
+                // 🚨 예전에는 `else -> false` 였다. 시스템이 터치를 거둬 가면(ACTION_CANCEL)
+                //    누름 표시가 그대로 남고 '끄기 예약'도 살아 있었다 — 손을 뗐는데 꺼지는 일이 났다.
+                MotionEvent.ACTION_CANCEL -> {
+                    endPress()
+                    quitArmed = false
                     true
                 }
                 else -> false
             }
         }
         wm.addView(ctrlButton, p)
+    }
+
+    /** 짧은 진동. 눌린 것이 손에 느껴져야 "눌렸나?" 하는 의심이 없어진다. */
+    private fun vibrate() {
+        runCatching {
+            val v = if (Build.VERSION.SDK_INT >= 31) {
+                (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(VIBRATOR_SERVICE) as Vibrator
+            }
+            v.vibrate(VibrationEffect.createOneShot(18, VibrationEffect.DEFAULT_AMPLITUDE))
+        }
+    }
+
+    /** 사용자가 원을 길게 눌러 끈 경우. **조용히 사라지지 않게** 한마디 남기고 내려간다. */
+    private fun quitByUser() {
+        Toast.makeText(this, Lang.s(this, "stopped"), Toast.LENGTH_SHORT).show()
+        stopSelf()
     }
 
     /**
@@ -430,6 +533,31 @@ class OverlayService : Service() {
         // removeView 가 아니라 removeViewImmediate — 바로 떼야 곧바로 다시 붙일 수 있다
         runCatching { wm.removeViewImmediate(memoLayer) }
         layerAttached = false
+    }
+
+    /**
+     * 🆘 **자동 복구.** 모드와 실제 창 상태가 어긋나면 그 자리에서 바로잡는다.
+     *
+     * 사용자 지시(2026-08-08): **"혹시 멈추더라도 사용자가 바로 해결할 수 있게."**
+     * 가장 좋은 해결은 **사용자가 손대기 전에 스스로 풀리는 것**이다.
+     *
+     * 어긋나면 벌어지는 일: 활성화 모드인데 편집 레이어가 남아 있으면
+     * 그 전체 화면 창이 **화면 전체의 터치를 삼킨다.** 폰이 죽은 것처럼 보인다.
+     * [attachEditLayer] 가 실패할 수 있는 이상 "붙였으니 됐다"고 믿으면 안 된다.
+     */
+    private fun enforceLayerState() {
+        if (!isRunning) return
+        if (editMode && !layerAttached) attachEditLayer()
+        if (!editMode && layerAttached) detachEditLayer()
+    }
+
+    /** 3초마다 위 검사를 돌리는 파수꾼. 불리언 두 개 비교라 비용은 없는 것과 같다. */
+    private val watchdogHandler = Handler(Looper.getMainLooper())
+    private val watchdog = object : Runnable {
+        override fun run() {
+            enforceLayerState()
+            if (isRunning) watchdogHandler.postDelayed(this, 3000)
+        }
     }
 
     private fun clearPassViews() {
@@ -486,6 +614,8 @@ class OverlayService : Service() {
             rebuildPassViews()
             Toast.makeText(this, Lang.s(this, "pass_hint"), Toast.LENGTH_SHORT).show()
         }
+        // 붙이기·떼기가 조용히 실패했을 수 있다. 여기서 한 번 못을 박는다.
+        enforceLayerState()
     }
 
     private var editBar: LinearLayout? = null
@@ -1368,14 +1498,24 @@ class OverlayService : Service() {
             MemoPin.ensureChannel(this)
             b = Notification.Builder(this, MemoPin.CHANNEL)
         } else {
-            val chId = "overlay"
-            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager)
-                .createNotificationChannel(
-                    NotificationChannel(
-                        chId, Lang.s(this, "overlay_channel"),
-                        NotificationManager.IMPORTANCE_MIN
-                    )
-                )
+            // 🚨 채널 이름이 "overlay" → "overlay_v2" 로 바뀐 이유 (2026-08-08).
+            //    예전 채널은 IMPORTANCE_MIN 이었다. MIN 은 **상태표시줄에 아이콘이 안 뜨고**
+            //    알림창 맨 아래 '무음' 칸에 접혀 들어간다 — 사용자가 "알림도 안 보여"라고 한 이유다.
+            //    그런데 🆘 비상 '끄기' 단추가 바로 이 알림에 달려 있다. **찾을 수 있어야 한다.**
+            //    ⚠️ 안드로이드는 이미 만든 채널의 중요도를 코드로 못 올린다 → 새 채널을 판다.
+            val chId = "overlay_v2"
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            runCatching { nm.deleteNotificationChannel("overlay") }   // 설정에 유령이 남지 않게
+            nm.createNotificationChannel(
+                NotificationChannel(
+                    chId, Lang.s(this, "overlay_channel"),
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    setShowBadge(false)
+                    enableVibration(false)
+                    setSound(null, null)
+                }
+            )
             b = Notification.Builder(this, chId)
         }
 
@@ -1417,6 +1557,7 @@ class OverlayService : Service() {
     override fun onDestroy() {
         MemoStore.onExternalChange = null
         refreshNotification = null
+        watchdogHandler.removeCallbacks(watchdog)
         stopVoice()
         cancelAlarms()
         if (isRunning) {

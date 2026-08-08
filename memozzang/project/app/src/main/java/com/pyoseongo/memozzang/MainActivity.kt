@@ -129,11 +129,47 @@ class MainActivity : AppCompatActivity() {
         return card
     }
 
-    /** 알림 권한(API 33+)이 있어야 알림 메모가 실제로 뜬다. */
-    private fun hasNotifPermission(): Boolean =
-        Build.VERSION.SDK_INT < 33 ||
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
+    /**
+     * 알림이 **실제로 알림창에 뜨는** 상태인가.
+     *
+     * 권한만 보면 모자란다 — 사용자가 설정에서 앱 알림을 통째로 껐을 수도 있다.
+     * 그러면 알림 메모도, 🆘 비상 '메모 끄기' 단추도 같이 사라진다.
+     */
+    private fun hasNotifPermission(): Boolean {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
             PackageManager.PERMISSION_GRANTED
+        ) return false
+        return runCatching {
+            (getSystemService(android.app.NotificationManager::class.java))
+                .areNotificationsEnabled()
+        }.getOrDefault(true)
+    }
+
+    /**
+     * 알림을 켜러 가는 길.
+     *
+     * ⚠️ `requestPermissions` 만으로는 부족하다. **두 번 거절당한 뒤에는 아무 일도 안 일어난다** —
+     * 사용자는 눌렀는데 화면이 그대로라 앱이 고장 난 줄 안다.
+     * 그래서 설정 화면을 **직접 열어 준다.** 거기엔 켜는 스위치가 눈에 보인다.
+     */
+    private fun openNotifSettings() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+        val ok = runCatching {
+            startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+            )
+        }.isSuccess
+        if (!ok) runCatching {
+            startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                    .setData(Uri.parse("package:$packageName"))
+            )
+        }
+    }
 
     private fun styleStateChip(tv: TextView, on: Boolean) {
         tv.text = Lang.s(this, if (on) "on" else "off")
@@ -246,17 +282,37 @@ class MainActivity : AppCompatActivity() {
         // 적혀 있으면 사용자는 앱이 고장 난 줄 안다 (2026-08-08 "알림 안 보이는데").
         // 그래서 켜짐/꺼짐을 **권한까지 보고** 정한다.
         val notifOk = hasNotifPermission()
+
+        // 🆘 알림이 막혀 있으면 **비상 '메모 끄기' 단추까지 같이 사라진다.**
+        //    그냥 넘기면 사용자는 갇혔을 때 빠져나올 길이 하나 줄어든 줄도 모른다.
+        //    그래서 눈에 띄는 붉은 칸을 맨 위에 세우고, 누르면 바로 설정으로 보낸다.
+        if (!notifOk) {
+            val warn = TextView(this).apply {
+                text = "⚠️ " + Lang.s(this@MainActivity, "notif_blocked") +
+                        "\n" + Lang.s(this@MainActivity, "notif_why")
+                textSize = 14f
+                setTextColor(Color.parseColor("#FFD9D3"))
+                background = roundBg(Color.parseColor("#4A2020"), 14, Color.parseColor("#7A3030"))
+                setPadding(dp(16), dp(14), dp(16), dp(14))
+                setOnClickListener { openNotifSettings() }
+            }
+            root.addView(warn, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(10) })
+        }
+
         val pinChip = TextView(this)
         styleStateChip(pinChip, MemoPin.isOn(this) && notifOk)
         addCard(
             placeCard(
                 Lang.s(this, "pin_label"),
-                if (notifOk) Lang.s(this, "pin_hint") else Lang.s(this, "notif_needed"),
+                if (notifOk) Lang.s(this, "pin_hint") else Lang.s(this, "notif_blocked"),
                 state = pinChip
             ) {
                 if (!hasNotifPermission()) {
                     Toast.makeText(this, Lang.s(this, "notif_needed"), Toast.LENGTH_LONG).show()
-                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+                    openNotifSettings()
                     return@placeCard
                 }
                 val turningOn = !MemoPin.isOn(this)
