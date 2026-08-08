@@ -15,6 +15,7 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.Icon
 import android.graphics.drawable.InsetDrawable
 import android.media.MediaPlayer
 import android.os.IBinder
@@ -265,8 +266,8 @@ class OverlayService : Service() {
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
 
         memoLayer = FrameLayout(this)
-        val attached = runCatching { wm.addView(memoLayer, editLayerParams()) }.isSuccess
-        if (!attached) {
+        attachEditLayer()
+        if (!layerAttached) {
             Toast.makeText(this, Lang.s(this, "need_permission"), Toast.LENGTH_LONG).show()
             stopSelf()
             return
@@ -362,8 +363,11 @@ class OverlayService : Service() {
                     val dx = downX - e.rawX
                     val dy = e.rawY - downY
                     if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
-                    p.x = startX + dx.toInt()
-                    p.y = startY + dy.toInt()
+                    // 🆘 화면 밖으로 끌려 나가면 다시 누를 수가 없다 — 안쪽에 가둔다.
+                    //    이 원은 갇혔을 때 빠져나오는 길 중 하나다. 잃어버리면 안 된다.
+                    val dm = resources.displayMetrics
+                    p.x = (startX + dx.toInt()).coerceIn(0, maxOf(0, dm.widthPixels - size))
+                    p.y = (startY + dy.toInt()).coerceIn(0, maxOf(0, dm.heightPixels - size))
                     runCatching { wm.updateViewLayout(ctrlButton, p) }
                     true
                 }
@@ -397,6 +401,36 @@ class OverlayService : Service() {
      * 통과 제한과 무관하고, 끌기·편집이 그 안에서 이뤄지기 때문이다.
      */
     private val passViews = mutableListOf<View>()
+
+    /**
+     * 편집 레이어가 지금 붙어 있는가.
+     *
+     * 🚨 **이걸 안 세면 화면 전체가 먹통이 된다** (2026-08-08 사용자가 갇혔다).
+     *
+     * 모드를 바꿀 때마다 전체 화면 창을 붙였다 뗀다. 그런데
+     * - `removeView` 는 **바로 떼지 않는다**(다음 프레임에 처리된다).
+     *   뗀 직후 다시 붙이면 "이미 붙어 있다"며 예외가 난다 → 붙이기가 조용히 실패한다
+     * - 그 상태로 모드가 어긋나면 **편집 레이어가 활성화 모드에 그대로 남는다.**
+     *   이 창은 `FLAG_NOT_TOUCHABLE` 이 없어서 **화면 전체의 터치를 삼킨다.**
+     *   사용자 눈에는 "폰이 죽었다"로 보인다.
+     *
+     * 그래서 ① 붙었는지를 직접 세고 ② `removeViewImmediate` 로 **그 자리에서** 뗀다.
+     */
+    private var layerAttached = false
+
+    private fun attachEditLayer() {
+        if (layerAttached) return
+        if (runCatching { wm.addView(memoLayer, editLayerParams()) }.isSuccess) {
+            layerAttached = true
+        }
+    }
+
+    private fun detachEditLayer() {
+        if (!layerAttached) return
+        // removeView 가 아니라 removeViewImmediate — 바로 떼야 곧바로 다시 붙일 수 있다
+        runCatching { wm.removeViewImmediate(memoLayer) }
+        layerAttached = false
+    }
 
     private fun clearPassViews() {
         passViews.forEach { runCatching { wm.removeView(it) } }
@@ -440,7 +474,7 @@ class OverlayService : Service() {
             // 작은 창들을 걷고 편집 레이어를 다시 올린다
             clearPassViews()
             memoLayer.setBackgroundColor(Color.parseColor("#22000000"))
-            runCatching { wm.addView(memoLayer, editLayerParams()) }
+            attachEditLayer()
             refreshVisibility()
             showEditBar()
             Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_SHORT).show()
@@ -448,7 +482,7 @@ class OverlayService : Service() {
             hideEditBar()
             saveMemos()
             // 🚨 전체 화면 창을 **통째로 걷어낸다.** 이게 이 모드의 핵심이다.
-            runCatching { wm.removeView(memoLayer) }
+            detachEditLayer()
             rebuildPassViews()
             Toast.makeText(this, Lang.s(this, "pass_hint"), Toast.LENGTH_SHORT).show()
         }
@@ -1349,13 +1383,26 @@ class OverlayService : Service() {
             .setOngoing(true)
             .setShowWhen(false)
 
-        return if (pinned) {
-            MemoPin.decorate(this, b).build()
-        } else {
-            b.setContentTitle(Lang.s(this, "app_title"))
-                .setContentText(Lang.s(this, "overlay_running"))
-                .build()
-        }
+        if (pinned) MemoPin.decorate(this, b)
+        else b.setContentTitle(Lang.s(this, "app_title"))
+            .setContentText(Lang.s(this, "overlay_running"))
+
+        // 🆘 비상 탈출구 — 오버레이가 화면 터치를 막아 버려도 알림창은 언제나 열린다.
+        //    이 단추 한 번이면 서비스가 내려가고 모든 창이 걷힌다.
+        //    ⚠️ 없애지 말 것. 사용자가 스스로 빠져나올 수 있는 마지막 길이다.
+        b.addAction(
+            Notification.Action.Builder(
+                Icon.createWithResource(this, R.drawable.ic_tile_memo),
+                Lang.s(this, "stop"),
+                PendingIntent.getBroadcast(
+                    this, 2,
+                    Intent(this, MemoActionReceiver::class.java)
+                        .setAction(MemoActionReceiver.ACTION_STOP),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                )
+            ).build()
+        )
+        return b.build()
     }
 
     /** 퀵 설정 타일에 "상태가 바뀌었으니 다시 물어보라"고 알린다. */
@@ -1375,7 +1422,7 @@ class OverlayService : Service() {
         if (isRunning) {
             saveMemos()
             clearPassViews()
-            runCatching { wm.removeView(memoLayer) }   // 활성화 모드였으면 이미 없다
+            detachEditLayer()                          // 활성화 모드였으면 이미 없다
             runCatching { wm.removeView(ctrlButton) }
         }
         isRunning = false
