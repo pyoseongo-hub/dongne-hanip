@@ -359,11 +359,31 @@ async function enrichRestaurant(seed) {
     //   `blog.example.com/...`라는 **없는 주소**였다. id 542 서서갈비의 "유튜브 9건"이 그것이다.
     //   지어낸 숫자를 근거처럼 보여 주는 건 이 앱이 가장 하면 안 되는 일이다.
     //   → 실측이 없으면 **0을 보내 칸 자체를 감춘다**(CLAUDE.md: 빈 칸이 틀린 정보보다 낫다).
+    // 🎯 **못 믿을 때는 감추지 말고 '동네까지 걸어' 다시 센 수를 쓴다** (2026-08-07 사용자 지적:
+    //    "오뎅식당이 이렇게 작을 수가 없다 — 의정부 오뎅식당 두 키워드로 봐야지").
+    //
+    //    예전에는 unreliable이면 **0으로 감췄다.** 그런데 감춰 놓고 보니 이런 꼴이었다:
+    //      · 의정부동 오뎅식당 — 상호만 세면 29,502건('오뎅'+'식당'으로 갈려 부풀었다).
+    //        그래서 감췄더니 화면엔 **유튜브 8건만** 남았다. 45년 된 부대찌개 원조집인데.
+    //      · 같은 상태인 곳이 **7,080곳**이었다.
+    //
+    //    답은 이미 재 놨었다. verify-blog-counts가 `"상호" 동네`로 다시 센 값
+    //    (**exactRegion**)이 그것이다 — 오뎅식당 **618건**. 사용자가 말한 '두 키워드'가 바로 이 값이다.
+    //    · 상호는 큰따옴표로 묶어 통째로 찾고, 동네 이름을 AND로 건다 → 남의 가게가 안 섞인다.
+    //    · 그러니 **감출 이유가 없다.** 감추는 건 이 값조차 없을 때만이다(아직 안 잰 1,309곳).
+    //    ⚠️ 등급 판정은 건드리지 않았다 — 화면에 무엇을 보여 줄지만 고친 것이다.
     blogCount: blog
       ? blog.total
-      : storedBlog ? (storedBlog.unreliable ? 0 : storedBlog.blogTotal) : 0,
+      : storedBlog
+        ? storedBlog.unreliable
+          ? (typeof storedBlog.exactRegion === "number" ? storedBlog.exactRegion : 0)
+          : storedBlog.blogTotal
+        : 0,
     // 화면이 "0건"과 "모른다"를 구별할 수 있게 표시를 같이 보낸다 (app.jsx BlogSplitChips).
-    blogUnreliable: Boolean(storedBlog && storedBlog.unreliable && !blog),
+    // 동네까지 걸어 다시 센 값이 있으면 **더 이상 '못 믿음'이 아니다** — 그 수를 그대로 보여 준다.
+    blogUnreliable: Boolean(
+      storedBlog && storedBlog.unreliable && !blog && typeof storedBlog.exactRegion !== "number",
+    ),
     // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
     // ratio를 못 구하면(표본 부족·API 없음) blogSponsored=null → 화면에서 협찬 수 미표시.
     ...(() => {
@@ -371,7 +391,9 @@ async function enrichRestaurant(seed) {
         // 실시간 검색을 안 한 평상시 경로 — 미리 세어 둔 값을 그대로 쓴다.
         return storedBlog
           ? storedBlog.unreliable
-            ? { blogOrganic: 0, blogSponsored: null } // 위 blogCount 주석 참고 — 못 믿는 수치는 감춘다
+            // 협찬/일반 나누기는 **상호만으로 센 표본**에서 구한 비율이라, 동네까지 건 수에는
+            // 그대로 못 쓴다(표본이 다른 검색의 것이다). 수는 보여 주되 **쪼개지는 않는다.**
+            ? { blogOrganic: null, blogSponsored: null }
             : { blogOrganic: storedBlog.blogOrganic, blogSponsored: storedBlog.blogSponsored }
           : { blogOrganic: 0, blogSponsored: null }; // 위 주석 참고 — 예시 숫자는 안 쓴다
       }
