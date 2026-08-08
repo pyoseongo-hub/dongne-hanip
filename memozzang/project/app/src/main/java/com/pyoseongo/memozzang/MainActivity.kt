@@ -19,6 +19,8 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -240,20 +242,24 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(4), 0, 0, dp(10))
         })
 
+        // 알림 권한이 없으면 알림이 **조용히 안 뜬다.** 그런데 화면에는 '켜짐'이라고
+        // 적혀 있으면 사용자는 앱이 고장 난 줄 안다 (2026-08-08 "알림 안 보이는데").
+        // 그래서 켜짐/꺼짐을 **권한까지 보고** 정한다.
+        val notifOk = hasNotifPermission()
         val pinChip = TextView(this)
-        styleStateChip(pinChip, MemoPin.isOn(this))
+        styleStateChip(pinChip, MemoPin.isOn(this) && notifOk)
         addCard(
             placeCard(
                 Lang.s(this, "pin_label"),
-                Lang.s(this, "pin_hint"),
+                if (notifOk) Lang.s(this, "pin_hint") else Lang.s(this, "notif_needed"),
                 state = pinChip
             ) {
-                val turningOn = !MemoPin.isOn(this)
-                if (turningOn && !hasNotifPermission()) {
+                if (!hasNotifPermission()) {
                     Toast.makeText(this, Lang.s(this, "notif_needed"), Toast.LENGTH_LONG).show()
                     requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
                     return@placeCard
                 }
+                val turningOn = !MemoPin.isOn(this)
                 MemoPin.setOn(this, turningOn)
                 styleStateChip(pinChip, turningOn)
             }
@@ -345,11 +351,29 @@ class MainActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(12) })
 
-        setContentView(ScrollView(this).apply {
+        // 빌드 표시 — 폰에 깔린 게 어느 빌드인지 헷갈리지 않도록 맨 아래에 작게 찍는다
+        root.addView(TextView(this).apply {
+            text = "v${BuildConfig.VERSION_NAME} · ${BuildConfig.BUILD_STAMP}"
+            textSize = 11f
+            setTextColor(Color.parseColor("#4A5262"))
+            gravity = Gravity.CENTER
+            setPadding(0, dp(20), 0, 0)
+        })
+
+        val scroll = ScrollView(this).apply {
             addView(root)
             isFillViewport = true
             setBackgroundColor(Color.parseColor("#0A0D13"))
-        })
+        }
+        // ⚠️ targetSdk 35 부터 안드로이드가 **화면 끝까지 그리도록 강제**한다(edge-to-edge).
+        // 그냥 두면 맨 아래 '메모 끄기'가 내비게이션 바에 가려 잘린다 (2026-08-08 사용자 보고).
+        // 시스템 바 높이만큼 안쪽 여백을 준다.
+        ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(0, bars.top, 0, bars.bottom)
+            insets
+        }
+        setContentView(scroll)
     }
 
     private fun startOverlay() {

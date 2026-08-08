@@ -61,8 +61,10 @@ jobs:
       - name: 코틀린 컴파일 확인
         run: ./gradlew :app:compileDebugKotlin --stacktrace
 
+      # 어느 커밋으로 만든 APK 인지 앱 첫 화면에 찍어 준다.
+      # 폰에 깔린 게 어느 빌드인지 헷갈리는 일을 없애려는 것이다.
       - name: 디버그 APK 빌드
-        run: ./gradlew :app:assembleDebug --stacktrace
+        run: ./gradlew :app:assembleDebug --stacktrace -PbuildStamp="${GITHUB_SHA::7}"
 
       - name: APK 이름 정리
         run: |

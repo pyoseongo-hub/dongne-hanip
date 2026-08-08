@@ -15,7 +15,17 @@ android {
         targetSdk 36
         versionCode 2
         versionName "2.0"
+
+        // 첫 화면 맨 아래에 찍히는 빌드 표시.
+        // 2026-08-08에 "이 폰에 깔린 게 어느 빌드인가"로 한참 헤맸다 —
+        // 새 기능이 안 보이는데 원인이 '설치를 안 했다'인지 '버그'인지 알 수가 없었다.
+        // CI 가 커밋 앞 7자를 넘겨 준다. 손으로 빌드하면 'dev'.
+        buildConfigField "String", "BUILD_STAMP",
+                "\"${project.findProperty('buildStamp') ?: 'dev'}\""
     }
+
+    // AGP 8부터는 꺼져 있어서 BuildConfig 를 쓰려면 켜 줘야 한다
+    buildFeatures { buildConfig true }
 
     buildTypes {
         release {
