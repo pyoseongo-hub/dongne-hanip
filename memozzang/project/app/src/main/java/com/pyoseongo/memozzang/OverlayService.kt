@@ -1578,8 +1578,11 @@ class OverlayService : Service() {
         if (VoiceMemo.exists(this, m.voice)) mark.append("🎙 ")
         // 아직 안 뜬 예약 메모에만 붙인다. 뜨고 나면 표시가 사라져 깔끔해진다.
         if (m.waitingForAlarm()) mark.append("⏰ ")
-        // 확인을 기다리는 중이면 눌러 달라고, 끝났으면 언제 했는지 보여 준다
-        if (m.awaitingConfirm()) mark.append("👆 ") else mark.append(m.confirmMark())
+        // ⚠️ 확인 대기에 👆 를 붙였다가 뺐다 (2026-08-09 사용자: "이모티 손가락 빼. 촌스러").
+        //    맞는 말이다 — **깜박임과 자리 옮김만으로 이미 충분히 눈에 띈다.**
+        //    거기에 이모지까지 얹으면 군더더기고, 메모가 싸구려로 보인다.
+        //    확인이 끝난 뒤의 ✓ 시각은 남긴다. 그건 꾸밈이 아니라 **정보**다.
+        if (!m.awaitingConfirm()) mark.append(m.confirmMark())
         return mark.toString() + m.text
     }
 
