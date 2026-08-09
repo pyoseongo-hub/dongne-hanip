@@ -406,6 +406,56 @@ object Lang {
             HI to "परीक्षण सूचना भेजने के लिए दबाएं",
             AR to "اضغط لإرسال إشعار تجريبي"
         ),
+        // ✅ 확인 메모
+        "confirm" to mapOf(
+            KO to "확인 받기 (가스불·문단속처럼)", EN to "Ask me to confirm",
+            JA to "確認をもらう", ZH to "需要确认",
+            ES to "Pedir confirmación", FR to "Demander confirmation",
+            DE to "Bestätigung verlangen", RU to "Просить подтверждение",
+            PT to "Pedir confirmação", VI to "Yêu cầu xác nhận",
+            TH to "ขอการยืนยัน", ID to "Minta konfirmasi",
+            HI to "पुष्टि मांगें", AR to "اطلب التأكيد"
+        ),
+        "confirm_off" to mapOf(
+            KO to "안 씀", EN to "Off", JA to "使わない", ZH to "不用",
+            ES to "No", FR to "Non", DE to "Aus", RU to "Выкл",
+            PT to "Não", VI to "Tắt", TH to "ไม่ใช้", ID to "Mati",
+            HI to "बंद", AR to "إيقاف"
+        ),
+        "confirm_once" to mapOf(
+            KO to "한 번만", EN to "Once", JA to "一度だけ", ZH to "只一次",
+            ES to "Una vez", FR to "Une fois", DE to "Einmal", RU to "Один раз",
+            PT to "Uma vez", VI to "Một lần", TH to "ครั้งเดียว", ID to "Sekali",
+            HI to "एक बार", AR to "مرة واحدة"
+        ),
+        "confirm_daily" to mapOf(
+            KO to "매일 다시", EN to "Every day", JA to "毎日", ZH to "每天",
+            ES to "Cada día", FR to "Chaque jour", DE to "Täglich", RU to "Каждый день",
+            PT to "Todo dia", VI to "Mỗi ngày", TH to "ทุกวัน", ID to "Setiap hari",
+            HI to "हर दिन", AR to "كل يوم"
+        ),
+        "confirm_hint" to mapOf(
+            KO to "확인할 때까지 깜박이며 자리를 옮깁니다. 누르면 시각이 남습니다",
+            EN to "It blinks and shifts until you tap it. Tapping stamps the time",
+            JA to "確認するまで点滅し位置が動きます。タップすると時刻が残ります",
+            ZH to "确认前会闪烁并移动位置。点击后会留下时间",
+            ES to "Parpadea y se mueve hasta que lo tocas. Al tocarlo queda la hora",
+            FR to "Il clignote et bouge jusqu'à ce que vous le touchiez. L'heure est enregistrée",
+            DE to "Blinkt und wandert, bis du tippst. Der Zeitpunkt bleibt stehen",
+            RU to "Мигает и смещается, пока не нажмёте. Время сохранится",
+            PT to "Pisca e se move até você tocar. O horário fica registrado",
+            VI to "Nhấp nháy và dịch chuyển đến khi bạn chạm. Thời gian sẽ được ghi",
+            TH to "จะกะพริบและขยับจนกว่าคุณจะแตะ แตะแล้วจะบันทึกเวลา",
+            ID to "Berkedip dan bergeser sampai kamu ketuk. Waktunya akan tercatat",
+            HI to "दबाने तक झपकता और खिसकता रहेगा। दबाने पर समय दर्ज होगा",
+            AR to "يومض ويتحرك حتى تضغط عليه. الضغط يسجّل الوقت"
+        ),
+        "confirmed" to mapOf(
+            KO to "확인했습니다", EN to "Confirmed", JA to "確認しました", ZH to "已确认",
+            ES to "Confirmado", FR to "Confirmé", DE to "Bestätigt", RU to "Подтверждено",
+            PT to "Confirmado", VI to "Đã xác nhận", TH to "ยืนยันแล้ว", ID to "Dikonfirmasi",
+            HI to "पुष्टि हो गई", AR to "تم التأكيد"
+        ),
         "pin_channel" to mapOf(
             KO to "알림 메모", EN to "Pinned memo", JA to "メモ通知", ZH to "便签通知",
             ES to "Nota fijada", FR to "Mémo épinglé", DE to "Angeheftete Notiz",

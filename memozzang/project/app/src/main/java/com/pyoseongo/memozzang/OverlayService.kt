@@ -31,6 +31,8 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.animation.AlphaAnimation
+import android.view.animation.Animation
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -636,6 +638,8 @@ class OverlayService : Service() {
     private val watchdog = object : Runnable {
         override fun run() {
             enforceLayerState()
+            refreshConfirmState()   // 날이 바뀌면 '매일' 메모가 다시 깨어난다
+            driftIfDue()            // 눈에 익어 안 보이게 되는 걸 막는다
             if (isRunning) watchdogHandler.postDelayed(this, 3000)
         }
     }
@@ -649,6 +653,83 @@ class OverlayService : Service() {
     }
 
     /** 활성화 모드의 메모들을 다시 띄운다. 메모가 바뀌었을 때도 이걸 부른다. */
+    // ---------- ✅ 확인 메모 ----------
+
+    /**
+     * **안 보이게 되는 걸 막는 자리 옮기기.**
+     *
+     * 사람 눈은 **안 움직이는 것을 지워 버린다.** 같은 자리에 같은 모습으로 며칠 있으면
+     * 보고도 안 보게 된다 — **각인을 파는 앱만이 가진 숙제**다.
+     * 그래서 확인을 안 한 채 시간이 흐르면 조금씩 자리를 옮긴다.
+     *
+     * 크게 옮기면 "메모가 지 맘대로 움직인다"가 되므로 **한 칸이 18dp**, 위아래로만.
+     */
+    private fun driftOffset(m: Memo): Int {
+        if (!m.awaitingConfirm()) return 0
+        // 0,1,2,3 → 0, +18, 0, -18 … 제자리 근처를 오간다
+        return when (m.driftStep % 4) {
+            1 -> dp(18)
+            3 -> -dp(18)
+            else -> 0
+        }
+    }
+
+    /** 10분마다 한 칸씩. 파수꾼([watchdog])이 불러 준다. */
+    private var lastDriftAt = 0L
+
+    private fun driftIfDue() {
+        val now = System.currentTimeMillis()
+        if (lastDriftAt == 0L) { lastDriftAt = now; return }
+        if (now - lastDriftAt < 10 * 60 * 1000L) return
+        lastDriftAt = now
+        val moved = memos.filter { it.awaitingConfirm() }
+        if (moved.isEmpty()) return
+        moved.forEach { it.driftStep++ }
+        saveMemos()
+        rebuildPassViews()
+    }
+
+    /**
+     * 깜박임. **소리 없이 눈으로만 말하는** 것이 이 앱이 알람 앱과 갈리는 지점이다.
+     *
+     * ⚠️ 창 알파가 아니라 **뷰 알파**를 흔든다. 창을 흔들면 매번 WindowManager 를
+     *    거쳐야 해서 비싸다. 뷰 애니메이션은 화면 그리는 쪽에서 알아서 돈다.
+     * ⚠️ 너무 빠르면 거슬린다 — 1.1초에 한 번, 0.35 까지만 흐려진다.
+     */
+    private fun startBlink(v: View) {
+        val a = AlphaAnimation(1f, 0.35f).apply {
+            duration = 1100
+            repeatMode = Animation.REVERSE
+            repeatCount = Animation.INFINITE
+        }
+        v.startAnimation(a)
+    }
+
+    /** 눌렀다 = 확인했다. 시각을 찍고 조용해진다. */
+    private fun confirmMemo(m: Memo) {
+        m.confirmedAt = System.currentTimeMillis()
+        m.driftStep = 0
+        vibrate()
+        saveMemos()
+        rebuildPassViews()
+        Toast.makeText(this, Lang.s(this, "confirmed"), Toast.LENGTH_SHORT).show()
+    }
+
+    /**
+     * 날이 바뀌면 '매일' 메모가 다시 확인 대기로 돌아온다.
+     * 그런데 그때 화면을 다시 그려 주는 사람이 없으면 **어제 상태 그대로 남는다.**
+     * 파수꾼이 3초마다 보는 김에 같이 확인한다 (비교 몇 번이라 비용은 없는 것과 같다).
+     */
+    private var lastAwaitingKey = ""
+
+    private fun refreshConfirmState() {
+        val key = memos.joinToString(",") { if (it.awaitingConfirm()) "1" else "0" }
+        if (key == lastAwaitingKey) return
+        lastAwaitingKey = key
+        if (!editMode) rebuildPassViews()
+        MemoStore.notifyChanged(this)   // 알림·위젯의 ✓ 표시도 같이 맞춘다
+    }
+
     private fun rebuildPassViews() {
         clearPassViews()
         if (editMode || !isRunning) return
@@ -658,20 +739,35 @@ class OverlayService : Service() {
                 setPadding(dp(10), dp(8), dp(10), dp(8))
             }
             applyLook(tv, m)
+            /*
+             * ✅ **확인을 기다리는 메모만 터치를 받는다.**
+             *
+             * 이 메모 하나의 자리만 아래 앱을 막는다. 나머지 화면은 그대로 통과다.
+             * 누르는 순간 다시 통과로 돌아가므로 막히는 시간도 잠깐이다.
+             *
+             * 🎁 **덤이 크다**: 터치를 받는 창은 안드로이드 12 의 통과 제한
+             *    (합친 불투명도 0.8 이하)과 **무관하다** → **1.0 으로 또렷하게** 띄울 수 있다.
+             *    확인해 달라고 조를 메모가 뿌옇게 보이면 말이 안 된다.
+             */
+            val waiting = m.awaitingConfirm()
+            var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            if (!waiting) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+
             val p = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
-                overlayType(),
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                PixelFormat.TRANSLUCENT
+                overlayType(), flags, PixelFormat.TRANSLUCENT
             ).apply {
                 // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다
                 gravity = Gravity.TOP or Gravity.START
                 x = m.x
-                y = m.y
-                alpha = PASS_ALPHA
+                y = m.y + driftOffset(m)
+                alpha = if (waiting) 1f else PASS_ALPHA
+            }
+            if (waiting) {
+                startBlink(tv)
+                tv.setOnClickListener { confirmMemo(m) }
             }
             runCatching { wm.addView(tv, p); passViews.add(tv) }
         }
@@ -809,6 +905,8 @@ class OverlayService : Service() {
         val origAlarmMinute = m.alarmMinute
         val origAlarmDaily = m.alarmDaily
         val origAlarmShown = m.alarmShown
+        val origConfirmMode = m.confirmMode
+        val origConfirmedAt = m.confirmedAt
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -853,6 +951,63 @@ class OverlayService : Service() {
             presetRow.addView(chip, lp)
         }
         box.addView(HorizontalScrollView(this).apply { addView(presetRow) })
+
+        // ---- ✅ 확인 받기 (가스불·문단속) ----
+        // 사용자가 잡아 준 정체에서 나온 것: "가스불 켰는지 에어컨 껐는지".
+        // 이건 '알려 줄 일'이 아니라 **'확인해 준 일'** 이다.
+        box.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "confirm")
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(4))
+        })
+        val confirmHint = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "confirm_hint")
+            textSize = 13f
+            setTextColor(Color.parseColor("#777777"))
+            setPadding(0, dp(6), 0, 0)
+        }
+        val confirmModes = listOf(
+            Memo.CONFIRM_OFF to "confirm_off",
+            Memo.CONFIRM_ONCE to "confirm_once",
+            Memo.CONFIRM_DAILY to "confirm_daily"
+        )
+        val confirmRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val confirmChips = mutableListOf<TextView>()
+        var repaintConfirm: (() -> Unit)? = null
+        repaintConfirm = {
+            confirmChips.forEach { c ->
+                val on = (c.tag as Int) == m.confirmMode
+                c.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFCB4D" else "#2A2E36"))
+                }
+                c.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+            }
+            confirmHint.visibility =
+                if (m.confirmMode == Memo.CONFIRM_OFF) View.GONE else View.VISIBLE
+        }
+        confirmModes.forEach { (mode, key) ->
+            val chip = TextView(this).apply {
+                text = Lang.s(this@OverlayService, key)
+                textSize = 15f
+                tag = mode
+                setPadding(dp(15), dp(9), dp(15), dp(9))
+                setOnClickListener {
+                    m.confirmMode = mode
+                    // 켤 때는 '아직 확인 안 함'에서 시작해야 바로 눈에 띈다
+                    if (mode != Memo.CONFIRM_OFF) { m.confirmedAt = 0L; m.driftStep = 0 }
+                    repaintConfirm?.invoke()
+                }
+            }
+            confirmChips.add(chip)
+            confirmRow.addView(chip, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+        }
+        repaintConfirm.invoke()
+        box.addView(HorizontalScrollView(this).apply { addView(confirmRow) })
+        box.addView(confirmHint)
 
         // ---- 시간 알람 ----
         box.addView(TextView(this).apply {
@@ -1365,6 +1520,7 @@ class OverlayService : Service() {
                 m.alarmMode = origAlarmMode
                 m.alarmHour = origAlarmHour; m.alarmMinute = origAlarmMinute
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
+                m.confirmMode = origConfirmMode; m.confirmedAt = origConfirmedAt
                 refreshMemoView(m)
                 refreshVisibility()
             }
@@ -1393,6 +1549,8 @@ class OverlayService : Service() {
         if (VoiceMemo.exists(this, m.voice)) mark.append("🎙 ")
         // 아직 안 뜬 예약 메모에만 붙인다. 뜨고 나면 표시가 사라져 깔끔해진다.
         if (m.waitingForAlarm()) mark.append("⏰ ")
+        // 확인을 기다리는 중이면 눌러 달라고, 끝났으면 언제 했는지 보여 준다
+        if (m.awaitingConfirm()) mark.append("👆 ") else mark.append(m.confirmMark())
         return mark.toString() + m.text
     }
 

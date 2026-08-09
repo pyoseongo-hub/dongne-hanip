@@ -44,7 +44,26 @@ data class Memo(
     /** 매일 반복할지. [ALARM_SHOW] 는 성격상 한 번뿐이라 이 값을 안 본다. */
     var alarmDaily: Boolean = true,
     /** [ALARM_SHOW] 가 이미 떴는지. 뜨기 전에는 화면에서 숨긴다. */
-    var alarmShown: Boolean = false
+    var alarmShown: Boolean = false,
+
+    /**
+     * ✅ **확인 메모.**
+     *
+     * 사용자가 잡아 준 이 앱의 정체(2026-08-09)에서 나온 기능이다 —
+     * *"가스불 켰는지 에어컨 껐는지… 현대인의 습관적 건망증."*
+     *
+     * 📌 **가스불은 '알려 줄 일'이 아니라 '확인해 준 일'이다.**
+     * 앱이 시키는 게 아니라 **내가 남긴 표시를 내가 보는 것**이다.
+     *
+     * [CONFIRM_OFF] 안 씀 · [CONFIRM_ONCE] 한 번 · [CONFIRM_DAILY] 매일 아침 다시 물음.
+     */
+    var confirmMode: Int = CONFIRM_OFF,
+
+    /** 확인을 누른 시각(밀리초). 0이면 아직 안 눌렀다. */
+    var confirmedAt: Long = 0L,
+
+    /** 안 보이게 되는 걸 막으려고 자리를 옮긴 횟수. 짝수/홀수로 방향을 정한다. */
+    var driftStep: Int = 0
 ) {
     var view: TextView? = null
 
@@ -57,6 +76,43 @@ data class Memo(
         const val ALARM_OFF = 0
         const val ALARM_SHOW = 1    // 그때 띄우기 (그전에는 숨어 있다)
         const val ALARM_SOUND = 2   // 계속 띄우고, 그 시각에 소리
+
+        const val CONFIRM_OFF = 0
+        const val CONFIRM_ONCE = 1    // 한 번 누르면 끝
+        const val CONFIRM_DAILY = 2   // 날이 바뀌면 다시 물어본다 (약·가스불)
+    }
+
+    /**
+     * 지금 **확인을 기다리는 중**인가.
+     *
+     * 기다리는 동안 이 메모는 —
+     * · 터치를 **받는** 창이 된다 (눌러야 확인이 되니까)
+     * · 또렷하게 보이고 **깜박인다**
+     * · 오래 두면 **자리를 조금씩 옮긴다** — 사람 눈은 안 움직이는 것을 지워 버린다
+     */
+    fun awaitingConfirm(now: Long = System.currentTimeMillis()): Boolean = when (confirmMode) {
+        CONFIRM_OFF -> false
+        CONFIRM_ONCE -> confirmedAt == 0L
+        // 매일: 마지막으로 확인한 날이 오늘이 아니면 다시 기다린다
+        else -> !sameDay(confirmedAt, now)
+    }
+
+    private fun sameDay(a: Long, b: Long): Boolean {
+        if (a == 0L) return false
+        val ca = java.util.Calendar.getInstance().apply { timeInMillis = a }
+        val cb = java.util.Calendar.getInstance().apply { timeInMillis = b }
+        return ca.get(java.util.Calendar.YEAR) == cb.get(java.util.Calendar.YEAR) &&
+                ca.get(java.util.Calendar.DAY_OF_YEAR) == cb.get(java.util.Calendar.DAY_OF_YEAR)
+    }
+
+    /** 확인이 끝난 메모 앞에 붙는 표시. 예: `✓ 08:12` */
+    fun confirmMark(): String {
+        if (confirmMode == CONFIRM_OFF || confirmedAt == 0L || awaitingConfirm()) return ""
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = confirmedAt }
+        return String.format(
+            java.util.Locale.US, "✓ %02d:%02d  ",
+            c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)
+        )
     }
 
     /** 아직 뜰 때가 안 된 예약 메모인가. 활성화 모드에서는 숨긴다. */
@@ -110,7 +166,10 @@ object MemoStore {
                         o.optInt("alarmHour", 8),
                         o.optInt("alarmMinute", 0),
                         o.optBoolean("alarmDaily", true),
-                        o.optBoolean("alarmShown", false)
+                        o.optBoolean("alarmShown", false),
+                        o.optInt("confirmMode", Memo.CONFIRM_OFF),
+                        o.optLong("confirmedAt", 0L),
+                        o.optInt("driftStep", 0)
                     )
                 )
             }
@@ -137,6 +196,11 @@ object MemoStore {
                     put("alarmDaily", it.alarmDaily)
                     put("alarmShown", it.alarmShown)
                 }
+                if (it.confirmMode != Memo.CONFIRM_OFF) {
+                    put("confirmMode", it.confirmMode)
+                    put("confirmedAt", it.confirmedAt)
+                    put("driftStep", it.driftStep)
+                }
                 it.voice?.let { v -> put("voice", v) }
             })
         }
@@ -157,7 +221,7 @@ object MemoStore {
             // 아직 뜰 때가 안 된 예약 메모는 알림·위젯에도 나오면 안 된다.
             // 화면에서만 숨기고 여기서 새어 나가면 '그때 띄우기'가 아니게 된다.
             if (m.waitingForAlarm()) return@mapNotNull null
-            val body = m.text.trim()
+            val body = m.confirmMark() + m.text.trim()
             val mark = if (VoiceMemo.exists(ctx, m.voice)) "🎙 " else ""
             // 글 없이 녹음만 붙은 메모도 있으니 둘 다 비었을 때만 뺀다
             if (body.isEmpty() && mark.isEmpty()) null else mark + body
