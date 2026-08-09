@@ -31,8 +31,6 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.animation.AlphaAnimation
-import android.view.animation.Animation
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -655,6 +653,7 @@ class OverlayService : Service() {
     }
 
     private fun clearPassViews() {
+        stopBlink()   // 걷어낸 뷰를 계속 붙들고 있으면 샌다
         // ⚠️ removeView 가 아니라 removeViewImmediate.
         //    removeView 는 다음 프레임에 처리된다 — 모드를 빨리 여러 번 바꾸면
         //    걷힌 줄 알았던 창들이 **쌓인다.** 사용자가 느낀 "밀리는 느낌"이 이것이다.
@@ -702,17 +701,42 @@ class OverlayService : Service() {
     /**
      * 깜박임. **소리 없이 눈으로만 말하는** 것이 이 앱이 알람 앱과 갈리는 지점이다.
      *
-     * ⚠️ 창 알파가 아니라 **뷰 알파**를 흔든다. 창을 흔들면 매번 WindowManager 를
-     *    거쳐야 해서 비싸다. 뷰 애니메이션은 화면 그리는 쪽에서 알아서 돈다.
-     * ⚠️ 너무 빠르면 거슬린다 — 1.1초에 한 번, 0.35 까지만 흐려진다.
+     * 🚨 **처음엔 AlphaAnimation 을 썼는데 안 깜박였다** (2026-08-09 사용자: "깜박임 확인 안 됨").
+     *    원인이 둘이었고 **둘 다 눈에 안 보이는 종류**다 —
+     *    ① `startAnimation` 을 **창에 붙이기 전에** 불렀다. 안 붙은 뷰는 그릴 일이 없으니
+     *       애니메이션이 시작되지 않는다
+     *    ② 개발자 옵션이나 접근성에서 **애니메이션을 꺼 둔 폰**에서는 지속시간이 0이 된다.
+     *       '배터리 절약'을 켜면 저절로 그렇게 되기도 한다
+     *
+     * 그래서 **애니메이션을 아예 안 쓴다.** 0.7초마다 알파를 손으로 바꾼다.
+     * 폰 설정에 휘둘리지 않고, 창을 건드리지 않아 비용도 거의 없다.
      */
-    private fun startBlink(v: View) {
-        val a = AlphaAnimation(1f, 0.35f).apply {
-            duration = 1100
-            repeatMode = Animation.REVERSE
-            repeatCount = Animation.INFINITE
+    private val blinkHandler = Handler(Looper.getMainLooper())
+    private val blinkViews = mutableListOf<View>()
+    private var blinkDim = false
+
+    private val blinkTick = object : Runnable {
+        override fun run() {
+            if (blinkViews.isEmpty()) return
+            blinkDim = !blinkDim
+            blinkViews.forEach { it.alpha = if (blinkDim) 0.35f else 1f }
+            blinkHandler.postDelayed(this, 700)
         }
-        v.startAnimation(a)
+    }
+
+    private fun startBlink(v: View) {
+        blinkViews.add(v)
+        // 여럿이어도 시계는 하나만 돈다
+        if (blinkViews.size == 1) {
+            blinkDim = false
+            blinkHandler.postDelayed(blinkTick, 700)
+        }
+    }
+
+    private fun stopBlink() {
+        blinkHandler.removeCallbacks(blinkTick)
+        blinkViews.clear()
+        blinkDim = false
     }
 
     /** 눌렀다 = 확인했다. 시각을 찍고 조용해진다. */
@@ -775,11 +799,10 @@ class OverlayService : Service() {
                 y = m.y + driftOffset(m)
                 alpha = if (waiting) 1f else PASS_ALPHA
             }
-            if (waiting) {
-                startBlink(tv)
-                tv.setOnClickListener { confirmMemo(m) }
-            }
-            runCatching { wm.addView(tv, p); passViews.add(tv) }
+            if (waiting) tv.setOnClickListener { confirmMemo(m) }
+            val added = runCatching { wm.addView(tv, p); passViews.add(tv) }.isSuccess
+            // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
+            if (added && waiting) startBlink(tv)
         }
         // 메모 창들도 방금 붙었으니 원보다 위다. 통과 창이라 터치를 막지는 않지만,
         // 메모가 원과 겹치면 원이 가려져 보인다 — 원은 늘 맨 위에 보여야 한다.
@@ -1780,6 +1803,18 @@ class OverlayService : Service() {
             m.view?.visibility = if (waiting && !editMode) View.GONE else View.VISIBLE
             m.view?.alpha = if (waiting) 0.45f else 1f
         }
+        /*
+         * 편집 모드에서도 깜박여 준다.
+         *
+         * 안 그러면 '확인 받기'를 켠 사람이 **아무 일도 안 일어나는 걸 본다.**
+         * 활성화 모드로 넘어가야 비로소 깜박이는데, 그걸 아는 사람이 없다 —
+         * 2026-08-09 "깜박임 확인 안 됨"의 절반은 아마 이것이었다.
+         * 켠 자리에서 바로 보여야 "됐구나"를 안다.
+         */
+        if (editMode) {
+            stopBlink()
+            memos.forEach { m -> if (m.awaitingConfirm()) m.view?.let { startBlink(it) } }
+        }
     }
 
     /**
@@ -1861,6 +1896,7 @@ class OverlayService : Service() {
         MemoStore.onExternalChange = null
         refreshNotification = null
         watchdogHandler.removeCallbacks(watchdog)
+        stopBlink()
         stopVoice()
         cancelAlarms()
         if (isRunning) {
