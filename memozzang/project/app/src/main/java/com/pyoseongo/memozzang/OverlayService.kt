@@ -44,6 +44,8 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.util.Calendar
 import kotlin.math.abs
 
@@ -839,7 +841,7 @@ class OverlayService : Service() {
             if (waiting) tv.setOnClickListener { confirmMemo(m) }
             val added = runCatching { wm.addView(tv, p); passViews.add(tv) }.isSuccess
             // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
-            if (added && waiting) startBlink(tv)
+            if (added && waiting && m.confirmBlink) startBlink(tv)
         }
         // 메모 창들도 방금 붙었으니 원보다 위다. 통과 창이라 터치를 막지는 않지만,
         // 메모가 원과 겹치면 원이 가려져 보인다 — 원은 늘 맨 위에 보여야 한다.
@@ -896,9 +898,33 @@ class OverlayService : Service() {
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
             Gravity.BOTTOM
-        )
+        ).apply {
+            // 일단 넉넉히 띄워 둔다. 아래에서 실제 내비게이션 바 높이로 다시 맞춘다.
+            bottomMargin = dp(24)
+        }
         memoLayer.addView(bar, lp)
         editBar = bar
+
+        /*
+         * 🚨 **'+ 새 메모' 가 화면 맨 아래에 붙어 안 보이던 문제** (2026-08-09 사용자:
+         * "위로 배치, 안 보임").
+         *
+         * 이 줄은 전체 화면 레이어의 맨 아래(Gravity.BOTTOM)에 놓인다. 그런데 그 자리는
+         * **내비게이션 바·제스처 바가 차지하는 곳**이다. 홈 화면의 검색창과도 겹친다.
+         * 눈에 반쯤 가리고, 눌러도 아래 시스템 UI 가 먼저 먹는다.
+         *
+         * ⚠️ 고정값(dp(48) 같은 것)으로 때우지 않는다 — 폰마다 다르고,
+         *    제스처 모드냐 3버튼이냐에 따라서도 다르다. **시스템이 알려 주는 값**을 쓴다.
+         */
+        ViewCompat.setOnApplyWindowInsetsListener(memoLayer) { _, insets ->
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            (bar.layoutParams as? FrameLayout.LayoutParams)?.let {
+                it.bottomMargin = bottom + dp(16)
+                bar.layoutParams = it
+            }
+            insets
+        }
+        runCatching { ViewCompat.requestApplyInsets(memoLayer) }
     }
 
     private fun hideEditBar() {
@@ -978,6 +1004,7 @@ class OverlayService : Service() {
         val origAlarmShown = m.alarmShown
         val origConfirmMode = m.confirmMode
         val origConfirmedAt = m.confirmedAt
+        val origConfirmBlink = m.confirmBlink
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1087,8 +1114,34 @@ class OverlayService : Service() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = dp(8) })
         }
-        repaintConfirm.invoke()
+        // 깜박일지 고르는 칩. '안 씀'일 때는 볼 이유가 없어 같이 숨는다.
+        val blinkChip = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(15), dp(9), dp(15), dp(9))
+        }
+        fun paintBlink() {
+            blinkChip.text = Lang.s(this@OverlayService, "confirm_blink") +
+                "  " + Lang.s(this@OverlayService, if (m.confirmBlink) "on" else "off")
+            blinkChip.background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor(if (m.confirmBlink) "#FFCB4D" else "#2A2E36"))
+            }
+            blinkChip.setTextColor(Color.parseColor(if (m.confirmBlink) "#111111" else "#CCCCCC"))
+            blinkChip.visibility =
+                if (m.confirmMode == Memo.CONFIRM_OFF) View.GONE else View.VISIBLE
+        }
+        blinkChip.setOnClickListener { m.confirmBlink = !m.confirmBlink; paintBlink() }
+
+        // 칩들의 손잡이(setOnClickListener)는 그대로 두고, **다시 그리는 일만 덧붙인다.**
+        // 손잡이를 다시 달면 위에 써 둔 플러스 검사가 두 벌이 되어 나중에 한쪽만 고치게 된다.
+        val basePaint = repaintConfirm
+        repaintConfirm = { basePaint?.invoke(); paintBlink() }
+        repaintConfirm?.invoke()
         box.addView(HorizontalScrollView(this).apply { addView(confirmRow) })
+        box.addView(blinkChip, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
         box.addView(confirmHint)
 
         // ---- 시간 알람 ----
@@ -1611,6 +1664,7 @@ class OverlayService : Service() {
                 m.alarmHour = origAlarmHour; m.alarmMinute = origAlarmMinute
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
                 m.confirmMode = origConfirmMode; m.confirmedAt = origConfirmedAt
+                m.confirmBlink = origConfirmBlink
                 refreshMemoView(m)
                 refreshVisibility()
             }
@@ -1869,7 +1923,9 @@ class OverlayService : Service() {
          */
         if (editMode) {
             stopBlink()
-            memos.forEach { m -> if (m.awaitingConfirm()) m.view?.let { startBlink(it) } }
+            memos.forEach { m ->
+                if (m.awaitingConfirm() && m.confirmBlink) m.view?.let { startBlink(it) }
+            }
         }
     }
 

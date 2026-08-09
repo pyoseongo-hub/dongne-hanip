@@ -451,6 +451,12 @@ object Lang {
             PT to "Todo dia", VI to "Mỗi ngày", TH to "ทุกวัน", ID to "Setiap hari",
             HI to "हर दिन", AR to "كل يوم"
         ),
+        "confirm_blink" to mapOf(
+            KO to "깜박임", EN to "Blink", JA to "点滅", ZH to "闪烁",
+            ES to "Parpadeo", FR to "Clignotement", DE to "Blinken", RU to "Мигание",
+            PT to "Piscar", VI to "Nhấp nháy", TH to "กะพริบ", ID to "Berkedip",
+            HI to "झपकना", AR to "وميض"
+        ),
         "confirm_hint" to mapOf(
             KO to "확인할 때까지 깜박이며 자리를 옮깁니다. 누르면 시각이 남습니다",
             EN to "It blinks and shifts until you tap it. Tapping stamps the time",

@@ -63,7 +63,16 @@ data class Memo(
     var confirmedAt: Long = 0L,
 
     /** 안 보이게 되는 걸 막으려고 자리를 옮긴 횟수. 짝수/홀수로 방향을 정한다. */
-    var driftStep: Int = 0
+    var driftStep: Int = 0,
+
+    /**
+     * 확인을 기다리는 동안 **깜박일지**. (사용자 요청 2026-08-09: "깜박임도 선택하게")
+     *
+     * 켜 두는 것이 기본이다 — 안 깜박이면 눈에 안 들어와 이 기능의 뜻이 절반 사라진다.
+     * 다만 회의·영화처럼 **가만히 있어야 할 자리**도 있고, 깜박임을 싫어하는 사람도 있다.
+     * 꺼도 **또렷하게(1.0) 보이고 자리는 계속 옮긴다** — 알림 수단이 아주 없어지지는 않는다.
+     */
+    var confirmBlink: Boolean = true
 ) {
     var view: TextView? = null
 
@@ -203,7 +212,8 @@ object MemoStore {
                         o.optBoolean("alarmShown", false),
                         o.optInt("confirmMode", Memo.CONFIRM_OFF),
                         o.optLong("confirmedAt", 0L),
-                        o.optInt("driftStep", 0)
+                        o.optInt("driftStep", 0),
+                        o.optBoolean("confirmBlink", true)
                     )
                 )
             }
@@ -234,6 +244,7 @@ object MemoStore {
                     put("confirmMode", it.confirmMode)
                     put("confirmedAt", it.confirmedAt)
                     put("driftStep", it.driftStep)
+                    put("confirmBlink", it.confirmBlink)
                 }
                 it.voice?.let { v -> put("voice", v) }
             })
