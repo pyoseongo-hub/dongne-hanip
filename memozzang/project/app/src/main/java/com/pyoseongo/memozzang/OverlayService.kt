@@ -608,10 +608,38 @@ class OverlayService : Service() {
      */
     private var layerAttached = false
 
+    /**
+     * 편집 레이어가 화면에서 실제로 시작하는 자리.
+     *
+     * 🚨 **두 모드에서 메모 위치가 어긋나던 원인이다** (2026-08-09 사용자:
+     * "붉은 버튼 텍스트 위치, 초록 버튼 텍스트 위치 달라").
+     *
+     * · 편집 모드: 메모는 전체 화면 레이어 **안의 자식**이다 → 좌표가 레이어 기준
+     * · 활성화 모드: 메모마다 **제 창**이다 → 좌표가 화면 기준
+     *
+     * 둘이 같을 거라고 믿었는데 아니었다. `MATCH_PARENT` 창이 상태표시줄만큼
+     * 밀려 있어서, 편집 모드에서 놓은 자리보다 활성화 모드에서 **그만큼 위**로 떴다.
+     * 사진에서 **원은 그대로인데 메모만 내려간 것**이 그 증거였다.
+     *
+     * ⚠️ 플래그로 맞추려 들지 않는다 — 안드로이드 버전·제조사마다 다르다.
+     *    **실제로 재서** 그 값을 쓴다. 둘이 원래 같은 폰이라면 0이 나와 아무 일도 안 생긴다.
+     */
+    private var layerOffsetX = 0
+    private var layerOffsetY = 0
+
+    private fun measureLayerOffset() {
+        val loc = IntArray(2)
+        runCatching { memoLayer.getLocationOnScreen(loc) }
+        // 레이어가 아직 안 그려졌으면 (0,0) 이 나온다 — 그때는 예전 값을 지킨다
+        if (loc[0] != 0 || loc[1] != 0) { layerOffsetX = loc[0]; layerOffsetY = loc[1] }
+    }
+
     private fun attachEditLayer() {
         if (layerAttached) return
         if (runCatching { wm.addView(memoLayer, editLayerParams()) }.isSuccess) {
             layerAttached = true
+            // 붙자마자는 아직 자리가 안 잡혀 있다. 한 프레임 뒤에 잰다.
+            memoLayer.post { measureLayerOffset() }
             // 🚨 방금 붙인 전체 화면 창이 **원 위에 올라앉았다.** 원을 다시 맨 위로.
             //    이걸 빼면 두 번째 편집 모드부터 원을 누를 수 없다 (= 먹통).
             bringControlToFront()
@@ -757,7 +785,9 @@ class OverlayService : Service() {
     private var lastAwaitingKey = ""
 
     private fun refreshConfirmState() {
-        val key = memos.joinToString(",") { if (it.awaitingConfirm()) "1" else "0" }
+        val key = memos.joinToString(",") {
+            (if (it.awaitingConfirm()) "1" else "0") + (if (it.showOnScreen()) "v" else "h")
+        }
         if (key == lastAwaitingKey) return
         lastAwaitingKey = key
         if (!editMode) rebuildPassViews()
@@ -769,8 +799,13 @@ class OverlayService : Service() {
         if (editMode || !isRunning) return
         memos.forEach { m ->
             if (m.waitingForAlarm()) return@forEach   // 아직 뜰 때가 안 됐다
+            if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
             val tv = TextView(this).apply {
-                setPadding(dp(10), dp(8), dp(10), dp(8))
+                // ⚠️ 테두리(그림자)는 글자 밖으로 번진다. 창이 글자 크기에 딱 맞으면
+                //    **번진 부분이 잘려 글자가 반쯤 지워진 것처럼 보인다.**
+                //    (2026-08-09 사용자: "텍스트 절반") 테두리만큼 여백을 더 준다.
+                val pad = m.outline
+                setPadding(dp(10) + pad, dp(8) + pad, dp(10) + pad, dp(8) + pad)
             }
             applyLook(tv, m)
             /*
@@ -795,8 +830,9 @@ class OverlayService : Service() {
             ).apply {
                 // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다
                 gravity = Gravity.TOP or Gravity.START
-                x = m.x
-                y = m.y + driftOffset(m)
+                // 편집 모드에서 놓은 자리와 정확히 같은 곳에 뜨게 한다 (measureLayerOffset 참고)
+                x = layerOffsetX + m.x
+                y = layerOffsetY + m.y + driftOffset(m)
                 alpha = if (waiting) 1f else PASS_ALPHA
             }
             if (waiting) tv.setOnClickListener { confirmMemo(m) }
@@ -871,7 +907,9 @@ class OverlayService : Service() {
 
     private fun attachMemoView(m: Memo) {
         val tv = TextView(this).apply {
-            setPadding(dp(10), dp(8), dp(10), dp(8))
+            // ⚠️ 활성화 모드 창과 **같은 여백**이어야 두 모드에서 같은 자리에 보인다
+            val pad = m.outline
+            setPadding(dp(10) + pad, dp(8) + pad, dp(10) + pad, dp(8) + pad)
         }
         applyLook(tv, m)
         m.view = tv
@@ -1801,8 +1839,10 @@ class OverlayService : Service() {
     private fun refreshVisibility() {
         memos.forEach { m ->
             val waiting = m.waitingForAlarm()
-            m.view?.visibility = if (waiting && !editMode) View.GONE else View.VISIBLE
-            m.view?.alpha = if (waiting) 0.45f else 1f
+            // 확인이 끝나고 시간이 지난 메모도 함께 숨긴다 (사용자: "확인창도 지우거나 사라지게")
+            val hide = waiting || !m.showOnScreen()
+            m.view?.visibility = if (hide && !editMode) View.GONE else View.VISIBLE
+            m.view?.alpha = if (hide) 0.45f else 1f
         }
         /*
          * 편집 모드에서도 깜박여 준다.

@@ -80,6 +80,9 @@ data class Memo(
         const val CONFIRM_OFF = 0
         const val CONFIRM_ONCE = 1    // 한 번 누르면 끝
         const val CONFIRM_DAILY = 2   // 날이 바뀌면 다시 물어본다 (약·가스불)
+
+        /** 확인한 뒤 `✓` 표시를 화면에 남겨 두는 시간. 한 시간. */
+        const val CONFIRM_KEEP_MS = 60 * 60 * 1000L
     }
 
     /**
@@ -103,6 +106,24 @@ data class Memo(
         val cb = java.util.Calendar.getInstance().apply { timeInMillis = b }
         return ca.get(java.util.Calendar.YEAR) == cb.get(java.util.Calendar.YEAR) &&
                 ca.get(java.util.Calendar.DAY_OF_YEAR) == cb.get(java.util.Calendar.DAY_OF_YEAR)
+    }
+
+    /**
+     * 지금 화면에 보여 줄 메모인가.
+     *
+     * 사용자 지시(2026-08-09): **"확인창도 지우거나 사라지게."**
+     * 확인이 끝났는데 `✓ 07:02 확인함` 이 하루 종일 남아 있으면 화면이 지저분해진다.
+     * 그렇다고 누르자마자 없애면 **"내가 껐던가?"** 를 확인할 수가 없다 —
+     * 가스불이라면 **언제 껐는지가 이 기능의 전부**다.
+     *
+     * 그래서 **확인 뒤 한 시간만 ✓ 표시로 남기고 사라진다.**
+     * 집을 나서고 불안해지는 건 대개 그 안이다. 그 뒤로는 화면이 깨끗해진다.
+     * ⚠️ 편집 모드에서는 안 숨긴다 — 안 보이면 고칠 수도 지울 수도 없다.
+     */
+    fun showOnScreen(now: Long = System.currentTimeMillis()): Boolean {
+        if (confirmMode == CONFIRM_OFF) return true
+        if (awaitingConfirm(now)) return true
+        return now - confirmedAt < CONFIRM_KEEP_MS
     }
 
     /**
@@ -234,6 +255,7 @@ object MemoStore {
             // 아직 뜰 때가 안 된 예약 메모는 알림·위젯에도 나오면 안 된다.
             // 화면에서만 숨기고 여기서 새어 나가면 '그때 띄우기'가 아니게 된다.
             if (m.waitingForAlarm()) return@mapNotNull null
+            if (!m.showOnScreen()) return@mapNotNull null
             // 알림·위젯은 한 줄이라 줄바꿈 대신 가운뎃점으로 잇는다
             val body = m.text.trim() +
                 m.confirmSuffix(Lang.s(ctx, "confirm_done"), "  ·  ")
