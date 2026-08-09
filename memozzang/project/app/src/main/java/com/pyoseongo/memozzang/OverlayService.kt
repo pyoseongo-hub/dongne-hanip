@@ -1604,9 +1604,10 @@ class OverlayService : Service() {
         // ⚠️ 확인 대기에 👆 를 붙였다가 뺐다 (2026-08-09 사용자: "이모티 손가락 빼. 촌스러").
         //    맞는 말이다 — **깜박임과 자리 옮김만으로 이미 충분히 눈에 띈다.**
         //    거기에 이모지까지 얹으면 군더더기고, 메모가 싸구려로 보인다.
-        //    확인이 끝난 뒤의 ✓ 시각은 남긴다. 그건 꾸밈이 아니라 **정보**다.
-        if (!m.awaitingConfirm()) mark.append(m.confirmMark())
-        return mark.toString() + m.text
+        // ⚠️ 확인 표시는 **글 뒤 한 줄로** 간다 ([Memo.confirmSuffix] 주석 참고).
+        //    앞에 붙였더니 약속 시각처럼 읽혔다.
+        return mark.toString() + m.text +
+            m.confirmSuffix(Lang.s(this, "confirm_done"))
     }
 
     // ---------- 음성 메모 ----------

@@ -467,6 +467,12 @@ object Lang {
             HI to "दबाने तक झपकता और खिसकता रहेगा। दबाने पर समय दर्ज होगा",
             AR to "يومض ويتحرك حتى تضغط عليه. الضغط يسجّل الوقت"
         ),
+        "confirm_done" to mapOf(
+            KO to "확인함", EN to "done", JA to "確認済み", ZH to "已确认",
+            ES to "hecho", FR to "fait", DE to "erledigt", RU to "готово",
+            PT to "feito", VI to "đã xong", TH to "เสร็จแล้ว", ID to "selesai",
+            HI to "हो गया", AR to "تم"
+        ),
         "confirmed" to mapOf(
             KO to "확인했습니다", EN to "Confirmed", JA to "確認しました", ZH to "已确认",
             ES to "Confirmado", FR to "Confirmé", DE to "Bestätigt", RU to "Подтверждено",

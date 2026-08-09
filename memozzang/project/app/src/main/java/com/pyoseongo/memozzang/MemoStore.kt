@@ -105,13 +105,26 @@ data class Memo(
                 ca.get(java.util.Calendar.DAY_OF_YEAR) == cb.get(java.util.Calendar.DAY_OF_YEAR)
     }
 
-    /** 확인이 끝난 메모 앞에 붙는 표시. 예: `✓ 08:12` */
-    fun confirmMark(): String {
+    /**
+     * 확인이 끝난 메모에 **뒤에** 붙는 한 줄. 예: `✓ 07:02 확인함`
+     *
+     * 🚨 **처음엔 글 앞에 `✓ 07:02` 만 붙였다가 고쳤다** (2026-08-09).
+     *    사용자가 자기 화면을 보고 **"이 앞의 시간은 뭐지?"** 라고 물었다.
+     *    만든 사람도 못 알아보는 표시는 남들은 더 못 알아본다.
+     *    · 앞에 붙으니 `✓ 07:02 약국 들리기` 가 되어 **약속 시각처럼 읽혔다**
+     *    · 숫자만 있으니 그게 '확인한 시각'인지 알 길이 없었다
+     *    → **줄을 나누고 '확인함'이라는 말을 붙인다.** 시각은 남긴다 —
+     *      가스불이라면 **언제 껐는지가 이 기능의 전부**이기 때문이다.
+     *
+     * @param doneWord 화면에 쓸 '확인함' (언어마다 다르므로 밖에서 넣어 준다)
+     * @param sep 줄바꿈(화면) 또는 가운뎃점(알림·위젯처럼 한 줄만 되는 곳)
+     */
+    fun confirmSuffix(doneWord: String, sep: String = "\n"): String {
         if (confirmMode == CONFIRM_OFF || confirmedAt == 0L || awaitingConfirm()) return ""
         val c = java.util.Calendar.getInstance().apply { timeInMillis = confirmedAt }
         return String.format(
-            java.util.Locale.US, "✓ %02d:%02d  ",
-            c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)
+            java.util.Locale.US, "%s✓ %02d:%02d %s", sep,
+            c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE), doneWord
         )
     }
 
@@ -221,7 +234,9 @@ object MemoStore {
             // 아직 뜰 때가 안 된 예약 메모는 알림·위젯에도 나오면 안 된다.
             // 화면에서만 숨기고 여기서 새어 나가면 '그때 띄우기'가 아니게 된다.
             if (m.waitingForAlarm()) return@mapNotNull null
-            val body = m.confirmMark() + m.text.trim()
+            // 알림·위젯은 한 줄이라 줄바꿈 대신 가운뎃점으로 잇는다
+            val body = m.text.trim() +
+                m.confirmSuffix(Lang.s(ctx, "confirm_done"), "  ·  ")
             val mark = if (VoiceMemo.exists(ctx, m.voice)) "🎙 " else ""
             // 글 없이 녹음만 붙은 메모도 있으니 둘 다 비었을 때만 뺀다
             if (body.isEmpty() && mark.isEmpty()) null else mark + body
