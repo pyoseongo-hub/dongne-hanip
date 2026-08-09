@@ -406,6 +406,23 @@ object Lang {
             HI to "परीक्षण सूचना भेजने के लिए दबाएं",
             AR to "اضغط لإرسال إشعار تجريبي"
         ),
+        // 💳 플러스 (아직 잠그지 않았다 — Plus.OPEN_TO_ALL 참고)
+        "plus_only" to mapOf(
+            KO to "메모짱 플러스에서 쓸 수 있어요",
+            EN to "Available in MemoZzang Plus",
+            JA to "メモちゃんプラスで使えます",
+            ZH to "便签酱 Plus 可用",
+            ES to "Disponible en MemoZzang Plus",
+            FR to "Disponible dans MemoZzang Plus",
+            DE to "In MemoZzang Plus verfügbar",
+            RU to "Доступно в MemoZzang Plus",
+            PT to "Disponível no MemoZzang Plus",
+            VI to "Có trong MemoZzang Plus",
+            TH to "ใช้ได้ใน MemoZzang Plus",
+            ID to "Tersedia di MemoZzang Plus",
+            HI to "MemoZzang Plus में उपलब्ध",
+            AR to "متوفر في MemoZzang Plus"
+        ),
         // ✅ 확인 메모
         "confirm" to mapOf(
             KO to "확인 받기 (가스불·문단속처럼)", EN to "Ask me to confirm",

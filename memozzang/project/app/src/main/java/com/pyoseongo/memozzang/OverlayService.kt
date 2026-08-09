@@ -179,6 +179,16 @@ class OverlayService : Service() {
      * 그래서 **정말 바뀌었는지 확인하고**, 그대로면 눈에 띄게 다른 것으로 대신한다.
      * 조용히 실패하느니 비슷한 것이라도 보여 주는 편이 낫다.
      */
+    /**
+     * 프리셋이 정한 글꼴을 지금 쓸 수 있는가.
+     *
+     * ⚠️ **큰글씨 프리셋은 반드시 무료여야 한다** — 글씨를 키워야 하는 사람에게
+     *    돈을 받는 앱이 되면 안 된다. 그래서 프리셋은 그대로 적용하되
+     *    **글꼴만 '기본'으로 떨어뜨린다.** 크기·테두리·색은 살아 있다.
+     */
+    private fun presetFont(key: String): String =
+        if (Fonts.find(key).plus && !Plus.can(this, Plus.Feature.FONTS)) "sans-serif" else key
+
     private fun resolveTypeface(key: String): Typeface =
         Fonts.get(this, key) {
             // 글꼴이 뒤늦게 도착했다. 지금 화면에 있는 것들을 그 글꼴로 다시 그린다.
@@ -993,6 +1003,17 @@ class OverlayService : Service() {
                 tag = mode
                 setPadding(dp(15), dp(9), dp(15), dp(9))
                 setOnClickListener {
+                    // 🔒 확인 메모는 플러스. 끄는 것(OFF)은 언제나 되어야 한다 —
+                    //    산 적 없는 사람이 켜 놓은 걸 못 끄면 갇힌다.
+                    if (mode != Memo.CONFIRM_OFF &&
+                        !Plus.can(this@OverlayService, Plus.Feature.CONFIRM)
+                    ) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
                     m.confirmMode = mode
                     // 켤 때는 '아직 확인 안 함'에서 시작해야 바로 눈에 띈다
                     if (mode != Memo.CONFIRM_OFF) { m.confirmedAt = 0L; m.driftStep = 0 }
@@ -1175,6 +1196,14 @@ class OverlayService : Service() {
                 typeface = resolveTypeface(key)   // 없는 글꼴이면 대체품이 그대로 보인다
                 setPadding(dp(18), dp(10), dp(18), dp(10))
                 setOnClickListener {
+                    // 🔒 플러스 글꼴. 지금은 Plus.OPEN_TO_ALL 이라 늘 통과한다.
+                    if (face.plus && !Plus.can(this@OverlayService, Plus.Feature.FONTS)) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
                     m.font = key
                     m.view?.typeface = resolveTypeface(key)
                     refreshFontSelection(key)
@@ -1448,7 +1477,7 @@ class OverlayService : Service() {
             m.textColor = Color.parseColor(p.color)
             m.outline = p.outline
             m.textSize = p.size
-            m.font = p.font
+            m.font = presetFont(p.font)   // 플러스 글꼴이면 '기본'으로 떨어진다
             m.bgAlpha = p.alpha
 
             // 조절 칸을 실제 값으로 되돌려 놓는다. 안 그러면 다음에 슬라이더를 건드리는 순간
