@@ -78,15 +78,13 @@ class OverlayService : Service() {
     /** 손가락이 이만큼 움직이면 '탭'이 아니라 '끌기'로 본다. 기기 설정을 따른다. */
     private val touchSlop: Int by lazy { ViewConfiguration.get(this).scaledTouchSlop }
 
-    // 폰트 옵션: 키, 실제 Typeface 패밀리명
-    private val fontOptions = listOf(
-        "sans-serif" to "sans-serif",
-        "serif" to "serif",
-        "monospace" to "monospace",
-        "casual" to "casual",
-        "condensed" to "sans-serif-condensed",
-        "black" to "sans-serif-black"
-    )
+    /**
+     * 글꼴 목록은 [Fonts] 가 들고 있다 — 구글 폰트에서 받아 오므로 **앱 용량이 안 늘어난다.**
+     *
+     * ⚠️ 옛 키(`serif`·`monospace`·`casual`·`condensed`·`black`)로 저장된 메모가 있을 수 있다.
+     *    [Fonts.find] 가 못 찾으면 '기본'으로 돌려주므로 깨지지는 않는다.
+     */
+    private val fontOptions get() = Fonts.faces
 
     /**
      * 메모 모양 한 벌.
@@ -108,11 +106,11 @@ class OverlayService : Service() {
 
     /** 큰글씨가 맨 앞이다 — 가장 도움이 절실한 사람이 먼저 만나야 한다. */
     private val presets = listOf(
-        Preset("preset_big",    "#FFFFFF", 14, 48f, "black",      130),
-        Preset("preset_hand",   "#FFD180",  7, 23f, "casual",       0),
-        Preset("preset_neon",   "#FFEB3B",  8, 26f, "black",        0),
+        Preset("preset_big",    "#FFFFFF", 14, 48f, "dohyeon",    130),
+        Preset("preset_hand",   "#FFD180",  7, 23f, "pen",         0),
+        Preset("preset_neon",   "#FFEB3B",  8, 26f, "blackhan",    0),
         Preset("preset_sharp",  "#FFFFFF", 12, 24f, "sans-serif",   0),
-        Preset("preset_pastel", "#FFB3C7",  7, 21f, "serif",        0)
+        Preset("preset_pastel", "#FFB3C7",  7, 21f, "gowun",       0)
     )
 
     /**
@@ -179,23 +177,12 @@ class OverlayService : Service() {
      * 그래서 **정말 바뀌었는지 확인하고**, 그대로면 눈에 띄게 다른 것으로 대신한다.
      * 조용히 실패하느니 비슷한 것이라도 보여 주는 편이 낫다.
      */
-    private fun resolveTypeface(key: String): Typeface {
-        val family = fontOptions.find { it.first == key }?.second ?: "sans-serif"
-        val tf = runCatching { Typeface.create(family, Typeface.NORMAL) }.getOrNull()
-            ?: Typeface.DEFAULT
-        // 기본 글꼴이 그대로 돌아왔다 = 이 폰에 그 글꼴이 없다는 뜻
-        if (family != "sans-serif" && tf == Typeface.DEFAULT) return fallbackTypeface(key)
-        return tf
-    }
-
-    /** 그 폰에 글꼴이 없을 때 대신 쓸 것. **눈에 띄게 달라야** 고른 보람이 있다. */
-    private fun fallbackTypeface(key: String): Typeface = when (key) {
-        // 손글씨가 없으면 기울인 명조가 그나마 '사람이 쓴 글씨'에 가깝다
-        "casual" -> Typeface.create(Typeface.SERIF, Typeface.ITALIC)
-        "black" -> Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD)
-        "condensed" -> Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
-        else -> Typeface.DEFAULT
-    }
+    private fun resolveTypeface(key: String): Typeface =
+        Fonts.get(this, key) {
+            // 글꼴이 뒤늦게 도착했다. 지금 화면에 있는 것들을 그 글꼴로 다시 그린다.
+            memos.forEach { m -> m.view?.typeface = Fonts.get(this, m.font) {} }
+            rebuildPassViews()
+        }
 
     /**
      * 활성화 모드에서 메모 창에 씌우는 투명도.
@@ -1021,9 +1008,13 @@ class OverlayService : Service() {
             }
         }
 
-        fontOptions.forEach { (key, family) ->
+        fontOptions.forEach { face ->
+            val key = face.key
             val btn = TextView(this).apply {
-                text = "Aa"
+                // "Aa" 만 있으면 뭐가 뭔지 모른다. 이름을 같이 보여 준다.
+                // 한국어가 아닐 때는 글꼴의 원래 이름을 보여 준다 — 번역할 수 없는 고유명사다.
+                text = "Aa " + if (Lang.get(this@OverlayService) == Lang.KO) face.label
+                               else (face.google ?: face.label)
                 textSize = 18f
                 tag = key
                 typeface = resolveTypeface(key)   // 없는 글꼴이면 대체품이 그대로 보인다
