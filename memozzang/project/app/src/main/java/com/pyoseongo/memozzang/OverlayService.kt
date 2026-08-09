@@ -27,6 +27,9 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
 import android.service.quicksettings.TileService
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -801,11 +804,9 @@ class OverlayService : Service() {
             if (m.waitingForAlarm()) return@forEach   // 아직 뜰 때가 안 됐다
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
             val tv = TextView(this).apply {
-                // ⚠️ 테두리(그림자)는 글자 밖으로 번진다. 창이 글자 크기에 딱 맞으면
-                //    **번진 부분이 잘려 글자가 반쯤 지워진 것처럼 보인다.**
-                //    (2026-08-09 사용자: "텍스트 절반") 테두리만큼 여백을 더 준다.
-                val pad = m.outline
-                setPadding(dp(10) + pad, dp(8) + pad, dp(10) + pad, dp(8) + pad)
+                // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
+                //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
+                setPadding(dp(10), dp(8), dp(10), dp(8))
             }
             applyLook(tv, m)
             /*
@@ -907,9 +908,8 @@ class OverlayService : Service() {
 
     private fun attachMemoView(m: Memo) {
         val tv = TextView(this).apply {
-            // ⚠️ 활성화 모드 창과 **같은 여백**이어야 두 모드에서 같은 자리에 보인다
-            val pad = m.outline
-            setPadding(dp(10) + pad, dp(8) + pad, dp(10) + pad, dp(8) + pad)
+            // ⚠️ 활성화 모드 창(rebuildPassViews)과 **같은 여백**이어야 같은 자리에 보인다
+            setPadding(dp(10), dp(8), dp(10), dp(8))
         }
         applyLook(tv, m)
         m.view = tv
@@ -1634,7 +1634,7 @@ class OverlayService : Service() {
     }
 
     /** 녹음·예약이 붙은 메모는 화면에서도 티가 나야 한다. */
-    private fun memoLabel(m: Memo): String {
+    private fun memoLabel(m: Memo): CharSequence {
         val mark = StringBuilder()
         if (VoiceMemo.exists(this, m.voice)) mark.append("🎙 ")
         // 아직 안 뜬 예약 메모에만 붙인다. 뜨고 나면 표시가 사라져 깔끔해진다.
@@ -1644,8 +1644,23 @@ class OverlayService : Service() {
         //    거기에 이모지까지 얹으면 군더더기고, 메모가 싸구려로 보인다.
         // ⚠️ 확인 표시는 **글 뒤 한 줄로** 간다 ([Memo.confirmSuffix] 주석 참고).
         //    앞에 붙였더니 약속 시각처럼 읽혔다.
-        return mark.toString() + m.text +
-            m.confirmSuffix(Lang.s(this, "confirm_done"))
+        val head = mark.toString() + m.text
+        val tail = m.confirmSuffix(Lang.s(this, "confirm_done"))
+        if (tail.isEmpty()) return head
+
+        /*
+         * ⚠️ **확인 줄만 글씨를 절반으로 줄인다** (2026-08-09 사용자: "시간 확인함 글씨가 크니 줄이라고").
+         *
+         * 메모 글씨를 48로 키워 놓은 사람에게 `✓ 07:02 확인함` 까지 48로 나오면
+         * **곁다리가 본문만큼 커진다.** 본문이 먼저 읽혀야 한다.
+         * 크기를 따로 정하지 않고 **본문의 절반**으로 두는 이유: 사용자가 본문 크기를
+         * 10에서 120까지 바꾸는데, 고정값을 쓰면 어느 한쪽에서 반드시 어색해진다.
+         */
+        return SpannableStringBuilder(head).apply {
+            val from = length
+            append(tail)
+            setSpan(RelativeSizeSpan(0.5f), from, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
     }
 
     // ---------- 음성 메모 ----------
