@@ -650,6 +650,43 @@ object Lang {
             TH to "เลือกสีเอง", ID to "Pilih warna sendiri",
             HI to "कोई भी रंग चुनें", AR to "اختر أي لون"
         ),
+        // 무지개 띠 + 밝기 (2026-08-10 사용자가 RGB 대신 '나' 안 선택)
+        "hue" to mapOf(
+            KO to "색", EN to "Color", JA to "色", ZH to "颜色",
+            ES to "Color", FR to "Couleur", DE to "Farbe", RU to "Цвет",
+            PT to "Cor", VI to "Màu", TH to "สี", ID to "Warna",
+            HI to "रंग", AR to "اللون"
+        ),
+        "brightness" to mapOf(
+            KO to "밝기", EN to "Brightness", JA to "明るさ", ZH to "亮度",
+            ES to "Brillo", FR to "Luminosité", DE to "Helligkeit", RU to "Яркость",
+            PT to "Brilho", VI to "Độ sáng", TH to "ความสว่าง", ID to "Kecerahan",
+            HI to "चमक", AR to "السطوع"
+        ),
+        // 알람 예고 깜박임 (2026-08-10 사용자: "알람 울리기 10분전 20분전 이런식")
+        "blink_before" to mapOf(
+            KO to "미리 깜박여 예고", EN to "Blink before it rings",
+            JA to "鳴る前に点滅で予告", ZH to "响铃前闪烁提醒",
+            ES to "Parpadear antes de sonar", FR to "Clignoter avant la sonnerie",
+            DE to "Vorher blinken", RU to "Мигать заранее",
+            PT to "Piscar antes de tocar", VI to "Nhấp nháy báo trước",
+            TH to "กะพริบเตือนล่วงหน้า", ID to "Berkedip sebelum berbunyi",
+            HI to "बजने से पहले झपकाएं", AR to "وميض قبل الرنين"
+        ),
+        "min_before" to mapOf(
+            KO to "%d분 전", EN to "%d min before", JA to "%d分前", ZH to "提前%d分钟",
+            ES to "%d min antes", FR to "%d min avant", DE to "%d Min. vorher",
+            RU to "за %d мин", PT to "%d min antes", VI to "trước %d phút",
+            TH to "ก่อน %d นาที", ID to "%d mnt sebelumnya",
+            HI to "%d मिनट पहले", AR to "قبل %d دقيقة"
+        ),
+        "hour_before" to mapOf(
+            KO to "1시간 전", EN to "1 hr before", JA to "1時間前", ZH to "提前1小时",
+            ES to "1 h antes", FR to "1 h avant", DE to "1 Std. vorher",
+            RU to "за 1 час", PT to "1 h antes", VI to "trước 1 giờ",
+            TH to "ก่อน 1 ชั่วโมง", ID to "1 jam sebelumnya",
+            HI to "1 घंटा पहले", AR to "قبل ساعة"
+        ),
         "outline" to mapOf(
             KO to "글자 테두리 (배경이 밝아도 보이게)",
             EN to "Text outline (readable on any background)",
@@ -700,21 +737,22 @@ object Lang {
             TH to "บันทึกเสียง", ID to "Catatan suara", HI to "वॉइस मेमो",
             AR to "مذكرة صوتية"
         ),
+        // 2026-08-10 사용자: "녹음 붙이기 짧게 '녹음'으로" — 빨간 원 아이콘이 뜻을 대신한다
         "voice_add" to mapOf(
-            KO to "🎙 녹음 붙이기", EN to "🎙 Add recording", JA to "🎙 録音を追加",
-            ZH to "🎙 添加录音", ES to "🎙 Añadir grabación", FR to "🎙 Ajouter un enregistrement",
-            DE to "🎙 Aufnahme hinzufügen", RU to "🎙 Добавить запись",
-            PT to "🎙 Adicionar gravação", VI to "🎙 Thêm bản ghi",
-            TH to "🎙 เพิ่มเสียงที่บันทึก", ID to "🎙 Tambah rekaman",
-            HI to "🎙 रिकॉर्डिंग जोड़ें", AR to "🎙 إضافة تسجيل"
+            KO to "녹음", EN to "Record", JA to "録音",
+            ZH to "录音", ES to "Grabar", FR to "Enregistrer",
+            DE to "Aufnehmen", RU to "Запись",
+            PT to "Gravar", VI to "Ghi âm",
+            TH to "บันทึกเสียง", ID to "Rekam",
+            HI to "रिकॉर्ड", AR to "تسجيل"
         ),
         "voice_again" to mapOf(
-            KO to "🎙 다시 녹음", EN to "🎙 Record again", JA to "🎙 録音し直す",
-            ZH to "🎙 重新录音", ES to "🎙 Grabar de nuevo", FR to "🎙 Réenregistrer",
-            DE to "🎙 Neu aufnehmen", RU to "🎙 Записать заново",
-            PT to "🎙 Gravar de novo", VI to "🎙 Ghi lại",
-            TH to "🎙 บันทึกใหม่", ID to "🎙 Rekam ulang",
-            HI to "🎙 फिर रिकॉर्ड करें", AR to "🎙 إعادة التسجيل"
+            KO to "다시 녹음", EN to "Record again", JA to "録音し直す",
+            ZH to "重新录音", ES to "Grabar de nuevo", FR to "Réenregistrer",
+            DE to "Neu aufnehmen", RU to "Записать заново",
+            PT to "Gravar de novo", VI to "Ghi lại",
+            TH to "บันทึกใหม่", ID to "Rekam ulang",
+            HI to "फिर रिकॉर्ड करें", AR to "إعادة التسجيل"
         ),
         "voice_play" to mapOf(
             KO to "▶ 재생", EN to "▶ Play", JA to "▶ 再生", ZH to "▶ 播放",

@@ -72,7 +72,17 @@ data class Memo(
      * 다만 회의·영화처럼 **가만히 있어야 할 자리**도 있고, 깜박임을 싫어하는 사람도 있다.
      * 꺼도 **또렷하게(1.0) 보이고 자리는 계속 옮긴다** — 알림 수단이 아주 없어지지는 않는다.
      */
-    var confirmBlink: Boolean = true
+    var confirmBlink: Boolean = true,
+
+    /**
+     * ⏰ **알람 예고 깜박임** — 알람이 울리기 몇 분 **전부터** 깜박여 미리 알린다.
+     * (2026-08-10 사용자: "깜박이는 알람 울리기 10분전 20분전 이런식")
+     *
+     * 0 = 안 씀. 10·20·30·60분 중 하나.
+     * '그때 띄우기' 메모는 이 시간만큼 **일찍 나타나서** 깜박인다 —
+     * 숨어 있는 채로 깜박일 수는 없기 때문이다. 10시 약속을 9시 50분부터 예고하는 그림이다.
+     */
+    var blinkBefore: Int = 0
 ) {
     var view: TextView? = null
 
@@ -213,7 +223,8 @@ object MemoStore {
                         o.optInt("confirmMode", Memo.CONFIRM_OFF),
                         o.optLong("confirmedAt", 0L),
                         o.optInt("driftStep", 0),
-                        o.optBoolean("confirmBlink", true)
+                        o.optBoolean("confirmBlink", true),
+                        o.optInt("blinkBefore", 0)
                     )
                 )
             }
@@ -239,6 +250,7 @@ object MemoStore {
                     put("alarmMinute", it.alarmMinute)
                     put("alarmDaily", it.alarmDaily)
                     put("alarmShown", it.alarmShown)
+                    put("blinkBefore", it.blinkBefore)
                 }
                 if (it.confirmMode != Memo.CONFIRM_OFF) {
                     put("confirmMode", it.confirmMode)

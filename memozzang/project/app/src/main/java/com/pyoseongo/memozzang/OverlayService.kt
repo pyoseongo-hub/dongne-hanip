@@ -171,6 +171,28 @@ class OverlayService : Service() {
     }
 
     /**
+     * 🌈 무지개 자리(0~360)와 밝기(0~100)를 색 하나로.
+     *
+     * 밝기 50 = 무지개에서 고른 색 그대로, 0 으로 갈수록 검정, 100 으로 갈수록 하양.
+     * 슬라이더 두 개로 검정·하양까지 다 닿게 하려고 이렇게 접었다 —
+     * 밝기 반쪽은 명도(V)를, 나머지 반쪽은 채도(S)를 움직인다.
+     */
+    private fun hueLightColor(hue: Int, light: Int): Int {
+        val h = hue.coerceIn(0, 360).toFloat()
+        val l = light.coerceIn(0, 100) / 100f
+        return if (l <= 0.5f) Color.HSVToColor(floatArrayOf(h, 1f, l * 2f))
+        else Color.HSVToColor(floatArrayOf(h, (1f - l) * 2f, 1f))
+    }
+
+    /** 색을 두 슬라이더 자리로 되돌린다. [hueLightColor] 의 역함수 (근사면 충분하다). */
+    private fun hueLightOf(c: Int): Pair<Int, Int> {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(c, hsv)
+        val light = hsv[2] * (2f - hsv[1]) / 2f
+        return hsv[0].toInt().coerceIn(0, 360) to (light * 100).toInt().coerceIn(0, 100)
+    }
+
+    /**
      * 글꼴 이름을 실제 [Typeface] 로 바꾼다.
      *
      * ⚠️ **안드로이드 기본 글꼴 이름이 모든 폰에 다 있는 게 아니다.**
@@ -803,7 +825,8 @@ class OverlayService : Service() {
         clearPassViews()
         if (editMode || !isRunning) return
         memos.forEach { m ->
-            if (m.waitingForAlarm()) return@forEach   // 아직 뜰 때가 안 됐다
+            // 아직 뜰 때가 안 된 예약 메모 — 단, 예고 깜박임 구간이면 미리 나타난다
+            if (m.waitingForAlarm() && !inPreAlarmWindow(m)) return@forEach
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
             val tv = TextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
@@ -848,7 +871,8 @@ class OverlayService : Service() {
             if (waiting) tv.setOnClickListener { confirmMemo(m) }
             val added = runCatching { wm.addView(tv, p); passViews.add(tv) }.isSuccess
             // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
-            if (added && waiting && m.confirmBlink) startBlink(tv)
+            //    확인 대기 깜박임 + 알람 예고 깜박임, 두 갈래가 같은 손을 쓴다
+            if (added && ((waiting && m.confirmBlink) || inPreAlarmWindow(m))) startBlink(tv)
         }
         // 메모 창들도 방금 붙었으니 원보다 위다. 통과 창이라 터치를 막지는 않지만,
         // 메모가 원과 겹치면 원이 가려져 보인다 — 원은 늘 맨 위에 보여야 한다.
@@ -1012,6 +1036,7 @@ class OverlayService : Service() {
         val origConfirmMode = m.confirmMode
         val origConfirmedAt = m.confirmedAt
         val origConfirmBlink = m.confirmBlink
+        val origBlinkBefore = m.blinkBefore
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1207,6 +1232,52 @@ class OverlayService : Service() {
             }
         }
 
+        // ⏰ 알람 예고 깜박임 줄 — 울리기 전에 미리 깜박여 알린다 (사용자 2026-08-10)
+        val blinkBeforeLabel = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "blink_before")
+            textSize = 14f
+            setTextColor(Color.parseColor("#CCCCCC"))
+            setPadding(0, dp(10), 0, dp(4))
+        }
+        val blinkBeforeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val blinkBeforeChips = mutableListOf<TextView>()
+        val blinkBeforeScroll = HorizontalScrollView(this).apply { addView(blinkBeforeRow) }
+
+        fun paintBlinkBefore() {
+            blinkBeforeChips.forEach { chip ->
+                val minutes = chip.tag as Int
+                val on = minutes == m.blinkBefore
+                chip.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+                chip.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+                }
+            }
+        }
+        listOf(0, 10, 20, 30, 60).forEach { minutes ->
+            val chip = TextView(this).apply {
+                text = when {
+                    minutes == 0 -> Lang.s(this@OverlayService, "alarm_off")
+                    minutes == 60 -> Lang.s(this@OverlayService, "hour_before")
+                    else -> String.format(Lang.s(this@OverlayService, "min_before"), minutes)
+                }
+                textSize = 15f
+                tag = minutes
+                setPadding(dp(14), dp(9), dp(14), dp(9))
+                setOnClickListener {
+                    m.blinkBefore = minutes
+                    paintBlinkBefore()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) }
+            blinkBeforeRow.addView(chip, lp)
+            blinkBeforeChips.add(chip)
+        }
+        paintBlinkBefore()
+
         fun paintAlarm() {
             alarmChips.forEach { chip ->
                 val mode = chip.tag as Int
@@ -1220,6 +1291,9 @@ class OverlayService : Service() {
             val used = m.alarmMode != Memo.ALARM_OFF
             alarmDetail.visibility = if (used) View.VISIBLE else View.GONE
             alarmHint.visibility = if (used) View.VISIBLE else View.GONE
+            // 예고 깜박임도 알람을 쓸 때만 보인다 — 안 쓸 사람에게 보일 이유가 없다
+            blinkBeforeLabel.visibility = if (used) View.VISIBLE else View.GONE
+            blinkBeforeScroll.visibility = if (used) View.VISIBLE else View.GONE
             // '그때 띄우기'는 성격상 한 번뿐이다. 반복을 물으면 헷갈리기만 한다.
             repeatBtn.visibility =
                 if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
@@ -1277,6 +1351,8 @@ class OverlayService : Service() {
         )
         alarmDetail.addView(repeatBtn)
         box.addView(alarmDetail)
+        box.addView(blinkBeforeLabel)
+        box.addView(blinkBeforeScroll)
         box.addView(alarmHint)
         paintAlarm()
 
@@ -1366,19 +1442,22 @@ class OverlayService : Service() {
 
         // 슬라이더로 색을 맞추면 슬라이더가 다시 자기 자신을 부르게 된다. 그걸 막는 빗장.
         var syncingColor = false
-        // 아래에서 만들 R·G·B 슬라이더. 견본을 눌렀을 때 같이 움직여야 한다.
-        val rgbBars = mutableListOf<SeekBar>()
+        // 아래에서 만들 색·밝기 슬라이더. 견본을 눌렀을 때 같이 움직여야 한다.
+        var hueBar: SeekBar? = null
+        var lightBar: SeekBar? = null
+        var paintLightTrack: (() -> Unit)? = null
 
         fun setColor(c: Int, moveBars: Boolean) {
             m.textColor = c
             refreshMemoView(m)              // 화면의 진짜 메모로 바로 미리보기
             refreshColorSelection(c)
             repaintPresets?.invoke()
-            if (moveBars && rgbBars.size == 3) {
+            if (moveBars && hueBar != null && lightBar != null) {
                 syncingColor = true
-                rgbBars[0].progress = Color.red(c)
-                rgbBars[1].progress = Color.green(c)
-                rgbBars[2].progress = Color.blue(c)
+                val (h, l) = hueLightOf(c)
+                hueBar?.progress = h
+                lightBar?.progress = l
+                paintLightTrack?.invoke()
                 syncingColor = false
             }
         }
@@ -1395,61 +1474,80 @@ class OverlayService : Service() {
         refreshColorSelection(m.textColor)
         box.addView(HorizontalScrollView(this).apply { addView(colorRow) })
 
-        // ---- 색 직접 맞추기 ----
+        // ---- 색 직접 맞추기 — 무지개 띠 + 밝기 ----
         // 견본 7개로는 결국 "내 배경에 맞는 색이 없다"가 된다.
         // 배경이 무엇일지 모르는 앱이라 색은 사용자가 끝까지 맞출 수 있어야 한다.
+        // R·G·B 세 줄은 숫자를 아는 사람의 도구였다 — 2026-08-10 사용자가 '나' 안
+        // (무지개에서 색을 고르고, 밝기로 어둡게/밝게)으로 바꾸라 했다.
         box.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "custom_color")
             textSize = 14f
             setPadding(0, dp(14), 0, dp(2))
         })
 
-        listOf("R" to Color.RED, "G" to Color.GREEN, "B" to Color.BLUE)
-            .forEachIndexed { i, (name, tint) ->
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                }
-                row.addView(TextView(this).apply {
-                    text = name
-                    textSize = 14f
-                    setTextColor(tint)
-                    typeface = Typeface.DEFAULT_BOLD
-                    width = dp(22)
-                })
-                val bar = SeekBar(this).apply {
-                    keepDragInScroll()
-                    max = 255
-                    progress = when (i) {
-                        0 -> Color.red(m.textColor)
-                        1 -> Color.green(m.textColor)
-                        else -> Color.blue(m.textColor)
-                    }
-                    setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                        override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                            if (syncingColor || rgbBars.size < 3) return
-                            setColor(
-                                Color.rgb(
-                                    rgbBars[0].progress,
-                                    rgbBars[1].progress,
-                                    rgbBars[2].progress
-                                ),
-                                moveBars = false    // 자기 자신을 다시 움직이지 않게
-                            )
-                        }
+        // 띠 그림: 무지개(색상 0~360)와, 검정→고른 색→하양(밝기 0~100)
+        fun trackDrawable(colors: IntArray) = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT, colors
+        ).apply { cornerRadius = dp(8).toFloat() }
 
-                        override fun onStartTrackingTouch(s: SeekBar?) {}
-                        override fun onStopTrackingTouch(s: SeekBar?) {}
-                    })
-                }
-                rgbBars.add(bar)
-                row.addView(
-                    bar,
-                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                        .apply { marginEnd = dp(SCROLL_STRIP) }
-                )
-                box.addView(row)
+        val rainbow = IntArray(13) { Color.HSVToColor(floatArrayOf(it * 30f, 1f, 1f)) }
+
+        fun colorSlider(label: String, maxValue: Int, startValue: Int): SeekBar {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(6), 0, 0)
             }
+            row.addView(TextView(this).apply {
+                text = label
+                textSize = 14f
+                setTextColor(Color.parseColor("#CCCCCC"))
+                width = dp(46)
+            })
+            val bar = SeekBar(this).apply {
+                keepDragInScroll()
+                max = maxValue
+                progress = startValue
+                // 띠 자체가 눈금이다 — 채워지는 줄은 지우고 손잡이만 남긴다
+                progressDrawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+            }
+            row.addView(
+                bar,
+                LinearLayout.LayoutParams(0, dp(30), 1f)
+                    .apply { marginEnd = dp(SCROLL_STRIP) }
+            )
+            box.addView(row)
+            return bar
+        }
+
+        val (startHue, startLight) = hueLightOf(m.textColor)
+        val hBar = colorSlider(Lang.s(this, "hue"), 360, startHue)
+        val lBar = colorSlider(Lang.s(this, "brightness"), 100, startLight)
+        hBar.background = trackDrawable(rainbow)
+        hueBar = hBar
+        lightBar = lBar
+        paintLightTrack = {
+            // 밝기 띠는 '지금 고른 색'을 가운데 둔다 — 무지개를 움직이면 같이 물든다
+            val mid = Color.HSVToColor(floatArrayOf(hBar.progress.toFloat(), 1f, 1f))
+            lBar.background = trackDrawable(intArrayOf(Color.BLACK, mid, Color.WHITE))
+        }
+        paintLightTrack?.invoke()
+
+        val onCustomColor = object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                if (syncingColor) return
+                if (s === hBar) paintLightTrack?.invoke()
+                setColor(
+                    hueLightColor(hBar.progress, lBar.progress),
+                    moveBars = false    // 자기 자신을 다시 움직이지 않게
+                )
+            }
+
+            override fun onStartTrackingTouch(s: SeekBar?) {}
+            override fun onStopTrackingTouch(s: SeekBar?) {}
+        }
+        hBar.setOnSeekBarChangeListener(onCustomColor)
+        lBar.setOnSeekBarChangeListener(onCustomColor)
 
         // ---- 글자 테두리 (가독성) ----
         val outlineLabel = TextView(this).apply {
@@ -1550,6 +1648,28 @@ class OverlayService : Service() {
             setOnClickListener { onTap() }
         }
 
+        // 🔴 녹음 단추 — 어두운 알약 안에 빨간 원 + "녹음" (2026-08-10 사용자가 '가' 안 선택).
+        //    이모지(🎙)는 폰마다 다르게 그려져서 뺐다 — 빨간 원은 어디서나 녹음이다.
+        fun recordButton(label: String, onTap: () -> Unit) = TextView(this).apply {
+            text = label
+            textSize = 15f
+            setTextColor(Color.parseColor("#F2F4F8"))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor("#1C222F"))
+                setStroke(dp(1), Color.parseColor("#3A4254"))
+            }
+            val dot = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#E53935"))
+                setSize(dp(16), dp(16))
+            }
+            compoundDrawablePadding = dp(8)
+            setCompoundDrawablesWithIntrinsicBounds(dot, null, null, null)
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            setOnClickListener { onTap() }
+        }
+
         val hasVoice = VoiceMemo.exists(this, m.voice)
         if (hasVoice) {
             voiceRow.addView(
@@ -1576,7 +1696,7 @@ class OverlayService : Service() {
             )
         }
         voiceRow.addView(
-            voiceButton(Lang.s(this, if (hasVoice) "voice_again" else "voice_add")) {
+            recordButton(Lang.s(this, if (hasVoice) "voice_again" else "voice_add")) {
                 // 편집 중인 내용을 먼저 확정해 둔다.
                 // 녹음은 다른 화면에서 저장되므로, 여기서 안 굳히면 돌아올 때 덮여 사라진다.
                 m.text = input.text.toString()
@@ -1671,7 +1791,7 @@ class OverlayService : Service() {
                 m.alarmHour = origAlarmHour; m.alarmMinute = origAlarmMinute
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
                 m.confirmMode = origConfirmMode; m.confirmedAt = origConfirmedAt
-                m.confirmBlink = origConfirmBlink
+                m.confirmBlink = origConfirmBlink; m.blinkBefore = origBlinkBefore
                 refreshMemoView(m)
                 refreshVisibility()
             }
@@ -1840,6 +1960,20 @@ class OverlayService : Service() {
         return c.timeInMillis
     }
 
+    /**
+     * ⏰ 알람이 다가와 **미리 깜박일 때**인가.
+     * (2026-08-10 사용자: "깜박이는 알람 울리기 10분전 20분전 이런식")
+     *
+     * [nextTriggerAt] 은 늘 미래를 돌려주므로, "다음 울림까지 남은 시간 ≤ 예고 시간"이
+     * 곧 예고 구간이다. 알람이 울리고 나면 다음 울림은 내일이라 저절로 빠져나온다.
+     */
+    private fun inPreAlarmWindow(m: Memo): Boolean {
+        if (m.alarmMode == Memo.ALARM_OFF || m.blinkBefore <= 0) return false
+        // 이미 뜬 한 번짜리 예약 메모는 예고할 다음 울림이 없다
+        if (m.alarmMode == Memo.ALARM_SHOW && m.alarmShown) return false
+        return nextTriggerAt(m) - System.currentTimeMillis() <= m.blinkBefore * 60_000L
+    }
+
     /** 메모가 바뀔 때마다 통째로 다시 잡는다. 개별로 관리하면 반드시 어긋난다. */
     private fun scheduleAlarms() {
         cancelAlarms()
@@ -1857,6 +1991,22 @@ class OverlayService : Service() {
                     AlarmManager.RTC_WAKEUP, nextTriggerAt(m),
                     "memozzang", listener, null   // null = 메인 스레드에서 받는다
                 )
+            }
+
+            // 예고 깜박임이 켜져 있으면 **그 시작 시각에도** 한 번 깨워 화면을 다시 그린다.
+            // 안 그러면 예고 구간에 들어서도 아무도 rebuildPassViews 를 안 불러 안 깜박인다.
+            if (m.blinkBefore > 0) {
+                val preAt = nextTriggerAt(m) - m.blinkBefore * 60_000L
+                if (preAt > System.currentTimeMillis()) {
+                    val pre = AlarmManager.OnAlarmListener {
+                        refreshVisibility()
+                        rebuildPassViews()
+                    }
+                    alarmListeners.add(pre)
+                    runCatching {
+                        am.setExact(AlarmManager.RTC_WAKEUP, preAt, "memozzang", pre, null)
+                    }
+                }
             }
         }
     }
