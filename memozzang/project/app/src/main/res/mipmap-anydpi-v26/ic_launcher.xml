@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  앱 아이콘 (2026-08-10 사용자가 1번 안으로 결정)
+
+  · background — 노랑 한 색. drawable/ic_launcher_background.xml
+  · foreground — "memo" 글자만. mipmap-*/ic_launcher_foreground.png
+  · monochrome — 안드로이드 13 '테마 아이콘'. 앞면의 **투명도만** 쓰므로 같은 파일로 된다
+
+  ⚠️ 앞면 PNG 는 손으로 만들지 않는다. 글자가 **가운데 원(지름 72/108) 안에 드는
+     최대 크기**로 재서 그려야 한다 — 눈대중하면 양끝이 잘린다.
+        python3 memozzang/tools/아이콘-만들기.py
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@drawable/ic_launcher_background"/>
-    <foreground android:drawable="@drawable/ic_memo"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>
 </adaptive-icon>

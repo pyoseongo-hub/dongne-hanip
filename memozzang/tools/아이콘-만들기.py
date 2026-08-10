@@ -71,23 +71,33 @@ def fits(half_w, half_h):
 
 
 # ─────────────────────────────────────────────────────────────
-def draw_1(img, s):
-    """후보 1 — 노란 판에 memo 글자만. 대비가 가장 세다."""
-    d = ImageDraw.Draw(img)
-    # 글자가 원 안에 들어오는 가장 큰 크기를 찾는다 (눈대중 금지)
+def biggest_fitting(d, s):
+    """원 안에 들어오는 가장 큰 'memo'. **눈대중 금지** — 재서 정한다."""
     font_path = google_font("Baloo 2:800")
     best = None
     for pt in range(10, 3000, 2):
         f = ImageFont.truetype(font_path, pt)
         l, t, r, b = d.textbbox((0, 0), "memo", font=f)
-        hw, hh = (r - l) / 2 / s, (b - t) / 2 / s
-        if not fits(hw, hh):
+        if not fits((r - l) / 2 / s, (b - t) / 2 / s):
             break
         best = (f, l, t, r, b)
-    f, l, t, r, b = best
+    return best
+
+
+def draw_1(img, s):
+    """후보 1 — 노란 판에 memo 글자만. 대비가 가장 세다."""
+    d = ImageDraw.Draw(img)
+    f, l, t, r, b = biggest_fitting(d, s)
     d.text(((img.width - (r - l)) / 2 - l, (img.height - (b - t)) / 2 - t),
            "memo", font=f, fill=INK)
     return f"글자 폭 {(r - l) / s:.0f}/108"
+
+
+def wordmark(px):
+    """앱 아이콘 앞면 — 배경 없이 글자만. 뒷면은 노란 판이 따로 깐다."""
+    img = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+    draw_1(img, px / VIEWPORT)
+    return img
 
 
 def draw_5(img, s):
@@ -178,6 +188,52 @@ def size_check(masked):
     print("   ", os.path.relpath(p))
 
 
+# ─────────────────────────────────────────────────────────────
+RES = os.path.join(HERE, "..", "project", "app", "src", "main", "res")
+DENSITIES = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
+
+
+def apply_to_app():
+    """고른 것(1번)을 앱과 스토어에 실제로 넣는다.
+
+    앞면만 PNG 로 낸다 — 뒷면은 색 하나라 XML 이 싸고, 앞면 글자는
+    벡터로 옮기려면 글꼴을 path 로 바꿔야 해서 값이 안 맞는다."""
+    for name, px in DENSITIES.items():
+        folder = os.path.join(RES, f"mipmap-{name}")
+        os.makedirs(folder, exist_ok=True)
+        # 앞면은 4배로 그린 뒤 줄인다 — 작은 크기에서 글자가 거칠어지지 않게
+        big = wordmark(px * 4).resize((px, px), Image.LANCZOS)
+        big.save(os.path.join(folder, "ic_launcher_foreground.png"), "PNG")
+    print(f"    앞면 PNG {len(DENSITIES)}종 → res/mipmap-*/ic_launcher_foreground.png")
+
+    # 스토어용 512 — 뒷면 색까지 합쳐 한 장으로
+    store = Image.new("RGB", (SIZE * SS,) * 2, YELLOW)
+    draw_1(store, SIZE * SS / VIEWPORT)
+    p = os.path.join(OUT, "스토어-512.png")
+    store.resize((SIZE, SIZE), Image.LANCZOS).save(p, "PNG")
+    print("    스토어 512 →", os.path.relpath(p))
+
+    # 🔎 **써 놓은 파일을 다시 읽어** 검사한다.
+    #    그릴 때 잰 값이 아니라 앱이 실제로 쓸 파일을 재야 뜻이 있다.
+    fg = Image.open(os.path.join(RES, "mipmap-xxxhdpi", "ic_launcher_foreground.png"))
+    n = fg.size[0]
+    a = fg.split()[-1].getbbox()
+    s = n / VIEWPORT
+    hw, hh = (a[2] - a[0]) / 2 / s, (a[3] - a[1]) / 2 / s
+    far = math.hypot(hw, hh)
+    off = math.hypot((a[0] + a[2]) / 2 - n / 2, (a[1] + a[3]) / 2 - n / 2) / s
+    print(f"    검사: 중심에서 {far:.1f} (한계 {SAFE_D / 2}), 치우침 {off:.1f}")
+    assert far <= SAFE_D / 2, "글자가 원 밖으로 나간다 — 폰에서 양끝이 잘린다"
+    assert off <= 1.0, "글자가 가운데에서 벗어났다"
+
+    # 앱이 합치는 방식 그대로 합쳐 눈으로도 볼 수 있게 남긴다
+    comp = Image.new("RGB", (n, n), YELLOW)
+    comp.paste(fg, (0, 0), fg)
+    p = os.path.join(OUT, "최종-폰에서.png")
+    circle_masked(comp).save(p, "PNG")
+    print("    합쳐 본 것 →", os.path.relpath(p))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     masked = {}
@@ -192,3 +248,5 @@ if __name__ == "__main__":
             im.save(p, "PNG")
             print("   ", os.path.relpath(p))
     size_check(masked)
+    print("[적용] 1번 (2026-08-10 사용자 결정)")
+    apply_to_app()
