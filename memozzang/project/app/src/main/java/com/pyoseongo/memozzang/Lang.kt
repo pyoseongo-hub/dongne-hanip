@@ -680,6 +680,19 @@ object Lang {
             TH to "ก่อน %d นาที", ID to "%d mnt sebelumnya",
             HI to "%d मिनट पहले", AR to "قبل %d دقيقة"
         ),
+        // 오늘/내일 (2026-08-10 사용자: "그리고 오늘이나 내일")
+        "today" to mapOf(
+            KO to "오늘", EN to "Today", JA to "今日", ZH to "今天",
+            ES to "Hoy", FR to "Aujourd'hui", DE to "Heute", RU to "Сегодня",
+            PT to "Hoje", VI to "Hôm nay", TH to "วันนี้", ID to "Hari ini",
+            HI to "आज", AR to "اليوم"
+        ),
+        "tomorrow" to mapOf(
+            KO to "내일", EN to "Tomorrow", JA to "明日", ZH to "明天",
+            ES to "Mañana", FR to "Demain", DE to "Morgen", RU to "Завтра",
+            PT to "Amanhã", VI to "Ngày mai", TH to "พรุ่งนี้", ID to "Besok",
+            HI to "कल", AR to "غداً"
+        ),
         "hour_before" to mapOf(
             KO to "1시간 전", EN to "1 hr before", JA to "1時間前", ZH to "提前1小时",
             ES to "1 h antes", FR to "1 h avant", DE to "1 Std. vorher",

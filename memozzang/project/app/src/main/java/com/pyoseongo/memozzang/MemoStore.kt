@@ -82,7 +82,16 @@ data class Memo(
      * '그때 띄우기' 메모는 이 시간만큼 **일찍 나타나서** 깜박인다 —
      * 숨어 있는 채로 깜박일 수는 없기 때문이다. 10시 약속을 9시 50분부터 예고하는 그림이다.
      */
-    var blinkBefore: Int = 0
+    var blinkBefore: Int = 0,
+
+    /**
+     * 📅 **내일 울리기** (2026-08-10 사용자: "예약 알람… 그리고 오늘이나 내일").
+     *
+     * 지금까지는 시각이 오늘 안 지났으면 무조건 오늘이었다 — "내일 아침 병원"을
+     * 저녁에 적으면 맞지만, **낮에 미리 적어 둘 방법이 없었다.**
+     * 켜면 오늘 시각이 안 지났어도 내일로 잡는다. 한 번 울리면 저절로 꺼진다.
+     */
+    var alarmTomorrow: Boolean = false
 ) {
     var view: TextView? = null
 
@@ -224,7 +233,8 @@ object MemoStore {
                         o.optLong("confirmedAt", 0L),
                         o.optInt("driftStep", 0),
                         o.optBoolean("confirmBlink", true),
-                        o.optInt("blinkBefore", 0)
+                        o.optInt("blinkBefore", 0),
+                        o.optBoolean("alarmTomorrow", false)
                     )
                 )
             }
@@ -251,6 +261,7 @@ object MemoStore {
                     put("alarmDaily", it.alarmDaily)
                     put("alarmShown", it.alarmShown)
                     put("blinkBefore", it.blinkBefore)
+                    put("alarmTomorrow", it.alarmTomorrow)
                 }
                 if (it.confirmMode != Memo.CONFIRM_OFF) {
                     put("confirmMode", it.confirmMode)

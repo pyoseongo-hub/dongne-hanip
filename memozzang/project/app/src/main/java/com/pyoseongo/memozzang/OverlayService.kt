@@ -1037,6 +1037,7 @@ class OverlayService : Service() {
         val origConfirmedAt = m.confirmedAt
         val origConfirmBlink = m.confirmBlink
         val origBlinkBefore = m.blinkBefore
+        val origAlarmTomorrow = m.alarmTomorrow
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1216,6 +1217,23 @@ class OverlayService : Service() {
             }
             setPadding(dp(18), dp(8), dp(18), dp(8))
         }
+        // 📅 오늘/내일 — "내일 아침 병원"을 낮에 미리 적을 수 있게 (사용자 2026-08-10)
+        val dayBtn = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+        }
+
+        fun paintDay() {
+            dayBtn.text = Lang.s(
+                this@OverlayService, if (m.alarmTomorrow) "tomorrow" else "today"
+            )
+            dayBtn.setTextColor(Color.parseColor(if (m.alarmTomorrow) "#111111" else "#CCCCCC"))
+            dayBtn.background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor(if (m.alarmTomorrow) "#FFD54F" else "#2A2E36"))
+            }
+        }
+
         val repeatBtn = TextView(this).apply {
             textSize = 15f
             setPadding(dp(14), dp(9), dp(14), dp(9))
@@ -1297,7 +1315,14 @@ class OverlayService : Service() {
             // '그때 띄우기'는 성격상 한 번뿐이다. 반복을 물으면 헷갈리기만 한다.
             repeatBtn.visibility =
                 if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
+            // 오늘/내일은 '한 번' 울리는 알람에만 뜻이 있다 — 매일 울리는 것엔 숨긴다
+            dayBtn.visibility = when {
+                m.alarmMode == Memo.ALARM_SHOW -> View.VISIBLE
+                m.alarmMode == Memo.ALARM_SOUND && !m.alarmDaily -> View.VISIBLE
+                else -> View.GONE
+            }
             paintRepeat()
+            paintDay()
         }
 
         alarmModes.forEach { (mode, key) ->
@@ -1339,7 +1364,7 @@ class OverlayService : Service() {
         }
         repeatBtn.setOnClickListener {
             m.alarmDaily = !m.alarmDaily
-            paintRepeat()
+            paintAlarm()   // 매일<->한 번에 따라 오늘/내일 단추가 나타나고 사라진다
         }
 
         alarmDetail.addView(
@@ -1349,7 +1374,19 @@ class OverlayService : Service() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = dp(10) }
         )
+        alarmDetail.addView(
+            dayBtn,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(10) }
+        )
         alarmDetail.addView(repeatBtn)
+        dayBtn.setOnClickListener {
+            m.alarmTomorrow = !m.alarmTomorrow
+            m.alarmShown = false          // 날이 바뀌었으니 다시 기다린다
+            paintDay()
+        }
         box.addView(alarmDetail)
         box.addView(blinkBeforeLabel)
         box.addView(blinkBeforeScroll)
@@ -1792,6 +1829,7 @@ class OverlayService : Service() {
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
                 m.confirmMode = origConfirmMode; m.confirmedAt = origConfirmedAt
                 m.confirmBlink = origConfirmBlink; m.blinkBefore = origBlinkBefore
+                m.alarmTomorrow = origAlarmTomorrow
                 refreshMemoView(m)
                 refreshVisibility()
             }
@@ -1956,6 +1994,9 @@ class OverlayService : Service() {
         }
         if (c.timeInMillis <= System.currentTimeMillis()) {
             c.add(Calendar.DAY_OF_YEAR, 1)
+        } else if (m.alarmTomorrow) {
+            // 📅 '내일' — 오늘 시각이 안 지났어도 하루를 더 민다 (낮에 미리 적는 내일 약속)
+            c.add(Calendar.DAY_OF_YEAR, 1)
         }
         return c.timeInMillis
     }
@@ -2012,6 +2053,8 @@ class OverlayService : Service() {
     }
 
     private fun onAlarmFired(m: Memo) {
+        // '내일'은 그 한 번을 위한 것 — 울렸으니 다음부터는 보통 셈으로 돌아간다
+        m.alarmTomorrow = false
         when (m.alarmMode) {
             Memo.ALARM_SHOW -> {
                 // 숨어 있던 메모가 나타난다. 이게 알림 자체다 — 소리는 내지 않는다.
