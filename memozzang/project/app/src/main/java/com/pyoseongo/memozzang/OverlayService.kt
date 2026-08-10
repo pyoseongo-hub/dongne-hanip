@@ -1887,6 +1887,12 @@ class OverlayService : Service() {
         //    배경 그림이 보이고 전체적으로 작아서 답답").
         //    대화상자의 기본 폭은 좁게 잡혀 양옆이 뜬다 — 설정 '페이지'처럼 꽉 채워야
         //    카드도 칩도 제 폭을 갖는다. ⚠️ show() **뒤에** 불러야 먹는다.
+        //    그리고 창 배경(껍데기)에 여백이 박혀 있어 MATCH_PARENT 로 키워도
+        //    가장자리가 떴다 (사용자: "레이어가 두 개 보이는데") — 껍데기를 우리 판
+        //    색으로 갈아 끼워야 끝까지 찬다.
+        dialog.window?.setBackgroundDrawable(
+            android.graphics.drawable.ColorDrawable(Color.parseColor("#0D1119"))
+        )
         dialog.window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT
