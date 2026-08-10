@@ -19,6 +19,7 @@ import android.content.Context
  * | ☑ | **예쁜 글꼴 10개** — 손글씨 펜·붓글씨·개구·감자꽃·주아·도현·검은고딕·송명·고운돋움·키랑해랑 | 만들어 둠 ([Fonts.Face.plus]) |
  * | ☑ | **확인 메모** — 가스불·문단속. 깜박이고 자리를 옮기다 누르면 `✓ 08:12` | 만들어 둠 ([Feature.CONFIRM]) |
  * | ☑ | **글씨 꾸미기** — 색 직접 맞추기(무지개 띠·밝기) (2026-08-10 사용자: "유료화해야 할 글씨 꾸미기") | 만들어 둠 ([Feature.DECORATE]) |
+ * | ☑ | **알람 부가** — 소리 알람의 시각·매일 반복·미리 깜박여 예고 (2026-08-10 화면 캡처에 노랗게 표시해 지정) | 만들어 둠 ([Feature.ALARM_EXTRA]) |
  * | ☐ | D-day 메모 | 아직 |
  * | ☐ | 타이머 메모 | 아직 |
  * | ☐ | 체크리스트 메모 | 아직 |
@@ -65,7 +66,7 @@ object Plus {
     const val OPEN_TO_ALL = true
 
     /** 잠글 대상. 하나씩 이름을 붙여 둬야 나중에 어디를 막았는지 헷갈리지 않는다. */
-    enum class Feature { FONTS, CONFIRM, DECORATE }
+    enum class Feature { FONTS, CONFIRM, DECORATE, ALARM_EXTRA }
 
     private const val PREF = "plus"
     private const val KEY = "bought"

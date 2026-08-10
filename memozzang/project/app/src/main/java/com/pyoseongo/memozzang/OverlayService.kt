@@ -1070,6 +1070,10 @@ class OverlayService : Service() {
 
         val input = EditText(this).apply {
             setText(m.text); minLines = 2; textSize = 18f
+            // 어두운 카드 위라 테마 글자색에 맡기면 묻힌다 (2026-08-10 사용자: "안 보임").
+            // 흰 글자를 못 박는다 — 이 창은 항상 어두운 판이다.
+            setTextColor(Color.parseColor("#F2F4F8"))
+            setHintTextColor(Color.parseColor("#8C95A6"))
         }
         section()
         card.addView(input)
