@@ -24,8 +24,11 @@ on:
   push:
     branches: ["**"]
     paths:
+      # ⚠️ **이 워크플로 파일 자신은 넣지 않는다** (2026-08-10 에 당했다).
+      #    넣어 뒀더니, 이 파일을 기본 브랜치에 올리는 것만으로 빌드가 돌았다.
+      #    그런데 기본 브랜치에는 memozzang/project 폴더가 없어서 **바로 실패**했다.
+      #    앱과 상관없는 빨간불이 남는다 — 진짜 실패와 헷갈린다.
       - "memozzang/project/**"
-      - ".github/workflows/memozzang-apk.yml"
   workflow_dispatch:
 
 permissions:
