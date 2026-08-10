@@ -809,6 +809,13 @@ class OverlayService : Service() {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
                 //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
                 setPadding(dp(10), dp(8), dp(10), dp(8))
+                // ⚠️ **줄도 같은 곳에서 바뀌어야 한다** (2026-08-10 사용자: "빨강·녹색 줄바뀜").
+                //    편집 레이어의 자식은 (레이어 너비 - x자리) 안에서 재지만, 이 창은
+                //    화면 전체를 기준으로 재서 — 오른쪽에 놓인 메모가 편집에선 두 줄,
+                //    통과에선 한 줄로 갈렸다. 편집과 같은 너비 안에서 재게 못을 박는다.
+                val layerW = if (memoLayer.width > 0) memoLayer.width
+                             else resources.displayMetrics.widthPixels
+                maxWidth = (layerW - m.x).coerceAtLeast(dp(48))
             }
             applyLook(tv, m)
             /*
