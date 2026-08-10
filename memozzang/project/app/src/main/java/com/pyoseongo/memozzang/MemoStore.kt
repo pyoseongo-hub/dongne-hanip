@@ -90,8 +90,16 @@ data class Memo(
      * 지금까지는 시각이 오늘 안 지났으면 무조건 오늘이었다 — "내일 아침 병원"을
      * 저녁에 적으면 맞지만, **낮에 미리 적어 둘 방법이 없었다.**
      * 켜면 오늘 시각이 안 지났어도 내일로 잡는다. 한 번 울리면 저절로 꺼진다.
+     *
+     * 🐞 상황-검사가 잡은 함정 (2026-08-10, 약속 상황 100회 중 절반 실패):
+     * "내일"을 '지금 기준 +1일'로 셈하면 **내일이 실제로 오면 또 하루가 밀린다** —
+     * 재시작할 때마다 알람이 모레·글피로 도망간다. 그래서 고른 **시각**을 같이 적어 두고,
+     * 날이 바뀌면 표시가 저절로 힘을 잃게 한다 ([wantsTomorrow]).
      */
-    var alarmTomorrow: Boolean = false
+    var alarmTomorrow: Boolean = false,
+
+    /** '내일'을 고른 시각. [alarmTomorrow] 가 켜져 있을 때만 뜻이 있다. */
+    var alarmTomorrowAt: Long = 0L
 ) {
     var view: TextView? = null
 
@@ -179,6 +187,13 @@ data class Memo(
 
     /** 아직 뜰 때가 안 된 예약 메모인가. 활성화 모드에서는 숨긴다. */
     fun waitingForAlarm(): Boolean = alarmMode == ALARM_SHOW && !alarmShown
+
+    /**
+     * 지금도 '내일'로 밀어야 하는가.
+     * 고른 **그날** 안에서만 참이다 — 자정이 지나면 그 '내일'이 오늘이 됐으니 그만 민다.
+     */
+    fun wantsTomorrow(now: Long = System.currentTimeMillis()): Boolean =
+        alarmTomorrow && sameDay(alarmTomorrowAt, now)
 }
 
 /**
@@ -234,7 +249,8 @@ object MemoStore {
                         o.optInt("driftStep", 0),
                         o.optBoolean("confirmBlink", true),
                         o.optInt("blinkBefore", 0),
-                        o.optBoolean("alarmTomorrow", false)
+                        o.optBoolean("alarmTomorrow", false),
+                        o.optLong("alarmTomorrowAt", 0L)
                     )
                 )
             }
@@ -262,6 +278,7 @@ object MemoStore {
                     put("alarmShown", it.alarmShown)
                     put("blinkBefore", it.blinkBefore)
                     put("alarmTomorrow", it.alarmTomorrow)
+                    put("alarmTomorrowAt", it.alarmTomorrowAt)
                 }
                 if (it.confirmMode != Memo.CONFIRM_OFF) {
                     put("confirmMode", it.confirmMode)

@@ -1037,6 +1037,8 @@ class OverlayService : Service() {
         val origConfirmedAt = m.confirmedAt
         val origConfirmBlink = m.confirmBlink
         val origBlinkBefore = m.blinkBefore
+        // 어제 고른 '내일'은 오늘이 됐다 - 표시를 정리해야 단추가 사실을 말한다
+        if (m.alarmTomorrow && !m.wantsTomorrow()) m.alarmTomorrow = false
         val origAlarmTomorrow = m.alarmTomorrow
 
         val box = LinearLayout(this).apply {
@@ -1384,6 +1386,7 @@ class OverlayService : Service() {
         alarmDetail.addView(repeatBtn)
         dayBtn.setOnClickListener {
             m.alarmTomorrow = !m.alarmTomorrow
+            m.alarmTomorrowAt = System.currentTimeMillis()
             m.alarmShown = false          // 날이 바뀌었으니 다시 기다린다
             paintDay()
         }
@@ -1994,8 +1997,9 @@ class OverlayService : Service() {
         }
         if (c.timeInMillis <= System.currentTimeMillis()) {
             c.add(Calendar.DAY_OF_YEAR, 1)
-        } else if (m.alarmTomorrow) {
-            // 📅 '내일' — 오늘 시각이 안 지났어도 하루를 더 민다 (낮에 미리 적는 내일 약속)
+        } else if (m.wantsTomorrow()) {
+            // 📅 '내일' — 오늘 시각이 안 지났어도 하루를 더 민다 (낮에 미리 적는 내일 약속).
+            //    wantsTomorrow 는 고른 날 안에서만 참이다 — 날이 바뀌면 더 안 민다.
             c.add(Calendar.DAY_OF_YEAR, 1)
         }
         return c.timeInMillis
