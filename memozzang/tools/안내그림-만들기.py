@@ -18,7 +18,9 @@ HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, "..", "store_assets", "guide")
 CACHE = os.path.join(HERE, ".font-cache")
 
-W, H = 860, 1180
+# H 는 '그릴 수 있는 최대 높이'다. 다 그린 뒤 crop_save 가 남는 여백을 잘라 낸다.
+# ⚠️ 내용이 H 를 넘으면 **그림이 잘린다** — 2026-08-09 에 실제로 아래가 잘려 나갔다.
+W, H = 860, 1700
 BG = (247, 248, 250)
 CARD = (255, 255, 255)
 LINE = (216, 222, 228)
@@ -112,10 +114,25 @@ def step1():
                fill=RED if (hit or sub) else MUTED)
     y += 60 * len(items) + 50
 
-    note(d, y, "Secrets and variables 를 누르면 그 아래 Actions 가 펼쳐집니다.\n그 Actions 를 한 번 더 누르세요.", RED)
+    y = note(d, y, "Secrets and variables 를 누르면 그 아래 Actions 가 펼쳐집니다.\n그 Actions 를 한 번 더 누르세요.", RED)
+
+    # 🚨 실제로 여기서 갈렸다 (2026-08-09). 사용자가 계정 설정으로 들어갔다.
+    #    깃허브에는 'Settings' 가 두 군데 있고 이름이 똑같다. 이게 함정이다.
+    y = note(d, y, "Settings 가 두 군데 있습니다. 헷갈리기 쉽습니다.", RED, YELLOW_BG)
+    card(d, (36, y, W - 36, y + 176))
+    d.text((60, y + 20), "틀린 곳 (내 계정 설정)", font=f("NotoSansKR", 20), fill=RED)
+    d.text((60, y + 52), "github.com/settings/profile", font=f("NotoSansKR", 21), fill=MUTED)
+    d.text((60, y + 96), "맞는 곳 (저장소 설정)", font=f("NotoSansKR", 20), fill=GREEN)
+    d.text((60, y + 128), "github.com/pyoseongo-hub/dongne-hanip/settings",
+           font=f("NotoSansKR", 21), fill=GREEN)
+    y += 200
+
+    note(d, y, "빠른 길: 아래 주소를 그대로 치면 바로 그 화면입니다\n"
+               ".../dongne-hanip/settings/secrets/actions", BLUE, (221, 244, 255))
+    y += 40
 
     os.makedirs(OUT, exist_ok=True)
-    crop_save(img, y + 140, "1-시크릿-찾아가기.png")
+    crop_save(img, y + 130, "1-시크릿-찾아가기.png")
 
 
 def step2():
