@@ -33,6 +33,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 🚨 2026-08-10 에 여기서 한 번 헛돌았다.
+      #    'Use workflow from' 을 기본값(배포 브랜치)으로 둔 채 실행하면
+      #    그 브랜치에는 **앱 소스가 없어서** 알아듣기 어려운 오류가 난다.
+      #    무슨 일인지 알려 주고 바로 멈춘다.
+      - name: 이 브랜치에 앱 소스가 있나 먼저 본다
+        working-directory: .
+        run: |
+          if [ ! -f memozzang/project/settings.gradle ]; then
+            echo "::error::이 브랜치($GITHUB_REF_NAME)에는 메모짱 앱 소스가 없습니다."
+            echo "::error::Run workflow 를 누른 뒤 'Use workflow from' 을"
+            echo "::error::  claude/new-notepad-app-qfpi64  로 바꾸고 다시 실행해 주세요."
+            exit 1
+          fi
+          echo "앱 소스 확인: $GITHUB_REF_NAME"
+
       - name: 시크릿이 다 있는지 먼저 본다
         env:
           B64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
