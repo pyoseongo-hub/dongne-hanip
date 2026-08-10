@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""
+🖼 출시 준비 안내 그림 만들기.
+
+사용자 요청(2026-08-09): **"1번부터 알기 쉽게 이미지 포함 설명해."**
+
+⚠️ 이건 **실제 화면 캡처가 아니라 그린 모형**이다. 나는 사용자의 깃허브 화면을 볼 수 없다.
+   글자 위치는 진짜와 다를 수 있다 — **'무엇을 찾아 누르면 되는지'를 알려 주는 그림**이다.
+
+돌리는 법:  python3 memozzang/tools/안내그림-만들기.py
+글꼴은 `그래픽-만들기.py` 와 같은 캐시를 쓴다.
+"""
+import os
+
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(__file__)
+OUT = os.path.join(HERE, "..", "store_assets", "guide")
+CACHE = os.path.join(HERE, ".font-cache")
+
+W, H = 860, 1180
+BG = (247, 248, 250)
+CARD = (255, 255, 255)
+LINE = (216, 222, 228)
+TEXT = (31, 35, 40)
+MUTED = (110, 119, 129)
+GREEN = (31, 136, 61)
+RED = (207, 34, 46)
+BLUE = (9, 105, 218)
+YELLOW_BG = (255, 248, 197)
+
+
+def f(name, size):
+    return ImageFont.truetype(os.path.join(CACHE, name + ".ttf"), size)
+
+
+def card(d, box, r=14, fill=CARD, outline=LINE, w=2):
+    d.rounded_rectangle(box, radius=r, fill=fill, outline=outline, width=w)
+
+
+def arrow(d, x1, y1, x2, y2, color=RED, w=6):
+    d.line((x1, y1, x2, y2), fill=color, width=w)
+    # 화살촉
+    import math
+    a = math.atan2(y2 - y1, x2 - x1)
+    for s in (-0.5, 0.5):
+        d.line((x2, y2, x2 - 22 * math.cos(a + s), y2 - 22 * math.sin(a + s)), fill=color, width=w)
+
+
+def crop_save(img, bottom, name):
+    """아래 빈 데를 잘라 낸다. 폰에서 보는 그림이라 빈 여백이 길면 답답하다."""
+    os.makedirs(OUT, exist_ok=True)
+    img.crop((0, 0, W, min(H, int(bottom)))).save(os.path.join(OUT, name))
+
+
+def header(d, num, title, sub=""):
+    d.rounded_rectangle((0, 0, W, 118), radius=0, fill=(26, 31, 42))
+    d.ellipse((34, 30, 92, 88), fill=(255, 203, 77))
+    tw = d.textlength(str(num), font=f("BlackHanSans", 34))
+    d.text((63 - tw / 2, 40), str(num), font=f("BlackHanSans", 34), fill=(26, 31, 42))
+    d.text((112, 30), title, font=f("BlackHanSans", 33), fill=(255, 255, 255))
+    if sub:
+        d.text((112, 74), sub, font=f("NotoSansKR", 20), fill=(154, 163, 181))
+
+
+def note(d, y, text, color=RED, bg=(255, 235, 238)):
+    lines = text.split("\n")
+    h = 26 + len(lines) * 34
+    d.rounded_rectangle((36, y, W - 36, y + h), radius=12, fill=bg)
+    d.rounded_rectangle((36, y, 44, y + h), radius=4, fill=color)
+    for i, ln in enumerate(lines):
+        d.text((62, y + 14 + i * 34), ln, font=f("NotoSansKR", 21), fill=TEXT)
+    return y + h + 22
+
+
+# ─────────────────────────────────────────────────────────────
+def step1():
+    """시크릿 만들러 가는 길"""
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    header(d, 1, "비밀번호 시크릿 만들기", "깃허브 저장소 - Settings 안")
+
+    y = 150
+    d.text((40, y), "1) 저장소 화면 맨 위 탭에서 Settings 를 찾습니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 96))
+    tabs = ["Code", "Issues", "Actions", "Settings"]
+    tx = 60
+    for t in tabs:
+        on = t == "Settings"
+        tw = d.textlength(t, font=f("NotoSansKR", 22))
+        if on:
+            d.rounded_rectangle((tx - 14, y + 24, tx + tw + 14, y + 68), radius=10, fill=(255, 235, 238))
+        d.text((tx, y + 34), t, font=f("NotoSansKR", 22), fill=RED if on else MUTED)
+        tx += tw + 52
+    arrow(d, W - 150, y + 140, W - 175, y + 80)
+    y += 175
+
+    d.text((40, y), "2) 왼쪽 목록에서 이것을 누릅니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    items = ["General", "Collaborators", "Branches",
+             "Secrets and variables", "Actions", "Pages"]
+    card(d, (36, y, W - 36, y + 60 * len(items) + 24))
+    for i, it in enumerate(items):
+        iy = y + 18 + i * 60
+        hit = it == "Secrets and variables"
+        sub = it == "Actions"
+        if hit or sub:
+            d.rounded_rectangle((52, iy - 6, W - 52, iy + 46), radius=10, fill=(255, 235, 238))
+        d.text((72 if not sub else 108, iy + 4),
+               ("" if hit else "") + it, font=f("NotoSansKR", 23),
+               fill=RED if (hit or sub) else MUTED)
+    y += 60 * len(items) + 50
+
+    note(d, y, "Secrets and variables 를 누르면 그 아래 Actions 가 펼쳐집니다.\n그 Actions 를 한 번 더 누르세요.", RED)
+
+    os.makedirs(OUT, exist_ok=True)
+    crop_save(img, y + 140, "1-시크릿-찾아가기.png")
+
+
+def step2():
+    """시크릿 입력"""
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    header(d, 2, "비밀번호 넣기", "New repository secret")
+
+    y = 150
+    d.rounded_rectangle((W - 330, y, W - 36, y + 62), radius=10, fill=GREEN)
+    d.text((W - 306, y + 16), "New repository secret", font=f("NotoSansKR", 20), fill=(255, 255, 255))
+    arrow(d, W - 420, y + 120, W - 300, y + 70)
+    y += 150
+
+    d.text((40, y), "Name (이름) — 한 글자도 틀리면 안 됩니다", font=f("NotoSansKR", 22), fill=TEXT)
+    y += 42
+    card(d, (36, y, W - 36, y + 72))
+    d.text((60, y + 20), "UPLOAD_KEYSTORE_PASSWORD", font=f("NotoSansKR", 25), fill=BLUE)
+    y += 100
+
+    d.text((40, y), "Secret (값) — 직접 정하는 비밀번호", font=f("NotoSansKR", 22), fill=TEXT)
+    y += 42
+    card(d, (36, y, W - 36, y + 72))
+    d.text((60, y + 20), "**********", font=f("NotoSansKR", 25), fill=TEXT)
+    y += 100
+
+    d.rounded_rectangle((36, y, 250, y + 62), radius=10, fill=GREEN)
+    d.text((84, y + 16), "Add secret", font=f("NotoSansKR", 22), fill=(255, 255, 255))
+    y += 100
+
+    y = note(d, y, "- 6자 이상이어야 합니다 (짧으면 열쇠 만들기가 실패합니다)\n- 이 비밀번호는 나중에 또 씁니다. 어딘가에 적어 두세요", RED)
+    note(d, y, "이름은 대문자와 밑줄(_)까지 똑같아야 합니다.\n복사해서 붙여 넣는 것이 가장 안전합니다.", BLUE, (221, 244, 255))
+
+    crop_save(img, y + 210, "2-시크릿-넣기.png")
+
+
+def step3():
+    """워크플로 실행"""
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    header(d, 3, "열쇠 만들기 실행", "Actions 탭")
+
+    y = 150
+    d.text((40, y), "1) Actions 탭 - 왼쪽 목록에서 찾습니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    flows = ["메모짱 APK", "메모짱 스토어용 AAB", "메모짱 업로드 키 만들기"]
+    card(d, (36, y, W - 36, y + 60 * len(flows) + 24))
+    for i, fl in enumerate(flows):
+        iy = y + 18 + i * 60
+        hit = "업로드 키" in fl
+        if hit:
+            d.rounded_rectangle((52, iy - 6, W - 52, iy + 46), radius=10, fill=(255, 235, 238))
+        d.text((72, iy + 4), fl, font=f("NotoSansKR", 23), fill=RED if hit else MUTED)
+    y += 60 * len(flows) + 50
+
+    d.text((40, y), "2) Run workflow 를 누르면 칸이 하나 나옵니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 210))
+    d.text((60, y + 22), "정말 새로 만들려면 아래에 적으세요", font=f("NotoSansKR", 19), fill=MUTED)
+    d.rounded_rectangle((60, y + 58, W - 60, y + 124), radius=10, outline=BLUE, width=3)
+    d.text((84, y + 74), "새로만들기", font=f("BlackHanSans", 30), fill=BLUE)
+    d.rounded_rectangle((60, y + 140, 280, y + 194), radius=10, fill=GREEN)
+    d.text((104, y + 154), "Run workflow", font=f("NotoSansKR", 21), fill=(255, 255, 255))
+    y += 240
+
+    y = note(d, y, "'새로만들기' 다섯 글자를 정확히 적어야 돌아갑니다.\n실수로 두 번 만드는 것을 막는 장치입니다.", RED)
+    note(d, y, "왜 막나: 열쇠를 새로 만들면 앞의 열쇠로 올린 앱을\n다시는 업데이트할 수 없습니다. 딱 한 번만 만듭니다.", RED, YELLOW_BG)
+
+    crop_save(img, y + 210, "3-실행하기.png")
+
+
+def step4():
+    """결과 받기 + 시크릿 3개"""
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    header(d, 4, "받아서 시크릿 3개 더", "그리고 백업, 기록 삭제")
+
+    y = 150
+    d.text((40, y), "1) 초록불이 되면 맨 아래 Artifacts 에서 받습니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 84))
+    d.text((60, y + 26), "memozzang-upload-key", font=f("NotoSansKR", 24), fill=BLUE)
+    y += 116
+
+    d.text((40, y), "2) 안의 keystore-base64.txt 를 열어 글자 전부 복사", font=f("NotoSansKR", 22), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 76), fill=(240, 242, 245))
+    d.text((58, y + 26), "MIIKvgIBAzCCCm...  (아주 긴 한 줄)", font=f("NotoSansKR", 20), fill=MUTED)
+    y += 110
+
+    d.text((40, y), "3) 시크릿 3개를 더 만듭니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    rows = [("UPLOAD_KEYSTORE_BASE64", "방금 복사한 긴 글자"),
+            ("UPLOAD_KEY_ALIAS", "memozzang"),
+            ("UPLOAD_KEY_PASSWORD", "1번에서 정한 비밀번호와 같게")]
+    card(d, (36, y, W - 36, y + 78 * len(rows) + 20))
+    for i, (k, v) in enumerate(rows):
+        iy = y + 16 + i * 78
+        d.text((62, iy), k, font=f("NotoSansKR", 21), fill=BLUE)
+        d.text((62, iy + 34), v, font=f("NotoSansKR", 19), fill=MUTED)
+    y += 78 * len(rows) + 46
+
+    y = note(d, y, "4) .jks 파일을 여러 곳에 백업하세요\n    (드라이브, 자신에게 메일, USB)", RED, YELLOW_BG)
+    note(d, y, "5) 그다음 이 실행 기록을 Actions 에서 삭제하세요\n    받은 파일 안에 열쇠가 그대로 들어 있습니다", RED)
+
+    crop_save(img, y + 210, "4-받아서-시크릿.png")
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    step1(); step2(); step3(); step4()
+    print("만들었습니다:", os.path.relpath(OUT))
+    for n in sorted(os.listdir(OUT)):
+        print("  ", n)
