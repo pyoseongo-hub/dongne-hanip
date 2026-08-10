@@ -1,7 +1,24 @@
 {
   "city": "중구",
-  "at": "2026-08-10T16:16:21.578Z",
+  "at": "2026-08-10T16:41:00.643Z",
   "candidates": [
+    {
+      "name": "남포커피",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 남포동1가 15-5",
+      "roadAddress": "부산광역시 중구 구덕로 12-1",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 37314,
+      "nameTotal": 165146,
+      "specificity": 0.22594552698824072,
+      "nameTooCommon": false
+    },
     {
       "name": "남포맥주",
       "naverCategory": "술집>맥주,호프",
@@ -19,6 +36,24 @@
       "blogCount": 22506,
       "nameTotal": 89140,
       "specificity": 0.25247924612968364,
+      "nameTooCommon": false
+    },
+    {
+      "name": "카페광복동",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 창선동1가 13-2",
+      "roadAddress": "부산광역시 중구 광복로43번길 4",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "케이크"
+      ],
+      "link": "https://www.instagram.com/cafe_gbd/",
+      "franchise": false,
+      "blogCount": 22186,
+      "nameTotal": 63293,
+      "specificity": 0.3505284944622628,
       "nameTooCommon": false
     },
     {
@@ -148,11 +183,10 @@
       "region": "신창동1가",
       "regionOk": true,
       "menus": [
+        "샐러드",
         "피자",
         "파스타",
-        "치즈",
-        "샐러드",
-        "맛집"
+        "치즈"
       ],
       "link": "",
       "franchise": true,
@@ -229,15 +263,13 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "카페",
-        "샌드위치",
-        "맛집"
+        "샌드위치"
       ],
       "link": "http://www.starbucks.co.kr/",
       "franchise": true,
       "blogCount": 4070,
-      "nameTotal": 17415,
-      "specificity": 0.23370657479184612,
+      "nameTotal": 17414,
+      "specificity": 0.23371999540599517,
       "nameTooCommon": false
     },
     {
@@ -279,6 +311,25 @@
       "nameTooCommon": false
     },
     {
+      "name": "두끼 부산남포동점",
+      "naverCategory": "음식점>분식",
+      "address": "부산광역시 중구 광복동2가 11-1 3층",
+      "roadAddress": "부산광역시 중구 광복로 59-1 3층",
+      "region": "광복동2가",
+      "regionOk": true,
+      "menus": [
+        "분식",
+        "떡볶이",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 3732,
+      "nameTotal": 11092,
+      "specificity": 0.33645870897944463,
+      "nameTooCommon": false
+    },
+    {
       "name": "카페051 부평점",
       "naverCategory": "음식점>카페,디저트>카페",
       "address": "부산광역시 중구 부평동2가 27-4 1층",
@@ -313,6 +364,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "꽃분이네",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 남포동1가 15-5 12, , 도시철도 남포역 지하 24호",
+      "roadAddress": "부산광역시 중구 구덕로 12-1 12, , 도시철도 남포역 지하 24호",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 3121,
+      "nameTotal": 48924,
+      "specificity": 0.06379282151909084,
+      "nameTooCommon": false
+    },
+    {
       "name": "부평동커피공장",
       "naverCategory": "카페,디저트>카페",
       "address": "부산광역시 중구 부평동1가 29-41",
@@ -339,15 +407,13 @@
       "menus": [
         "닭갈비",
         "곰탕",
-        "닭발",
-        "국수",
-        "맛집"
+        "닭발"
       ],
       "link": "",
       "franchise": true,
-      "blogCount": 2430,
-      "nameTotal": 10716,
-      "specificity": 0.22676371780515117,
+      "blogCount": 2431,
+      "nameTotal": 10717,
+      "specificity": 0.22683586824671084,
       "nameTooCommon": false
     },
     {
@@ -398,8 +464,8 @@
         "짬뽕",
         "짜장면",
         "탕수육",
-        "비빔밥",
         "덮밥",
+        "비빔밥",
         "맛집"
       ],
       "link": "https://blog.naver.com/kimminjaeceo",
@@ -472,10 +538,7 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "닭발",
-        "치킨",
-        "우동",
-        "포장마차"
+        "닭발"
       ],
       "link": "",
       "franchise": true,
@@ -492,11 +555,9 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "감자탕",
-        "해장국",
         "순대국",
-        "국밥",
-        "백반"
+        "감자탕",
+        "해장국"
       ],
       "link": "http://pf.kakao.com/_bBdwj",
       "franchise": true,
@@ -523,6 +584,24 @@
       "blogCount": 1460,
       "nameTotal": 9438,
       "specificity": 0.15469379105742742,
+      "nameTooCommon": false
+    },
+    {
+      "name": "콩카페 부산남포동점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 창선동2가 8-3 2, 3층",
+      "roadAddress": "부산광역시 중구 광복로 35-1 2, 3층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "샌드위치"
+      ],
+      "link": "http://www.congcaphe.kr/",
+      "franchise": true,
+      "blogCount": 1446,
+      "nameTotal": 4142,
+      "specificity": 0.3491067117334621,
       "nameTooCommon": false
     },
     {
@@ -623,13 +702,18 @@
       "regionOk": true,
       "menus": [
         "모둠전",
+        "치킨",
+        "국수",
+        "떡볶이",
+        "김밥",
+        "물회",
         "수제맥주"
       ],
       "link": "https://blog.naver.com/dailybeer",
       "franchise": true,
       "blogCount": 1181,
-      "nameTotal": 1950,
-      "specificity": 0.6056410256410256,
+      "nameTotal": 1951,
+      "specificity": 0.6053305996924654,
       "nameTooCommon": false
     },
     {
@@ -648,6 +732,24 @@
       "blogCount": 1174,
       "nameTotal": 11576,
       "specificity": 0.10141672425708362,
+      "nameTooCommon": false
+    },
+    {
+      "name": "스타벅스 남포동역점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 광복동1가 40-2 1~2층 ()",
+      "roadAddress": "부산광역시 중구 구덕로 4 1~2층 (광복동1가)",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "맛집"
+      ],
+      "link": "http://www.starbucks.co.kr/",
+      "franchise": true,
+      "blogCount": 1153,
+      "nameTotal": 5071,
+      "specificity": 0.22737132715440742,
       "nameTooCommon": false
     },
     {
@@ -677,11 +779,7 @@
       "menus": [
         "베이글",
         "케이크",
-        "아이스크림",
-        "타르트",
-        "카페",
-        "토스트",
-        "맛집"
+        "아이스크림"
       ],
       "link": "https://smartstore.naver.com/day_by_bin",
       "franchise": true,
@@ -772,6 +870,26 @@
       "nameTooCommon": false
     },
     {
+      "name": "삼진커피 남포점",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 창선동2가 45-11",
+      "roadAddress": "부산광역시 중구 광복로 30",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "빵집",
+        "케이크",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 1028,
+      "nameTotal": 2228,
+      "specificity": 0.4614003590664273,
+      "nameTooCommon": false
+    },
+    {
       "name": "편백집 롯데백화점 광복점",
       "naverCategory": "음식점>한식>육류,고기요리",
       "address": "부산광역시 중구 중앙동7가 20-1 본관 지하 1층",
@@ -779,10 +897,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "규동",
-        "회",
-        "낙지",
-        "샤브샤브"
+        "규동"
       ],
       "link": "http://www.globaltable.co.kr",
       "franchise": true,
@@ -799,13 +914,8 @@
       "region": "부평동1가",
       "regionOk": true,
       "menus": [
-        "모둠전",
         "수제맥주",
-        "치킨",
-        "국수",
-        "떡볶이",
-        "김밥",
-        "물회"
+        "모둠전"
       ],
       "link": "https://blog.naver.com/dailybeer",
       "franchise": true,
@@ -860,7 +970,8 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "쌀국수"
+        "쌀국수",
+        "맛집"
       ],
       "link": "https://blog.naver.com/kimkm0123",
       "franchise": true,
@@ -951,12 +1062,10 @@
       "region": "신창동1가",
       "regionOk": true,
       "menus": [
-        "돈까스",
-        "스테이크",
-        "피자",
-        "파스타",
         "샐러드",
-        "맛집"
+        "피자",
+        "스테이크",
+        "돈까스"
       ],
       "link": "",
       "franchise": true,
@@ -974,7 +1083,8 @@
       "regionOk": true,
       "menus": [
         "카페",
-        "케이크"
+        "케이크",
+        "맛집"
       ],
       "link": "",
       "franchise": true,
@@ -1002,6 +1112,23 @@
       "blogCount": 893,
       "nameTotal": 11550,
       "specificity": 0.07731601731601731,
+      "nameTooCommon": false
+    },
+    {
+      "name": "노브랜드버거 부산광복점",
+      "naverCategory": "음식점>양식>햄버거",
+      "address": "부산광역시 중구 광복동1가 45",
+      "roadAddress": "부산광역시 중구 광복로 88",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "맛집"
+      ],
+      "link": "http://www.nobrandburger.com/",
+      "franchise": true,
+      "blogCount": 887,
+      "nameTotal": 1122,
+      "specificity": 0.7905525846702317,
       "nameTooCommon": false
     },
     {
@@ -1126,16 +1253,30 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "카페",
-        "빵집",
-        "케이크",
-        "맛집"
+        "빵집"
       ],
       "link": "http://ops.co.kr",
       "franchise": true,
       "blogCount": 856,
       "nameTotal": 2721,
       "specificity": 0.31459022418228594,
+      "nameTooCommon": false
+    },
+    {
+      "name": "빽다방 부산자갈치시장점",
+      "naverCategory": "카페,디저트>테이크아웃커피",
+      "address": "부산광역시 중구 남포동6가 3 빽다방 부산자갈치시장점",
+      "roadAddress": "부산광역시 중구 자갈치로 33 빽다방 부산자갈치시장점",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "https://www.instagram.com/jagalchi_paiks",
+      "franchise": true,
+      "blogCount": 824,
+      "nameTotal": 1058,
+      "specificity": 0.77882797731569,
       "nameTooCommon": false
     },
     {
@@ -1147,11 +1288,7 @@
       "regionOk": true,
       "menus": [
         "베이글",
-        "토스트",
-        "카페",
-        "샌드위치",
-        "케이크",
-        "맛집"
+        "토스트"
       ],
       "link": "https://www.coffeebeankorea.com/main/main.asp",
       "franchise": true,
@@ -1168,10 +1305,7 @@
       "region": null,
       "regionOk": false,
       "menus": [
-        "로스터리",
-        "카페",
-        "케이크",
-        "맛집"
+        "로스터리"
       ],
       "link": "https://www.instagram.com/__noru",
       "franchise": false,
@@ -1224,10 +1358,8 @@
       "regionOk": true,
       "menus": [
         "카레",
-        "돈까스",
-        "우동",
         "덮밥",
-        "맛집"
+        "돈까스"
       ],
       "link": "https://www.instagram.com/daidokoro__",
       "franchise": true,
@@ -1301,7 +1433,8 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "카페"
+        "카페",
+        "맛집"
       ],
       "link": "http://www.starbucks.co.kr/",
       "franchise": true,
@@ -1318,23 +1451,37 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "한우",
         "곱창",
-        "냉면",
         "칼국수",
-        "국수",
         "곰탕",
         "닭볶음탕",
         "설렁탕",
-        "우동",
         "수제비",
-        "맛집"
+        "한우",
+        "냉면"
       ],
       "link": "https://www.instagram.com/thehouse_dori1/",
       "franchise": true,
       "blogCount": 730,
       "nameTotal": 2603,
       "specificity": 0.28044563964656166,
+      "nameTooCommon": false
+    },
+    {
+      "name": "광복수제비",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 창선동1가 38-4",
+      "roadAddress": "부산광역시 중구 구덕로48번길 6",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "수제비"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 713,
+      "nameTotal": 3782,
+      "specificity": 0.1885245901639344,
       "nameTooCommon": false
     },
     {
@@ -1473,7 +1620,11 @@
       "menus": [
         "마카롱",
         "핫도그",
-        "베이글"
+        "빵집",
+        "베이글",
+        "도넛",
+        "케이크",
+        "맛집"
       ],
       "link": "",
       "franchise": true,
@@ -1490,13 +1641,55 @@
       "region": "창선동1가",
       "regionOk": true,
       "menus": [
-        "팥빙수"
+        "팥빙수",
+        "카페",
+        "맛집"
       ],
       "link": "http://Sulbing.com",
       "franchise": true,
       "blogCount": 631,
       "nameTotal": 5000,
       "specificity": 0.1262,
+      "nameTooCommon": false
+    },
+    {
+      "name": "불고기공방 남포점",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 창선동2가 48-2 1층",
+      "roadAddress": "부산광역시 중구 광복로 40-1 1층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "한우",
+        "물회",
+        "국밥",
+        "비빔밥",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 623,
+      "nameTotal": 857,
+      "specificity": 0.7269544924154026,
+      "nameTooCommon": false
+    },
+    {
+      "name": "투썸플레이스 부산광복점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 창선동1가 26 2층, 3층",
+      "roadAddress": "부산광역시 중구 광복로 49 2층, 3층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "케이크",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 622,
+      "nameTotal": 1076,
+      "specificity": 0.5780669144981413,
       "nameTooCommon": false
     },
     {
@@ -1572,8 +1765,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "마카롱",
-        "카페"
+        "마카롱"
       ],
       "link": "",
       "franchise": true,
@@ -1609,10 +1801,12 @@
       "region": "창선동1가",
       "regionOk": true,
       "menus": [
+        "빵집",
         "샌드위치",
         "도넛",
-        "빵집",
-        "케이크"
+        "카페",
+        "케이크",
+        "맛집"
       ],
       "link": "https://www.instagram.com/bncbakery_official",
       "franchise": true,
@@ -1629,8 +1823,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "수제버거",
-        "맛집"
+        "수제버거"
       ],
       "link": "https://www.instagram.com/downtowner.official",
       "franchise": true,
@@ -1682,16 +1875,33 @@
       "regionOk": true,
       "menus": [
         "제육볶음",
-        "생선구이",
         "한정식",
-        "장어",
-        "전복"
+        "생선구이"
       ],
       "link": "https://www.한다솥.com/",
       "franchise": true,
       "blogCount": 526,
       "nameTotal": 797,
       "specificity": 0.6599749058971142,
+      "nameTooCommon": false
+    },
+    {
+      "name": "스타벅스 부산광복로점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 광복동3가 8-3",
+      "roadAddress": "부산광역시 중구 광복중앙로 8-2 (광복동3가)",
+      "region": "광복동3가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "케이크",
+        "맛집"
+      ],
+      "link": "http://www.starbucks.co.kr/",
+      "franchise": true,
+      "blogCount": 526,
+      "nameTotal": 965,
+      "specificity": 0.5450777202072539,
       "nameTooCommon": false
     },
     {
@@ -1895,8 +2105,7 @@
       "region": "부평동1가",
       "regionOk": true,
       "menus": [
-        "양꼬치",
-        "양갈비"
+        "양꼬치"
       ],
       "link": "",
       "franchise": true,
@@ -1937,11 +2146,10 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "돈까스",
         "초밥",
         "라멘",
         "우동",
-        "맛집"
+        "돈까스"
       ],
       "link": "",
       "franchise": true,
@@ -1958,7 +2166,6 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "김밥",
         "전복",
         "한정식"
       ],
@@ -1970,6 +2177,25 @@
       "nameTooCommon": false
     },
     {
+      "name": "아인스크레페",
+      "naverCategory": "카페,디저트>크레페",
+      "address": "부산광역시 중구 광복동2가 18-3",
+      "roadAddress": "부산광역시 중구 광복로 69",
+      "region": "광복동2가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "아이스크림",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 430,
+      "nameTotal": 1743,
+      "specificity": 0.24670109007458405,
+      "nameTooCommon": false
+    },
+    {
       "name": "이승학돈까스 본점",
       "naverCategory": "음식점>일식>돈가스",
       "address": "부산광역시 중구 광복동3가 6-3 2층 이승학돈까스",
@@ -1977,7 +2203,8 @@
       "region": "광복동3가",
       "regionOk": true,
       "menus": [
-        "돈까스"
+        "돈까스",
+        "맛집"
       ],
       "link": "",
       "franchise": true,
@@ -1994,13 +2221,10 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "찜닭",
         "통닭",
         "백숙",
-        "닭강정",
-        "치킨",
-        "카레",
-        "두루치기"
+        "찜닭",
+        "닭강정"
       ],
       "link": "",
       "franchise": true,
@@ -2034,10 +2258,9 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "닭발",
-        "쭈꾸미",
         "토스트",
-        "족발"
+        "닭발",
+        "쭈꾸미"
       ],
       "link": "",
       "franchise": true,
@@ -2081,6 +2304,29 @@
       "nameTooCommon": false
     },
     {
+      "name": "홍익돈까스 부산남포점",
+      "naverCategory": "음식점>일식>돈가스",
+      "address": "부산광역시 중구 창선동1가 21 1층",
+      "roadAddress": "부산광역시 중구 광복로 45-8 1층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "짬뽕",
+        "도시락",
+        "치킨",
+        "돈까스",
+        "우동",
+        "파스타",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 389,
+      "nameTotal": 905,
+      "specificity": 0.4298342541436464,
+      "nameTooCommon": false
+    },
+    {
       "name": "릴라이카페",
       "naverCategory": "음식점>카페,디저트",
       "address": "부산광역시 중구 창선동2가 46-5 2층",
@@ -2097,25 +2343,6 @@
       "blogCount": 389,
       "nameTotal": 1130,
       "specificity": 0.34424778761061947,
-      "nameTooCommon": false
-    },
-    {
-      "name": "홍익돈까스 부산남포점",
-      "naverCategory": "음식점>일식>돈가스",
-      "address": "부산광역시 중구 창선동1가 21 1층",
-      "roadAddress": "부산광역시 중구 광복로 45-8 1층",
-      "region": "창선동1가",
-      "regionOk": true,
-      "menus": [
-        "짬뽕",
-        "도시락",
-        "치킨"
-      ],
-      "link": "",
-      "franchise": true,
-      "blogCount": 389,
-      "nameTotal": 905,
-      "specificity": 0.4298342541436464,
       "nameTooCommon": false
     },
     {
@@ -2204,34 +2431,18 @@
       "menus": [
         "붕어빵",
         "호떡",
-        "크로플"
+        "카페",
+        "토스트",
+        "크로플",
+        "팥빙수",
+        "아이스크림",
+        "맛집"
       ],
       "link": "https://sulbing.com",
       "franchise": true,
       "blogCount": 367,
       "nameTotal": 1141,
       "specificity": 0.32164767747589834,
-      "nameTooCommon": false
-    },
-    {
-      "name": "길 세이로무시 부산 부평점",
-      "naverCategory": "음식점>한식",
-      "address": "부산광역시 중구 부평동2가 28-3 2층",
-      "roadAddress": "부산광역시 중구 광복로 7 2층",
-      "region": "부평동2가",
-      "regionOk": true,
-      "menus": [
-        "비빔밥",
-        "족발",
-        "장어",
-        "차돌박이",
-        "전복"
-      ],
-      "link": "https://www.instagram.com/gil_bupyeong",
-      "franchise": true,
-      "blogCount": 359,
-      "nameTotal": 618,
-      "specificity": 0.580906148867314,
       "nameTooCommon": false
     },
     {
@@ -2242,16 +2453,32 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "파스타",
-        "스테이크",
         "피자",
-        "맛집"
+        "파스타",
+        "스테이크"
       ],
       "link": "https://cozyhouse.alba.co.kr/job/brand/",
       "franchise": true,
       "blogCount": 359,
       "nameTotal": 801,
       "specificity": 0.44818976279650435,
+      "nameTooCommon": false
+    },
+    {
+      "name": "길 세이로무시 부산 부평점",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 부평동2가 28-3 2층",
+      "roadAddress": "부산광역시 중구 광복로 7 2층",
+      "region": "부평동2가",
+      "regionOk": true,
+      "menus": [
+        "비빔밥"
+      ],
+      "link": "https://www.instagram.com/gil_bupyeong",
+      "franchise": true,
+      "blogCount": 359,
+      "nameTotal": 618,
+      "specificity": 0.580906148867314,
       "nameTooCommon": false
     },
     {
@@ -2262,7 +2489,9 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "아이스크림"
+        "카페",
+        "아이스크림",
+        "맛집"
       ],
       "link": "",
       "franchise": true,
@@ -2299,12 +2528,12 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "카페",
         "샐러드",
         "샌드위치",
         "토스트",
         "파스타",
-        "브런치"
+        "브런치",
+        "카페"
       ],
       "link": "https://app.catchtable.co.kr/ct/shop/terrab_nampo",
       "franchise": true,
@@ -2321,7 +2550,9 @@
       "region": "신창동3가",
       "regionOk": true,
       "menus": [
-        "카레"
+        "돈까스",
+        "카레",
+        "맛집"
       ],
       "link": "",
       "franchise": true,
@@ -2338,6 +2569,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "카페",
         "빵집",
         "샐러드",
         "샌드위치",
@@ -2433,7 +2665,8 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "초밥"
+        "초밥",
+        "맛집"
       ],
       "link": "http://www.qooqoo.co.kr/",
       "franchise": true,
@@ -2460,6 +2693,27 @@
       "nameTooCommon": false
     },
     {
+      "name": "꼬모도",
+      "naverCategory": "음식점>이탈리아음식",
+      "address": "부산광역시 중구 광복동2가 11-1",
+      "roadAddress": "부산광역시 중구 광복로 59-1",
+      "region": "광복동2가",
+      "regionOk": true,
+      "menus": [
+        "샐러드",
+        "피자",
+        "파스타",
+        "스테이크",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 319,
+      "nameTotal": 1540,
+      "specificity": 0.20714285714285716,
+      "nameTooCommon": false
+    },
+    {
       "name": "페이페이 롯데백화점 광복점",
       "naverCategory": "음식점>아시아음식",
       "address": "부산광역시 중구 중앙동7가 20-1 지하1층 아쿠아몰",
@@ -2467,16 +2721,13 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "쌀국수",
-        "우삼겹",
-        "카레",
-        "스테이크"
+        "쌀국수"
       ],
       "link": "https://www.peipei.co.kr/",
       "franchise": true,
       "blogCount": 315,
-      "nameTotal": 1142,
-      "specificity": 0.27583187390542907,
+      "nameTotal": 1141,
+      "specificity": 0.27607361963190186,
       "nameTooCommon": false
     },
     {
@@ -2549,17 +2800,9 @@
       "region": "보수동3가",
       "regionOk": true,
       "menus": [
-        "우삼겹",
-        "소곱창",
         "해장국",
-        "삼겹살",
-        "한우",
-        "곱창",
-        "대창",
-        "막창",
-        "우동",
-        "포장마차",
-        "맛집"
+        "소곱창",
+        "우삼겹"
       ],
       "link": "https://www.instagram.com/soilchang9_bumin?igsh=MWV0MzFkM3VkMmdtcg==",
       "franchise": true,
@@ -2576,6 +2819,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "카페",
         "샌드위치"
       ],
       "link": "http://www.starbucks.co.kr/",
@@ -2638,6 +2882,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "공차 부산남포점",
+      "naverCategory": "카페,디저트>차",
+      "address": "부산광역시 중구 남포동3가 1-8",
+      "roadAddress": "부산광역시 중구 비프광장로 27",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 284,
+      "nameTotal": 1849,
+      "specificity": 0.1535965386695511,
+      "nameTooCommon": false
+    },
+    {
       "name": "커브쉐어",
       "naverCategory": "브런치카페",
       "address": "부산광역시 중구 광복동1가 55 1층",
@@ -2654,6 +2915,27 @@
       "blogCount": 281,
       "nameTotal": 1621,
       "specificity": 0.17334978408389884,
+      "nameTooCommon": false
+    },
+    {
+      "name": "월계수 식당 남포점",
+      "naverCategory": "음식점>일식>돈가스",
+      "address": "부산광역시 중구 창선동1가 4-1 월계수식당",
+      "roadAddress": "부산광역시 중구 광복로55번길 6-2 월계수식당",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "칼국수",
+        "국수",
+        "돈까스",
+        "덮밥",
+        "치즈"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 280,
+      "nameTotal": 455,
+      "specificity": 0.6153846153846154,
       "nameTooCommon": false
     },
     {
@@ -2756,13 +3038,12 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "훠궈",
-        "양꼬치",
         "마라탕",
-        "떡볶이",
         "덮밥",
         "샤브샤브",
-        "맛집"
+        "훠궈",
+        "양꼬치",
+        "떡볶이"
       ],
       "link": "https://blog.naver.com/hd11114",
       "franchise": true,
@@ -2834,14 +3115,11 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "베이글",
-        "도넛",
-        "타르트",
-        "카페",
         "빵집",
         "샌드위치",
-        "케이크",
-        "맛집"
+        "베이글",
+        "도넛",
+        "타르트"
       ],
       "link": "https://www.instagram.com/bncbakery_official",
       "franchise": true,
@@ -3016,6 +3294,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "커피네루다",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 남포동2가 39-6 1층",
+      "roadAddress": "부산광역시 중구 구덕로 18-1 1층",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "http://instagram.com/nerudacoffee_official",
+      "franchise": false,
+      "blogCount": 250,
+      "nameTotal": 3590,
+      "specificity": 0.06963788300835655,
+      "nameTooCommon": false
+    },
+    {
       "name": "컴포즈커피 중앙동센트럴점",
       "naverCategory": "카페,디저트>카페",
       "address": "부산광역시 중구 중앙동1가 23-5",
@@ -3041,10 +3336,7 @@
       "regionOk": true,
       "menus": [
         "제육볶음",
-        "육개장",
-        "냉면",
-        "한우",
-        "만두"
+        "육개장"
       ],
       "link": "https://www.instagram.com/bubu_coldnoodle/",
       "franchise": true,
@@ -3078,7 +3370,10 @@
       "region": "광복동1가",
       "regionOk": true,
       "menus": [
-        "수제맥주"
+        "수제맥주",
+        "샐러드",
+        "피자",
+        "파스타"
       ],
       "link": "",
       "franchise": true,
@@ -3127,6 +3422,24 @@
       "blogCount": 237,
       "nameTotal": 532,
       "specificity": 0.44548872180451127,
+      "nameTooCommon": false
+    },
+    {
+      "name": "고니스커피",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 창선동2가 45-6 1~2층",
+      "roadAddress": "부산광역시 중구 광복로 32-1 1~2층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "케이크",
+        "팥빙수"
+      ],
+      "link": "https://www.instagram.com/goniscoffee",
+      "franchise": false,
+      "blogCount": 236,
+      "nameTotal": 634,
+      "specificity": 0.3722397476340694,
       "nameTooCommon": false
     },
     {
@@ -3195,11 +3508,10 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "찜닭",
-        "닭강정",
         "치킨",
         "통닭",
-        "샐러드"
+        "찜닭",
+        "닭강정"
       ],
       "link": "",
       "franchise": true,
@@ -3217,7 +3529,10 @@
       "regionOk": true,
       "menus": [
         "메밀",
-        "카레"
+        "카레",
+        "돈까스",
+        "우동",
+        "맛집"
       ],
       "link": "https://baeksojeong.com/",
       "franchise": true,
@@ -3234,9 +3549,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "텐동",
-        "덮밥",
-        "우동"
+        "텐동"
       ],
       "link": "http://panasiadinehill.com/",
       "franchise": true,
@@ -3253,7 +3566,10 @@
       "region": "창선동1가",
       "regionOk": true,
       "menus": [
-        "수제비"
+        "국수",
+        "김밥",
+        "수제비",
+        "노포"
       ],
       "link": "",
       "franchise": true,
@@ -3278,6 +3594,24 @@
       "blogCount": 222,
       "nameTotal": 222,
       "specificity": 1,
+      "nameTooCommon": false
+    },
+    {
+      "name": "공차 부산광복점",
+      "naverCategory": "카페,디저트>차",
+      "address": "부산광역시 중구 광복동1가 61-2",
+      "roadAddress": "부산광역시 중구 광복로 80",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "맛집"
+      ],
+      "link": "http://www.gong-cha.co.kr/brand/store/search.php?store=%EA%B4%91%EB%B3%B5%EC%A0%90",
+      "franchise": true,
+      "blogCount": 220,
+      "nameTotal": 1015,
+      "specificity": 0.21674876847290642,
       "nameTooCommon": false
     },
     {
@@ -3337,6 +3671,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "물회 1번가",
+      "naverCategory": "음식점>일식>일식당",
+      "address": "부산광역시 중구 남포동4가 30-2 1층",
+      "roadAddress": "부산광역시 중구 자갈치해안로 61 1층",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "물회"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 206,
+      "nameTotal": 4086,
+      "specificity": 0.050416054821341164,
+      "nameTooCommon": false
+    },
+    {
       "name": "돝대기 부산남포점",
       "naverCategory": "음식점>한식",
       "address": "부산광역시 중구 부평동3가 47-1 1층",
@@ -3344,15 +3695,9 @@
       "region": "부평동3가",
       "regionOk": true,
       "menus": [
-        "삼겹살",
         "된장찌개",
-        "족발",
-        "비빔밥",
-        "돼지갈비",
-        "한우",
-        "국수",
-        "육회",
-        "맛집"
+        "삼겹살",
+        "족발"
       ],
       "link": "https://www.instagram.com/dotdaeki2025?igsh=bDh2d3M1M2JtMXhx",
       "franchise": true,
@@ -3369,9 +3714,10 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "죽",
         "붕어빵",
         "팥빙수",
+        "카페",
+        "죽",
         "아이스크림"
       ],
       "link": "",
@@ -3498,12 +3844,10 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "칼국수",
-        "국수",
         "쌈밥",
         "육개장",
-        "육회",
-        "수제비"
+        "수제비",
+        "칼국수"
       ],
       "link": "https://www.junghee.kr",
       "franchise": true,
@@ -3583,7 +3927,10 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "와플"
+        "카페",
+        "케이크",
+        "와플",
+        "맛집"
       ],
       "link": "https://www.instagram.com/cafeboss_nampo",
       "franchise": true,
@@ -3618,9 +3965,7 @@
       "region": "부평동1가",
       "regionOk": true,
       "menus": [
-        "청국장",
-        "칼국수",
-        "맛집"
+        "청국장"
       ],
       "link": "https://fujuin.com/",
       "franchise": true,
@@ -3736,6 +4081,24 @@
       "nameTooCommon": false
     },
     {
+      "name": "범전동오뎅집",
+      "naverCategory": "술집>오뎅,꼬치",
+      "address": "부산광역시 중구 남포동6가 70-3 범전동오뎅집",
+      "roadAddress": "부산광역시 중구 구덕로 84 범전동오뎅집",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "국수",
+        "우동"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 182,
+      "nameTotal": 864,
+      "specificity": 0.21064814814814814,
+      "nameTooCommon": false
+    },
+    {
       "name": "푸라닭 부산부평점",
       "naverCategory": "음식점>치킨,닭강정",
       "address": "부산광역시 중구 부평동3가 9-2 1층(부평동3가)",
@@ -3752,6 +4115,23 @@
       "blogCount": 181,
       "nameTotal": 301,
       "specificity": 0.6013289036544851,
+      "nameTooCommon": false
+    },
+    {
+      "name": "미스터힐링 남포동점",
+      "naverCategory": "힐링카페",
+      "address": "부산광역시 중구 남포동5가 8-1 지하2층",
+      "roadAddress": "부산광역시 중구 구덕로 54-1 지하2층",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "http://misterhealing.com/",
+      "franchise": true,
+      "blogCount": 180,
+      "nameTotal": 478,
+      "specificity": 0.37656903765690375,
       "nameTooCommon": false
     },
     {
@@ -3805,10 +4185,7 @@
       "regionOk": true,
       "menus": [
         "타코",
-        "이자카야",
-        "토스트",
-        "라멘",
-        "파스타"
+        "이자카야"
       ],
       "link": "",
       "franchise": true,
@@ -3825,9 +4202,9 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "규동",
         "돈까스",
-        "우동",
-        "규동"
+        "우동"
       ],
       "link": "http://www.kamatake.com",
       "franchise": true,
@@ -3866,15 +4243,35 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "전통찻집",
-        "팥빙수",
-        "카페"
+        "전통찻집"
       ],
       "link": "https://www.instagram.com/cha_life_one",
       "franchise": true,
       "blogCount": 174,
       "nameTotal": 1735,
       "specificity": 0.10028818443804034,
+      "nameTooCommon": false
+    },
+    {
+      "name": "마마된장 남포점",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 창선동1가 40-1 1층 마마된장",
+      "roadAddress": "부산광역시 중구 광복로 50 1층 마마된장",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "냉면",
+        "짬뽕",
+        "보쌈",
+        "된장찌개",
+        "차돌박이",
+        "비빔밥"
+      ],
+      "link": "http://mamadenjang.kr",
+      "franchise": true,
+      "blogCount": 173,
+      "nameTotal": 368,
+      "specificity": 0.4701086956521739,
       "nameTooCommon": false
     },
     {
@@ -3914,6 +4311,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "고양이다락방 부산남포점",
+      "naverCategory": "고양이카페",
+      "address": "부산광역시 중구 창선동2가 48-2 3층",
+      "roadAddress": "부산광역시 중구 광복로 40-1 3층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "https://www.instagram.com/atticat.godabang/profilecard/?igsh=cXBxdjR2eWdsdTR0",
+      "franchise": true,
+      "blogCount": 171,
+      "nameTotal": 385,
+      "specificity": 0.44415584415584414,
+      "nameTooCommon": false
+    },
+    {
       "name": "시골통돼지볶음 부산중앙점",
       "naverCategory": "음식점>한식>찌개,전골",
       "address": "부산광역시 중구 중앙동4가 81-28 1층",
@@ -3938,16 +4352,30 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "곱창",
-        "물회",
-        "낙지",
-        "우동"
+        "낙지"
       ],
       "link": "http://www.instagram.com/jonak1_food",
       "franchise": true,
       "blogCount": 168,
       "nameTotal": 447,
       "specificity": 0.37583892617449666,
+      "nameTooCommon": false
+    },
+    {
+      "name": "하삼동커피 남포점",
+      "naverCategory": "음식점>카페,디저트>카페",
+      "address": "부산광역시 중구 남포동4가 5-10",
+      "roadAddress": "부산광역시 중구 구덕로48번길 2",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "https://100원커피이벤트-선착순주문하기.com",
+      "franchise": true,
+      "blogCount": 167,
+      "nameTotal": 683,
+      "specificity": 0.2445095168374817,
       "nameTooCommon": false
     },
     {
@@ -3975,13 +4403,49 @@
       "region": "광복동1가",
       "regionOk": true,
       "menus": [
-        "수제맥주"
+        "수제맥주",
+        "펍"
       ],
       "link": "",
       "franchise": true,
       "blogCount": 165,
       "nameTotal": 490,
       "specificity": 0.336734693877551,
+      "nameTooCommon": false
+    },
+    {
+      "name": "보드게임카페 레드버튼 남포점",
+      "naverCategory": "스포츠,오락>보드카페",
+      "address": "부산광역시 중구 창선동2가 47-1 2층",
+      "roadAddress": "부산광역시 중구 광복로 38 2층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "http://www.redbutton.co.kr",
+      "franchise": true,
+      "blogCount": 165,
+      "nameTotal": 430,
+      "specificity": 0.38372093023255816,
+      "nameTooCommon": false
+    },
+    {
+      "name": "남포동 누에보",
+      "naverCategory": "술집>요리주점",
+      "address": "부산광역시 중구 광복동1가 30-1 1층 NUEVO",
+      "roadAddress": "부산광역시 중구 광복로97번안길 5-1 1층 NUEVO",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "피자",
+        "파스타"
+      ],
+      "link": "https://blog.naver.com/10002babo",
+      "franchise": false,
+      "blogCount": 165,
+      "nameTotal": 410,
+      "specificity": 0.4024390243902439,
       "nameTooCommon": false
     },
     {
@@ -4000,6 +4464,23 @@
       "blogCount": 165,
       "nameTotal": 412,
       "specificity": 0.40048543689320387,
+      "nameTooCommon": false
+    },
+    {
+      "name": "우체국앞그포차",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 광복동1가 20-4 1층",
+      "roadAddress": "부산광역시 중구 광복로85번길 4-1 1층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "육회"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 162,
+      "nameTotal": 2653,
+      "specificity": 0.061062947606483224,
       "nameTooCommon": false
     },
     {
@@ -4157,6 +4638,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "피자",
         "수제맥주",
         "치즈"
       ],
@@ -4165,6 +4647,24 @@
       "blogCount": 156,
       "nameTotal": 363,
       "specificity": 0.4297520661157025,
+      "nameTooCommon": false
+    },
+    {
+      "name": "삼미집",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 신창동3가 6-1",
+      "roadAddress": "부산광역시 중구 광복로35번길 30-1",
+      "region": "신창동3가",
+      "regionOk": true,
+      "menus": [
+        "갈비탕",
+        "노포"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 155,
+      "nameTotal": 2609,
+      "specificity": 0.05940973553085473,
       "nameTooCommon": false
     },
     {
@@ -4206,6 +4706,25 @@
       "nameTooCommon": false
     },
     {
+      "name": "하쿠 더 갓포",
+      "naverCategory": "음식점>일식>일식당",
+      "address": "부산광역시 중구 창선동1가 11 2층 하쿠더갓포",
+      "roadAddress": "부산광역시 중구 광복로43번길 10 2층 하쿠더갓포",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "한우",
+        "이자카야",
+        "파스타"
+      ],
+      "link": "http://instagram.com/",
+      "franchise": false,
+      "blogCount": 153,
+      "nameTotal": 650,
+      "specificity": 0.2353846153846154,
+      "nameTooCommon": false
+    },
+    {
       "name": "신디시스",
       "naverCategory": "카페,디저트>베이커리",
       "address": "부산광역시 중구 남포동2가 1-2 동림빌딩 2층 신디시스",
@@ -4231,8 +4750,8 @@
       "region": "대청동2가",
       "regionOk": true,
       "menus": [
-        "샤브샤브",
-        "차돌박이"
+        "차돌박이",
+        "샤브샤브"
       ],
       "link": "https://catchtable.co.kr/shabu_no1_nampo",
       "franchise": true,
@@ -4266,8 +4785,7 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "통닭",
-        "죽"
+        "통닭"
       ],
       "link": "",
       "franchise": true,
@@ -4321,9 +4839,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "카페",
-        "아이스크림",
-        "맛집"
+        "아이스크림"
       ],
       "link": "https://www.baristapaulbassett.co.kr/Index.pb",
       "franchise": true,
@@ -4361,7 +4877,8 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "호떡"
+        "호떡",
+        "카페"
       ],
       "link": "",
       "franchise": true,
@@ -4530,14 +5047,19 @@
       "regionOk": true,
       "menus": [
         "냉면",
+        "칼국수",
+        "국수",
         "분식",
         "떡볶이",
         "김밥",
+        "돈까스",
         "탕수육",
         "국밥",
         "곰탕",
         "육개장",
         "비빔밥",
+        "우동",
+        "덮밥",
         "수제비"
       ],
       "link": "https://blog.naver.com/kobongmin_official",
@@ -4557,8 +5079,13 @@
       "menus": [
         "죽",
         "오마카세",
+        "김밥",
+        "초밥",
+        "회",
+        "장어",
         "비빔밥",
-        "덮밥"
+        "덮밥",
+        "맛집"
       ],
       "link": "https://www.facebook.com/samsongsushi/",
       "franchise": true,
@@ -4575,7 +5102,10 @@
       "region": "창선동2가",
       "regionOk": true,
       "menus": [
-        "아이스크림"
+        "아이스크림",
+        "카페",
+        "케이크",
+        "맛집"
       ],
       "link": "https://blog.naver.com/brgirl31/",
       "franchise": true,
@@ -4631,10 +5161,13 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "규동",
         "치킨",
         "돈까스",
         "카레",
-        "규동"
+        "우동",
+        "덮밥",
+        "파스타"
       ],
       "link": "http://abiko.kr/",
       "franchise": true,
@@ -4721,6 +5254,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "삼바리 남포점",
+      "naverCategory": "음식점>한식>해물,생선요리>조개요리",
+      "address": "부산광역시 중구 부평동2가 26-12 1층",
+      "roadAddress": "부산광역시 중구 부평1길 12 1층",
+      "region": "부평동2가",
+      "regionOk": true,
+      "menus": [
+        "조개구이"
+      ],
+      "link": "https://www.instagram.com/sambari_nampo",
+      "franchise": true,
+      "blogCount": 128,
+      "nameTotal": 396,
+      "specificity": 0.32323232323232326,
+      "nameTooCommon": false
+    },
+    {
       "name": "교촌치킨 남포부평점",
       "naverCategory": "음식점>치킨,닭강정",
       "address": "부산광역시 중구 중앙동1가 23-6",
@@ -4736,25 +5286,6 @@
       "blogCount": 128,
       "nameTotal": 215,
       "specificity": 0.5953488372093023,
-      "nameTooCommon": false
-    },
-    {
-      "name": "삼바리 남포점",
-      "naverCategory": "음식점>한식>해물,생선요리>조개요리",
-      "address": "부산광역시 중구 부평동2가 26-12 1층",
-      "roadAddress": "부산광역시 중구 부평1길 12 1층",
-      "region": "부평동2가",
-      "regionOk": true,
-      "menus": [
-        "조개구이",
-        "낙지",
-        "생선구이"
-      ],
-      "link": "https://www.instagram.com/sambari_nampo",
-      "franchise": true,
-      "blogCount": 128,
-      "nameTotal": 396,
-      "specificity": 0.32323232323232326,
       "nameTooCommon": false
     },
     {
@@ -4888,6 +5419,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "브라더한정식도시락 부산중앙점",
+      "naverCategory": "음식점>도시락,컵밥",
+      "address": "부산광역시 중구 중앙동4가 24-3 1층 브라더한정식도시락",
+      "roadAddress": "부산광역시 중구 충장대로4번길 6 1층 브라더한정식도시락",
+      "region": "중앙동",
+      "regionOk": true,
+      "menus": [
+        "도시락"
+      ],
+      "link": "https://blog.naver.com/bradosirak",
+      "franchise": true,
+      "blogCount": 120,
+      "nameTotal": 540,
+      "specificity": 0.2222222222222222,
+      "nameTooCommon": false
+    },
+    {
       "name": "옹헤야불백",
       "naverCategory": "음식점>한식",
       "address": "부산광역시 중구 남포동2가 25-10 뉴남포빌딩",
@@ -4902,26 +5450,6 @@
       "blogCount": 120,
       "nameTotal": 1376,
       "specificity": 0.0872093023255814,
-      "nameTooCommon": false
-    },
-    {
-      "name": "브라더한정식도시락 부산중앙점",
-      "naverCategory": "음식점>도시락,컵밥",
-      "address": "부산광역시 중구 중앙동4가 24-3 1층 브라더한정식도시락",
-      "roadAddress": "부산광역시 중구 충장대로4번길 6 1층 브라더한정식도시락",
-      "region": "중앙동",
-      "regionOk": true,
-      "menus": [
-        "쌈밥",
-        "도시락",
-        "제육볶음",
-        "한정식"
-      ],
-      "link": "https://blog.naver.com/bradosirak",
-      "franchise": true,
-      "blogCount": 120,
-      "nameTotal": 540,
-      "specificity": 0.2222222222222222,
       "nameTooCommon": false
     },
     {
@@ -4949,11 +5477,11 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "삼겹살",
-        "냉면",
         "김치찌개",
+        "막국수",
         "된장찌개",
-        "막국수"
+        "삼겹살",
+        "냉면"
       ],
       "link": "",
       "franchise": true,
@@ -4981,6 +5509,26 @@
       "nameTooCommon": false
     },
     {
+      "name": "힙컵",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 신창동3가 17-1 1층",
+      "roadAddress": "부산광역시 중구 중구로30번길 12 1층",
+      "region": "신창동3가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "케이크",
+        "타르트",
+        "맛집"
+      ],
+      "link": "https://www.instagram.com/nampo_hipcup",
+      "franchise": false,
+      "blogCount": 117,
+      "nameTotal": 674,
+      "specificity": 0.17359050445103857,
+      "nameTooCommon": false
+    },
+    {
       "name": "마스커피랩 남포점",
       "naverCategory": "음식점>카페,디저트",
       "address": "부산광역시 중구 신창동1가 8-2 2층",
@@ -4988,11 +5536,7 @@
       "region": "신창동1가",
       "regionOk": true,
       "menus": [
-        "베이글",
-        "빵집",
-        "샌드위치",
-        "케이크",
-        "타르트"
+        "베이글"
       ],
       "link": "https://www.instagram.com/marscoffee.np",
       "franchise": true,
@@ -5009,8 +5553,7 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "마카롱",
-        "카페"
+        "마카롱"
       ],
       "link": "http://www.megacoffee.me/",
       "franchise": true,
@@ -5085,16 +5628,32 @@
       "regionOk": true,
       "menus": [
         "피자",
-        "스테이크",
         "브런치",
-        "파스타",
-        "맛집"
+        "스테이크"
       ],
       "link": "https://www.instagram.com/hash_goodday",
       "franchise": true,
       "blogCount": 112,
       "nameTotal": 160,
       "specificity": 0.7,
+      "nameTooCommon": false
+    },
+    {
+      "name": "쩡수제도너츠",
+      "naverCategory": "카페,디저트>도넛",
+      "address": "부산광역시 중구 창선동1가 8-2 1층",
+      "roadAddress": "부산광역시 중구 광복로49번길 7-1 1층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "도넛"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 112,
+      "nameTotal": 244,
+      "specificity": 0.45901639344262296,
       "nameTooCommon": false
     },
     {
@@ -5105,7 +5664,9 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "삼겹살",
         "돼지갈비",
+        "된장찌개",
         "갈비탕",
         "수제비",
         "포장마차"
@@ -5292,11 +5853,8 @@
       "region": "부평동1가",
       "regionOk": true,
       "menus": [
-        "야끼토리",
         "이자카야",
-        "토스트",
-        "우동",
-        "육회"
+        "야끼토리"
       ],
       "link": "",
       "franchise": true,
@@ -5368,15 +5926,30 @@
       "region": "부평동1가",
       "regionOk": true,
       "menus": [
-        "전복",
-        "회",
-        "맛집"
+        "전복"
       ],
       "link": "https://www.instagram.com/jagalchi_manseonho",
       "franchise": true,
       "blogCount": 97,
       "nameTotal": 132,
       "specificity": 0.7348484848484849,
+      "nameTooCommon": false
+    },
+    {
+      "name": "파리바게뜨 부산광복롯데점",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 중앙동6가 20-29 1층",
+      "roadAddress": "부산광역시 중구 중앙대로 37 1층",
+      "region": "중앙동",
+      "regionOk": true,
+      "menus": [
+        "팥빙수"
+      ],
+      "link": "https://www.paris.co.kr/",
+      "franchise": true,
+      "blogCount": 96,
+      "nameTotal": 252,
+      "specificity": 0.38095238095238093,
       "nameTooCommon": false
     },
     {
@@ -5402,28 +5975,6 @@
       "nameTooCommon": false
     },
     {
-      "name": "파리바게뜨 부산광복롯데점",
-      "naverCategory": "카페,디저트>베이커리",
-      "address": "부산광역시 중구 중앙동6가 20-29 1층",
-      "roadAddress": "부산광역시 중구 중앙대로 37 1층",
-      "region": "중앙동",
-      "regionOk": true,
-      "menus": [
-        "빵집",
-        "샌드위치",
-        "팥빙수",
-        "카페",
-        "케이크",
-        "맛집"
-      ],
-      "link": "https://www.paris.co.kr/",
-      "franchise": true,
-      "blogCount": 96,
-      "nameTotal": 252,
-      "specificity": 0.38095238095238093,
-      "nameTooCommon": false
-    },
-    {
       "name": "경복궁 불고기 롯데백화점 광복점",
       "naverCategory": "음식점>육류,고기요리",
       "address": "부산광역시 중구 중앙동7가 20-1 본관 10층",
@@ -5431,12 +5982,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "된장찌개",
-        "갈비탕",
-        "육개장",
-        "비빔밥",
-        "한정식",
-        "한우"
+        "육개장"
       ],
       "link": "",
       "franchise": true,
@@ -5538,6 +6084,24 @@
       "nameTooCommon": false
     },
     {
+      "name": "황남쫀드기 남포점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 광복동2가 45-1 1~2층",
+      "roadAddress": "부산광역시 중구 광복로 60 1~2층",
+      "region": "광복동2가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 91,
+      "nameTotal": 314,
+      "specificity": 0.2898089171974522,
+      "nameTooCommon": false
+    },
+    {
       "name": "다무치아",
       "naverCategory": "음식점>양식",
       "address": "부산광역시 중구 중앙동4가 39 3층 40계단 위 오른쪽(인쇄골목안)",
@@ -5564,9 +6128,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "라멘",
-        "만두",
-        "덮밥"
+        "라멘"
       ],
       "link": "https://www.instagram.com/wadaramen_",
       "franchise": true,
@@ -5593,6 +6155,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "미트큐트",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 남포동2가 3-3 1층",
+      "roadAddress": "부산광역시 중구 남포길 43 1층",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "케이크"
+      ],
+      "link": "https://www.instagram.com/meetcute_coffee_s2/profilecard/?igsh=MWJrcXVkNnU0a2ZtbA==",
+      "franchise": false,
+      "blogCount": 89,
+      "nameTotal": 1253,
+      "specificity": 0.0710295291300878,
+      "nameTooCommon": false
+    },
+    {
       "name": "카파드래곤",
       "naverCategory": "카페,디저트>테이크아웃커피",
       "address": "부산광역시 중구 동광동5가 44-32 지엠빌딩 1층 101호",
@@ -5608,6 +6187,26 @@
       "blogCount": 89,
       "nameTotal": 1031,
       "specificity": 0.0863239573229874,
+      "nameTooCommon": false
+    },
+    {
+      "name": "수영냉삼 남포점",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 남포동5가 2-1 1층 수영냉삼 남포점",
+      "roadAddress": "부산광역시 중구 구덕로48번길 1 1층 수영냉삼 남포점",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "삼겹살",
+        "냉면",
+        "김치찌개",
+        "된장찌개"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 88,
+      "nameTotal": 243,
+      "specificity": 0.36213991769547327,
       "nameTooCommon": false
     },
     {
@@ -5628,25 +6227,6 @@
       "blogCount": 88,
       "nameTotal": 456,
       "specificity": 0.19298245614035087,
-      "nameTooCommon": false
-    },
-    {
-      "name": "수영냉삼 남포점",
-      "naverCategory": "음식점>한식",
-      "address": "부산광역시 중구 남포동5가 2-1 1층 수영냉삼 남포점",
-      "roadAddress": "부산광역시 중구 구덕로48번길 1 1층 수영냉삼 남포점",
-      "region": "남포동",
-      "regionOk": true,
-      "menus": [
-        "냉면",
-        "김치찌개",
-        "된장찌개"
-      ],
-      "link": "",
-      "franchise": true,
-      "blogCount": 88,
-      "nameTotal": 243,
-      "specificity": 0.36213991769547327,
       "nameTooCommon": false
     },
     {
@@ -5715,10 +6295,7 @@
       "regionOk": true,
       "menus": [
         "타르트",
-        "케이크",
-        "카페",
-        "빵집",
-        "샌드위치"
+        "케이크"
       ],
       "link": "https://www.instagram.com/bonoberry2016/",
       "franchise": true,
@@ -5735,9 +6312,7 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "꽈배기",
-        "도넛",
-        "닭강정"
+        "꽈배기"
       ],
       "link": "",
       "franchise": true,
@@ -5772,16 +6347,33 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "치킨",
-        "쌀국수",
-        "국수",
-        "덮밥"
+        "쌀국수"
       ],
       "link": "https://blog.naver.com/here_in",
       "franchise": true,
       "blogCount": 82,
       "nameTotal": 235,
       "specificity": 0.34893617021276596,
+      "nameTooCommon": false
+    },
+    {
+      "name": "구포카스테라",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 신창동4가 40-5 국제시장3공구b하",
+      "roadAddress": "부산광역시 중구 중구로 42 국제시장3공구b하",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "빵집",
+        "치즈",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 80,
+      "nameTotal": 922,
+      "specificity": 0.08676789587852494,
       "nameTooCommon": false
     },
     {
@@ -5799,6 +6391,41 @@
       "blogCount": 80,
       "nameTotal": 607,
       "specificity": 0.13179571663920922,
+      "nameTooCommon": false
+    },
+    {
+      "name": "미향 장어탕",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 남포동2가 2",
+      "roadAddress": "부산광역시 중구 남포길 45-1",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "장어"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 79,
+      "nameTotal": 478,
+      "specificity": 0.16527196652719664,
+      "nameTooCommon": false
+    },
+    {
+      "name": "봄베이브로이 광복점",
+      "naverCategory": "음식점>인도음식",
+      "address": "부산광역시 중구 광복동1가 14-1 2층",
+      "roadAddress": "부산광역시 중구 광복로 83 2층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "치킨",
+        "카레"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 78,
+      "nameTotal": 148,
+      "specificity": 0.527027027027027,
       "nameTooCommon": false
     },
     {
@@ -5873,6 +6500,24 @@
       "nameTooCommon": false
     },
     {
+      "name": "파페코",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 광복동3가 6-3 1층",
+      "roadAddress": "부산광역시 중구 광복중앙로 12 1층",
+      "region": "광복동3가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "케이크"
+      ],
+      "link": "https://www.instagram.com/papeco_coffee?igsh=MmxyZXQ1aDhoNXMy&utm_source=qr",
+      "franchise": false,
+      "blogCount": 74,
+      "nameTotal": 175,
+      "specificity": 0.4228571428571429,
+      "nameTooCommon": false
+    },
+    {
       "name": "대풍미가",
       "naverCategory": "음식점>한식",
       "address": "부산광역시 중구 중앙동4가 82-1 1층",
@@ -5890,6 +6535,26 @@
       "nameTooCommon": false
     },
     {
+      "name": "써브웨이 부산광복점",
+      "naverCategory": "음식점>샌드위치",
+      "address": "부산광역시 중구 창선동1가 2-1",
+      "roadAddress": "부산광역시 중구 광복중앙로 3-1",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "치킨",
+        "샐러드",
+        "샌드위치",
+        "스테이크"
+      ],
+      "link": "http://www.subway.co.kr/",
+      "franchise": true,
+      "blogCount": 73,
+      "nameTotal": 182,
+      "specificity": 0.4010989010989011,
+      "nameTooCommon": false
+    },
+    {
       "name": "고집파닭 남포점",
       "naverCategory": "음식점>치킨,닭강정",
       "address": "부산광역시 중구 남포동3가 3-5 2층 고집파닭",
@@ -5897,6 +6562,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "치킨",
         "통닭",
         "닭강정"
       ],
@@ -5950,7 +6616,8 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "라멘"
+        "라멘",
+        "덮밥"
       ],
       "link": "",
       "franchise": true,
@@ -5978,6 +6645,23 @@
       "blogCount": 68,
       "nameTotal": 410,
       "specificity": 0.16585365853658537,
+      "nameTooCommon": false
+    },
+    {
+      "name": "호밀호두 국제시장점",
+      "naverCategory": "카페,디저트>호두과자",
+      "address": "부산광역시 중구 창선동2가 15-2 1층",
+      "roadAddress": "부산광역시 중구 광복로35번길 6-1 1층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "치즈"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 67,
+      "nameTotal": 250,
+      "specificity": 0.268,
       "nameTooCommon": false
     },
     {
@@ -6031,10 +6715,7 @@
       "region": "동광동2가",
       "regionOk": true,
       "menus": [
-        "이자카야",
-        "라멘",
-        "우동",
-        "맛집"
+        "이자카야"
       ],
       "link": "",
       "franchise": true,
@@ -6079,6 +6760,42 @@
       "nameTooCommon": false
     },
     {
+      "name": "채선당 샤브보트 롯데백화점 광복점",
+      "naverCategory": "음식점>일식>샤브샤브",
+      "address": "부산광역시 중구 중앙동7가 20-1 본관 10층",
+      "roadAddress": "부산광역시 중구 중앙대로 2 본관 10층",
+      "region": "중앙동",
+      "regionOk": true,
+      "menus": [
+        "샤브샤브"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 65,
+      "nameTotal": 206,
+      "specificity": 0.3155339805825243,
+      "nameTooCommon": false
+    },
+    {
+      "name": "엘라보라도",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 신창동4가 12-2 3층",
+      "roadAddress": "부산광역시 중구 국제시장2길 20 3층",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "케이크",
+        "맛집"
+      ],
+      "link": "https://blog.naver.com/elaborado/223727740143",
+      "franchise": false,
+      "blogCount": 65,
+      "nameTotal": 172,
+      "specificity": 0.37790697674418605,
+      "nameTooCommon": false
+    },
+    {
       "name": "Chai797 롯데백화점 광복점",
       "naverCategory": "음식점>중식당",
       "address": "부산광역시 중구 중앙동7가 20-1 본관 10층",
@@ -6100,20 +6817,20 @@
       "nameTooCommon": false
     },
     {
-      "name": "채선당 샤브보트 롯데백화점 광복점",
-      "naverCategory": "음식점>일식>샤브샤브",
-      "address": "부산광역시 중구 중앙동7가 20-1 본관 10층",
-      "roadAddress": "부산광역시 중구 중앙대로 2 본관 10층",
+      "name": "크리스피크림도넛 부산롯데광복점",
+      "naverCategory": "카페,디저트>도넛",
+      "address": "부산광역시 중구 중앙동7가 20-1 아쿠아몰 B1층",
+      "roadAddress": "부산광역시 중구 중앙대로 2 아쿠아몰 B1층",
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "샤브샤브"
+        "도넛"
       ],
-      "link": "",
+      "link": "https://www.lotteeatz.com/eatzMain",
       "franchise": true,
-      "blogCount": 65,
-      "nameTotal": 206,
-      "specificity": 0.3155339805825243,
+      "blogCount": 64,
+      "nameTotal": 334,
+      "specificity": 0.19161676646706588,
       "nameTooCommon": false
     },
     {
@@ -6125,31 +6842,14 @@
       "regionOk": true,
       "menus": [
         "삼겹살",
-        "된장찌개"
+        "된장찌개",
+        "맛집"
       ],
       "link": "https://9ttang.com/",
       "franchise": true,
       "blogCount": 64,
       "nameTotal": 183,
       "specificity": 0.34972677595628415,
-      "nameTooCommon": false
-    },
-    {
-      "name": "크리스피크림도넛 부산롯데광복점",
-      "naverCategory": "카페,디저트>도넛",
-      "address": "부산광역시 중구 중앙동7가 20-1 아쿠아몰 B1층",
-      "roadAddress": "부산광역시 중구 중앙대로 2 아쿠아몰 B1층",
-      "region": "중앙동",
-      "regionOk": true,
-      "menus": [
-        "도넛",
-        "카페"
-      ],
-      "link": "https://www.lotteeatz.com/eatzMain",
-      "franchise": true,
-      "blogCount": 64,
-      "nameTotal": 334,
-      "specificity": 0.19161676646706588,
       "nameTooCommon": false
     },
     {
@@ -6207,25 +6907,6 @@
       "nameTooCommon": false
     },
     {
-      "name": "아브라함커피 남포점",
-      "naverCategory": "음식점>카페,디저트",
-      "address": "부산광역시 중구 남포동2가 16-1 1층",
-      "roadAddress": "부산광역시 중구 광복로 56-18 1층",
-      "region": "남포동",
-      "regionOk": true,
-      "menus": [
-        "카페",
-        "케이크",
-        "로스터리"
-      ],
-      "link": "https://youtube.com/abrahamcoffee",
-      "franchise": true,
-      "blogCount": 62,
-      "nameTotal": 125,
-      "specificity": 0.496,
-      "nameTooCommon": false
-    },
-    {
       "name": "도코로 남포동본점",
       "naverCategory": "술집>이자카야",
       "address": "부산광역시 중구 부평동1가 42-50",
@@ -6241,6 +6922,25 @@
       "blogCount": 62,
       "nameTotal": 85,
       "specificity": 0.7294117647058823,
+      "nameTooCommon": false
+    },
+    {
+      "name": "아브라함커피 남포점",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 남포동2가 16-1 1층",
+      "roadAddress": "부산광역시 중구 광복로 56-18 1층",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "로스터리",
+        "카페",
+        "케이크"
+      ],
+      "link": "https://youtube.com/abrahamcoffee",
+      "franchise": true,
+      "blogCount": 62,
+      "nameTotal": 125,
+      "specificity": 0.496,
       "nameTooCommon": false
     },
     {
@@ -6330,6 +7030,24 @@
       "blogCount": 57,
       "nameTotal": 72,
       "specificity": 0.7916666666666666,
+      "nameTooCommon": false
+    },
+    {
+      "name": "교동유통 우리쌀 십원빵",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 창선동2가 47-1",
+      "roadAddress": "부산광역시 중구 광복로 38",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "빵집",
+        "피자"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 56,
+      "nameTotal": 112,
+      "specificity": 0.5,
       "nameTooCommon": false
     },
     {
@@ -6433,15 +7151,7 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "오리",
-        "포장마차",
-        "치킨",
-        "칼국수",
-        "토스트",
-        "탕수육",
-        "물회",
-        "김치찌개",
-        "파스타"
+        "오리"
       ],
       "link": "https://dangnabal.com/",
       "franchise": true,
@@ -6543,6 +7253,26 @@
       "nameTooCommon": false
     },
     {
+      "name": "픽베이크 부산광복점",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 광복동1가 14-1 1층",
+      "roadAddress": "부산광역시 중구 광복로 83 1층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "빵집",
+        "타르트",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 49,
+      "nameTotal": 102,
+      "specificity": 0.4803921568627451,
+      "nameTooCommon": false
+    },
+    {
       "name": "웅장상회 본점",
       "naverCategory": "음식점>양식",
       "address": "부산광역시 중구 중앙동4가 53-34 지상 1층",
@@ -6550,15 +7280,30 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "수제버거",
-        "수제맥주",
-        "치즈"
+        "수제버거"
       ],
       "link": "https://www.instagram.com/woongjang_store",
       "franchise": true,
       "blogCount": 49,
       "nameTotal": 544,
       "specificity": 0.0900735294117647,
+      "nameTooCommon": false
+    },
+    {
+      "name": "오가네멸치국수",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 광복동3가 5-51",
+      "roadAddress": "부산광역시 중구 광복로67번길 30-13",
+      "region": "광복동3가",
+      "regionOk": true,
+      "menus": [
+        "국수"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 49,
+      "nameTotal": 414,
+      "specificity": 0.11835748792270531,
       "nameTooCommon": false
     },
     {
@@ -6596,6 +7341,40 @@
       "nameTooCommon": false
     },
     {
+      "name": "부사노뎅 남포점",
+      "naverCategory": "술집>이자카야",
+      "address": "부산광역시 중구 부평동2가 37-4 1층",
+      "roadAddress": "부산광역시 중구 광복로6번길 7 1층",
+      "region": "부평동2가",
+      "regionOk": true,
+      "menus": [
+        "이자카야"
+      ],
+      "link": "https://www.instagram.com/busan__oden/",
+      "franchise": true,
+      "blogCount": 48,
+      "nameTotal": 157,
+      "specificity": 0.3057324840764331,
+      "nameTooCommon": false
+    },
+    {
+      "name": "컴포즈커피 중앙동40계단점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 중앙동4가 29-3 1층",
+      "roadAddress": "부산광역시 중구 해관로 58 1층",
+      "region": "중앙동",
+      "regionOk": true,
+      "menus": [
+        "와플"
+      ],
+      "link": "https://100원커피이벤트-선착순주문하기.com",
+      "franchise": true,
+      "blogCount": 48,
+      "nameTotal": 192,
+      "specificity": 0.25,
+      "nameTooCommon": false
+    },
+    {
       "name": "동키치킨 중앙점",
       "naverCategory": "음식점>치킨,닭강정",
       "address": "부산광역시 중구 중앙동4가 31-13",
@@ -6611,43 +7390,6 @@
       "blogCount": 48,
       "nameTotal": 578,
       "specificity": 0.08304498269896193,
-      "nameTooCommon": false
-    },
-    {
-      "name": "컴포즈커피 중앙동40계단점",
-      "naverCategory": "카페,디저트>카페",
-      "address": "부산광역시 중구 중앙동4가 29-3 1층",
-      "roadAddress": "부산광역시 중구 해관로 58 1층",
-      "region": "중앙동",
-      "regionOk": true,
-      "menus": [
-        "와플",
-        "카페"
-      ],
-      "link": "https://100원커피이벤트-선착순주문하기.com",
-      "franchise": true,
-      "blogCount": 48,
-      "nameTotal": 192,
-      "specificity": 0.25,
-      "nameTooCommon": false
-    },
-    {
-      "name": "부사노뎅 남포점",
-      "naverCategory": "술집>이자카야",
-      "address": "부산광역시 중구 부평동2가 37-4 1층",
-      "roadAddress": "부산광역시 중구 광복로6번길 7 1층",
-      "region": "부평동2가",
-      "regionOk": true,
-      "menus": [
-        "이자카야",
-        "카레",
-        "만두"
-      ],
-      "link": "https://www.instagram.com/busan__oden/",
-      "franchise": true,
-      "blogCount": 48,
-      "nameTotal": 157,
-      "specificity": 0.3057324840764331,
       "nameTooCommon": false
     },
     {
@@ -6694,14 +7436,32 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "쌈밥",
-        "치킨"
+        "쌈밥"
       ],
       "link": "",
       "franchise": true,
       "blogCount": 47,
       "nameTotal": 100,
       "specificity": 0.47,
+      "nameTooCommon": false
+    },
+    {
+      "name": "동대문엽기떡볶이 부산광복점",
+      "naverCategory": "음식점>분식",
+      "address": "부산광역시 중구 창선동1가 38-3 2층, 3층",
+      "roadAddress": "부산광역시 중구 광복로 52-1 2층, 3층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "분식",
+        "떡볶이",
+        "닭볶음탕"
+      ],
+      "link": "https://blog.naver.com/ddm_yupdduk",
+      "franchise": true,
+      "blogCount": 47,
+      "nameTotal": 99,
+      "specificity": 0.47474747474747475,
       "nameTooCommon": false
     },
     {
@@ -6803,7 +7563,9 @@
       "regionOk": true,
       "menus": [
         "닭갈비",
-        "막국수"
+        "국수",
+        "막국수",
+        "우동"
       ],
       "link": "https://www.instagram.com/yoogasomsee",
       "franchise": true,
@@ -6820,11 +7582,9 @@
       "region": "부평동2가",
       "regionOk": true,
       "menus": [
-        "콩국수",
-        "죽",
         "칼국수",
-        "국수",
-        "맛집"
+        "죽",
+        "콩국수"
       ],
       "link": "https://blog.naver.com/kosim_2011",
       "franchise": true,
@@ -6841,16 +7601,30 @@
       "region": "부평동1가",
       "regionOk": true,
       "menus": [
-        "이자카야",
-        "물회",
-        "육회",
-        "회"
+        "이자카야"
       ],
       "link": "https://www.instagram.com/sdh_yeonhoe",
       "franchise": true,
       "blogCount": 45,
       "nameTotal": 69,
       "specificity": 0.6521739130434783,
+      "nameTooCommon": false
+    },
+    {
+      "name": "32파르페 광복점",
+      "naverCategory": "카페,디저트>아이스크림",
+      "address": "부산광역시 중구 창선동2가 47-1",
+      "roadAddress": "부산광역시 중구 광복로 38",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "아이스크림"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 45,
+      "nameTotal": 64,
+      "specificity": 0.703125,
       "nameTooCommon": false
     },
     {
@@ -6908,6 +7682,24 @@
       "nameTooCommon": false
     },
     {
+      "name": "끈적국수 본점",
+      "naverCategory": "음식점>아시아음식",
+      "address": "부산광역시 중구 광복동3가 5-16",
+      "roadAddress": "부산광역시 중구 광복중앙로24번길 4-1",
+      "region": "광복동3가",
+      "regionOk": true,
+      "menus": [
+        "국수",
+        "덮밥"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 43,
+      "nameTotal": 541,
+      "specificity": 0.07948243992606285,
+      "nameTooCommon": false
+    },
+    {
       "name": "락꼬치",
       "naverCategory": "음식점>한식",
       "address": "부산광역시 중구 중앙동4가 81-20 1층",
@@ -6932,9 +7724,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "규동",
-        "돈까스",
-        "국수"
+        "규동"
       ],
       "link": "",
       "franchise": true,
@@ -7005,7 +7795,9 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "빵집"
+        "카페",
+        "빵집",
+        "케이크"
       ],
       "link": "",
       "franchise": true,
@@ -7075,6 +7867,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "만두",
         "중국집",
         "짬뽕",
         "짜장면",
@@ -7162,6 +7955,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "심봉사도로케 부산중앙역점",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 중앙동4가 26-3",
+      "roadAddress": "부산광역시 중구 중앙대로 83",
+      "region": "중앙동",
+      "regionOk": true,
+      "menus": [
+        "핫도그"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 37,
+      "nameTotal": 82,
+      "specificity": 0.45121951219512196,
+      "nameTooCommon": false
+    },
+    {
       "name": "태리로제떡볶이&닭강정 중구점",
       "naverCategory": "음식점>분식",
       "address": "부산광역시 중구 남포동2가 14-11 2층()",
@@ -7169,6 +7979,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "분식",
         "떡볶이",
         "닭강정"
       ],
@@ -7177,25 +7988,6 @@
       "blogCount": 37,
       "nameTotal": 57,
       "specificity": 0.6491228070175439,
-      "nameTooCommon": false
-    },
-    {
-      "name": "심봉사도로케 부산중앙역점",
-      "naverCategory": "카페,디저트>베이커리",
-      "address": "부산광역시 중구 중앙동4가 26-3",
-      "roadAddress": "부산광역시 중구 중앙대로 83",
-      "region": "중앙동",
-      "regionOk": true,
-      "menus": [
-        "도넛",
-        "꽈배기",
-        "핫도그"
-      ],
-      "link": "",
-      "franchise": true,
-      "blogCount": 37,
-      "nameTotal": 82,
-      "specificity": 0.45121951219512196,
       "nameTooCommon": false
     },
     {
@@ -7213,6 +8005,40 @@
       "blogCount": 36,
       "nameTotal": 62,
       "specificity": 0.5806451612903226,
+      "nameTooCommon": false
+    },
+    {
+      "name": "든든교반 비빔밥전문점",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 창선동1가 9-4 2층",
+      "roadAddress": "부산광역시 중구 광복로55번길 14-1 2층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "비빔밥"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 36,
+      "nameTotal": 42,
+      "specificity": 0.8571428571428571,
+      "nameTooCommon": false
+    },
+    {
+      "name": "메가MGC커피 부산남포역점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 광복동1가 37-1 1층",
+      "roadAddress": "부산광역시 중구 광복로 96 1층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 36,
+      "nameTotal": 47,
+      "specificity": 0.7659574468085106,
       "nameTooCommon": false
     },
     {
@@ -7260,14 +8086,50 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "규동",
-        "김밥"
+        "규동"
       ],
       "link": "",
       "franchise": true,
       "blogCount": 34,
       "nameTotal": 261,
       "specificity": 0.13026819923371646,
+      "nameTooCommon": false
+    },
+    {
+      "name": "아임슬라임카페 남포점",
+      "naverCategory": "슬라임카페",
+      "address": "부산광역시 중구 광복동1가 45 2층 208호 아임슬라임카페 남포점",
+      "roadAddress": "부산광역시 중구 광복로 88 2층 208호 아임슬라임카페 남포점",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 33,
+      "nameTotal": 101,
+      "specificity": 0.32673267326732675,
+      "nameTooCommon": false
+    },
+    {
+      "name": "스시이안앤 부산남포점",
+      "naverCategory": "음식점>일식>초밥,롤",
+      "address": "부산광역시 중구 광복동2가 17 2층",
+      "roadAddress": "부산광역시 중구 광복로 67 2층",
+      "region": "광복동2가",
+      "regionOk": true,
+      "menus": [
+        "초밥",
+        "라멘",
+        "우동",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 33,
+      "nameTotal": 73,
+      "specificity": 0.4520547945205479,
       "nameTooCommon": false
     },
     {
@@ -7292,20 +8154,20 @@
       "nameTooCommon": false
     },
     {
-      "name": "스시이안앤 부산남포점",
-      "naverCategory": "음식점>일식>초밥,롤",
-      "address": "부산광역시 중구 광복동2가 17 2층",
-      "roadAddress": "부산광역시 중구 광복로 67 2층",
-      "region": "광복동2가",
+      "name": "채선당 도시락&샐러드 밀키트24 부산부평점",
+      "naverCategory": "음식점>도시락,컵밥",
+      "address": "부산광역시 중구 부평동3가 7-5 1층",
+      "roadAddress": "부산광역시 중구 흑교로 35-1 1층",
+      "region": "부평동3가",
       "regionOk": true,
       "menus": [
-        "라멘"
+        "포케"
       ],
       "link": "",
       "franchise": true,
-      "blogCount": 33,
-      "nameTotal": 73,
-      "specificity": 0.4520547945205479,
+      "blogCount": 32,
+      "nameTotal": 40,
+      "specificity": 0.8,
       "nameTooCommon": false
     },
     {
@@ -7327,22 +8189,20 @@
       "nameTooCommon": false
     },
     {
-      "name": "채선당 도시락&샐러드 밀키트24 부산부평점",
-      "naverCategory": "음식점>도시락,컵밥",
-      "address": "부산광역시 중구 부평동3가 7-5 1층",
-      "roadAddress": "부산광역시 중구 흑교로 35-1 1층",
-      "region": "부평동3가",
+      "name": "에스와이씨",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 신창동4가 21-3",
+      "roadAddress": "부산광역시 중구 중구로 28 (신창동4가) 2층 609mall",
+      "region": "신창동4가",
       "regionOk": true,
       "menus": [
-        "포케",
-        "샐러드",
-        "도시락"
+        "카페"
       ],
       "link": "",
-      "franchise": true,
-      "blogCount": 32,
-      "nameTotal": 40,
-      "specificity": 0.8,
+      "franchise": false,
+      "blogCount": 31,
+      "nameTotal": 399,
+      "specificity": 0.07769423558897243,
       "nameTooCommon": false
     },
     {
@@ -7443,15 +8303,32 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "마라탕",
         "중국집",
-        "짜장면",
-        "마라탕"
+        "짜장면"
       ],
       "link": "",
       "franchise": true,
       "blogCount": 30,
       "nameTotal": 93,
       "specificity": 0.3225806451612903,
+      "nameTooCommon": false
+    },
+    {
+      "name": "뚜오이엔피",
+      "naverCategory": "카페,디저트>아이스크림",
+      "address": "부산광역시 중구 광복동1가 61-4 1~2층",
+      "roadAddress": "부산광역시 중구 구덕로22번길 8-1 1~2층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "아이스크림"
+      ],
+      "link": "https://www.instagram.com/tuoinp",
+      "franchise": false,
+      "blogCount": 30,
+      "nameTotal": 55,
+      "specificity": 0.5454545454545454,
       "nameTooCommon": false
     },
     {
@@ -7473,6 +8350,26 @@
       "nameTooCommon": false
     },
     {
+      "name": "모리쵸 남포본점",
+      "naverCategory": "음식점>일식>일식당",
+      "address": "부산광역시 중구 대청동2가 25-2 2층",
+      "roadAddress": "부산광역시 중구 광복중앙로 34 2층",
+      "region": "대청동2가",
+      "regionOk": true,
+      "menus": [
+        "장어",
+        "우동",
+        "덮밥",
+        "초밥"
+      ],
+      "link": "https://app.catchtable.co.kr/ct/shop/moricho_gwangbog",
+      "franchise": true,
+      "blogCount": 29,
+      "nameTotal": 58,
+      "specificity": 0.5,
+      "nameTooCommon": false
+    },
+    {
       "name": "앤티앤스 롯데백화점광복점",
       "naverCategory": "카페,디저트>베이커리",
       "address": "부산광역시 중구 중앙동7가 20-1",
@@ -7489,27 +8386,6 @@
       "blogCount": 29,
       "nameTotal": 154,
       "specificity": 0.18831168831168832,
-      "nameTooCommon": false
-    },
-    {
-      "name": "모리쵸 남포본점",
-      "naverCategory": "음식점>일식>일식당",
-      "address": "부산광역시 중구 대청동2가 25-2 2층",
-      "roadAddress": "부산광역시 중구 광복중앙로 34 2층",
-      "region": "대청동2가",
-      "regionOk": true,
-      "menus": [
-        "장어",
-        "우동",
-        "덮밥",
-        "초밥",
-        "맛집"
-      ],
-      "link": "https://app.catchtable.co.kr/ct/shop/moricho_gwangbog",
-      "franchise": true,
-      "blogCount": 29,
-      "nameTotal": 58,
-      "specificity": 0.5,
       "nameTooCommon": false
     },
     {
@@ -7823,6 +8699,26 @@
       "nameTooCommon": false
     },
     {
+      "name": "쌍떼드순쌀빵",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 광복동1가 32-1 1층",
+      "roadAddress": "부산광역시 중구 광복로 93 1층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "빵집",
+        "샌드위치",
+        "케이크",
+        "아이스크림"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 22,
+      "nameTotal": 65,
+      "specificity": 0.3384615384615385,
+      "nameTooCommon": false
+    },
+    {
       "name": "오븐에꾸운닭 광복점",
       "naverCategory": "음식점>치킨,닭강정",
       "address": "부산광역시 중구 남포동2가 35-1",
@@ -7830,6 +8726,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "치킨",
         "통닭",
         "샐러드",
         "닭발"
@@ -7998,6 +8895,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "옹헤야불백 남포부산극장점",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 남포동5가 30-3",
+      "roadAddress": "부산광역시 중구 중구로6번길 4-2",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카레"
+      ],
+      "link": "https://blog.naver.com/ongheyabob",
+      "franchise": true,
+      "blogCount": 17,
+      "nameTotal": 31,
+      "specificity": 0.5483870967741935,
+      "nameTooCommon": false
+    },
+    {
       "name": "냉큼드삼",
       "naverCategory": "음식점>한식",
       "address": "부산광역시 중구 영주동 537-4 1층",
@@ -8076,12 +8990,7 @@
       "region": "부평동1가",
       "regionOk": true,
       "menus": [
-        "두루치기",
-        "닭발",
-        "칼국수",
-        "우동",
-        "파스타",
-        "육회"
+        "두루치기"
       ],
       "link": "https://www.instagram.com/dansang_ju",
       "franchise": true,
@@ -8128,6 +9037,25 @@
       "nameTooCommon": false
     },
     {
+      "name": "몽벨쉘터 광복점",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 창선동2가 7-1 1층",
+      "roadAddress": "부산광역시 중구 광복로39번길 3 1층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "빵집",
+        "맛집"
+      ],
+      "link": "https://www.montbellshelter.co.kr/index",
+      "franchise": true,
+      "blogCount": 15,
+      "nameTotal": 39,
+      "specificity": 0.38461538461538464,
+      "nameTooCommon": false
+    },
+    {
       "name": "더마샬라익스프레스",
       "naverCategory": "음식점>인도음식",
       "address": "부산광역시 중구 중앙동7가 20-1 롯데백화점 광복점 지하1층",
@@ -8144,24 +9072,6 @@
       "blogCount": 15,
       "nameTotal": 59,
       "specificity": 0.2542372881355932,
-      "nameTooCommon": false
-    },
-    {
-      "name": "몽벨쉘터 광복점",
-      "naverCategory": "카페,디저트>베이커리",
-      "address": "부산광역시 중구 창선동2가 7-1 1층",
-      "roadAddress": "부산광역시 중구 광복로39번길 3 1층",
-      "region": "창선동2가",
-      "regionOk": true,
-      "menus": [
-        "카페",
-        "빵집"
-      ],
-      "link": "https://www.montbellshelter.co.kr/index",
-      "franchise": true,
-      "blogCount": 15,
-      "nameTotal": 39,
-      "specificity": 0.38461538461538464,
       "nameTooCommon": false
     },
     {
@@ -8184,6 +9094,23 @@
       "nameTooCommon": false
     },
     {
+      "name": "컴포즈커피 BIFF거리점",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 남포동6가 102-2 1층",
+      "roadAddress": "부산광역시 중구 비프광장로 8 1층",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 13,
+      "nameTotal": 41,
+      "specificity": 0.3170731707317073,
+      "nameTooCommon": false
+    },
+    {
       "name": "원더풀꽈배기 자갈치점",
       "naverCategory": "카페,디저트>베이커리",
       "address": "부산광역시 중구 남포동6가 3",
@@ -8191,6 +9118,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "빵집",
         "꽈배기"
       ],
       "link": "",
@@ -8234,6 +9162,23 @@
       "blogCount": 13,
       "nameTotal": 22,
       "specificity": 0.5909090909090909,
+      "nameTooCommon": false
+    },
+    {
+      "name": "블루샥 부산광복BIFF점",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 창선동2가 46-3 1층",
+      "roadAddress": "부산광역시 중구 광복로 34-1 1층",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "맛집"
+      ],
+      "link": "https://100원커피이벤트-선착순주문하기.com",
+      "franchise": true,
+      "blogCount": 12,
+      "nameTotal": 22,
+      "specificity": 0.5454545454545454,
       "nameTooCommon": false
     },
     {
@@ -8321,8 +9266,8 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
-        "빵집",
-        "붕어빵"
+        "붕어빵",
+        "빵집"
       ],
       "link": "",
       "franchise": true,
@@ -8339,10 +9284,7 @@
       "region": "중앙동",
       "regionOk": true,
       "menus": [
-        "치킨",
-        "통닭",
-        "닭강정",
-        "맛집"
+        "닭강정"
       ],
       "link": "https://namsunchicken.co.kr",
       "franchise": true,
@@ -8407,6 +9349,26 @@
       "nameTooCommon": false
     },
     {
+      "name": "케이찹사라다 남포점",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 광복동3가 8-1 1층 우측 케이찹사라다 남포점",
+      "roadAddress": "부산광역시 중구 광복중앙로 10 1층 우측 케이찹사라다 남포점",
+      "region": "광복동3가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "빵집",
+        "샐러드",
+        "피자"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 10,
+      "nameTotal": 27,
+      "specificity": 0.37037037037037035,
+      "nameTooCommon": false
+    },
+    {
       "name": "INPARKCOFFEE",
       "naverCategory": "음식점>카페,디저트",
       "address": "부산광역시 중구 영주동 214-10",
@@ -8460,23 +9422,6 @@
       "blogCount": 10,
       "nameTotal": 18,
       "specificity": 0.5555555555555556,
-      "nameTooCommon": false
-    },
-    {
-      "name": "케이찹사라다 남포점",
-      "naverCategory": "카페,디저트>베이커리",
-      "address": "부산광역시 중구 광복동3가 8-1 1층 우측 케이찹사라다 남포점",
-      "roadAddress": "부산광역시 중구 광복중앙로 10 1층 우측 케이찹사라다 남포점",
-      "region": "광복동3가",
-      "regionOk": true,
-      "menus": [
-        "샐러드"
-      ],
-      "link": "",
-      "franchise": true,
-      "blogCount": 10,
-      "nameTotal": 27,
-      "specificity": 0.37037037037037035,
       "nameTooCommon": false
     },
     {
@@ -8807,6 +9752,40 @@
       "nameTooCommon": false
     },
     {
+      "name": "30405060별밤놀이터거인왕돈까스",
+      "naverCategory": "음식점>일식>일식당",
+      "address": "부산광역시 중구 신창동3가 27-3",
+      "roadAddress": "부산광역시 중구 광복로35번길 15",
+      "region": "신창동3가",
+      "regionOk": true,
+      "menus": [
+        "돈까스"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 4,
+      "nameTotal": 4,
+      "specificity": 1,
+      "nameTooCommon": false
+    },
+    {
+      "name": "자라메코이",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 창선동2가 47-1",
+      "roadAddress": "부산광역시 중구 광복로 38",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "붕어빵"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 4,
+      "nameTotal": 75,
+      "specificity": 0.05333333333333334,
+      "nameTooCommon": false
+    },
+    {
       "name": "펍송 인 광복",
       "naverCategory": "술집>맥주,호프",
       "address": "부산광역시 중구 동광동1가 1-50 2층",
@@ -8900,6 +9879,7 @@
       "region": "남포동",
       "regionOk": true,
       "menus": [
+        "카페",
         "빵집"
       ],
       "link": "",
@@ -9316,6 +10296,662 @@
       "nameTotal": 0,
       "specificity": null,
       "nameTooCommon": false
+    },
+    {
+      "name": "아즈매부엌",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 신창동3가 32-1 1층 아리랑거리",
+      "roadAddress": "부산광역시 중구 광복로35번길 25-1 1층 아리랑거리",
+      "region": "신창동3가",
+      "regionOk": true,
+      "menus": [
+        "국수",
+        "떡볶이",
+        "김밥",
+        "두루치기",
+        "비빔밥"
+      ],
+      "link": "https://www.instagram.com/azimaekitchen",
+      "franchise": false,
+      "blogCount": 5,
+      "nameTotal": 109,
+      "specificity": 0.045871559633027525,
+      "nameTooCommon": true
+    },
+    {
+      "name": "백꼽",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 신창동3가 33-4 1층",
+      "roadAddress": "부산광역시 중구 광복로35번길 25-2 1층",
+      "region": "신창동3가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 5,
+      "nameTotal": 107,
+      "specificity": 0.04672897196261682,
+      "nameTooCommon": true
+    },
+    {
+      "name": "상짱 본점",
+      "naverCategory": "음식점>일식>일식당",
+      "address": "부산광역시 중구 중앙동4가 36-1 원빌딩1층 상호:상짱",
+      "roadAddress": "부산광역시 중구 해관로 59-1 (원빌딩1층 상호:상짱)",
+      "region": "중앙동",
+      "regionOk": true,
+      "menus": [
+        "오마카세",
+        "우동"
+      ],
+      "link": "",
+      "franchise": true,
+      "blogCount": 729,
+      "nameTotal": 54145,
+      "specificity": 0.013463847077292455,
+      "nameTooCommon": true
+    },
+    {
+      "name": "이가돈카츠",
+      "naverCategory": "음식점>일식>돈가스",
+      "address": "부산광역시 중구 신창동4가 44-3",
+      "roadAddress": "부산광역시 중구 국제시장2길 33",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "돈까스"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 1075,
+      "nameTotal": 189495,
+      "specificity": 0.005672972901659674,
+      "nameTooCommon": true
+    },
+    {
+      "name": "엘리스까페",
+      "naverCategory": "카페,디저트>카페",
+      "address": "부산광역시 중구 신창동4가 39-1 2공구A동",
+      "roadAddress": "부산광역시 중구 국제시장2길 29 2공구A동",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "맛집"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 84,
+      "nameTotal": 19572,
+      "specificity": 0.004291845493562232,
+      "nameTooCommon": true
+    },
+    {
+      "name": "화음 꽃차랑후식",
+      "naverCategory": "카페,디저트>차",
+      "address": "부산광역시 중구 신창동4가 21-3 국제시장609 B동 2층",
+      "roadAddress": "부산광역시 중구 중구로 28 (신창동4가) 국제시장609 B동 2층",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 6,
+      "nameTotal": 305,
+      "specificity": 0.019672131147540985,
+      "nameTooCommon": true
+    },
+    {
+      "name": "동은",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 신창동4가 45-4 45-3",
+      "roadAddress": "",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "해장국",
+        "김치찌개",
+        "된장찌개"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 1023,
+      "nameTotal": 185008,
+      "specificity": 0.005529490616621984,
+      "nameTooCommon": true
+    },
+    {
+      "name": "수정집",
+      "naverCategory": "술집>요리주점",
+      "address": "부산광역시 중구 신창동4가 44-3",
+      "roadAddress": "부산광역시 중구 국제시장2길 33",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "맛집"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 51328,
+      "nameTotal": 4942640,
+      "specificity": 0.010384733664600295,
+      "nameTooCommon": true
+    },
+    {
+      "name": "수제하우스",
+      "naverCategory": "술집>오뎅,꼬치",
+      "address": "부산광역시 중구 신창동4가 40-5 B동2층6호( 국제시장 3공구)",
+      "roadAddress": "부산광역시 중구 중구로 42 B동2층6호(신창동4가 국제시장 3공구)",
+      "region": "신창동4가",
+      "regionOk": true,
+      "menus": [
+        "맛집"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 2942,
+      "nameTotal": 488448,
+      "specificity": 0.006023159067085954,
+      "nameTooCommon": true
+    },
+    {
+      "name": "다온돈까스",
+      "naverCategory": "음식점>일식>돈가스",
+      "address": "부산광역시 중구 창선동1가 9-4 2층",
+      "roadAddress": "부산광역시 중구 광복로55번길 14-1 2층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "칼국수",
+        "떡볶이",
+        "돈까스",
+        "치즈"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 285,
+      "nameTotal": 10410,
+      "specificity": 0.027377521613832854,
+      "nameTooCommon": true
+    },
+    {
+      "name": "로터스15",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 창선동1가 9-10 1층",
+      "roadAddress": "부산광역시 중구 광복로55번길 10-1 1층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 316,
+      "nameTotal": 27258,
+      "specificity": 0.011592926847164136,
+      "nameTooCommon": true
+    },
+    {
+      "name": "브레드갤러리 베이커리 카페",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 창선동1가 12-1 3층 C호 브레드갤러리 베이커리카페",
+      "roadAddress": "부산광역시 중구 광복로39번길 6 3층 C호 브레드갤러리 베이커리카페",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "빵집"
+      ],
+      "link": "https://www.instagram.com/breadgallerycafe_busan/",
+      "franchise": false,
+      "blogCount": 279,
+      "nameTotal": 6732,
+      "specificity": 0.04144385026737968,
+      "nameTooCommon": true
+    },
+    {
+      "name": "리치",
+      "naverCategory": "음식점>피자",
+      "address": "부산광역시 중구 창선동1가 29-2",
+      "roadAddress": "부산광역시 중구 광복로55번길 9",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "피자",
+        "팥빙수"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 8689,
+      "nameTotal": 2773131,
+      "specificity": 0.003133281478588642,
+      "nameTooCommon": true
+    },
+    {
+      "name": "트리플제이",
+      "naverCategory": "술집>바(BAR)",
+      "address": "부산광역시 중구 창선동1가 43-2 2층",
+      "roadAddress": "부산광역시 중구 광복로 40-2 2층",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "와인바"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 498,
+      "nameTotal": 22950,
+      "specificity": 0.021699346405228758,
+      "nameTooCommon": true
+    },
+    {
+      "name": "페리토",
+      "naverCategory": "카페,디저트>아이스크림",
+      "address": "부산광역시 중구 창선동1가 12-1",
+      "roadAddress": "부산광역시 중구 광복로39번길 6",
+      "region": "창선동1가",
+      "regionOk": true,
+      "menus": [
+        "아이스크림"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 41,
+      "nameTotal": 8102,
+      "specificity": 0.005060478894100222,
+      "nameTooCommon": true
+    },
+    {
+      "name": "호두팡팡",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 창선동2가 26-1",
+      "roadAddress": "부산광역시 중구 국제시장2길 5",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "빵집",
+        "팥빙수"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 269,
+      "nameTotal": 18841,
+      "specificity": 0.014277373812430338,
+      "nameTooCommon": true
+    },
+    {
+      "name": "오백빵에 빠지다",
+      "naverCategory": "카페,디저트>베이커리",
+      "address": "부산광역시 중구 창선동2가 47-1",
+      "roadAddress": "부산광역시 중구 광복로 38",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "빵집"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 5,
+      "nameTotal": 327,
+      "specificity": 0.01529051987767584,
+      "nameTooCommon": true
+    },
+    {
+      "name": "성원",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 창선동2가 23-2 2층 성원호프",
+      "roadAddress": "부산광역시 중구 국제시장2길 2 2층 성원호프",
+      "region": "창선동2가",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 11295,
+      "nameTotal": 1876422,
+      "specificity": 0.00601943486060172,
+      "nameTooCommon": true
+    },
+    {
+      "name": "오구작작",
+      "naverCategory": "술집>요리주점",
+      "address": "부산광역시 중구 광복동1가 15-3 1층",
+      "roadAddress": "부산광역시 중구 광복로85번길 3-1 1층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "회",
+        "비빔밥"
+      ],
+      "link": "https://www.makeus.net/51537",
+      "franchise": false,
+      "blogCount": 213,
+      "nameTotal": 82493,
+      "specificity": 0.002582037263767835,
+      "nameTooCommon": true
+    },
+    {
+      "name": "Ground27",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 광복동1가 27 1층",
+      "roadAddress": "부산광역시 중구 광복로 91 1층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "http://instagram.com/ground_27_cafe_/",
+      "franchise": false,
+      "blogCount": 438,
+      "nameTotal": 57043,
+      "specificity": 0.007678418035517066,
+      "nameTooCommon": true
+    },
+    {
+      "name": "콜드플레이",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 광복동1가 4-2 1층 콜드플레이",
+      "roadAddress": "부산광역시 중구 광복로97번안길 6-8 1층 콜드플레이",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "와인바"
+      ],
+      "link": "https://www.instagram.com/coldplay3067",
+      "franchise": false,
+      "blogCount": 311,
+      "nameTotal": 124287,
+      "specificity": 0.0025022729649923164,
+      "nameTooCommon": true
+    },
+    {
+      "name": "콕스테일",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 광복동1가 15-2 1층",
+      "roadAddress": "부산광역시 중구 광복로85번길 5-1 1층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "펍",
+        "수제맥주"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 35,
+      "nameTotal": 761,
+      "specificity": 0.045992115637319315,
+      "nameTooCommon": true
+    },
+    {
+      "name": "오마주",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 광복동1가 5-5 오마주",
+      "roadAddress": "부산광역시 중구 광복로85번길 10 오마주",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 418,
+      "nameTotal": 205573,
+      "specificity": 0.002033340954308202,
+      "nameTooCommon": true
+    },
+    {
+      "name": "술잔에달",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 광복동1가 37-3 5층",
+      "roadAddress": "부산광역시 중구 광복로 94 5층",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 560,
+      "nameTotal": 151297,
+      "specificity": 0.003701329173744357,
+      "nameTooCommon": true
+    },
+    {
+      "name": "제이비어",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 광복동1가 15-3",
+      "roadAddress": "부산광역시 중구 광복로85번길 3-1",
+      "region": "광복동1가",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 42,
+      "nameTotal": 3064,
+      "specificity": 0.01370757180156658,
+      "nameTooCommon": true
+    },
+    {
+      "name": "동백다이닝",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 광복동2가 12-1 2층",
+      "roadAddress": "부산광역시 중구 광복로 61-1 2층",
+      "region": "광복동2가",
+      "regionOk": true,
+      "menus": [
+        "카페",
+        "샐러드",
+        "피자",
+        "샌드위치",
+        "베이글",
+        "토스트",
+        "브런치",
+        "크로플",
+        "와플",
+        "팥빙수"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 411,
+      "nameTotal": 13004,
+      "specificity": 0.03160565979698554,
+      "nameTooCommon": true
+    },
+    {
+      "name": "커피딜라이트",
+      "naverCategory": "음식점>카페,디저트",
+      "address": "부산광역시 중구 광복동2가 1-2",
+      "roadAddress": "부산광역시 중구 용두산길 37-55",
+      "region": "광복동2가",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 249,
+      "nameTotal": 72415,
+      "specificity": 0.003438514120002762,
+      "nameTooCommon": true
+    },
+    {
+      "name": "풍악",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 광복동3가 1-1 2층 풍악",
+      "roadAddress": "부산광역시 중구 광복중앙로24번길 4 2층 풍악",
+      "region": "광복동3가",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "https://www.instagram.com/p.a_sound",
+      "franchise": false,
+      "blogCount": 216,
+      "nameTotal": 105781,
+      "specificity": 0.002041954604324028,
+      "nameTooCommon": true
+    },
+    {
+      "name": "통통호두",
+      "naverCategory": "카페,디저트>호두과자",
+      "address": "부산광역시 중구 남포동1가 11 지하1층 16호",
+      "roadAddress": "",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 102,
+      "nameTotal": 16047,
+      "specificity": 0.006356328285660871,
+      "nameTooCommon": true
+    },
+    {
+      "name": "호수커피숍",
+      "naverCategory": "카페,디저트>다방",
+      "address": "부산광역시 중구 남포동1가 28",
+      "roadAddress": "부산광역시 중구 구덕로 1",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "카페"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 779,
+      "nameTotal": 70385,
+      "specificity": 0.011067699083611564,
+      "nameTooCommon": true
+    },
+    {
+      "name": "안",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 남포동2가 9-5",
+      "roadAddress": "부산광역시 중구 남포길 35-2",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 441613,
+      "nameTotal": 324433059,
+      "specificity": 0.00136118372573123,
+      "nameTooCommon": true
+    },
+    {
+      "name": "제임스딘",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 남포동2가 21-4 2층",
+      "roadAddress": "부산광역시 중구 남포길 22-1 2층",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 156,
+      "nameTotal": 81363,
+      "specificity": 0.0019173334316581246,
+      "nameTooCommon": true
+    },
+    {
+      "name": "윤정이네 김치찌개",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 남포동4가 30-2",
+      "roadAddress": "부산광역시 중구 자갈치해안로 61",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "김치찌개"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 53,
+      "nameTotal": 3951,
+      "specificity": 0.013414325487218427,
+      "nameTooCommon": true
+    },
+    {
+      "name": "진주식당",
+      "naverCategory": "음식점>한식",
+      "address": "부산광역시 중구 남포동6가 18",
+      "roadAddress": "부산광역시 중구 자갈치로 26",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "매운탕",
+        "물회",
+        "장어",
+        "덮밥"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 13892,
+      "nameTotal": 802362,
+      "specificity": 0.017313880767035328,
+      "nameTooCommon": true
+    },
+    {
+      "name": "외갓집도시락",
+      "naverCategory": "음식점>도시락,컵밥",
+      "address": "부산광역시 중구 남포동6가 102-1 지상2층 (남포동6가)",
+      "roadAddress": "부산광역시 중구 비프광장로 8-1",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "도시락"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 30,
+      "nameTotal": 6090,
+      "specificity": 0.0049261083743842365,
+      "nameTooCommon": true
+    },
+    {
+      "name": "약속OB광장",
+      "naverCategory": "술집>맥주,호프",
+      "address": "부산광역시 중구 남포동6가 82-5",
+      "roadAddress": "부산광역시 중구 구덕로 72",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "펍"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 40,
+      "nameTotal": 857,
+      "specificity": 0.046674445740956826,
+      "nameTooCommon": true
+    },
+    {
+      "name": "도톰한 연어&육회",
+      "naverCategory": "음식점>일식>일식당",
+      "address": "부산광역시 중구 남포동6가 102-2 1층()",
+      "roadAddress": "부산광역시 중구 비프광장로 8 1층(남포동6가)",
+      "region": "남포동",
+      "regionOk": true,
+      "menus": [
+        "육회"
+      ],
+      "link": "",
+      "franchise": false,
+      "blogCount": 63,
+      "nameTotal": 18149,
+      "specificity": 0.003471265634470219,
+      "nameTooCommon": true
     },
     {
       "name": "블랙잉카",
@@ -9878,26 +11514,6 @@
       "blogCount": 2767,
       "nameTotal": 419825,
       "specificity": 0.0065908414220210805,
-      "nameTooCommon": true
-    },
-    {
-      "name": "상짱 본점",
-      "naverCategory": "음식점>일식>일식당",
-      "address": "부산광역시 중구 중앙동4가 36-1 원빌딩1층 상호:상짱",
-      "roadAddress": "부산광역시 중구 해관로 59-1 (원빌딩1층 상호:상짱)",
-      "region": "중앙동",
-      "regionOk": true,
-      "menus": [
-        "오마카세",
-        "우동",
-        "덮밥",
-        "맛집"
-      ],
-      "link": "",
-      "franchise": true,
-      "blogCount": 729,
-      "nameTotal": 54145,
-      "specificity": 0.013463847077292455,
       "nameTooCommon": true
     },
     {
