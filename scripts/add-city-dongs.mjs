@@ -124,12 +124,27 @@ if (!APPLY) {
 // ── app.jsx 고치기 ──────────────────────────────────────────────────────────
 let src = fs.readFileSync(APP_JSX, "utf8");
 
+// 🚨 **고칠 자리를 그 시·도 블록 안으로 가둔다** (2026-08-10에 당했다).
+//    구 이름만으로 찾으면 파일에서 **맨 처음 걸린 것**을 고친다 —
+//    부산을 넣었더니 부산 중구 대신 **서울 중구**의 dongs가 통째로 부산 것으로 덮였다.
+//    (중구·서구·동구·남구·북구·강서구… 는 여러 시·도에 다 있다. 서울은 맨 앞이라 안 걸렸던 것뿐)
+//    감사 ❌B3가 2,208건으로 잡아 줬다 — 서울 중구 83개 동이 통째로 사라진 것이었다.
+const provAt = src.search(new RegExp(`\\{ key: "${CITY_KEY}", name:`));
+if (provAt < 0) { console.error(`❌ REGION_TREE에서 key "${CITY_KEY}"를 찾지 못했습니다.`); process.exit(1); }
+const nextAt = (() => {
+  const m = /\n  \{ key: "[a-z]+", name:/.exec(src.slice(provAt + 10));
+  return m ? provAt + 10 + m.index : src.indexOf("\n];", provAt);
+})();
+const head = src.slice(0, provAt);
+let block = src.slice(provAt, nextAt);
+const tail = src.slice(nextAt);
+
 // ① 각 구의 dongs 배열을 다시 쓴다 (기존 순서는 그대로 두고 뒤에 붙인다)
 for (const p of plan) {
   if (p.missing || !p.added.length) continue;
   const merged = [...p.district.dongs, ...p.added];
   const re = new RegExp(`(\\{ name: "${p.gu}",[^\\n]*?dongs: )\\[[^\\]]*\\]`);
-  if (!re.test(src)) { console.error(`❌ ${p.gu}의 dongs 배열을 app.jsx에서 찾지 못했습니다.`); process.exit(1); }
+  if (!re.test(block)) { console.error(`❌ ${p.gu}의 dongs 배열을 app.jsx에서 찾지 못했습니다.`); process.exit(1); }
   // 길어지므로 여러 줄로 접어 적는다
   const lines = [];
   let cur = "";
@@ -142,7 +157,27 @@ for (const p of plan) {
   const body = lines.length > 1
     ? `[\n        ${lines.join("\n        ")}\n      ]`
     : `[${merged.map((d) => `"${d}"`).join(", ")}]`;
-  src = src.replace(re, `$1${body}`);
+  block = block.replace(re, `$1${body}`);
+}
+src = head + block + tail;
+
+// ✅ **되돌아가서 확인한다** — 다른 시·도의 동이 하나라도 줄면 그 자리에서 멈춘다.
+//    (위 사고는 "성공" 메시지를 띄우고 넘어갔다. 감사까지 가기 전에 여기서 잡는다)
+{
+  const dongSet = (text) => {
+    const i = text.indexOf("const REGION_TREE");
+    const j = text.indexOf("\nconst ", i + 10);
+    const s = new Set();
+    for (const m of text.slice(i, j).matchAll(/dongs:\s*\[([^\]]*)\]/g))
+      for (const q of m[1].matchAll(/"([^"]+)"/g)) s.add(q[1]);
+    return s;
+  };
+  const was = dongSet(fs.readFileSync(APP_JSX, "utf8"));
+  const gone = [...was].filter((d) => !dongSet(src).has(d));
+  if (gone.length) {
+    console.error(`\n❌ 동 ${gone.length}개가 사라집니다 — 반영하지 않았습니다: ${gone.slice(0, 10).join(" ")}…`);
+    process.exit(1);
+  }
 }
 
 // ② REGION_LABELS.en 채우기 — 없으면 화면에 한글이 그대로 샌다
