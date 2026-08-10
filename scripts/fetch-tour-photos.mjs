@@ -59,13 +59,41 @@ const regions = regionArg ? new Set(regionArg.split(",").map((s) => s.trim())) :
 // 조용히 0건으로 끝나는 것보다 형식 불일치가 바로 보이는 쪽이 낫다.
 // ⚠️ KorService1은 **폐기됐다** (2026-08-03 실측: returnReasonCode 12 "해당 오픈API 서비스가
 //    없거나 폐기됨"). 지금 판은 KorService2 — 또 바뀌면 TOUR_API_BASE로 바꿔 낄 수 있다.
-const TOUR_BASE = process.env.TOUR_API_BASE || "https://apis.data.go.kr/B551011/KorService2";
+let TOUR_BASE = process.env.TOUR_API_BASE || "https://apis.data.go.kr/B551011/KorService2";
+
+// 🚨 **"fetch failed"는 원인을 안 알려 준다** (2026-08-10에 당했다).
+//    3,000곳을 돌렸는데 열 번 연속 `fetch failed`로 멈췄다 — 매칭 0. 8월 3일엔 잘 됐던
+//    바로 그 코드다. fetch가 던지는 이 문장에는 **진짜 원인이 e.cause에 숨어 있다**
+//    (ECONNRESET · ENOTFOUND · CERT_HAS_EXPIRED …). 그걸 안 찍으면 다음 사람도 캄캄하다.
+const causeOf = (e) => {
+  const c = e?.cause;
+  return c ? ` [${c.code || c.reason || String(c.message || c).slice(0, 60)}]` : "";
+};
+
+// data.go.kr은 인증서·TLS 문제가 잦다. https가 막히면 **http로 한 번 더 해 보고**,
+// 그쪽이 되면 나머지 회차를 그 주소로 계속한다. (공개 자료라 http로 받아도 새는 정보가 없다)
+let triedHttpFallback = false;
+async function fetchTour(url) {
+  try {
+    return await fetch(url, { signal: AbortSignal.timeout(15000) });
+  } catch (e) {
+    if (triedHttpFallback || !TOUR_BASE.startsWith("https://")) throw e;
+    triedHttpFallback = true;
+    const httpBase = TOUR_BASE.replace(/^https:/, "http:");
+    console.log(`   ↩️ https가 안 됩니다${causeOf(e)} — http로 한 번 더 해 봅니다`);
+    const res = await fetch(url.replace(TOUR_BASE, httpBase), { signal: AbortSignal.timeout(15000) });
+    TOUR_BASE = httpBase;   // 되면 나머지도 이 주소로
+    console.log(`   ✅ http로 됩니다 — 남은 회차는 이 주소를 씁니다`);
+    return res;
+  }
+}
+
 async function searchTour(keyword) {
   const url =
     `${TOUR_BASE}/searchKeyword2` +
     `?serviceKey=${KEY_PARAM}&MobileOS=ETC&MobileApp=Kfood&_type=json` +
     `&numOfRows=10&pageNo=1&arrange=A&contentTypeId=39&keyword=${encodeURIComponent(keyword)}`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  const res = await fetchTour(url);
   const text = await res.text();
   if (!res.ok) throw new Error(`TourAPI HTTP ${res.status}: ${text.slice(0, 200)}`);
   let data;
@@ -147,7 +175,7 @@ for (const r of targets) {
     }
   } catch (e) {
     failed++;
-    console.error(`  ✗ ${r.id} ${r.name} — ${e.message}`);
+    console.error(`  ✗ ${r.id} ${r.name} — ${e.message}${causeOf(e)}`);
     if (failed >= 10) { console.error("연달아 실패 — 키·형식 문제로 보고 멈춘다"); break; }
   }
   await sleep(120);
