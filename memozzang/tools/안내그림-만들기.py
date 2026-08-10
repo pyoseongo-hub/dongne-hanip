@@ -269,9 +269,113 @@ def step4():
     crop_save(img, y + 210, "4-받아서-시크릿.png")
 
 
+def step5():
+    """개인정보처리방침 주소 만들기 — 공개 저장소 하나"""
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    header(d, 5, "개인정보처리방침 주소", "공개 저장소 하나를 새로 만든다")
+
+    y = 150
+    # 🚨 이 저장소는 비공개라 Pages 를 못 켠다. 그래서 '새' 저장소가 필요하다.
+    y = note(d, y, "지금 이 저장소(dongne-hanip)는 비공개입니다.\n"
+                   "비공개는 Pages 가 유료라서, 공개 저장소를 하나 더 만듭니다.",
+             RED, YELLOW_BG)
+
+    d.text((40, y), "1) github.com/new 로 갑니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 250))
+    d.text((60, y + 22), "Repository name", font=f("NotoSansKR", 19), fill=MUTED)
+    d.rounded_rectangle((60, y + 52, W - 60, y + 104), radius=8, fill=(240, 242, 245), outline=BLUE, width=2)
+    d.text((76, y + 66), "memozzang-privacy", font=f("NotoSansKR", 23), fill=BLUE)
+    for i, (label, on) in enumerate([("Public   (반드시 이것)", True), ("Private", False)]):
+        iy = y + 126 + i * 48
+        d.ellipse((62, iy + 4, 84, iy + 26), outline=GREEN if on else LINE, width=3,
+                  fill=GREEN if on else None)
+        d.text((100, iy), label, font=f("NotoSansKR", 22), fill=GREEN if on else MUTED)
+    # ⚠️ Noto Sans KR 에 없는 글자(☐ ← →)를 쓰면 두부(네모)로 나온다. 평범한 글자만 쓴다.
+    d.text((60, y + 222), "Add a README 는 체크 안 해도 됩니다",
+           font=f("NotoSansKR", 19), fill=MUTED)
+    y += 282
+
+    y = note(d, y, "Public 을 고르지 않으면 Pages 가 안 켜집니다.\n"
+                   "앱 소스는 이 저장소에 넣지 않습니다 — 방침 한 장뿐입니다.", RED)
+
+    d.text((40, y), "2) 만들어지면 creating a new file 을 누릅니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 96))
+    d.text((60, y + 30), "creating a new file", font=f("NotoSansKR", 23), fill=BLUE)
+    y += 128
+
+    d.text((40, y), "3) 파일 이름을 정확히 이렇게 적습니다", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 84), fill=(240, 242, 245))
+    d.text((60, y + 26), "index.html", font=f("NotoSansKR", 25), fill=BLUE)
+    y += 116
+
+    note(d, y, "이름이 index.html 이어야 주소를 열었을 때 바로 보입니다.\n"
+               "다른 이름이면 주소 뒤에 파일 이름까지 붙여야 합니다.", BLUE, (221, 244, 255))
+    y += 130
+
+    crop_save(img, y + 60, "5-공개저장소-만들기.png")
+
+
+def step6():
+    """내용 복사 + Pages 켜기"""
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    header(d, 6, "내용 붙여넣고 Pages 켜기", "여기까지 하면 주소가 생긴다")
+
+    y = 150
+    d.text((40, y), "1) 방침 글은 이미 써 뒀습니다. 여기서 복사합니다", font=f("NotoSansKR", 22), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 130), fill=(240, 242, 245))
+    d.text((58, y + 22), "dongne-hanip 저장소 안", font=f("NotoSansKR", 19), fill=MUTED)
+    d.text((58, y + 56), "memozzang / store_assets /", font=f("NotoSansKR", 21), fill=TEXT)
+    d.text((58, y + 90), "privacy-policy.html", font=f("NotoSansKR", 22), fill=BLUE)
+    y += 162
+
+    y = note(d, y, "파일을 열면 오른쪽 위에 복사 단추(네모 두 개)가 있습니다.\n"
+                   "그걸 누르면 글 전체가 한 번에 복사됩니다.", BLUE, (221, 244, 255))
+
+    d.text((40, y), "2) 새 저장소의 index.html 칸에 붙여넣고 Commit", font=f("NotoSansKR", 22), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 84))
+    d.rounded_rectangle((W - 250, y + 20, W - 60, y + 66), radius=10, fill=GREEN)
+    tw = d.textlength("Commit changes", font=f("NotoSansKR", 20))
+    d.text((W - 155 - tw / 2, y + 32), "Commit changes", font=f("NotoSansKR", 20), fill=(255, 255, 255))
+    y += 116
+
+    d.text((40, y), "3) 그 저장소의 Settings 안, Pages", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 200))
+    d.text((60, y + 20), "Branch", font=f("NotoSansKR", 20), fill=MUTED)
+    d.rounded_rectangle((60, y + 52, 300, y + 100), radius=8, fill=(240, 242, 245), outline=BLUE, width=2)
+    d.text((80, y + 64), "main", font=f("NotoSansKR", 22), fill=BLUE)
+    d.rounded_rectangle((320, y + 52, 560, y + 100), radius=8, fill=(240, 242, 245), outline=BLUE, width=2)
+    d.text((340, y + 64), "/ (root)", font=f("NotoSansKR", 22), fill=BLUE)
+    d.rounded_rectangle((60, y + 124, 200, y + 172), radius=10, fill=GREEN)
+    d.text((100, y + 136), "Save", font=f("NotoSansKR", 22), fill=(255, 255, 255))
+    y += 232
+
+    y = note(d, y, "Save 를 누르고 1~2분 기다리면 주소가 살아납니다.\n"
+                   "바로 열면 404 가 뜰 수 있습니다 — 조금 기다렸다 새로고침하세요.", RED, YELLOW_BG)
+
+    d.text((40, y), "4) 완성되는 주소", font=f("NotoSansKR", 23), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 84), fill=(232, 248, 236))
+    d.text((58, y + 26), "pyoseongo-hub.github.io/memozzang-privacy/",
+           font=f("NotoSansKR", 21), fill=GREEN)
+    y += 116
+
+    note(d, y, "이 주소를 Play Console 의 '개인정보처리방침' 칸에 넣습니다.", GREEN, (232, 248, 236))
+    y += 100
+
+    crop_save(img, y + 60, "6-내용넣고-Pages.png")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    step1(); step2(); step3(); step4()
+    step1(); step2(); step3(); step4(); step5(); step6()
     print("만들었습니다:", os.path.relpath(OUT))
     for n in sorted(os.listdir(OUT)):
         print("  ", n)
