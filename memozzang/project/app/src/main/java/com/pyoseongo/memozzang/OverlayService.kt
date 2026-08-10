@@ -1883,6 +1883,14 @@ class OverlayService : Service() {
         dialogRef = dialog
         dialog.window?.setType(overlayType())
         dialog.show()
+        // 📐 화면 가득 채운다 (2026-08-10 사용자: "왜 화면이 꽉 차 보이지 않지.
+        //    배경 그림이 보이고 전체적으로 작아서 답답").
+        //    대화상자의 기본 폭은 좁게 잡혀 양옆이 뜬다 — 설정 '페이지'처럼 꽉 채워야
+        //    카드도 칩도 제 폭을 갖는다. ⚠️ show() **뒤에** 불러야 먹는다.
+        dialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT
+        )
     }
 
     /** 메모를 지금 값으로 다시 그린다. 🎙 표시도 여기서 붙는다. */
