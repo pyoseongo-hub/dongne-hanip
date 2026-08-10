@@ -52,7 +52,7 @@ jobs:
           REGION: ${{ github.event.inputs.region }}
           APPLY: ${{ github.event.inputs.apply }}
         run: |
-          ARGS="--limit ${LIMIT:-30}"
+          ARGS="--limit ${LIMIT:-30} --max-minutes 50"
           if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
           if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
           echo "실행: node scripts/fetch-tour-photos.mjs $ARGS"

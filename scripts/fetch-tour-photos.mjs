@@ -44,6 +44,14 @@ const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
 const argVal = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
 const LIMIT = Number(argVal("--limit")) || 30;
+// ⏱️ **시간 예산 + 중간 저장** (2026-08-10 신설).
+//   원래는 저장이 **맨 끝 한 번**뿐이었다. Actions 60분에서 잘리면 그때까지 받은 사진 파일은
+//   디스크에 남는데 **photos-data.json에는 한 줄도 안 들어가** 통째로 헛일이 된다.
+//   수원 발굴에서 네 시간을 날린 것과 같은 모양이다 — 절반이라도 남는 게 낫다.
+const MAX_MINUTES = Number(argVal("--max-minutes")) || 50;
+const startedAt = Date.now();
+const overBudget = () => (Date.now() - startedAt) / 60000 >= MAX_MINUTES;
+const SAVE_EVERY = 50;   // 이만큼 받을 때마다 저장한다
 const regionArg = argVal("--region");
 const regions = regionArg ? new Set(regionArg.split(",").map((s) => s.trim())) : null;
 
@@ -96,7 +104,14 @@ let nameMiss = 0;
 let noImage = 0;
 let failed = 0;
 
+let sinceSave = 0;
+const saveNow = () => {
+  fs.writeFileSync(OUT_FILE, JSON.stringify(prev, null, 2) + "\n");
+  sinceSave = 0;
+};
+
 for (const r of targets) {
+  if (overBudget()) { console.log(`\n⏱️ 시간 예산 ${MAX_MINUTES}분을 넘겨 여기서 멈춥니다 — 받은 것은 저장돼 있습니다.`); break; }
   const bare = r.region.replace(/\(.*?\)/g, "").replace(/\d+가$/, "").trim();
   try {
     const items = await searchTour(r.name);
@@ -128,6 +143,7 @@ for (const r of targets) {
         authorUri: "https://api.visitkorea.or.kr/",
         updatedAt: new Date().toISOString(),
       };
+      if (++sinceSave >= SAVE_EVERY) saveNow();
     }
   } catch (e) {
     failed++;
@@ -140,7 +156,7 @@ for (const r of targets) {
 console.log(`\n매칭 ${matched} · 결과 없음 ${noResult} · 이름/지역 불일치 ${nameMiss} · 사진 없음 ${noImage} · 실패 ${failed}`);
 console.log(`매칭율: ${targets.length ? Math.round((matched / targets.length) * 100) : 0}%`);
 if (APPLY) {
-  fs.writeFileSync(OUT_FILE, JSON.stringify(prev, null, 2) + "\n");
+  saveNow();
   console.log(`✅ 저장 완료 → ${OUT_FILE}`);
 } else {
   console.log("(실측이었습니다. 사진을 실제로 받으려면 --apply)");
