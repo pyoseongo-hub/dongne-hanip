@@ -3,6 +3,11 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// 버전은 android 블록 **밖에서** 미리 계산한다 (아래 versionCode 주석의 이유).
+// -PversionCode=3 처럼 넘기면 그 값을, 안 넘기면 기본값을 쓴다.
+def versionCodeProp = (project.findProperty('versionCode') ?: '2').toString().toInteger()
+def versionNameProp = (project.findProperty('versionName') ?: '2.0').toString()
+
 android {
     namespace 'com.pyoseongo.memozzang'
     compileSdk 36
@@ -17,9 +22,16 @@ android {
          * ⚠️ **스토어에 올릴 때마다 versionCode 가 커져야 한다.** 같으면 거부당한다.
          *    빌드할 때 -PversionCode=3 처럼 넘길 수 있게 해 뒀다 —
          *    손으로 이 파일을 고치고 커밋하는 일을 없애려는 것이다.
+         *
+         * 🚨 **한 줄로 쓰면 안 된다** (2026-08-10 에 이것 때문에 빌드가 깨졌다):
+         *      versionCode (project.findProperty('versionCode') ?: 2) as int
+         *    그루비는 이걸 `versionCode(...)` **를 먼저 부르고** 그 결과(null)를
+         *    int 로 캐스팅하는 것으로 읽는다 → "Cannot cast null to int".
+         *    문법 오류가 아니라 **뜻이 달라지는** 종류라 눈으로는 잘 안 잡힌다.
+         *    그래서 **값을 위에서 먼저 계산해 둔다.**
          */
-        versionCode (project.findProperty('versionCode') ?: 2) as int
-        versionName project.findProperty('versionName') ?: "2.0"
+        versionCode versionCodeProp
+        versionName versionNameProp
 
         // 첫 화면 맨 아래에 찍히는 빌드 표시.
         // 2026-08-08에 "이 폰에 깔린 게 어느 빌드인가"로 한참 헤맸다 —
