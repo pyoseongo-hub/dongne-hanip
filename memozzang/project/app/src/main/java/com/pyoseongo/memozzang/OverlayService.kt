@@ -1057,15 +1057,18 @@ class OverlayService : Service() {
             card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply {
-                    cornerRadius = dp(24).toFloat()
+                    cornerRadius = dp(26).toFloat()
                     setColor(Color.parseColor("#1B212F"))
                 }
-                setPadding(dp(16), dp(6), dp(16), dp(14))
+                // 첫 화면(MainActivity)의 카드와 같은 숨통 (2026-08-10 사용자:
+                // "안에 작은 사각 키워서 위에처럼 맞춰") — 안 여백이 좁으면
+                // 내용물이 오그라들어 보인다
+                setPadding(dp(20), dp(14), dp(20), dp(20))
             }
             box.addView(card, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(12) })
+            ).apply { topMargin = dp(14) })
         }
 
         val input = EditText(this).apply {
