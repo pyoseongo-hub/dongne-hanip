@@ -30,11 +30,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const VERBOSE = args.includes("--verbose");
 const CITY = args.includes("--city") ? args[args.indexOf("--city") + 1] : null;
+// 🌏 중구·서구·남구는 여러 시·도에 있다 — 시·도를 안 주면 맨 앞(서울)이 잡힌다(2026-08-10).
+const SIDO = args.includes("--sido") ? args[args.indexOf("--sido") + 1] : null;
 
 const all = SEED_RESTAURANTS.filter(Boolean);
 const scope = CITY
   ? (() => {
-      const dongs = new Set(cityDongs(CITY));
+      const dongs = new Set(cityDongs(CITY, SIDO));
       if (!dongs.size) {
         console.error(`❌ REGION_TREE에 "${CITY}"라는 시·군이 없습니다.`);
         process.exit(1);

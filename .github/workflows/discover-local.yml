@@ -25,6 +25,10 @@ on:
         description: "도시 이름 (REGION_TREE에 있는 그대로. 예: 의정부시)"
         required: true
         default: "의정부시"
+      sido:
+        description: "시·도 열쇠 (busan·incheon·daegu…). 중구·서구·남구처럼 여러 시·도에 있는 이름은 필수"
+        required: false
+        default: ""
       menus:
         description: "찾을 메뉴 (쉼표로. 비우면 기본 34개 전부). 지역 특산을 꼭 넣으세요"
         required: false
@@ -74,12 +78,15 @@ jobs:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
           CITY: ${{ github.event.inputs.city }}
+          SIDO: ${{ github.event.inputs.sido }}
           MENUS: ${{ github.event.inputs.menus }}
           DONGS: ${{ github.event.inputs.dongs }}
           MAX_MINUTES: ${{ github.event.inputs.max_minutes }}
           WITH_BLOG: ${{ github.event.inputs.blog }}
         run: |
           ARGS="--city $CITY"
+          # 🌏 시·도를 함께 준다 — 없으면 "중구"가 서울 중구로 풀린다(2026-08-10).
+          if [ -n "$SIDO" ]; then ARGS="$ARGS --sido $SIDO"; fi
           if [ -n "$MENUS" ]; then ARGS="$ARGS --menus $MENUS"; fi
           if [ -n "$DONGS" ]; then ARGS="$ARGS --dongs $DONGS"; fi
           if [ -n "$MAX_MINUTES" ]; then ARGS="$ARGS --max-minutes $MAX_MINUTES"; fi
@@ -105,7 +112,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: candidates-${{ github.event.inputs.city }}
+          name: candidates-${{ github.event.inputs.sido }}-${{ github.event.inputs.city }}
           path: data/candidates-*.json
           if-no-files-found: warn
 

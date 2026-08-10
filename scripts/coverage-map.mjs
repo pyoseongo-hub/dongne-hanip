@@ -28,6 +28,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const args = process.argv.slice(2);
 const CITY = args.includes("--city") ? args[args.indexOf("--city") + 1] : null;
+// 🌏 중구·서구·남구는 여러 시·도에 있다 — 시·도를 안 주면 맨 앞(서울)이 잡힌다(2026-08-10).
+const SIDO = args.includes("--sido") ? args[args.indexOf("--sido") + 1] : null;
 const GRID = args.includes("--grid");
 
 const all = SEED_RESTAURANTS.filter(Boolean);
@@ -77,7 +79,7 @@ if (!CITY) {
 }
 
 // ── 도시 모드 ────────────────────────────────────────────────────────────────
-const dongs = cityDongs(CITY);
+const dongs = cityDongs(CITY, SIDO);
 if (!dongs.length) {
   console.error(`❌ REGION_TREE에 "${CITY}"라는 시·군이 없습니다.`);
   console.error("   쓸 수 있는 이름은 node scripts/coverage-map.mjs 로 확인하세요.");

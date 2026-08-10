@@ -34,6 +34,8 @@ const arg = (k, d) => {
 };
 const MAX = Number(arg("--max", 3000));
 const CITY = arg("--city", null);
+// 🌏 중구·서구·남구는 여러 시·도에 있다 — 시·도를 안 주면 맨 앞(서울)이 잡힌다(2026-08-10).
+const SIDO = arg("--sido", null);
 
 let store = {};
 try { store = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch { store = {}; }
@@ -42,6 +44,7 @@ try { store = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch { store = {}; }
 let cityDongs = null;
 if (CITY) {
   for (const c of REGION_TREE) {
+    if (SIDO && c.key !== SIDO) continue;
     const d = (c.districts || []).find((x) => x.name === CITY);
     if (d) cityDongs = new Set(d.dongs || []);
   }

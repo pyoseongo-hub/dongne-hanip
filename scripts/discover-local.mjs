@@ -37,7 +37,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchLocal, searchBlog, naverConfigured } from "../server/naver.js";
-import { cityDongs, VALID_REGIONS, genresOf } from "./lib/app-consts.mjs";
+import { cityDongs, guProvinces, VALID_REGIONS, genresOf } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -45,7 +45,40 @@ const args = process.argv.slice(2);
 const val = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
 const CITY = val("--city");
 const WITH_BLOG = args.includes("--blog");
-const OUT = val("--out") || path.join(__dirname, "..", "data", `candidates-${CITY || "all"}.json`);
+
+// 🌏 **어느 시·도의 그 구인가** (2026-08-10 신설. 서울을 끝내고 부산으로 넘어가며 필요해졌다).
+//
+//   서울만 돌 때는 `--city 중구`로 충분했다. 시·도가 늘어나면 그 순간 무너진다 —
+//   **중구·서구·동구·남구·북구·강서구·사하구는 여러 시·도에 다 있다.**
+//   실제로 부산 중구를 돌리려고 `--city 중구`로 워크플로를 걸었다가, cityDongs가
+//   **서울 중구**를 돌려주는 것을 보고 1분 만에 취소했다(안 잡았으면 네이버 7,860회를
+//   서울 재탕에 썼다). 같은 날 add-city-dongs도 같은 이유로 서울 중구를 덮어썼다.
+//
+//   그래서 세 자리에 시·도를 넣는다:
+//     ① 동네 목록을 그 시·도에서 찾는다      ② 검색어 앞에 시·도를 붙인다
+//     ③ 주소 거르개가 시·도까지 본다        (+ 후보 파일 이름도 시·도로 가른다)
+const SIDO_KEY = val("--sido");
+// 검색어에 쓸 이름(사람이 부르는 말)과 주소에 실제로 찍히는 이름은 다르다.
+//   · 검색: "부산 중구 광복동 냉면" — 네이버는 AND로 묶으므로 짧은 쪽이 낫다
+//   · 주소: 네이버가 돌려주는 지번은 "부산광역시 중구 …" 꼴이라 앞부분만 맞춰 본다
+const SIDO_NAMES = {
+  seoul: { q: "서울", addr: "서울" }, busan: { q: "부산", addr: "부산" },
+  daegu: { q: "대구", addr: "대구" }, incheon: { q: "인천", addr: "인천" },
+  gwangju: { q: "광주", addr: "광주" }, daejeon: { q: "대전", addr: "대전" },
+  ulsan: { q: "울산", addr: "울산" }, sejong: { q: "세종", addr: "세종" },
+  gyeonggi: { q: "경기", addr: "경기" }, gangwon: { q: "강원", addr: "강원" },
+  chungbuk: { q: "충북", addr: "충청북" }, chungnam: { q: "충남", addr: "충청남" },
+  jeonbuk: { q: "전북", addr: "전북" }, jeonnam: { q: "전남", addr: "전라남" },
+  gyeongbuk: { q: "경북", addr: "경상북" }, gyeongnam: { q: "경남", addr: "경상남" },
+  jeju: { q: "제주", addr: "제주" },
+};
+const SIDO = SIDO_KEY ? SIDO_NAMES[SIDO_KEY] : null;
+if (SIDO_KEY && !SIDO) {
+  console.error(`❌ --sido "${SIDO_KEY}"를 모릅니다. 열쇠로 주세요: ${Object.keys(SIDO_NAMES).join(" ")}`);
+  process.exit(1);
+}
+const OUT = val("--out") || path.join(__dirname, "..", "data",
+  `candidates-${SIDO_KEY ? `${SIDO.q}-` : ""}${CITY || "all"}.json`);
 // ⏱️ **시간 예산** (2026-07-27 신설. 수원에서 데었다).
 //   수원을 검색어 125개 × 정렬 2가지로 돌렸더니 **네 시간을 넘겼다.** 후보 파일은 맨 끝에
 //   한 번 쓰이므로, GitHub Actions의 6시간 한도에 걸리면 **그때까지 긁은 것이 통째로 날아간다.**
@@ -60,6 +93,19 @@ if (!CITY) {
   console.error("❌ --city 를 주세요. 예: node scripts/discover-local.mjs --city 의정부시");
   process.exit(1);
 }
+// 🚨 **같은 이름의 구가 여러 시·도에 있으면 --sido 없이는 시작하지 않는다.**
+//    없이 돌면 조용히 맨 앞(대개 서울)을 다시 훑는다 — 실패가 아니라 **성공처럼 보이는 낭비**다.
+const owners = guProvinces(CITY);
+if (owners.length > 1 && !SIDO_KEY) {
+  console.error(`❌ "${CITY}"는 ${owners.length}개 시·도에 있습니다: ${owners.join(" · ")}`);
+  console.error(`   --sido <열쇠>를 함께 주세요. 예: --city ${CITY} --sido busan`);
+  process.exit(1);
+}
+if (SIDO_KEY && !owners.includes(SIDO_KEY)) {
+  console.error(`❌ ${SIDO.q}에는 "${CITY}"가 없습니다. 있는 곳: ${owners.join(" · ") || "(없음)"}`);
+  process.exit(1);
+}
+
 if (!naverConfigured()) {
   console.error("❌ NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 이 없습니다.");
   console.error("   GitHub Actions에서는 Secrets에 들어 있습니다 — 'Discover local' 워크플로를 쓰세요.");
@@ -117,7 +163,8 @@ const MENUS = (val("--menus") || [
   "포장마차", "노포", "맛집",             // ← '맛집'은 메뉴가 아니라 그 동네 대표를 훑는 용도
 ].join(",")).split(",").map((s) => s.trim()).filter(Boolean);
 
-let dongs = cityDongs(CITY);
+const allDongs = cityDongs(CITY, SIDO_KEY);
+let dongs = allDongs;
 if (!dongs.length) {
   console.error(`❌ REGION_TREE에 "${CITY}"가 없습니다. node scripts/coverage-map.mjs 로 이름을 확인하세요.`);
   process.exit(1);
@@ -141,7 +188,7 @@ if (DONGS_ARG) {
   if (range) {
     const [from, to] = [Number(range[1]), Number(range[2])];
     dongs = dongs.slice(from - 1, to);
-    console.log(`🔪 동네를 ${from}~${to}번만 돕니다 — ${dongs.length}개 (전체 ${cityDongs(CITY).length}개 중)`);
+    console.log(`🔪 동네를 ${from}~${to}번만 돕니다 — ${dongs.length}개 (전체 ${allDongs.length}개 중)`);
   } else {
     const want = new Set(DONGS_ARG.split(",").map((s) => s.trim()).filter(Boolean));
     const all = dongs;
@@ -165,7 +212,7 @@ const searchDong = (chip) => {
  *     "청운동 칼국수"로 검색해도 옆 동네 가게가 섞여 나오는데, 이번 회차가 맡은
  *     동네만 놓고 맞추면 그런 곳이 전부 '동네 모름'으로 버려진다. */
 const chipFromAddress = (addr) => {
-  for (const chip of cityDongs(CITY)) {
+  for (const chip of allDongs) {
     const bare = searchDong(chip);
     if (addr.includes(` ${bare}`) || addr.includes(`${CITY} ${bare}`)) return chip;
   }
@@ -186,7 +233,7 @@ let queries = 0, errors = 0;
 //    큰 도시일수록 이 차이가 크다 — 한 낱말에 가게가 수백 곳이라 5곳은 표면일 뿐이다.
 const SORTS = ["random", "comment"];
 
-console.log(`\n🔎 ${CITY} 후보 발굴 — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 × 정렬 ${SORTS.length}가지 = ${dongs.length * MENUS.length * SORTS.length}번 검색\n`);
+console.log(`\n🔎 ${SIDO ? SIDO.q + " " : ""}${CITY} 후보 발굴 — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 × 정렬 ${SORTS.length}가지 = ${dongs.length * MENUS.length * SORTS.length}번 검색\n`);
 
 let stoppedAt = null; // 예산을 넘겨 멈춘 동네 (요약에 적어 다음 회차가 이어받게 한다)
 for (const chip of dongs) {
@@ -194,7 +241,7 @@ for (const chip of dongs) {
   const dongName = searchDong(chip);
   let newHere = 0;
   for (const menu of MENUS) {
-    const q = `${CITY} ${dongName} ${menu}`;
+    const q = `${SIDO ? SIDO.q + " " : ""}${CITY} ${dongName} ${menu}`;
     const items = [];
     for (const sort of SORTS) {
       queries++;
@@ -219,6 +266,8 @@ for (const chip of dongs) {
     for (const it of items) {
       // 이 도시 밖의 결과는 버린다 (같은 상호가 다른 도시에 있는 경우를 막는다)
       if (!it.address.includes(CITY)) continue;
+      // 🌏 **시·도까지 봐야 한다** — "중구"만 보면 서울 중구 가게가 부산 후보로 섞인다.
+      if (SIDO && !it.address.includes(SIDO.addr)) continue;
       const key = norm(it.name);
       if (known.has(key)) continue; // 이미 등록됨
       const chipGuess = chipFromAddress(it.address);
@@ -367,7 +416,7 @@ if (WITH_BLOG) {
     try {
       // ⚠️ 네이버는 검색어를 AND로 묶는다 — 단어를 많이 넣으면 결과가 줄어든다.
       //    그래서 동네가 아니라 **시 이름 + 상호**로만 잰다 (regrade.mjs와 같은 이유).
-      const a = await searchBlog(`${CITY.replace(/시$|군$/, "")} ${c.name}`, 1);
+      const a = await searchBlog(`${SIDO ? SIDO.q + " " : ""}${CITY.replace(/시$|군$/, "")} ${c.name}`, 1);
       c.blogCount = a.total;
 
       // 🔧 수리 ③ **상호가 일반 낱말이면 언급 수가 뻥튀김된다.**

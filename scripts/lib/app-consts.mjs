@@ -52,14 +52,28 @@ export function genresOf(r) {
   return GENRE_KEYS.filter((k) => GENRE_RE[k].test(hay));
 }
 
-/** 특정 시·군의 법정동 목록 (예: cityDongs("의정부시")) */
-export function cityDongs(cityName) {
+/** 특정 시·군의 법정동 목록 (예: cityDongs("의정부시"))
+ *
+ *  🚨 **시·도를 안 주면 파일에서 맨 처음 걸린 것을 돌려준다** — 2026-08-10에 당했다.
+ *     `cityDongs("중구")`는 **서울 중구**를 준다. 부산 중구를 돌리려다 서울 중구를
+ *     다시 훑을 뻔했다(네이버 7,860회 + Actions $0.17 낭비). 중구·서구·동구·남구·북구는
+ *     여러 시·도에 다 있다 — 서울이 맨 앞이라 지금까지 안 걸렸을 뿐이다.
+ *     같은 날 add-city-dongs에서도 똑같은 사고가 났다(서울 중구 83개 동이 덮였다).
+ *     → **시·도가 늘어난 뒤로는 provKey를 반드시 준다.**
+ */
+export function cityDongs(cityName, provKey) {
   for (const p of REGION_TREE) {
+    if (provKey && p.key !== provKey) continue;
     for (const d of p.districts || []) {
       if (d.name === cityName) return d.dongs || [];
     }
   }
   return [];
+}
+
+/** 같은 이름의 시·군·구를 가진 시·도 열쇠 목록 (예: guProvinces("중구") → [seoul, busan, …]) */
+export function guProvinces(cityName) {
+  return REGION_TREE.filter((p) => (p.districts || []).some((d) => d.name === cityName)).map((p) => p.key);
 }
 
 /**

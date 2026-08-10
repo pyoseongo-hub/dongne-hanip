@@ -32,11 +32,20 @@ const ROOT = path.join(__dirname, "..");
 const args = process.argv.slice(2);
 const val = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
 const CITY = val("--city");
+// 🌏 후보 파일 이름이 `candidates-부산-중구.json`처럼 시·도로 갈린다(2026-08-10).
+//    같은 이름의 구가 여섯 시·도에 있어 파일 하나로는 서로 덮어쓴다.
+const SIDO = val("--sido");
 const LIMIT = Number(val("--limit")) || Infinity;
 const APPLY = args.includes("--apply");
 if (!CITY) { console.error("사용법: node scripts/register-candidates.mjs --city 종로구 [--apply]"); process.exit(1); }
 
-const CAND = path.join(ROOT, "data", `candidates-${CITY}.json`);
+const SIDO_Q = { seoul: "서울", busan: "부산", daegu: "대구", incheon: "인천", gwangju: "광주",
+  daejeon: "대전", ulsan: "울산", sejong: "세종", gyeonggi: "경기", gangwon: "강원",
+  chungbuk: "충북", chungnam: "충남", jeonbuk: "전북", jeonnam: "전남",
+  gyeongbuk: "경북", gyeongnam: "경남", jeju: "제주" };
+// 시·도를 줬으면 그 이름의 파일을, 안 줬으면 예전 이름을 본다(서울 회차 파일들이 그 꼴이다).
+const CAND = path.join(ROOT, "data",
+  SIDO ? `candidates-${SIDO_Q[SIDO] || SIDO}-${CITY}.json` : `candidates-${CITY}.json`);
 if (!fs.existsSync(CAND)) { console.error(`❌ ${CAND} 가 없습니다. 먼저 Discover local을 돌리세요.`); process.exit(1); }
 const cand = JSON.parse(fs.readFileSync(CAND, "utf8")).candidates || [];
 
