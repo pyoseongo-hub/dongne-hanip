@@ -48,10 +48,21 @@ const asJson = args.includes("--json");
 const led = fs.existsSync(LEDGER)
   ? JSON.parse(fs.readFileSync(LEDGER, "utf8"))
   : { budget: 10, rate: RATE, calibration: null, runs: {} };
-if (newBudget) led.budget = newBudget;
+
+// 🚨 **고친 것은 그 자리에서 저장한다** (2026-08-10에 당했다).
+//    처음 판은 저장을 `--add` 안에만 뒀다. `--calibrate`로 기준점을 맞추면 **화면에는 제대로
+//    나오는데 파일에는 안 남았다.** 다음 회차가 "기준점이 없습니다"로 멈췄다 —
+//    화면이 맞다고 저장된 게 아니다.
+const save = () => {
+  fs.mkdirSync(path.dirname(LEDGER), { recursive: true });
+  fs.writeFileSync(LEDGER, JSON.stringify(led, null, 2) + "\n");
+};
+
+if (newBudget) { led.budget = newBudget; save(); }
 if (calSpent != null) {
   if (!calAt) { console.error("❌ --calibrate 에는 --at <ISO시각>도 함께 주세요 (청구 화면을 본 시각)."); process.exit(1); }
   led.calibration = { at: calAt, spent: calSpent };
+  save();
 }
 
 if (addFile) {
@@ -69,8 +80,7 @@ if (addFile) {
     if (led.runs[r.id]) { if (led.runs[r.id].min !== rec.min) updated++; } else added++;
     led.runs[r.id] = rec;
   }
-  fs.mkdirSync(path.dirname(LEDGER), { recursive: true });
-  fs.writeFileSync(LEDGER, JSON.stringify(led, null, 2) + "\n");
+  save();
   if (!asJson) console.log(`📥 새로 담은 실행 ${added}개 (고쳐 담은 것 ${updated}개) · 장부 총 ${Object.keys(led.runs).length}개\n`);
 }
 
