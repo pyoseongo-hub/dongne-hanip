@@ -170,38 +170,66 @@ def step2():
 
 
 def step3():
-    """워크플로 실행"""
+    """워크플로 실행 — Run workflow 버튼 찾기"""
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    header(d, 3, "열쇠 만들기 실행", "Actions 탭")
+    header(d, 3, "Run workflow 버튼 찾기", "Actions 탭")
 
     y = 150
-    d.text((40, y), "1) Actions 탭 - 왼쪽 목록에서 찾습니다", font=f("NotoSansKR", 23), fill=TEXT)
+    # 🚨 사용자가 여기서 막혔다 (2026-08-10): "Run workflow 어디에 있지?"
+    #    'All workflows' 화면에는 그 버튼이 **없다.** 워크플로 하나를 고른 뒤에야 나온다.
+    y = note(d, y, "'All workflows' 화면에는 이 버튼이 없습니다.\n워크플로 하나를 고른 뒤에야 나타납니다.", RED, YELLOW_BG)
+
+    d.text((40, y), "1) 왼쪽 목록 맨 아래 'Show more workflows...' 를 누릅니다",
+           font=f("NotoSansKR", 22), fill=TEXT)
     y += 46
-    flows = ["메모짱 APK", "메모짱 스토어용 AAB", "메모짱 업로드 키 만들기"]
+    flows = ["Fetch TourAPI photos", "Show more workflows...", "메모짱 업로드 키 만들기"]
     card(d, (36, y, W - 36, y + 60 * len(flows) + 24))
     for i, fl in enumerate(flows):
         iy = y + 18 + i * 60
         hit = "업로드 키" in fl
-        if hit:
+        more = "Show more" in fl
+        if hit or more:
             d.rounded_rectangle((52, iy - 6, W - 52, iy + 46), radius=10, fill=(255, 235, 238))
-        d.text((72, iy + 4), fl, font=f("NotoSansKR", 23), fill=RED if hit else MUTED)
-    y += 60 * len(flows) + 50
+        d.text((72, iy + 4), fl, font=f("NotoSansKR", 23),
+               fill=BLUE if more else (RED if hit else MUTED))
+    y += 60 * len(flows) + 20
+    d.text((40, y), "   (목록이 길어 접혀 있습니다. 펴야 보입니다)",
+           font=f("NotoSansKR", 19), fill=MUTED)
+    y += 56
 
-    d.text((40, y), "2) Run workflow 를 누르면 칸이 하나 나옵니다", font=f("NotoSansKR", 23), fill=TEXT)
+    d.text((40, y), "2) 그 워크플로를 누르면 파란 띠가 나옵니다",
+           font=f("NotoSansKR", 22), fill=TEXT)
     y += 46
-    card(d, (36, y, W - 36, y + 210))
-    d.text((60, y + 22), "정말 새로 만들려면 아래에 적으세요", font=f("NotoSansKR", 19), fill=MUTED)
-    d.rounded_rectangle((60, y + 58, W - 60, y + 124), radius=10, outline=BLUE, width=3)
-    d.text((84, y + 74), "새로만들기", font=f("BlackHanSans", 30), fill=BLUE)
-    d.rounded_rectangle((60, y + 140, 280, y + 194), radius=10, fill=GREEN)
-    d.text((104, y + 154), "Run workflow", font=f("NotoSansKR", 21), fill=(255, 255, 255))
-    y += 240
+    card(d, (36, y, W - 36, y + 96), fill=(221, 244, 255), outline=(9, 105, 218))
+    d.text((60, y + 34), "This workflow has a workflow_dispatch",
+           font=f("NotoSansKR", 19), fill=TEXT)
+    d.rounded_rectangle((W - 260, y + 24, W - 60, y + 74), radius=10, fill=(246, 248, 250),
+                        outline=(140, 149, 159), width=2)
+    d.text((W - 240, y + 36), "Run workflow", font=f("NotoSansKR", 20), fill=TEXT)
+    arrow(d, W - 300, y + 150, W - 180, y + 86)
+    y += 190
 
-    y = note(d, y, "'새로만들기' 다섯 글자를 정확히 적어야 돌아갑니다.\n실수로 두 번 만드는 것을 막는 장치입니다.", RED)
-    note(d, y, "왜 막나: 열쇠를 새로 만들면 앞의 열쇠로 올린 앱을\n다시는 업데이트할 수 없습니다. 딱 한 번만 만듭니다.", RED, YELLOW_BG)
+    d.text((40, y), "3) 그 버튼을 누르면 칸이 펼쳐집니다",
+           font=f("NotoSansKR", 22), fill=TEXT)
+    y += 46
+    card(d, (36, y, W - 36, y + 260))
+    d.text((60, y + 20), "Use workflow from", font=f("NotoSansKR", 19), fill=MUTED)
+    d.rounded_rectangle((60, y + 50, 420, y + 100), radius=10, outline=LINE, width=2)
+    d.text((84, y + 62), "Branch: claude/new-session...", font=f("NotoSansKR", 19), fill=MUTED)
+    d.text((60, y + 116), "정말 새로 만들려면 적으세요", font=f("NotoSansKR", 19), fill=MUTED)
+    d.rounded_rectangle((60, y + 146, W - 60, y + 204), radius=10, outline=BLUE, width=3)
+    d.text((84, y + 158), "새로만들기", font=f("BlackHanSans", 28), fill=BLUE)
+    d.rounded_rectangle((60, y + 214, 280, y + 250), radius=8, fill=GREEN)
+    d.text((100, y + 220), "Run workflow", font=f("NotoSansKR", 19), fill=(255, 255, 255))
+    y += 290
 
-    crop_save(img, y + 210, "3-실행하기.png")
+    y = note(d, y, "브랜치 칸은 기본값 그대로 두세요.", BLUE, (221, 244, 255))
+    note(d, y, "빠른 길: 아래 주소를 그대로 치면 2)번 화면입니다\n"
+               ".../actions/workflows/memozzang-keystore.yml", BLUE, (221, 244, 255))
+    y += 130
+
+    crop_save(img, y + 40, "3-실행하기.png")
 
 
 def step4():
