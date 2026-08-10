@@ -14,3 +14,6 @@ project/captures/
 # (없으면 CI 가 매번 새 키를 만들어 "앱이 설치되지 않음"이 뜬다)
 # ⚠️ 출시용 키는 여전히 절대 올리지 않는다. 위 두 줄이 그걸 막는다.
 !project/test-debug.keystore
+
+# 그래픽 만들 때 받아 두는 글꼴 (저장소에 넣지 않는다 — 돌리면 다시 받는다)
+tools/.font-cache/
