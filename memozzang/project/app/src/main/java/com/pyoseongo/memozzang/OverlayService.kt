@@ -1041,16 +1041,38 @@ class OverlayService : Service() {
         if (m.alarmTomorrow && !m.wantsTomorrow()) m.alarmTomorrow = false
         val origAlarmTomorrow = m.alarmTomorrow
 
+        // 🎨 One UI 다크 (2026-08-10 사용자가 시안 '가' 선택).
+        //    섹션마다 '포커스 블록' 카드 하나 — 삼성 One UI 가 눈을 모으는 방식이다.
+        //    카드가 곧 구분선이라, 선 없이도 어디까지가 한 덩이인지 보인다.
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#0D1119"))
             // 맨 아래 여백을 넉넉히 — 마지막 항목이 삭제/취소/저장 단추에 딱 붙으면
             // 손가락으로 잡기가 어렵다
-            setPadding(dp(20), dp(10), dp(20), dp(16))
+            setPadding(dp(16), dp(10), dp(16), dp(16))
         }
+        // 지금부터 만드는 항목이 들어갈 카드. section() 이 새 카드로 바꿔 끼운다.
+        var card: LinearLayout = box
+        fun section() {
+            card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(24).toFloat()
+                    setColor(Color.parseColor("#1B212F"))
+                }
+                setPadding(dp(16), dp(6), dp(16), dp(14))
+            }
+            box.addView(card, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(12) })
+        }
+
         val input = EditText(this).apply {
             setText(m.text); minLines = 2; textSize = 18f
         }
-        box.addView(input)
+        section()
+        card.addView(input)
 
         // ---- 모드 (프리셋) ----
         // 아래 조절 칸들보다 **먼저** 놓는다. 대부분은 여기서 끝내고, 더 만지고 싶은 사람만
@@ -1059,7 +1081,8 @@ class OverlayService : Service() {
         // 값이 바뀔 때마다 '지금 어느 모드인지' 표시를 다시 칠한다
         var repaintPresets: (() -> Unit)? = null
 
-        box.addView(TextView(this).apply {
+        section()
+        card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "preset")
             textSize = 16f
             setPadding(0, dp(14), 0, dp(4))
@@ -1083,12 +1106,13 @@ class OverlayService : Service() {
             ).apply { marginEnd = dp(8) }
             presetRow.addView(chip, lp)
         }
-        box.addView(HorizontalScrollView(this).apply { addView(presetRow) })
+        card.addView(HorizontalScrollView(this).apply { addView(presetRow) })
 
         // ---- ✅ 확인 받기 (가스불·문단속) ----
         // 사용자가 잡아 준 정체에서 나온 것: "가스불 켰는지 에어컨 껐는지".
         // 이건 '알려 줄 일'이 아니라 **'확인해 준 일'** 이다.
-        box.addView(TextView(this).apply {
+        section()
+        card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "confirm")
             textSize = 16f
             setPadding(0, dp(16), 0, dp(4))
@@ -1172,15 +1196,16 @@ class OverlayService : Service() {
         val basePaint = repaintConfirm
         repaintConfirm = { basePaint?.invoke(); paintBlink() }
         repaintConfirm?.invoke()
-        box.addView(HorizontalScrollView(this).apply { addView(confirmRow) })
-        box.addView(blinkChip, LinearLayout.LayoutParams(
+        card.addView(HorizontalScrollView(this).apply { addView(confirmRow) })
+        card.addView(blinkChip, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })
-        box.addView(confirmHint)
+        card.addView(confirmHint)
 
         // ---- 시간 알람 ----
-        box.addView(TextView(this).apply {
+        section()
+        card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "alarm")
             textSize = 16f
             setPadding(0, dp(16), 0, dp(4))
@@ -1348,7 +1373,7 @@ class OverlayService : Service() {
             alarmRow.addView(chip, lp)
             alarmChips.add(chip)
         }
-        box.addView(HorizontalScrollView(this).apply { addView(alarmRow) })
+        card.addView(HorizontalScrollView(this).apply { addView(alarmRow) })
 
         timeBtn.setOnClickListener {
             val picker = TimePickerDialog(
@@ -1390,10 +1415,10 @@ class OverlayService : Service() {
             m.alarmShown = false          // 날이 바뀌었으니 다시 기다린다
             paintDay()
         }
-        box.addView(alarmDetail)
-        box.addView(blinkBeforeLabel)
-        box.addView(blinkBeforeScroll)
-        box.addView(alarmHint)
+        card.addView(alarmDetail)
+        card.addView(blinkBeforeLabel)
+        card.addView(blinkBeforeScroll)
+        card.addView(alarmHint)
         paintAlarm()
 
         // ---- 폰트 선택 줄 ----
@@ -1402,7 +1427,8 @@ class OverlayService : Service() {
             textSize = 16f
             setPadding(0, dp(14), 0, dp(4))
         }
-        box.addView(fontLabel)
+        section()
+        card.addView(fontLabel)
 
         val fontRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val fontButtons = mutableListOf<TextView>()
@@ -1454,12 +1480,13 @@ class OverlayService : Service() {
             fontButtons.add(btn)
         }
         refreshFontSelection(m.font)
-        box.addView(HorizontalScrollView(this).apply { addView(fontRow) })
+        card.addView(HorizontalScrollView(this).apply { addView(fontRow) })
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
         // 색을 못 고르면 흰 배경 앱 위에서 노란 글씨가 사라진다.
-        box.addView(TextView(this).apply {
+        section()
+        card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "text_color")
             textSize = 16f
             setPadding(0, dp(16), 0, dp(4))
@@ -1512,14 +1539,14 @@ class OverlayService : Service() {
             colorButtons.add(btn)
         }
         refreshColorSelection(m.textColor)
-        box.addView(HorizontalScrollView(this).apply { addView(colorRow) })
+        card.addView(HorizontalScrollView(this).apply { addView(colorRow) })
 
         // ---- 색 직접 맞추기 — 무지개 띠 + 밝기 ----
         // 견본 7개로는 결국 "내 배경에 맞는 색이 없다"가 된다.
         // 배경이 무엇일지 모르는 앱이라 색은 사용자가 끝까지 맞출 수 있어야 한다.
         // R·G·B 세 줄은 숫자를 아는 사람의 도구였다 — 2026-08-10 사용자가 '나' 안
         // (무지개에서 색을 고르고, 밝기로 어둡게/밝게)으로 바꾸라 했다.
-        box.addView(TextView(this).apply {
+        card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "custom_color")
             textSize = 14f
             setPadding(0, dp(14), 0, dp(2))
@@ -1556,7 +1583,7 @@ class OverlayService : Service() {
                 LinearLayout.LayoutParams(0, dp(30), 1f)
                     .apply { marginEnd = dp(SCROLL_STRIP) }
             )
-            box.addView(row)
+            card.addView(row)
             return bar
         }
 
@@ -1611,7 +1638,7 @@ class OverlayService : Service() {
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             })
         }
-        box.addView(outlineLabel); box.addView(outlineBar, sliderParams())
+        card.addView(outlineLabel); card.addView(outlineBar, sliderParams())
 
         // ---- 글자 크기 ----
         val sizeLabel = TextView(this).apply {
@@ -1659,8 +1686,9 @@ class OverlayService : Service() {
             })
         }
 
-        box.addView(sizeLabel); box.addView(sizeBar, sliderParams())
-        box.addView(alphaLabel); box.addView(alphaBar, sliderParams())
+        section()
+        card.addView(sizeLabel); card.addView(sizeBar, sliderParams())
+        card.addView(alphaLabel); card.addView(alphaBar, sliderParams())
 
         // ---- 음성 메모 ----
         // 녹음은 폰의 녹음 앱이 한다. 우리는 결과 파일만 받는다 ([VoiceMemo] 참고).
@@ -1672,7 +1700,8 @@ class OverlayService : Service() {
             textSize = 16f
             setPadding(0, dp(18), 0, dp(6))
         }
-        box.addView(voiceLabel)
+        section()
+        card.addView(voiceLabel)
 
         val voiceRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
 
@@ -1748,7 +1777,7 @@ class OverlayService : Service() {
                 startVoiceAttach(m)
             }
         )
-        box.addView(HorizontalScrollView(this).apply { addView(voiceRow) })
+        card.addView(HorizontalScrollView(this).apply { addView(voiceRow) })
 
         // ---- 모드를 누르면 아래 조절 칸들이 다 같이 움직인다 ----
         // 여기서 채우는 이유: 위 조절 칸들이 이제야 전부 만들어졌기 때문이다.
@@ -1812,7 +1841,9 @@ class OverlayService : Service() {
             isFillViewport = true
         }
 
-        val dialog = AlertDialog.Builder(this)
+        // ⚠️ 항상 어두운 판으로 띄운다. 카드를 #1B212F 로 칠해 놨으니, 폰이 밝은 테마면
+        //    테마 글자색(검정)이 카드에 묻혀 안 보인다 — 테마를 못 박아야 짝이 맞는다.
+        val dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle(Lang.s(this, "edit_title"))
             .setView(scroll)
             .setPositiveButton(Lang.s(this, "save")) { _, _ ->

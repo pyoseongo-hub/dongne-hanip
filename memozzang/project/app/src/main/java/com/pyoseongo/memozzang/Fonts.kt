@@ -3,7 +3,7 @@ package com.pyoseongo.memozzang
 import android.content.Context
 import android.graphics.Typeface
 import android.os.Handler
-import android.os.Looper
+import android.os.HandlerThread
 import androidx.core.provider.FontRequest
 import androidx.core.provider.FontsContractCompat
 
@@ -47,6 +47,8 @@ object Fonts {
         val google: String?,
         /** 시스템 글꼴 이름 (구글 폰트가 안 올 때 대신) */
         val fallback: String,
+        /** 대체 글꼴의 굵기·기울임. 같은 글꼴이라도 이걸로 갈라 보이게 한다 */
+        val fallbackStyle: Int = Typeface.NORMAL,
         /** 화면에 보여 줄 이름 */
         val label: String,
         /** 플러스 전용인가 */
@@ -59,22 +61,26 @@ object Fonts {
      * 겹치지 않게 골랐다 — 손글씨 둘, 귀여운 것 둘, 굵은 것 둘, 차분한 것 둘, 개성 둘.
      * ⚠️ **크기·테두리·색은 무료다.** 그건 꾸미기가 아니라 **읽히느냐**의 문제다.
      */
+    // ⚠️ 대체 글꼴을 **서로 다르게** 둔다 (2026-08-10 사용자: "글꼴도 안 보이는데").
+    //    다운로드가 안 되는 폰에서 대체가 전부 비슷하면 — 삼성엔 casual 도
+    //    sans-serif-black 도 없다 — 글꼴 단추가 "아무 일도 안 하는 단추"가 된다.
+    //    기울임·굵기·명조를 섞어 최소한 서로 갈라 보이게 한다.
     val faces = listOf(
-        Face("sans-serif", null, "sans-serif", "기본", false),
+        Face("sans-serif", null, "sans-serif", Typeface.NORMAL, "기본", false),
 
         // 진짜 손글씨. 예전에 "손글씨"라고 해 놓고 시스템 casual 을 썼는데
         // 삼성 폰에는 그 글꼴이 없어 그냥 기본 글씨가 나왔다 (2026-08-08 사용자 지적:
         // "이게 손글씨인데 전혀 손글씨가 아닌데"). 이제 진짜다.
-        Face("pen", "Nanum Pen Script", "casual", "손글씨 펜", true),
-        Face("brush", "Nanum Brush Script", "casual", "붓글씨", true),
-        Face("gaegu", "Gaegu", "casual", "개구", true),
-        Face("gamja", "Gamja Flower", "casual", "감자꽃", true),
-        Face("jua", "Jua", "sans-serif-black", "주아", true),
-        Face("dohyeon", "Do Hyeon", "sans-serif-black", "도현", true),
-        Face("blackhan", "Black Han Sans", "sans-serif-black", "검은고딕", true),
-        Face("songmyung", "Song Myung", "serif", "송명", true),
-        Face("gowun", "Gowun Dodum", "sans-serif", "고운돋움", true),
-        Face("kirang", "Kirang Haerang", "serif", "키랑해랑", true)
+        Face("pen", "Nanum Pen Script", "casual", Typeface.ITALIC, "손글씨 펜", true),
+        Face("brush", "Nanum Brush Script", "serif", Typeface.ITALIC, "붓글씨", true),
+        Face("gaegu", "Gaegu", "casual", Typeface.NORMAL, "개구", true),
+        Face("gamja", "Gamja Flower", "monospace", Typeface.NORMAL, "감자꽃", true),
+        Face("jua", "Jua", "sans-serif", Typeface.BOLD, "주아", true),
+        Face("dohyeon", "Do Hyeon", "sans-serif-condensed", Typeface.BOLD, "도현", true),
+        Face("blackhan", "Black Han Sans", "sans-serif-black", Typeface.BOLD, "검은고딕", true),
+        Face("songmyung", "Song Myung", "serif", Typeface.NORMAL, "송명", true),
+        Face("gowun", "Gowun Dodum", "sans-serif-light", Typeface.NORMAL, "고운돋움", true),
+        Face("kirang", "Kirang Haerang", "serif", Typeface.BOLD, "키랑해랑", true)
     )
 
     /**
@@ -100,7 +106,16 @@ object Fonts {
     /** 지금 받아 오는 중인 것. 같은 글꼴을 두 번 요청하지 않게 막는다. */
     private val loading = mutableSetOf<String>()
 
-    private val handler = Handler(Looper.getMainLooper())
+    /**
+     * 글꼴을 받아 오는 전용 스레드.
+     *
+     * 🐞 처음엔 메인 스레드 핸들러를 넘겼다 (2026-08-10 "글꼴도 안 보이는데"의 유력 원인).
+     * requestFont 의 handler 는 **받아 오는 일을 할** 스레드다 — 안드로이드 문서도
+     * 작업 스레드를 만들어 넘기는 예제를 보여 준다. 메인에 넘기면 기기에 따라
+     * 제공자 조회가 조용히 실패하거나 화면을 얼릴 수 있다. 콜백은 어차피 메인으로 온다.
+     */
+    private val fetchThread by lazy { HandlerThread("memozzang-fonts").apply { start() } }
+    private val handler by lazy { Handler(fetchThread.looper) }
 
     /**
      * 글꼴을 지금 당장 돌려준다.
@@ -117,12 +132,13 @@ object Fonts {
         val google = face.google
         if (google != null && loading.add(face.key)) request(ctx, face.key, google, onReady)
 
-        return system(face.fallback)
+        return system(face.fallback, face.fallbackStyle)
     }
 
-    /** 시스템 글꼴. 그 폰에 없으면 [Typeface.DEFAULT] 가 조용히 돌아온다. */
-    private fun system(family: String): Typeface =
-        runCatching { Typeface.create(family, Typeface.NORMAL) }.getOrNull() ?: Typeface.DEFAULT
+    /** 시스템 글꼴. 그 폰에 없으면 기본 글꼴에 **스타일만이라도** 입혀 갈라 보이게 한다. */
+    private fun system(family: String, style: Int): Typeface =
+        runCatching { Typeface.create(family, style) }.getOrNull()
+            ?: Typeface.create(Typeface.DEFAULT, style)
 
     private fun request(ctx: Context, key: String, google: String, onReady: () -> Unit) {
         val req = FontRequest(

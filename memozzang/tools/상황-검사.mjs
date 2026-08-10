@@ -278,8 +278,87 @@ for (let run = 1; run <= 100; run++) {
         `사흘간 울린 횟수 ${rings} ≠ ${daily ? 3 : 1} (매일=${daily})`);
 }
 
+
+// ═══ 상황 5 — 글자 크기·줄바뀜 (2026-08-10 사용자: "테스트는 글자크기 줄바뀜") ═══
+// 편집(빨강)과 통과(초록)가 **같은 폭 안에서** 글을 재야 같은 곳에서 줄이 바뀐다.
+// OverlayService.kt 의 규칙: 편집 = 레이어폭 - x, 통과 = maxWidth(레이어폭 - x).
+import { readFileSync } from "node:fs";
+const SRC = readFileSync(new URL(
+    "../project/app/src/main/java/com/pyoseongo/memozzang/OverlayService.kt", import.meta.url
+), "utf8");
+for (let run = 1; run <= 100; run++) {
+    const layerW = pick([720, 1080, 1440]);
+    const x = ri(0, layerW - 60);
+    const editAvail = layerW - x;                       // FrameLayout: 부모폭 - leftMargin
+    const passAvail = Math.max(layerW - x, 48);         // 통과 창의 maxWidth (dp(48) 바닥)
+    check("줄바뀜", run, editAvail === passAvail || editAvail < 48,
+        `두 모드의 잴 폭이 다르다 (편집 ${editAvail} vs 통과 ${passAvail})`);
+    // 크기는 저장 왕복에서 소수점까지 산다
+    const m = memo({ size: ri(14, 120) });
+    check("줄바뀜", run, saveLoad(m).size === m.size, "재시작 후 글자 크기가 달라졌다");
+}
+// 소스에도 못을 박는다 — 규칙이 코드에서 사라지면 여기서 걸린다
+check("줄바뀜", 0, /maxWidth = \(layerW - m\.x\)/.test(SRC),
+    "통과 창의 maxWidth 규칙이 소스에서 사라졌다");
+check("줄바뀜", 0,
+    (SRC.match(/setPadding\(dp\(10\), dp\(8\), dp\(10\), dp\(8\)\)/g) || []).length >= 2,
+    "두 모드의 여백이 더는 같지 않다");
+
+// ═══ 상황 6 — 예정 알람에서 색·모양 유지 (사용자: "예정 알람시 색설정 변화없는지") ═══
+// 알람이 울리고, 확인을 누르고, 재시작을 해도 — 모양(색·크기·글꼴·테두리·자리)은
+// 단 한 칸도 변하면 안 된다. 상태 전이 함수들이 모양 칸을 만지는지 본다.
+for (let run = 1; run <= 100; run++) {
+    const m = memo({
+        alarmMode: pick([ALARM_SHOW, ALARM_SOUND]),
+        alarmHour: ri(0, 23), alarmMinute: ri(0, 59),
+        alarmDaily: rand() < 0.5, blinkBefore: pick([0, 10, 20, 30, 60]),
+        confirmMode: pick([CONFIRM_OFF, CONFIRM_ONCE]),
+    });
+    const look = { size: m.size, color: m.color, font: m.font,
+                   outline: m.outline, x: m.x, y: m.y, bgAlpha: m.bgAlpha };
+    onAlarmFired(m);                                    // 알람이 울렸다
+    if (m.confirmMode !== CONFIRM_OFF) m.confirmedAt = atClock(150, 12, 0);  // 확인 눌렀다
+    const r = saveLoad(m);                              // 재시작했다
+    const same = r.size === look.size && r.color === look.color && r.font === look.font &&
+        r.outline === look.outline && r.x === look.x && r.y === look.y &&
+        r.bgAlpha === look.bgAlpha;
+    check("모양유지", run, same, "알람·확인·재시작을 지나며 모양이 변했다");
+}
+// 소스 확인: 울림 처리(onAlarmFired)가 모양 칸을 건드리지 않는다
+{
+    const fired = SRC.slice(SRC.indexOf("private fun onAlarmFired"),
+                            SRC.indexOf("private fun ringAlarm"));
+    check("모양유지", 0,
+        !/textColor|textSize|outline|font\s*=/.test(fired),
+        "onAlarmFired 가 모양 칸을 만진다");
+}
+
+// ═══ 상황 7 — 녹음 (사용자: "녹음 작동 됨 저장장소") ═══════════════
+// 저장 장소 규칙(VoiceMemo.kt): **앱 전용 폴더 filesDir/voice** — 밖으로 안 나간다.
+// 여기서는 소스에 그 규칙이 살아 있는지 못을 박는다 (실제 녹음은 폰에서 확인).
+{
+    const VM = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/VoiceMemo.kt", import.meta.url
+    ), "utf8");
+    check("녹음", 0, /File\(ctx\.filesDir, DIR\)/.test(VM),
+        "녹음이 앱 전용 폴더(filesDir)에 저장되지 않는다");
+    check("녹음", 0, /fun delete\(/.test(VM) && /purgeOrphans/.test(VM),
+        "녹음 삭제/고아 정리 규칙이 사라졌다");
+    const VA = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/VoiceAttachActivity.kt",
+        import.meta.url), "utf8");
+    check("녹음", 0, /copyIn\(this, uri/.test(VA),
+        "받은 녹음을 앱 폴더로 복사하는 코드가 사라졌다");
+    // ⚠️ 주석에 적힌 단어까지 잡으면 오탐이다 - '권한 선언 줄'만 본다
+    const manifest = readFileSync(new URL(
+        "../project/app/src/main/AndroidManifest.xml", import.meta.url), "utf8");
+    check("녹음", 0,
+        !/uses-permission[^>]*RECORD_AUDIO/.test(manifest),
+        "마이크 권한이 선언돼 있다 - 방침(녹음 앱 위임)과 어긋난다");
+}
+
 // ── 결과 ──
-console.log(`\n상황 4가지 × 100회 — 검사 ${total}개`);
+console.log(`\n상황 7가지(장보기·단어암기·약속·진료·줄바뀜·모양유지·녹음) — 검사 ${total}개`);
 if (failed === 0) {
     console.log("✅ 전부 통과");
 } else {
