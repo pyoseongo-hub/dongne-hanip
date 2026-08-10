@@ -326,16 +326,17 @@ def step6():
     header(d, 6, "내용 붙여넣고 Pages 켜기", "여기까지 하면 주소가 생긴다")
 
     y = 150
-    d.text((40, y), "1) 방침 글은 이미 써 뒀습니다. 여기서 복사합니다", font=f("NotoSansKR", 22), fill=TEXT)
+    d.text((40, y), "1) 방침 글은 이미 써 뒀습니다. 이 주소로 갑니다", font=f("NotoSansKR", 22), fill=TEXT)
     y += 46
-    card(d, (36, y, W - 36, y + 130), fill=(240, 242, 245))
-    d.text((58, y + 22), "dongne-hanip 저장소 안", font=f("NotoSansKR", 19), fill=MUTED)
-    d.text((58, y + 56), "memozzang / store_assets /", font=f("NotoSansKR", 21), fill=TEXT)
-    d.text((58, y + 90), "privacy-policy.html", font=f("NotoSansKR", 22), fill=BLUE)
-    y += 162
+    card(d, (36, y, W - 36, y + 118), fill=(240, 242, 245))
+    d.text((58, y + 24), "github.com/pyoseongo-hub/dongne-hanip/blob/", font=f("NotoSansKR", 19), fill=BLUE)
+    d.text((58, y + 54), "claude/new-notepad-app-qfpi64/memozzang/", font=f("NotoSansKR", 19), fill=BLUE)
+    d.text((58, y + 84), "store_assets/privacy-policy.html", font=f("NotoSansKR", 19), fill=BLUE)
+    y += 150
 
-    y = note(d, y, "파일을 열면 오른쪽 위에 복사 단추(네모 두 개)가 있습니다.\n"
-                   "그걸 누르면 글 전체가 한 번에 복사됩니다.", BLUE, (221, 244, 255))
+    y = note(d, y, "파일이 열리면 오른쪽 위에 복사 단추(네모 두 개)가 있습니다.\n"
+                   "한 번 누르면 글 전체가 복사됩니다. 드래그할 필요 없습니다.",
+             BLUE, (221, 244, 255))
 
     d.text((40, y), "2) 새 저장소의 index.html 칸에 붙여넣고 Commit", font=f("NotoSansKR", 22), fill=TEXT)
     y += 46
