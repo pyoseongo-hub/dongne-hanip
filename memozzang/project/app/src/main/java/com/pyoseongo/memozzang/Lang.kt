@@ -525,11 +525,29 @@ object Lang {
 
         // ---------- 시간 알람 ----------
         // 사용자가 정한 두 가지 (2026-08-08): "그때 띄우기" 와 "계속 띄우고 소리".
+        // "시간"이라는 이름으로는 무슨 기능인지 몰랐다 (2026-08-11 사용자:
+        // "시간 알람으로 이름 변경, 무슨 기능인지 알기 쉽게") → "⏰ 알람" + 설명 한 줄
         "alarm" to mapOf(
-            KO to "시간", EN to "Time", JA to "時間", ZH to "时间",
-            ES to "Hora", FR to "Heure", DE to "Zeit", RU to "Время",
-            PT to "Hora", VI to "Thời gian", TH to "เวลา", ID to "Waktu",
-            HI to "समय", AR to "الوقت"
+            KO to "⏰ 알람", EN to "⏰ Alarm", JA to "⏰ アラーム", ZH to "⏰ 闹钟",
+            ES to "⏰ Alarma", FR to "⏰ Alarme", DE to "⏰ Alarm", RU to "⏰ Будильник",
+            PT to "⏰ Alarme", VI to "⏰ Báo thức", TH to "⏰ ปลุก", ID to "⏰ Alarm",
+            HI to "⏰ अलार्म", AR to "⏰ منبّه"
+        ),
+        "alarm_desc" to mapOf(
+            KO to "정한 시각에 메모가 나타나거나 소리로 알려 줍니다",
+            EN to "At the set time, the memo appears or rings",
+            JA to "設定した時刻にメモが現れるか、音で知らせます",
+            ZH to "到设定时间，便签会出现或响铃提醒",
+            ES to "A la hora fijada, la nota aparece o suena",
+            FR to "À l'heure choisie, le mémo apparaît ou sonne",
+            DE to "Zur eingestellten Zeit erscheint die Notiz oder es klingelt",
+            RU to "В заданное время заметка появится или прозвучит сигнал",
+            PT to "Na hora marcada, a nota aparece ou toca",
+            VI to "Đến giờ đã đặt, ghi chú hiện ra hoặc phát âm thanh",
+            TH to "เมื่อถึงเวลาที่ตั้ง บันทึกจะปรากฏหรือส่งเสียงเตือน",
+            ID to "Pada waktu yang diatur, catatan muncul atau berbunyi",
+            HI to "तय समय पर मेमो दिखेगा या आवाज़ करेगा",
+            AR to "في الوقت المحدد تظهر المذكرة أو ترنّ"
         ),
         "alarm_off" to mapOf(
             KO to "안 씀", EN to "Off", JA to "使わない", ZH to "不使用",
@@ -538,18 +556,18 @@ object Lang {
             HI to "बंद", AR to "غير مستخدم"
         ),
         "alarm_show" to mapOf(
-            KO to "그때 띄우기", EN to "Show then", JA to "その時に表示",
-            ZH to "到时显示", ES to "Mostrar entonces", FR to "Afficher alors",
-            DE to "Dann zeigen", RU to "Показать тогда", PT to "Mostrar então",
-            VI to "Hiện lúc đó", TH to "แสดงตอนนั้น", ID to "Tampil saat itu",
-            HI to "तब दिखाएं", AR to "أظهر حينها"
+            KO to "그 시각에 나타나기", EN to "Appear at the time", JA to "その時刻に現れる",
+            ZH to "到点出现", ES to "Aparecer a esa hora", FR to "Apparaître à l'heure",
+            DE to "Zur Zeit erscheinen", RU to "Появиться в это время", PT to "Aparecer na hora",
+            VI to "Hiện đúng giờ", TH to "ปรากฏตามเวลา", ID to "Muncul pada waktunya",
+            HI to "उस समय दिखे", AR to "الظهور في الوقت"
         ),
         "alarm_sound" to mapOf(
-            KO to "계속 + 소리", EN to "Always + sound", JA to "常時 + 音",
-            ZH to "常显 + 提示音", ES to "Siempre + sonido", FR to "Toujours + son",
-            DE to "Immer + Ton", RU to "Всегда + звук", PT to "Sempre + som",
-            VI to "Luôn hiện + âm", TH to "แสดงตลอด + เสียง", ID to "Selalu + suara",
-            HI to "हमेशा + ध्वनि", AR to "دائماً + صوت"
+            KO to "소리로 알리기", EN to "Ring a sound", JA to "音で知らせる",
+            ZH to "响铃提醒", ES to "Avisar con sonido", FR to "Alerter par un son",
+            DE to "Mit Ton melden", RU to "Звуковой сигнал", PT to "Avisar com som",
+            VI to "Báo bằng âm thanh", TH to "เตือนด้วยเสียง", ID to "Beri bunyi",
+            HI to "आवाज़ से बताएं", AR to "تنبيه بالصوت"
         ),
         "alarm_daily" to mapOf(
             KO to "매일", EN to "Daily", JA to "毎日", ZH to "每天",

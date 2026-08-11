@@ -1613,12 +1613,20 @@ class OverlayService : Service() {
         ).apply { topMargin = dp(8) })
         card.addView(confirmHint)
 
-        // ---- 시간 알람 ----
+        // ---- ⏰ 알람 ----
         section()
         card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "alarm")
             textSize = 16f
-            setPadding(0, dp(16), 0, dp(4))
+            setPadding(0, dp(16), 0, dp(2))
+        })
+        // 이름만으로는 모른다 (2026-08-11 사용자: "무슨 기능인지 알기 쉽게") —
+        // 설명 한 줄을 **항상** 보여 준다. 안 쓸 때도 이게 뭔지는 알아야 켠다.
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "alarm_desc")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, 0, 0, dp(8))
         })
 
         val alarmModes = listOf(
