@@ -828,17 +828,12 @@ class OverlayService : Service() {
             // 아직 뜰 때가 안 된 예약 메모 — 단, 예고 깜박임 구간이면 미리 나타난다
             if (m.waitingForAlarm() && !inPreAlarmWindow(m)) return@forEach
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
+            val layerW = if (memoLayer.width > 0) memoLayer.width
+                         else resources.displayMetrics.widthPixels
             val tv = TextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
                 //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
                 setPadding(dp(10), dp(8), dp(10), dp(8))
-                // ⚠️ **줄도 같은 곳에서 바뀌어야 한다** (2026-08-10 사용자: "빨강·녹색 줄바뀜").
-                //    편집 레이어의 자식은 (레이어 너비 - x자리) 안에서 재지만, 이 창은
-                //    화면 전체를 기준으로 재서 — 오른쪽에 놓인 메모가 편집에선 두 줄,
-                //    통과에선 한 줄로 갈렸다. 편집과 같은 너비 안에서 재게 못을 박는다.
-                val layerW = if (memoLayer.width > 0) memoLayer.width
-                             else resources.displayMetrics.widthPixels
-                maxWidth = (layerW - m.x).coerceAtLeast(dp(48))
             }
             applyLook(tv, m)
             /*
@@ -856,20 +851,46 @@ class OverlayService : Service() {
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
             if (!waiting) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 
+            /*
+             * 📏 **줄이 같은 곳에서 바뀌게 하는 방법** (2026-08-10 사용자가 두 번 잡아낸 문제).
+             *
+             * 처음엔 창을 글자 크기(WRAP)로 만들고 maxWidth 로 폭만 맞춰 봤다 —
+             * 그런데 창 배치가 폭을 다시 줄이는 일이 있어 **여전히 어긋났다**
+             * ("줄바뀜 아직 있음"). 근사치로는 안 된다.
+             *
+             * 그래서 **편집 레이어와 같은 구조를 그대로 복제한다**:
+             * 레이어 폭짜리 틀(FrameLayout)에 왼쪽 여백 m.x 로 글자를 앉힌다.
+             * 재는 방식이 같으니 줄도 같은 곳에서 바뀐다 — 어긋날 틈이 없다.
+             *
+             * ⚠️ 확인 대기 메모(터치 받는 창)는 예외 — 틀을 레이어 폭으로 하면
+             *    글자 오른쪽의 빈 데까지 터치를 먹는다. 그건 창을 글자 크기로 두고,
+             *    폭만 편집과 같은 한계(maxWidth)로 맞춘다.
+             */
+            val root: View = if (waiting) {
+                tv.maxWidth = (layerW - m.x).coerceAtLeast(dp(48))
+                tv.setOnClickListener { confirmMemo(m) }
+                tv
+            } else {
+                FrameLayout(this).apply {
+                    addView(tv, FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.WRAP_CONTENT,
+                        FrameLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { leftMargin = m.x })
+                }
+            }
             val p = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                if (waiting) WindowManager.LayoutParams.WRAP_CONTENT else layerW,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 overlayType(), flags, PixelFormat.TRANSLUCENT
             ).apply {
                 // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다
                 gravity = Gravity.TOP or Gravity.START
                 // 편집 모드에서 놓은 자리와 정확히 같은 곳에 뜨게 한다 (measureLayerOffset 참고)
-                x = layerOffsetX + m.x
+                x = layerOffsetX + if (waiting) m.x else 0
                 y = layerOffsetY + m.y + driftOffset(m)
                 alpha = if (waiting) 1f else PASS_ALPHA
             }
-            if (waiting) tv.setOnClickListener { confirmMemo(m) }
-            val added = runCatching { wm.addView(tv, p); passViews.add(tv) }.isSuccess
+            val added = runCatching { wm.addView(root, p); passViews.add(root) }.isSuccess
             // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
             //    확인 대기 깜박임 + 알람 예고 깜박임, 두 갈래가 같은 손을 쓴다
             if (added && ((waiting && m.confirmBlink) || inPreAlarmWindow(m))) startBlink(tv)
