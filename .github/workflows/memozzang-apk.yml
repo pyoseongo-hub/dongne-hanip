@@ -29,6 +29,8 @@ on:
       #    그런데 기본 브랜치에는 memozzang/project 폴더가 없어서 **바로 실패**했다.
       #    앱과 상관없는 빨간불이 남는다 — 진짜 실패와 헷갈린다.
       - "memozzang/project/**"
+      # 검사 도구를 고치면 그 검사가 실제로 도는지도 봐야 한다
+      - "memozzang/tools/**"
   workflow_dispatch:
 
 permissions:
@@ -43,6 +45,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      # 🧪 기계 검사가 컴파일보다 먼저다 — 사람이 짚기 전에 기계가 잡는다
+      #    (2026-08-11 세로 글자 사고 뒤 사용자 지시: "테스트에서 발견할 수 있게").
+      #    상황-검사 = 시간·상태 논리 44만 개 / 일관성-검사 = 빠뜨림(매니페스트·번역)
+      #    / 창순서-검사 = 창 겹침 규칙. 하나라도 ❌면 APK 를 만들지 않는다.
+      - name: 상황·일관성·창순서 검사
+        working-directory: memozzang
+        run: |
+          node tools/상황-검사.mjs
+          node tools/일관성-검사.mjs
+          node tools/창순서-검사.mjs
 
       # AGP 8.13 / Gradle 8.13 은 JDK 17 이상이 필요하다
       - name: JDK 17 준비

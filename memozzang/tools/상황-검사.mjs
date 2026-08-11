@@ -381,8 +381,152 @@ for (let run = 1; run <= 100; run++) {
         "마이크 권한이 선언돼 있다 - 방침(녹음 앱 위임)과 어긋난다");
 }
 
+// ═════════════════════════════════════════════════════════════════
+// 🔥 고문 검사 (2026-08-11 사용자: "테스트를 내가 시킨 것만 하지 말고
+//    크리에이티브하고 창의적 사고로 진행해").
+//
+// 세로 글자 버그의 교훈: 사용자가 시나리오를 불러 주기를 기다리면
+// **정상 사용만** 검사하게 된다. 버그는 정상 밖에서 산다. 그래서 여기부터는
+// 기계가 먼저 극단 상태(화면 밖 좌표·괴상한 글·자정·마구 섞은 상태)를 만들어 때린다.
+// ═════════════════════════════════════════════════════════════════
+
+// ═══ 상황 8 — 회전 고문 ═══════════════════════════════════════
+// 아무 화면 폭 사이를 여섯 번 마구 회전시킨다. 어느 순간에도
+// (1) 읽을 폭이 남고 (2) 그린 자리가 화면 안이고 (3) 저장된 x 는 안 변해야 한다.
+const KEEP = (w) => Math.max(Math.min(220, Math.floor(w / 2)), 56);
+for (let run = 1; run <= 200; run++) {
+    const mx = ri(-5000, 6000);               // 끌기·회전·폰 교체가 만들 수 있는 아무 값
+    const widths = [480, 720, 1080, 1440, 2560];
+    for (let step = 0; step < 6; step++) {
+        const w = pick(widths);
+        const ex = clampMemoX(mx, w);
+        check("회전고문", run, ex >= 0 && ex <= w - KEEP(w),
+            `그린 자리가 화면 밖이다 (x=${mx}, 폭=${w}, ex=${ex})`);
+        check("회전고문", run, w - ex >= KEEP(w),
+            `읽을 폭이 모자라다 (${w - ex} < ${KEEP(w)}) - 세로 글자가 난다`);
+        check("회전고문", run, clampMemoX(ex, w) === ex,
+            "조임을 두 번 하면 값이 또 변한다 (멱등이 아니다)");
+    }
+    // 편집 모드에서 끌었다 놓으면 저장값 자체가 화면 안으로 치유된다 (ACTION_UP)
+    const w = pick(widths);
+    const healed = clampMemoX(mx, w);
+    check("회전고문", run, healed >= 0 && healed <= w - KEEP(w),
+        "끌기 치유를 거쳤는데도 화면 밖이다");
+}
+
+// ═══ 상황 9 — 저장 고문 (괴상한 글·극단값) ═══════════════════════
+// 빈 글, 500자, NFD 분해형 한글, ZWJ 이모지, RTL 아랍어, 따옴표·역슬래시·탭 —
+// 저장 왕복에서 **한 글자도** 변하면 안 되고, 왕복을 거듭해도 같아야 한다.
+const wildTexts = [
+    "", "\n", "약국,마트 우유", "메모 ".repeat(250).trim(),
+    "메모",                  // NFD 분해형 '메모' — 보기엔 같고 문자열은 다르다
+    "👨‍👩‍👧‍👦🔥✓", "مرحبا بالعالم", "한\tglish混ぜ",
+    '따옴표"역슬래시\\줄\n바꿈', "   ",
+];
+for (let run = 1; run <= 100; run++) {
+    const m = memo({
+        text: pick(wildTexts), size: pick([1, 8, 500, 999]),
+        x: ri(-5000, 6000), y: ri(-5000, 6000),
+        color: pick([0, 0xffffff, ri(0, 0xffffff)]), bgAlpha: pick([0, 255]),
+        outline: pick([0, 99]),
+    });
+    const r = saveLoad(m);
+    check("저장고문", run, r.text === m.text,
+        `괴상한 글이 왕복에서 변했다 (${JSON.stringify(m.text).slice(0, 40)})`);
+    check("저장고문", run, r.x === m.x && r.y === m.y && r.size === m.size &&
+        r.color === m.color && r.bgAlpha === m.bgAlpha && r.outline === m.outline,
+        "극단값이 왕복에서 변했다");
+    const r2 = saveLoad(r);                     // 왕복의 왕복 — 세월이 메모를 깎으면 안 된다
+    check("저장고문", run, JSON.stringify(r2) === JSON.stringify(r),
+        "왕복을 거듭하니 값이 조금씩 변한다");
+}
+
+// ═══ 상황 10 — 자정·경계 고문 ═══════════════════════════════════
+// 알람 논리의 급소는 자정이다 ('내일' 도망 버그도 자정에서 나왔다).
+// 자정을 걸치는 예고 · 자정 직후의 '내일' · 시계 되돌리기를 때린다.
+for (let run = 1; run <= 200; run++) {
+    const day = ri(100, 200);
+    // (a) 새벽 알람 + 60분 예고 → 예고 구간이 **전날 밤**에 걸친다. 그래도 깜박여야 한다.
+    const m = memo({ alarmMode: pick([ALARM_SHOW, ALARM_SOUND]),
+        alarmHour: 0, alarmMinute: ri(0, 59), blinkBefore: 60 });
+    const prevNight = atClock(day, 23, ri(11, 59));
+    const gap = nextTriggerAt(m, prevNight) - prevNight;
+    check("경계고문", run, inPreAlarmWindow(m, prevNight) === (gap <= 60 * MIN),
+        `자정을 걸친 예고가 어긋난다 (남은 ${gap / MIN}분)`);
+    // (b) 밤 11시 59분에 '내일'을 걸었다 → 자정이 지나면 표시가 죽고,
+    //     알람은 (이틀 뒤가 아니라) 그날 안에 와야 한다
+    const m2 = memo({ alarmMode: ALARM_SHOW, alarmHour: ri(6, 22), alarmMinute: 0,
+        alarmTomorrow: true, alarmTomorrowAt: atClock(day, 23, 59) });
+    const afterMidnight = atClock(day + 1, 0, ri(1, 59));
+    check("경계고문", run, !wantsTomorrow(m2, afterMidnight),
+        "자정이 지나도 '내일' 표시가 살아 있다");
+    check("경계고문", run, dayOf(nextTriggerAt(m2, afterMidnight)) === day + 1,
+        "'내일' 알람이 이틀 뒤로 밀렸다 (도망 버그 재발)");
+    // (c) 아무 시각에서나: 다음 울림은 반드시 미래고, 이틀을 넘지 않는다
+    const t = atClock(ri(100, 200), ri(0, 23), ri(0, 59)) + ri(0, 59999);
+    const m3 = memo({ alarmMode: ALARM_SOUND, alarmHour: ri(0, 23), alarmMinute: ri(0, 59),
+        alarmTomorrow: rand() < 0.5, alarmTomorrowAt: rand() < 0.5 ? t : t - DAY });
+    const T3 = nextTriggerAt(m3, t);
+    check("경계고문", run, T3 > t && T3 - t <= 2 * DAY,
+        `다음 울림이 이상하다 (지금부터 ${((T3 - t) / MIN).toFixed(1)}분 뒤)`);
+    // (d) 시계를 손으로 되돌려도 다음 울림이 과거로 가면 안 된다
+    const back = t - ri(1, 3) * HOUR;
+    check("경계고문", run, nextTriggerAt(m3, back) > back,
+        "시계를 되돌리니 다음 울림이 과거다");
+}
+
+// ═══ 상황 11 — 마구 고문 (모든 칸 무작위 × 불변식) ═══════════════
+// 상태 칸을 전부 무작위로 섞어 500번. 어떤 조합에서도 깨지면 안 되는
+// 불변식만 본다 — "이 조합은 안 나오겠지"가 버그의 고향이다.
+for (let run = 1; run <= 500; run++) {
+    const m = memo({
+        text: pick(wildTexts),
+        alarmMode: pick([ALARM_OFF, ALARM_SHOW, ALARM_SOUND]),
+        alarmHour: ri(0, 23), alarmMinute: ri(0, 59),
+        alarmDaily: rand() < 0.5, alarmShown: rand() < 0.5,
+        confirmMode: pick([CONFIRM_OFF, CONFIRM_ONCE, CONFIRM_DAILY]),
+        confirmedAt: pick([0, atClock(ri(90, 210), ri(0, 23), ri(0, 59))]),
+        confirmBlink: rand() < 0.5,
+        blinkBefore: pick([0, 10, 20, 30, 60]),
+        alarmTomorrow: rand() < 0.5,
+        alarmTomorrowAt: pick([0, atClock(ri(90, 210), ri(0, 23), ri(0, 59))]),
+    });
+    const t = atClock(ri(90, 210), ri(0, 23), ri(0, 59)) + ri(0, 59999);
+    if (m.blinkBefore === 0 || m.alarmMode === ALARM_OFF) {
+        check("마구고문", run, !inPreAlarmWindow(m, t), "예고를 안 걸었는데 예고 구간이 잡힌다");
+    }
+    if (m.alarmMode === ALARM_OFF && m.confirmMode === CONFIRM_OFF) {
+        check("마구고문", run, visibleInPass(m, t) && !blinking(m, t) && !touchable(m, t),
+            "맨 메모(알람·확인 없음)의 기본 상태가 이상하다");
+    }
+    // 울림 처리를 아무 상태에서 두 번 불러도 안전하고, '내일'은 반드시 풀린다
+    onAlarmFired(m); onAlarmFired(m);
+    check("마구고문", run, m.alarmTomorrow === false, "울린 뒤에도 '내일'이 남았다");
+    // 저장 왕복은 어떤 조합에서도 멱등
+    const r = saveLoad(m);
+    check("마구고문", run, JSON.stringify(saveLoad(r)) === JSON.stringify(r),
+        "이 조합에서 저장 왕복이 멱등이 아니다");
+}
+
+// ═══ 안전핀 — 정리 규칙이 소스에 살아 있는지 ═══════════════════════
+// 서비스가 죽을 때 손(핸들러)·알람·소리를 안 놓으면 유령이 남아 배터리를 먹는다.
+{
+    const destroy = SRC.slice(SRC.indexOf("override fun onDestroy"));
+    check("안전핀", 0, /watchdogHandler\.removeCallbacks/.test(destroy),
+        "onDestroy 가 파수꾼을 안 멈춘다");
+    check("안전핀", 0, /stopBlink\(\)/.test(destroy) && /cancelAlarms\(\)/.test(destroy),
+        "onDestroy 가 깜박임/알람을 안 멈춘다");
+    // 오버레이 창 붙이기는 시스템 사정(권한 회수 등)으로 실패할 수 있다 —
+    // **실제 호출 전부**가 runCatching 안이어야 한다. 이 검사를 처음 돌리자마자
+    // 감싸지 않은 호출 하나(모드 원 처음 붙이기)를 잡아서 고쳤다 (2026-08-11).
+    const addCalls = (SRC.match(/wm\.addView\(/g) || []).length;
+    const safeCalls = (SRC.match(/runCatching \{ wm\.addView\(/g) || []).length;
+    check("안전핀", 0, addCalls === safeCalls,
+        `wm.addView ${addCalls}곳 중 ${addCalls - safeCalls}곳이 runCatching 밖이다 - 창 추가 실패가 앱을 죽인다`);
+}
+
 // ── 결과 ──
-console.log(`\n상황 7가지(장보기·단어암기·약속·진료·줄바뀜·모양유지·녹음) — 검사 ${total}개`);
+console.log(`\n상황 11가지(장보기·단어암기·약속·진료·줄바뀜·모양유지·녹음·회전고문·저장고문·경계고문·마구고문) — 검사 ${total}개`);
 if (failed === 0) {
     console.log("✅ 전부 통과");
 } else {

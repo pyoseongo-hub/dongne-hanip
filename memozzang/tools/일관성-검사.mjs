@@ -1,0 +1,131 @@
+#!/usr/bin/env node
+/**
+ * 🧩 일관성 검사 — "빠뜨림"을 잡는 정적 검사.
+ *
+ * 2026-08-11 사용자: "이런 오류 버그 같은 게 테스트에서 발견할 수 있게,
+ * 테스트를 내가 시킨 것만 하지 말고 크리에이티브하고 창의적 사고로 진행해."
+ *
+ * 상황-검사가 **논리**를 때린다면, 이 검사는 **손이 미끄러진 자리**를 잡는다.
+ * 전부 "한 군데 고치고 다른 군데를 잊는" 실제 사고 유형에서 나왔다:
+ *   ① 화면 컴포넌트를 만들고 AndroidManifest 등록을 잊음 → 열자마자 죽는다
+ *   ② Lang.s("키")를 쓰고 Lang.kt 에 키를 안 넣음 → 화면에 "guide_label" 이 그대로 뜬다
+ *   ③ Lang.kt 에 같은 키를 두 번 넣음 → Kotlin mapOf 는 조용히 뒤엣것만 남긴다
+ *   ④ 번역을 몇 개 언어만 넣음 → 그 언어 사용자만 영어를 본다 (아무도 신고 안 한다)
+ *   ⑤ 편집·통과처럼 짝으로 움직여야 하는 규칙이 반쪽만 적용됨 (kfood titleMentions 교훈)
+ *
+ * 돌리는 법:  node memozzang/tools/일관성-검사.mjs
+ */
+import { readFileSync, readdirSync } from "node:fs";
+
+const SRC_DIR = new URL(
+    "../project/app/src/main/java/com/pyoseongo/memozzang/", import.meta.url
+);
+const files = readdirSync(SRC_DIR).filter((f) => f.endsWith(".kt"));
+const src = Object.fromEntries(
+    files.map((f) => [f, readFileSync(new URL(f, SRC_DIR), "utf8")])
+);
+const manifest = readFileSync(new URL(
+    "../project/app/src/main/AndroidManifest.xml", import.meta.url
+), "utf8");
+
+let total = 0, failed = 0;
+const failures = [];
+function check(area, cond, why) {
+    total++;
+    if (!cond) { failed++; failures.push(`[${area}] ${why}`); }
+}
+
+// ═══ ① 화면·서비스·리시버가 전부 매니페스트에 있나 ═══════════════
+// 안드로이드는 등록 안 된 컴포넌트를 열면 그 자리에서 죽는다. 컴파일은 통과라
+// 코드만 봐서는 모른다 — GuideActivity 같은 새 화면을 만들 때마다 걸리는 함정.
+{
+    const bases = /class\s+(\w+)\s*:\s*\w*(Activity|Service|BroadcastReceiver|AppWidgetProvider|TileService)\(\)/;
+    for (const [f, s] of Object.entries(src)) {
+        const m = s.match(bases);
+        if (!m) continue;
+        check("매니페스트", manifest.includes(`android:name=".${m[1]}"`),
+            `${m[1]} (${f}) 가 AndroidManifest.xml 에 없다 - 열면 그 자리에서 죽는다`);
+    }
+}
+
+// ═══ ② 쓰는 Lang 키가 전부 정의돼 있나 ═══════════════════════════
+// 없는 키는 조용히 키 이름 그대로 화면에 뜬다 ("guide_label" 같은 날문자).
+const langSrc = src["Lang.kt"];
+const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) => m[1]);
+{
+    const used = new Set();
+    for (const s of Object.values(src)) {
+        for (const m of s.matchAll(/Lang\.s\([^,)]+,\s*"([a-z0-9_]+)"\)/g)) used.add(m[1]);
+        // Lang.s(ctx, if (조건) "a" else "b") 꼴도 잡는다
+        for (const m of s.matchAll(/Lang\.s\([^,)]+,\s*if\s*\([^)]*\)\s*"([a-z0-9_]+)"\s*else\s*"([a-z0-9_]+)"/g)) {
+            used.add(m[1]); used.add(m[2]);
+        }
+    }
+    const defined = new Set(definedKeys);
+    for (const k of used) {
+        check("Lang키", defined.has(k),
+            `코드가 쓰는 키 "${k}" 가 Lang.kt 에 없다 - 화면에 키 이름이 그대로 뜬다`);
+    }
+}
+
+// ═══ ③ Lang 키가 두 번 정의되진 않았나 ═══════════════════════════
+// Kotlin mapOf 는 중복 키를 조용히 덮어쓴다 — 컴파일 경고도 없다.
+{
+    const seen = new Set();
+    for (const k of definedKeys) {
+        check("Lang중복", !seen.has(k), `키 "${k}" 가 Lang.kt 에 두 번 있다 - 앞엣것이 조용히 사라진다`);
+        seen.add(k);
+    }
+}
+
+// ═══ ④ 모든 키에 14개 언어가 다 있나 ═══════════════════════════
+// 빠진 언어는 영어로 대체돼 화면은 안 깨진다 — 그래서 **아무도 신고하지 않는다.**
+// 기계가 세지 않으면 영원히 모른다.
+{
+    const CODES = ["KO", "EN", "JA", "ZH", "ES", "FR", "DE", "RU", "PT", "VI", "TH", "ID", "HI", "AR"];
+    // 키 블록 단위로 자른다: "키" to mapOf( ... ) 다음 키 직전까지
+    const parts = langSrc.split(/"([a-z0-9_]+)" to mapOf\(/);
+    for (let i = 1; i < parts.length; i += 2) {
+        const key = parts[i];
+        const body = parts[i + 1] ?? "";
+        const missing = CODES.filter((c) => !new RegExp(`\\b${c} to `).test(body));
+        check("언어완비", missing.length === 0,
+            `키 "${key}" 에 ${missing.join(",")} 번역이 없다 - 그 언어 사용자는 영어를 본다`);
+    }
+}
+
+// ═══ ⑤ 짝 규칙 — 두 군데가 같이 움직여야 하는 것들 ═══════════════
+{
+    const OS = src["OverlayService.kt"];
+    // 편집·통과 모드의 안쪽 여백은 글자 폭을 바꾼다 - 둘이 똑같아야 줄이 같이 바뀐다
+    const pads = [...OS.matchAll(/setPadding\(dp\(10\), dp\(8\), dp\(10\), dp\(8\)\)/g)].length;
+    check("짝규칙", pads >= 2, "편집·통과 메모의 여백이 더는 같지 않다");
+    // 조임(clampMemoX)은 정의+통과+편집+끌기저장 네 곳 - 하나라도 빠지면 반쪽 적용
+    check("짝규칙", (OS.match(/clampMemoX\(/g) || []).length >= 4,
+        "clampMemoX 반쪽 적용 - 세로 글자/못 잡는 메모가 재발한다");
+    // 🆘 비상 탈출구(알림의 끄기 단추)는 절대 없어지면 안 된다
+    check("짝규칙", /ACTION_STOP/.test(OS), "🆘 알림 '메모 끄기' 탈출구가 사라졌다");
+    // 새 화면을 알림/위젯에서도 여는 날이 오면 여기에 짝을 추가할 것
+}
+
+// ═══ ⑥ 버전 표기 — 코드가 아니라 사람 실수 지점 ═══════════════════
+// build.gradle 의 versionName 이 올라가는지는 릴리스 때 사람이 보지만,
+// 최소한 파일이 존재하고 versionCode/Name 이 붙어 있는지는 기계가 본다.
+{
+    const gradle = readFileSync(new URL(
+        "../project/app/build.gradle", import.meta.url), "utf8");
+    // 이 프로젝트는 -PversionCode=3 처럼 밖에서 넘기는 방식이다 — 그 장치가 살아 있는지 본다
+    check("버전", /findProperty\('versionCode'\)/.test(gradle) &&
+        /versionCode versionCodeProp/.test(gradle) && /versionName versionNameProp/.test(gradle),
+        "build.gradle 의 versionCode 전달 장치(-PversionCode)가 사라졌다 - 스토어 업로드가 거부된다");
+}
+
+// ── 결과 ──
+console.log(`\n일관성 검사(매니페스트·Lang키·중복·14개 언어·짝규칙·버전) — 검사 ${total}개`);
+if (failed === 0) {
+    console.log("✅ 전부 통과");
+} else {
+    console.log(`❌ ${failed}개 실패:`);
+    failures.forEach((f) => console.log("  " + f));
+    process.exit(1);
+}

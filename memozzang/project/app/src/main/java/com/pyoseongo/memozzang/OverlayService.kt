@@ -580,7 +580,10 @@ class OverlayService : Service() {
                 else -> false
             }
         }
-        wm.addView(ctrlButton, p)
+        // 다른 네 곳처럼 감싼다 — 실행 중 오버레이 권한이 회수되면 여기서
+        // BadTokenException 이 나는데, 원이 안 보이는 것(알림으로 끌 수 있다)이
+        // 앱이 통째로 죽는 것보다 낫다. (2026-08-11 고문 검사 '안전핀'이 잡음)
+        runCatching { wm.addView(ctrlButton, p) }
     }
 
     /** 짧은 진동. 눌린 것이 손에 느껴져야 "눌렸나?" 하는 의심이 없어진다. */
