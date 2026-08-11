@@ -176,7 +176,29 @@ let failStreak = 0;
 let attempted = 0;
 let failed = 0;
 
+// 💾 **중간중간 저장한다** (2026-08-11에 계산으로 잡았다).
+//
+//   앞 회차 실측이 **곳당 3.6초**였다. 서울 남은 6,753곳이면 **6.75시간**이다 —
+//   GitHub Actions는 job 하나를 **6시간**에서 끊는다. 그런데 저장 지점이 맨 끝 한 번뿐이라,
+//   6시간째에 잘리면 **그때까지 잰 6천 곳이 통째로 사라진다.** 네이버 한도까지 같이 날아간다.
+//   (한도 소진으로 멈출 때는 저장하게 이미 고쳐 뒀는데, **시간 초과는 그 길로 안 온다** —
+//    프로세스가 그냥 죽는다. 두 가지를 따로 막아야 한다.)
+//
+//   그래서 ① 200곳마다 저장하고 ② 시간 예산을 넘기면 스스로 곱게 끝낸다.
+//   남은 곳은 --skip-measured가 있으니 다음 회차가 그대로 이어받는다.
+const SAVE_EVERY = 200;
+const MAX_MINUTES = Number(args.includes("--max-minutes") ? args[args.indexOf("--max-minutes") + 1] : 0) || 320;
+const startedAt = Date.now();
+let sinceSave = 0;
+let stoppedEarly = null;
+
 for (const r of targets) {
+  if ((Date.now() - startedAt) / 60000 >= MAX_MINUTES) {
+    stoppedEarly = `시간 예산 ${MAX_MINUTES}분을 넘겨 여기서 멈춥니다`;
+    break;
+  }
+  if (sinceSave >= SAVE_EVERY) { saveBlogData(BLOG_FILE, blogData); sinceSave = 0; }
+  sinceSave++;
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
   //
   //   1차 시도: region의 괄호를 떼고 "의정부 용현동 하정식당"으로 검색 → **결과가 그대로 6건**이었다.
@@ -477,6 +499,11 @@ if (attempted >= 30 && failed / attempted >= 0.9) {
   process.exit(1);
 }
 
+if (stoppedEarly) {
+  saveBlogData(BLOG_FILE, blogData);
+  console.log(`\n⏱️ ${stoppedEarly} — 여기까지 잰 것은 저장했습니다.`);
+  console.log(`   남은 곳은 --skip-measured 로 다시 돌리면 그대로 이어받습니다.`);
+}
 console.log(`\n판정 완료 — 바뀔 등급 ${changes.length}건 / 판정 불가 ${undecided.length}건`);
 if (failed) console.log(`   (부른 ${attempted}건 중 ${failed}건 실패)`);
 if (unverifiedRedHeld.length) {
