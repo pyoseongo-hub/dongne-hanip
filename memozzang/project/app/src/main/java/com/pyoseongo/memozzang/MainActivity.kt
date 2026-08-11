@@ -294,22 +294,39 @@ class MainActivity : AppCompatActivity() {
         addCard(stepCard(Color.parseColor("#E53935"), "STEP 2", Lang.s(this, "desc_red2")))
         addCard(stepCard(Color.parseColor("#43A047"), "STEP 3", Lang.s(this, "desc_green")))
 
-        // 📖 설명서 (2026-08-11 사용자 요청) — 그림으로 보는 사용법 화면을 연다
-        addCard(
-            placeCard(
-                "📖 " + Lang.s(this, "guide_label"),
-                Lang.s(this, "guide_hint")
-            ) { startActivity(Intent(this, GuideActivity::class.java)) }
-        )
+        // 📖 설명서 (2026-08-11 사용자 요청) — 그림으로 보는 사용법 화면을 연다.
+        //    회색 카드로 두면 묻힌다 (2026-08-11 사용자: "가독성 떨어져 눈에 잘 보이게") —
+        //    노란 테두리 + 노란 제목으로 다른 카드와 확실히 갈라 놓는다.
+        val guideCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundBg(Color.parseColor("#26210E"), 18, Color.parseColor("#FFCB4D"))
+            setPadding(dp(18), dp(15), dp(18), dp(15))
+            setOnClickListener { startActivity(Intent(this@MainActivity, GuideActivity::class.java)) }
+        }
+        guideCard.addView(TextView(this).apply {
+            text = "📖 " + Lang.s(this@MainActivity, "guide_label")
+            textSize = 17.5f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#FFCB4D"))
+        })
+        guideCard.addView(TextView(this).apply {
+            text = Lang.s(this@MainActivity, "guide_hint")
+            textSize = 13.5f
+            setTextColor(Color.parseColor("#E8DDB8"))
+            setPadding(0, dp(3), 0, 0)
+        })
+        addCard(guideCard)
 
+        // 회색 위 회색이라 안 보였다 (2026-08-11 사용자: "가독성 떨어져") —
+        // 끄는 방법은 안전 정보라 묻히면 안 된다. 빨간 원과 이어지는 붉은 톤 + 흰 글씨.
         root.addView(TextView(this).apply {
             text = Lang.s(this@MainActivity, "desc_exit")
-            textSize = 16f
+            textSize = 16.5f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#C7CCD8"))
+            setTextColor(Color.parseColor("#FFFFFF"))
             gravity = Gravity.CENTER
-            background = roundBg(Color.parseColor("#26303F"), 14)
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = roundBg(Color.parseColor("#432222"), 14, Color.parseColor("#E57373"))
+            setPadding(dp(18), dp(12), dp(18), dp(12))
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
