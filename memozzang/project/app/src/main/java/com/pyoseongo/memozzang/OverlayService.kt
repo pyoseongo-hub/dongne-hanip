@@ -47,8 +47,6 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import java.util.Calendar
 import kotlin.math.abs
 
@@ -980,11 +978,11 @@ class OverlayService : Service() {
 
     private fun showEditBar() {
         if (editBar != null) return
+        // 어두운 띠는 뺐다 (2026-08-11 사용자: "띠는 없어도 되는데") —
+        // 단추 알약 하나만 화면 **가운데쯤** 띄운다 ("중간쯤 못 올려?").
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#CC222222"))
-            setPadding(dp(10), dp(10), dp(10), dp(10))
         }
         val addBtn = Button(this).apply {
             text = Lang.s(this@OverlayService, "new_memo")
@@ -992,52 +990,35 @@ class OverlayService : Service() {
             setOnClickListener {
                 // 새 메모는 ➕ 단추 **바로 옆, 같은 줄**에 생긴다 (2026-08-11 사용자:
                 // "기왕이면 버튼 옆에 보이면 사용자도 알기 쉬우니"). 단추 자리는
-                // 폰마다 다르니 고정값이 아니라 **지금 단추 띠의 실제 위치**(bar.y)를 쓴다.
+                // 폰마다 다르니 고정값이 아니라 **지금 단추의 실제 위치**(bar.x/y)를 쓴다.
                 val sw = resources.displayMetrics.widthPixels
                 val barTop = bar.y.takeIf { it > 0f }?.toInt()
-                    ?: (resources.displayMetrics.heightPixels - dp(320))
+                    ?: (resources.displayMetrics.heightPixels / 2)
+                val leftOfBtn = (bar.x.toInt() - dp(220)).coerceAtLeast(dp(8))
                 val m = Memo(
                     Lang.s(this@OverlayService, "new_memo_text"),
-                    clampMemoX(sw / 2 - dp(240), sw).coerceAtLeast(dp(8)),
-                    (barTop + dp(8)).coerceAtLeast(0)
+                    clampMemoX(leftOfBtn, sw),
+                    (barTop + dp(10)).coerceAtLeast(0)
                 )
                 memos.add(m); attachMemoView(m); editMemo(m)
             }
         }
         bar.addView(addBtn)
+        /*
+         * 자리 역사: 처음엔 화면 맨 아래(Gravity.BOTTOM) 띠였다 → 내비게이션 바·홈 화면
+         * 검색창과 겹쳐 안 보였다 (2026-08-09 "위로 배치, 안 보임" → 시스템 바 높이만큼,
+         * 2026-08-11 "너무 아래에 있어서 위로" → +120dp).
+         * 결국 **화면 세로 가운데**로 (2026-08-11 "중간쯤 못 올려?"). 가운데는 어떤 폰에서도
+         * 시스템 UI 와 안 겹쳐서 인셋 계산 자체가 필요 없어졌다. 아래 60% 지점이 아니라
+         * 정가운데인 이유: 엄지가 닿고, 메모가 주로 놓이는 위쪽을 안 가린다.
+         */
         val lp = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM
-        ).apply {
-            // 일단 넉넉히 띄워 둔다. 아래에서 실제 내비게이션 바 높이로 다시 맞춘다.
-            bottomMargin = dp(140)
-        }
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
+        )
         memoLayer.addView(bar, lp)
         editBar = bar
-
-        /*
-         * 🚨 **'+ 새 메모' 가 화면 맨 아래에 붙어 안 보이던 문제** (2026-08-09 사용자:
-         * "위로 배치, 안 보임").
-         *
-         * 이 줄은 전체 화면 레이어의 맨 아래(Gravity.BOTTOM)에 놓인다. 그런데 그 자리는
-         * **내비게이션 바·제스처 바가 차지하는 곳**이다. 홈 화면의 검색창과도 겹친다.
-         * 눈에 반쯤 가리고, 눌러도 아래 시스템 UI 가 먼저 먹는다.
-         *
-         * ⚠️ 고정값(dp(48) 같은 것)으로 때우지 않는다 — 폰마다 다르고,
-         *    제스처 모드냐 3버튼이냐에 따라서도 다르다. **시스템이 알려 주는 값**을 쓴다.
-         */
-        ViewCompat.setOnApplyWindowInsetsListener(memoLayer) { _, insets ->
-            val bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            (bar.layoutParams as? FrameLayout.LayoutParams)?.let {
-                // 홈 화면 검색창·독과 겹치지 않게 **한 뼘 위**로 (2026-08-11 사용자:
-                // "+새 메모 너무 아래에 있어서 위로"). 시스템 바 높이에 dp(120)을 더한다.
-                it.bottomMargin = bottom + dp(120)
-                bar.layoutParams = it
-            }
-            insets
-        }
-        runCatching { ViewCompat.requestApplyInsets(memoLayer) }
     }
 
     private fun hideEditBar() {
