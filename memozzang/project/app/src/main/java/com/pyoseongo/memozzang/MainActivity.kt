@@ -294,6 +294,14 @@ class MainActivity : AppCompatActivity() {
         addCard(stepCard(Color.parseColor("#E53935"), "STEP 2", Lang.s(this, "desc_red2")))
         addCard(stepCard(Color.parseColor("#43A047"), "STEP 3", Lang.s(this, "desc_green")))
 
+        // 📖 설명서 (2026-08-11 사용자 요청) — 그림으로 보는 사용법 화면을 연다
+        addCard(
+            placeCard(
+                "📖 " + Lang.s(this, "guide_label"),
+                Lang.s(this, "guide_hint")
+            ) { startActivity(Intent(this, GuideActivity::class.java)) }
+        )
+
         root.addView(TextView(this).apply {
             text = Lang.s(this@MainActivity, "desc_exit")
             textSize = 16f

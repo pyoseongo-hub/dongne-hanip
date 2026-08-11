@@ -839,6 +839,23 @@ class OverlayService : Service() {
         bringControlToFront()
     }
 
+    /**
+     * 🧯 메모 x 자리를 **읽을 수 있는 폭이 남게** 안쪽으로 끌어들인다.
+     *
+     * 2026-08-11 사용자: "오류난 메모가 계속 나오는데" — 오른쪽 끝에 몰린 메모가
+     * 한 글자씩 **세로로** 깨져 보였다. 회전 조임이 폭을 56dp까지만 남긴 탓이다.
+     * 글자 폭 하나(약 40dp)보다 겨우 큰 폭에서는 모든 글이 세로 한 줄이 된다.
+     *
+     * 그래서 조일 때 **최소 220dp(좁은 화면이면 절반)** 를 남긴다.
+     * ⚠️ 편집(attachMemoView)·통과(rebuildPassViews) **두 모드가 같이 써야 한다** —
+     *    한쪽만 조이면 두 모드의 줄바뀜이 어긋나고, 편집 모드에서 화면 밖 메모를
+     *    잡을 수 없어 지우지도 못한다.
+     */
+    private fun clampMemoX(x: Int, layerW: Int): Int {
+        val keep = minOf(dp(220), layerW / 2).coerceAtLeast(dp(56))
+        return x.coerceIn(0, (layerW - keep).coerceAtLeast(0))
+    }
+
     private fun rebuildPassViews() {
         clearPassViews()
         if (editMode || !isRunning) return
@@ -852,7 +869,8 @@ class OverlayService : Service() {
                          else resources.displayMetrics.widthPixels
             // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
             // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
-            val ex = m.x.coerceAtMost((layerW - dp(56)).coerceAtLeast(0))
+            // (조임 폭은 clampMemoX 하나로 통일 — 56dp만 남기던 첫 판은 세로 글자를 만들었다)
+            val ex = clampMemoX(m.x, layerW)
             val tv = TextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
                 //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
@@ -1016,10 +1034,17 @@ class OverlayService : Service() {
         }
         applyLook(tv, m)
         m.view = tv
+        // 통과 모드와 **같은 조임**(clampMemoX)을 쓴다. 여기만 안 조이면
+        // 화면 밖 메모는 편집 모드에서도 못 잡아 지울 수가 없다 (2026-08-11).
+        val screenW = resources.displayMetrics.widthPixels
+        val screenH = resources.displayMetrics.heightPixels
         val lp = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
-        ).apply { leftMargin = m.x; topMargin = m.y }
+        ).apply {
+            leftMargin = clampMemoX(m.x, screenW)
+            topMargin = m.y.coerceIn(0, (screenH - dp(56)).coerceAtLeast(0))
+        }
         memoLayer.addView(tv, lp)
 
         var downRawX = 0f
@@ -1049,8 +1074,14 @@ class OverlayService : Service() {
                     true
                 }
                 MotionEvent.ACTION_UP -> {
-                    m.x = lp.leftMargin
-                    m.y = lp.topMargin
+                    // 저장할 때도 조인다 — 화면 밖에 세워 둔 좌표가 다시는 저장되지 않게.
+                    // 한 번 끌기만 해도 '오류난 메모'의 좌표가 영구히 고쳐진다.
+                    m.x = clampMemoX(lp.leftMargin, memoLayer.width
+                        .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
+                    m.y = lp.topMargin.coerceIn(
+                        0, (resources.displayMetrics.heightPixels - dp(56)).coerceAtLeast(0)
+                    )
+                    lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     // 옮긴 위치는 바로 저장한다.
                     // v1 은 모드를 전환할 때만 저장해서, 옮기다 앱이 죽으면 위치가 되돌아갔다.
                     if (moved) saveMemos() else editMemo(m)

@@ -286,13 +286,25 @@ import { readFileSync } from "node:fs";
 const SRC = readFileSync(new URL(
     "../project/app/src/main/java/com/pyoseongo/memozzang/OverlayService.kt", import.meta.url
 ), "utf8");
+// OverlayService.clampMemoX 거울 — 오른쪽 끝 메모도 읽을 폭(220 또는 절반)을 남긴다.
+// 2026-08-11 사용자: "오류난 메모"(한 글자씩 세로) 수정. Kotlin 을 고치면 여기도 고칠 것.
+const clampMemoX = (x, layerW) => {
+    const keep = Math.max(Math.min(220, Math.floor(layerW / 2)), 56);
+    return Math.min(Math.max(x, 0), Math.max(layerW - keep, 0));
+};
 for (let run = 1; run <= 100; run++) {
     const layerW = pick([720, 1080, 1440]);
-    const x = ri(0, layerW - 60);
-    const editAvail = layerW - x;                       // FrameLayout: 부모폭 - leftMargin
-    const passAvail = Math.max(layerW - x, 48);         // 통과 창의 maxWidth (dp(48) 바닥)
-    check("줄바뀜", run, editAvail === passAvail || editAvail < 48,
+    // 일부러 화면 밖(-200 ~ layerW+400)까지 넣는다 — 회전·끌기로 실제로 생기는 값이다
+    const x = ri(-200, layerW + 400);
+    const ex = clampMemoX(x, layerW);                   // 편집·통과가 **같은 값**을 쓴다
+    const editAvail = layerW - ex;                      // FrameLayout: 부모폭 - leftMargin
+    const passAvail = Math.max(layerW - ex, 48);        // 통과 창의 maxWidth (dp(48) 바닥)
+    check("줄바뀜", run, editAvail === passAvail,
         `두 모드의 잴 폭이 다르다 (편집 ${editAvail} vs 통과 ${passAvail})`);
+    // 어떤 x 를 넣어도 세로 글자가 안 나오게 — 읽을 폭이 최소 220(좁으면 절반) 남아야 한다
+    const keep = Math.max(Math.min(220, Math.floor(layerW / 2)), 56);
+    check("줄바뀜", run, editAvail >= keep,
+        `읽을 폭이 모자라다 (x=${x}, 남은 폭 ${editAvail} < ${keep}) - 세로 글자가 난다`);
     // 크기는 저장 왕복에서 소수점까지 산다
     const m = memo({ size: ri(14, 120) });
     check("줄바뀜", run, saveLoad(m).size === m.size, "재시작 후 글자 크기가 달라졌다");
@@ -306,6 +318,12 @@ check("줄바뀜", 0, /maxWidth = \(layerW - ex\)/.test(SRC),
     "확인 대기 메모의 maxWidth 규칙이 소스에서 사라졌다");
 check("줄바뀜", 0, /onConfigurationChanged/.test(SRC),
     "회전 감지(onConfigurationChanged)가 사라졌다 - 회전하면 메모가 화면 밖으로 나간다");
+// 세로 글자 방지(2026-08-11): 조임 헬퍼가 있고, 통과(ex)·편집(leftMargin)·끌기 저장까지
+// **세 군데 모두** 같은 헬퍼를 쓰는지 본다. 한 군데라도 빠지면 반쪽 적용이다.
+check("줄바뀜", 0, /fun clampMemoX/.test(SRC),
+    "clampMemoX 헬퍼가 사라졌다 - 오른쪽 끝 메모가 세로 글자로 깨진다");
+check("줄바뀜", 0, (SRC.match(/clampMemoX\(/g) || []).length >= 4,
+    "clampMemoX 를 쓰는 곳이 넷(정의+통과+편집+끌기저장)보다 적다 - 반쪽 적용");
 check("줄바뀜", 0,
     (SRC.match(/setPadding\(dp\(10\), dp\(8\), dp\(10\), dp\(8\)\)/g) || []).length >= 2,
     "두 모드의 여백이 더는 같지 않다");

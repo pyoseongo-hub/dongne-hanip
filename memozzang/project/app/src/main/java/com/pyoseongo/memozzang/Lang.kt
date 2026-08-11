@@ -835,6 +835,184 @@ object Lang {
             PT to "Mostrando notas na tela", VI to "Đang hiển thị ghi chú trên màn hình",
             TH to "กำลังแสดงบันทึกบนหน้าจอ", ID to "Menampilkan catatan di layar",
             HI to "स्क्रीन पर मेमो दिख रहे हैं", AR to "عرض المذكرات على الشاشة"
+        ),
+
+        // ---- 📖 설명서 (2026-08-11 사용자: "이미지 포함 쉽고 간단한 설명서 버튼") ----
+        "guide_label" to mapOf(
+            KO to "설명서", EN to "User guide", JA to "使い方", ZH to "使用说明",
+            ES to "Guía de uso", FR to "Guide d'utilisation", DE to "Anleitung",
+            RU to "Инструкция", PT to "Guia de uso", VI to "Hướng dẫn",
+            TH to "คู่มือการใช้", ID to "Panduan", HI to "गाइड", AR to "الدليل"
+        ),
+        "guide_hint" to mapOf(
+            KO to "그림으로 보는 쉬운 사용법", EN to "Easy how-to with pictures",
+            JA to "図解でかんたん説明", ZH to "图解简单教程",
+            ES to "Cómo usar, con imágenes", FR to "Mode d'emploi illustré",
+            DE to "Einfache Anleitung mit Bildern", RU to "Простая инструкция с картинками",
+            PT to "Como usar, com imagens", VI to "Cách dùng kèm hình ảnh",
+            TH to "วิธีใช้พร้อมรูปภาพ", ID to "Cara pakai dengan gambar",
+            HI to "चित्रों के साथ आसान गाइड", AR to "شرح سهل بالصور"
+        ),
+        "guide_modes_t" to mapOf(
+            KO to "빨강 = 편집 · 초록 = 통과", EN to "Red = Edit · Green = Pass",
+            JA to "赤 = 編集 · 緑 = 通過", ZH to "红 = 编辑 · 绿 = 穿透",
+            ES to "Rojo = Editar · Verde = Paso", FR to "Rouge = Édition · Vert = Passage",
+            DE to "Rot = Bearbeiten · Grün = Durchlass", RU to "Красный = правка · Зелёный = пропуск",
+            PT to "Vermelho = Editar · Verde = Passagem", VI to "Đỏ = Sửa · Xanh = Xuyên",
+            TH to "แดง = แก้ไข · เขียว = ทะลุ", ID to "Merah = Edit · Hijau = Tembus",
+            HI to "लाल = एडिट · हरा = पास", AR to "أحمر = تحرير · أخضر = مرور"
+        ),
+        "guide_modes_b" to mapOf(
+            KO to "화면 구석의 원을 누를 때마다 바뀝니다. 초록일 때는 메모가 떠 있어도 다른 앱을 그대로 쓸 수 있어요.",
+            EN to "Tap the corner circle to switch. When green, you can use other apps right through the memos.",
+            JA to "隅の円を押すたびに切り替わります。緑のときはメモが表示されたまま他のアプリを使えます。",
+            ZH to "每次点角落的圆圈就会切换。绿色时便签仍显示，但可正常使用其他应用。",
+            ES to "Toca el círculo de la esquina para cambiar. En verde puedes usar otras apps a través de las notas.",
+            FR to "Touchez le cercle du coin pour changer. En vert, utilisez les autres apps à travers les mémos.",
+            DE to "Kreis in der Ecke antippen zum Wechseln. Bei Grün lassen sich andere Apps durch die Notizen hindurch bedienen.",
+            RU to "Нажимайте круг в углу для переключения. В зелёном режиме приложениями можно пользоваться сквозь заметки.",
+            PT to "Toque no círculo do canto para alternar. No verde, use outros apps através das notas.",
+            VI to "Chạm vòng tròn ở góc để đổi chế độ. Khi xanh, bạn dùng ứng dụng khác xuyên qua ghi chú.",
+            TH to "แตะวงกลมที่มุมเพื่อสลับโหมด ตอนสีเขียวใช้แอปอื่นได้ตามปกติแม้บันทึกยังแสดงอยู่",
+            ID to "Ketuk lingkaran sudut untuk berganti mode. Saat hijau, aplikasi lain tetap bisa dipakai menembus catatan.",
+            HI to "कोने का गोला दबाकर मोड बदलें। हरे में मेमो के आर-पार दूसरे ऐप चला सकते हैं।",
+            AR to "اضغط دائرة الزاوية للتبديل. عندما تكون خضراء يمكنك استخدام التطبيقات عبر المذكرات."
+        ),
+        "guide_add_t" to mapOf(
+            KO to "메모 만들기", EN to "Add a memo", JA to "メモを作る", ZH to "创建便签",
+            ES to "Crear una nota", FR to "Créer un mémo", DE to "Notiz erstellen",
+            RU to "Создать заметку", PT to "Criar uma nota", VI to "Tạo ghi chú",
+            TH to "สร้างบันทึก", ID to "Buat catatan", HI to "मेमो बनाएं", AR to "إنشاء مذكرة"
+        ),
+        "guide_add_b" to mapOf(
+            KO to "빨간 원을 누른 뒤, 아래의 ➕ 단추를 누르면 새 메모가 생깁니다.",
+            EN to "Tap the red circle, then tap the ➕ button at the bottom to add a new memo.",
+            JA to "赤い円を押してから、下の ➕ ボタンで新しいメモを追加します。",
+            ZH to "点红色圆圈后，按下方的 ➕ 按钮即可新建便签。",
+            ES to "Toca el círculo rojo y luego el botón ➕ de abajo para crear una nota.",
+            FR to "Touchez le cercle rouge, puis le bouton ➕ en bas pour créer un mémo.",
+            DE to "Roten Kreis antippen, dann unten auf ➕ tippen — fertig ist die neue Notiz.",
+            RU to "Нажмите красный круг, затем кнопку ➕ внизу — появится новая заметка.",
+            PT to "Toque no círculo vermelho e depois no botão ➕ embaixo para criar uma nota.",
+            VI to "Chạm vòng đỏ, rồi chạm nút ➕ bên dưới để tạo ghi chú mới.",
+            TH to "แตะวงกลมแดง แล้วกดปุ่ม ➕ ด้านล่างเพื่อสร้างบันทึกใหม่",
+            ID to "Ketuk lingkaran merah, lalu tombol ➕ di bawah untuk membuat catatan baru.",
+            HI to "लाल गोला दबाएं, फिर नीचे ➕ बटन से नया मेमो बनाएं।",
+            AR to "اضغط الدائرة الحمراء ثم زر ➕ في الأسفل لإنشاء مذكرة جديدة."
+        ),
+        "guide_move_t" to mapOf(
+            KO to "옮기기 · 고치기", EN to "Move · Edit", JA to "移動・編集", ZH to "移动·编辑",
+            ES to "Mover · Editar", FR to "Déplacer · Modifier", DE to "Verschieben · Ändern",
+            RU to "Двигать · Менять", PT to "Mover · Editar", VI to "Di chuyển · Sửa",
+            TH to "ย้าย · แก้ไข", ID to "Pindah · Ubah", HI to "हिलाएं · बदलें", AR to "نقل · تعديل"
+        ),
+        "guide_move_b" to mapOf(
+            KO to "빨강일 때 메모를 끌면 옮겨지고, 짧게 누르면 편집창이 열립니다.",
+            EN to "In red mode, drag a memo to move it, or tap it to open the editor.",
+            JA to "赤のとき、メモをドラッグで移動、短くタップで編集画面が開きます。",
+            ZH to "红色模式下拖动便签可移动，轻点则打开编辑窗口。",
+            ES to "En modo rojo, arrastra la nota para moverla o tócala para editarla.",
+            FR to "En mode rouge, faites glisser le mémo pour le déplacer, ou touchez-le pour l'éditer.",
+            DE to "Im roten Modus: Notiz ziehen zum Verschieben, antippen zum Bearbeiten.",
+            RU to "В красном режиме перетащите заметку, чтобы переместить, или коснитесь для правки.",
+            PT to "No modo vermelho, arraste a nota para mover ou toque para editar.",
+            VI to "Ở chế độ đỏ, kéo ghi chú để di chuyển, chạm nhẹ để mở cửa sổ sửa.",
+            TH to "ในโหมดแดง ลากบันทึกเพื่อย้าย หรือแตะเพื่อเปิดหน้าแก้ไข",
+            ID to "Dalam mode merah, seret catatan untuk memindah, ketuk untuk mengedit.",
+            HI to "लाल मोड में मेमो खींचकर हिलाएं, या टैप कर एडिट खोलें।",
+            AR to "في الوضع الأحمر اسحب المذكرة لنقلها أو المسها لفتح التحرير."
+        ),
+        "guide_delete_t" to mapOf(
+            KO to "지우기", EN to "Delete", JA to "削除", ZH to "删除",
+            ES to "Eliminar", FR to "Supprimer", DE to "Löschen", RU to "Удалить",
+            PT to "Excluir", VI to "Xóa", TH to "ลบ", ID to "Hapus",
+            HI to "हटाएं", AR to "حذف"
+        ),
+        "guide_delete_b" to mapOf(
+            KO to "빨강일 때 메모를 짧게 누르고, 편집창의 '삭제' 단추를 누르세요.",
+            EN to "In red mode, tap the memo, then press 'Delete' in the editor.",
+            JA to "赤のときメモをタップし、編集画面の「削除」を押します。",
+            ZH to "红色模式下点便签，再按编辑窗口中的\"删除\"。",
+            ES to "En modo rojo, toca la nota y pulsa 'Eliminar' en el editor.",
+            FR to "En mode rouge, touchez le mémo puis 'Supprimer' dans l'éditeur.",
+            DE to "Im roten Modus Notiz antippen, dann im Editor 'Löschen' drücken.",
+            RU to "В красном режиме коснитесь заметки и нажмите «Удалить» в редакторе.",
+            PT to "No modo vermelho, toque na nota e pressione 'Excluir' no editor.",
+            VI to "Ở chế độ đỏ, chạm ghi chú rồi nhấn 'Xóa' trong cửa sổ sửa.",
+            TH to "ในโหมดแดง แตะบันทึกแล้วกด 'ลบ' ในหน้าแก้ไข",
+            ID to "Dalam mode merah, ketuk catatan lalu tekan 'Hapus' di editor.",
+            HI to "लाल मोड में मेमो टैप करें, फिर एडिटर में 'हटाएं' दबाएं।",
+            AR to "في الوضع الأحمر المس المذكرة ثم اضغط «حذف» في نافذة التحرير."
+        ),
+        "guide_alarm_t" to mapOf(
+            KO to "알람 · 확인 받기", EN to "Alarm · Check-off", JA to "アラーム・確認",
+            ZH to "闹钟·确认", ES to "Alarma · Confirmación", FR to "Alarme · Confirmation",
+            DE to "Alarm · Bestätigung", RU to "Будильник · Отметка", PT to "Alarme · Confirmação",
+            VI to "Báo thức · Xác nhận", TH to "ปลุก · ยืนยัน", ID to "Alarm · Konfirmasi",
+            HI to "अलार्म · पुष्टि", AR to "منبّه · تأكيد"
+        ),
+        "guide_alarm_b" to mapOf(
+            KO to "편집창에서 시간을 걸면 그 시각에 뜨거나 소리가 납니다. '확인 받기'를 켜면 직접 누를 때까지 깜박여요.",
+            EN to "Set a time in the editor to show the memo or ring at that time. Turn on 'Check-off' and it blinks until you tap it.",
+            JA to "編集画面で時刻を設定すると、その時刻に表示や音が出ます。「確認」をオンにするとタップするまで点滅します。",
+            ZH to "在编辑窗口设置时间，便签会在该时刻显示或响铃。开启\"确认\"后会一直闪烁直到你点它。",
+            ES to "Fija una hora en el editor para mostrar la nota o sonar. Con 'Confirmación' parpadea hasta que la toques.",
+            FR to "Réglez une heure dans l'éditeur : le mémo s'affiche ou sonne à l'heure dite. Avec 'Confirmation', il clignote jusqu'à ce que vous le touchiez.",
+            DE to "Im Editor eine Uhrzeit setzen — die Notiz erscheint oder klingelt dann. Mit 'Bestätigung' blinkt sie, bis du sie antippst.",
+            RU to "Задайте время в редакторе — заметка появится или прозвенит. С «Отметкой» она мигает, пока вы её не коснётесь.",
+            PT to "Defina uma hora no editor para mostrar a nota ou tocar. Com 'Confirmação', ela pisca até você tocar.",
+            VI to "Đặt giờ trong cửa sổ sửa để ghi chú hiện hoặc kêu đúng giờ. Bật 'Xác nhận' thì nó nhấp nháy đến khi bạn chạm.",
+            TH to "ตั้งเวลาในหน้าแก้ไข บันทึกจะแสดงหรือส่งเสียงตามเวลา เปิด 'ยืนยัน' แล้วจะกะพริบจนกว่าจะแตะ",
+            ID to "Atur waktu di editor agar catatan muncul atau berbunyi. Nyalakan 'Konfirmasi' maka ia berkedip sampai diketuk.",
+            HI to "एडिटर में समय सेट करें — उस समय मेमो दिखेगा या बजेगा। 'पुष्टि' चालू करें तो टैप करने तक झपकेगा।",
+            AR to "حدّد وقتاً في نافذة التحرير لتظهر المذكرة أو ترنّ. مع «التأكيد» تومض حتى تلمسها."
+        ),
+        "guide_exit_t" to mapOf(
+            KO to "끝내기", EN to "Exit", JA to "終了", ZH to "退出",
+            ES to "Salir", FR to "Quitter", DE to "Beenden", RU to "Выход",
+            PT to "Sair", VI to "Thoát", TH to "ออก", ID to "Keluar",
+            HI to "बंद करें", AR to "إنهاء"
+        ),
+        "guide_exit_b" to mapOf(
+            KO to "구석의 원을 길게 누르거나, 알림창의 '메모 끄기'를 누르면 메모가 꺼집니다.",
+            EN to "Long-press the corner circle, or tap 'Stop' in the notification.",
+            JA to "隅の円を長押しするか、通知の「メモを消す」を押します。",
+            ZH to "长按角落圆圈，或在通知栏点\"关闭便签\"。",
+            ES to "Mantén pulsado el círculo o toca 'Apagar' en la notificación.",
+            FR to "Appui long sur le cercle, ou 'Arrêter' dans la notification.",
+            DE to "Kreis lange drücken oder in der Benachrichtigung 'Aus' tippen.",
+            RU to "Долгое нажатие на круг или «Выключить» в уведомлении.",
+            PT to "Pressione e segure o círculo, ou toque 'Desligar' na notificação.",
+            VI to "Nhấn giữ vòng tròn ở góc, hoặc chạm 'Tắt' trong thông báo.",
+            TH to "กดวงกลมมุมค้างไว้ หรือแตะ 'ปิด' ในแถบแจ้งเตือน",
+            ID to "Tekan lama lingkaran sudut, atau ketuk 'Matikan' di notifikasi.",
+            HI to "कोने का गोला देर तक दबाएं, या नोटिफिकेशन में 'बंद करें' टैप करें।",
+            AR to "اضغط مطولاً على الدائرة أو المس «إيقاف» في الإشعار."
+        ),
+        "guide_fix_t" to mapOf(
+            KO to "메모가 이상해 보이면", EN to "If a memo looks broken",
+            JA to "メモがおかしいとき", ZH to "便签显示异常时",
+            ES to "Si una nota se ve mal", FR to "Si un mémo s'affiche mal",
+            DE to "Wenn eine Notiz kaputt aussieht", RU to "Если заметка выглядит странно",
+            PT to "Se uma nota parecer quebrada", VI to "Nếu ghi chú hiển thị lạ",
+            TH to "ถ้าบันทึกแสดงผิดปกติ", ID to "Jika catatan tampak aneh",
+            HI to "अगर मेमो अजीब दिखे", AR to "إذا بدت المذكرة غريبة"
+        ),
+        "guide_fix_b" to mapOf(
+            KO to "글자가 세로로 한 자씩 보이면 화면 끝에 몰린 것입니다. 빨강일 때 그 메모를 살짝 끌었다 놓으세요 — 자리가 바로 고쳐집니다. 필요 없으면 짧게 눌러 '삭제'하세요.",
+            EN to "If letters stack vertically, the memo is stuck at the screen edge. In red mode, drag it slightly and release — its position is fixed instantly. Or tap it and press 'Delete'.",
+            JA to "文字が縦に並ぶのは画面の端に寄りすぎたためです。赤のときに少しドラッグして放すと直ります。不要ならタップして「削除」を。",
+            ZH to "文字竖着排列说明便签挤在屏幕边缘。红色模式下稍微拖动一下再松手即可修复。不需要就点它按\"删除\"。",
+            ES to "Si las letras salen en vertical, la nota quedó pegada al borde. En modo rojo, arrástrala un poco y suéltala — se arregla al instante. O tócala y pulsa 'Eliminar'.",
+            FR to "Si les lettres s'empilent verticalement, le mémo est collé au bord. En mode rouge, déplacez-le légèrement et relâchez — c'est réparé. Ou touchez-le et 'Supprimer'.",
+            DE to "Stehen die Buchstaben senkrecht, klebt die Notiz am Rand. Im roten Modus kurz ziehen und loslassen — behoben. Oder antippen und 'Löschen'.",
+            RU to "Если буквы идут столбиком, заметка прижата к краю. В красном режиме чуть перетащите её и отпустите — положение исправится. Или коснитесь и «Удалить».",
+            PT to "Se as letras ficarem na vertical, a nota está presa na borda. No modo vermelho, arraste-a um pouco e solte — pronto. Ou toque e 'Excluir'.",
+            VI to "Nếu chữ xếp dọc từng ký tự, ghi chú bị kẹt ở mép màn hình. Ở chế độ đỏ, kéo nhẹ rồi thả — vị trí được sửa ngay. Hoặc chạm và nhấn 'Xóa'.",
+            TH to "ถ้าตัวอักษรเรียงแนวตั้ง แสดงว่าบันทึกติดขอบจอ ในโหมดแดงลากเบา ๆ แล้วปล่อย จะกลับเป็นปกติ หรือแตะแล้วกด 'ลบ'",
+            ID to "Jika huruf tersusun vertikal, catatan terjepit di tepi layar. Dalam mode merah, seret sedikit lalu lepas — posisinya langsung benar. Atau ketuk dan 'Hapus'.",
+            HI to "अगर अक्षर खड़ी कतार में दिखें तो मेमो किनारे पर फंसा है। लाल मोड में हल्का खींचकर छोड़ें — ठीक हो जाएगा। या टैप कर 'हटाएं'।",
+            AR to "إذا ظهرت الحروف عمودياً فالمذكرة عالقة عند الحافة. في الوضع الأحمر اسحبها قليلاً واتركها — تُصلح فوراً. أو المسها واضغط «حذف»."
         )
     )
 

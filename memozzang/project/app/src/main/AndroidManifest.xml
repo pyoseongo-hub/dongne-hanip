@@ -39,6 +39,11 @@
             </intent-filter>
         </activity>
 
+        <!-- 📖 설명서: 그림으로 보는 사용법. 첫 화면의 '설명서' 카드에서 연다 -->
+        <activity
+            android:name=".GuideActivity"
+            android:exported="false" />
+
         <!--
           녹음을 붙일 때만 잠깐 떴다 사라지는 투명 화면.
           서비스는 다른 앱의 결과를 받을 수 없어서 이 중간 화면이 필요하다.
