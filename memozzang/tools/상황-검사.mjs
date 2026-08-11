@@ -298,8 +298,14 @@ for (let run = 1; run <= 100; run++) {
     check("줄바뀜", run, saveLoad(m).size === m.size, "재시작 후 글자 크기가 달라졌다");
 }
 // 소스에도 못을 박는다 — 규칙이 코드에서 사라지면 여기서 걸린다
-check("줄바뀜", 0, /maxWidth = \(layerW - m\.x\)/.test(SRC),
-    "통과 창의 maxWidth 규칙이 소스에서 사라졌다");
+// 2차 수정(2026-08-11): 통과 창은 편집 레이어와 같은 구조(레이어폭 틀 + leftMargin)로
+// 복제한다. 확인 대기 메모만 maxWidth 로 조인다. 그 두 규칙이 소스에 살아 있는지 본다.
+check("줄바뀜", 0, /leftMargin = ex/.test(SRC),
+    "통과 창의 '편집 레이어 복제' 규칙(leftMargin = ex)이 소스에서 사라졌다");
+check("줄바뀜", 0, /maxWidth = \(layerW - ex\)/.test(SRC),
+    "확인 대기 메모의 maxWidth 규칙이 소스에서 사라졌다");
+check("줄바뀜", 0, /onConfigurationChanged/.test(SRC),
+    "회전 감지(onConfigurationChanged)가 사라졌다 - 회전하면 메모가 화면 밖으로 나간다");
 check("줄바뀜", 0,
     (SRC.match(/setPadding\(dp\(10\), dp\(8\), dp\(10\), dp\(8\)\)/g) || []).length >= 2,
     "두 모드의 여백이 더는 같지 않다");

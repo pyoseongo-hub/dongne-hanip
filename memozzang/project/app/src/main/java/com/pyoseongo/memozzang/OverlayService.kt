@@ -10,6 +10,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.ComponentName
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -821,6 +822,23 @@ class OverlayService : Service() {
         MemoStore.notifyChanged(this)   // 알림·위젯의 ✓ 표시도 같이 맞춘다
     }
 
+    /**
+     * 🔄 회전하면 다시 그린다 (2026-08-11 사용자: "회전모드에서 글씨 사라짐 있음").
+     *
+     * 회전해도 서비스 창들은 **옛 화면 폭으로 잰 그대로** 남는다 — 가로에서
+     * 오른쪽에 있던 메모(x가 세로 폭보다 큼)는 세로로 돌아오면 화면 밖이라 사라진다.
+     * 회전을 듣고 창을 다시 만들고, 기준점도 다시 잰다.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (!isRunning) return
+        layerOffsetX = 0
+        layerOffsetY = 0
+        if (layerAttached) memoLayer.post { measureLayerOffset() }
+        rebuildPassViews()
+        bringControlToFront()
+    }
+
     private fun rebuildPassViews() {
         clearPassViews()
         if (editMode || !isRunning) return
@@ -828,8 +846,13 @@ class OverlayService : Service() {
             // 아직 뜰 때가 안 된 예약 메모 — 단, 예고 깜박임 구간이면 미리 나타난다
             if (m.waitingForAlarm() && !inPreAlarmWindow(m)) return@forEach
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
-            val layerW = if (memoLayer.width > 0) memoLayer.width
+            // ⚠️ 레이어 폭은 **지금 방향** 기준이어야 한다. memoLayer 는 회전 전 폭이
+            //    남아 있을 수 있어, 붙어 있지 않을 때는 displayMetrics 를 쓴다.
+            val layerW = if (layerAttached && memoLayer.width > 0) memoLayer.width
                          else resources.displayMetrics.widthPixels
+            // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
+            // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
+            val ex = m.x.coerceAtMost((layerW - dp(56)).coerceAtLeast(0))
             val tv = TextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
                 //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
@@ -867,7 +890,7 @@ class OverlayService : Service() {
              *    폭만 편집과 같은 한계(maxWidth)로 맞춘다.
              */
             val root: View = if (waiting) {
-                tv.maxWidth = (layerW - m.x).coerceAtLeast(dp(48))
+                tv.maxWidth = (layerW - ex).coerceAtLeast(dp(48))
                 tv.setOnClickListener { confirmMemo(m) }
                 tv
             } else {
@@ -875,7 +898,7 @@ class OverlayService : Service() {
                     addView(tv, FrameLayout.LayoutParams(
                         FrameLayout.LayoutParams.WRAP_CONTENT,
                         FrameLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { leftMargin = m.x })
+                    ).apply { leftMargin = ex })
                 }
             }
             val p = WindowManager.LayoutParams(
@@ -886,8 +909,10 @@ class OverlayService : Service() {
                 // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다
                 gravity = Gravity.TOP or Gravity.START
                 // 편집 모드에서 놓은 자리와 정확히 같은 곳에 뜨게 한다 (measureLayerOffset 참고)
-                x = layerOffsetX + if (waiting) m.x else 0
-                y = layerOffsetY + m.y + driftOffset(m)
+                x = layerOffsetX + if (waiting) ex else 0
+                // 세로에서 아래쪽에 둔 메모는 가로에선 화면 밖이다 - 높이도 조인다
+                val layerH = resources.displayMetrics.heightPixels
+                y = (layerOffsetY + m.y + driftOffset(m)).coerceAtMost(layerH - dp(56))
                 alpha = if (waiting) 1f else PASS_ALPHA
             }
             val added = runCatching { wm.addView(root, p); passViews.add(root) }.isSuccess
