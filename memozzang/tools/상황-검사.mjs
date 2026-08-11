@@ -327,6 +327,11 @@ check("줄바뀜", 0, /fun clampMemoX/.test(SRC),
     "clampMemoX 헬퍼가 사라졌다 - 오른쪽 끝 메모가 세로 글자로 깨진다");
 check("줄바뀜", 0, (SRC.match(/clampMemoX\(/g) || []).length >= 4,
     "clampMemoX 를 쓰는 곳이 넷(정의+통과+편집+끌기저장)보다 적다 - 반쪽 적용");
+// y 조임(상태바 보호)도 같은 세 곳이 써야 한다 (2026-08-11 시계·배터리 겹침)
+check("줄바뀜", 0, /fun clampMemoY/.test(SRC) && /statusBarPx/.test(SRC),
+    "clampMemoY/statusBarPx 가 사라졌다 - 메모가 상태바를 덮는다");
+check("줄바뀜", 0, (SRC.match(/clampMemoY\(/g) || []).length >= 4,
+    "clampMemoY 를 쓰는 곳이 넷(정의+통과+편집+끌기저장)보다 적다 - 반쪽 적용");
 check("줄바뀜", 0,
     (SRC.match(/setPadding\(dp\(10\), dp\(8\), dp\(10\), dp\(8\)\)/g) || []).length >= 2,
     "두 모드의 여백이 더는 같지 않다");
@@ -415,6 +420,16 @@ for (let run = 1; run <= 200; run++) {
     const healed = clampMemoX(mx, w);
     check("회전고문", run, healed >= 0 && healed <= w - KEEP(w),
         "끌기 치유를 거쳤는데도 화면 밖이다");
+    // y 도 같다 — 위로는 상태바 아래까지만, 아래로는 56 이 남게 (2026-08-11
+    // 사용자: "시계·배터리 자리는 메모가 가면 안 돼, 겹쳐서 터치가 잘 안됨")
+    const STATUS = 84;                          // statusBarPx 거울 (대표값)
+    const clampMemoY = (y, layerH) =>
+        Math.min(Math.max(y, STATUS), Math.max(layerH - 56, STATUS));
+    const my = ri(-5000, 6000);
+    const h = pick([800, 1600, 2400, 3200]);
+    const ey = clampMemoY(my, h);
+    check("회전고문", run, ey >= STATUS && ey <= Math.max(h - 56, STATUS),
+        `y 조임이 틀렸다 (y=${my}, 높이=${h}, ey=${ey}) - 상태바를 덮거나 화면 밖이다`);
 }
 
 // ═══ 상황 9 — 저장 고문 (괴상한 글·극단값) ═══════════════════════

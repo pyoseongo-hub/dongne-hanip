@@ -863,6 +863,23 @@ class OverlayService : Service() {
         return x.coerceIn(0, (layerW - keep).coerceAtLeast(0))
     }
 
+    /** 상태바(시계·배터리·와이파이) 높이. 폰마다 달라서 시스템 값을 읽는다. */
+    private fun statusBarPx(): Int {
+        val id = resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) resources.getDimensionPixelSize(id) else dp(28)
+    }
+
+    /**
+     * 🧯 메모 y 도 조인다 — **위로는 상태바 아래까지만** (2026-08-11 사용자:
+     * "맨 위 시계·배터리·와이파이 뜨는 자리는 메모 텍스트가 가면 안 돼.
+     * 두 개가 겹쳐서 터치가 잘 안됨"). 아래로는 화면 안에 최소 56dp 가 남게.
+     * ⚠️ clampMemoX 처럼 **통과·편집·끌기저장 세 곳이 같이 써야** 반쪽이 안 된다.
+     */
+    private fun clampMemoY(y: Int, layerH: Int): Int {
+        val top = statusBarPx()
+        return y.coerceIn(top, (layerH - dp(56)).coerceAtLeast(top))
+    }
+
     private fun rebuildPassViews() {
         clearPassViews()
         if (editMode || !isRunning) return
@@ -935,9 +952,10 @@ class OverlayService : Service() {
                 gravity = Gravity.TOP or Gravity.START
                 // 편집 모드에서 놓은 자리와 정확히 같은 곳에 뜨게 한다 (measureLayerOffset 참고)
                 x = layerOffsetX + if (waiting) ex else 0
-                // 세로에서 아래쪽에 둔 메모는 가로에선 화면 밖이다 - 높이도 조인다
+                // 세로에서 아래쪽에 둔 메모는 가로에선 화면 밖이다 - 높이도 조인다.
+                // 위로는 상태바를 안 덮게 (clampMemoY - 시계·배터리 터치와 싸우지 않게)
                 val layerH = resources.displayMetrics.heightPixels
-                y = (layerOffsetY + m.y + driftOffset(m)).coerceAtMost(layerH - dp(56))
+                y = clampMemoY(layerOffsetY + m.y + driftOffset(m), layerH)
                 alpha = if (waiting) 1f else PASS_ALPHA
             }
             val added = runCatching { wm.addView(root, p); passViews.add(root) }.isSuccess
@@ -1042,7 +1060,7 @@ class OverlayService : Service() {
             FrameLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             leftMargin = clampMemoX(m.x, screenW)
-            topMargin = m.y.coerceIn(0, (screenH - dp(56)).coerceAtLeast(0))
+            topMargin = clampMemoY(m.y, screenH)
         }
         memoLayer.addView(tv, lp)
 
@@ -1077,9 +1095,7 @@ class OverlayService : Service() {
                     // 한 번 끌기만 해도 '오류난 메모'의 좌표가 영구히 고쳐진다.
                     m.x = clampMemoX(lp.leftMargin, memoLayer.width
                         .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
-                    m.y = lp.topMargin.coerceIn(
-                        0, (resources.displayMetrics.heightPixels - dp(56)).coerceAtLeast(0)
-                    )
+                    m.y = clampMemoY(lp.topMargin, resources.displayMetrics.heightPixels)
                     lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     // 옮긴 위치는 바로 저장한다.
                     // v1 은 모드를 전환할 때만 저장해서, 옮기다 앱이 죽으면 위치가 되돌아갔다.
