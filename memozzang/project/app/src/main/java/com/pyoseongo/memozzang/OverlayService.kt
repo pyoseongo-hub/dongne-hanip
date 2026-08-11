@@ -990,14 +990,16 @@ class OverlayService : Service() {
             text = Lang.s(this@OverlayService, "new_memo")
             textSize = 17f
             setOnClickListener {
-                // 새 메모는 ➕ 단추 바로 위에 생긴다 (2026-08-11 사용자: "새 메모를
-                // 버튼 옆에 생성"). 화면 위쪽에 만들면 방금 누른 자리와 멀어서
-                // 어디 생겼는지 눈으로 찾아야 했다.
+                // 새 메모는 ➕ 단추 **바로 옆, 같은 줄**에 생긴다 (2026-08-11 사용자:
+                // "기왕이면 버튼 옆에 보이면 사용자도 알기 쉬우니"). 단추 자리는
+                // 폰마다 다르니 고정값이 아니라 **지금 단추 띠의 실제 위치**(bar.y)를 쓴다.
                 val sw = resources.displayMetrics.widthPixels
-                val sh = resources.displayMetrics.heightPixels
+                val barTop = bar.y.takeIf { it > 0f }?.toInt()
+                    ?: (resources.displayMetrics.heightPixels - dp(320))
                 val m = Memo(
                     Lang.s(this@OverlayService, "new_memo_text"),
-                    clampMemoX(sw / 2 - dp(70), sw), (sh - dp(230)).coerceAtLeast(0)
+                    clampMemoX(sw / 2 - dp(240), sw).coerceAtLeast(dp(8)),
+                    (barTop + dp(8)).coerceAtLeast(0)
                 )
                 memos.add(m); attachMemoView(m); editMemo(m)
             }
@@ -1009,7 +1011,7 @@ class OverlayService : Service() {
             Gravity.BOTTOM
         ).apply {
             // 일단 넉넉히 띄워 둔다. 아래에서 실제 내비게이션 바 높이로 다시 맞춘다.
-            bottomMargin = dp(24)
+            bottomMargin = dp(140)
         }
         memoLayer.addView(bar, lp)
         editBar = bar
@@ -1028,7 +1030,9 @@ class OverlayService : Service() {
         ViewCompat.setOnApplyWindowInsetsListener(memoLayer) { _, insets ->
             val bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             (bar.layoutParams as? FrameLayout.LayoutParams)?.let {
-                it.bottomMargin = bottom + dp(16)
+                // 홈 화면 검색창·독과 겹치지 않게 **한 뼘 위**로 (2026-08-11 사용자:
+                // "+새 메모 너무 아래에 있어서 위로"). 시스템 바 높이에 dp(120)을 더한다.
+                it.bottomMargin = bottom + dp(120)
                 bar.layoutParams = it
             }
             insets
