@@ -80,7 +80,20 @@ object Fonts {
         Face("blackhan", "Black Han Sans", "sans-serif-black", Typeface.BOLD, "검은고딕", true),
         Face("songmyung", "Song Myung", "serif", Typeface.NORMAL, "송명", true),
         Face("gowun", "Gowun Dodum", "sans-serif-light", Typeface.NORMAL, "고운돋움", true),
-        Face("kirang", "Kirang Haerang", "serif", Typeface.BOLD, "키랑해랑", true)
+        Face("kirang", "Kirang Haerang", "serif", Typeface.BOLD, "키랑해랑", true),
+
+        // ➕ 확장 9개 (2026-08-11 사용자: "유료화는 차별화가 필요하니 일단은 늘려줘.
+        //    결정은 나중에"). 전부 구글 폰트 한국어 컬렉션(OFL) — 위 후보 36개 조사에
+        //    들어 있던 이름들이다. 무료/유료 구분은 아직 안 정했다 (Plus.kt 참고).
+        Face("nanum", "Nanum Gothic", "sans-serif-medium", Typeface.BOLD, "나눔고딕", true),
+        Face("myeongjo", "Nanum Myeongjo", "serif-monospace", Typeface.NORMAL, "나눔명조", true),
+        Face("poorstory", "Poor Story", "casual", Typeface.BOLD, "푸어스토리", true),
+        Face("singleday", "Single Day", "cursive", Typeface.NORMAL, "싱글데이", true),
+        Face("himelody", "Hi Melody", "cursive", Typeface.BOLD, "하이멜로디", true),
+        Face("yeonsung", "Yeon Sung", "sans-serif-medium", Typeface.NORMAL, "연성", true),
+        Face("gugi", "Gugi", "monospace", Typeface.BOLD, "구기", true),
+        Face("stylish", "Stylish", "sans-serif-light", Typeface.BOLD, "스타일리시", true),
+        Face("dokdo", "East Sea Dokdo", "serif", Typeface.BOLD_ITALIC, "동해독도", true)
     )
 
     /**

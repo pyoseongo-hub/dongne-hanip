@@ -1164,6 +1164,32 @@ class OverlayService : Service() {
         section()
         card.addView(input)
 
+        // 😊 이모지 한 줄 (2026-08-11 사용자: "이모티라던가… 일단은 늘려줘").
+        // 이모지는 글자라서 폰의 이모지 글꼴(삼성이면 삼성 모양)로 그려진다 —
+        // 파일도 권한도 필요 없다. 탭 한 번이면 커서 자리에 들어간다.
+        val emojiRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf(
+            "⏰", "💊", "🛒", "✅", "❗", "🔥", "📞", "📅",
+            "💰", "🏥", "🔑", "🧺", "❤️", "⭐"
+        ).forEach { e ->
+            emojiRow.addView(TextView(this).apply {
+                text = e
+                textSize = 22f
+                setPadding(dp(7), dp(4), dp(7), dp(6))
+                setOnClickListener {
+                    val pos = input.selectionStart.coerceAtLeast(0)
+                    input.text.insert(pos, e)
+                }
+            })
+        }
+        card.addView(HorizontalScrollView(this).apply {
+            addView(emojiRow)
+            isHorizontalScrollBarEnabled = false
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(4) })
+
         // ---- 모드 (프리셋) ----
         // 아래 조절 칸들보다 **먼저** 놓는다. 대부분은 여기서 끝내고, 더 만지고 싶은 사람만
         // 아래로 내려간다. 실제 적용은 조절 칸들이 다 만들어진 뒤에 채워 넣는다.
