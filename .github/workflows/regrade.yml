@@ -36,6 +36,19 @@ on:
         description: "등급으로 좁히기: red / green / black (쉼표 가능). 비우면 전부"
         required: false
         default: ""
+      sido:
+        description: "시·도 하나를 통째로 (seoul·busan…). 켜면 region은 '전국'으로 두세요"
+        required: false
+        default: ""
+      skip_measured:
+        description: "이미 잰 곳은 건너뛴다 (서울처럼 여러 날에 걸쳐 이어 돌 때 켠다)"
+        required: false
+        type: boolean
+        default: false
+      limit:
+        description: "이번 회차에 볼 곳 수 (곳당 네이버 2회. 비우면 전부 — 한도를 넘기면 남은 곳이 다 실패한다)"
+        required: false
+        default: ""
       apply:
         description: "실제로 seed.js를 고칠지 (끄면 보기만 — 처음엔 끈 채로 한 번 돌려 보세요)"
         required: false
@@ -95,6 +108,9 @@ jobs:
           REGION: ${{ github.event.inputs.region }}
           CITY: ${{ github.event.inputs.city }}
           GRADE: ${{ github.event.inputs.grade }}
+          SIDO: ${{ github.event.inputs.sido }}
+          SKIP_MEASURED: ${{ github.event.inputs.skip_measured }}
+          LIMIT: ${{ github.event.inputs.limit }}
           APPLY: ${{ github.event.inputs.apply }}
         run: |
           # ⚠️ 2026-07-26에 데인 곳: 전국을 돌리려고 region/city를 **빈 칸으로** 넣었더니
@@ -107,6 +123,9 @@ jobs:
           if [ -n "$REGION" ]; then ARGS="$ARGS --region $REGION"; fi
           if [ -n "$CITY" ]; then ARGS="$ARGS --city $CITY"; fi
           if [ -n "$GRADE" ]; then ARGS="$ARGS --grade $GRADE"; fi
+          if [ -n "$SIDO" ]; then ARGS="$ARGS --sido $SIDO"; fi
+          if [ "$SKIP_MEASURED" = "true" ]; then ARGS="$ARGS --skip-measured"; fi
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
           if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
           echo "실행: node scripts/regrade.mjs $ARGS"
           node scripts/regrade.mjs $ARGS

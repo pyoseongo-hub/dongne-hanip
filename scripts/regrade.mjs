@@ -26,7 +26,7 @@ import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchBlog, naverConfigured, freshItems, parsePostDate, CONTENT_STALE_YEARS } from "../server/naver.js";
 import { sponsoredRatio, splitCounts, isSponsoredPost } from "../server/blog-ads.js";
 import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
-import { localityWords } from "./lib/app-consts.mjs";
+import { localityWords, REGION_TREE } from "./lib/app-consts.mjs";
 import { saveBlogData } from "./lib/blog-store.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -36,7 +36,18 @@ const YT_FILE = path.join(__dirname, "..", "server", "youtube-data.json");
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
 const regionArg = args.includes("--region") ? args[args.indexOf("--region") + 1] : null;
-const regions = regionArg ? regionArg.split(",").map((s) => s.trim()) : null;
+// 🌏 **시·도 하나를 통째로** (2026-08-11 신설. 사용자 지시 "서울부터").
+//   서울을 --region으로 주려면 법정동 467개를 입력칸에 늘어놓아야 한다 — 못 쓴다.
+//   --sido seoul 하나면 그 시·도의 동네가 전부 들어온다.
+const sidoArg = args.includes("--sido") ? args[args.indexOf("--sido") + 1] : null;
+let regions = regionArg ? regionArg.split(",").map((s) => s.trim()) : null;
+if (sidoArg) {
+  const prov = REGION_TREE.find((p) => p.key === sidoArg);
+  if (!prov) { console.error(`❌ --sido "${sidoArg}"를 REGION_TREE에서 못 찾았습니다.`); process.exit(1); }
+  const fromSido = prov.districts.flatMap((d) => d.dongs || []);
+  regions = regions ? regions.filter((x) => fromSido.includes(x)) : fromSido;
+  console.log(`🌏 ${prov.name} — 동네 ${regions.length}개를 대상으로 잡습니다.`);
+}
 // --city 의정부 : 블로그 검색어를 "의정부 {상호}"로 통일한다 (동 이름은 빼고).
 // 이유는 아래 query 만드는 곳의 주석 참고 — 낱말을 더할수록 결과가 줄어들어 가게마다 기준이 달라진다.
 const CITY = args.includes("--city") ? args[args.indexOf("--city") + 1] : null;
@@ -65,7 +76,6 @@ const CITY_AS_QUERY = {
 // 동 이름 → 그 도시의 검색어. REGION_TREE에서 만들어 둔다.
 const dongToCityQuery = new Map();
 {
-  const { REGION_TREE } = await import("./lib/app-consts.mjs");
   for (const prov of REGION_TREE) {
     for (const d of prov.districts || []) {
       const q = CITY_AS_QUERY[d.name];
@@ -116,10 +126,30 @@ const TODAY = new Date().toISOString().slice(0, 10);
 const gradeArg = args.includes("--grade") ? args[args.indexOf("--grade") + 1] : null;
 const grades = gradeArg ? gradeArg.split(",").map((s) => s.trim()) : null;
 
-const targets = SEED_RESTAURANTS
+// 🔁 **이미 잰 곳은 건너뛴다** (2026-08-11 신설).
+//   서울 18,999곳 중 9,246곳은 이미 재 놨다. 그걸 다시 재면 **곳당 2회 × 9,246 = 18,500회**를
+//   아무것도 안 바뀌는 데 쓴다 — 하루 한도의 대부분이다. 안 본 9,753곳만 보면 하루에 끝난다.
+const skipMeasured = args.includes("--skip-measured");
+
+// ⛔ **한 회차에 몇 곳까지** (2026-08-11 신설).
+//   곳당 2회다. 한도(25,000)를 넘기면 남은 곳이 전부 "검색 실패"로 떨어지고,
+//   아래 한도 검사가 회차를 통째로 버린다. 서울은 한 번에 다 못 돈다 —
+//   그래서 **한도에 맞춰 잘라 돌고, 다음 날 이어 간다.** 건너뛰기가 있으니 이어붙기가 된다.
+const limitArg = Number(args.includes("--limit") ? args[args.indexOf("--limit") + 1] : 0) || 0;
+
+let targets = SEED_RESTAURANTS
+  .filter(Boolean)
   .filter((r) => !regions || regions.includes(r.region))
   .filter((r) => !grades || grades.includes(r.grade || "none"));
-console.log(`대상 ${targets.length}곳 / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
+const beforeSkip = targets.length;
+if (skipMeasured) targets = targets.filter((r) => !blogData[String(r.id)]?.at);
+const afterSkip = targets.length;
+if (limitArg && targets.length > limitArg) targets = targets.slice(0, limitArg);
+console.log(`대상 ${targets.length}곳` +
+  (skipMeasured ? ` (전체 ${beforeSkip}곳 중 이미 잰 ${beforeSkip - afterSkip}곳 건너뜀)` : "") +
+  (limitArg && afterSkip > limitArg ? ` · 이번 회차는 ${limitArg}곳까지, 남은 ${afterSkip - limitArg}곳은 다음에` : "") +
+  ` / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
+console.log(`   예상 네이버 호출 약 ${(targets.length * 2).toLocaleString()}회 (곳당 2회)\n`);
 
 const changes = [];
 const undecided = [];
@@ -181,7 +211,14 @@ for (const r of targets) {
       console.error(`   거의 틀림없이 하루 한도(25,000회)를 다 쓴 것입니다.`);
       console.error(`   한도는 **매일 15:00 UTC(00:00 KST)**에 초기화됩니다. 그 뒤에 다시 돌리세요.`);
       console.error(`   (여기서 멈추지 않으면 몇십 분을 더 돌고도 바뀐 값 없이 '성공'으로 끝납니다 —`);
-      console.error(`    2026-08-07에 47분을 그렇게 버렸습니다. 저장도 커밋도 하지 않습니다.)`);
+      console.error(`    2026-08-07에 47분을 그렇게 버렸습니다.)`);
+      // 💾 **그때까지 잰 것은 저장한다** (2026-08-11에 고쳤다).
+      //   예전 판은 통째로 버렸다. 실패한 곳은 애초에 blogData에 안 들어가므로
+      //   남는 건 **한도가 떨어지기 전에 제대로 잰 값들**이다 — 그걸 버릴 이유가 없다.
+      //   서울처럼 여러 날에 걸쳐 이어 도는 일에서는 버리는 쪽이 훨씬 위험하다.
+      saveBlogData(BLOG_FILE, blogData);   // ⚠️ 들여쓰기가 다르면 파일 전체가 다시 쓰인다 — 반드시 이 함수로
+      console.error(`\n💾 여기까지 잰 ${Object.keys(blogData).length}곳은 저장했습니다 — 다음 회차가 이어받습니다.`);
+      console.error(`   (등급 반영은 하지 않습니다. --skip-measured로 다시 돌리면 남은 곳만 봅니다)`);
       process.exit(1);
     }
     continue;
