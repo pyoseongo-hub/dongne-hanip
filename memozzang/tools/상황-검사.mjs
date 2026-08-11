@@ -38,6 +38,7 @@ function memo(over = {}) {
         alarmDaily: true, alarmShown: false,
         confirmMode: CONFIRM_OFF, confirmedAt: 0, driftStep: 0, confirmBlink: true,
         blinkBefore: 0, alarmTomorrow: false, alarmTomorrowAt: 0, soundUri: "",
+        alarmVibrate: false,
         ...over,
     };
 }
@@ -110,6 +111,7 @@ function saveLoad(m) {
         o.alarmDaily = m.alarmDaily; o.alarmShown = m.alarmShown;
         o.blinkBefore = m.blinkBefore; o.alarmTomorrow = m.alarmTomorrow;
         o.alarmTomorrowAt = m.alarmTomorrowAt; o.soundUri = m.soundUri;
+        o.alarmVibrate = m.alarmVibrate;
     }
     if (m.confirmMode !== CONFIRM_OFF) {
         o.confirmMode = m.confirmMode; o.confirmedAt = m.confirmedAt;
@@ -126,6 +128,7 @@ function saveLoad(m) {
         driftStep: j.driftStep ?? 0, confirmBlink: j.confirmBlink ?? true,
         blinkBefore: j.blinkBefore ?? 0, alarmTomorrow: j.alarmTomorrow ?? false,
         alarmTomorrowAt: j.alarmTomorrowAt ?? 0, soundUri: j.soundUri ?? "",
+        alarmVibrate: j.alarmVibrate ?? false,
     };
 }
 const memoDefaults = () => ({});
@@ -534,10 +537,19 @@ for (let run = 1; run <= 500; run++) {
     const MS = readFileSync(new URL(
         "../project/app/src/main/java/com/pyoseongo/memozzang/MemoStore.kt", import.meta.url
     ), "utf8");
-    check("안전핀", 0, /fun pickAlarmSound/.test(SRC) && /memo_alarm_/.test(SRC),
+    check("안전핀", 0,
+        /fun pickAlarmSound/.test(SRC) && /Integer\.toHexString\(uriStr\.hashCode\(\)\)/.test(SRC),
         "알림음 고르기 또는 소리별 채널이 사라졌다");
     check("안전핀", 0, /put\("soundUri"/.test(MS) && /optString\("soundUri"/.test(MS),
         "알림음이 저장/복원에서 빠졌다 - 재시작하면 기본음으로 돌아간다");
+    // 📳 진동(청각용): 저장/복원 + 울릴 때 실제로 떨기, 두 쪽 다 있어야 한다
+    check("안전핀", 0, /put\("alarmVibrate"/.test(MS) && /optBoolean\("alarmVibrate"/.test(MS),
+        "진동 설정이 저장/복원에서 빠졌다");
+    check("안전핀", 0, /fun alarmBuzz/.test(SRC) && /alarmVibrate\) alarmBuzz\(\)/.test(SRC),
+        "진동 알람이 반쪽이다 - 설정은 있는데 울릴 때 안 떤다");
+    // 모드(프리셋)는 글꼴을 건드리면 안 된다 (2026-08-11 "모드 선택하면 글꼴이 꺼지네")
+    check("안전핀", 0, !/applyPreset = \{[\s\S]{0,400}m\.font =/.test(SRC),
+        "프리셋이 다시 글꼴을 덮어쓴다 - 모드와 글꼴이 또 겹친다");
 }
 
 // ── 결과 ──

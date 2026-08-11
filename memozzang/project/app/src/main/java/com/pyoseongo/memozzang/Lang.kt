@@ -1029,6 +1029,13 @@ object Lang {
             DE to "Standardton", RU to "Звук по умолчанию", PT to "Som padrão",
             VI to "Âm mặc định", TH to "เสียงเริ่มต้น", ID to "Nada bawaan",
             HI to "डिफ़ॉल्ट ध्वनि", AR to "النغمة الافتراضية"
+        ),
+        // 📳 청각 장애용 센 진동 (2026-08-11 사용자: "진동모드 청각 장애용")
+        "vibrate" to mapOf(
+            KO to "진동", EN to "Vibrate", JA to "振動", ZH to "振动",
+            ES to "Vibración", FR to "Vibration", DE to "Vibration", RU to "Вибрация",
+            PT to "Vibração", VI to "Rung", TH to "สั่น", ID to "Getar",
+            HI to "कंपन", AR to "اهتزاز"
         )
     )
 

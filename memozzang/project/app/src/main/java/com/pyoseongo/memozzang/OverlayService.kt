@@ -108,17 +108,24 @@ class OverlayService : Service() {
         val color: String,
         val outline: Int,
         val size: Float,
-        val font: String,
+        // ⚠️ 글꼴 칸이 없다 (2026-08-11 사용자: "모드 글꼴이 겹치네. 모드 선택하면
+        //    글꼴이 꺼지네"). 모드는 크기·색·테두리(읽히느냐)만 정하고,
+        //    글꼴은 글꼴 줄에서만 고른다 — 두 축이 겹치지 않아야 안 싸운다.
         val alpha: Int
     )
 
-    /** 큰글씨가 맨 앞이다 — 가장 도움이 절실한 사람이 먼저 만나야 한다. */
+    /**
+     * 큰글씨가 맨 앞이다 — 가장 도움이 절실한 사람이 먼저 만나야 한다.
+     *
+     * 2026-08-11 사용자: "모드는 큰글씨 시각장애 또렷하고 크게" —
+     * '또렷'을 큰글씨에 합쳤다(흰색·굵은 테두리 14·크기 48·바탕판). 하나로 충분하다.
+     * '손글씨'는 뺐다 — 글꼴이 글꼴 줄로 분리됐으니 모드에 남을 이유가 없다.
+     * (청각용 진동은 여기가 아니라 **알람 자리의 📳** 다 — 알람 없는 메모엔 진동이 무의미)
+     */
     private val presets = listOf(
-        Preset("preset_big",    "#FFFFFF", 14, 48f, "dohyeon",    130),
-        Preset("preset_hand",   "#FFD180",  7, 23f, "pen",         0),
-        Preset("preset_neon",   "#FFEB3B",  8, 26f, "blackhan",    0),
-        Preset("preset_sharp",  "#FFFFFF", 12, 24f, "sans-serif",   0),
-        Preset("preset_pastel", "#FFB3C7",  7, 21f, "gowun",       0)
+        Preset("preset_big",    "#FFFFFF", 14, 48f, 130),
+        Preset("preset_neon",   "#FFEB3B",  8, 26f, 0),
+        Preset("preset_pastel", "#FFB3C7",  7, 21f, 0)
     )
 
     /**
@@ -211,12 +218,9 @@ class OverlayService : Service() {
      * 프리셋이 정한 글꼴을 지금 쓸 수 있는가.
      *
      * ⚠️ **큰글씨 프리셋은 반드시 무료여야 한다** — 글씨를 키워야 하는 사람에게
-     *    돈을 받는 앱이 되면 안 된다. 그래서 프리셋은 그대로 적용하되
-     *    **글꼴만 '기본'으로 떨어뜨린다.** 크기·테두리·색은 살아 있다.
+     *    돈을 받는 앱이 되면 안 된다. (프리셋이 글꼴을 안 건드리게 된 2026-08-11부터는
+     *    플러스 글꼴과 얽힐 일 자체가 없어졌다.)
      */
-    private fun presetFont(key: String): String =
-        if (Fonts.find(key).plus && !Plus.can(this, Plus.Feature.FONTS)) "sans-serif" else key
-
     private fun resolveTypeface(key: String): Typeface =
         Fonts.get(this, key) {
             // 글꼴이 뒤늦게 도착했다. 지금 화면에 있는 것들을 그 글꼴로 다시 그린다.
@@ -1120,6 +1124,7 @@ class OverlayService : Service() {
         val origConfirmBlink = m.confirmBlink
         val origBlinkBefore = m.blinkBefore
         val origSoundUri = m.soundUri
+        val origAlarmVibrate = m.alarmVibrate
         // 어제 고른 '내일'은 오늘이 됐다 - 표시를 정리해야 단추가 사실을 말한다
         if (m.alarmTomorrow && !m.wantsTomorrow()) m.alarmTomorrow = false
         val origAlarmTomorrow = m.alarmTomorrow
@@ -1415,6 +1420,26 @@ class OverlayService : Service() {
         }
         soundBtn.setOnClickListener { pickAlarmSound(m) { paintSound() } }
 
+        // 📳 세게 진동 (2026-08-11 사용자: "진동모드 청각 장애용").
+        //    소리를 못 듣는 사람에게는 이게 알람이다 — 큰글씨처럼 영원히 무료다.
+        val vibBtn = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+        }
+        fun paintVib() {
+            vibBtn.text = "📳 " + Lang.s(this@OverlayService, "vibrate")
+            vibBtn.setTextColor(Color.parseColor(if (m.alarmVibrate) "#111111" else "#CCCCCC"))
+            vibBtn.background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor(if (m.alarmVibrate) "#FFD54F" else "#2A2E36"))
+            }
+        }
+        vibBtn.setOnClickListener {
+            m.alarmVibrate = !m.alarmVibrate
+            paintVib()
+            if (m.alarmVibrate) alarmBuzz()   // 켜는 순간 맛보기 — 어떤 느낌인지 바로 안다
+        }
+
         // ⏰ 알람 예고 깜박임 줄 — 울리기 전에 미리 깜박여 알린다 (사용자 2026-08-10)
         val blinkBeforeLabel = TextView(this).apply {
             text = Lang.s(this@OverlayService, "blink_before")
@@ -1480,10 +1505,13 @@ class OverlayService : Service() {
             // '그때 띄우기'는 성격상 한 번뿐이다. 반복을 물으면 헷갈리기만 한다.
             repeatBtn.visibility =
                 if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
-            // 알림음도 소리 알람에만 뜻이 있다
+            // 알림음·진동도 소리 알람에만 뜻이 있다
             soundBtn.visibility =
                 if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
+            vibBtn.visibility =
+                if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
             paintSound()
+            paintVib()
             // 오늘/내일은 '한 번' 울리는 알람에만 뜻이 있다 — 매일 울리는 것엔 숨긴다
             dayBtn.visibility = when {
                 m.alarmMode == Memo.ALARM_SHOW -> View.VISIBLE
@@ -1558,8 +1586,20 @@ class OverlayService : Service() {
             paintDay()
         }
         card.addView(alarmDetail)
-        card.addView(soundBtn, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
+        // 🔔 소리 + 📳 진동을 한 줄에 — 같은 '울리는 방법' 카테고리다
+        val soundRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(soundBtn, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(10) })
+            addView(vibBtn)
+        }
+        card.addView(HorizontalScrollView(this).apply {
+            addView(soundRow)
+            isHorizontalScrollBarEnabled = false
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })
         card.addView(blinkBeforeLabel)
@@ -1933,7 +1973,8 @@ class OverlayService : Service() {
             m.textColor = Color.parseColor(p.color)
             m.outline = p.outline
             m.textSize = p.size
-            m.font = presetFont(p.font)   // 플러스 글꼴이면 '기본'으로 떨어진다
+            // 글꼴은 안 건드린다 (2026-08-11 "모드 선택하면 글꼴이 꺼지네") —
+            // 고른 글꼴은 모드를 바꿔도 그대로 산다.
             m.bgAlpha = p.alpha
 
             // 조절 칸을 실제 값으로 되돌려 놓는다. 안 그러면 다음에 슬라이더를 건드리는 순간
@@ -1942,7 +1983,6 @@ class OverlayService : Service() {
             alphaBar.progress = p.alpha.coerceIn(0, alphaBar.max)
             outlineBar.progress = p.outline.coerceIn(0, outlineBar.max)
             setColor(m.textColor, moveBars = true)
-            refreshFontSelection(p.font)
 
             refreshMemoView(m)
             repaintPresets?.invoke()
@@ -1957,7 +1997,6 @@ class OverlayService : Service() {
                 val on = m.textColor == Color.parseColor(p.color) &&
                         m.outline == p.outline &&
                         m.textSize == p.size &&
-                        m.font == p.font &&
                         m.bgAlpha == p.alpha
                 chip.background = GradientDrawable().apply {
                     cornerRadius = dp(20).toFloat()
@@ -2009,7 +2048,7 @@ class OverlayService : Service() {
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
                 m.confirmMode = origConfirmMode; m.confirmedAt = origConfirmedAt
                 m.confirmBlink = origConfirmBlink; m.blinkBefore = origBlinkBefore
-                m.soundUri = origSoundUri
+                m.soundUri = origSoundUri; m.alarmVibrate = origAlarmVibrate
                 m.alarmTomorrow = origAlarmTomorrow
                 refreshMemoView(m)
                 refreshVisibility()
@@ -2311,14 +2350,35 @@ class OverlayService : Service() {
         dlg.show()
     }
 
+    /**
+     * 📳 알람용 센 진동 — 짧은 손맛(vibrate 18ms)과는 다르다.
+     * 소리를 못 듣는 사람에게는 이게 알람 그 자체다 (2026-08-11 "진동모드 청각 장애용").
+     */
+    private fun alarmBuzz() {
+        runCatching {
+            val v = if (Build.VERSION.SDK_INT >= 31) {
+                (getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+            } else {
+                @Suppress("DEPRECATION")
+                getSystemService(VIBRATOR_SERVICE) as Vibrator
+            }
+            v.vibrate(VibrationEffect.createWaveform(
+                longArrayOf(0, 600, 250, 600, 250, 900), -1
+            ))
+        }
+    }
+
     /** 소리 나는 알림. 잠깐 떴다 사라지므로 상시 알림 하나 원칙과 부딪히지 않는다. */
     private fun ringAlarm(m: Memo) {
         // ⚠️ 안드로이드 8+는 소리가 **채널에 묶인다** — 만든 뒤에는 못 바꾼다.
-        //    그래서 고른 소리마다 채널을 하나씩 쓴다. 기본음은 예전 채널 그대로라
-        //    이미 깔린 폰에서도 동작이 안 변한다.
+        //    그래서 고른 소리/진동 조합마다 채널을 하나씩 쓴다. 기본은 예전 채널
+        //    그대로라 이미 깔린 폰에서도 동작이 안 변한다.
         val uriStr = m.soundUri
-        val chId = if (uriStr.isEmpty()) "memo_alarm"
-                   else "memo_alarm_" + Integer.toHexString(uriStr.hashCode())
+        val chId = buildString {
+            append("memo_alarm")
+            if (uriStr.isNotEmpty()) append("_").append(Integer.toHexString(uriStr.hashCode()))
+            if (m.alarmVibrate) append("_v")
+        }
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
             NotificationChannel(
@@ -2328,8 +2388,15 @@ class OverlayService : Service() {
                 if (uriStr.isNotEmpty()) runCatching {
                     setSound(Uri.parse(uriStr), Notification.AUDIO_ATTRIBUTES_DEFAULT)
                 }
+                if (m.alarmVibrate) {
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 600, 250, 600, 250, 900)
+                }
             }
         )
+        // 채널 진동은 폰 설정에 따라 안 올 수도 있다 — 직접도 한 번 떨어 준다.
+        // 두 겹이어도 겹쳐 느껴질 뿐, 안 오는 것보다 낫다.
+        if (m.alarmVibrate) alarmBuzz()
         val body = m.text.trim().ifEmpty { Lang.s(this, "no_memo") }
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),

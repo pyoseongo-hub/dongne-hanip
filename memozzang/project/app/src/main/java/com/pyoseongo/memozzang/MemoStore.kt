@@ -108,7 +108,15 @@ data class Memo(
      * 파일을 앱에 넣지 않고 폰의 소리 목록에서 고르게 한다 — 저작권 문제가 없고,
      * 인터넷 권한 없음 원칙과도 맞는다. **무료 기능이다** (Plus 목록에 안 올린다).
      */
-    var soundUri: String = ""
+    var soundUri: String = "",
+
+    /**
+     * 📳 알람 때 세게 진동 (2026-08-11 사용자: "진동모드 청각 장애용").
+     *
+     * 소리를 못 듣는 사람에게는 진동이 알람이다. 큰글씨와 같은 이유로 **영원히 무료**다 —
+     * 장애를 보조하는 기능에 돈을 받으면 안 된다.
+     */
+    var alarmVibrate: Boolean = false
 ) {
     var view: TextView? = null
 
@@ -260,7 +268,8 @@ object MemoStore {
                         o.optInt("blinkBefore", 0),
                         o.optBoolean("alarmTomorrow", false),
                         o.optLong("alarmTomorrowAt", 0L),
-                        o.optString("soundUri", "")
+                        o.optString("soundUri", ""),
+                        o.optBoolean("alarmVibrate", false)
                     )
                 )
             }
@@ -290,6 +299,7 @@ object MemoStore {
                     put("alarmTomorrow", it.alarmTomorrow)
                     put("alarmTomorrowAt", it.alarmTomorrowAt)
                     put("soundUri", it.soundUri)
+                    put("alarmVibrate", it.alarmVibrate)
                 }
                 if (it.confirmMode != Memo.CONFIRM_OFF) {
                     put("confirmMode", it.confirmMode)
