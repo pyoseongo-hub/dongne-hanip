@@ -22,6 +22,7 @@ import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGall
 import { loadBadgesData, getBadgeAwards } from "./badges-store.js";
 import { loadMuniVideos, getMuniVideos } from "./muni-videos-store.js";
 import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
+import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
 import { CATEGORY_ROWS, localityWords } from "../scripts/lib/app-consts.mjs";
@@ -54,6 +55,7 @@ loadGalleryData();
 loadBadgesData(); // 공공 인증 배지(백년가게·착한가격업소) — seed의 손 확인 awards와 응답에서 합친다
 loadMuniVideos(); // 🏛️ 지자체 공식 채널 영상 — '관련 유튜브 영상' 목록에 합친다 (등급 계산에는 안 씀)
 loadCoordsData(); // 📍 길찾기 목적지 확정용 좌표 (없으면 이름 길찾기로 동작)
+loadReviews(); // ✍️ 손님이 쓴 리뷰 (없으면 빈 채로 시작)
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
 const YOUTUBE_LIVE = process.env.YOUTUBE_LIVE === "1";
@@ -71,6 +73,10 @@ const PORT = process.env.PORT || 3000;
 //   특히 서버가 싱가포르에 있어 한국에서 받으면 더 오래 걸린다.
 //   gzip을 켜면 같은 내용이 **586 KB**로 줄어든다 — 4배 차이. 브라우저가 알아서 풀어 준다.
 app.use(compression());
+
+// ✍️ 리뷰 본문을 읽기 위한 파서. **크기를 조인다** — 리뷰는 600자 한도라 16KB면 넉넉하고,
+//    이걸 안 조이면 누가 큰 덩어리를 던져 메모리를 밀어낼 수 있다.
+app.use(express.json({ limit: "16kb" }));
 
 // 🖼️ **사진은 오래 캐시한다** (2026-07-31).
 //   `/photos/1712.jpg`의 내용은 바뀌지 않는다 — **id를 재사용하지 않기 때문이다**
@@ -384,6 +390,10 @@ async function enrichRestaurant(seed) {
     blogUnreliable: Boolean(
       storedBlog && storedBlog.unreliable && !blog && typeof storedBlog.exactRegion !== "number",
     ),
+    // ✍️ 손님이 쓴 리뷰. **블로그 언급과 따로 담는다** — 화면에서도 따로 보여야 한다.
+    //    등급에는 안 쓴다(server/reviews.js 머리말 참고).
+    reviews: getReviews(seed.id),
+    reviewSummary: reviewSummary(seed.id),
     // 협찬/일반 추정 분리 (사용자 요청): 표본에서 협찬 비율을 구해 total을 둘로 나눔.
     // ratio를 못 구하면(표본 부족·API 없음) blogSponsored=null → 화면에서 협찬 수 미표시.
     ...(() => {
@@ -448,6 +458,25 @@ const slimForList = (r, lang) => {
   }
   return o;
 };
+
+// ✍️ **리뷰 읽기·쓰기** (2026-08-11 신설)
+//
+//   ⚠️ 이 리뷰는 **등급에 영향을 주지 않는다.** 등급은 regrade가 블로그·유튜브로만 정한다.
+//      가게가 리뷰를 만들어 넣어도 노출 순위가 안 올라간다 —
+//      "식당에게 돈을 받고 노출을 올려주지 않는다"(CLAUDE.md 초심 1)와 같은 선이다.
+app.get("/api/restaurants/:id/reviews", (req, res) => {
+  res.json({ reviews: getReviews(req.params.id), limits: REVIEW_LIMITS });
+});
+
+app.post("/api/restaurants/:id/reviews", (req, res) => {
+  const seed = SEED_RESTAURANTS.find((r) => r && String(r.id) === String(req.params.id));
+  if (!seed) return res.status(404).json({ error: "그런 id가 없습니다" });
+  // 같은 사람인지 가릴 표시. 정확할 필요는 없고 **하루 한도**에만 쓴다.
+  const who = String(req.headers["x-forwarded-for"] || req.ip || "anon").split(",")[0].trim();
+  const out = addReview({ ...req.body, id: req.params.id }, who);
+  if (out.error) return res.status(400).json({ error: out.error });
+  res.status(201).json({ review: out.review, summary: reviewSummary(req.params.id) });
+});
 
 // 식당 하나의 **전체** 정보: GET /api/restaurants/:id
 //   앱은 카드를 열 때 이걸 따로 받아 상세 화면을 채운다. 목록에서 뺀 칸들이 여기 다 있다.

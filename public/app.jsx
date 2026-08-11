@@ -4994,6 +4994,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           </React.Fragment>
         )}
 
+        <ReviewSection r={r} lang={lang} />
+
         {/* '블로그·유튜브 후기' 모음 섹션은 삭제(2026-07-22 사용자 결정) —
             유튜브 영상은 ▶ 섹션, 블로그 글은 ✎ 섹션이 각각 보여주므로 중복이었음 */}
       </div>
@@ -5022,6 +5024,192 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           그래야 스크롤 위치와 무관하게 화면 전체를 덮는다. */}
       {translateGuideOpen && <BlogTranslateGuideScreen lang={lang} onClose={() => setTranslateGuideOpen(false)} />}
     </div>
+  );
+}
+
+
+// ✍️ **손님 후기** (2026-08-11 신설. 사용자 요청 "리뷰 쓸수있게 리뷰창 만들기")
+//
+//   🧭 블로그 언급(✎ 섹션)과 **뚜렷이 갈라 놓는다.** 둘은 성격이 다르다:
+//     · 블로그 언급 — 우리가 모아 광고를 걸러낸 '남의 글'. 등급의 근거다.
+//     · 손님 후기   — 이 앱에서 직접 쓴 글. **등급에는 안 쓴다.**
+//   그래서 화면에도 "순위에 영향을 주지 않습니다"를 적어 둔다. 이 앱이 광고로 순위를
+//   팔지 않는다는 약속(초심 1)을 손님이 눈으로 확인할 수 있어야 한다.
+const REVIEW_UI = {
+  ko: { title: "손님 후기", none: "아직 후기가 없어요 — 첫 번째로 남겨 주세요",
+        write: "후기 쓰기", cancel: "취소", send: "올리기", sending: "올리는 중…",
+        rate: "별점", body: "무엇을 드셨고 어땠나요?", nick: "이름 (안 적어도 돼요)",
+        menu: "드신 메뉴 (안 적어도 돼요)", thanks: "고맙습니다! 올라갔어요",
+        notRanking: "후기는 순위·등급에 영향을 주지 않습니다", test: "시험용" },
+  en: { title: "Visitor reviews", none: "No reviews yet — be the first",
+        write: "Write a review", cancel: "Cancel", send: "Post", sending: "Posting…",
+        rate: "Rating", body: "What did you eat, and how was it?", nick: "Name (optional)",
+        menu: "Dish you had (optional)", thanks: "Thank you! Your review is up",
+        notRanking: "Reviews do not affect ranking or grade", test: "test" },
+  ja: { title: "お客さまの口コミ", none: "まだ口コミがありません — 最初の一人になってください",
+        write: "口コミを書く", cancel: "キャンセル", send: "投稿", sending: "投稿中…",
+        rate: "評価", body: "何を食べて、どうでしたか？", nick: "名前（任意）",
+        menu: "食べた料理（任意）", thanks: "ありがとうございます！投稿しました",
+        notRanking: "口コミは順位・等級に影響しません", test: "テスト" },
+  zh: { title: "食客点评", none: "还没有点评 — 来写第一条吧",
+        write: "写点评", cancel: "取消", send: "发布", sending: "发布中…",
+        rate: "评分", body: "你吃了什么？味道如何？", nick: "昵称（可不填）",
+        menu: "吃过的菜（可不填）", thanks: "谢谢！已发布",
+        notRanking: "点评不影响排名和等级", test: "测试" },
+  zhTW: { title: "食客評論", none: "還沒有評論 — 來寫第一則吧",
+        write: "寫評論", cancel: "取消", send: "發布", sending: "發布中…",
+        rate: "評分", body: "你吃了什麼？味道如何？", nick: "暱稱（可不填）",
+        menu: "吃過的菜（可不填）", thanks: "謝謝！已發布",
+        notRanking: "評論不影響排名和等級", test: "測試" },
+  vi: { title: "Đánh giá của khách", none: "Chưa có đánh giá — hãy là người đầu tiên",
+        write: "Viết đánh giá", cancel: "Huỷ", send: "Đăng", sending: "Đang đăng…",
+        rate: "Chấm điểm", body: "Bạn đã ăn gì, thấy thế nào?", nick: "Tên (không bắt buộc)",
+        menu: "Món đã ăn (không bắt buộc)", thanks: "Cảm ơn bạn! Đã đăng",
+        notRanking: "Đánh giá không ảnh hưởng đến xếp hạng", test: "thử" },
+};
+// 없는 언어는 영어로 — 앱의 다른 표와 같은 방식이다(화면이 깨지지 않는다).
+const reviewUi = (lang) => REVIEW_UI[lang] || REVIEW_UI.en;
+
+function Stars({ value, size = 14, onPick }) {
+  return (
+    <span style={{ display: "inline-flex", gap: 2 }}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span
+          key={n}
+          onClick={onPick ? () => onPick(n) : undefined}
+          role={onPick ? "button" : undefined}
+          aria-label={onPick ? `${n}` : undefined}
+          style={{
+            fontSize: size, lineHeight: 1, cursor: onPick ? "pointer" : "default",
+            color: n <= value ? "#FFB300" : "rgba(255,255,255,0.22)",
+            // 손가락으로 누르는 별은 넉넉한 여백이 있어야 잘못 눌리지 않는다
+            padding: onPick ? "4px 3px" : 0,
+          }}
+        >★</span>
+      ))}
+    </span>
+  );
+}
+
+function ReviewSection({ r, lang }) {
+  const u = reviewUi(lang);
+  const [list, setList] = useState(r.reviews || []);
+  const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState(0);
+  const [body, setBody] = useState("");
+  const [nick, setNick] = useState("");
+  const [menu, setMenu] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const [done, setDone] = useState(false);
+
+  const avg = list.length
+    ? Math.round((list.reduce((a, x) => a + (x.rating || 0), 0) / list.length) * 10) / 10
+    : null;
+
+  async function submit() {
+    setErr(null);
+    if (rating < 1) { setErr(u.rate); return; }
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/restaurants/${r.id}/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rating, body, nickname: nick, menu, lang }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setErr(data.error || "…"); setBusy(false); return; }
+      setList([data.review, ...list]);
+      setOpen(false); setDone(true);
+      setRating(0); setBody(""); setMenu("");
+    } catch (e) {
+      setErr(String(e.message || e));
+    }
+    setBusy(false);
+  }
+
+  const box = { borderRadius: 14, border: `1px solid ${COLORS.border}`, background: COLORS.soft };
+  const input = {
+    width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 12,
+    border: `1px solid ${COLORS.border}`, background: "rgba(255,255,255,0.04)",
+    color: COLORS.ink, fontSize: 13, fontFamily: "'Noto Sans KR', sans-serif", outline: "none",
+  };
+
+  return (
+    <React.Fragment>
+      <SectionGap />
+      <div className="flex items-center" style={{ gap: 8, marginBottom: 4 }}>
+        <span style={{ fontSize: 13 }}>✍️</span>
+        <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{u.title}</span>
+        {avg != null && (
+          <span className="flex items-center" style={{ gap: 5, marginLeft: 2 }}>
+            <Stars value={Math.round(avg)} size={12} />
+            <span style={{ fontSize: 11.5, color: COLORS.dim, fontFamily: "'Noto Sans KR', sans-serif" }}>{avg} · {list.length}</span>
+          </span>
+        )}
+      </div>
+      {/* 🧭 이 한 줄이 이 섹션의 핵심 약속이다 — 후기로 순위를 사지 못한다 */}
+      <div style={{ fontSize: 10.5, color: COLORS.dim, marginBottom: 10, fontFamily: "'Noto Sans KR', sans-serif" }}>{u.notRanking}</div>
+
+      {done && (
+        <div style={{ ...box, padding: "9px 12px", marginBottom: 9, fontSize: 12, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
+          ✅ {u.thanks}
+        </div>
+      )}
+
+      {!open && (
+        <button
+          onClick={() => { setOpen(true); setDone(false); }}
+          className="flex items-center justify-center w-full"
+          style={{ ...box, gap: 6, padding: "11px 0", marginBottom: list.length ? 10 : 0, cursor: "pointer" }}
+        >
+          <span style={{ fontSize: 12.5 }}>✍️</span>
+          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{u.write}</span>
+        </button>
+      )}
+
+      {open && (
+        <div style={{ ...box, padding: 12, marginBottom: 10 }}>
+          <div className="flex items-center" style={{ gap: 8, marginBottom: 8 }}>
+            <span style={{ fontSize: 11.5, color: COLORS.dim, fontFamily: "'Noto Sans KR', sans-serif" }}>{u.rate}</span>
+            <Stars value={rating} size={20} onPick={setRating} />
+          </div>
+          <textarea
+            value={body} onChange={(e) => setBody(e.target.value)}
+            placeholder={u.body} rows={3} maxLength={600}
+            style={{ ...input, resize: "vertical", marginBottom: 8 }}
+          />
+          <input value={menu} onChange={(e) => setMenu(e.target.value)} placeholder={u.menu} maxLength={40} style={{ ...input, marginBottom: 8 }} />
+          <input value={nick} onChange={(e) => setNick(e.target.value)} placeholder={u.nick} maxLength={24} style={{ ...input, marginBottom: 10 }} />
+          {err && <div style={{ fontSize: 11.5, color: COLORS.pink, marginBottom: 8, fontFamily: "'Noto Sans KR', sans-serif" }}>⚠️ {err}</div>}
+          <div className="flex" style={{ gap: 8 }}>
+            <button onClick={() => { setOpen(false); setErr(null); }} style={{ ...input, width: "auto", flex: 1, cursor: "pointer", fontWeight: 700, color: COLORS.dim }}>{u.cancel}</button>
+            <button onClick={submit} disabled={busy} style={{ ...input, width: "auto", flex: 2, cursor: "pointer", fontWeight: 800, background: COLORS.pink, borderColor: COLORS.pink, color: "#fff" }}>
+              {busy ? u.sending : u.send}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {list.length === 0 && !open && (
+        <div style={{ fontSize: 11.5, color: COLORS.dim, marginTop: 10, fontFamily: "'Noto Sans KR', sans-serif" }}>{u.none}</div>
+      )}
+
+      <div className="flex flex-col" style={{ gap: 8 }}>
+        {list.map((v) => (
+          <div key={v.rid} style={{ ...box, padding: "10px 12px" }}>
+            <div className="flex items-center" style={{ gap: 7, marginBottom: 5 }}>
+              <Stars value={v.rating} size={11} />
+              <span style={{ fontSize: 11.5, color: COLORS.ink, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{v.nickname || "—"}</span>
+              <span style={{ fontSize: 10.5, color: COLORS.dim, fontFamily: "'Noto Sans KR', sans-serif" }}>{String(v.at).slice(0, 10)}</span>
+              {v.test && <span style={{ fontSize: 9.5, color: COLORS.dim, border: `1px solid ${COLORS.border}`, borderRadius: 6, padding: "1px 5px" }}>{u.test}</span>}
+            </div>
+            {v.menu && <div style={{ fontSize: 11, color: COLORS.pink, marginBottom: 3, fontFamily: "'Noto Sans KR', sans-serif" }}>🍽 {v.menu}</div>}
+            <div style={{ fontSize: 12.5, color: COLORS.ink, lineHeight: 1.55, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "pre-wrap" }}>{v.body}</div>
+          </div>
+        ))}
+      </div>
+    </React.Fragment>
   );
 }
 
