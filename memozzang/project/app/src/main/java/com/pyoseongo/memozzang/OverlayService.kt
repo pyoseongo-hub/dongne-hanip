@@ -990,9 +990,14 @@ class OverlayService : Service() {
             text = Lang.s(this@OverlayService, "new_memo")
             textSize = 17f
             setOnClickListener {
+                // 새 메모는 ➕ 단추 바로 위에 생긴다 (2026-08-11 사용자: "새 메모를
+                // 버튼 옆에 생성"). 화면 위쪽에 만들면 방금 누른 자리와 멀어서
+                // 어디 생겼는지 눈으로 찾아야 했다.
+                val sw = resources.displayMetrics.widthPixels
+                val sh = resources.displayMetrics.heightPixels
                 val m = Memo(
                     Lang.s(this@OverlayService, "new_memo_text"),
-                    dp(40), dp(300)
+                    clampMemoX(sw / 2 - dp(70), sw), (sh - dp(230)).coerceAtLeast(0)
                 )
                 memos.add(m); attachMemoView(m); editMemo(m)
             }
@@ -1229,6 +1234,290 @@ class OverlayService : Service() {
         }
         card.addView(HorizontalScrollView(this).apply { addView(presetRow) })
 
+        // ---- 폰트 선택 줄 ----
+        val fontLabel = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "font")
+            textSize = 16f
+            setPadding(0, dp(14), 0, dp(4))
+        }
+        section()
+        card.addView(fontLabel)
+
+        val fontRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val fontButtons = mutableListOf<TextView>()
+
+        fun refreshFontSelection(selectedKey: String) {
+            fontButtons.forEach { btn ->
+                val key = btn.tag as String
+                btn.setBackgroundColor(
+                    if (key == selectedKey) Color.parseColor("#FFD54F")
+                    else Color.parseColor("#2A2E36")
+                )
+                btn.setTextColor(
+                    if (key == selectedKey) Color.parseColor("#111111")
+                    else Color.parseColor("#CCCCCC")
+                )
+            }
+        }
+
+        fontOptions.forEach { face ->
+            val key = face.key
+            val btn = TextView(this).apply {
+                // "Aa" 만 있으면 뭐가 뭔지 모른다. 이름을 같이 보여 준다.
+                // 한국어가 아닐 때는 글꼴의 원래 이름을 보여 준다 — 번역할 수 없는 고유명사다.
+                text = "Aa " + if (Lang.get(this@OverlayService) == Lang.KO) face.label
+                               else (face.google ?: face.label)
+                textSize = 18f
+                tag = key
+                typeface = resolveTypeface(key)   // 없는 글꼴이면 대체품이 그대로 보인다
+                setPadding(dp(18), dp(10), dp(18), dp(10))
+                setOnClickListener {
+                    // 🔒 플러스 글꼴. 지금은 Plus.OPEN_TO_ALL 이라 늘 통과한다.
+                    if (face.plus && !Plus.can(this@OverlayService, Plus.Feature.FONTS)) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+                    m.font = key
+                    m.view?.typeface = resolveTypeface(key)
+                    refreshFontSelection(key)
+                    repaintPresets?.invoke()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) }
+            fontRow.addView(btn, lp)
+            fontButtons.add(btn)
+        }
+        refreshFontSelection(m.font)
+        card.addView(HorizontalScrollView(this).apply { addView(fontRow) })
+
+        // ---- 글자 색 ----
+        // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
+        // 색을 못 고르면 흰 배경 앱 위에서 노란 글씨가 사라진다.
+        section()
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "text_color")
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(4))
+        })
+
+        val colorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val colorButtons = mutableListOf<TextView>()
+
+        fun refreshColorSelection(selected: Int) {
+            colorButtons.forEach { btn ->
+                val c = btn.tag as Int
+                btn.background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(c)
+                    // 고른 색은 테를 굵게 해서 티가 나게 한다
+                    setStroke(dp(if (c == selected) 4 else 1), Color.parseColor("#EEEEEE"))
+                }
+            }
+        }
+
+        // 슬라이더로 색을 맞추면 슬라이더가 다시 자기 자신을 부르게 된다. 그걸 막는 빗장.
+        var syncingColor = false
+        // 아래에서 만들 색·밝기 슬라이더. 견본을 눌렀을 때 같이 움직여야 한다.
+        var hueBar: SeekBar? = null
+        var lightBar: SeekBar? = null
+        var paintLightTrack: (() -> Unit)? = null
+
+        fun setColor(c: Int, moveBars: Boolean) {
+            m.textColor = c
+            refreshMemoView(m)              // 화면의 진짜 메모로 바로 미리보기
+            refreshColorSelection(c)
+            repaintPresets?.invoke()
+            if (moveBars && hueBar != null && lightBar != null) {
+                syncingColor = true
+                val (h, l) = hueLightOf(c)
+                hueBar?.progress = h
+                lightBar?.progress = l
+                paintLightTrack?.invoke()
+                syncingColor = false
+            }
+        }
+
+        textColors.forEach { c ->
+            val btn = TextView(this).apply {
+                tag = c
+                setOnClickListener { setColor(c, moveBars = true) }
+            }
+            val lp = LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(10) }
+            colorRow.addView(btn, lp)
+            colorButtons.add(btn)
+        }
+        refreshColorSelection(m.textColor)
+        card.addView(HorizontalScrollView(this).apply { addView(colorRow) })
+
+        // ---- 색 직접 맞추기 — 무지개 띠 + 밝기 ----
+        // 견본 7개로는 결국 "내 배경에 맞는 색이 없다"가 된다.
+        // 배경이 무엇일지 모르는 앱이라 색은 사용자가 끝까지 맞출 수 있어야 한다.
+        // R·G·B 세 줄은 숫자를 아는 사람의 도구였다 — 2026-08-10 사용자가 '나' 안
+        // (무지개에서 색을 고르고, 밝기로 어둡게/밝게)으로 바꾸라 했다.
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "custom_color")
+            textSize = 14f
+            setPadding(0, dp(14), 0, dp(2))
+        })
+
+        // 띠 그림: 무지개(색상 0~360)와, 검정→고른 색→하양(밝기 0~100)
+        fun trackDrawable(colors: IntArray) = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT, colors
+        ).apply { cornerRadius = dp(8).toFloat() }
+
+        val rainbow = IntArray(13) { Color.HSVToColor(floatArrayOf(it * 30f, 1f, 1f)) }
+
+        // 테두리·크기·배경 조절도 색·밝기처럼 **두꺼운 띠**로 (2026-08-11 사용자:
+        // "글자 크기 밝기 색상처럼 바 형태로"). 가는 줄은 눈에도 손에도 안 잡힌다.
+        fun thickTrack(bar: SeekBar) {
+            bar.progressDrawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+            bar.background = trackDrawable(
+                intArrayOf(Color.parseColor("#2A2E36"), Color.parseColor("#FFD54F"))
+            )
+        }
+        fun thickParams() = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(30)
+        ).apply { marginEnd = dp(SCROLL_STRIP); topMargin = dp(6) }
+
+        fun colorSlider(label: String, maxValue: Int, startValue: Int): SeekBar {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(6), 0, 0)
+            }
+            row.addView(TextView(this).apply {
+                text = label
+                textSize = 14f
+                setTextColor(Color.parseColor("#CCCCCC"))
+                width = dp(46)
+            })
+            val bar = SeekBar(this).apply {
+                keepDragInScroll()
+                max = maxValue
+                progress = startValue
+                // 띠 자체가 눈금이다 — 채워지는 줄은 지우고 손잡이만 남긴다
+                progressDrawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+            }
+            row.addView(
+                bar,
+                LinearLayout.LayoutParams(0, dp(30), 1f)
+                    .apply { marginEnd = dp(SCROLL_STRIP) }
+            )
+            card.addView(row)
+            return bar
+        }
+
+        val (startHue, startLight) = hueLightOf(m.textColor)
+        val hBar = colorSlider(Lang.s(this, "hue"), 360, startHue)
+        val lBar = colorSlider(Lang.s(this, "brightness"), 100, startLight)
+        hBar.background = trackDrawable(rainbow)
+        hueBar = hBar
+        lightBar = lBar
+        paintLightTrack = {
+            // 밝기 띠는 '지금 고른 색'을 가운데 둔다 — 무지개를 움직이면 같이 물든다
+            val mid = Color.HSVToColor(floatArrayOf(hBar.progress.toFloat(), 1f, 1f))
+            lBar.background = trackDrawable(intArrayOf(Color.BLACK, mid, Color.WHITE))
+        }
+        paintLightTrack?.invoke()
+
+        val onCustomColor = object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                if (syncingColor) return
+                if (s === hBar) paintLightTrack?.invoke()
+                setColor(
+                    hueLightColor(hBar.progress, lBar.progress),
+                    moveBars = false    // 자기 자신을 다시 움직이지 않게
+                )
+            }
+
+            override fun onStartTrackingTouch(s: SeekBar?) {}
+            override fun onStopTrackingTouch(s: SeekBar?) {}
+        }
+        hBar.setOnSeekBarChangeListener(onCustomColor)
+        lBar.setOnSeekBarChangeListener(onCustomColor)
+
+        // ---- 글자 테두리 (가독성) ----
+        val outlineLabel = TextView(this).apply {
+            text = "${Lang.s(this@OverlayService, "outline")}: ${m.outline}"
+            textSize = 16f
+            setPadding(0, dp(16), 0, 0)
+        }
+        val outlineBar = SeekBar(this).apply {
+            keepDragInScroll()
+            max = 14
+            progress = m.outline
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    outlineLabel.text = "${Lang.s(this@OverlayService, "outline")}: $v"
+                    m.outline = v
+                    refreshMemoView(m)
+                    repaintPresets?.invoke()
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+        thickTrack(outlineBar)
+        card.addView(outlineLabel); card.addView(outlineBar, thickParams())
+
+        // ---- 글자 크기 ----
+        val sizeLabel = TextView(this).apply {
+            text = "${Lang.s(this@OverlayService, "text_size")}: ${m.textSize.toInt()}"
+            textSize = 16f
+            setPadding(0, dp(16), 0, 0)
+        }
+        val sizeBar = SeekBar(this).apply {
+            keepDragInScroll()
+            max = SIZE_MAX - SIZE_MIN
+            progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    val newSize = (v + SIZE_MIN).toFloat()
+                    sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
+                    m.textSize = newSize
+                    m.view?.textSize = newSize
+                    repaintPresets?.invoke()
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+
+        // ---- 배경 진하기 ----
+        val alphaLabel = TextView(this).apply {
+            text = "${Lang.s(this@OverlayService, "bg_alpha")}: ${m.bgAlpha}"
+            textSize = 16f
+            setPadding(0, dp(14), 0, 0)
+        }
+        val alphaBar = SeekBar(this).apply {
+            keepDragInScroll()
+            max = 200; progress = m.bgAlpha
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    alphaLabel.text = "${Lang.s(this@OverlayService, "bg_alpha")}: $v"
+                    m.bgAlpha = v
+                    m.view?.background = memoBg(v)
+                    repaintPresets?.invoke()
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+
+        section()
+        thickTrack(sizeBar); thickTrack(alphaBar)
+        card.addView(sizeLabel); card.addView(sizeBar, thickParams())
+        card.addView(alphaLabel); card.addView(alphaBar, thickParams())
+
+        // 확인·알람 카드는 녹음 바로 위에 둔다 (2026-08-11 사용자: "알람 확인 위치를 녹음 위로")
         // ---- ✅ 확인 받기 (가스불·문단속) ----
         // 사용자가 잡아 준 정체에서 나온 것: "가스불 켰는지 에어컨 껐는지".
         // 이건 '알려 줄 일'이 아니라 **'확인해 준 일'** 이다.
@@ -1606,275 +1895,6 @@ class OverlayService : Service() {
         card.addView(blinkBeforeScroll)
         card.addView(alarmHint)
         paintAlarm()
-
-        // ---- 폰트 선택 줄 ----
-        val fontLabel = TextView(this).apply {
-            text = Lang.s(this@OverlayService, "font")
-            textSize = 16f
-            setPadding(0, dp(14), 0, dp(4))
-        }
-        section()
-        card.addView(fontLabel)
-
-        val fontRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val fontButtons = mutableListOf<TextView>()
-
-        fun refreshFontSelection(selectedKey: String) {
-            fontButtons.forEach { btn ->
-                val key = btn.tag as String
-                btn.setBackgroundColor(
-                    if (key == selectedKey) Color.parseColor("#FFD54F")
-                    else Color.parseColor("#2A2E36")
-                )
-                btn.setTextColor(
-                    if (key == selectedKey) Color.parseColor("#111111")
-                    else Color.parseColor("#CCCCCC")
-                )
-            }
-        }
-
-        fontOptions.forEach { face ->
-            val key = face.key
-            val btn = TextView(this).apply {
-                // "Aa" 만 있으면 뭐가 뭔지 모른다. 이름을 같이 보여 준다.
-                // 한국어가 아닐 때는 글꼴의 원래 이름을 보여 준다 — 번역할 수 없는 고유명사다.
-                text = "Aa " + if (Lang.get(this@OverlayService) == Lang.KO) face.label
-                               else (face.google ?: face.label)
-                textSize = 18f
-                tag = key
-                typeface = resolveTypeface(key)   // 없는 글꼴이면 대체품이 그대로 보인다
-                setPadding(dp(18), dp(10), dp(18), dp(10))
-                setOnClickListener {
-                    // 🔒 플러스 글꼴. 지금은 Plus.OPEN_TO_ALL 이라 늘 통과한다.
-                    if (face.plus && !Plus.can(this@OverlayService, Plus.Feature.FONTS)) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@setOnClickListener
-                    }
-                    m.font = key
-                    m.view?.typeface = resolveTypeface(key)
-                    refreshFontSelection(key)
-                    repaintPresets?.invoke()
-                }
-            }
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) }
-            fontRow.addView(btn, lp)
-            fontButtons.add(btn)
-        }
-        refreshFontSelection(m.font)
-        card.addView(HorizontalScrollView(this).apply { addView(fontRow) })
-
-        // ---- 글자 색 ----
-        // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
-        // 색을 못 고르면 흰 배경 앱 위에서 노란 글씨가 사라진다.
-        section()
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "text_color")
-            textSize = 16f
-            setPadding(0, dp(16), 0, dp(4))
-        })
-
-        val colorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val colorButtons = mutableListOf<TextView>()
-
-        fun refreshColorSelection(selected: Int) {
-            colorButtons.forEach { btn ->
-                val c = btn.tag as Int
-                btn.background = GradientDrawable().apply {
-                    shape = GradientDrawable.OVAL
-                    setColor(c)
-                    // 고른 색은 테를 굵게 해서 티가 나게 한다
-                    setStroke(dp(if (c == selected) 4 else 1), Color.parseColor("#EEEEEE"))
-                }
-            }
-        }
-
-        // 슬라이더로 색을 맞추면 슬라이더가 다시 자기 자신을 부르게 된다. 그걸 막는 빗장.
-        var syncingColor = false
-        // 아래에서 만들 색·밝기 슬라이더. 견본을 눌렀을 때 같이 움직여야 한다.
-        var hueBar: SeekBar? = null
-        var lightBar: SeekBar? = null
-        var paintLightTrack: (() -> Unit)? = null
-
-        fun setColor(c: Int, moveBars: Boolean) {
-            m.textColor = c
-            refreshMemoView(m)              // 화면의 진짜 메모로 바로 미리보기
-            refreshColorSelection(c)
-            repaintPresets?.invoke()
-            if (moveBars && hueBar != null && lightBar != null) {
-                syncingColor = true
-                val (h, l) = hueLightOf(c)
-                hueBar?.progress = h
-                lightBar?.progress = l
-                paintLightTrack?.invoke()
-                syncingColor = false
-            }
-        }
-
-        textColors.forEach { c ->
-            val btn = TextView(this).apply {
-                tag = c
-                setOnClickListener { setColor(c, moveBars = true) }
-            }
-            val lp = LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(10) }
-            colorRow.addView(btn, lp)
-            colorButtons.add(btn)
-        }
-        refreshColorSelection(m.textColor)
-        card.addView(HorizontalScrollView(this).apply { addView(colorRow) })
-
-        // ---- 색 직접 맞추기 — 무지개 띠 + 밝기 ----
-        // 견본 7개로는 결국 "내 배경에 맞는 색이 없다"가 된다.
-        // 배경이 무엇일지 모르는 앱이라 색은 사용자가 끝까지 맞출 수 있어야 한다.
-        // R·G·B 세 줄은 숫자를 아는 사람의 도구였다 — 2026-08-10 사용자가 '나' 안
-        // (무지개에서 색을 고르고, 밝기로 어둡게/밝게)으로 바꾸라 했다.
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "custom_color")
-            textSize = 14f
-            setPadding(0, dp(14), 0, dp(2))
-        })
-
-        // 띠 그림: 무지개(색상 0~360)와, 검정→고른 색→하양(밝기 0~100)
-        fun trackDrawable(colors: IntArray) = GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT, colors
-        ).apply { cornerRadius = dp(8).toFloat() }
-
-        val rainbow = IntArray(13) { Color.HSVToColor(floatArrayOf(it * 30f, 1f, 1f)) }
-
-        fun colorSlider(label: String, maxValue: Int, startValue: Int): SeekBar {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, dp(6), 0, 0)
-            }
-            row.addView(TextView(this).apply {
-                text = label
-                textSize = 14f
-                setTextColor(Color.parseColor("#CCCCCC"))
-                width = dp(46)
-            })
-            val bar = SeekBar(this).apply {
-                keepDragInScroll()
-                max = maxValue
-                progress = startValue
-                // 띠 자체가 눈금이다 — 채워지는 줄은 지우고 손잡이만 남긴다
-                progressDrawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
-            }
-            row.addView(
-                bar,
-                LinearLayout.LayoutParams(0, dp(30), 1f)
-                    .apply { marginEnd = dp(SCROLL_STRIP) }
-            )
-            card.addView(row)
-            return bar
-        }
-
-        val (startHue, startLight) = hueLightOf(m.textColor)
-        val hBar = colorSlider(Lang.s(this, "hue"), 360, startHue)
-        val lBar = colorSlider(Lang.s(this, "brightness"), 100, startLight)
-        hBar.background = trackDrawable(rainbow)
-        hueBar = hBar
-        lightBar = lBar
-        paintLightTrack = {
-            // 밝기 띠는 '지금 고른 색'을 가운데 둔다 — 무지개를 움직이면 같이 물든다
-            val mid = Color.HSVToColor(floatArrayOf(hBar.progress.toFloat(), 1f, 1f))
-            lBar.background = trackDrawable(intArrayOf(Color.BLACK, mid, Color.WHITE))
-        }
-        paintLightTrack?.invoke()
-
-        val onCustomColor = object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                if (syncingColor) return
-                if (s === hBar) paintLightTrack?.invoke()
-                setColor(
-                    hueLightColor(hBar.progress, lBar.progress),
-                    moveBars = false    // 자기 자신을 다시 움직이지 않게
-                )
-            }
-
-            override fun onStartTrackingTouch(s: SeekBar?) {}
-            override fun onStopTrackingTouch(s: SeekBar?) {}
-        }
-        hBar.setOnSeekBarChangeListener(onCustomColor)
-        lBar.setOnSeekBarChangeListener(onCustomColor)
-
-        // ---- 글자 테두리 (가독성) ----
-        val outlineLabel = TextView(this).apply {
-            text = "${Lang.s(this@OverlayService, "outline")}: ${m.outline}"
-            textSize = 16f
-            setPadding(0, dp(16), 0, 0)
-        }
-        val outlineBar = SeekBar(this).apply {
-            keepDragInScroll()
-            max = 14
-            progress = m.outline
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                    outlineLabel.text = "${Lang.s(this@OverlayService, "outline")}: $v"
-                    m.outline = v
-                    refreshMemoView(m)
-                    repaintPresets?.invoke()
-                }
-
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        }
-        card.addView(outlineLabel); card.addView(outlineBar, sliderParams())
-
-        // ---- 글자 크기 ----
-        val sizeLabel = TextView(this).apply {
-            text = "${Lang.s(this@OverlayService, "text_size")}: ${m.textSize.toInt()}"
-            textSize = 16f
-            setPadding(0, dp(16), 0, 0)
-        }
-        val sizeBar = SeekBar(this).apply {
-            keepDragInScroll()
-            max = SIZE_MAX - SIZE_MIN
-            progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                    val newSize = (v + SIZE_MIN).toFloat()
-                    sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
-                    m.textSize = newSize
-                    m.view?.textSize = newSize
-                    repaintPresets?.invoke()
-                }
-
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        }
-
-        // ---- 배경 진하기 ----
-        val alphaLabel = TextView(this).apply {
-            text = "${Lang.s(this@OverlayService, "bg_alpha")}: ${m.bgAlpha}"
-            textSize = 16f
-            setPadding(0, dp(14), 0, 0)
-        }
-        val alphaBar = SeekBar(this).apply {
-            keepDragInScroll()
-            max = 200; progress = m.bgAlpha
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                    alphaLabel.text = "${Lang.s(this@OverlayService, "bg_alpha")}: $v"
-                    m.bgAlpha = v
-                    m.view?.background = memoBg(v)
-                    repaintPresets?.invoke()
-                }
-
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        }
-
-        section()
-        card.addView(sizeLabel); card.addView(sizeBar, sliderParams())
-        card.addView(alphaLabel); card.addView(alphaBar, sliderParams())
 
         // ---- 음성 메모 ----
         // 녹음은 폰의 녹음 앱이 한다. 우리는 결과 파일만 받는다 ([VoiceMemo] 참고).

@@ -255,10 +255,13 @@ function 시나리오8_소스에서_규칙_확인() {
   const bars = lines.filter(l => l.includes('SeekBar(this).apply {')).length;
   const guards = lines.filter(l => l.includes('keepDragInScroll()')).length - 1;  // 정의 줄 제외
   check(`슬라이더 ${bars}개 모두 keepDragInScroll`, bars > 0 && bars === guards, `가드 ${guards}개`);
-  // sliderParams() 를 '정의'하는 줄들은 세면 안 된다 — 쓰는 곳만 센다
+  // sliderParams()/thickParams() 를 '정의'하는 줄들은 세면 안 된다 — 쓰는 곳만 센다
+  // (thickParams 는 2026-08-11 "바 형태로" 개편 때 생긴 두꺼운 띠용)
   const defAt = lines.findIndex(l => l.includes('private fun sliderParams'));
+  const defAt2 = lines.findIndex(l => l.includes('fun thickParams'));
   const 쓰는곳 = lines.filter((l, i) => (i < defAt || i > defAt + 5) &&
-    /sliderParams\(\)|marginEnd = dp\(SCROLL_STRIP\)/.test(l));
+    (defAt2 < 0 || i < defAt2 || i > defAt2 + 2) &&
+    /sliderParams\(\)|thickParams\(\)|marginEnd = dp\(SCROLL_STRIP\)/.test(l));
   const strips = 쓰는곳.length;
   check(`슬라이더 ${bars}개 모두 오른쪽 띠를 비운다`, bars === strips, `띠 ${strips}개`);
 
