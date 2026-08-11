@@ -19,6 +19,8 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
 import android.graphics.drawable.InsetDrawable
 import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -1117,6 +1119,7 @@ class OverlayService : Service() {
         val origConfirmedAt = m.confirmedAt
         val origConfirmBlink = m.confirmBlink
         val origBlinkBefore = m.blinkBefore
+        val origSoundUri = m.soundUri
         // 어제 고른 '내일'은 오늘이 됐다 - 표시를 정리해야 단추가 사실을 말한다
         if (m.alarmTomorrow && !m.wantsTomorrow()) m.alarmTomorrow = false
         val origAlarmTomorrow = m.alarmTomorrow
@@ -1364,6 +1367,28 @@ class OverlayService : Service() {
             }
         }
 
+        // 🔔 알림음 단추 — 소리 알람일 때만 보인다 (2026-08-11 사용자: "무료.
+        //    소리는 선택할 수 있게"). 폰의 소리 목록에서 고른다 — 무료 기능이다.
+        val soundBtn = TextView(this).apply {
+            textSize = 15f
+            setTextColor(Color.parseColor("#CCCCCC"))
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor("#2A2E36"))
+            }
+        }
+
+        fun paintSound() {
+            val name = if (m.soundUri.isEmpty()) Lang.s(this@OverlayService, "sound_default")
+            else runCatching {
+                RingtoneManager.getRingtone(this@OverlayService, Uri.parse(m.soundUri))
+                    ?.getTitle(this@OverlayService)
+            }.getOrNull() ?: Lang.s(this@OverlayService, "sound_default")
+            soundBtn.text = "🔔 $name"
+        }
+        soundBtn.setOnClickListener { pickAlarmSound(m) { paintSound() } }
+
         // ⏰ 알람 예고 깜박임 줄 — 울리기 전에 미리 깜박여 알린다 (사용자 2026-08-10)
         val blinkBeforeLabel = TextView(this).apply {
             text = Lang.s(this@OverlayService, "blink_before")
@@ -1429,6 +1454,10 @@ class OverlayService : Service() {
             // '그때 띄우기'는 성격상 한 번뿐이다. 반복을 물으면 헷갈리기만 한다.
             repeatBtn.visibility =
                 if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
+            // 알림음도 소리 알람에만 뜻이 있다
+            soundBtn.visibility =
+                if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
+            paintSound()
             // 오늘/내일은 '한 번' 울리는 알람에만 뜻이 있다 — 매일 울리는 것엔 숨긴다
             dayBtn.visibility = when {
                 m.alarmMode == Memo.ALARM_SHOW -> View.VISIBLE
@@ -1503,6 +1532,10 @@ class OverlayService : Service() {
             paintDay()
         }
         card.addView(alarmDetail)
+        card.addView(soundBtn, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
         card.addView(blinkBeforeLabel)
         card.addView(blinkBeforeScroll)
         card.addView(alarmHint)
@@ -1950,6 +1983,7 @@ class OverlayService : Service() {
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
                 m.confirmMode = origConfirmMode; m.confirmedAt = origConfirmedAt
                 m.confirmBlink = origConfirmBlink; m.blinkBefore = origBlinkBefore
+                m.soundUri = origSoundUri
                 m.alarmTomorrow = origAlarmTomorrow
                 refreshMemoView(m)
                 refreshVisibility()
@@ -2208,14 +2242,67 @@ class OverlayService : Service() {
         rebuildPassViews()   // 활성화 모드면 방금 나타난 메모의 창을 띄운다
     }
 
+    /**
+     * 🔔 알림음 고르기 (2026-08-11 사용자: "무료. 소리는 선택할 수 있게").
+     *
+     * 폰의 알림음·알람음 목록을 우리 대화상자로 보여 준다. 시스템 고르기 화면
+     * (RINGTONE_PICKER)은 액티비티 결과가 필요해서 서비스에서 못 받는다 —
+     * 녹음(VoiceAttachActivity)처럼 중간 화면을 만드는 대신, 목록은 직접 읽어
+     * 그 자리에서 띄운다. 항목을 누르면 **바로 들려 준다** — 이름만 보고는 모른다.
+     */
+    private fun pickAlarmSound(m: Memo, onPicked: () -> Unit) {
+        val rm = RingtoneManager(this).apply {
+            setType(RingtoneManager.TYPE_NOTIFICATION or RingtoneManager.TYPE_ALARM)
+        }
+        val names = mutableListOf(Lang.s(this, "sound_default"))
+        val uris = mutableListOf("")
+        runCatching {
+            val c = rm.cursor
+            while (c.moveToNext()) {
+                names.add(c.getString(RingtoneManager.TITLE_COLUMN_INDEX))
+                uris.add(rm.getRingtoneUri(c.position).toString())
+            }
+        }
+        var preview: android.media.Ringtone? = null
+        fun stopPreview() { runCatching { preview?.stop() }; preview = null }
+        val dlg = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+            .setTitle(Lang.s(this, "sound_pick"))
+            .setSingleChoiceItems(
+                names.toTypedArray(), uris.indexOf(m.soundUri).coerceAtLeast(0)
+            ) { _, which ->
+                m.soundUri = uris[which]
+                stopPreview()
+                if (uris[which].isNotEmpty()) runCatching {
+                    preview = RingtoneManager.getRingtone(this, Uri.parse(uris[which]))
+                    preview?.play()
+                }
+            }
+            .setPositiveButton(Lang.s(this, "save"), null)
+            .create()
+        // 저장이든 바깥 탭이든, 닫히면 소리를 멈추고 단추 글씨를 새로 그린다
+        dlg.setOnDismissListener { stopPreview(); onPicked() }
+        dlg.window?.setType(overlayType())
+        dlg.show()
+    }
+
     /** 소리 나는 알림. 잠깐 떴다 사라지므로 상시 알림 하나 원칙과 부딪히지 않는다. */
     private fun ringAlarm(m: Memo) {
-        val chId = "memo_alarm"
+        // ⚠️ 안드로이드 8+는 소리가 **채널에 묶인다** — 만든 뒤에는 못 바꾼다.
+        //    그래서 고른 소리마다 채널을 하나씩 쓴다. 기본음은 예전 채널 그대로라
+        //    이미 깔린 폰에서도 동작이 안 변한다.
+        val uriStr = m.soundUri
+        val chId = if (uriStr.isEmpty()) "memo_alarm"
+                   else "memo_alarm_" + Integer.toHexString(uriStr.hashCode())
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
             NotificationChannel(
                 chId, Lang.s(this, "alarm_channel"), NotificationManager.IMPORTANCE_HIGH
-            ).apply { description = Lang.s(this@OverlayService, "alarm_channel_desc") }
+            ).apply {
+                description = Lang.s(this@OverlayService, "alarm_channel_desc")
+                if (uriStr.isNotEmpty()) runCatching {
+                    setSound(Uri.parse(uriStr), Notification.AUDIO_ATTRIBUTES_DEFAULT)
+                }
+            }
         )
         val body = m.text.trim().ifEmpty { Lang.s(this, "no_memo") }
         val open = PendingIntent.getActivity(

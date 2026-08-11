@@ -37,7 +37,7 @@ function memo(over = {}) {
         alarmMode: ALARM_OFF, alarmHour: 8, alarmMinute: 0,
         alarmDaily: true, alarmShown: false,
         confirmMode: CONFIRM_OFF, confirmedAt: 0, driftStep: 0, confirmBlink: true,
-        blinkBefore: 0, alarmTomorrow: false, alarmTomorrowAt: 0,
+        blinkBefore: 0, alarmTomorrow: false, alarmTomorrowAt: 0, soundUri: "",
         ...over,
     };
 }
@@ -109,7 +109,7 @@ function saveLoad(m) {
         o.alarmMode = m.alarmMode; o.alarmHour = m.alarmHour; o.alarmMinute = m.alarmMinute;
         o.alarmDaily = m.alarmDaily; o.alarmShown = m.alarmShown;
         o.blinkBefore = m.blinkBefore; o.alarmTomorrow = m.alarmTomorrow;
-        o.alarmTomorrowAt = m.alarmTomorrowAt;
+        o.alarmTomorrowAt = m.alarmTomorrowAt; o.soundUri = m.soundUri;
     }
     if (m.confirmMode !== CONFIRM_OFF) {
         o.confirmMode = m.confirmMode; o.confirmedAt = m.confirmedAt;
@@ -125,7 +125,7 @@ function saveLoad(m) {
         confirmMode: j.confirmMode ?? CONFIRM_OFF, confirmedAt: j.confirmedAt ?? 0,
         driftStep: j.driftStep ?? 0, confirmBlink: j.confirmBlink ?? true,
         blinkBefore: j.blinkBefore ?? 0, alarmTomorrow: j.alarmTomorrow ?? false,
-        alarmTomorrowAt: j.alarmTomorrowAt ?? 0,
+        alarmTomorrowAt: j.alarmTomorrowAt ?? 0, soundUri: j.soundUri ?? "",
     };
 }
 const memoDefaults = () => ({});
@@ -429,8 +429,15 @@ for (let run = 1; run <= 100; run++) {
         x: ri(-5000, 6000), y: ri(-5000, 6000),
         color: pick([0, 0xffffff, ri(0, 0xffffff)]), bgAlpha: pick([0, 255]),
         outline: pick([0, 99]),
+        // 🔔 알림음 URI 도 왕복에서 살아야 한다 (2026-08-11 알림음 고르기)
+        alarmMode: pick([ALARM_OFF, ALARM_SOUND]),
+        soundUri: pick(["", "content://media/internal/audio/media/42"]),
     });
     const r = saveLoad(m);
+    // 알람을 쓸 때만 저장된다 — 알람이 꺼져 있으면 기본값("")으로 돌아오는 게 맞다
+    check("저장고문", run,
+        r.soundUri === (m.alarmMode === ALARM_OFF ? "" : m.soundUri),
+        "알림음 선택이 왕복에서 변했다");
     check("저장고문", run, r.text === m.text,
         `괴상한 글이 왕복에서 변했다 (${JSON.stringify(m.text).slice(0, 40)})`);
     check("저장고문", run, r.x === m.x && r.y === m.y && r.size === m.size &&
@@ -523,6 +530,14 @@ for (let run = 1; run <= 500; run++) {
     const safeCalls = (SRC.match(/runCatching \{ wm\.addView\(/g) || []).length;
     check("안전핀", 0, addCalls === safeCalls,
         `wm.addView ${addCalls}곳 중 ${addCalls - safeCalls}곳이 runCatching 밖이다 - 창 추가 실패가 앱을 죽인다`);
+    // 🔔 알림음(2026-08-11): 고르기·소리별 채널·저장이 세 군데 다 있어야 반쪽이 아니다
+    const MS = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/MemoStore.kt", import.meta.url
+    ), "utf8");
+    check("안전핀", 0, /fun pickAlarmSound/.test(SRC) && /memo_alarm_/.test(SRC),
+        "알림음 고르기 또는 소리별 채널이 사라졌다");
+    check("안전핀", 0, /put\("soundUri"/.test(MS) && /optString\("soundUri"/.test(MS),
+        "알림음이 저장/복원에서 빠졌다 - 재시작하면 기본음으로 돌아간다");
 }
 
 // ── 결과 ──

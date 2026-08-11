@@ -1013,6 +1013,22 @@ object Lang {
             ID to "Jika huruf tersusun vertikal, catatan terjepit di tepi layar. Dalam mode merah, seret sedikit lalu lepas — posisinya langsung benar. Atau ketuk dan 'Hapus'.",
             HI to "अगर अक्षर खड़ी कतार में दिखें तो मेमो किनारे पर फंसा है। लाल मोड में हल्का खींचकर छोड़ें — ठीक हो जाएगा। या टैप कर 'हटाएं'।",
             AR to "إذا ظهرت الحروف عمودياً فالمذكرة عالقة عند الحافة. في الوضع الأحمر اسحبها قليلاً واتركها — تُصلح فوراً. أو المسها واضغط «حذف»."
+        ),
+
+        // ---- 🔔 알림음 (2026-08-11 사용자: "무료. 소리는 선택할 수 있게") ----
+        "sound_pick" to mapOf(
+            KO to "알림음 고르기", EN to "Choose alarm sound", JA to "通知音を選ぶ",
+            ZH to "选择提示音", ES to "Elegir sonido", FR to "Choisir la sonnerie",
+            DE to "Ton wählen", RU to "Выбрать звук", PT to "Escolher som",
+            VI to "Chọn âm báo", TH to "เลือกเสียงแจ้งเตือน", ID to "Pilih nada",
+            HI to "अलार्म ध्वनि चुनें", AR to "اختيار النغمة"
+        ),
+        "sound_default" to mapOf(
+            KO to "기본 알림음", EN to "Default sound", JA to "既定の通知音",
+            ZH to "默认提示音", ES to "Sonido predeterminado", FR to "Sonnerie par défaut",
+            DE to "Standardton", RU to "Звук по умолчанию", PT to "Som padrão",
+            VI to "Âm mặc định", TH to "เสียงเริ่มต้น", ID to "Nada bawaan",
+            HI to "डिफ़ॉल्ट ध्वनि", AR to "النغمة الافتراضية"
         )
     )
 

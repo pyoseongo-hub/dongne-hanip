@@ -99,7 +99,16 @@ data class Memo(
     var alarmTomorrow: Boolean = false,
 
     /** '내일'을 고른 시각. [alarmTomorrow] 가 켜져 있을 때만 뜻이 있다. */
-    var alarmTomorrowAt: Long = 0L
+    var alarmTomorrowAt: Long = 0L,
+
+    /**
+     * 🔔 알림음 (2026-08-11 사용자: "무료. 소리는 선택할 수 있게").
+     *
+     * 폰에 있는 알림음의 URI 문자열. "" 이면 시스템 기본음이다.
+     * 파일을 앱에 넣지 않고 폰의 소리 목록에서 고르게 한다 — 저작권 문제가 없고,
+     * 인터넷 권한 없음 원칙과도 맞는다. **무료 기능이다** (Plus 목록에 안 올린다).
+     */
+    var soundUri: String = ""
 ) {
     var view: TextView? = null
 
@@ -250,7 +259,8 @@ object MemoStore {
                         o.optBoolean("confirmBlink", true),
                         o.optInt("blinkBefore", 0),
                         o.optBoolean("alarmTomorrow", false),
-                        o.optLong("alarmTomorrowAt", 0L)
+                        o.optLong("alarmTomorrowAt", 0L),
+                        o.optString("soundUri", "")
                     )
                 )
             }
@@ -279,6 +289,7 @@ object MemoStore {
                     put("blinkBefore", it.blinkBefore)
                     put("alarmTomorrow", it.alarmTomorrow)
                     put("alarmTomorrowAt", it.alarmTomorrowAt)
+                    put("soundUri", it.soundUri)
                 }
                 if (it.confirmMode != Memo.CONFIRM_OFF) {
                     put("confirmMode", it.confirmMode)
