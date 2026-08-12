@@ -10,7 +10,9 @@ def versionNameProp = (project.findProperty('versionName') ?: '2.0').toString()
 
 android {
     namespace 'com.pyoseongo.memozzang'
-    compileSdk 37
+    // ⚠️ 37 금지 (2026-08-12 사용자: "37은 계속 오류 난 거 아냐") — 타겟 37은
+    // 통과 모드를 죽였고, 컴파일 37도 실익이 없어 **전부 36으로 통일**했다.
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.pyoseongo.memozzang"
