@@ -420,7 +420,12 @@ class OverlayService : Service() {
         }.getOrDefault(true)
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // 🧪 에뮬레이터 검사가 모드를 바꿀 때 쓰는 손잡이 (2026-08-12 "오류를 줄이려면").
+        //    이 서비스는 exported=false 라 다른 앱은 못 부른다 — adb(검사)만 닿는다.
+        if (intent?.action == "com.pyoseongo.memozzang.TEST_TOGGLE" && isRunning) toggleMode()
+        return START_STICKY
+    }
 
     /**
      * 모드 원의 크기 — **보이는 것과 눌리는 것을 따로 둔다.**

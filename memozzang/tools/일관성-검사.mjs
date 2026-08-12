@@ -113,6 +113,18 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     check("짝규칙", /bar\.y/.test(OS) && /bar\.x/.test(OS),
         "새 메모 생성이 단추 위치를 안 따라간다");
     // 새 화면을 알림/위젯에서도 여는 날이 오면 여기에 짝을 추가할 것
+
+    // 🧪 에뮬레이터 검사 손잡이 (2026-08-12 "오류를 줄이려면 해야겠지") —
+    // 검사 스크립트가 부르는 action 문자열과 서비스가 받는 문자열이 같아야 한다.
+    // 한쪽만 바뀌면 가상 폰 검사가 "통과 모드"를 못 켜 본 채 통과 도장을 찍는다.
+    const sh = readFileSync(new URL("에뮬레이터-검사.sh", import.meta.url), "utf8");
+    const ACTION = "com.pyoseongo.memozzang.TEST_TOGGLE";
+    check("짝규칙", sh.includes(ACTION) && OS.includes(`"${ACTION}"`),
+        "TEST_TOGGLE 손잡이가 한쪽(스크립트/서비스)에서 사라졌다 - 가상 폰 검사가 헛돈다");
+    // 손잡이가 생긴 만큼 문은 계속 잠겨 있어야 한다 — adb 만 부를 수 있는 이유가 exported=false 다
+    check("짝규칙",
+        /android:name="\.OverlayService"[\s\S]{0,120}?android:exported="false"/.test(manifest),
+        "OverlayService 가 exported=false 가 아니다 - 다른 앱이 TEST_TOGGLE 로 모드를 바꿀 수 있게 된다");
 }
 
 // ═══ ⑥ 버전 표기 — 코드가 아니라 사람 실수 지점 ═══════════════════

@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# 🤖 가상 폰 화면 검사 (2026-08-12 사용자: "오류 테스트를 몇 번을 했는데 항상 없다고
+#    나오는데 왜 내가 하면 나올까" → "오류를 줄이려면 해야겠지").
+#
+# 거울 검사(상황-검사)는 계산만 본다 — 안드로이드가 창을 실제로 그리는지는 못 본다.
+# 그래서 통과 모드 메모가 통째로 사라진 사고(타겟 37)를 놓쳤다. 이 검사는 그 구멍을 막는다:
+# 진짜 안드로이드(에뮬레이터)에 앱을 깔고, 모드를 바꿔 가며 **화면을 캡처해 픽셀로 확인**한다.
+#
+# 에뮬레이터(GitHub Actions) 안에서 도는 것을 전제로 한다 — adb 가 이미 붙어 있다.
+# 한계(정직하게): 순정 안드로이드다. 삼성 특유의 동작(경고창 등)은 여전히 폰에서만 보인다.
+set -euo pipefail
+
+PKG=com.pyoseongo.memozzang
+OUT=${1:-emulator-out}
+mkdir -p "$OUT"
+
+echo "⓪ 준비 — adb 루트·화면 깨우기"
+# OverlayService 는 exported=false 다 (다른 앱이 못 부르게 일부러 잠갔다).
+# adb 가 대신 부르려면 루트가 필요하다 — 에뮬레이터(userdebug)라서 가능하다.
+adb root >/dev/null 2>&1 || true
+adb wait-for-device
+# 잠금 화면이 덮고 있으면 캡처가 까맣게 나온다
+adb shell input keyevent KEYCODE_WAKEUP || true
+adb shell wm dismiss-keyguard || true
+
+echo "① 설치"
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+# 이 검사 이전의 크래시 기록이 섞이지 않게 비운다
+adb logcat -c || true
+
+echo "② 오버레이 권한 허용 (사람이 설정에서 켜는 것을 adb 로 대신한다)"
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
+adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+
+echo "③ 서비스 시작 (편집 모드로 뜬다)"
+adb shell am start-foreground-service -n $PKG/.OverlayService
+sleep 6
+adb exec-out screencap -p > "$OUT/1-edit.png"
+
+echo "④ 통과(초록) 모드로 전환"
+adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
+sleep 4
+adb exec-out screencap -p > "$OUT/2-pass.png"
+
+echo "⑤ 다시 편집으로 (왕복해도 사는지)"
+adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
+sleep 4
+adb exec-out screencap -p > "$OUT/3-edit-again.png"
+
+echo "⑥ 크래시 검사"
+# FATAL EXCEPTION 줄에는 패키지 이름이 없다 — 바로 다음 "Process: ..." 줄에 있다.
+# 그래서 -A 3 으로 묶어서 본다.
+if adb logcat -d | grep -A 3 "FATAL EXCEPTION" | grep -q "$PKG"; then
+    echo "❌ 앱이 죽었다:"
+    adb logcat -d | grep -A 30 "FATAL EXCEPTION" | head -60
+    exit 1
+fi
+
+echo "⑦ 서비스 생존 검사"
+if ! adb shell dumpsys activity services $PKG | grep -q "OverlayService"; then
+    echo "❌ 서비스가 내려가 있다"
+    exit 1
+fi
+
+echo "⑧ 화면 픽셀 검사 — 노란 메모가 세 화면 모두에 보여야 한다"
+python3 - "$OUT" <<'EOF'
+import sys, os
+from PIL import Image
+
+out = sys.argv[1]
+
+def yellow_count(path):
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    px = im.load()
+    n = 0
+    # 4픽셀 건너뛰며 훑는다 (속도) - 기본 메모색 #FFEB3B 가 통과 창(알파 0.78)에서
+    # 배경과 섞여도 살아남는 느슨한 노랑 판정
+    for y in range(0, h, 4):
+        for x in range(0, w, 4):
+            r, g, b = px[x, y]
+            if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50:
+                n += 1
+    return n
+
+edit1 = yellow_count(os.path.join(out, "1-edit.png"))
+passc = yellow_count(os.path.join(out, "2-pass.png"))
+edit2 = yellow_count(os.path.join(out, "3-edit-again.png"))
+print(f"노란 픽셀(4칸 건너 셈): 편집 {edit1} · 통과 {passc} · 다시 편집 {edit2}")
+
+fails = []
+if edit1 < 50:
+    fails.append(f"편집 모드에서 메모가 안 보인다 ({edit1})")
+# 🚨 이 줄이 오늘 사고(타겟 37: 통과 모드 메모 통째로 사라짐)를 잡는 자리다
+if passc < 30:
+    fails.append(f"통과 모드에서 메모가 안 보인다 ({passc}) - 타겟 37 사고 유형")
+if edit2 < 50:
+    fails.append(f"통과→편집 왕복 후 메모가 안 보인다 ({edit2})")
+
+if fails:
+    print("❌ " + " / ".join(fails))
+    sys.exit(1)
+print("✅ 세 화면 모두 메모가 실제로 그려졌다")
+EOF
+
+echo "✅ 가상 폰 검사 전부 통과"
