@@ -37,6 +37,10 @@ adb shell wm density || true
 
 echo "① 설치"
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+# 🐌 7차 실행의 원인: 에뮬레이터가 앱 클래스를 초당 수백 바이트코드로 검증하느라
+#    (Memo.equals 하나에 257ms) 시작이 수십 초 걸렸고, 검사는 그리기 전만 찍었다.
+#    실폰은 설치 때 미리 컴파일해서 이 문제가 없다 — 같은 것을 여기서 해 준다.
+adb shell cmd package compile -m speed -f $PKG || true
 # 이 검사 이전의 크래시 기록이 섞이지 않게 비운다
 adb logcat -c || true
 
@@ -46,7 +50,17 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || tru
 
 echo "③ 서비스 시작 (편집 모드로 뜬다)"
 adb shell am start-foreground-service -n $PKG/.OverlayService
-sleep 6
+# ⏳ 시간을 추측하지 않는다 — **창이 실제로 그려질 때까지**(mHasSurface=true) 기다린다.
+#    7차까지는 6초 뒤에 무조건 찍었는데, 에뮬레이터에서는 그때까지 첫 프레임이
+#    안 나와 있었다. 상태를 보고 기다려야 폰이 빨라도 느려도 맞는다.
+for i in $(seq 1 30); do
+    if adb shell dumpsys window windows | grep -A 20 "package=$PKG" | grep -q "mHasSurface=true"; then
+        echo "   창 표면 확인 (${i}번째 시도)"
+        break
+    fi
+    sleep 2
+done
+sleep 3   # 표면이 생긴 뒤 한 박자 — 글자까지 그려질 시간
 adb exec-out screencap -p > "$OUT/1-edit.png"
 # 어느 창이 실제로 붙었는지 + 권한·서비스·앱 로그 근거를 남긴다 (5차 '창이 하나도
 # 없는데 서비스는 살아 있는' 모순을 가리기 위한 진단)
@@ -66,12 +80,13 @@ adb shell dumpsys SurfaceFlinger > "$OUT/표면-편집.txt" 2>&1 || true
 
 echo "④ 통과(초록) 모드로 전환"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
-sleep 4
+sleep 6
 adb exec-out screencap -p > "$OUT/2-pass.png"
+adb shell dumpsys window windows > "$OUT/창덤프-통과.txt" 2>&1 || true
 
 echo "⑤ 다시 편집으로 (왕복해도 사는지)"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
-sleep 4
+sleep 6
 adb exec-out screencap -p > "$OUT/3-edit-again.png"
 
 echo "⑥ 크래시 검사"
