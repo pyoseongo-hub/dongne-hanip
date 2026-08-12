@@ -592,10 +592,12 @@ class MainActivity : AppCompatActivity() {
             if (movedOn) return@Runnable
             movedOn = true
             arrow.visibility = View.GONE
+            // '메모 켜기'는 **누를 때까지** 깜박인다 (2026-08-12 사용자:
+            // "5초가 아닌 터치 시까지 점멸") - 누르면 화면이 넘어가며 멈춘다
             pulseStart(startBtn)
-            guideHandler.postDelayed({ if (pulsing === startBtn) pulseStop() }, 5000)
         }
         pulseStart(arrow)
+        // 화살표만 5초 안전망을 남긴다 - 큰 화면은 스크롤할 게 없어 영영 안 넘어간다
         guideHandler.postDelayed(toStart, 5000)
         scroll.setOnScrollChangeListener { _, _, _, _, _ ->
             guideHandler.removeCallbacks(toStart)

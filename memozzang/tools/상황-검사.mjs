@@ -545,30 +545,28 @@ for (let run = 1; run <= 500; run++) {
 // ═══ 상황 12 — 점멸 안내 고문 (2026-08-12 사용자: "처음 사용 5회, 순서대로
 //     클릭해야 하는 순서, 깜박임 오류 없게 껐다 키고 화면 바뀌고 등 각 100회") ═══
 // OverlayService 점멸 안내 거울 — Kotlin 을 고치면 여기도 고칠 것.
-// blink: null | 'add'(➕) | 'arrow'(⬇ 스크롤 안내) | 'save'(저장 단추) | 'circle'(원)
+// 순서는 사용자가 번호로 확정 (2026-08-12): ① ➕ → ② 글 쓰는 칸 → ③ 저장 → ④ 원.
+// **시간 제한 없음** — 누를 때까지 깜박인다 ("5초가 아닌 터치 시까지").
+// blink: null | 'add'(➕) | 'input'(글 쓰는 칸) | 'save'(저장 단추) | 'circle'(원)
 function guideNew() { return { runs: 0, step: 0, blink: null, dialog: false }; }
 function gStart(g) {                       // 서비스 시작 (편집 모드로 켜진다)
     g.runs += 1; g.dialog = false;
     if (g.runs > 5) { g.step = 0; g.blink = null; return; }
     g.step = 2; g.blink = "add";
 }
-function gTimeout(g) {                     // 5초 지나면 다음으로 (재촉은 안 한다)
-    if (g.blink === "arrow") g.blink = "save";   // 화살표 다음은 저장 안내
-    else g.blink = null;
+function gAdd(g) {                         // ① ➕ 눌러 편집창 열림 → ② 글 쓰는 칸부터
+    if (g.step === 2) { g.dialog = true; g.blink = "input"; }
 }
-function gAdd(g) {                         // ➕ 눌러 편집창 열림 → ⬇ 화살표부터
-    if (g.step === 2) { g.dialog = true; g.blink = "arrow"; }
-}
-function gScroll(g) { if (g.blink === "arrow") g.blink = "save"; }  // 스크롤 → 저장 안내
+function gInput(g) { if (g.blink === "input") g.blink = "save"; }   // ② 터치 → ③ 저장 안내
 function gSave(g) {
     if (!g.dialog) return;
     g.dialog = false;
-    if (g.step === 2) { g.step = 3; g.blink = "circle"; }
+    if (g.step === 2) { g.step = 3; g.blink = "circle"; }           // ③ 저장 → ④ 원 안내
 }
 function gCancel(g) {                      // 저장 없이 닫음 - 사슬 정리, 단계는 유지
     if (!g.dialog) return;
     g.dialog = false;
-    if (g.blink === "arrow" || g.blink === "save") g.blink = null;
+    if (g.blink === "input" || g.blink === "save") g.blink = null;
 }
 function gToggle(g, nowEdit) {
     if (!nowEdit) {                        // 통과(초록)로 나감 - hideEditBar 포함
@@ -588,12 +586,11 @@ for (let run = 1; run <= 100; run++) {
             check("온보딩", run, g.step === 2 && g.blink === "add",
                 `${n}회째: 켰는데 ➕가 안 깜박인다`);
             gAdd(g);
-            check("온보딩", run, g.blink === "arrow",
-                `${n}회째: 편집창이 열렸는데 ⬇ 화살표가 안 깜박인다`);
-            // 스크롤하거나 5초가 지나면 → 저장 단추 안내 (둘 다 같은 결과여야 한다)
-            if (rand() < 0.5) gScroll(g); else gTimeout(g);
+            check("온보딩", run, g.blink === "input",
+                `${n}회째: 편집창이 열렸는데 글 쓰는 칸이 안 깜박인다`);
+            gInput(g);
             check("온보딩", run, g.blink === "save",
-                `${n}회째: 화살표 다음에 저장 단추가 안 깜박인다`);
+                `${n}회째: 글 칸을 터치했는데 저장 단추가 안 깜박인다`);
             gSave(g);
             check("온보딩", run, g.step === 3 && g.blink === "circle",
                 `${n}회째: 저장했는데 원이 안 깜박인다`);
@@ -613,15 +610,14 @@ for (let run = 1; run <= 100; run++) {
     const g = guideNew();
     let edit = false;
     for (let k = 0; k < 40; k++) {
-        const ev = pick(["start", "timeout", "add", "save", "toggle", "scroll", "cancel"]);
+        const ev = pick(["start", "add", "input", "save", "toggle", "cancel"]);
         if (ev === "start") { edit = true; gStart(g); }
-        else if (ev === "timeout") gTimeout(g);
         else if (ev === "add") { if (edit) gAdd(g); }
+        else if (ev === "input") gInput(g);
         else if (ev === "save") { if (edit) gSave(g); }
-        else if (ev === "scroll") gScroll(g);
         else if (ev === "cancel") gCancel(g);
         else { edit = !edit; gToggle(g, edit); }
-        check("온보딩", run, ["add", "arrow", "save", "circle", null].includes(g.blink),
+        check("온보딩", run, ["add", "input", "save", "circle", null].includes(g.blink),
             "깜박이는 대상이 이상하다");
         if (g.runs > 5) {
             check("온보딩", run, g.blink === null, `6회째 이후인데 깜박인다 (${k}번째 사건)`);
@@ -640,9 +636,9 @@ check("온보딩", 0, /guideStep == 2\) \{ guideStep = 3; guideBlink\(\) \}/.tes
     "저장 → 원 점멸로 넘어가는 훅이 사라졌다");
 check("온보딩", 0, /guideStep == 3\) \{ guideStep = 9; guideQuiet\(\) \}/.test(SRC),
     "초록 전환 → 안내 끝 훅이 사라졌다");
-// 편집창 사슬(2026-08-12 "저장 버튼까지 점멸, 화살표도"): ⬇ 화살표와 스크롤 감지가 있어야 한다
-check("온보딩", 0, /guideArrow/.test(SRC) && /setOnScrollChangeListener/.test(SRC),
-    "편집창 안내 사슬(⬇ 화살표·스크롤 감지)이 사라졌다");
+// 편집창 사슬(2026-08-12 사용자 확정 순서): ② 글 쓰는 칸 → ③ 저장, 터치할 때까지
+check("온보딩", 0, /guidePulseStart\(input\)/.test(SRC) && /input\.setOnTouchListener/.test(SRC),
+    "편집창 안내 사슬(글 쓰는 칸 → 저장)이 사라졌다");
 // 센 펄스(2026-08-12 "점멸이 약한 건지 안 보임"): 은은한 깜박임(0.35)이 아니라
 // 투명 0.15 + 12% 확대짜리 전용 펄스를 써야 한다
 check("온보딩", 0, /fun guidePulseStart/.test(SRC) && /scaleX = if \(toDim\) 1f else 1\.12f/.test(SRC),

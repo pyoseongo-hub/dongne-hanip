@@ -828,11 +828,12 @@ class OverlayService : Service() {
      * 규칙: **처음 5회 실행까지만** · **한 번에 하나만** 깜박 · 5초 지나면 조용히 멈춘다
      * (재촉하지 않는다 — 다음 실행에 또 알려 주면 된다).
      */
+    // 순서는 사용자가 번호로 확정 (2026-08-12): ① ➕ → ② 글 쓰는 칸 → ③ 저장 → ④ 원.
+    // 그리고 **5초 제한 없이, 누를 때까지** 깜박인다 ("5초가 아닌 터치 시까지 점멸").
     private val GUIDE_MAX_RUNS = 5
     private var guideStep = 0            // 0 안 함 · 2 ➕ 깜박 · 3 원 깜박 · 9 끝
     private var guideAddBtn: View? = null
     private var guideTarget: View? = null
-    private val guideStopRun = Runnable { guidePulseStop() }
 
     /**
      * 안내 전용 **센 펄스** — 확인 메모의 은은한 깜박임(0.35)으로는 안 보였다
@@ -873,10 +874,8 @@ class OverlayService : Service() {
         guideBlink()
     }
 
-    /** 지금 단계의 대상 **하나만** 5초 깜박인다. */
+    /** 지금 단계의 대상 **하나만**, 누를 때까지 깜박인다. */
     private fun guideBlink() {
-        guideTarget?.let { stopBlinkOne(it) }
-        blinkHandler.removeCallbacks(guideStopRun)
         val target = when (guideStep) {
             2 -> guideAddBtn
             3 -> if (::ctrlButton.isInitialized) ctrlButton else null
@@ -884,12 +883,10 @@ class OverlayService : Service() {
         } ?: return
         guideTarget = target
         guidePulseStart(target)
-        blinkHandler.postDelayed(guideStopRun, 5000)
     }
 
     /** 안내 점멸만 세운다. 확인 메모 등 다른 깜박임은 건드리지 않는다. */
     private fun guideQuiet() {
-        blinkHandler.removeCallbacks(guideStopRun)
         guidePulseStop()
         guideTarget = null
     }
@@ -2208,31 +2205,11 @@ class OverlayService : Service() {
             isFillViewport = true
         }
 
-        // 🔰 안내 중이면 편집창에도 손짓을 넣는다 (2026-08-12 사용자: "저장 버튼까지
-        //    점멸 - 어르신 배려. 스크롤 해야 하니 화살표도"). 순서대로 하나씩:
-        //    ⬇ 화살표 5초(아래 더 있어요) → 저장 단추 5초. 스크롤하면 바로 다음으로.
-        val guideArrow: TextView? = if (guideStep == 2) TextView(this).apply {
-            text = "⬇"
-            textSize = 34f
-            setTextColor(Color.parseColor("#FFCB4D"))
-            setShadowLayer(8f, 0f, 0f, Color.BLACK)
-        } else null
-        val dialogRoot = FrameLayout(this).apply {
-            addView(scroll)
-            guideArrow?.let {
-                addView(it, FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM or Gravity.END
-                ).apply { rightMargin = dp(26); bottomMargin = dp(14) })
-            }
-        }
-
         // ⚠️ 항상 어두운 판으로 띄운다. 카드를 #1B212F 로 칠해 놨으니, 폰이 밝은 테마면
         //    테마 글자색(검정)이 카드에 묻혀 안 보인다 — 테마를 못 박아야 짝이 맞는다.
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle(Lang.s(this, "edit_title"))
-            .setView(dialogRoot)
+            .setView(scroll)
             .setPositiveButton(Lang.s(this, "save")) { _, _ ->
                 m.text = input.text.toString()
                 m.textSize = (sizeBar.progress + SIZE_MIN).toFloat()
@@ -2309,32 +2286,22 @@ class OverlayService : Service() {
             setPadding(dp(20), dp(10), dp(20), dp(10))
         }
 
-        // 🔰 안내 사슬: ⬇ 화살표 5초 → 저장 단추 5초. 스크롤하면 화살표는 할 일을
-        //    다한 것이니 바로 저장 안내로 넘어간다. 닫히면 전부 정리한다.
-        if (guideStep == 2 && guideArrow != null) {
+        // 🔰 안내 사슬 (사용자가 번호로 확정한 순서, 2026-08-12):
+        //    ② 글 쓰는 칸이 **터치될 때까지** 펄스 → ③ 저장이 **눌릴 때까지** 펄스.
+        //    저장을 누르면 위 저장 손잡이가 ④ 원 펄스로 잇는다. 닫히면 정리.
+        if (guideStep == 2) {
             val saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-            var moved = false
-            val toSave = Runnable {
-                if (moved) return@Runnable
-                moved = true
-                guideArrow.visibility = View.GONE
-                saveBtn?.let { b ->
-                    guidePulseStart(b)
-                    blinkHandler.postDelayed({ if (guidePulse === b) guidePulseStop() }, 5000)
+            guidePulseStart(input)
+            input.setOnTouchListener { _, _ ->
+                if (guidePulse === input) {
+                    guidePulseStop()
+                    saveBtn?.let { guidePulseStart(it) }
                 }
-            }
-            guidePulseStart(guideArrow)
-            blinkHandler.postDelayed(toSave, 5000)
-            scroll.setOnScrollChangeListener { _, _, _, _, _ ->
-                blinkHandler.removeCallbacks(toSave)
-                toSave.run()
-                scroll.setOnScrollChangeListener(null)
+                false   // 입력은 평소처럼 - 손짓만 걷는다
             }
             dialog.setOnDismissListener {
-                blinkHandler.removeCallbacks(toSave)
-                moved = true
                 // 저장을 눌렀으면 이미 원 펄스가 시작됐다 - 그건 살려 둔다
-                if (guidePulse === guideArrow || guidePulse === saveBtn) guidePulseStop()
+                if (guidePulse === input || guidePulse === saveBtn) guidePulseStop()
             }
         }
     }
@@ -2782,7 +2749,7 @@ class OverlayService : Service() {
         MemoStore.onExternalChange = null
         refreshNotification = null
         watchdogHandler.removeCallbacks(watchdog)
-        blinkHandler.removeCallbacks(guideStopRun)
+        guidePulseStop()
         stopBlink()
         stopVoice()
         cancelAlarms()
