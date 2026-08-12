@@ -429,8 +429,18 @@ class OverlayService : Service() {
         if (intent?.action == "com.pyoseongo.memozzang.TEST_SEED" && isRunning) {
             val a = Memo("새 메모", dp(9999), dp(200))   // x 는 조임(clampMemoX)이 끌어온다
             val b = Memo("⏰🔑📅 메모", dp(40), dp(340))
-            memos.add(a); memos.add(b)
-            attachMemoView(a); attachMemoView(b)
+            // 예약(그 시각에 나타나기) 표본 — 통과에서는 숨고, 편집에서는 ⏰시각이
+            // 붙어 보여야 정상이다. 검사가 y=500dp 띠를 보고 둘 다 확인한다.
+            val cal = java.util.Calendar.getInstance().apply {
+                add(java.util.Calendar.HOUR_OF_DAY, 2)
+            }
+            val c = Memo("예약 메모", dp(40), dp(500)).apply {
+                alarmMode = Memo.ALARM_SHOW
+                alarmHour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+                alarmMinute = cal.get(java.util.Calendar.MINUTE)
+            }
+            memos.add(a); memos.add(b); memos.add(c)
+            attachMemoView(a); attachMemoView(b); attachMemoView(c)
             saveMemos()
             refreshVisibility()
             if (!editMode) rebuildPassViews()

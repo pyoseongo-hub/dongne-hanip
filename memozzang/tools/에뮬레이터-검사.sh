@@ -181,20 +181,48 @@ if edit2 < max(20, edit1 // 2):
 #    (50sp ≈ 130px+) 커지고, 자리가 어긋나면 좌표가 밀린다 — 둘 다 여기서 잡는다.
 # ⚠️ 10·11차의 오탐 교훈: 편집 화면 아래에는 메모 말고 **편집 바(➕ 노란 단추)**가
 #    있고 통과에는 없다. 그걸 메모로 세면 늘 "편집이 178px 크다"가 나온다.
-#    표본 메모는 전부 위쪽에 심으니, 화면 아래 30%(편집 바 자리)는 비교에서 뺀다.
-cut = size[1] * 7 // 10
+#    표본 메모(첫 메모·a·b)는 전부 화면 위쪽 절반에 심으니, 자리 비교는 그 위쪽만 본다.
+cut = size[1] * 52 // 100
 def top_box(pts):
     up = [p for p in pts if p[1] < cut]
     if not up: return None
     xs = [p[0] for p in up]; ys = [p[1] for p in up]
     return (min(xs), min(ys), max(xs), max(ys))
-tb_e1, tb_pa = top_box(e1), top_box(pa)
+tb_e1, tb_pa, tb_e2 = top_box(e1), top_box(pa), top_box(e2)
 if tb_e1 and tb_pa:
     dmax = max(abs(tb_e1[i] - tb_pa[i]) for i in range(4))
     h1 = tb_e1[3] - tb_e1[1]; h2 = tb_pa[3] - tb_pa[1]
-    print(f"\n📐 편집·통과 상자 비교(위쪽 70%만): 좌표 차 최대 {dmax}px · 높이 {h1} vs {h2}")
+    print(f"\n📐 편집·통과 상자 비교(위쪽 52%): 좌표 차 최대 {dmax}px · 높이 {h1} vs {h2}")
     if dmax > 80 or abs(h1 - h2) > 70:
         fails.append(f"편집과 통과의 메모 자리가 다르다 (좌표 차 {dmax}px, 높이 {h1}→{h2}) - 줄바뀜/이동 유형")
+# 왕복(통과→편집) 뒤에도 자리가 처음 편집과 같아야 한다
+if tb_e1 and tb_e2:
+    dmax2 = max(abs(tb_e1[i] - tb_e2[i]) for i in range(4))
+    if dmax2 > 80:
+        fails.append(f"왕복 후 메모 자리가 처음과 다르다 (좌표 차 {dmax2}px)")
+
+# ⏰ 예약 표본(y=500dp 띠) — 통과에서는 숨고, 편집에서는 흐리게+⏰시각으로 보여야
+#    정상이다 (2026-08-12 밤 사용자가 '안 보임'을 오류로 오해한 그 동작을 못박는다).
+#    편집의 예약 메모는 45% 흐림이라 위의 센 노랑 판정에 안 잡힌다 — 이 띠만
+#    흐린 노랑도 세는 느슨한 판정을 쓴다.
+y0, y1 = size[1] * 54 // 100, size[1] * 70 // 100
+def dim_yellow_band(path):
+    im = Image.open(path).convert("RGB"); px = im.load()
+    n = 0
+    for y in range(y0, y1, STEP):
+        for x in range(0, size[0], STEP):
+            r, g, b = px[x, y]
+            if r > 100 and (r - b) > 50 and (g - b) > 40:
+                n += 1
+    return n
+c_edit = dim_yellow_band(os.path.join(out, "1-edit.png"))
+c_pass = dim_yellow_band(os.path.join(out, "2-pass.png"))
+c_base = dim_yellow_band(os.path.join(out, "0-baseline.png"))
+print(f"⏰ 예약 표본 띠(54~70%): 기준선 {c_base} · 편집 {c_edit} · 통과 {c_pass}")
+if c_edit - c_base < 25:
+    fails.append(f"예약 메모가 편집 모드에서 안 보인다 (띠 +{c_edit - c_base}) - ⏰시각 표시가 사라졌을 수 있다")
+if c_pass - c_base > max(10, (c_edit - c_base) // 3):
+    fails.append(f"예약 메모가 통과 모드에 보인다 (띠 +{c_pass - c_base}) - 뜰 시각 전에는 숨어야 한다")
 
 if fails:
     print("❌ " + " / ".join(fails))
