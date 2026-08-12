@@ -10,8 +10,6 @@ def versionNameProp = (project.findProperty('versionName') ?: '2.0').toString()
 
 android {
     namespace 'com.pyoseongo.memozzang'
-    // 37 = 안드로이드 17 (2026). 폰이 앱보다 새 판이면 "최적화되어 있지 않습니다.
-    // 화면 터치가 지연되거나…" 경고창이 떴다 (2026-08-12 사용자: "경고창 해결").
     compileSdk 37
 
     defaultConfig {
@@ -19,7 +17,14 @@ android {
         // minSdk 26 = Android 8.0.
         // 24로 두면 adaptive icon(mipmap-anydpi-v26)이 API 24·25에서 잡히지 않는다.
         minSdk 26
-        targetSdk 37
+        // 🚨 **타겟은 36에 못 박는다** (2026-08-12에 당했다).
+        // 37로 올리자 "최적화 안 됨" 경고창은 사라졌지만 **통과 모드 메모가 통째로
+        // 안 보였다** — 새 안드로이드가 타겟 37 앱의 터치 통과형(NOT_TOUCHABLE)
+        // 오버레이에 새 제한을 거는 것으로 보인다. 편집(터치 받는 창)만 남고
+        // 통과가 죽으면 이 앱의 존재 이유가 없다. **경고창은 감수한다** —
+        // 사용자 결정: "경고문 없애기보다 통과가 백배 중요".
+        // 타겟을 다시 올릴 때는 반드시 폰에서 통과 모드부터 확인할 것.
+        targetSdk 36
         /*
          * ⚠️ **스토어에 올릴 때마다 versionCode 가 커져야 한다.** 같으면 거부당한다.
          *    빌드할 때 -PversionCode=3 처럼 넘길 수 있게 해 뒀다 —
