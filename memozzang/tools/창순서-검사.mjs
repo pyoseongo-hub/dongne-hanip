@@ -239,7 +239,9 @@ function 시나리오8_소스에서_규칙_확인() {
     if (!l.includes('wm.addView(')) return;
     if (l.includes('ctrlButton')) return;                 // 원 자신은 대상이 아니다
     sites++;
-    const 뒤 = lines.slice(i, i + 8).join('\n');
+    // 12줄: addView 와 bringControlToFront 사이에 실패 로그(onFailure)와
+    // 주석이 끼면서 8줄로는 모자라게 됐다 (2026-08-12 가상 폰 검사 진단 로그 추가)
+    const 뒤 = lines.slice(i, i + 12).join('\n');
     if (!뒤.includes('bringControlToFront()')) bad.push(i + 1);
   });
   check(`원 아닌 addView ${sites}곳 모두 뒤에 bringControlToFront`, bad.length === 0,

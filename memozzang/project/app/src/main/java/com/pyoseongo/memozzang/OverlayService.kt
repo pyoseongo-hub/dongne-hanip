@@ -596,6 +596,7 @@ class OverlayService : Service() {
         // BadTokenException 이 나는데, 원이 안 보이는 것(알림으로 끌 수 있다)이
         // 앱이 통째로 죽는 것보다 낫다. (2026-08-11 고문 검사 '안전핀'이 잡음)
         runCatching { wm.addView(ctrlButton, p) }
+            .onFailure { android.util.Log.e("memozzang", "원 붙이기 실패", it) }
     }
 
     /** 짧은 진동. 눌린 것이 손에 느껴져야 "눌렸나?" 하는 의심이 없어진다. */
@@ -679,7 +680,11 @@ class OverlayService : Service() {
 
     private fun attachEditLayer() {
         if (layerAttached) return
-        if (runCatching { wm.addView(memoLayer, editLayerParams()) }.isSuccess) {
+        // 실패를 삼키더라도 **로그는 남긴다** — 가상 폰 검사(2026-08-12)에서 창이
+        // 조용히 안 붙는 일을 겪었는데, 안전핀이 이유까지 숨겨 원인을 못 찾았다.
+        if (runCatching { wm.addView(memoLayer, editLayerParams()) }
+                .onFailure { android.util.Log.e("memozzang", "편집층 붙이기 실패", it) }
+                .isSuccess) {
             layerAttached = true
             // 붙자마자는 아직 자리가 안 잡혀 있다. 한 프레임 뒤에 잰다.
             memoLayer.post { measureLayerOffset() }
@@ -1048,7 +1053,9 @@ class OverlayService : Service() {
                     y = yTop
                     alpha = 1f
                 }
-                val added = runCatching { wm.addView(tv, p); passViews.add(tv) }.isSuccess
+                val added = runCatching { wm.addView(tv, p); passViews.add(tv) }
+                    .onFailure { android.util.Log.e("memozzang", "확인 메모 창 붙이기 실패", it) }
+                    .isSuccess
                 // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
                 if (added && (m.confirmBlink || inPreAlarmWindow(m))) startBlink(tv)
                 if (added) bringControlToFront()
@@ -1104,7 +1111,9 @@ class OverlayService : Service() {
                 y = top
                 alpha = PASS_ALPHA
             }
-            val added = runCatching { wm.addView(root, p); passViews.add(root) }.isSuccess
+            val added = runCatching { wm.addView(root, p); passViews.add(root) }
+                .onFailure { android.util.Log.e("memozzang", "통과 메모 창 붙이기 실패", it) }
+                .isSuccess
             if (added) group.forEach { g -> if (inPreAlarmWindow(g.m)) startBlink(g.tv) }
             i = j + 1
         }

@@ -60,6 +60,9 @@ adb exec-out screencap -p > "$OUT/1-edit.png"
     echo "--- 앱 로그 ---"
     adb logcat -d | grep -iE "memozzang|OverlayService" | tail -40
 } 2>&1 | tee "$OUT/진단.txt" || true
+# 6차의 수수께끼(창은 붙었다는데 화면엔 없음)를 가릴 전체 덤프 — 크기·자리·보임 상태까지
+adb shell dumpsys window windows > "$OUT/창덤프-편집.txt" 2>&1 || true
+adb shell dumpsys SurfaceFlinger > "$OUT/표면-편집.txt" 2>&1 || true
 
 echo "④ 통과(초록) 모드로 전환"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
