@@ -100,6 +100,20 @@ adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.m
 sleep 6
 adb exec-out screencap -p > "$OUT/3-edit-again.png"
 
+echo "⑤-2 외국어 표본 — 오른쪽 끝 메모의 줄바뀜이 언어마다 두 모드에서 같은가"
+# 아랍어(오른쪽→왼쪽)·태국어(조합 문자)·러시아어·독일어·일본어. 문장은 앱 안에 있다.
+for L in ar th ru de ja; do
+    adb shell am start-foreground-service -n $PKG/.OverlayService \
+        -a com.pyoseongo.memozzang.TEST_LANG --es lang $L
+    sleep 2
+    adb exec-out screencap -p > "$OUT/lang-$L-edit.png"
+    adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
+    sleep 4
+    adb exec-out screencap -p > "$OUT/lang-$L-pass.png"
+    adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
+    sleep 4
+done
+
 echo "⑥ 크래시 검사"
 # FATAL EXCEPTION 줄에는 패키지 이름이 없다 — 바로 다음 "Process: ..." 줄에 있다.
 # 그래서 -A 3 으로 묶어서 본다.
@@ -224,10 +238,33 @@ if c_edit - c_base < 25:
 if c_pass - c_base > max(10, (c_edit - c_base) // 3):
     fails.append(f"예약 메모가 통과 모드에 보인다 (띠 +{c_pass - c_base}) - 뜰 시각 전에는 숨어야 한다")
 
+# 🌍 외국어 표본 — 언어별로 편집·통과 자리가 같은가 (오른쪽 끝 줄바뀜 위험군)
+for L in ["ar", "th", "ru", "de", "ja"]:
+    try:
+        eL, _ = scan(os.path.join(out, f"lang-{L}-edit.png"))
+        pL, _ = scan(os.path.join(out, f"lang-{L}-pass.png"))
+    except FileNotFoundError:
+        fails.append(f"{L} 표본 캡처가 없다")
+        continue
+    eL -= base; pL -= base
+    tE, tP = top_box(eL), top_box(pL)
+    nE = sum(1 for p in eL if p[1] < cut)
+    if not tE or nE < 40:
+        fails.append(f"{L}: 편집에서 표본이 안 보인다 (+{nE})")
+        continue
+    if not tP:
+        fails.append(f"{L}: 통과에서 표본이 안 보인다")
+        continue
+    d = max(abs(tE[i] - tP[i]) for i in range(4))
+    hE = tE[3] - tE[1]; hP = tP[3] - tP[1]
+    print(f"🌍 {L}: 편집 {nE}표본 · 좌표 차 {d}px · 높이 {hE} vs {hP}")
+    if d > 80 or abs(hE - hP) > 70:
+        fails.append(f"{L}: 편집과 통과의 자리가 다르다 (차 {d}px, 높이 {hE}→{hP}) - 줄바뀜 유형")
+
 if fails:
     print("❌ " + " / ".join(fails))
     sys.exit(1)
-print("✅ 세 화면 모두 메모가 실제로 그려졌고, 편집·통과 자리도 같다")
+print("✅ 통과 그리기 · 자리 일치 · 왕복 보존 · 예약 숨김 · 외국어 5종까지 전부 통과")
 EOF
 
 echo "✅ 가상 폰 검사 전부 통과"

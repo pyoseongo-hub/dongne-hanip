@@ -441,12 +441,38 @@ class OverlayService : Service() {
             }
             memos.add(a); memos.add(b); memos.add(c)
             attachMemoView(a); attachMemoView(b); attachMemoView(c)
+            testSeedA = a
             saveMemos()
             refreshVisibility()
             if (!editMode) rebuildPassViews()
         }
+        // 🧪 외국어 줄바뀜 표본 (사용자 2026-08-13: "외국어 모드에서도 테스트 줄바뀜 등").
+        //    오른쪽 끝 표본(a)의 글을 언어별 문장으로 바꾼다 — 아랍어(오른쪽→왼쪽),
+        //    태국어(조합 문자), 긴 키릴·독일어가 위험군이다. adb 로 유니코드를 넘기면
+        //    깨지기 쉬워 문장은 앱 안에 둔다.
+        if (intent?.action == "com.pyoseongo.memozzang.TEST_LANG" && isRunning) {
+            val samples = mapOf(
+                "ar" to "ملاحظة جديدة مهمة جدا",
+                "th" to "บันทึกใหม่สำคัญมาก",
+                "ru" to "Новая важная заметка",
+                "de" to "Wichtige neue Notiz",
+                "ja" to "新しいメモ、大事な用事"
+            )
+            val t = samples[intent.getStringExtra("lang")]
+            val a = testSeedA
+            if (t != null && a != null) {
+                a.text = t
+                a.view?.let { applyLook(it, a) }
+                refreshMemoView(a)
+                saveMemos()
+                if (!editMode) rebuildPassViews()
+            }
+        }
         return START_STICKY
     }
+
+    /** 가상 폰 검사(TEST_SEED)가 심은 오른쪽 끝 표본 — TEST_LANG 이 글만 바꿔 가며 쓴다. */
+    private var testSeedA: Memo? = null
 
     /**
      * 모드 원의 크기 — **보이는 것과 눌리는 것을 따로 둔다.**
