@@ -388,6 +388,9 @@ class OverlayService : Service() {
         showEditBar()
         Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_LONG).show()
 
+        // 🔰 처음 5회는 다음 누를 곳이 깜박여 알려 준다
+        startGuideIfNeeded()
+
         watchdogHandler.postDelayed(watchdog, 3000)
 
         // 🆘 알림이 막혀 있으면 비상 '끄기' 단추가 통째로 안 보인다 —
@@ -788,6 +791,7 @@ class OverlayService : Service() {
     }
 
     private fun startBlink(v: View) {
+        if (v in blinkViews) return          // 두 번 넣으면 두 배로 깜박인다
         blinkViews.add(v)
         // 여럿이어도 시계는 하나만 돈다
         if (blinkViews.size == 1) {
@@ -796,10 +800,68 @@ class OverlayService : Service() {
         }
     }
 
+    /** 하나만 골라 멈춘다 (안내 점멸용). 마지막이면 시계도 세운다. */
+    private fun stopBlinkOne(v: View) {
+        blinkViews.remove(v)
+        v.alpha = 1f
+        if (blinkViews.isEmpty()) {
+            blinkHandler.removeCallbacks(blinkTick)
+            blinkDim = false
+        }
+    }
+
     private fun stopBlink() {
         blinkHandler.removeCallbacks(blinkTick)
         blinkViews.clear()
         blinkDim = false
+    }
+
+    // ---------- 🔰 점멸 안내 (처음 5회) ----------
+    /**
+     * 처음 쓰는 사람에게 **다음 누를 곳이 스스로 깜박여** 순서를 알려 준다
+     * (2026-08-12 사용자: "설명서보다 점멸로 순서 알려주면 어떨까" +
+     * "점멸 설명은 처음 사용 5회 — 연세가 있으면 잘 까먹어").
+     *
+     * 흐름(켜면 편집 모드로 시작하므로):
+     *   ② ➕ 새 메모가 5초 깜박 → 눌러서 메모를 만들고 →
+     *   ③ 저장하면 원이 5초 깜박 → 눌러서 초록(통과)이 되면 → ⑨ 이번 안내 끝.
+     * 규칙: **처음 5회 실행까지만** · **한 번에 하나만** 깜박 · 5초 지나면 조용히 멈춘다
+     * (재촉하지 않는다 — 다음 실행에 또 알려 주면 된다).
+     */
+    private val GUIDE_MAX_RUNS = 5
+    private var guideStep = 0            // 0 안 함 · 2 ➕ 깜박 · 3 원 깜박 · 9 끝
+    private var guideAddBtn: View? = null
+    private var guideTarget: View? = null
+    private val guideStopRun = Runnable { guideTarget?.let { stopBlinkOne(it) } }
+
+    private fun startGuideIfNeeded() {
+        val sp = getSharedPreferences("settings", MODE_PRIVATE)
+        val runs = sp.getInt("guide_runs", 0) + 1
+        sp.edit().putInt("guide_runs", runs).apply()
+        if (runs > GUIDE_MAX_RUNS) { guideStep = 0; return }
+        guideStep = 2
+        guideBlink()
+    }
+
+    /** 지금 단계의 대상 **하나만** 5초 깜박인다. */
+    private fun guideBlink() {
+        guideTarget?.let { stopBlinkOne(it) }
+        blinkHandler.removeCallbacks(guideStopRun)
+        val target = when (guideStep) {
+            2 -> guideAddBtn
+            3 -> if (::ctrlButton.isInitialized) ctrlButton else null
+            else -> null
+        } ?: return
+        guideTarget = target
+        startBlink(target)
+        blinkHandler.postDelayed(guideStopRun, 5000)
+    }
+
+    /** 안내 점멸만 세운다. 확인 메모 등 다른 깜박임은 건드리지 않는다. */
+    private fun guideQuiet() {
+        blinkHandler.removeCallbacks(guideStopRun)
+        guideTarget?.let { stopBlinkOne(it) }
+        guideTarget = null
     }
 
     /** 눌렀다 = 확인했다. 시각을 찍고 조용해진다. */
@@ -983,6 +1045,8 @@ class OverlayService : Service() {
 
     private fun toggleMode() {
         editMode = !editMode
+        // 🔰 안내 마지막 단계: 초록(통과)이 됐으면 이번 안내는 끝
+        if (!editMode && guideStep == 3) { guideStep = 9; guideQuiet() }
         ctrlButton.background = circleDrawable(if (editMode) RED else GREEN)
 
         if (editMode) {
@@ -1031,6 +1095,7 @@ class OverlayService : Service() {
                     clampMemoX(leftOfBtn, sw, dp(220)),
                     (barTop + dp(10)).coerceAtLeast(0)
                 )
+                if (guideStep == 2) guideQuiet()   // 눌렀으니 재촉 끝 - 다음은 저장 뒤에
                 memos.add(m); attachMemoView(m); editMemo(m)
             }
         }
@@ -1050,9 +1115,15 @@ class OverlayService : Service() {
         )
         memoLayer.addView(bar, lp)
         editBar = bar
+        // 🔰 안내 중이면 새로 만든 ➕ 단추를 깜박인다 (편집 모드에 다시 들어와도 이어진다)
+        guideAddBtn = addBtn
+        if (guideStep == 2) guideBlink()
     }
 
     private fun hideEditBar() {
+        // 떼려는 단추가 안내 점멸 중이면 먼저 세운다 - 떠난 창을 깜박이면 유령이 남는다
+        if (guideTarget === guideAddBtn) guideQuiet()
+        guideAddBtn = null
         editBar?.let { memoLayer.removeView(it) }
         editBar = null
     }
@@ -2078,6 +2149,8 @@ class OverlayService : Service() {
                 m.text = input.text.toString()
                 m.textSize = (sizeBar.progress + SIZE_MIN).toFloat()
                 m.bgAlpha = alphaBar.progress
+                // 🔰 안내 중 첫 저장 → 다음 순서(원을 눌러 초록으로)를 깜박여 알린다
+                if (guideStep == 2) { guideStep = 3; guideBlink() }
                 refreshMemoView(m)
                 refreshVisibility()
                 saveMemos()
@@ -2592,6 +2665,7 @@ class OverlayService : Service() {
         MemoStore.onExternalChange = null
         refreshNotification = null
         watchdogHandler.removeCallbacks(watchdog)
+        blinkHandler.removeCallbacks(guideStopRun)
         stopBlink()
         stopVoice()
         cancelAlarms()

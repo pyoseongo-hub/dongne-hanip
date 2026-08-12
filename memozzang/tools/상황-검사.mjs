@@ -542,6 +542,82 @@ for (let run = 1; run <= 500; run++) {
         "이 조합에서 저장 왕복이 멱등이 아니다");
 }
 
+// ═══ 상황 12 — 점멸 안내 고문 (2026-08-12 사용자: "처음 사용 5회, 순서대로
+//     클릭해야 하는 순서, 깜박임 오류 없게 껐다 키고 화면 바뀌고 등 각 100회") ═══
+// OverlayService 점멸 안내 거울 — Kotlin 을 고치면 여기도 고칠 것.
+function guideNew() { return { runs: 0, step: 0, blink: null }; }   // blink: null|'add'|'circle'
+function gStart(g) {                       // 서비스 시작 (편집 모드로 켜진다)
+    g.runs += 1;
+    if (g.runs > 5) { g.step = 0; g.blink = null; return; }
+    g.step = 2; g.blink = "add";
+}
+function gTimeout(g) { g.blink = null; }   // 5초 지나면 조용히 멈춤 (단계는 유지)
+function gAdd(g) { if (g.step === 2) g.blink = null; }              // ➕ 눌러 편집창 열림
+function gSave(g) { if (g.step === 2) { g.step = 3; g.blink = "circle"; } }
+function gToggle(g, nowEdit) {
+    if (!nowEdit) {                        // 통과(초록)로 나감 - hideEditBar 포함
+        if (g.step === 3) { g.step = 9; }
+        if (g.blink === "add") g.blink = null;   // ➕ 단추가 사라지니 점멸도 멈춤
+        if (g.step === 9) g.blink = null;
+    } else if (g.step === 2) g.blink = "add";    // 편집으로 돌아오면 이어서 알려 준다
+}
+
+// (a) 정순서 100회 — 5회까지는 안내가 나오고, 6회째부터는 절대 안 나온다
+for (let run = 1; run <= 100; run++) {
+    const g = guideNew();
+    const total = ri(6, 10);
+    for (let n = 1; n <= total; n++) {
+        gStart(g);
+        if (n <= 5) {
+            check("온보딩", run, g.step === 2 && g.blink === "add",
+                `${n}회째: 켰는데 ➕가 안 깜박인다`);
+            gAdd(g);
+            check("온보딩", run, g.blink === null, `${n}회째: 편집창을 열었는데 계속 깜박인다`);
+            gSave(g);
+            check("온보딩", run, g.step === 3 && g.blink === "circle",
+                `${n}회째: 저장했는데 원이 안 깜박인다`);
+            gToggle(g, false);
+            check("온보딩", run, g.step === 9 && g.blink === null,
+                `${n}회째: 초록이 됐는데 안내가 안 끝난다`);
+        } else {
+            check("온보딩", run, g.step === 0 && g.blink === null,
+                `${n}회째: 5회가 지났는데 또 안내한다`);
+        }
+    }
+}
+
+// (b) 마구 이벤트 100회 — 껐다 켜고, 화면(모드) 바꾸고, 순서를 어겨도
+//     "한 번에 하나만 깜박인다" 와 "6회째부터는 안 깜박인다"는 절대 안 깨진다
+for (let run = 1; run <= 100; run++) {
+    const g = guideNew();
+    let edit = false;
+    for (let k = 0; k < 40; k++) {
+        const ev = pick(["start", "timeout", "add", "save", "toggle"]);
+        if (ev === "start") { edit = true; gStart(g); }
+        else if (ev === "timeout") gTimeout(g);
+        else if (ev === "add") { if (edit) gAdd(g); }
+        else if (ev === "save") { if (edit) gSave(g); }
+        else { edit = !edit; gToggle(g, edit); }
+        check("온보딩", run, g.blink === null || g.blink === "add" || g.blink === "circle",
+            "깜박이는 대상이 이상하다");
+        if (g.runs > 5) {
+            check("온보딩", run, g.blink === null, `6회째 이후인데 깜박인다 (${k}번째 사건)`);
+        }
+        if (g.step === 9 || g.step === 0) {
+            check("온보딩", run, g.blink === null, "안내가 끝났는데 깜박인다");
+        }
+    }
+}
+// 소스 못박기 — 다섯 조각(횟수 저장·5회 한도·한 개 멈춤·시작 훅·저장 훅)이 다 있어야 한다
+check("온보딩", 0, /guide_runs/.test(SRC) && /GUIDE_MAX_RUNS = 5/.test(SRC),
+    "5회 한도 장치(guide_runs/GUIDE_MAX_RUNS)가 사라졌다");
+check("온보딩", 0, /fun stopBlinkOne/.test(SRC) && /fun startGuideIfNeeded/.test(SRC),
+    "점멸 안내의 골격(stopBlinkOne/startGuideIfNeeded)이 사라졌다");
+check("온보딩", 0, /guideStep == 2\) \{ guideStep = 3; guideBlink\(\) \}/.test(SRC),
+    "저장 → 원 점멸로 넘어가는 훅이 사라졌다");
+check("온보딩", 0, /guideStep == 3\) \{ guideStep = 9; guideQuiet\(\) \}/.test(SRC),
+    "초록 전환 → 안내 끝 훅이 사라졌다");
+
 // ═══ 안전핀 — 정리 규칙이 소스에 살아 있는지 ═══════════════════════
 // 서비스가 죽을 때 손(핸들러)·알람·소리를 안 놓으면 유령이 남아 배터리를 먹는다.
 {
@@ -577,7 +653,7 @@ for (let run = 1; run <= 500; run++) {
 }
 
 // ── 결과 ──
-console.log(`\n상황 11가지(장보기·단어암기·약속·진료·줄바뀜·모양유지·녹음·회전고문·저장고문·경계고문·마구고문) — 검사 ${total}개`);
+console.log(`\n상황 12가지(장보기·단어암기·약속·진료·줄바뀜·모양유지·녹음·회전고문·저장고문·경계고문·마구고문·온보딩) — 검사 ${total}개`);
 if (failed === 0) {
     console.log("✅ 전부 통과");
 } else {
