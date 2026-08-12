@@ -192,13 +192,10 @@ const startedAt = Date.now();
 let sinceSave = 0;
 let stoppedEarly = null;
 
-for (const r of targets) {
-  if ((Date.now() - startedAt) / 60000 >= MAX_MINUTES) {
-    stoppedEarly = `시간 예산 ${MAX_MINUTES}분을 넘겨 여기서 멈춥니다`;
-    break;
-  }
-  if (sinceSave >= SAVE_EVERY) { saveBlogData(BLOG_FILE, blogData); sinceSave = 0; }
-  sinceSave++;
+// 🏃 **한 곳을 처리하는 일** — 아래 작업자 여러 개가 이걸 동시에 돌린다.
+//   예전에는 이 내용이 for 문 안에 그대로 있었다. 바꾼 이유는 바로 아래 🚄 주석에.
+//   ⚠️ 예전의 `continue`는 여기서 `return`이다 (그 곳 하나를 건너뛴다는 뜻은 같다).
+async function processOne(r) {
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
   //
   //   1차 시도: region의 괄호를 떼고 "의정부 용현동 하정식당"으로 검색 → **결과가 그대로 6건**이었다.
@@ -262,7 +259,7 @@ for (const r of targets) {
       console.error(`   (등급 반영은 하지 않습니다. --skip-measured로 다시 돌리면 남은 곳만 봅니다)`);
       process.exit(1);
     }
-    continue;
+    return;
   }
   attempted++; failStreak = 0;
 
@@ -453,7 +450,7 @@ for (const r of targets) {
   }
 
   // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
-  if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
+  if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); return; }
 
   // 🔢 못 믿을 수치로는 등급을 올리지 않는다.
   //   ⚠️ 그냥 건너뛰기만 하면 **예전에 그 수치로 받은 그린이 그대로 남는다**
@@ -472,7 +469,7 @@ for (const r of targets) {
     } else {
       console.log(`  🔢 ${r.region} ${r.name}: ${r.grade || "수집중"} (${note})`);
     }
-    continue;
+    return;
   }
 
   // 🚨 **지역 이름까지 넘긴다** (2026-07-28). 상호만 보면 흔한 이름이 가짜로 통과한다 —
@@ -499,12 +496,49 @@ for (const r of targets) {
     next = "red";
   }
 
-  if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); continue; }
+  if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); return; }
   const same = (cur || undefined) === (next || undefined);
   const line = `${same ? "  " : "→ "}${r.region} ${r.name}: ${cur || "수집중"}${same ? "" : ` ⇒ ${next || "수집중"}`}  |  ${explainGrade(next, gradeInput)}`;
   console.log(line);
   if (!same) changes.push({ id: r.id, name: r.name, region: r.region, from: cur, to: next });
 }
+
+
+// 🚄 **여러 곳을 동시에 돈다** (2026-08-12. 사용자: "작업 빨리 끝낼 수 있는 방향").
+//
+//   앞서 "곳당 두 호출을 동시에 부르면 값이 반이 된다"고 했다가 **틀렸다.**
+//   실측이 2.61 → 3.53초로 오히려 늘었다(위 💸 주석에 숫자를 남겨 뒀다).
+//   곳 하나를 빠르게 하는 길로는 안 된다는 뜻이다 — 시간은 거의 전부 네이버를
+//   **기다리는** 데 쓰이고, 기다리는 동안 러너는 놀면서 값만 낸다.
+//   그러면 **기다리는 김에 다른 곳도 같이 기다리면 된다.** 그게 이 작업자 묶음이다.
+//
+//   ⚠️ 몇 개까지가 좋은지는 **네이버가 정한다.** 많이 띄우면 429(속도 제한)가 나고
+//      withRetry가 0.6→1.8→5.4초를 쉬어 버려 오히려 느려진다. 그래서 기본은 4로 두고
+//      회차마다 실측해서 올릴지 내릴지 정한다. (--concurrency 로 바꾼다)
+//
+//   ⚠️ **바뀌는 것 두 가지** — 판정 결과는 안 바뀌지만 이건 알고 있어야 한다:
+//      · 로그 줄 순서가 섞인다. 한 곳의 줄끼리는 붙어 나오지만 곳 사이는 뒤섞인다.
+//      · "연속 실패"가 말 그대로 연속은 아니게 된다. 그래도 뜻은 같다 —
+//        작업자 넷이 줄줄이 실패하면 그건 한도가 떨어진 것이다.
+const CONCURRENCY = Number(args.includes("--concurrency") ? args[args.indexOf("--concurrency") + 1] : 0) || 4;
+console.log(`   작업자 ${CONCURRENCY}개로 동시에 돕니다\n`);
+
+let cursor = 0;
+async function worker() {
+  for (;;) {
+    if ((Date.now() - startedAt) / 60000 >= MAX_MINUTES) {
+      stoppedEarly = `시간 예산 ${MAX_MINUTES}분을 넘겨 여기서 멈춥니다`;
+      return;
+    }
+    const i = cursor++;
+    if (i >= targets.length) return;
+    if (sinceSave >= SAVE_EVERY) { saveBlogData(BLOG_FILE, blogData); sinceSave = 0; }
+    sinceSave++;
+    await processOne(targets[i]);
+  }
+}
+await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+
 
 // 🚨 연속은 아니어도 **거의 다 실패**했다면 그 회차는 믿을 게 없다 (위 FAIL_STREAK_LIMIT과 짝).
 //    연속 실패는 한도가 '중간에' 떨어졌을 때 잡고, 이 검사는 실패가 띄엄띄엄 섞였을 때 잡는다.
