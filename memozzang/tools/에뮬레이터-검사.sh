@@ -179,10 +179,20 @@ if edit2 < max(20, edit1 // 2):
 # 📐 편집·통과의 메모 '자리'가 같은가 — 사용자 폰(2026-08-12 밤)에서 같은 메모가
 #    편집은 한 줄, 통과는 두 줄로 갈라졌다. 줄이 갈리면 상자 높이가 글줄 하나만큼
 #    (50sp ≈ 130px+) 커지고, 자리가 어긋나면 좌표가 밀린다 — 둘 다 여기서 잡는다.
-if box_e1 and box_pa:
-    dmax = max(abs(box_e1[i] - box_pa[i]) for i in range(4))
-    h1 = box_e1[3] - box_e1[1]; h2 = box_pa[3] - box_pa[1]
-    print(f"\n📐 편집·통과 상자 비교: 좌표 차 최대 {dmax}px · 높이 {h1} vs {h2}")
+# ⚠️ 10·11차의 오탐 교훈: 편집 화면 아래에는 메모 말고 **편집 바(➕ 노란 단추)**가
+#    있고 통과에는 없다. 그걸 메모로 세면 늘 "편집이 178px 크다"가 나온다.
+#    표본 메모는 전부 위쪽에 심으니, 화면 아래 30%(편집 바 자리)는 비교에서 뺀다.
+cut = size[1] * 7 // 10
+def top_box(pts):
+    up = [p for p in pts if p[1] < cut]
+    if not up: return None
+    xs = [p[0] for p in up]; ys = [p[1] for p in up]
+    return (min(xs), min(ys), max(xs), max(ys))
+tb_e1, tb_pa = top_box(e1), top_box(pa)
+if tb_e1 and tb_pa:
+    dmax = max(abs(tb_e1[i] - tb_pa[i]) for i in range(4))
+    h1 = tb_e1[3] - tb_e1[1]; h2 = tb_pa[3] - tb_pa[1]
+    print(f"\n📐 편집·통과 상자 비교(위쪽 70%만): 좌표 차 최대 {dmax}px · 높이 {h1} vs {h2}")
     if dmax > 80 or abs(h1 - h2) > 70:
         fails.append(f"편집과 통과의 메모 자리가 다르다 (좌표 차 {dmax}px, 높이 {h1}→{h2}) - 줄바뀜/이동 유형")
 

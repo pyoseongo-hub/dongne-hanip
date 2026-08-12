@@ -2357,7 +2357,11 @@ class OverlayService : Service() {
         val mark = StringBuilder()
         if (VoiceMemo.exists(this, m.voice)) mark.append("🎙 ")
         // 아직 안 뜬 예약 메모에만 붙인다. 뜨고 나면 표시가 사라져 깔끔해진다.
-        if (m.waitingForAlarm()) mark.append("⏰ ")
+        // 시각 숫자까지 — "왜 안 보이지?"의 답이 ⏰ 하나로는 안 됐다 (2026-08-12 밤
+        // 사용자가 예약 메모를 오류로 오해). 설명문 대신 숫자 하나만 붙인다.
+        if (m.waitingForAlarm()) {
+            mark.append(String.format("⏰%02d:%02d ", m.alarmHour, m.alarmMinute))
+        }
         // ⚠️ 확인 대기에 👆 를 붙였다가 뺐다 (2026-08-09 사용자: "이모티 손가락 빼. 촌스러").
         //    맞는 말이다 — **깜박임과 자리 옮김만으로 이미 충분히 눈에 띈다.**
         //    거기에 이모지까지 얹으면 군더더기고, 메모가 싸구려로 보인다.
