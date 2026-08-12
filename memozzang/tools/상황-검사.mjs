@@ -656,6 +656,45 @@ check("온보딩", 0, /fun guidePulseStart/.test(SRC) && /scaleX = if \(toDim\) 
         "첫 화면 안내(화살표 → 메모 켜기 펄스)가 사라졌다");
 }
 
+// ═══ 상황 13 — 겹침 고문 (2026-08-12 사용자: "특정 앱에서 안 눌림 - 갤러리") ═══
+// 같은 앱의 반투명 통과 창이 **두 겹 겹친 지점**은 안드로이드가 터치를 막는다
+// (합산 불투명도 0.8 규칙: 0.78 한 겹 통과, 두 겹 0.95 차단).
+// rebuildPassViews 의 '겹치면 한 창으로 합치기' 거울 — Kotlin 을 고치면 여기도.
+function mergePieces(ps) {
+    const s = [...ps].sort((a, b) => a.y - b.y);
+    const groups = [];
+    let i = 0;
+    while (i < s.length) {
+        let j = i, bottom = s[i].y + s[i].h;
+        while (j + 1 < s.length && s[j + 1].y <= bottom) {
+            j++;
+            bottom = Math.max(bottom, s[j].y + s[j].h);
+        }
+        groups.push({ top: s[i].y, bottom });
+        i = j + 1;
+    }
+    return groups;
+}
+for (let run = 1; run <= 100; run++) {
+    const n = ri(1, 12);
+    const ps = Array.from({ length: n }, () => ({ y: ri(0, 2400), h: ri(40, 600) }));
+    const g = mergePieces(ps);
+    // ① 창(그룹)끼리는 절대 안 겹친다 → 어느 지점이든 통과 창 최대 한 겹(0.78 ≤ 0.8)
+    for (let k = 1; k < g.length; k++) {
+        check("겹침고문", run, g[k].top > g[k - 1].bottom,
+            `창이 겹친다 (${g[k - 1].bottom} 아래에서 ${g[k].top} 시작) - 그 띠는 터치가 죽는다`);
+    }
+    // ② 모든 조각이 어느 창엔가 온전히 들어 있다 - 흘리면 메모가 사라진다
+    ps.forEach((p) => {
+        check("겹침고문", run, g.some((w) => w.top <= p.y && p.y + p.h <= w.bottom),
+            "합치다 조각 하나를 흘렸다");
+    });
+}
+check("겹침고문", 0, /세로로 겹치는 메모들을 창 하나로 합친다/.test(SRC),
+    "겹침 합치기 규칙이 소스에서 사라졌다 - 두 메모 겹친 띠의 터치가 다시 죽는다");
+check("겹침고문", 0, (SRC.match(/alpha = PASS_ALPHA/g) || []).length === 1,
+    "통과 창 alpha 적용이 한 곳이 아니다 - 창끼리 겹치면 0.8 을 넘는다");
+
 // ═══ 안전핀 — 정리 규칙이 소스에 살아 있는지 ═══════════════════════
 // 서비스가 죽을 때 손(핸들러)·알람·소리를 안 놓으면 유령이 남아 배터리를 먹는다.
 {
@@ -697,7 +736,7 @@ check("온보딩", 0, /fun guidePulseStart/.test(SRC) && /scaleX = if \(toDim\) 
 }
 
 // ── 결과 ──
-console.log(`\n상황 12가지(장보기·단어암기·약속·진료·줄바뀜·모양유지·녹음·회전고문·저장고문·경계고문·마구고문·온보딩) — 검사 ${total}개`);
+console.log(`\n상황 13가지(장보기·단어암기·약속·진료·줄바뀜·모양유지·녹음·회전고문·저장고문·경계고문·마구고문·온보딩·겹침고문) — 검사 ${total}개`);
 if (failed === 0) {
     console.log("✅ 전부 통과");
 } else {

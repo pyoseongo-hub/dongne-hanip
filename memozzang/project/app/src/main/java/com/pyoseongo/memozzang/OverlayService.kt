@@ -985,17 +985,35 @@ class OverlayService : Service() {
         return y.coerceIn(top, (layerH - dp(56)).coerceAtLeast(top))
     }
 
+    /** 통과 메모 한 장의 그리기 재료 (합칠 조각). */
+    private class PassPiece(
+        val m: Memo, val tv: TextView, val ex: Int, val yTop: Int, val h: Int
+    )
+
+    /*
+     * 🚨 **"특정 앱에서 안 눌림"의 정체** (2026-08-12 사용자, 갤러리에서 재현).
+     *
+     * 안드로이드 12+는 같은 앱의 **반투명 통과 창이 두 겹 이상 겹친 지점**의 터치를
+     * 차단한다 (합산 불투명도 0.8 규칙: 0.78 한 겹은 통과, 두 겹이면 0.95 → 차단).
+     * 통과 창은 전체 폭이라, 메모 두 장의 세로 구간이 겹치면 **그 띠 전체**가 죽었다.
+     *
+     * 그래서 **세로로 겹치는 메모들을 창 하나로 합친다** — 어느 지점이든 통과 창은
+     * 최대 한 겹(0.78)이라 터치가 항상 통과한다. 겹치지 않는 메모는 지금처럼 따로다.
+     */
     private fun rebuildPassViews() {
         clearPassViews()
         if (editMode || !isRunning) return
+        // ⚠️ 레이어 폭은 **지금 방향** 기준이어야 한다. memoLayer 는 회전 전 폭이
+        //    남아 있을 수 있어, 붙어 있지 않을 때는 displayMetrics 를 쓴다.
+        val layerW = if (layerAttached && memoLayer.width > 0) memoLayer.width
+                     else resources.displayMetrics.widthPixels
+        val layerH = resources.displayMetrics.heightPixels
+        val pieces = mutableListOf<PassPiece>()
+
         memos.forEach { m ->
             // 아직 뜰 때가 안 된 예약 메모 — 단, 예고 깜박임 구간이면 미리 나타난다
             if (m.waitingForAlarm() && !inPreAlarmWindow(m)) return@forEach
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
-            // ⚠️ 레이어 폭은 **지금 방향** 기준이어야 한다. memoLayer 는 회전 전 폭이
-            //    남아 있을 수 있어, 붙어 있지 않을 때는 displayMetrics 를 쓴다.
-            val layerW = if (layerAttached && memoLayer.width > 0) memoLayer.width
-                         else resources.displayMetrics.widthPixels
             val tv = TextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
                 //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
@@ -1004,69 +1022,89 @@ class OverlayService : Service() {
             applyLook(tv, m)
             // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
             // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
-            // (남기는 폭은 이 메모의 실제 글 폭 - 고정폭은 오른쪽 배치를 막았다)
             val ex = clampMemoX(m.x, layerW, memoNeedPx(tv, m))
-            /*
-             * ✅ **확인을 기다리는 메모만 터치를 받는다.**
-             *
-             * 이 메모 하나의 자리만 아래 앱을 막는다. 나머지 화면은 그대로 통과다.
-             * 누르는 순간 다시 통과로 돌아가므로 막히는 시간도 잠깐이다.
-             *
-             * 🎁 **덤이 크다**: 터치를 받는 창은 안드로이드 12 의 통과 제한
-             *    (합친 불투명도 0.8 이하)과 **무관하다** → **1.0 으로 또렷하게** 띄울 수 있다.
-             *    확인해 달라고 조를 메모가 뿌옇게 보이면 말이 안 된다.
-             */
-            val waiting = m.awaitingConfirm()
-            var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-            if (!waiting) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            val yTop = clampMemoY(layerOffsetY + m.y + driftOffset(m), layerH)
 
             /*
-             * 📏 **줄이 같은 곳에서 바뀌게 하는 방법** (2026-08-10 사용자가 두 번 잡아낸 문제).
-             *
-             * 처음엔 창을 글자 크기(WRAP)로 만들고 maxWidth 로 폭만 맞춰 봤다 —
-             * 그런데 창 배치가 폭을 다시 줄이는 일이 있어 **여전히 어긋났다**
-             * ("줄바뀜 아직 있음"). 근사치로는 안 된다.
-             *
-             * 그래서 **편집 레이어와 같은 구조를 그대로 복제한다**:
-             * 레이어 폭짜리 틀(FrameLayout)에 왼쪽 여백 m.x 로 글자를 앉힌다.
-             * 재는 방식이 같으니 줄도 같은 곳에서 바뀐다 — 어긋날 틈이 없다.
-             *
-             * ⚠️ 확인 대기 메모(터치 받는 창)는 예외 — 틀을 레이어 폭으로 하면
-             *    글자 오른쪽의 빈 데까지 터치를 먹는다. 그건 창을 글자 크기로 두고,
-             *    폭만 편집과 같은 한계(maxWidth)로 맞춘다.
+             * ✅ **확인을 기다리는 메모만 터치를 받는다.** 이 메모 자리만 아래 앱을 막고,
+             * 누르는 순간 통과로 돌아간다. 터치를 받는 창은 0.8 규칙과 무관해
+             * 1.0 으로 또렷하게 띄운다 — 그리고 **합칠 수도 없다** (터치를 받아야 하니).
              */
-            val root: View = if (waiting) {
+            if (m.awaitingConfirm()) {
                 tv.maxWidth = (layerW - ex).coerceAtLeast(dp(48))
                 tv.setOnClickListener { confirmMemo(m) }
-                tv
-            } else {
-                FrameLayout(this).apply {
-                    addView(tv, FrameLayout.LayoutParams(
-                        FrameLayout.LayoutParams.WRAP_CONTENT,
-                        FrameLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { leftMargin = ex })
+                val p = WindowManager.LayoutParams(
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    overlayType(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT
+                ).apply {
+                    gravity = Gravity.TOP or Gravity.START
+                    x = layerOffsetX + ex
+                    y = yTop
+                    alpha = 1f
                 }
+                val added = runCatching { wm.addView(tv, p); passViews.add(tv) }.isSuccess
+                // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
+                if (added && (m.confirmBlink || inPreAlarmWindow(m))) startBlink(tv)
+                if (added) bringControlToFront()
+            } else {
+                // 통과 메모는 바로 안 붙이고 조각으로 모은다 — 아래에서 겹침을 보고 합친다.
+                // 높이는 편집 레이어와 같은 폭 제한(AT_MOST layerW-ex)으로 미리 잰다.
+                tv.measure(
+                    View.MeasureSpec.makeMeasureSpec(
+                        (layerW - ex).coerceAtLeast(dp(48)), View.MeasureSpec.AT_MOST
+                    ),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                )
+                pieces.add(PassPiece(m, tv, ex, yTop, tv.measuredHeight))
+            }
+        }
+
+        /*
+         * 📏 줄바뀜은 예전 규칙 그대로다: 레이어 폭짜리 틀(FrameLayout)에 왼쪽 여백으로
+         * 글자를 앉혀 편집 레이어와 같은 방식으로 잰다 (2026-08-10 두 번 잡아낸 문제).
+         * 달라진 것은 **틀 하나에 몇 장이 들어가느냐**뿐이다.
+         */
+        pieces.sortBy { it.yTop }
+        var i = 0
+        while (i < pieces.size) {
+            var j = i
+            var bottom = pieces[i].yTop + pieces[i].h
+            while (j + 1 < pieces.size && pieces[j + 1].yTop <= bottom) {
+                j++
+                bottom = maxOf(bottom, pieces[j].yTop + pieces[j].h)
+            }
+            val group = pieces.subList(i, j + 1)
+            val top = group.first().yTop
+            val root = FrameLayout(this)
+            group.forEach { piece ->
+                val ex = piece.ex
+                root.addView(piece.tv, FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT
+                ).apply { leftMargin = ex; topMargin = piece.yTop - top })
             }
             val p = WindowManager.LayoutParams(
-                if (waiting) WindowManager.LayoutParams.WRAP_CONTENT else layerW,
+                layerW,
                 WindowManager.LayoutParams.WRAP_CONTENT,
-                overlayType(), flags, PixelFormat.TRANSLUCENT
+                overlayType(),
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                PixelFormat.TRANSLUCENT
             ).apply {
                 // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다
                 gravity = Gravity.TOP or Gravity.START
-                // 편집 모드에서 놓은 자리와 정확히 같은 곳에 뜨게 한다 (measureLayerOffset 참고)
-                x = layerOffsetX + if (waiting) ex else 0
-                // 세로에서 아래쪽에 둔 메모는 가로에선 화면 밖이다 - 높이도 조인다.
-                // 위로는 상태바를 안 덮게 (clampMemoY - 시계·배터리 터치와 싸우지 않게)
-                val layerH = resources.displayMetrics.heightPixels
-                y = clampMemoY(layerOffsetY + m.y + driftOffset(m), layerH)
-                alpha = if (waiting) 1f else PASS_ALPHA
+                x = layerOffsetX
+                y = top
+                alpha = PASS_ALPHA
             }
             val added = runCatching { wm.addView(root, p); passViews.add(root) }.isSuccess
-            // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
-            //    확인 대기 깜박임 + 알람 예고 깜박임, 두 갈래가 같은 손을 쓴다
-            if (added && ((waiting && m.confirmBlink) || inPreAlarmWindow(m))) startBlink(tv)
+            if (added) group.forEach { g -> if (inPreAlarmWindow(g.m)) startBlink(g.tv) }
+            i = j + 1
         }
         // 메모 창들도 방금 붙었으니 원보다 위다. 통과 창이라 터치를 막지는 않지만,
         // 메모가 원과 겹치면 원이 가려져 보인다 — 원은 늘 맨 위에 보여야 한다.
