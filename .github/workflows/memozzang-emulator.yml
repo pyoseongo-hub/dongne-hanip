@@ -111,7 +111,7 @@ jobs:
           [ -d memozzang/project/emulator-out ] || exit 0
           BR="${GITHUB_REF_NAME}"
           mkdir -p memozzang/가상폰-캡처
-          cp memozzang/project/emulator-out/*.png memozzang/가상폰-캡처/ || exit 0
+          cp memozzang/project/emulator-out/* memozzang/가상폰-캡처/ || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BR"

@@ -26,6 +26,11 @@ adb shell wm dismiss-keyguard || true
 echo "⓪-2 기준선 캡처 — 앱을 켜기 전의 화면"
 # 3차 실행(2026-08-12)에서 배운 것: 바탕화면(런처)에도 노란 픽셀이 있다.
 # 그걸 메모로 잘못 세면 검사가 헛돈다. 켜기 전을 찍어 두고 **늘어난 만큼만** 앱 것으로 센다.
+# ⚠️ 5차 실행의 교훈: 막 깨어난 화면은 벽지·아이콘이 아직 안 그려져 새까맣다.
+#    그 상태를 기준선으로 삼으면 나중에 그려진 런처 아이콘이 전부 '앱 것'으로 잘못
+#    잡힌다(+2062 가짜 통과). 홈을 누르고 런처가 다 그려질 때까지 기다린 뒤 찍는다.
+adb shell input keyevent KEYCODE_HOME || true
+sleep 8
 adb exec-out screencap -p > "$OUT/0-baseline.png"
 adb shell wm size || true
 adb shell wm density || true
@@ -43,8 +48,18 @@ echo "③ 서비스 시작 (편집 모드로 뜬다)"
 adb shell am start-foreground-service -n $PKG/.OverlayService
 sleep 6
 adb exec-out screencap -p > "$OUT/1-edit.png"
-# 어느 창이 실제로 붙었는지 근거를 로그에 남긴다 (픽셀 지도 해석용)
-adb shell dumpsys window windows | grep -iE "Window #|$PKG" | head -30 || true
+# 어느 창이 실제로 붙었는지 + 권한·서비스·앱 로그 근거를 남긴다 (5차 '창이 하나도
+# 없는데 서비스는 살아 있는' 모순을 가리기 위한 진단)
+{
+    echo "--- appops (오버레이 허용 상태) ---"
+    adb shell appops get $PKG SYSTEM_ALERT_WINDOW
+    echo "--- 창 목록 ---"
+    adb shell dumpsys window windows | grep -iE "Window #|$PKG"
+    echo "--- 서비스 상세 ---"
+    adb shell dumpsys activity services $PKG | head -25
+    echo "--- 앱 로그 ---"
+    adb logcat -d | grep -iE "memozzang|OverlayService" | tail -40
+} 2>&1 | tee "$OUT/진단.txt" || true
 
 echo "④ 통과(초록) 모드로 전환"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
