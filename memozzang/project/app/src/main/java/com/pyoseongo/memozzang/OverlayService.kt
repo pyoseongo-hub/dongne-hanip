@@ -976,7 +976,13 @@ class OverlayService : Service() {
      * 글 폭만큼만 남기면 오른쪽 끝까지 놓아도 안 밀리고, 세로 글자도 못 생긴다.
      */
     private fun memoNeedPx(tv: TextView, m: Memo): Int {
-        val longest = m.text.split("\n").maxOfOrNull { tv.paint.measureText(it) } ?: 0f
+        // 🚨 화면에 그리는 글은 m.text 가 아니라 memoLabel — 🎙·⏰ 접두와 확인 꼬리가
+        //    붙는다. 원문으로 재면 접두 폭만큼 모자라서, 오른쪽 끝 메모가 접두 붙는
+        //    순간 줄이 갈린다 (2026-08-12 밤 사용자 폰: 편집 한 줄 ↔ 통과 두 줄).
+        //    반드시 **실제로 그릴 글**로 잰다. (확인 꼬리줄은 화면에선 절반 크기라
+        //    이 셈이 좀 후하게 나오는데, 후한 쪽은 줄이 안 갈리니 안전하다.)
+        val label = memoLabel(m).toString()
+        val longest = label.split("\n").maxOfOrNull { tv.paint.measureText(it) } ?: 0f
         return (longest.toInt() + dp(24)).coerceAtLeast(dp(56))
     }
 
@@ -2333,7 +2339,17 @@ class OverlayService : Service() {
 
     /** 메모를 지금 값으로 다시 그린다. 🎙 표시도 여기서 붙는다. */
     private fun refreshMemoView(m: Memo) {
-        m.view?.let { applyLook(it, m) }
+        m.view?.let {
+            applyLook(it, m)
+            // 접두(🎙·⏰)가 붙거나 떨어지면 글 폭이 변한다 — 편집 쪽 조임(leftMargin)도
+            // 같이 다시 재야 통과 모드와 같은 자리·같은 줄바뀜이 유지된다.
+            (it.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                lp.leftMargin = clampMemoX(
+                    m.x, resources.displayMetrics.widthPixels, memoNeedPx(it, m)
+                )
+                it.layoutParams = lp
+            }
+        }
     }
 
     /** 녹음·예약이 붙은 메모는 화면에서도 티가 나야 한다. */
