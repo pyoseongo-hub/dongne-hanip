@@ -22,6 +22,12 @@ adb wait-for-device
 # 잠금 화면이 덮고 있으면 캡처가 까맣게 나온다
 adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard || true
+# 🚨 8차 실행의 범인: 느린 에뮬레이터가 띄우는 "System UI isn't responding"
+#    대화상자가 화면 전체를 ~50% 어둡게 덮어, 노랑 #FFEB3B 가 (127,117,29)쯤으로
+#    어두워져 픽셀 셈이 전부 0이 됐다 (캡처에는 메모가 멀쩡히 보였는데!).
+#    오류 대화상자 표시를 끄고, 이미 떠 있는 것은 BACK 으로 닫는다.
+adb shell settings put global hide_error_dialogs 1 || true
+adb shell input keyevent KEYCODE_BACK || true
 
 echo "⓪-2 기준선 캡처 — 앱을 켜기 전의 화면"
 # 3차 실행(2026-08-12)에서 배운 것: 바탕화면(런처)에도 노란 픽셀이 있다.
