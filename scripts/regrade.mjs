@@ -221,6 +221,19 @@ for (const r of targets) {
   // 네이버는 짧은 시간에 많이 부르면 HTTP 429(속도 제한)를 낸다. 2026-07-26 첫 실행에서
   // 왕가네숯불구이 한 곳이 이걸로 통째로 빠졌다 — 한 곳이라도 빠지면 등급이 비는 셈이라
   // 잠깐 쉬었다 다시 부른다 (0.6초 → 1.8초 → 5.4초). 캐시에 걸리면 어차피 호출도 안 한다.
+  // 💸 **두 번을 동시에 부른다** (2026-08-12. 사용자에게 90% 경보를 띄운 날 고쳤다).
+  //
+  //   곳당 네이버를 두 번 부른다 — ① 지역+상호 ② 상호만(특이도). 그런데 ②는 ①의 **결과가
+  //   필요 없다.** 필요한 건 나눗셈뿐이다. 그런데도 줄줄이 기다리고 있었다.
+  //   실측 곳당 **3.6초** 중 대부분이 네이버 응답을 기다리는 시간이고, 그동안 GitHub 러너
+  //   값을 계속 낸다 — 서울 regrade 하나에 **575분 $4.60**이 나갔다.
+  //   동시에 부르면 곳당 시간이 거의 반으로 준다 = **값도 거의 반**.
+  //
+  //   ⚠️ ②를 먼저 띄워 놓고 나중에 기다리므로, **여기서 바로 .catch를 달아 둔다.**
+  //      안 달면 아래에서 일찍 continue 할 때 처리 안 된 거부로 남아 프로세스가 시끄러워진다.
+  const onlyPromise = naverConfigured()
+    ? withRetry(() => searchBlog(r.name, 1), `상호만: ${r.name}`).catch(() => null)
+    : Promise.resolve(null);
   try {
     if (naverConfigured()) naver = await withRetry(() => searchBlog(query, 25), query);
   } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
@@ -326,13 +339,10 @@ for (const r of targets) {
   //     · 특이한 상호(진미통닭): 그 가게가 수원에만 있으니 두 수가 비슷 → 1에 가깝다
   //     · 흔한 낱말(나이스): 전국 글이 압도적으로 많다 → 0에 가깝다
   //   호출이 한 곳당 한 번 늘지만, 이걸 안 재면 등급이 통째로 흔들린다.
+  //   위에서 이미 띄워 둔 호출을 여기서 받는다(동시 호출 — 위 💸 주석 참고).
   let specificity = null;
-  try {
-    if (naverConfigured()) {
-      const only = await withRetry(() => searchBlog(r.name, 1), `상호만: ${r.name}`);
-      if (only && only.total > 0) specificity = blogTotal / only.total;
-    }
-  } catch { /* 못 재면 아래 길이·크기 규칙만으로 판단한다 */ }
+  const only = await onlyPromise;
+  if (only && only.total > 0) specificity = blogTotal / only.total;
 
   //   ④⑤ **길이와 크기로 한 번 더 자른다** (특이도를 못 잰 경우의 받침이기도 하다).
   //      ①~③으로도 이런 것들이 통과했다 — 전부 세 글자짜리 흔한 낱말이다:
