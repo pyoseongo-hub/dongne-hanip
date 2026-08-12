@@ -643,6 +643,18 @@ check("온보딩", 0, /guideStep == 3\) \{ guideStep = 9; guideQuiet\(\) \}/.tes
 // 편집창 사슬(2026-08-12 "저장 버튼까지 점멸, 화살표도"): ⬇ 화살표와 스크롤 감지가 있어야 한다
 check("온보딩", 0, /guideArrow/.test(SRC) && /setOnScrollChangeListener/.test(SRC),
     "편집창 안내 사슬(⬇ 화살표·스크롤 감지)이 사라졌다");
+// 센 펄스(2026-08-12 "점멸이 약한 건지 안 보임"): 은은한 깜박임(0.35)이 아니라
+// 투명 0.15 + 12% 확대짜리 전용 펄스를 써야 한다
+check("온보딩", 0, /fun guidePulseStart/.test(SRC) && /scaleX = if \(toDim\) 1f else 1\.12f/.test(SRC),
+    "안내 센 펄스가 사라졌다 - 점멸이 다시 안 보이게 된다");
+// 첫 화면(MainActivity)에도 같은 안내가 있어야 한다 ("첫 페이지도 화살표, 메모 켜기 점멸")
+{
+    const MA = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/MainActivity.kt", import.meta.url
+    ), "utf8");
+    check("온보딩", 0, /main_guide_runs/.test(MA) && /firstRunGuide/.test(MA),
+        "첫 화면 안내(화살표 → 메모 켜기 펄스)가 사라졌다");
+}
 
 // ═══ 안전핀 — 정리 규칙이 소스에 살아 있는지 ═══════════════════════
 // 서비스가 죽을 때 손(핸들러)·알람·소리를 안 놓으면 유령이 남아 배터리를 먹는다.
@@ -674,6 +686,9 @@ check("온보딩", 0, /guideArrow/.test(SRC) && /setOnScrollChangeListener/.test
     // 새 메모 기본 크기 50 (2026-08-12 사용자: "처음 만들어지는 글씨 작아")
     check("안전핀", 0, /textSize: Float = 50f/.test(MS),
         "새 메모 기본 크기 50이 되돌아갔다 - 처음 글씨가 다시 작아진다");
+    // 기본 테두리 최대치 (2026-08-12 사용자: "테두리도 처음부터 최대치")
+    check("안전핀", 0, /DEFAULT_OUTLINE = 14/.test(MS),
+        "기본 테두리 14가 되돌아갔다 - 밝은 배경에서 새 메모가 안 읽힌다");
     check("안전핀", 0, /fun alarmBuzz/.test(SRC) && /alarmVibrate\) alarmBuzz\(\)/.test(SRC),
         "진동 알람이 반쪽이다 - 설정은 있는데 울릴 때 안 떤다");
     // 모드(프리셋)는 글꼴을 건드리면 안 된다 (2026-08-11 "모드 선택하면 글꼴이 꺼지네")

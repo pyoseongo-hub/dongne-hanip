@@ -10,14 +10,16 @@ def versionNameProp = (project.findProperty('versionName') ?: '2.0').toString()
 
 android {
     namespace 'com.pyoseongo.memozzang'
-    compileSdk 36
+    // 37 = 안드로이드 17 (2026). 폰이 앱보다 새 판이면 "최적화되어 있지 않습니다.
+    // 화면 터치가 지연되거나…" 경고창이 떴다 (2026-08-12 사용자: "경고창 해결").
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.pyoseongo.memozzang"
         // minSdk 26 = Android 8.0.
         // 24로 두면 adaptive icon(mipmap-anydpi-v26)이 API 24·25에서 잡히지 않는다.
         minSdk 26
-        targetSdk 36
+        targetSdk 37
         /*
          * ⚠️ **스토어에 올릴 때마다 versionCode 가 커져야 한다.** 같으면 거부당한다.
          *    빌드할 때 -PversionCode=3 처럼 넘길 수 있게 해 뒀다 —

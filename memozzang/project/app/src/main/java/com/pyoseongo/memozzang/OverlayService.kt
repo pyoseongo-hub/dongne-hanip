@@ -832,7 +832,37 @@ class OverlayService : Service() {
     private var guideStep = 0            // 0 안 함 · 2 ➕ 깜박 · 3 원 깜박 · 9 끝
     private var guideAddBtn: View? = null
     private var guideTarget: View? = null
-    private val guideStopRun = Runnable { guideTarget?.let { stopBlinkOne(it) } }
+    private val guideStopRun = Runnable { guidePulseStop() }
+
+    /**
+     * 안내 전용 **센 펄스** — 확인 메모의 은은한 깜박임(0.35)으로는 안 보였다
+     * (2026-08-12 사용자: "점멸이 약한 건지 안 보임"). 투명 0.15까지 떨어뜨리고
+     * 12% 커졌다 작아지며 0.35초로 빠르게 — 눈이 안 갈 수가 없게.
+     */
+    private var guidePulse: View? = null
+    private val guidePulseTick = object : Runnable {
+        override fun run() {
+            val v = guidePulse ?: return
+            val toDim = v.alpha > 0.5f
+            v.alpha = if (toDim) 0.15f else 1f
+            v.scaleX = if (toDim) 1f else 1.12f
+            v.scaleY = if (toDim) 1f else 1.12f
+            blinkHandler.postDelayed(this, 350)
+        }
+    }
+
+    private fun guidePulseStart(v: View) {
+        guidePulseStop()
+        guidePulse = v
+        v.alpha = 1f; v.scaleX = 1.12f; v.scaleY = 1.12f
+        blinkHandler.postDelayed(guidePulseTick, 350)
+    }
+
+    private fun guidePulseStop() {
+        blinkHandler.removeCallbacks(guidePulseTick)
+        guidePulse?.let { it.alpha = 1f; it.scaleX = 1f; it.scaleY = 1f }
+        guidePulse = null
+    }
 
     private fun startGuideIfNeeded() {
         val sp = getSharedPreferences("settings", MODE_PRIVATE)
@@ -853,14 +883,14 @@ class OverlayService : Service() {
             else -> null
         } ?: return
         guideTarget = target
-        startBlink(target)
+        guidePulseStart(target)
         blinkHandler.postDelayed(guideStopRun, 5000)
     }
 
     /** 안내 점멸만 세운다. 확인 메모 등 다른 깜박임은 건드리지 않는다. */
     private fun guideQuiet() {
         blinkHandler.removeCallbacks(guideStopRun)
-        guideTarget?.let { stopBlinkOne(it) }
+        guidePulseStop()
         guideTarget = null
     }
 
@@ -2249,14 +2279,13 @@ class OverlayService : Service() {
             val toSave = Runnable {
                 if (moved) return@Runnable
                 moved = true
-                stopBlinkOne(guideArrow)
                 guideArrow.visibility = View.GONE
                 saveBtn?.let { b ->
-                    startBlink(b)
-                    blinkHandler.postDelayed({ stopBlinkOne(b) }, 5000)
+                    guidePulseStart(b)
+                    blinkHandler.postDelayed({ if (guidePulse === b) guidePulseStop() }, 5000)
                 }
             }
-            startBlink(guideArrow)
+            guidePulseStart(guideArrow)
             blinkHandler.postDelayed(toSave, 5000)
             scroll.setOnScrollChangeListener { _, _, _, _, _ ->
                 blinkHandler.removeCallbacks(toSave)
@@ -2266,8 +2295,8 @@ class OverlayService : Service() {
             dialog.setOnDismissListener {
                 blinkHandler.removeCallbacks(toSave)
                 moved = true
-                stopBlinkOne(guideArrow)
-                saveBtn?.let { stopBlinkOne(it) }
+                // 저장을 눌렀으면 이미 원 펄스가 시작됐다 - 그건 살려 둔다
+                if (guidePulse === guideArrow || guidePulse === saveBtn) guidePulseStop()
             }
         }
     }

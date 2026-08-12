@@ -464,7 +464,7 @@ class MainActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(26) })
 
-        root.addView(TextView(this).apply {
+        val startBtn = TextView(this).apply {
             text = Lang.s(this@MainActivity, "start")
             textSize = 19f
             typeface = Typeface.DEFAULT_BOLD
@@ -474,7 +474,8 @@ class MainActivity : AppCompatActivity() {
             elevation = dp(4).toFloat()
             setPadding(0, dp(16), 0, dp(16))
             setOnClickListener { startOverlay() }
-        }, LinearLayout.LayoutParams(
+        }
+        root.addView(startBtn, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ))
@@ -516,7 +517,91 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(0, bars.top, 0, bars.bottom)
             insets
         }
-        setContentView(scroll)
+        val frame = android.widget.FrameLayout(this).apply { addView(scroll) }
+        setContentView(frame)
+        // 🔰 처음 5회: ⬇ 화살표(아래 더 있어요) → '메모 켜기' 펄스
+        //    (2026-08-12 사용자: "첫 페이지도 화살표 설명, 메모 켜기 점멸")
+        if (!guideRan) {
+            guideRan = true
+            firstRunGuide(scroll, frame, startBtn)
+        }
+    }
+
+    // ---------- 🔰 처음 5회 점멸 안내 (첫 화면) ----------
+    private val guideHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var guideRan = false
+    private var pulsing: View? = null
+    private val pulseTick = object : Runnable {
+        override fun run() {
+            val v = pulsing ?: return
+            val toDim = v.alpha > 0.5f
+            v.alpha = if (toDim) 0.15f else 1f
+            v.scaleX = if (toDim) 1f else 1.12f
+            v.scaleY = if (toDim) 1f else 1.12f
+            guideHandler.postDelayed(this, 350)
+        }
+    }
+
+    private fun pulseStart(v: View) {
+        pulseStop()
+        pulsing = v
+        v.alpha = 1f; v.scaleX = 1.12f; v.scaleY = 1.12f
+        guideHandler.postDelayed(pulseTick, 350)
+    }
+
+    private fun pulseStop() {
+        guideHandler.removeCallbacks(pulseTick)
+        pulsing?.let { it.alpha = 1f; it.scaleX = 1f; it.scaleY = 1f }
+        pulsing = null
+    }
+
+    override fun onPause() {
+        super.onPause()
+        guideHandler.removeCallbacksAndMessages(null)
+        pulseStop()
+    }
+
+    /**
+     * ⬇ 화살표가 5초(또는 스크롤할 때까지) 펄스 → '메모 켜기' 단추가 5초 펄스.
+     * 오버레이 쪽 안내(OverlayService)와 같은 규칙: 처음 5회 · 한 번에 하나 · 재촉 없음.
+     */
+    private fun firstRunGuide(
+        scroll: ScrollView,
+        frame: android.widget.FrameLayout,
+        startBtn: View
+    ) {
+        val sp = getSharedPreferences("settings", MODE_PRIVATE)
+        val runs = sp.getInt("main_guide_runs", 0) + 1
+        if (runs > 5) return
+        sp.edit().putInt("main_guide_runs", runs).apply()
+
+        val arrow = TextView(this).apply {
+            text = "⬇"
+            textSize = 34f
+            setTextColor(Color.parseColor("#FFCB4D"))
+            setShadowLayer(8f, 0f, 0f, Color.BLACK)
+        }
+        frame.addView(arrow, android.widget.FrameLayout.LayoutParams(
+            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+            android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.END
+        ).apply { rightMargin = dp(24); bottomMargin = dp(28) })
+
+        var movedOn = false
+        val toStart = Runnable {
+            if (movedOn) return@Runnable
+            movedOn = true
+            arrow.visibility = View.GONE
+            pulseStart(startBtn)
+            guideHandler.postDelayed({ if (pulsing === startBtn) pulseStop() }, 5000)
+        }
+        pulseStart(arrow)
+        guideHandler.postDelayed(toStart, 5000)
+        scroll.setOnScrollChangeListener { _, _, _, _, _ ->
+            guideHandler.removeCallbacks(toStart)
+            toStart.run()
+            scroll.setOnScrollChangeListener(null)
+        }
     }
 
     private fun startOverlay() {

@@ -126,7 +126,9 @@ data class Memo(
         val DEFAULT_COLOR: Int = Color.parseColor("#FFEB3B")
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
-        const val DEFAULT_OUTLINE = 6
+        // 처음부터 최대치(슬라이더 끝 14)로 — 어떤 배경 위에서도 읽히게
+        // (2026-08-12 사용자: "테두리도 처음부터 최대치")
+        const val DEFAULT_OUTLINE = 14
 
         const val ALARM_OFF = 0
         const val ALARM_SHOW = 1    // 그때 띄우기 (그전에는 숨어 있다)
