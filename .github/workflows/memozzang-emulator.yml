@@ -24,6 +24,9 @@ on:
       - "memozzang/tools/에뮬레이터-검사.sh"
   workflow_dispatch:
 
+permissions:
+  contents: write   # 캡처를 브랜치에 커밋해 반출하려면 쓰기가 필요하다
+
 jobs:
   emulator:
     runs-on: ubuntu-latest
@@ -95,3 +98,25 @@ jobs:
           path: memozzang/project/emulator-out/
           retention-days: 14
           if-no-files-found: ignore
+
+      # 캡처를 브랜치에도 커밋한다 — 아티팩트 저장소(Azure)가 막힌 환경(개발 세션의
+      # 프록시)에서도 캡처를 눈으로 볼 수 있게. 4차 실행에서 픽셀 지도만으로는
+      # "노란 것이 메모인가"를 못 가려서 만들었다.
+      # ⚠️ 반출 폴더는 워크플로 트리거 경로(project/**, tools/**) 밖이어야 한다 —
+      #    안 그러면 이 커밋이 또 빌드를 부르는 무한 고리가 된다.
+      - name: 캡처를 브랜치에 남기기
+        if: always()
+        working-directory: .
+        run: |
+          [ -d memozzang/project/emulator-out ] || exit 0
+          BR="${GITHUB_REF_NAME}"
+          mkdir -p memozzang/가상폰-캡처
+          cp memozzang/project/emulator-out/*.png memozzang/가상폰-캡처/ || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BR"
+          git add memozzang/가상폰-캡처
+          git commit -m "가상 폰 캡처 (자동 반출, run ${GITHUB_RUN_ID}) [skip ci]" || exit 0
+          git push origin "$BR" \
+            || (git pull --rebase origin "$BR" && git push origin "$BR") \
+            || echo "반출 실패 - 아티팩트에는 남아 있다"
