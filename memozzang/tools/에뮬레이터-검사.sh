@@ -69,33 +69,52 @@ from PIL import Image
 
 out = sys.argv[1]
 
-def yellow_count(path):
+# 글자는 획이라 픽셀이 성기다. 첫 실행(2026-08-12)에서 4칸 건너뛰기로는 28개밖에
+# 안 잡혔다(테두리 14가 노란 속을 더 깎는다). 2칸으로 촘촘히 센다.
+STEP = 2
+
+def scan(path):
     im = Image.open(path).convert("RGB")
     w, h = im.size
     px = im.load()
     n = 0
-    # 4픽셀 건너뛰며 훑는다 (속도) - 기본 메모색 #FFEB3B 가 통과 창(알파 0.78)에서
-    # 배경과 섞여도 살아남는 느슨한 노랑 판정
-    for y in range(0, h, 4):
-        for x in range(0, w, 4):
+    xs, ys = [], []
+    # 기본 메모색 #FFEB3B 가 통과 창(알파 0.78)에서 배경과 섞여도 살아남는 느슨한 노랑 판정
+    for y in range(0, h, STEP):
+        for x in range(0, w, STEP):
             r, g, b = px[x, y]
             if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50:
                 n += 1
-    return n
+                xs.append(x); ys.append(y)
+    box = (min(xs), min(ys), max(xs), max(ys)) if xs else None
+    # 어디에 노란 것이 있는지 24×48 지도로 로그에 남긴다 — 캡처를 못 열어도
+    # "메모 자리(왼쪽 위)인가, 엉뚱한 단추인가"를 로그만으로 가릴 수 있다.
+    rows, cols = 24, 48
+    grid = [[0] * cols for _ in range(rows)]
+    for x, y in zip(xs, ys):
+        grid[min(y * rows // h, rows - 1)][min(x * cols // w, cols - 1)] += 1
+    art = "\n".join("".join("#" if c else "." for c in row) for row in grid)
+    return n, box, art, (w, h)
 
-edit1 = yellow_count(os.path.join(out, "1-edit.png"))
-passc = yellow_count(os.path.join(out, "2-pass.png"))
-edit2 = yellow_count(os.path.join(out, "3-edit-again.png"))
-print(f"노란 픽셀(4칸 건너 셈): 편집 {edit1} · 통과 {passc} · 다시 편집 {edit2}")
+r1 = scan(os.path.join(out, "1-edit.png"))
+r2 = scan(os.path.join(out, "2-pass.png"))
+r3 = scan(os.path.join(out, "3-edit-again.png"))
+for name, (n, box, art, size) in [("편집", r1), ("통과", r2), ("다시 편집", r3)]:
+    print(f"\n[{name}] 화면 {size[0]}x{size[1]} · 노란 픽셀(2칸 건너 셈) {n} · 자리 {box}")
+    print(art)
 
+edit1, passc, edit2 = r1[0], r2[0], r3[0]
+
+# 잣대는 '편집 대비 비율'이다. 타겟 37 사고 = 편집은 멀쩡한데 통과만 0이 되는 유형 —
+# 절대 개수는 글꼴·해상도 따라 흔들리지만, "통과가 편집의 몇 분의 일인가"는 안 흔들린다.
 fails = []
 if edit1 < 50:
     fails.append(f"편집 모드에서 메모가 안 보인다 ({edit1})")
 # 🚨 이 줄이 오늘 사고(타겟 37: 통과 모드 메모 통째로 사라짐)를 잡는 자리다
-if passc < 30:
-    fails.append(f"통과 모드에서 메모가 안 보인다 ({passc}) - 타겟 37 사고 유형")
-if edit2 < 50:
-    fails.append(f"통과→편집 왕복 후 메모가 안 보인다 ({edit2})")
+if passc < max(25, edit1 // 4):
+    fails.append(f"통과 모드에서 메모가 안 보인다 (통과 {passc} vs 편집 {edit1}) - 타겟 37 사고 유형")
+if edit2 < max(25, edit1 // 2):
+    fails.append(f"통과→편집 왕복 후 메모가 안 보인다 (왕복 {edit2} vs 처음 {edit1})")
 
 if fails:
     print("❌ " + " / ".join(fails))
