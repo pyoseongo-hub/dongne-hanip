@@ -16,7 +16,9 @@ data class Memo(
     var text: String,
     var x: Int,
     var y: Int,
-    var textSize: Float = 20f,
+    // 처음 만들어지는 메모가 20으로는 작았다 (2026-08-12 사용자: "첫 모드 크기 50 설정").
+    // 저장된 메모는 자기 크기를 갖고 있으니, 이 기본값은 **새 메모에만** 적용된다.
+    var textSize: Float = 50f,
     var textColor: Int = DEFAULT_COLOR,
     var bgAlpha: Int = 0,
     var font: String = "sans-serif",
@@ -248,7 +250,7 @@ object MemoStore {
                         o.optString("text", ""),
                         o.optInt("x", 0),
                         o.optInt("y", 0),
-                        o.optDouble("size", 20.0).toFloat(),
+                        o.optDouble("size", 50.0).toFloat(),
                         o.optInt("color", Memo.DEFAULT_COLOR),
                         o.optInt("alpha", 0),
                         o.optString("font", "sans-serif"),

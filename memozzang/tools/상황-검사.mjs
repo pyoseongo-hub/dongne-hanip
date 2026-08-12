@@ -671,6 +671,9 @@ check("온보딩", 0, /guideArrow/.test(SRC) && /setOnScrollChangeListener/.test
     // 📳 진동(청각용): 저장/복원 + 울릴 때 실제로 떨기, 두 쪽 다 있어야 한다
     check("안전핀", 0, /put\("alarmVibrate"/.test(MS) && /optBoolean\("alarmVibrate"/.test(MS),
         "진동 설정이 저장/복원에서 빠졌다");
+    // 새 메모 기본 크기 50 (2026-08-12 사용자: "처음 만들어지는 글씨 작아")
+    check("안전핀", 0, /textSize: Float = 50f/.test(MS),
+        "새 메모 기본 크기 50이 되돌아갔다 - 처음 글씨가 다시 작아진다");
     check("안전핀", 0, /fun alarmBuzz/.test(SRC) && /alarmVibrate\) alarmBuzz\(\)/.test(SRC),
         "진동 알람이 반쪽이다 - 설정은 있는데 울릴 때 안 떤다");
     // 모드(프리셋)는 글꼴을 건드리면 안 된다 (2026-08-11 "모드 선택하면 글꼴이 꺼지네")
