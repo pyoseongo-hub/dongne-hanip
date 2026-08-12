@@ -246,10 +246,15 @@ function 시나리오8_소스에서_규칙_확인() {
     bad.length ? `${bad.join(', ')}번째 줄` : '');
   // 🚨 setView 에 그냥 넣은 뷰는 스크롤되지 않는다 → 화면보다 길면 잘리고 손이 안 닿는다.
   //    2026-08-08: 글자 크기 슬라이더와 음성 메모가 통째로 그 상태였다.
+  // dialogRoot 는 scroll 을 품은 틀이다 (2026-08-12 점멸 안내 ⬇ 화살표를 띄우려고 감쌈).
+  // 틀 자체는 스크롤이 아니니, 그 틀이 정말 scroll 을 품는지까지 같이 본다.
   const setViews = lines.filter(l => l.includes('.setView('));
+  const rootHasScroll =
+    /val dialogRoot = FrameLayout\(this\)\.apply \{[\s\S]{0,40}addView\(scroll\)/.test(lines.join('\n'));
   check(`setView ${setViews.length}곳 모두 스크롤 안에 있다`,
-    setViews.every(l => /setView\(\s*scroll/.test(l)),
-    setViews.filter(l => !/setView\(\s*scroll/.test(l)).join(' / '));
+    setViews.every(l => /setView\(\s*scroll/.test(l) ||
+      (/setView\(\s*dialogRoot/.test(l) && rootHasScroll)),
+    setViews.filter(l => !/setView\(\s*(scroll|dialogRoot)/.test(l)).join(' / '));
 
   // 슬라이더는 ① 스크롤과 안 싸우고 ② 오른쪽에 넘길 자리를 비워 둬야 한다.
   const bars = lines.filter(l => l.includes('SeekBar(this).apply {')).length;

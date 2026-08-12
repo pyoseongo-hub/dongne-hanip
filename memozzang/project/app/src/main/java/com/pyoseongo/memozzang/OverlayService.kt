@@ -2140,11 +2140,31 @@ class OverlayService : Service() {
             isFillViewport = true
         }
 
+        // 🔰 안내 중이면 편집창에도 손짓을 넣는다 (2026-08-12 사용자: "저장 버튼까지
+        //    점멸 - 어르신 배려. 스크롤 해야 하니 화살표도"). 순서대로 하나씩:
+        //    ⬇ 화살표 5초(아래 더 있어요) → 저장 단추 5초. 스크롤하면 바로 다음으로.
+        val guideArrow: TextView? = if (guideStep == 2) TextView(this).apply {
+            text = "⬇"
+            textSize = 34f
+            setTextColor(Color.parseColor("#FFCB4D"))
+            setShadowLayer(8f, 0f, 0f, Color.BLACK)
+        } else null
+        val dialogRoot = FrameLayout(this).apply {
+            addView(scroll)
+            guideArrow?.let {
+                addView(it, FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM or Gravity.END
+                ).apply { rightMargin = dp(26); bottomMargin = dp(14) })
+            }
+        }
+
         // ⚠️ 항상 어두운 판으로 띄운다. 카드를 #1B212F 로 칠해 놨으니, 폰이 밝은 테마면
         //    테마 글자색(검정)이 카드에 묻혀 안 보인다 — 테마를 못 박아야 짝이 맞는다.
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle(Lang.s(this, "edit_title"))
-            .setView(scroll)
+            .setView(dialogRoot)
             .setPositiveButton(Lang.s(this, "save")) { _, _ ->
                 m.text = input.text.toString()
                 m.textSize = (sizeBar.progress + SIZE_MIN).toFloat()
@@ -2219,6 +2239,36 @@ class OverlayService : Service() {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             setTextColor(Color.parseColor("#FF6E62"))
             setPadding(dp(20), dp(10), dp(20), dp(10))
+        }
+
+        // 🔰 안내 사슬: ⬇ 화살표 5초 → 저장 단추 5초. 스크롤하면 화살표는 할 일을
+        //    다한 것이니 바로 저장 안내로 넘어간다. 닫히면 전부 정리한다.
+        if (guideStep == 2 && guideArrow != null) {
+            val saveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            var moved = false
+            val toSave = Runnable {
+                if (moved) return@Runnable
+                moved = true
+                stopBlinkOne(guideArrow)
+                guideArrow.visibility = View.GONE
+                saveBtn?.let { b ->
+                    startBlink(b)
+                    blinkHandler.postDelayed({ stopBlinkOne(b) }, 5000)
+                }
+            }
+            startBlink(guideArrow)
+            blinkHandler.postDelayed(toSave, 5000)
+            scroll.setOnScrollChangeListener { _, _, _, _, _ ->
+                blinkHandler.removeCallbacks(toSave)
+                toSave.run()
+                scroll.setOnScrollChangeListener(null)
+            }
+            dialog.setOnDismissListener {
+                blinkHandler.removeCallbacks(toSave)
+                moved = true
+                stopBlinkOne(guideArrow)
+                saveBtn?.let { stopBlinkOne(it) }
+            }
         }
     }
 
