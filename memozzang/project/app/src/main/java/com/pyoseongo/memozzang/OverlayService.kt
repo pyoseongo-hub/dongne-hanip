@@ -858,8 +858,21 @@ class OverlayService : Service() {
      *    한쪽만 조이면 두 모드의 줄바뀜이 어긋나고, 편집 모드에서 화면 밖 메모를
      *    잡을 수 없어 지우지도 못한다.
      */
-    private fun clampMemoX(x: Int, layerW: Int): Int {
-        val keep = minOf(dp(220), layerW / 2).coerceAtLeast(dp(56))
+    /**
+     * 이 메모의 글이 **한 줄로 필요한 폭**(px). 가장 긴 줄 + 안쪽 여백.
+     *
+     * 처음엔 고정폭(220dp)을 남겼는데, 화면 절반이 넘는 폰에서는 **오른쪽 절반에
+     * 메모를 못 놓고 글이 밀렸다** (2026-08-11 사용자: "오른쪽 텍스트 밀림").
+     * 글 폭만큼만 남기면 오른쪽 끝까지 놓아도 안 밀리고, 세로 글자도 못 생긴다.
+     */
+    private fun memoNeedPx(tv: TextView, m: Memo): Int {
+        val longest = m.text.split("\n").maxOfOrNull { tv.paint.measureText(it) } ?: 0f
+        return (longest.toInt() + dp(24)).coerceAtLeast(dp(56))
+    }
+
+    private fun clampMemoX(x: Int, layerW: Int, needPx: Int): Int {
+        // 화면의 9할보다 긴 글은 어차피 줄바꿈이 자연스럽다 — 그만큼만 남긴다
+        val keep = needPx.coerceAtMost(layerW * 9 / 10).coerceAtLeast(dp(56))
         return x.coerceIn(0, (layerW - keep).coerceAtLeast(0))
     }
 
@@ -891,16 +904,16 @@ class OverlayService : Service() {
             //    남아 있을 수 있어, 붙어 있지 않을 때는 displayMetrics 를 쓴다.
             val layerW = if (layerAttached && memoLayer.width > 0) memoLayer.width
                          else resources.displayMetrics.widthPixels
-            // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
-            // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
-            // (조임 폭은 clampMemoX 하나로 통일 — 56dp만 남기던 첫 판은 세로 글자를 만들었다)
-            val ex = clampMemoX(m.x, layerW)
             val tv = TextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
                 //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
                 setPadding(dp(10), dp(8), dp(10), dp(8))
             }
             applyLook(tv, m)
+            // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
+            // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
+            // (남기는 폭은 이 메모의 실제 글 폭 - 고정폭은 오른쪽 배치를 막았다)
+            val ex = clampMemoX(m.x, layerW, memoNeedPx(tv, m))
             /*
              * ✅ **확인을 기다리는 메모만 터치를 받는다.**
              *
@@ -1015,7 +1028,7 @@ class OverlayService : Service() {
                 val leftOfBtn = (bar.x.toInt() - dp(220)).coerceAtLeast(dp(8))
                 val m = Memo(
                     Lang.s(this@OverlayService, "new_memo_text"),
-                    clampMemoX(leftOfBtn, sw),
+                    clampMemoX(leftOfBtn, sw, dp(220)),
                     (barTop + dp(10)).coerceAtLeast(0)
                 )
                 memos.add(m); attachMemoView(m); editMemo(m)
@@ -1059,7 +1072,7 @@ class OverlayService : Service() {
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            leftMargin = clampMemoX(m.x, screenW)
+            leftMargin = clampMemoX(m.x, screenW, memoNeedPx(tv, m))
             topMargin = clampMemoY(m.y, screenH)
         }
         memoLayer.addView(tv, lp)
@@ -1094,7 +1107,8 @@ class OverlayService : Service() {
                     // 저장할 때도 조인다 — 화면 밖에 세워 둔 좌표가 다시는 저장되지 않게.
                     // 한 번 끌기만 해도 '오류난 메모'의 좌표가 영구히 고쳐진다.
                     m.x = clampMemoX(lp.leftMargin, memoLayer.width
-                        .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
+                        .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels,
+                        memoNeedPx(tv, m))
                     m.y = clampMemoY(lp.topMargin, resources.displayMetrics.heightPixels)
                     lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     // 옮긴 위치는 바로 저장한다.

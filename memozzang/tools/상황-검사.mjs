@@ -289,25 +289,33 @@ import { readFileSync } from "node:fs";
 const SRC = readFileSync(new URL(
     "../project/app/src/main/java/com/pyoseongo/memozzang/OverlayService.kt", import.meta.url
 ), "utf8");
-// OverlayService.clampMemoX 거울 — 오른쪽 끝 메모도 읽을 폭(220 또는 절반)을 남긴다.
-// 2026-08-11 사용자: "오류난 메모"(한 글자씩 세로) 수정. Kotlin 을 고치면 여기도 고칠 것.
-const clampMemoX = (x, layerW) => {
-    const keep = Math.max(Math.min(220, Math.floor(layerW / 2)), 56);
+// OverlayService.clampMemoX 거울 — 그 메모의 **글 폭만큼** 남긴다.
+// 1판(56dp)은 세로 글자를, 2판(고정 220dp)은 오른쪽 배치를 막았다
+// (2026-08-11 사용자: "오른쪽 텍스트 밀림"). Kotlin 을 고치면 여기도 고칠 것.
+const clampMemoX = (x, layerW, needPx) => {
+    const keep = Math.max(Math.min(needPx, Math.floor(layerW * 9 / 10)), 56);
     return Math.min(Math.max(x, 0), Math.max(layerW - keep, 0));
 };
 for (let run = 1; run <= 100; run++) {
     const layerW = pick([720, 1080, 1440]);
     // 일부러 화면 밖(-200 ~ layerW+400)까지 넣는다 — 회전·끌기로 실제로 생기는 값이다
     const x = ri(-200, layerW + 400);
-    const ex = clampMemoX(x, layerW);                   // 편집·통과가 **같은 값**을 쓴다
+    const need = ri(30, layerW + 300);                  // 글 폭도 아무 값이나 (짧은 글~긴 글)
+    const ex = clampMemoX(x, layerW, need);             // 편집·통과가 **같은 값**을 쓴다
     const editAvail = layerW - ex;                      // FrameLayout: 부모폭 - leftMargin
     const passAvail = Math.max(layerW - ex, 48);        // 통과 창의 maxWidth (dp(48) 바닥)
     check("줄바뀜", run, editAvail === passAvail,
         `두 모드의 잴 폭이 다르다 (편집 ${editAvail} vs 통과 ${passAvail})`);
-    // 어떤 x 를 넣어도 세로 글자가 안 나오게 — 읽을 폭이 최소 220(좁으면 절반) 남아야 한다
-    const keep = Math.max(Math.min(220, Math.floor(layerW / 2)), 56);
+    // 어떤 x·글 폭에서도: 글이 들어갈 폭(글 폭, 길면 화면의 9할)은 반드시 남는다
+    const keep = Math.max(Math.min(need, Math.floor(layerW * 9 / 10)), 56);
     check("줄바뀜", run, editAvail >= keep,
-        `읽을 폭이 모자라다 (x=${x}, 남은 폭 ${editAvail} < ${keep}) - 세로 글자가 난다`);
+        `읽을 폭이 모자라다 (x=${x}, 글폭=${need}, 남은 폭 ${editAvail} < ${keep})`);
+    // 짧은 글은 오른쪽 끝 가까이(x = 화면폭 - 글폭)까지 놓을 수 있어야 한다 - 고정폭의 교훈
+    if (need <= layerW - 56) {
+        const rightMost = clampMemoX(layerW - need, layerW, need);
+        check("줄바뀜", run, rightMost >= layerW - Math.max(need, 56) - 1,
+            `짧은 글인데 오른쪽 배치가 막힌다 (글폭=${need}, 최대 x=${rightMost})`);
+    }
     // 크기는 저장 왕복에서 소수점까지 산다
     const m = memo({ size: ri(14, 120) });
     check("줄바뀜", run, saveLoad(m).size === m.size, "재시작 후 글자 크기가 달라졌다");
@@ -401,24 +409,25 @@ for (let run = 1; run <= 100; run++) {
 // ═══ 상황 8 — 회전 고문 ═══════════════════════════════════════
 // 아무 화면 폭 사이를 여섯 번 마구 회전시킨다. 어느 순간에도
 // (1) 읽을 폭이 남고 (2) 그린 자리가 화면 안이고 (3) 저장된 x 는 안 변해야 한다.
-const KEEP = (w) => Math.max(Math.min(220, Math.floor(w / 2)), 56);
+const KEEP = (w, need) => Math.max(Math.min(need, Math.floor(w * 9 / 10)), 56);
 for (let run = 1; run <= 200; run++) {
     const mx = ri(-5000, 6000);               // 끌기·회전·폰 교체가 만들 수 있는 아무 값
+    const need = ri(30, 3000);                // 글 폭도 짧은 것부터 화면보다 긴 것까지
     const widths = [480, 720, 1080, 1440, 2560];
     for (let step = 0; step < 6; step++) {
         const w = pick(widths);
-        const ex = clampMemoX(mx, w);
-        check("회전고문", run, ex >= 0 && ex <= w - KEEP(w),
+        const ex = clampMemoX(mx, w, need);
+        check("회전고문", run, ex >= 0 && ex <= w - KEEP(w, need),
             `그린 자리가 화면 밖이다 (x=${mx}, 폭=${w}, ex=${ex})`);
-        check("회전고문", run, w - ex >= KEEP(w),
-            `읽을 폭이 모자라다 (${w - ex} < ${KEEP(w)}) - 세로 글자가 난다`);
-        check("회전고문", run, clampMemoX(ex, w) === ex,
+        check("회전고문", run, w - ex >= KEEP(w, need),
+            `읽을 폭이 모자라다 (${w - ex} < ${KEEP(w, need)}) - 세로 글자가 난다`);
+        check("회전고문", run, clampMemoX(ex, w, need) === ex,
             "조임을 두 번 하면 값이 또 변한다 (멱등이 아니다)");
     }
     // 편집 모드에서 끌었다 놓으면 저장값 자체가 화면 안으로 치유된다 (ACTION_UP)
     const w = pick(widths);
-    const healed = clampMemoX(mx, w);
-    check("회전고문", run, healed >= 0 && healed <= w - KEEP(w),
+    const healed = clampMemoX(mx, w, need);
+    check("회전고문", run, healed >= 0 && healed <= w - KEEP(w, need),
         "끌기 치유를 거쳤는데도 화면 밖이다");
     // y 도 같다 — 위로는 상태바 아래까지만, 아래로는 56 이 남게 (2026-08-11
     // 사용자: "시계·배터리 자리는 메모가 가면 안 돼, 겹쳐서 터치가 잘 안됨")
