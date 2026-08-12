@@ -71,7 +71,8 @@ sleep 3   # 표면이 생긴 뒤 한 박자 — 글자까지 그려질 시간
 echo "③-2 표본 메모 심기 — 사용자 폰의 '통과에서만 줄바뀜' 그림(2026-08-12 밤) 재현"
 # 오른쪽 끝에 붙는 "새 메모" + 이모지 메모. 편집·통과에서 자리가 같아야 정상이다.
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_SEED
-sleep 3
+# ⏳ 3초로는 표본이 그려지기 전을 찍었다 (15차: 편집 +114 오탐) — 넉넉히 기다린다
+sleep 7
 adb exec-out screencap -p > "$OUT/1-edit.png"
 # 어느 창이 실제로 붙었는지 + 권한·서비스·앱 로그 근거를 남긴다 (5차 '창이 하나도
 # 없는데 서비스는 살아 있는' 모순을 가리기 위한 진단)
@@ -105,7 +106,8 @@ echo "⑤-2 외국어 표본 — 오른쪽 끝 메모의 줄바뀜이 언어마�
 for L in ar th ru de ja; do
     adb shell am start-foreground-service -n $PKG/.OverlayService \
         -a com.pyoseongo.memozzang.TEST_LANG --es lang $L
-    sleep 2
+    # ⏳ 2초로는 이전 언어가 화면에 남은 채 찍혔다 (15차 태국어 오탐)
+    sleep 5
     adb exec-out screencap -p > "$OUT/lang-$L-edit.png"
     adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
     sleep 4
@@ -219,7 +221,9 @@ if tb_e1 and tb_e2:
 #    정상이다 (2026-08-12 밤 사용자가 '안 보임'을 오류로 오해한 그 동작을 못박는다).
 #    편집의 예약 메모는 45% 흐림이라 위의 센 노랑 판정에 안 잡힌다 — 이 띠만
 #    흐린 노랑도 세는 느슨한 판정을 쓴다.
-y0, y1 = size[1] * 54 // 100, size[1] * 70 // 100
+# 58~76%: 54%에서 시작하면 이모지 메모(b)의 통과 창 아랫자락(~56%)이 걸린다
+#    (15차: 그 잡음이 +133). 실측 보정: 이 띠에서 기준선 588=통과 588, 편집 +4481.
+y0, y1 = size[1] * 58 // 100, size[1] * 76 // 100
 def dim_yellow_band(path):
     im = Image.open(path).convert("RGB"); px = im.load()
     n = 0
@@ -233,9 +237,9 @@ c_edit = dim_yellow_band(os.path.join(out, "1-edit.png"))
 c_pass = dim_yellow_band(os.path.join(out, "2-pass.png"))
 c_base = dim_yellow_band(os.path.join(out, "0-baseline.png"))
 print(f"⏰ 예약 표본 띠(54~70%): 기준선 {c_base} · 편집 {c_edit} · 통과 {c_pass}")
-if c_edit - c_base < 25:
+if c_edit - c_base < 500:
     fails.append(f"예약 메모가 편집 모드에서 안 보인다 (띠 +{c_edit - c_base}) - ⏰시각 표시가 사라졌을 수 있다")
-if c_pass - c_base > max(10, (c_edit - c_base) // 3):
+if c_pass - c_base > max(80, (c_edit - c_base) // 5):
     fails.append(f"예약 메모가 통과 모드에 보인다 (띠 +{c_pass - c_base}) - 뜰 시각 전에는 숨어야 한다")
 
 # 🌍 외국어 표본 — 언어별로 편집·통과 자리가 같은가 (오른쪽 끝 줄바뀜 위험군)
