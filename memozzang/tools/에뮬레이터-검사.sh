@@ -23,6 +23,13 @@ adb wait-for-device
 adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard || true
 
+echo "⓪-2 기준선 캡처 — 앱을 켜기 전의 화면"
+# 3차 실행(2026-08-12)에서 배운 것: 바탕화면(런처)에도 노란 픽셀이 있다.
+# 그걸 메모로 잘못 세면 검사가 헛돈다. 켜기 전을 찍어 두고 **늘어난 만큼만** 앱 것으로 센다.
+adb exec-out screencap -p > "$OUT/0-baseline.png"
+adb shell wm size || true
+adb shell wm density || true
+
 echo "① 설치"
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 # 이 검사 이전의 크래시 기록이 섞이지 않게 비운다
@@ -36,6 +43,8 @@ echo "③ 서비스 시작 (편집 모드로 뜬다)"
 adb shell am start-foreground-service -n $PKG/.OverlayService
 sleep 6
 adb exec-out screencap -p > "$OUT/1-edit.png"
+# 어느 창이 실제로 붙었는지 근거를 로그에 남긴다 (픽셀 지도 해석용)
+adb shell dumpsys window windows | grep -iE "Window #|$PKG" | head -30 || true
 
 echo "④ 통과(초록) 모드로 전환"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
@@ -96,30 +105,37 @@ def scan(path):
     art = "\n".join("".join("#" if c else "." for c in row) for row in grid)
     return n, box, art, (w, h)
 
+r0 = scan(os.path.join(out, "0-baseline.png"))
 r1 = scan(os.path.join(out, "1-edit.png"))
 r2 = scan(os.path.join(out, "2-pass.png"))
 r3 = scan(os.path.join(out, "3-edit-again.png"))
-for name, (n, box, art, size) in [("편집", r1), ("통과", r2), ("다시 편집", r3)]:
+for name, (n, box, art, size) in [("기준선(앱 없음)", r0), ("편집", r1), ("통과", r2), ("다시 편집", r3)]:
     print(f"\n[{name}] 화면 {size[0]}x{size[1]} · 노란 픽셀(2칸 건너 셈) {n} · 자리 {box}")
     print(art)
 
-edit1, passc, edit2 = r1[0], r2[0], r3[0]
+base = r0[0]
+# 바탕화면(런처)에도 노란 픽셀이 있다(3차 실행에서 확인). 기준선을 빼고
+# **앱이 보태는 노란 픽셀**만 센다 — 이게 곧 메모다.
+edit1 = max(0, r1[0] - base)
+passc = max(0, r2[0] - base)
+edit2 = max(0, r3[0] - base)
+print(f"\n기준선 {base} → 앱이 보탠 노란 픽셀: 편집 +{edit1} · 통과 +{passc} · 다시 편집 +{edit2}")
 
 # 잣대는 '편집 대비 비율'이다. 타겟 37 사고 = 편집은 멀쩡한데 통과만 0이 되는 유형 —
 # 절대 개수는 글꼴·해상도 따라 흔들리지만, "통과가 편집의 몇 분의 일인가"는 안 흔들린다.
 fails = []
-if edit1 < 50:
-    fails.append(f"편집 모드에서 메모가 안 보인다 ({edit1})")
+if edit1 < 40:
+    fails.append(f"편집 모드에서 메모가 안 보인다 (+{edit1})")
 # 🚨 이 줄이 오늘 사고(타겟 37: 통과 모드 메모 통째로 사라짐)를 잡는 자리다
-if passc < max(25, edit1 // 4):
-    fails.append(f"통과 모드에서 메모가 안 보인다 (통과 {passc} vs 편집 {edit1}) - 타겟 37 사고 유형")
-if edit2 < max(25, edit1 // 2):
-    fails.append(f"통과→편집 왕복 후 메모가 안 보인다 (왕복 {edit2} vs 처음 {edit1})")
+if passc < max(20, edit1 // 4):
+    fails.append(f"통과 모드에서 메모가 안 보인다 (통과 +{passc} vs 편집 +{edit1}) - 타겟 37 사고 유형")
+if edit2 < max(20, edit1 // 2):
+    fails.append(f"통과→편집 왕복 후 메모가 안 보인다 (왕복 +{edit2} vs 처음 +{edit1})")
 
 if fails:
     print("❌ " + " / ".join(fails))
     sys.exit(1)
-print("✅ 세 화면 모두 메모가 실제로 그려졌다")
+print("✅ 세 화면 모두 메모가 실제로 그려졌다 (기준선 대비)")
 EOF
 
 echo "✅ 가상 폰 검사 전부 통과"
