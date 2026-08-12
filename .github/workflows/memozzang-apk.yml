@@ -64,11 +64,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # (v4 부터는 build-root-directory 입력이 없다 — 넣으면 경고만 난다)
       - name: Gradle 준비 (캐시 포함)
         uses: gradle/actions/setup-gradle@v4
-        with:
-          # working-directory 는 run 단계에만 걸린다. 이 액션에는 따로 알려 줘야 한다.
-          build-root-directory: memozzang/project
 
       - name: gradlew 실행 권한
         run: chmod +x gradlew

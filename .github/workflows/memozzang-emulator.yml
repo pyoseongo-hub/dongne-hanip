@@ -33,6 +33,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # 첫 실행이 여기서 죽었다 (2026-08-12): "Not enough space to create userdata
+      # partition. Available: 6970 MB, need 7372 MB." — 러너 디스크가 좁다.
+      # 안 쓰는 .NET(수십 GB)을 지워 자리를 만든다. 아래 disk-size 축소와 한 쌍이다.
+      - name: 디스크 비우기 (.NET 등 이 작업에 안 쓰는 것)
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+
       # 표준 러너에도 KVM(하드웨어 가속)이 있다 — 켜 줘야 에뮬레이터가 제 속도로 돈다.
       # 이게 없으면 부팅만 20분을 넘겨 타임아웃된다.
       - name: KVM 허용
@@ -48,10 +54,9 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # (v4 부터는 build-root-directory 입력이 없다 — 넣으면 경고만 난다)
       - name: Gradle 준비 (캐시 포함)
         uses: gradle/actions/setup-gradle@v4
-        with:
-          build-root-directory: memozzang/project
 
       - name: 디버그 APK 빌드
         working-directory: memozzang/project
@@ -71,6 +76,9 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          # 가상 폰 저장 공간. 기본(7.2GB)은 러너 디스크에 안 들어간다 —
+          # 메모 앱 하나 깔고 돌리는 데는 4GB면 넉넉하다.
+          disk-size: 4096M
           disable-animations: true
           working-directory: memozzang/project
           script: bash ../tools/에뮬레이터-검사.sh emulator-out
