@@ -67,6 +67,11 @@ for i in $(seq 1 30); do
     sleep 2
 done
 sleep 3   # 표면이 생긴 뒤 한 박자 — 글자까지 그려질 시간
+
+echo "③-2 표본 메모 심기 — 사용자 폰의 '통과에서만 줄바뀜' 그림(2026-08-12 밤) 재현"
+# 오른쪽 끝에 붙는 "새 메모" + 이모지 메모. 편집·통과에서 자리가 같아야 정상이다.
+adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_SEED
+sleep 3
 adb exec-out screencap -p > "$OUT/1-edit.png"
 # 어느 창이 실제로 붙었는지 + 권한·서비스·앱 로그 근거를 남긴다 (5차 '창이 하나도
 # 없는데 서비스는 살아 있는' 모순을 가리기 위한 진단)
@@ -122,59 +127,69 @@ out = sys.argv[1]
 STEP = 2
 
 def scan(path):
+    """노란 표본 좌표 '집합'을 돌려준다 — 집합이어야 기준선(런처 노랑)을 빼고
+    앱 몫만 남길 수 있다 (개수 빼기로는 자리 비교가 안 된다)."""
     im = Image.open(path).convert("RGB")
     w, h = im.size
     px = im.load()
-    n = 0
-    xs, ys = [], []
+    pts = set()
     # 기본 메모색 #FFEB3B 가 통과 창(알파 0.78)에서 배경과 섞여도 살아남는 느슨한 노랑 판정
     for y in range(0, h, STEP):
         for x in range(0, w, STEP):
             r, g, b = px[x, y]
             if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50:
-                n += 1
-                xs.append(x); ys.append(y)
-    box = (min(xs), min(ys), max(xs), max(ys)) if xs else None
-    # 어디에 노란 것이 있는지 24×48 지도로 로그에 남긴다 — 캡처를 못 열어도
-    # "메모 자리(왼쪽 위)인가, 엉뚱한 단추인가"를 로그만으로 가릴 수 있다.
+                pts.add((x, y))
+    return pts, (w, h)
+
+def describe(name, pts, size):
+    w, h = size
+    box = None
+    if pts:
+        xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+        box = (min(xs), min(ys), max(xs), max(ys))
     rows, cols = 24, 48
     grid = [[0] * cols for _ in range(rows)]
-    for x, y in zip(xs, ys):
+    for x, y in pts:
         grid[min(y * rows // h, rows - 1)][min(x * cols // w, cols - 1)] += 1
-    art = "\n".join("".join("#" if c else "." for c in row) for row in grid)
-    return n, box, art, (w, h)
+    print(f"\n[{name}] 화면 {w}x{h} · 노란 표본 {len(pts)} · 자리 {box}")
+    print("\n".join("".join("#" if c else "." for c in row) for row in grid))
+    return box
 
-r0 = scan(os.path.join(out, "0-baseline.png"))
-r1 = scan(os.path.join(out, "1-edit.png"))
-r2 = scan(os.path.join(out, "2-pass.png"))
-r3 = scan(os.path.join(out, "3-edit-again.png"))
-for name, (n, box, art, size) in [("기준선(앱 없음)", r0), ("편집", r1), ("통과", r2), ("다시 편집", r3)]:
-    print(f"\n[{name}] 화면 {size[0]}x{size[1]} · 노란 픽셀(2칸 건너 셈) {n} · 자리 {box}")
-    print(art)
+base, size = scan(os.path.join(out, "0-baseline.png"))
+e1, _ = scan(os.path.join(out, "1-edit.png"))
+pa, _ = scan(os.path.join(out, "2-pass.png"))
+e2, _ = scan(os.path.join(out, "3-edit-again.png"))
+# 기준선(런처 노랑) 좌표를 통째로 뺀다 — 남는 것이 곧 앱(메모)이다
+e1 -= base; pa -= base; e2 -= base
+describe("기준선(앱 없음)", base, size)
+box_e1 = describe("편집 (기준선 뺌)", e1, size)
+box_pa = describe("통과 (기준선 뺌)", pa, size)
+box_e2 = describe("다시 편집 (기준선 뺌)", e2, size)
 
-base = r0[0]
-# 바탕화면(런처)에도 노란 픽셀이 있다(3차 실행에서 확인). 기준선을 빼고
-# **앱이 보태는 노란 픽셀**만 센다 — 이게 곧 메모다.
-edit1 = max(0, r1[0] - base)
-passc = max(0, r2[0] - base)
-edit2 = max(0, r3[0] - base)
-print(f"\n기준선 {base} → 앱이 보탠 노란 픽셀: 편집 +{edit1} · 통과 +{passc} · 다시 편집 +{edit2}")
-
-# 잣대는 '편집 대비 비율'이다. 타겟 37 사고 = 편집은 멀쩡한데 통과만 0이 되는 유형 —
-# 절대 개수는 글꼴·해상도 따라 흔들리지만, "통과가 편집의 몇 분의 일인가"는 안 흔들린다.
+edit1, passc, edit2 = len(e1), len(pa), len(e2)
 fails = []
 if edit1 < 40:
     fails.append(f"편집 모드에서 메모가 안 보인다 (+{edit1})")
-# 🚨 이 줄이 오늘 사고(타겟 37: 통과 모드 메모 통째로 사라짐)를 잡는 자리다
+# 🚨 이 줄이 타겟 37 사고(통과 모드 메모 통째로 사라짐)를 잡는 자리다
 if passc < max(20, edit1 // 4):
     fails.append(f"통과 모드에서 메모가 안 보인다 (통과 +{passc} vs 편집 +{edit1}) - 타겟 37 사고 유형")
 if edit2 < max(20, edit1 // 2):
     fails.append(f"통과→편집 왕복 후 메모가 안 보인다 (왕복 +{edit2} vs 처음 +{edit1})")
 
+# 📐 편집·통과의 메모 '자리'가 같은가 — 사용자 폰(2026-08-12 밤)에서 같은 메모가
+#    편집은 한 줄, 통과는 두 줄로 갈라졌다. 줄이 갈리면 상자 높이가 글줄 하나만큼
+#    (50sp ≈ 130px+) 커지고, 자리가 어긋나면 좌표가 밀린다 — 둘 다 여기서 잡는다.
+if box_e1 and box_pa:
+    dmax = max(abs(box_e1[i] - box_pa[i]) for i in range(4))
+    h1 = box_e1[3] - box_e1[1]; h2 = box_pa[3] - box_pa[1]
+    print(f"\n📐 편집·통과 상자 비교: 좌표 차 최대 {dmax}px · 높이 {h1} vs {h2}")
+    if dmax > 80 or abs(h1 - h2) > 70:
+        fails.append(f"편집과 통과의 메모 자리가 다르다 (좌표 차 {dmax}px, 높이 {h1}→{h2}) - 줄바뀜/이동 유형")
+
 if fails:
     print("❌ " + " / ".join(fails))
     sys.exit(1)
-print("✅ 세 화면 모두 메모가 실제로 그려졌다 (기준선 대비)")
+print("✅ 세 화면 모두 메모가 실제로 그려졌고, 편집·통과 자리도 같다")
 EOF
 
 echo "✅ 가상 폰 검사 전부 통과"

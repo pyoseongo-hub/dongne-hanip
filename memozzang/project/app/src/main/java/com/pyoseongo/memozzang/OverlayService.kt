@@ -424,6 +424,17 @@ class OverlayService : Service() {
         // 🧪 에뮬레이터 검사가 모드를 바꿀 때 쓰는 손잡이 (2026-08-12 "오류를 줄이려면").
         //    이 서비스는 exported=false 라 다른 앱은 못 부른다 — adb(검사)만 닿는다.
         if (intent?.action == "com.pyoseongo.memozzang.TEST_TOGGLE" && isRunning) toggleMode()
+        // 🧪 사용자 폰에서 본 '통과에서만 줄바뀜' 그림(2026-08-12 밤)을 재현하는 표본:
+        //    오른쪽 끝에 붙는 메모 + 이모지 메모. 검사가 편집·통과의 메모 자리를 비교한다.
+        if (intent?.action == "com.pyoseongo.memozzang.TEST_SEED" && isRunning) {
+            val a = Memo("새 메모", dp(9999), dp(200))   // x 는 조임(clampMemoX)이 끌어온다
+            val b = Memo("⏰🔑📅 메모", dp(40), dp(340))
+            memos.add(a); memos.add(b)
+            attachMemoView(a); attachMemoView(b)
+            saveMemos()
+            refreshVisibility()
+            if (!editMode) rebuildPassViews()
+        }
         return START_STICKY
     }
 
