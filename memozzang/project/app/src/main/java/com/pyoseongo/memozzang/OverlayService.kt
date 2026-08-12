@@ -2108,6 +2108,31 @@ class OverlayService : Service() {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT
         )
+        // 🔘 아래 단추들이 기본 크기로는 너무 작았다 (2026-08-11 사용자: "너무 작고
+        //    안 보여"). show() 뒤에야 단추가 생기므로 여기서 키운다.
+        //    저장 = 노란 알약(가장 눈에 띄게), 삭제 = 붉은 글씨(위험한 일), 취소 = 회색.
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+            text = Lang.s(this@OverlayService, "save")
+            textSize = 19f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(Color.parseColor("#141414"))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(24).toFloat()
+                setColor(Color.parseColor("#FFCB4D"))
+            }
+            setPadding(dp(28), dp(10), dp(28), dp(10))
+        }
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.apply {
+            textSize = 17f
+            setTextColor(Color.parseColor("#C7CCD8"))
+            setPadding(dp(20), dp(10), dp(20), dp(10))
+        }
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.apply {
+            textSize = 17f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTextColor(Color.parseColor("#FF6E62"))
+            setPadding(dp(20), dp(10), dp(20), dp(10))
+        }
     }
 
     /** 메모를 지금 값으로 다시 그린다. 🎙 표시도 여기서 붙는다. */
