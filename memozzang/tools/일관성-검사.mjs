@@ -105,6 +105,13 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
         "clampMemoX 반쪽 적용 - 세로 글자/못 잡는 메모가 재발한다");
     // 🆘 비상 탈출구(알림의 끄기 단추)는 절대 없어지면 안 된다
     check("짝규칙", /ACTION_STOP/.test(OS), "🆘 알림 '메모 끄기' 탈출구가 사라졌다");
+    // 편집창 저장·삭제 단추 키우기 (2026-08-11 "너무 작고 안 보여") - show() 뒤 스타일
+    check("짝규칙", /getButton\(AlertDialog\.BUTTON_POSITIVE\)/.test(OS) &&
+        /getButton\(AlertDialog\.BUTTON_NEUTRAL\)/.test(OS),
+        "저장/삭제 단추 키우기가 사라졌다 - 다시 작아진다");
+    // 새 메모는 ➕ 단추의 실제 위치(bar.y)를 따라간다 - 고정 좌표로 돌아가면 안 된다
+    check("짝규칙", /bar\.y/.test(OS) && /bar\.x/.test(OS),
+        "새 메모 생성이 단추 위치를 안 따라간다");
     // 새 화면을 알림/위젯에서도 여는 날이 오면 여기에 짝을 추가할 것
 }
 
