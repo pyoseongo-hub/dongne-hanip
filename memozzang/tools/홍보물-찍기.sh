@@ -37,16 +37,9 @@ awake() {
     adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
 }
 
-# 📸 노란 글씨가 **실제로 그려질 때까지** 기다렸다 찍는다.
-#    가상 폰 검사의 wait_yellow 와 같은 방식이다 (그쪽 주석에 20차에 걸친 이유가 있다):
-#    ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없다).
-#    $1=저장 파일, $2=최소 노란 표본 수.
-wait_yellow() {
-    N=0; PREV=-99999
-    for i in $(seq 1 20); do
-        awake
-        adb exec-out screencap -p > "$1"
-        N=$(python3 - "$1" <<'PY'
+# 노란 글씨 픽셀 수를 센다 (4칸 건너). 잣대는 가상 폰 검사와 같다.
+count_yellow() {
+    python3 - "$1" <<'PY'
 import sys
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("RGB")
@@ -57,7 +50,18 @@ for y in range(0, h, 4):
         if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50: n += 1
 print(n)
 PY
-)
+}
+
+# 📸 노란 글씨가 **실제로 그려질 때까지** 기다렸다 찍는다.
+#    가상 폰 검사의 wait_yellow 와 같은 방식이다 (그쪽 주석에 20차에 걸친 이유가 있다):
+#    ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없다).
+#    $1=저장 파일, $2=최소 노란 표본 수.
+wait_yellow() {
+    N=0; PREV=-99999
+    for i in $(seq 1 20); do
+        awake
+        adb exec-out screencap -p > "$1"
+        N=$(count_yellow "$1")
         DIFF=$((N - PREV)); [ "$DIFF" -lt 0 ] && DIFF=$((-DIFF))
         TOL=$((N / 20 + 50))
         if [ "$N" -ge "$2" ] && [ "$DIFF" -le "$TOL" ]; then
@@ -94,19 +98,43 @@ svc TEST_TOGGLE
 wait_yellow "$OUT/1-home-pass.png" 1500
 
 say "③ 다른 앱 위 — '화면이 바뀌어도 남아있는 메모'"
-# 설정 앱을 쓴다. 타사 로고가 없고 어느 폰에나 있다.
 #
-# 🩹 2차 촬영에서 이 장면만 메모도 초록 원도 없이 나왔다. 앱 창이 **통째로** 없었으니
-#    앱이 잠깐 죽은 것이다(가상 폰은 메모리가 빠듯해 새 앱이 뜰 때 뒤엣것을 잘라 낸다).
-#    실제 폰에서는 유튜브 위에 잘 떠 있는 것이 확인돼 있다 — 가상 폰 사정이다.
-#    그래서 **앱을 먼저 띄우지 않고, 설정 앱을 띄운 뒤에 다시 심는다.** 이러면
-#    죽었든 살았든 결과가 같다 (start-foreground-service 는 죽었으면 되살린다).
-adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1
-sleep 5
-svc TEST_SHOT --es shot home     # 끝나면 반드시 편집 모드다 (서비스가 못 박아 준다)
-sleep 3
-svc TEST_TOGGLE                  # 그러므로 한 번 누르면 언제나 통과 모드
-wait_yellow "$OUT/2-over-app.png" 1500
+# 🚨 **설정 앱 위에서는 안 나온다. 앱 버그가 아니다.**
+#    2·3차 촬영에서 설정 앱만 찍히고 메모도 초록 원도 없었다. 창이 **통째로** 없어진 것이
+#    실마리였다 — 안드로이드 12(API 31)부터 앱이 `setHideOverlayWindows(true)` 로
+#    **남의 오버레이를 통째로 숨길 수 있다.** 탭재킹(투명 창을 덮어 잘못 누르게 하는 공격)을
+#    막는 기능이고, 설정처럼 민감한 화면이 쓴다. 우리 앱이 죽은 게 아니라 **가려진 것**이다.
+#    (실제 폰에서 유튜브 위에는 잘 떠 있다 — 스토어에 올라간 그 스크린샷이 증거다.)
+#
+#    그래서 오버레이를 안 가리는 앱으로 바꾼다. 개인 정보가 안 나오는 순서로 시도한다:
+#    전화 키패드(내용 없음) → 메시지 → 브라우저. 먼저 되는 것을 쓴다.
+OVER_OK=0
+for T in DIAL MESSAGING BROWSER; do
+    case $T in
+        DIAL)      DESC="전화 키패드"
+                   adb shell am start -a android.intent.action.DIAL >/dev/null 2>&1 ;;
+        MESSAGING) DESC="메시지"
+                   adb shell am start -a android.intent.action.MAIN \
+                       -c android.intent.category.APP_MESSAGING >/dev/null 2>&1 ;;
+        BROWSER)   DESC="브라우저"
+                   adb shell am start -a android.intent.action.MAIN \
+                       -c android.intent.category.APP_BROWSER >/dev/null 2>&1 ;;
+    esac
+    sleep 5
+    # 앱을 띄운 **뒤에** 심는다 — 그 사이 앱이 잘려 나갔어도 여기서 되살아난다
+    svc TEST_SHOT --es shot home   # 끝나면 반드시 편집 모드다 (서비스가 못 박아 준다)
+    sleep 3
+    svc TEST_TOGGLE                # 그러므로 한 번 누르면 언제나 통과 모드
+    wait_yellow "$OUT/2-over-app.png" 1500
+    if [ "$(count_yellow "$OUT/2-over-app.png")" -ge 1500 ]; then
+        echo "   ✅ $DESC 위에서 메모가 보인다 — 이 장면을 쓴다"
+        OVER_OK=1
+        break
+    fi
+    echo "   ⏭ $DESC 는 오버레이를 가린다 — 다음 앱으로"
+    home; sleep 2
+done
+[ "$OVER_OK" = 1 ] || echo "   ⚠️ 세 앱 모두 실패 — 마지막 캡처가 남는다. 눈으로 볼 것"
 
 say "④ 편집(노랑) 모드 — 사용자가 직접 만지는 화면"
 home; sleep 3
@@ -128,8 +156,16 @@ sleep 2
 
 #  0–4초 : 홈 화면에 메모가 떠 있다
 sleep 4
-#  4–9초 : 앱을 열어도 메모는 그대로 (설정 앱 — 타사 로고가 없다)
-adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1
+#  4–9초 : 앱을 열어도 메모는 그대로
+#  ⚠️ 설정 앱은 쓰면 안 된다 — 오버레이를 일부러 가린다(위 ③ 주석 참고).
+#     영상 한가운데가 메모 없는 화면이 되어 버린다. ③에서 통한 앱을 그대로 쓴다.
+case ${T:-DIAL} in
+    MESSAGING) adb shell am start -a android.intent.action.MAIN \
+                   -c android.intent.category.APP_MESSAGING >/dev/null 2>&1 ;;
+    BROWSER)   adb shell am start -a android.intent.action.MAIN \
+                   -c android.intent.category.APP_BROWSER >/dev/null 2>&1 ;;
+    *)         adb shell am start -a android.intent.action.DIAL >/dev/null 2>&1 ;;
+esac
 sleep 5
 #  9–14초 : 메모 위를 눌러도 아래 앱이 눌린다 (터치 통과)
 adb shell input tap 540 1200
