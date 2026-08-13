@@ -528,13 +528,49 @@ object Lang {
         // "시간"이라는 이름으로는 무슨 기능인지 몰랐다 (2026-08-11 사용자:
         // "시간 알람으로 이름 변경, 무슨 기능인지 알기 쉽게") → "⏰ 알람" + 설명 한 줄
         "alarm" to mapOf(
-            KO to "⏰ 알람", EN to "⏰ Alarm", JA to "⏰ アラーム", ZH to "⏰ 闹钟",
-            ES to "⏰ Alarma", FR to "⏰ Alarme", DE to "⏰ Alarm", RU to "⏰ Будильник",
-            PT to "⏰ Alarme", VI to "⏰ Báo thức", TH to "⏰ ปลุก", ID to "⏰ Alarm",
-            HI to "⏰ अलार्म", AR to "⏰ منبّه"
+            // 이모지 없이 (2026-08-13 사용자: "이모티 그림 빼")
+            KO to "알람", EN to "Alarm", JA to "アラーム", ZH to "闹钟",
+            ES to "Alarma", FR to "Alarme", DE to "Alarm", RU to "Будильник",
+            PT to "Alarme", VI to "Báo thức", TH to "ปลุก", ID to "Alarm",
+            HI to "अलार्म", AR to "منبّه"
+        ),
+        // 🎚️ 스위치 구조의 새 문구들 (2026-08-13 사용자 확정 디자인)
+        "sound_alarm" to mapOf(
+            KO to "소리 알림", EN to "Sound alert", JA to "音で知らせる", ZH to "声音提醒",
+            ES to "Aviso sonoro", FR to "Alerte sonore", DE to "Tonsignal", RU to "Звуковой сигнал",
+            PT to "Aviso sonoro", VI to "Báo bằng âm thanh", TH to "เตือนด้วยเสียง", ID to "Peringatan suara",
+            HI to "ध्वनि सूचना", AR to "تنبيه صوتي"
+        ),
+        "text_alarm" to mapOf(
+            KO to "글씨 알림", EN to "Memo alert", JA to "メモで知らせる", ZH to "便签提醒",
+            ES to "Aviso de nota", FR to "Alerte mémo", DE to "Notiz-Signal", RU to "Показ заметки",
+            PT to "Aviso de nota", VI to "Báo bằng ghi chú", TH to "เตือนด้วยบันทึก", ID to "Peringatan catatan",
+            HI to "मेमो सूचना", AR to "تنبيه المذكرة"
+        ),
+        "text_alarm_desc" to mapOf(
+            KO to "숨어 있다가 그 시각에 메모가 나타납니다",
+            EN to "Hidden until the time, then the memo appears",
+            JA to "その時刻まで隠れていて、時間になると現れます",
+            ZH to "先隐藏，到时间便签就会出现",
+            ES to "Oculta hasta la hora; entonces aparece",
+            FR to "Cachée jusqu'à l'heure, puis elle apparaît",
+            DE to "Bis zur Zeit verborgen, dann erscheint sie",
+            RU to "Скрыта до времени, затем появляется",
+            PT to "Oculta até a hora; então aparece",
+            VI to "Ẩn đến giờ hẹn rồi mới hiện ra",
+            TH to "ซ่อนไว้จนถึงเวลาแล้วจึงปรากฏ",
+            ID to "Tersembunyi sampai waktunya, lalu muncul",
+            HI to "समय तक छिपा रहेगा, फिर दिखेगा",
+            AR to "تبقى مخفية حتى الوقت ثم تظهر"
+        ),
+        "sound_label" to mapOf(
+            KO to "알림음", EN to "Sound", JA to "通知音", ZH to "提示音",
+            ES to "Sonido", FR to "Sonnerie", DE to "Ton", RU to "Звук",
+            PT to "Som", VI to "Âm báo", TH to "เสียงเตือน", ID to "Nada",
+            HI to "ध्वनि", AR to "الصوت"
         ),
         "alarm_desc" to mapOf(
-            KO to "정한 시각에 메모가 나타나거나 소리로 알려 줍니다",
+            KO to "정한 시각에 알려 줍니다",
             EN to "At the set time, the memo appears or rings",
             JA to "設定した時刻にメモが現れるか、音で知らせます",
             ZH to "到设定时间，便签会出现或响铃提醒",

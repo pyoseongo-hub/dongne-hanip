@@ -37,6 +37,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -1834,13 +1835,56 @@ class OverlayService : Service() {
         ).apply { topMargin = dp(8) })
         card.addView(confirmHint)
 
-        // ---- ⏰ 알람 ----
+        // ---- 알람 ----
+        // 🎚️ 스위치 셋 구조 (2026-08-13 사용자 확정: "간단히 스위치로", ON/OFF 글씨판,
+        //    이모지 없음). 모드 칩(안 씀/나타나기/소리)의 갈래가 '둘 다'를 못 담아
+        //    갈아엎었다. **저장 칸은 그대로다**:
+        //    알람 ON = alarmMode != OFF · 글씨 ON = ALARM_SHOW ·
+        //    소리 ON = ALARM_SOUND 또는 (SHOW && alarmShowSound)
         section()
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "alarm")
-            textSize = 16f
+        var alarmOn = m.alarmMode != Memo.ALARM_OFF
+        var textOn = m.alarmMode == Memo.ALARM_SHOW
+        var soundOn = m.alarmMode == Memo.ALARM_SOUND ||
+                (m.alarmMode == Memo.ALARM_SHOW && m.alarmShowSound)
+
+        fun makeSwitch(): TextView = TextView(this).apply {
+            textSize = 14f
+            typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(14), dp(7), dp(14), dp(7))
+        }
+        fun paintSwitch(v: TextView, on: Boolean) {
+            v.text = if (on) "ON  ●" else "●  OFF"
+            v.setTextColor(Color.parseColor(if (on) "#111111" else "#8A93A5"))
+            v.background = GradientDrawable().apply {
+                cornerRadius = dp(17).toFloat()
+                setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+            }
+        }
+        // 끈 구역은 **회색으로 죽는다** — 치워 버리지 않아야 '있는데 꺼져 있음'이 보인다
+        fun setAliveDeep(v: View, on: Boolean) {
+            v.isEnabled = on
+            if (v is ViewGroup) for (i in 0 until v.childCount) setAliveDeep(v.getChildAt(i), on)
+        }
+        fun setAlive(v: View, on: Boolean) {
+            v.alpha = if (on) 1f else 0.32f
+            setAliveDeep(v, on)
+        }
+        val alarmSw = makeSwitch()
+        val soundSw = makeSwitch()
+        val textSw = makeSwitch()
+
+        card.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(16), 0, dp(2))
-        })
+            addView(TextView(this@OverlayService).apply {
+                text = Lang.s(this@OverlayService, "alarm")
+                textSize = 16f
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(alarmSw)
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
         // 이름만으로는 모른다 (2026-08-11 사용자: "무슨 기능인지 알기 쉽게") —
         // 설명 한 줄을 **항상** 보여 준다. 안 쓸 때도 이게 뭔지는 알아야 켠다.
         card.addView(TextView(this).apply {
@@ -1849,14 +1893,6 @@ class OverlayService : Service() {
             setTextColor(Color.parseColor("#9AA3B5"))
             setPadding(0, 0, 0, dp(8))
         })
-
-        val alarmModes = listOf(
-            Memo.ALARM_OFF to "alarm_off",
-            Memo.ALARM_SHOW to "alarm_show",
-            Memo.ALARM_SOUND to "alarm_sound"
-        )
-        val alarmRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val alarmChips = mutableListOf<TextView>()
 
         // 시각·반복 줄은 '안 씀'일 때 숨긴다 — 안 쓸 사람에게 보일 이유가 없다
         val alarmDetail = LinearLayout(this).apply {
@@ -1934,7 +1970,7 @@ class OverlayService : Service() {
                 RingtoneManager.getRingtone(this@OverlayService, Uri.parse(m.soundUri))
                     ?.getTitle(this@OverlayService)
             }.getOrNull() ?: Lang.s(this@OverlayService, "sound_default")
-            soundBtn.text = "🔔 $name"
+            soundBtn.text = Lang.s(this@OverlayService, "sound_label") + ": " + name
         }
         soundBtn.setOnClickListener { pickAlarmSound(m) { paintSound() } }
 
@@ -1945,7 +1981,7 @@ class OverlayService : Service() {
             setPadding(dp(14), dp(9), dp(14), dp(9))
         }
         fun paintVib() {
-            vibBtn.text = "📳 " + Lang.s(this@OverlayService, "vibrate")
+            vibBtn.text = Lang.s(this@OverlayService, "vibrate")
             vibBtn.setTextColor(Color.parseColor(if (m.alarmVibrate) "#111111" else "#CCCCCC"))
             vibBtn.background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
@@ -1958,25 +1994,7 @@ class OverlayService : Service() {
             if (m.alarmVibrate) alarmBuzz()   // 켜는 순간 맛보기 — 어떤 느낌인지 바로 안다
         }
 
-        // 🔔 '나타나기'에도 소리를 얹는 선택 (2026-08-13 사용자: "알람이면 소리도 같이
-        //    받을 수 있어야지, 따로따로네. 선택할 수 있게"). 켜면 소리·진동 단추가 나타난다.
-        val showSoundChip = TextView(this).apply {
-            textSize = 15f
-            setPadding(dp(14), dp(9), dp(14), dp(9))
-        }
-        fun paintShowSound() {
-            showSoundChip.text = "🔔 " + Lang.s(this@OverlayService, "show_sound") +
-                "  " + Lang.s(this@OverlayService, if (m.alarmShowSound) "on" else "off")
-            showSoundChip.setTextColor(
-                Color.parseColor(if (m.alarmShowSound) "#111111" else "#CCCCCC")
-            )
-            showSoundChip.background = GradientDrawable().apply {
-                cornerRadius = dp(20).toFloat()
-                setColor(Color.parseColor(if (m.alarmShowSound) "#FFD54F" else "#2A2E36"))
-            }
-        }
-
-        // ⏰ 알람 예고 깜박임 줄 — 울리기 전에 미리 깜박여 알린다 (사용자 2026-08-10)
+        // 알람 예고 깜박임 줄 — 울리기 전에 미리 깜박여 알린다 (사용자 2026-08-10)
         val blinkBeforeLabel = TextView(this).apply {
             text = Lang.s(this@OverlayService, "blink_before")
             textSize = 14f
@@ -1998,7 +2016,8 @@ class OverlayService : Service() {
                 }
             }
         }
-        listOf(0, 10, 20, 30, 60).forEach { minutes ->
+        // 40·50분 추가 (2026-08-13 사용자 스케치: "10 20 30 40 50 1시간")
+        listOf(0, 10, 20, 30, 40, 50, 60).forEach { minutes ->
             val chip = TextView(this).apply {
                 text = when {
                     minutes == 0 -> Lang.s(this@OverlayService, "alarm_off")
@@ -2022,75 +2041,9 @@ class OverlayService : Service() {
         }
         paintBlinkBefore()
 
-        fun paintAlarm() {
-            alarmChips.forEach { chip ->
-                val mode = chip.tag as Int
-                val on = mode == m.alarmMode
-                chip.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
-                chip.background = GradientDrawable().apply {
-                    cornerRadius = dp(20).toFloat()
-                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
-                }
-            }
-            val used = m.alarmMode != Memo.ALARM_OFF
-            alarmDetail.visibility = if (used) View.VISIBLE else View.GONE
-            alarmHint.visibility = if (used) View.VISIBLE else View.GONE
-            // 예고 깜박임도 알람을 쓸 때만 보인다 — 안 쓸 사람에게 보일 이유가 없다
-            blinkBeforeLabel.visibility = if (used) View.VISIBLE else View.GONE
-            blinkBeforeScroll.visibility = if (used) View.VISIBLE else View.GONE
-            // '그때 띄우기'는 성격상 한 번뿐이다. 반복을 물으면 헷갈리기만 한다.
-            repeatBtn.visibility =
-                if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
-            // 알림음·진동은 '소리 알람'이거나 '나타나기 + 소리도 울리기'일 때 뜻이 있다
-            val rings = m.alarmMode == Memo.ALARM_SOUND ||
-                    (m.alarmMode == Memo.ALARM_SHOW && m.alarmShowSound)
-            soundBtn.visibility = if (rings) View.VISIBLE else View.GONE
-            vibBtn.visibility = if (rings) View.VISIBLE else View.GONE
-            // '소리도 울리기' 선택은 나타나기 모드에만 (소리 알람은 이미 소리가 전부다)
-            showSoundChip.visibility =
-                if (m.alarmMode == Memo.ALARM_SHOW) View.VISIBLE else View.GONE
-            paintSound()
-            paintVib()
-            paintShowSound()
-            // 오늘/내일은 '한 번' 울리는 알람에만 뜻이 있다 — 매일 울리는 것엔 숨긴다
-            dayBtn.visibility = when {
-                m.alarmMode == Memo.ALARM_SHOW -> View.VISIBLE
-                m.alarmMode == Memo.ALARM_SOUND && !m.alarmDaily -> View.VISIBLE
-                else -> View.GONE
-            }
-            paintRepeat()
-            paintDay()
-        }
-
-        alarmModes.forEach { (mode, key) ->
-            val chip = TextView(this).apply {
-                text = Lang.s(this@OverlayService, key)
-                textSize = 15f
-                tag = mode
-                setPadding(dp(14), dp(9), dp(14), dp(9))
-                setOnClickListener {
-                    m.alarmMode = mode
-                    // 시간을 새로 정했으면 '이미 떴음' 표시를 지운다. 안 그러면 다시 안 뜬다.
-                    if (mode == Memo.ALARM_SHOW) {
-                        m.alarmShown = false
-                        // 옛 확인 기록도 새로 — 45분 알람에 '35분 확인함'이 남아 있으면
-                        // 모순이다 (2026-08-13 사용자 발견). 새 알람 = 새 확인 차례.
-                        if (m.confirmMode != Memo.CONFIRM_OFF) {
-                            m.confirmedAt = 0L; m.driftStep = 0
-                        }
-                    }
-                    paintAlarm()
-                    refreshMemoView(m)
-                }
-            }
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) }
-            alarmRow.addView(chip, lp)
-            alarmChips.add(chip)
-        }
-        card.addView(HorizontalScrollView(this).apply { addView(alarmRow) })
+        // 실제 그리기는 구역들을 다 만든 뒤(alarmRepaint)에 채운다 — 아래 조립부 참고
+        var alarmRepaint: (() -> Unit)? = null
+        fun paintAlarm() { alarmRepaint?.invoke() }
 
         timeBtn.setOnClickListener {
             val picker = TimePickerDialog(
@@ -2140,34 +2093,98 @@ class OverlayService : Service() {
             }
             paintDay()
         }
-        card.addView(alarmDetail)
-        showSoundChip.setOnClickListener {
-            m.alarmShowSound = !m.alarmShowSound
-            paintAlarm()   // 켜면 소리·진동 단추가 나타난다
-        }
-        // 🔔 소리 + 📳 진동을 한 줄에 — 같은 '울리는 방법' 카테고리다
-        val soundRow = LinearLayout(this).apply {
+        // ── 조립: 알람 스위치 아래 구역들. 끈 구역은 회색으로 죽는다 (확정 디자인) ──
+        fun titleRowOf(labelKey: String, sw: TextView) = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(showSoundChip, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(10) })
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(12), 0, 0)
+            addView(TextView(this@OverlayService).apply {
+                text = Lang.s(this@OverlayService, labelKey)
+                textSize = 16f
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            addView(sw)
+        }
+        val soundSub = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(12), dp(6), 0, 0)
             addView(soundBtn, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = dp(10) })
             addView(vibBtn)
         }
-        card.addView(HorizontalScrollView(this).apply {
-            addView(soundRow)
-            isHorizontalScrollBarEnabled = false
-        }, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(8) })
-        card.addView(blinkBeforeLabel)
-        card.addView(blinkBeforeScroll)
-        card.addView(alarmHint)
+        val textDesc = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "text_alarm_desc")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+        }
+        val textSub = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+            addView(blinkBeforeLabel)
+            addView(blinkBeforeScroll)
+        }
+        val detailWrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(alarmDetail)
+            addView(titleRowOf("sound_alarm", soundSw))
+            addView(soundSub)
+            addView(titleRowOf("text_alarm", textSw))
+            addView(textDesc)
+            addView(textSub)
+            addView(alarmHint)
+        }
+        card.addView(detailWrap)
+
+        alarmRepaint = {
+            paintSwitch(alarmSw, alarmOn)
+            paintSwitch(soundSw, soundOn)
+            paintSwitch(textSw, textOn)
+            setAlive(detailWrap, alarmOn)
+            if (alarmOn) {
+                setAlive(soundSub, soundOn)
+                setAlive(textSub, textOn)
+                // '매일'은 소리 전용 알람에만 있다 (글씨 알림의 매일은 아직 없다)
+                setAlive(repeatBtn, !textOn)
+                // 오늘/내일은 '한 번' 알람에만 뜻이 있다
+                setAlive(dayBtn, !m.alarmDaily)
+            }
+            paintSound(); paintVib(); paintRepeat(); paintDay()
+        }
+        // 아래를 다 끄면 알람도 꺼진다 — 채널 없는 알람은 없다.
+        // 총 스위치를 켜면 소리부터 켜 준다 — 보통 기대하는 알람이 그것이다.
+        fun syncAlarm() {
+            if (textOn) m.alarmDaily = false
+            m.alarmMode = when {
+                !alarmOn -> Memo.ALARM_OFF
+                textOn -> Memo.ALARM_SHOW
+                soundOn -> Memo.ALARM_SOUND
+                else -> Memo.ALARM_OFF
+            }
+            m.alarmShowSound = textOn && soundOn
+            if (m.alarmMode == Memo.ALARM_SHOW) m.alarmShown = false
+            // 알람을 다시 맞추면 옛 확인 기록은 새로 — '45분 알람에 35분 확인함' 모순 방지
+            if (m.alarmMode != Memo.ALARM_OFF && m.confirmMode != Memo.CONFIRM_OFF) {
+                m.confirmedAt = 0L; m.driftStep = 0
+            }
+            paintAlarm()
+            refreshMemoView(m)
+        }
+        alarmSw.setOnClickListener {
+            alarmOn = !alarmOn
+            if (alarmOn && !soundOn && !textOn) soundOn = true
+            syncAlarm()
+        }
+        soundSw.setOnClickListener {
+            soundOn = !soundOn
+            if (!soundOn && !textOn) alarmOn = false
+            syncAlarm()
+        }
+        textSw.setOnClickListener {
+            textOn = !textOn
+            if (!soundOn && !textOn) alarmOn = false
+            syncAlarm()
+        }
         paintAlarm()
 
         // ---- 음성 메모 ----
@@ -2444,7 +2461,8 @@ class OverlayService : Service() {
         // 시각 숫자까지 — "왜 안 보이지?"의 답이 ⏰ 하나로는 안 됐다 (2026-08-12 밤
         // 사용자가 예약 메모를 오류로 오해). 설명문 대신 숫자 하나만 붙인다.
         if (m.waitingForAlarm()) {
-            mark.append(String.format("⏰%02d:%02d ", m.alarmHour, m.alarmMinute))
+            // 시계 그림 없이 숫자만 (2026-08-13 사용자: "이 시계 그림도 빼")
+            mark.append(String.format("%02d:%02d ", m.alarmHour, m.alarmMinute))
         }
         // ⚠️ 확인 대기에 👆 를 붙였다가 뺐다 (2026-08-09 사용자: "이모티 손가락 빼. 촌스러").
         //    맞는 말이다 — **깜박임과 자리 옮김만으로 이미 충분히 눈에 띈다.**
