@@ -14,11 +14,18 @@
 #   3-lock.png       잠금화면 알림 메모
 #   demo.mp4         대본대로 연기시킨 시연 영상 (store_assets/영상-대본.md)
 #
-# ⚠️ 손으로 돌린다(workflow_dispatch). 푸시마다 돌 이유가 없다 — 홍보물은
-#    문구나 화면이 바뀔 때만 다시 찍으면 된다.
+# ⚠️ 푸시마다 돌 이유가 없다 — 홍보물은 문구나 화면이 바뀔 때만 다시 찍으면 된다.
+#    그래서 **찍는 스크립트를 고쳤을 때만** 돈다 (에뮬레이터 워크플로가
+#    에뮬레이터-검사.sh 를 보는 것과 같은 방식).
+#    workflow_dispatch 는 이 파일이 기본 브랜치에 올라간 뒤부터 쓸 수 있다 —
+#    깃허브는 **기본 브랜치에 있는 워크플로만** 손으로 돌릴 수 있게 해 준다.
 name: 메모짱 홍보물 찍기
 
 on:
+  push:
+    paths:
+      - "memozzang/tools/홍보물-찍기.sh"
+      - "memozzang/tools/홍보물-준비.sh"
   workflow_dispatch:
 
 permissions:
@@ -31,6 +38,15 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      # 배포 브랜치에는 memozzang/project 폴더가 없다. 거기서 돌면 빌드가 깨지며
+      # 앱과 상관없는 빨간불이 남는다 — 조용히 끝낸다 (AAB 워크플로와 같은 안전장치).
+      - name: 이 브랜치에 앱 소스가 있나 먼저 본다
+        run: |
+          if [ ! -f memozzang/project/gradlew ]; then
+            echo "이 브랜치에는 앱 소스가 없습니다 — 작업 브랜치에서 돌려 주세요."
+            exit 0
+          fi
 
       # 아래 넷은 가상 폰 검사 워크플로와 같은 이유다 (그쪽 주석 참고)
       - name: 디스크 비우기 (.NET 등 이 작업에 안 쓰는 것)

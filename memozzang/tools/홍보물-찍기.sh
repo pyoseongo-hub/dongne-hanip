@@ -22,7 +22,11 @@ mkdir -p "$OUT"
 
 say()  { echo "=== $* ==="; }
 shot() { adb exec-out screencap -p > "$OUT/$1"; echo "  찍음: $1"; }
-svc()  { adb shell am startservice -a "com.pyoseongo.memozzang.$1" "${@:2}" "$SVC" >/dev/null 2>&1; }
+# ⚠️ 반드시 **검사 스크립트와 같은 형태**로 부른다 (-n 컴포넌트 -a 액션).
+#    am startservice 는 안드로이드 8+ 에서 배경 제한에 걸린다 —
+#    이 서비스는 포그라운드 서비스라 start-foreground-service 가 맞다.
+svc()  { local a="$1"; shift; adb shell am start-foreground-service -n "$SVC" \
+             -a "com.pyoseongo.memozzang.$a" "$@" >/dev/null 2>&1; }
 home() { adb shell input keyevent KEYCODE_HOME; }
 
 say "① 준비 — 알림 걷어내고 홈으로"
@@ -61,7 +65,7 @@ sleep 2
 adb shell input keyevent KEYCODE_WAKEUP
 sleep 3
 shot 3-lock.png
-adb shell input keyevent KEYCODE_MENU   # 잠금 해제(암호 없음)
+adb shell wm dismiss-keyguard || true   # 암호가 없으니 이걸로 열린다
 sleep 2
 home; sleep 2
 
