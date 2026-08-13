@@ -549,6 +549,18 @@ class OverlayService : Service() {
             //    편집 창을 열어 두면 찍는 쪽이 쓸어올려 가며 글꼴·알람 자리를 찍는다.
             if (shot == "edit" || shot == "alarm") {
                 shotScrollToAlarm = (shot == "alarm")
+                // 🔔 알람 화면은 **켜 놓고** 찍는다. 꺼진 채로 찍으면 아래가 전부
+                //    회색이라 "무엇을 할 수 있는 화면인지"가 안 보인다 (2026-08-13 확인).
+                //    사용자가 정리해 준 설명 5번 그대로 보이게 맞춘다 —
+                //    "특정 시간에 소리와 화면에 보이게, 점멸로 눈에 띄게".
+                if (shot == "alarm") first?.apply {
+                    alarmMode = Memo.ALARM_SHOW   // 그 시각에 나타나기
+                    alarmShowSound = true         // + 소리도
+                    alarmVibrate = true
+                    alarmDaily = true
+                    alarmHour = 8; alarmMinute = 0
+                    blinkBefore = 10              // 미리 깜박여 예고
+                }
                 first?.let { editMemo(it) }
             }
             saveMemos()
