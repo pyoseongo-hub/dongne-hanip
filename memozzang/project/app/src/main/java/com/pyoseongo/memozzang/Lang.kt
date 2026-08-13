@@ -406,22 +406,42 @@ object Lang {
             HI to "परीक्षण सूचना भेजने के लिए दबाएं",
             AR to "اضغط لإرسال إشعار تجريبي"
         ),
-        // 💳 플러스 (아직 잠그지 않았다 — Plus.OPEN_TO_ALL 참고)
+        // 💳 프리미엄 (2026-08-13 사용자: "유료라고 하지 말고 일부 기능 프리미엄
+        //    이런 문구로"). 화면에는 '유료'라는 말을 쓰지 않는다 — 값을 먼저 말하면
+        //    기능이 안 보이고 값만 보인다. 지금은 두 달 체험이라 잠기지도 않는다.
         "plus_only" to mapOf(
-            KO to "메모짱 플러스에서 쓸 수 있어요",
-            EN to "Available in MemoZzang Plus",
-            JA to "メモちゃんプラスで使えます",
-            ZH to "便签酱 Plus 可用",
-            ES to "Disponible en MemoZzang Plus",
-            FR to "Disponible dans MemoZzang Plus",
-            DE to "In MemoZzang Plus verfügbar",
-            RU to "Доступно в MemoZzang Plus",
-            PT to "Disponível no MemoZzang Plus",
-            VI to "Có trong MemoZzang Plus",
-            TH to "ใช้ได้ใน MemoZzang Plus",
-            ID to "Tersedia di MemoZzang Plus",
-            HI to "MemoZzang Plus में उपलब्ध",
-            AR to "متوفر في MemoZzang Plus"
+            KO to "프리미엄 기능이에요",
+            EN to "Premium feature",
+            JA to "プレミアム機能です",
+            ZH to "高级功能",
+            ES to "Función premium",
+            FR to "Fonction premium",
+            DE to "Premium-Funktion",
+            RU to "Премиум-функция",
+            PT to "Recurso premium",
+            VI to "Tính năng premium",
+            TH to "ฟีเจอร์พรีเมียม",
+            ID to "Fitur premium",
+            HI to "प्रीमियम सुविधा",
+            AR to "ميزة مميزة"
+        ),
+        // 체험 중에 **미리** 알려 주는 줄. 두 달 뒤에 처음 알면 배신감이지만,
+        // 첫날부터 알고 있으면 그냥 정보다. 자물쇠 그림은 쓰지 않는다.
+        "trial_note" to mapOf(
+            KO to "프리미엄 기능도 두 달간 그냥 쓰실 수 있어요",
+            EN to "Premium features are free for two months",
+            JA to "プレミアム機能も2か月は自由に使えます",
+            ZH to "高级功能两个月内免费使用",
+            ES to "Las funciones premium son gratis por dos meses",
+            FR to "Les fonctions premium sont gratuites pendant deux mois",
+            DE to "Premium-Funktionen sind zwei Monate lang kostenlos",
+            RU to "Премиум-функции бесплатны два месяца",
+            PT to "Os recursos premium são gratuitos por dois meses",
+            VI to "Tính năng premium miễn phí trong hai tháng",
+            TH to "ใช้ฟีเจอร์พรีเมียมฟรีสองเดือน",
+            ID to "Fitur premium gratis selama dua bulan",
+            HI to "प्रीमियम सुविधाएं दो महीने तक मुफ़्त",
+            AR to "ميزات مميزة مجانية لمدة شهرين"
         ),
         // ✅ 확인 메모
         "confirm" to mapOf(
