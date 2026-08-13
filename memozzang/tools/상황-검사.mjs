@@ -706,13 +706,26 @@ check("겹침고문", 0, (SRC.match(/alpha = PASS_ALPHA/g) || []).length === 1,
     const safeCalls = (SRC.match(/runCatching \{ wm\.addView\(/g) || []).length;
     check("안전핀", 0, addCalls === safeCalls,
         `wm.addView ${addCalls}곳 중 ${addCalls - safeCalls}곳이 runCatching 밖이다 - 창 추가 실패가 앱을 죽인다`);
-    // 🔔 알림음(2026-08-11): 고르기·소리별 채널·저장이 세 군데 다 있어야 반쪽이 아니다
+    // 🔔 알림음(2026-08-11): 고르기·재생·저장이 다 있어야 반쪽이 아니다.
+    //    2026-08-13 채널 소리 → 직접 재생(MediaPlayer)으로 바꿨다 — 채널이 내는 소리는
+    //    앱이 멈출 수 없어 "알림음이 계속 울려"가 됐다. 채널은 무음(setSound(null, null)),
+    //    재생은 반복 금지(isLooping=false), 정지는 stopAlarmRing 하나로 모은다.
     const MS = readFileSync(new URL(
         "../project/app/src/main/java/com/pyoseongo/memozzang/MemoStore.kt", import.meta.url
     ), "utf8");
     check("안전핀", 0,
-        /fun pickAlarmSound/.test(SRC) && /Integer\.toHexString\(uriStr\.hashCode\(\)\)/.test(SRC),
-        "알림음 고르기 또는 소리별 채널이 사라졌다");
+        /fun pickAlarmSound/.test(SRC) && /fun stopAlarmRing/.test(SRC) &&
+        /isLooping = false/.test(SRC) && /setSound\(null, null\)/.test(SRC),
+        "알림음 고르기·직접 재생·정지(stopAlarmRing)·무음 채널 중 하나가 사라졌다");
+    // 터치로 끄기(2026-08-13 사용자: "터치시 알림음도 꺼져야하는데") — 확인 메모·모드 원·
+    // 편집 메모 터치와 알림 지우기(STOP_RING)·앱 열기(MainActivity), 어느 길도 빠지면 안 된다.
+    const MA = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/MainActivity.kt", import.meta.url
+    ), "utf8");
+    check("안전핀", 0,
+        (SRC.match(/stopAlarmRing\(\)/g) || []).length >= 6 &&
+        /ACTION_STOP_RING/.test(SRC) && /ACTION_STOP_RING/.test(MA),
+        "알람 소리를 터치로 끄는 길(stopAlarmRing 훅 또는 STOP_RING)이 줄었다");
     check("안전핀", 0, /put\("soundUri"/.test(MS) && /optString\("soundUri"/.test(MS),
         "알림음이 저장/복원에서 빠졌다 - 재시작하면 기본음으로 돌아간다");
     // 📳 진동(청각용): 저장/복원 + 울릴 때 실제로 떨기, 두 쪽 다 있어야 한다

@@ -50,6 +50,15 @@ class MainActivity : AppCompatActivity() {
      */
     override fun onResume() {
         super.onResume()
+        // 알람 알림을 눌러 앱이 열렸을 수 있다 — 울리고 있는 알람 소리부터 끈다.
+        if (OverlayService.isRunning) {
+            runCatching {
+                startService(
+                    Intent(this, OverlayService::class.java)
+                        .setAction(OverlayService.ACTION_STOP_RING)
+                )
+            }
+        }
         buildUi()
     }
 

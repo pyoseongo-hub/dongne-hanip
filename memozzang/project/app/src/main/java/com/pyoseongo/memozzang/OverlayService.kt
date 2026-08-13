@@ -18,6 +18,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.Icon
 import android.graphics.drawable.InsetDrawable
+import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
@@ -71,6 +72,9 @@ class OverlayService : Service() {
 
         /** 알람 알림 번호 시작점. 1(실행 중)·2(알림 메모)와 겹치지 않게 멀리 띄운다. */
         private const val ALARM_NOTI_BASE = 100
+
+        /** 울리는 알람 소리를 끄는 손잡이 — 알림 지우기·앱 열기가 이걸 보낸다. */
+        const val ACTION_STOP_RING = "com.pyoseongo.memozzang.STOP_RING"
     }
 
     private lateinit var wm: WindowManager
@@ -422,6 +426,8 @@ class OverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // 🔕 울리고 있는 알람 소리 끄기 — 알림을 지우거나 앱을 열면 여기로 온다.
+        if (intent?.action == ACTION_STOP_RING) stopAlarmRing()
         // 🧪 에뮬레이터 검사가 모드를 바꿀 때 쓰는 손잡이 (2026-08-12 "오류를 줄이려면").
         //    이 서비스는 exported=false 라 다른 앱은 못 부른다 — adb(검사)만 닿는다.
         if (intent?.action == "com.pyoseongo.memozzang.TEST_TOGGLE" && isRunning) toggleMode()
@@ -595,6 +601,7 @@ class OverlayService : Service() {
         ctrlButton.setOnTouchListener { _, e ->
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    stopAlarmRing()    // 어디를 만지든 울리는 알람부터 조용해진다
                     downX = e.rawX; downY = e.rawY
                     startX = p.x; startY = p.y
                     moved = false; quitArmed = false
@@ -951,6 +958,7 @@ class OverlayService : Service() {
 
     /** 눌렀다 = 확인했다. 시각을 찍고 조용해진다. */
     private fun confirmMemo(m: Memo) {
+        stopAlarmRing()                 // 알람이 울리는 중이었으면 이 터치로 조용해진다
         m.confirmedAt = System.currentTimeMillis()
         m.driftStep = 0
         vibrate()
@@ -1293,6 +1301,7 @@ class OverlayService : Service() {
         tv.setOnTouchListener { v, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    stopAlarmRing()    // 편집 중 메모를 만져도 울리는 알람이 꺼진다
                     downRawX = e.rawX; downRawY = e.rawY
                     startLeft = lp.leftMargin; startTop = lp.topMargin
                     moved = false
@@ -2743,26 +2752,38 @@ class OverlayService : Service() {
         }
     }
 
+    // ---------- 알람 소리 (직접 재생) ----------
+    //
+    // 처음에는 소리를 알림 채널(setSound)에 맡겼는데, 채널이 내는 소리는 **앱이 멈출
+    // 방법이 없다.** 알람용 소리 파일은 긴 것이 많아 "알림음이 계속 울려. 터치로
+    // 꺼져야 하는데"(2026-08-13 사용자)가 됐다. 그래서 소리는 앱이 MediaPlayer 로
+    // 직접 낸다 — 반복 금지(isLooping=false), 터치·알림 닫기에서 stopAlarmRing().
+
+    private var alarmPlayer: MediaPlayer? = null
+    private val alarmSoundHandler = Handler(Looper.getMainLooper())
+    private val alarmSoundCap = Runnable { stopAlarmRing() }
+
+    /** 울리고 있는 알람 소리를 끈다. 안 울리고 있으면 아무 일도 없다. */
+    private fun stopAlarmRing() {
+        alarmSoundHandler.removeCallbacks(alarmSoundCap)
+        alarmPlayer?.let { p -> runCatching { p.stop() }; runCatching { p.release() } }
+        alarmPlayer = null
+    }
+
     /** 소리 나는 알림. 잠깐 떴다 사라지므로 상시 알림 하나 원칙과 부딪히지 않는다. */
     private fun ringAlarm(m: Memo) {
         // ⚠️ 안드로이드 8+는 소리가 **채널에 묶인다** — 만든 뒤에는 못 바꾼다.
-        //    그래서 고른 소리/진동 조합마다 채널을 하나씩 쓴다. 기본은 예전 채널
-        //    그대로라 이미 깔린 폰에서도 동작이 안 변한다.
+        //    소리는 위의 직접 재생이 내므로 채널은 **소리 없이** 만든다(_q = quiet).
+        //    예전 채널(memo_alarm…)은 소리가 박혀 있어 이름을 갈아탄다.
         val uriStr = m.soundUri
-        val chId = buildString {
-            append("memo_alarm")
-            if (uriStr.isNotEmpty()) append("_").append(Integer.toHexString(uriStr.hashCode()))
-            if (m.alarmVibrate) append("_v")
-        }
+        val chId = if (m.alarmVibrate) "memo_alarm_q_v" else "memo_alarm_q"
         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         nm.createNotificationChannel(
             NotificationChannel(
                 chId, Lang.s(this, "alarm_channel"), NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = Lang.s(this@OverlayService, "alarm_channel_desc")
-                if (uriStr.isNotEmpty()) runCatching {
-                    setSound(Uri.parse(uriStr), Notification.AUDIO_ATTRIBUTES_DEFAULT)
-                }
+                setSound(null, null)
                 if (m.alarmVibrate) {
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0, 600, 250, 600, 250, 900)
@@ -2772,9 +2793,37 @@ class OverlayService : Service() {
         // 채널 진동은 폰 설정에 따라 안 올 수도 있다 — 직접도 한 번 떨어 준다.
         // 두 겹이어도 겹쳐 느껴질 뿐, 안 오는 것보다 낫다.
         if (m.alarmVibrate) alarmBuzz()
+        // 소리는 직접 낸다. 고른 게 없으면 폰의 기본 알림음.
+        stopAlarmRing()
+        runCatching {
+            val soundUri = if (uriStr.isNotEmpty()) Uri.parse(uriStr)
+                else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            alarmPlayer = MediaPlayer().apply {
+                setDataSource(this@OverlayService, soundUri)
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                isLooping = false
+                setOnCompletionListener { stopAlarmRing() }
+                prepare()
+                start()
+            }
+            // 파일이 아무리 길어도 이 시간이 지나면 스스로 멈춘다 — 안전망.
+            alarmSoundHandler.postDelayed(alarmSoundCap, 30_000L)
+        }.onFailure { stopAlarmRing() }
         val body = m.text.trim().ifEmpty { Lang.s(this, "no_memo") }
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        // 알림을 옆으로 밀어 지워도 소리가 함께 꺼진다.
+        // (알림을 눌러 앱이 열릴 때는 MainActivity 가 STOP_RING 을 보내 준다.)
+        val silence = PendingIntent.getService(
+            this, 1,
+            Intent(this, OverlayService::class.java).setAction(ACTION_STOP_RING),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = Notification.Builder(this, chId)
@@ -2786,6 +2835,7 @@ class OverlayService : Service() {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(open)
+            .setDeleteIntent(silence)
             .build()
         // 메모마다 다른 번호를 줘야 여러 개가 겹쳐 사라지지 않는다
         runCatching { nm.notify(ALARM_NOTI_BASE + memos.indexOf(m), n) }
@@ -2902,6 +2952,7 @@ class OverlayService : Service() {
         guidePulseStop()
         stopBlink()
         stopVoice()
+        stopAlarmRing()
         cancelAlarms()
         if (isRunning) {
             saveMemos()

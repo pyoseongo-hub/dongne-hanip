@@ -117,6 +117,16 @@ jobs:
           git checkout -B "$BR"
           git add memozzang/가상폰-캡처
           git commit -m "가상 폰 캡처 (자동 반출, run ${GITHUB_RUN_ID}) [skip ci]" || exit 0
-          git push origin "$BR" \
-            || (git pull --rebase origin "$BR" && git push origin "$BR") \
-            || echo "반출 실패 - 아티팩트에는 남아 있다"
+          # ⚠️ 경합 시 rebase 는 안 된다 — 캡처는 이진 파일이라 충돌을 못 푼다
+          #    (2026-08-13 run 21·22 가 서로의 반출을 밀어내며 둘 다 잃을 뻔했다).
+          #    밀리면 원격 위에 캡처를 다시 얹어 새로 커밋한다.
+          git push origin "$BR" || {
+            git rebase --abort 2>/dev/null || true
+            git fetch origin "$BR"
+            git reset --hard "origin/$BR"
+            cp memozzang/project/emulator-out/* memozzang/가상폰-캡처/
+            git add memozzang/가상폰-캡처
+            git commit -m "가상 폰 캡처 (자동 반출, run ${GITHUB_RUN_ID}) [skip ci]" \
+              && git push origin "$BR" \
+              || echo "반출 실패 - 아티팩트에는 남아 있다"
+          }
