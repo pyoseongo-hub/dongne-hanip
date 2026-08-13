@@ -224,11 +224,15 @@ class OverlayService : Service() {
      *    돈을 받는 앱이 되면 안 된다. (프리셋이 글꼴을 안 건드리게 된 2026-08-11부터는
      *    플러스 글꼴과 얽힐 일 자체가 없어졌다.)
      */
+    /** 글꼴이 뒤늦게 도착했을 때 고르는 화면의 흐림을 걷어 주는 자리 (편집 창이 채운다). */
+    private var fontRepaint: (() -> Unit)? = null
+
     private fun resolveTypeface(key: String): Typeface =
         Fonts.get(this, key) {
             // 글꼴이 뒤늦게 도착했다. 지금 화면에 있는 것들을 그 글꼴로 다시 그린다.
             memos.forEach { m -> m.view?.typeface = Fonts.get(this, m.font) {} }
             rebuildPassViews()
+            fontRepaint?.invoke()   // 고르는 화면이 열려 있으면 '받는 중' 표시를 걷는다
         }
 
     /**
@@ -452,6 +456,26 @@ class OverlayService : Service() {
             saveMemos()
             refreshVisibility()
             if (!editMode) rebuildPassViews()
+        }
+        // 🔤 글꼴이 **진짜로 오는가**를 기계가 확인한다 (2026-08-13 글꼴 27개로 늘리며).
+        //    구글 폰트 이름을 한 글자라도 틀리면 그 글꼴은 **영영 안 온다** — 그런데
+        //    화면은 조용히 시스템 글꼴로 대체돼서 **틀린 줄도 모른다.**
+        //    "확인 못 한 것은 넣지 않는다"를 글꼴에도 적용하는 장치다.
+        //    가상 폰(플레이 서비스 있음)에서 전부 요청해 보고 25초 뒤 결과를 로그에 적는다.
+        if (intent?.action == "com.pyoseongo.memozzang.TEST_FONTS" && isRunning) {
+            Fonts.faces.forEach { resolveTypeface(it.key) }   // 받아 오기를 건다
+            Handler(Looper.getMainLooper()).postDelayed({
+                Fonts.faces.forEach { f ->
+                    val state = when {
+                        f.google == null -> "system"
+                        Fonts.isReady(f.key) -> "ok"
+                        Fonts.isLoading(f.key) -> "slow"
+                        else -> "FAIL"
+                    }
+                    android.util.Log.i("memozzang", "FONTCHECK $state ${f.key} (${f.google})")
+                }
+                android.util.Log.i("memozzang", "FONTCHECK done")
+            }, 25_000)
         }
         // 📸 스토어 스크린샷·시연 영상용 표본 (2026-08-13 사용자: 스크린샷에 개인 앱과
         //    타사 로고가 그대로 나온다 → 가상 폰에서 진짜 앱 화면을 찍기로 했다).
@@ -1510,57 +1534,97 @@ class OverlayService : Service() {
         section()
         card.addView(fontLabel)
 
-        val fontRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        /*
+         * 🔤 **글꼴 고르는 자리 — 2026-08-13 크게 손봤다** (사용자: "폰트 기능 업그레이드
+         * 신경써줘"). 글꼴이 프리미엄이 되었으니 값어치를 해야 한다. 셋을 고쳤다:
+         *
+         * ① **갈래로 묶는다.** 26개를 한 줄에 늘어놓으면 아무도 끝까지 안 민다.
+         *    차분한 것 → 손글씨 → 굵은 것 → 개성 순으로, 갈래마다 줄을 나눈다.
+         * ② **미리보기를 내 메모 글로 한다.** "Aa"로는 한글이 어떻게 보이는지 알 수 없다.
+         *    지금 쓰고 있는 글의 앞부분을 그 글꼴로 보여 준다 — 그게 진짜 미리보기다.
+         * ③ **안 온 글꼴을 알려 준다.** 이게 2026-08-10 "글꼴도 안 보이는데" 의 뿌리다 —
+         *    글꼴이 아직 안 왔으면 조용히 시스템 글꼴로 그려지는데, 사용자 눈에는
+         *    **"눌러도 안 바뀐다"** 로 보인다. 이제 흐리게 + "받는 중" 이라고 적어 준다.
+         */
         val fontButtons = mutableListOf<TextView>()
 
         fun refreshFontSelection(selectedKey: String) {
             fontButtons.forEach { btn ->
                 val key = btn.tag as String
+                val on = key == selectedKey
                 btn.setBackgroundColor(
-                    if (key == selectedKey) Color.parseColor("#FFD54F")
-                    else Color.parseColor("#2A2E36")
+                    if (on) Color.parseColor("#FFD54F") else Color.parseColor("#2A2E36")
                 )
                 btn.setTextColor(
-                    if (key == selectedKey) Color.parseColor("#111111")
-                    else Color.parseColor("#CCCCCC")
+                    if (on) Color.parseColor("#111111") else Color.parseColor("#CCCCCC")
                 )
+                // 아직 안 온 글꼴은 흐리게 — 고장이 아니라 기다리는 중이라는 표시다
+                btn.alpha = if (Fonts.isReady(key)) 1f else 0.5f
             }
         }
 
-        fontOptions.forEach { face ->
-            val key = face.key
-            val btn = TextView(this).apply {
-                // "Aa" 만 있으면 뭐가 뭔지 모른다. 이름을 같이 보여 준다.
-                // 한국어가 아닐 때는 글꼴의 원래 이름을 보여 준다 — 번역할 수 없는 고유명사다.
-                text = "Aa " + if (Lang.get(this@OverlayService) == Lang.KO) face.label
+        // 미리보기 글: 내가 쓰고 있는 글의 앞부분. 빈 메모면 한글·영문이 다 보이는 표본.
+        val sample = m.text.trim().take(6).ifEmpty { "가나다 Aa" }
+
+        Fonts.Group.entries.forEach { group ->
+            val inGroup = fontOptions.filter { it.group == group }
+            if (inGroup.isEmpty()) return@forEach
+
+            card.addView(TextView(this).apply {
+                text = Lang.s(this@OverlayService, "font_group_" + group.name.lowercase())
+                textSize = 12.5f
+                setTextColor(Color.parseColor("#9AA3B5"))
+                setPadding(0, dp(10), 0, dp(4))
+            })
+
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            inGroup.forEach { face ->
+                val key = face.key
+                val btn = TextView(this).apply {
+                    // 미리보기 글 + 이름. 한국어가 아닐 때는 글꼴의 원래 이름을 보여 준다
+                    // — 번역할 수 없는 고유명사다.
+                    val name = if (Lang.get(this@OverlayService) == Lang.KO) face.label
                                else (face.google ?: face.label)
-                textSize = 18f
-                tag = key
-                typeface = resolveTypeface(key)   // 없는 글꼴이면 대체품이 그대로 보인다
-                setPadding(dp(18), dp(10), dp(18), dp(10))
-                setOnClickListener {
-                    // 🔒 플러스 글꼴. 지금은 Plus.OPEN_TO_ALL 이라 늘 통과한다.
-                    if (face.plus && !Plus.can(this@OverlayService, Plus.Feature.FONTS)) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@setOnClickListener
+                    text = "$sample\n$name"
+                    textSize = 17f
+                    tag = key
+                    typeface = resolveTypeface(key)   // 없는 글꼴이면 대체품이 그대로 보인다
+                    setLineSpacing(0f, 0.95f)
+                    setPadding(dp(16), dp(10), dp(16), dp(10))
+                    setOnClickListener {
+                        // 💳 프리미엄 글꼴. 지금은 두 달 체험이라 늘 통과한다 (Plus 참고).
+                        if (face.plus && !Plus.can(this@OverlayService, Plus.Feature.FONTS)) {
+                            Toast.makeText(
+                                this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            return@setOnClickListener
+                        }
+                        // 아직 안 온 글꼴을 고르면 **왜 안 바뀌는지** 알려 준다.
+                        // 예전에는 아무 말이 없어 고장으로 보였다.
+                        if (!Fonts.isReady(key)) {
+                            Toast.makeText(
+                                this@OverlayService, Lang.s(this@OverlayService, "font_loading"),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        m.font = key
+                        m.view?.typeface = resolveTypeface(key)
+                        refreshFontSelection(key)
+                        repaintPresets?.invoke()
                     }
-                    m.font = key
-                    m.view?.typeface = resolveTypeface(key)
-                    refreshFontSelection(key)
-                    repaintPresets?.invoke()
                 }
+                val lp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(8) }
+                row.addView(btn, lp)
+                fontButtons.add(btn)
             }
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) }
-            fontRow.addView(btn, lp)
-            fontButtons.add(btn)
+            card.addView(HorizontalScrollView(this).apply { addView(row) })
         }
         refreshFontSelection(m.font)
-        card.addView(HorizontalScrollView(this).apply { addView(fontRow) })
+        // 글꼴이 뒤늦게 도착하면 흐림을 걷어 준다 — 기다린 보람이 눈에 보여야 한다
+        fontRepaint = { runCatching { refreshFontSelection(m.font) } }
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.

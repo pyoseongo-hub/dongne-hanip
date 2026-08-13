@@ -52,8 +52,16 @@ object Fonts {
         /** 화면에 보여 줄 이름 */
         val label: String,
         /** 플러스 전용인가 */
-        val plus: Boolean
+        val plus: Boolean,
+        /**
+         * 어느 갈래인가 — **26개를 한 줄에 늘어놓으면 아무도 끝까지 안 민다**
+         * (2026-08-13 폰트를 프리미엄으로 올리며). 갈래로 묶어야 고를 수 있다.
+         */
+        val group: Group = Group.PLAIN
     )
+
+    /** 글꼴 갈래. 순서가 화면에 나오는 순서다 — 무난한 것부터 개성 있는 것으로 간다. */
+    enum class Group { PLAIN, HAND, BOLD, QUIRKY }
 
     /**
      * 무료 하나 + 플러스 열 개. (사용자 결정: *"무료 글꼴 한 가지, 유료 꾸미기 가능하게"*)
@@ -66,35 +74,51 @@ object Fonts {
     //    sans-serif-black 도 없다 — 글꼴 단추가 "아무 일도 안 하는 단추"가 된다.
     //    기울임·굵기·명조를 섞어 최소한 서로 갈라 보이게 한다.
     val faces = listOf(
-        Face("sans-serif", null, "sans-serif", Typeface.NORMAL, "기본", false),
+        Face("sans-serif", null, "sans-serif", Typeface.NORMAL, "기본", false, Group.PLAIN),
 
+        // ── 차분한 것 ──────────────────────────────────────────────
+        Face("nanum", "Nanum Gothic", "sans-serif-medium", Typeface.BOLD, "나눔고딕", true, Group.PLAIN),
+        Face("gothica1", "Gothic A1", "sans-serif", Typeface.NORMAL, "고딕 A1", true, Group.PLAIN),
+        Face("plex", "IBM Plex Sans KR", "sans-serif-light", Typeface.NORMAL, "플렉스", true, Group.PLAIN),
+        Face("gowun", "Gowun Dodum", "sans-serif-light", Typeface.NORMAL, "고운돋움", true, Group.PLAIN),
+        Face("songmyung", "Song Myung", "serif", Typeface.NORMAL, "송명", true, Group.PLAIN),
+        Face("myeongjo", "Nanum Myeongjo", "serif-monospace", Typeface.NORMAL, "나눔명조", true, Group.PLAIN),
+        Face("gowunbatang", "Gowun Batang", "serif", Typeface.NORMAL, "고운바탕", true, Group.PLAIN),
+        Face("hahmlet", "Hahmlet", "serif", Typeface.BOLD, "함렛", true, Group.PLAIN),
+
+        // ── 손글씨 ────────────────────────────────────────────────
         // 진짜 손글씨. 예전에 "손글씨"라고 해 놓고 시스템 casual 을 썼는데
         // 삼성 폰에는 그 글꼴이 없어 그냥 기본 글씨가 나왔다 (2026-08-08 사용자 지적:
         // "이게 손글씨인데 전혀 손글씨가 아닌데"). 이제 진짜다.
-        Face("pen", "Nanum Pen Script", "casual", Typeface.ITALIC, "손글씨 펜", true),
-        Face("brush", "Nanum Brush Script", "serif", Typeface.ITALIC, "붓글씨", true),
-        Face("gaegu", "Gaegu", "casual", Typeface.NORMAL, "개구", true),
-        Face("gamja", "Gamja Flower", "monospace", Typeface.NORMAL, "감자꽃", true),
-        Face("jua", "Jua", "sans-serif", Typeface.BOLD, "주아", true),
-        Face("dohyeon", "Do Hyeon", "sans-serif-condensed", Typeface.BOLD, "도현", true),
-        Face("blackhan", "Black Han Sans", "sans-serif-black", Typeface.BOLD, "검은고딕", true),
-        Face("songmyung", "Song Myung", "serif", Typeface.NORMAL, "송명", true),
-        Face("gowun", "Gowun Dodum", "sans-serif-light", Typeface.NORMAL, "고운돋움", true),
-        Face("kirang", "Kirang Haerang", "serif", Typeface.BOLD, "키랑해랑", true),
+        Face("pen", "Nanum Pen Script", "casual", Typeface.ITALIC, "손글씨 펜", true, Group.HAND),
+        Face("brush", "Nanum Brush Script", "serif", Typeface.ITALIC, "붓글씨", true, Group.HAND),
+        Face("gaegu", "Gaegu", "casual", Typeface.NORMAL, "개구", true, Group.HAND),
+        Face("gamja", "Gamja Flower", "monospace", Typeface.NORMAL, "감자꽃", true, Group.HAND),
+        Face("poorstory", "Poor Story", "casual", Typeface.BOLD, "푸어스토리", true, Group.HAND),
+        Face("singleday", "Single Day", "cursive", Typeface.NORMAL, "싱글데이", true, Group.HAND),
+        Face("himelody", "Hi Melody", "cursive", Typeface.BOLD, "하이멜로디", true, Group.HAND),
+        Face("dokdo", "East Sea Dokdo", "serif", Typeface.BOLD_ITALIC, "동해독도", true, Group.HAND),
 
-        // ➕ 확장 9개 (2026-08-11 사용자: "유료화는 차별화가 필요하니 일단은 늘려줘.
-        //    결정은 나중에"). 전부 구글 폰트 한국어 컬렉션(OFL) — 위 후보 36개 조사에
-        //    들어 있던 이름들이다. 무료/유료 구분은 아직 안 정했다 (Plus.kt 참고).
-        Face("nanum", "Nanum Gothic", "sans-serif-medium", Typeface.BOLD, "나눔고딕", true),
-        Face("myeongjo", "Nanum Myeongjo", "serif-monospace", Typeface.NORMAL, "나눔명조", true),
-        Face("poorstory", "Poor Story", "casual", Typeface.BOLD, "푸어스토리", true),
-        Face("singleday", "Single Day", "cursive", Typeface.NORMAL, "싱글데이", true),
-        Face("himelody", "Hi Melody", "cursive", Typeface.BOLD, "하이멜로디", true),
-        Face("yeonsung", "Yeon Sung", "sans-serif-medium", Typeface.NORMAL, "연성", true),
-        Face("gugi", "Gugi", "monospace", Typeface.BOLD, "구기", true),
-        Face("stylish", "Stylish", "sans-serif-light", Typeface.BOLD, "스타일리시", true),
-        Face("dokdo", "East Sea Dokdo", "serif", Typeface.BOLD_ITALIC, "동해독도", true)
+        // ── 굵고 큰 것 (멀리서도 보인다) ────────────────────────────
+        Face("jua", "Jua", "sans-serif", Typeface.BOLD, "주아", true, Group.BOLD),
+        Face("dohyeon", "Do Hyeon", "sans-serif-condensed", Typeface.BOLD, "도현", true, Group.BOLD),
+        Face("blackhan", "Black Han Sans", "sans-serif-black", Typeface.BOLD, "검은고딕", true, Group.BOLD),
+        Face("bagel", "Bagel Fat One", "sans-serif-black", Typeface.BOLD, "베이글", true, Group.BOLD),
+        Face("yeonsung", "Yeon Sung", "sans-serif-medium", Typeface.NORMAL, "연성", true, Group.BOLD),
+
+        // ── 개성 ─────────────────────────────────────────────────
+        Face("kirang", "Kirang Haerang", "serif", Typeface.BOLD, "키랑해랑", true, Group.QUIRKY),
+        Face("gugi", "Gugi", "monospace", Typeface.BOLD, "구기", true, Group.QUIRKY),
+        Face("stylish", "Stylish", "sans-serif-light", Typeface.BOLD, "스타일리시", true, Group.QUIRKY),
+        Face("dongle", "Dongle", "sans-serif-light", Typeface.NORMAL, "동글", true, Group.QUIRKY),
+        Face("coding", "Nanum Gothic Coding", "monospace", Typeface.NORMAL, "코딩체", true, Group.QUIRKY)
     )
+
+    /**
+     * ⚠️ **Sunflower 는 일부러 뺐다.** 2026-08-09 조사에서 후보 36개를 구글 폰트 API 로
+     * 하나씩 조회했는데 **그것만 한국어 subset 이 없었다.** 목록에 보인다고 다시 넣지 말 것 —
+     * 넣으면 한글이 안 나오고 조용히 시스템 글꼴로 대체된다.
+     */
 
     /**
      * 옛 키 → 새 키. **이미 저장된 메모를 지키려고 둔다.**
@@ -147,6 +171,25 @@ object Fonts {
 
         return system(face.fallback, face.fallbackStyle)
     }
+
+    /**
+     * 이 글꼴이 **진짜로 와 있는가.**
+     *
+     * 🐞 2026-08-10 "글꼴도 안 보이는데" 사고의 뿌리가 여기다. 안 온 글꼴은 조용히
+     * 시스템 글꼴로 대체되는데, 화면에는 아무 말도 없어서 사용자는 **"눌러도 안 바뀐다"**
+     * 고 느낀다. 고장인지 기다리는 중인지 알 수가 없다.
+     * → 고르는 화면이 이걸 물어보고 **"받는 중"이라고 적어 준다.**
+     *
+     * · 구글 글꼴이 아닌 것(기본)은 늘 준비돼 있다
+     * · 받아 둔 것은 [cache] 에 있다
+     */
+    fun isReady(key: String): Boolean {
+        val face = find(key)
+        return face.google == null || cache.containsKey(face.key)
+    }
+
+    /** 지금 받아 오는 중인가. 안 받아졌는데 이것도 아니면 **실패한 것**이다. */
+    fun isLoading(key: String): Boolean = loading.contains(find(key).key)
 
     /** 시스템 글꼴. 그 폰에 없으면 기본 글꼴에 **스타일만이라도** 입혀 갈라 보이게 한다. */
     private fun system(family: String, style: Int): Typeface =

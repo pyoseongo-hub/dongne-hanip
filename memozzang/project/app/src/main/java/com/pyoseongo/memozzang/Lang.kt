@@ -406,6 +406,50 @@ object Lang {
             HI to "परीक्षण सूचना भेजने के लिए दबाएं",
             AR to "اضغط لإرسال إشعار تجريبي"
         ),
+        // 🔤 글꼴 갈래 이름 (2026-08-13 폰트 업그레이드). 26개를 한 줄에 늘어놓으면
+        //    아무도 끝까지 안 민다 — 갈래로 묶어야 고를 수 있다.
+        "font_group_plain" to mapOf(
+            KO to "차분한", EN to "Clean", JA to "シンプル", ZH to "简洁",
+            ES to "Sobrias", FR to "Sobres", DE to "Schlicht", RU to "Спокойные",
+            PT to "Sóbrias", VI to "Đơn giản", TH to "เรียบ", ID to "Bersih",
+            HI to "सरल", AR to "بسيط"
+        ),
+        "font_group_hand" to mapOf(
+            KO to "손글씨", EN to "Handwriting", JA to "手書き", ZH to "手写",
+            ES to "Manuscritas", FR to "Manuscrites", DE to "Handschrift", RU to "Рукописные",
+            PT to "Manuscritas", VI to "Viết tay", TH to "ลายมือ", ID to "Tulisan tangan",
+            HI to "हस्तलेखन", AR to "خط اليد"
+        ),
+        "font_group_bold" to mapOf(
+            KO to "굵고 큰", EN to "Bold", JA to "太字", ZH to "粗体",
+            ES to "Gruesas", FR to "Grasses", DE to "Fett", RU to "Жирные",
+            PT to "Grossas", VI to "Đậm", TH to "หนา", ID to "Tebal",
+            HI to "मोटा", AR to "عريض"
+        ),
+        "font_group_quirky" to mapOf(
+            KO to "개성", EN to "Playful", JA to "個性的", ZH to "个性",
+            ES to "Divertidas", FR to "Originales", DE to "Verspielt", RU to "Необычные",
+            PT to "Divertidas", VI to "Cá tính", TH to "มีสไตล์", ID to "Unik",
+            HI to "अनोखा", AR to "مميز"
+        ),
+        // 🐞 2026-08-10 "글꼴도 안 보이는데" 의 뿌리 — 안 온 글꼴은 조용히 시스템
+        //    글꼴로 대체돼서 사용자 눈에는 "눌러도 안 바뀐다" 로 보였다. 이제 말해 준다.
+        "font_loading" to mapOf(
+            KO to "글꼴을 받는 중이에요 — 잠시 뒤 바뀝니다",
+            EN to "Getting the font — it will change shortly",
+            JA to "フォントを取得中です — まもなく変わります",
+            ZH to "正在获取字体 — 稍后会更换",
+            ES to "Obteniendo la fuente: cambiará en breve",
+            FR to "Téléchargement de la police : ça va changer",
+            DE to "Schriftart wird geladen – gleich ändert sie sich",
+            RU to "Загружается шрифт — скоро изменится",
+            PT to "Obtendo a fonte — vai mudar em breve",
+            VI to "Đang tải phông chữ — sẽ đổi ngay",
+            TH to "กำลังโหลดฟอนต์ — จะเปลี่ยนในไม่ช้า",
+            ID to "Mengambil font — akan berubah sebentar lagi",
+            HI to "फ़ॉन्ट आ रहा है — जल्द बदल जाएगा",
+            AR to "جارٍ تنزيل الخط — سيتغير قريبًا"
+        ),
         // 💳 프리미엄 (2026-08-13 사용자: "유료라고 하지 말고 일부 기능 프리미엄
         //    이런 문구로"). 화면에는 '유료'라는 말을 쓰지 않는다 — 값을 먼저 말하면
         //    기능이 안 보이고 값만 보인다. 지금은 두 달 체험이라 잠기지도 않는다.

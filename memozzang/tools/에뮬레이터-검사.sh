@@ -150,6 +150,19 @@ for L in ar th ru de ja; do
     sleep 4
 done
 
+echo "⑤-3 글꼴이 진짜로 오는가 (보고만 한다 — 빨간불은 안 낸다)"
+# 🔤 구글 폰트 이름을 한 글자라도 틀리면 그 글꼴은 **영영 안 온다.** 그런데 화면은
+#    조용히 시스템 글꼴로 대체돼서 **틀린 줄도 모른다** (2026-08-10 "글꼴도 안 보이는데").
+#    가상 폰에는 플레이 서비스가 있으니 여기서 전부 받아 보고 결과를 적어 둔다.
+#    ⚠️ **실패해도 검사를 죽이지 않는다** — CI 네트워크가 흔들리면 헛 빨간불이 된다.
+#    사람이 목록을 보고 판단한다.
+adb shell am start-foreground-service -n $PKG/.OverlayService \
+    -a com.pyoseongo.memozzang.TEST_FONTS >/dev/null 2>&1 || true
+sleep 32
+adb logcat -d -s memozzang | grep FONTCHECK | tee "$OUT/글꼴-확인.txt" || true
+FAILED=$(grep -c "FONTCHECK FAIL" "$OUT/글꼴-확인.txt" 2>/dev/null || echo 0)
+echo "   못 받은 글꼴: $FAILED 개 (자세한 것은 글꼴-확인.txt)"
+
 echo "⑥ 크래시 검사"
 # FATAL EXCEPTION 줄에는 패키지 이름이 없다 — 바로 다음 "Process: ..." 줄에 있다.
 # 그래서 -A 3 으로 묶어서 본다.
