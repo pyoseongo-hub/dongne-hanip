@@ -2562,8 +2562,12 @@ class OverlayService : Service() {
             shotScrollToAlarm = false
             scroll.post {
                 shotAlarmAnchor?.let { a ->
-                    // 제목이 화면 위쪽에 오게 — 위에 조금 여유를 둔다
-                    scroll.scrollTo(0, (a.top - dp(40)).coerceAtLeast(0))
+                    // ⚠️ a.top 은 **바로 위 부모 안에서의 자리**다 (알람 제목은 가로줄
+                    //    안에 있어 거의 0이 나온다). 6차 촬영이 안 굴러간 이유가 이것이다.
+                    //    굴릴 창 기준으로 다시 재야 한다.
+                    val r = android.graphics.Rect(0, 0, a.width, a.height)
+                    scroll.offsetDescendantRectToMyCoords(a, r)
+                    scroll.scrollTo(0, (r.top - dp(40)).coerceAtLeast(0))
                 }
             }
         }
