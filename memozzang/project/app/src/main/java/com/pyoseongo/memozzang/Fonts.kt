@@ -79,12 +79,8 @@ object Fonts {
         // ── 차분한 것 ──────────────────────────────────────────────
         Face("nanum", "Nanum Gothic", "sans-serif-medium", Typeface.BOLD, "나눔고딕", true, Group.PLAIN),
         Face("gothica1", "Gothic A1", "sans-serif", Typeface.NORMAL, "고딕 A1", true, Group.PLAIN),
-        Face("plex", "IBM Plex Sans KR", "sans-serif-light", Typeface.NORMAL, "플렉스", true, Group.PLAIN),
-        Face("gowun", "Gowun Dodum", "sans-serif-light", Typeface.NORMAL, "고운돋움", true, Group.PLAIN),
         Face("songmyung", "Song Myung", "serif", Typeface.NORMAL, "송명", true, Group.PLAIN),
         Face("myeongjo", "Nanum Myeongjo", "serif-monospace", Typeface.NORMAL, "나눔명조", true, Group.PLAIN),
-        Face("gowunbatang", "Gowun Batang", "serif", Typeface.NORMAL, "고운바탕", true, Group.PLAIN),
-        Face("hahmlet", "Hahmlet", "serif", Typeface.BOLD, "함렛", true, Group.PLAIN),
 
         // ── 손글씨 ────────────────────────────────────────────────
         // 진짜 손글씨. 예전에 "손글씨"라고 해 놓고 시스템 casual 을 썼는데
@@ -103,21 +99,36 @@ object Fonts {
         Face("jua", "Jua", "sans-serif", Typeface.BOLD, "주아", true, Group.BOLD),
         Face("dohyeon", "Do Hyeon", "sans-serif-condensed", Typeface.BOLD, "도현", true, Group.BOLD),
         Face("blackhan", "Black Han Sans", "sans-serif-black", Typeface.BOLD, "검은고딕", true, Group.BOLD),
-        Face("bagel", "Bagel Fat One", "sans-serif-black", Typeface.BOLD, "베이글", true, Group.BOLD),
         Face("yeonsung", "Yeon Sung", "sans-serif-medium", Typeface.NORMAL, "연성", true, Group.BOLD),
 
         // ── 개성 ─────────────────────────────────────────────────
         Face("kirang", "Kirang Haerang", "serif", Typeface.BOLD, "키랑해랑", true, Group.QUIRKY),
         Face("gugi", "Gugi", "monospace", Typeface.BOLD, "구기", true, Group.QUIRKY),
         Face("stylish", "Stylish", "sans-serif-light", Typeface.BOLD, "스타일리시", true, Group.QUIRKY),
-        Face("dongle", "Dongle", "sans-serif-light", Typeface.NORMAL, "동글", true, Group.QUIRKY),
         Face("coding", "Nanum Gothic Coding", "monospace", Typeface.NORMAL, "코딩체", true, Group.QUIRKY)
     )
 
     /**
-     * ⚠️ **Sunflower 는 일부러 뺐다.** 2026-08-09 조사에서 후보 36개를 구글 폰트 API 로
-     * 하나씩 조회했는데 **그것만 한국어 subset 이 없었다.** 목록에 보인다고 다시 넣지 말 것 —
-     * 넣으면 한글이 안 나오고 조용히 시스템 글꼴로 대체된다.
+     * ## 🚫 일부러 뺀 글꼴 — **다시 넣기 전에 반드시 읽을 것**
+     *
+     * · **Sunflower** — 2026-08-09 조사에서 후보 36개를 구글 폰트 API 로 하나씩 조회했는데
+     *   **그것만 한국어 subset 이 없었다.** 목록에 보인다고 다시 넣지 말 것.
+     *
+     * · **고운돋움 · 고운바탕 · 함렛 · 플렉스(IBM Plex Sans KR) · 베이글 · 동글**
+     *   — 2026-08-13 가상 폰(안드로이드 14)에서 **실제로 받아 보니 여섯이 다 안 왔다**
+     *   (`가상폰-캡처/글꼴-확인.txt`). 나머지 20개는 전부 왔다.
+     *
+     *   🚨 **고운돋움은 2026-08-09부터 목록에 있던 것이다.** 즉 **넉 달 가까이 아무도
+     *   모르게 시스템 글꼴로 대체되고 있었다.** 이름이 틀린 게 아니라 **화면이 조용해서**
+     *   아무도 몰랐다 — 이게 "글꼴도 안 보이는데"(2026-08-10)의 진짜 정체일 수 있다.
+     *
+     *   ⚠️ **왜 안 오는지는 아직 모른다.** 여섯 다 구글 폰트에 **있는** 이름이고,
+     *   공통점은 **비교적 최근(2020년 이후)에 추가된 글꼴**이라는 것이다 →
+     *   가상 폰의 플레이 서비스가 든 글꼴 목록이 오래된 것일 수 있다.
+     *   **실제 폰에서는 올지도 모른다.**
+     *
+     *   → 그래서 **일단 뺐다.** 안 오는 글꼴을 프리미엄이라고 파는 것이 가장 나쁘다.
+     *     실제 폰에서 오는 것이 확인되면 그때 다시 넣는다.
      */
 
     /**
