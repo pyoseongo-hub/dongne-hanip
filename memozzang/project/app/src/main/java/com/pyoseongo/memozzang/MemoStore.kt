@@ -332,7 +332,7 @@ object MemoStore {
         MemoWidgetProvider.refresh(ctx)
     }
 
-    /** 알림·위젯에 뿌릴 줄 목록. 빈 메모는 뺀다. 녹음이 붙은 메모는 🎙 를 앞에 단다. */
+    /** 알림·위젯에 뿌릴 줄 목록. 빈 메모는 뺀다. 녹음이 붙은 메모는 [녹음] 을 앞에 단다 (그림 없이 글자로). */
     fun textLines(ctx: Context): List<String> =
         load(ctx).mapNotNull { m ->
             // 아직 뜰 때가 안 된 예약 메모는 알림·위젯에도 나오면 안 된다.
@@ -342,7 +342,7 @@ object MemoStore {
             // 알림·위젯은 한 줄이라 줄바꿈 대신 가운뎃점으로 잇는다
             val body = m.text.trim() +
                 m.confirmSuffix(Lang.s(ctx, "confirm_done"), "  ·  ")
-            val mark = if (VoiceMemo.exists(ctx, m.voice)) "🎙 " else ""
+            val mark = if (VoiceMemo.exists(ctx, m.voice)) Lang.s(ctx, "voice_mark") + " " else ""
             // 글 없이 녹음만 붙은 메모도 있으니 둘 다 비었을 때만 뺀다
             if (body.isEmpty() && mark.isEmpty()) null else mark + body
         }

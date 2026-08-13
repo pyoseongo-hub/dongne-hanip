@@ -1092,6 +1092,13 @@ object Lang {
             PT to "Também tocar", VI to "Kèm chuông", TH to "มีเสียงด้วย", ID to "Juga berbunyi",
             HI to "आवाज़ भी", AR to "مع صوت"
         ),
+        // 녹음 표시는 그림 대신 글자로 (2026-08-13 사용자: "그림 빼자, 텍스트로 전달")
+        "voice_mark" to mapOf(
+            KO to "[녹음]", EN to "[Voice]", JA to "[録音]", ZH to "[录音]",
+            ES to "[Audio]", FR to "[Audio]", DE to "[Audio]", RU to "[Запись]",
+            PT to "[Áudio]", VI to "[Ghi âm]", TH to "[เสียง]", ID to "[Audio]",
+            HI to "[ऑडियो]", AR to "[تسجيل]"
+        ),
         "vibrate" to mapOf(
             KO to "진동", EN to "Vibrate", JA to "振動", ZH to "振动",
             ES to "Vibración", FR to "Vibration", DE to "Vibration", RU to "Вибрация",

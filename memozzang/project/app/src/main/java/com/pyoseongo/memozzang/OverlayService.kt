@@ -2456,7 +2456,8 @@ class OverlayService : Service() {
     /** 녹음·예약이 붙은 메모는 화면에서도 티가 나야 한다. */
     private fun memoLabel(m: Memo): CharSequence {
         val mark = StringBuilder()
-        if (VoiceMemo.exists(this, m.voice)) mark.append("🎙 ")
+        // 그림 대신 글자 (2026-08-13 사용자: "그림 빼자, 텍스트로 전달")
+        if (VoiceMemo.exists(this, m.voice)) mark.append(Lang.s(this, "voice_mark") + " ")
         // 아직 안 뜬 예약 메모에만 붙인다. 뜨고 나면 표시가 사라져 깔끔해진다.
         // 시각 숫자까지 — "왜 안 보이지?"의 답이 ⏰ 하나로는 안 됐다 (2026-08-12 밤
         // 사용자가 예약 메모를 오류로 오해). 설명문 대신 숫자 하나만 붙인다.
