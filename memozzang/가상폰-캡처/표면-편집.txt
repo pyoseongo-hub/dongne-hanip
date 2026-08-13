@@ -21,7 +21,7 @@ Features
 
 Policy
     pacesetterDisplayId=4619827259835644672
-    layerHistory={size=92, active=1}
+    layerHistory={size=92, active=2}
     touchTimer=nullopt
     displayPowerTimer=nullopt
 
@@ -29,8 +29,8 @@ FrameRateOverrides=none
 
 debugDisplayModeSetByBackdoor=false
 
-ScreenOff: 0d00:00:00.058
-60.00 Hz: 0d00:02:40.119
+ScreenOff: 0d00:00:00.024
+60.00 Hz: 0d00:02:23.956
 
            app phase:      1000000 ns	         SF phase:      1000000 ns
            app duration:  16666666 ns	         SF duration:  15666666 ns
@@ -41,37 +41,36 @@ ScreenOff: 0d00:00:00.058
        HWC min duration:         0 ns
          present offset:         0 ns	        VSYNC period:  16666666 ns
 
-app: state=Idle VSyncState={displayId=4619827259835644672, count=998}
-mWorkDuration=16.67 mReadyDuration=15.67 last vsync time -123.46ms relative to now
+app: state=Idle VSyncState={displayId=4619827259835644672, count=812}
+mWorkDuration=16.67 mReadyDuration=15.67 last vsync time -110.58ms relative to now
   pending events (count=0):
-  connections (count=27):
-    Connection{0x7f8e493da7b0, VSyncRequest::None}
-    Connection{0x7f8e493dd930, VSyncRequest::None}
-    Connection{0x7f8e493db1d0, VSyncRequest::None}
-    Connection{0x7f8e493e8430, VSyncRequest::None}
-    Connection{0x7f8e493e26d0, VSyncRequest::None}
-    Connection{0x7f8e493e1cb0, VSyncRequest::None}
-    Connection{0x7f8e493ea4d0, VSyncRequest::None}
-    Connection{0x7f8e493e4530, VSyncRequest::None}
-    Connection{0x7f8e493e1290, VSyncRequest::None}
-    Connection{0x7f8e493e0990, VSyncRequest::None}
-    Connection{0x7f8e493e8af0, VSyncRequest::None}
-    Connection{0x7f8e493e0cf0, VSyncRequest::None}
-    Connection{0x7f8e493dd5d0, VSyncRequest::None}
-    Connection{0x7f8e493e2eb0, VSyncRequest::None}
-    Connection{0x7f8e493d9eb0, VSyncRequest::None}
-    Connection{0x7f8e493e54f0, VSyncRequest::None}
-    Connection{0x7f8e493e4f50, VSyncRequest::None}
-    Connection{0x7f8e493e6810, VSyncRequest::None}
-    Connection{0x7f8e493e6c90, VSyncRequest::None}
-    Connection{0x7f8e493e49b0, VSyncRequest::None}
-    Connection{0x7f8e493e41d0, VSyncRequest::None}
-    Connection{0x7f8e493e40b0, VSyncRequest::None}
-    Connection{0x7f8e493ea050, VSyncRequest::None}
-    Connection{0x7f8e493eab90, VSyncRequest::None}
-    Connection{0x7f8e493ea170, VSyncRequest::None}
-    Connection{0x7f8e493e8d30, VSyncRequest::None}
-    Connection{0x7f8e493e0e10, VSyncRequest::None}
+  connections (count=26):
+    Connection{0x72c7aefb90b0, VSyncRequest::None}
+    Connection{0x72c7aefbb030, VSyncRequest::None}
+    Connection{0x72c7aefb7250, VSyncRequest::None}
+    Connection{0x72c7aefc1e70, VSyncRequest::None}
+    Connection{0x72c7aefc1d50, VSyncRequest::None}
+    Connection{0x72c7aefbfef0, VSyncRequest::None}
+    Connection{0x72c7aefc0910, VSyncRequest::None}
+    Connection{0x72c7aefc58f0, VSyncRequest::None}
+    Connection{0x72c7aefc6670, VSyncRequest::None}
+    Connection{0x72c7aefc57d0, VSyncRequest::None}
+    Connection{0x72c7aefc8a70, VSyncRequest::None}
+    Connection{0x72c7aefb9770, VSyncRequest::None}
+    Connection{0x72c7aefc32b0, VSyncRequest::None}
+    Connection{0x72c7aefc1f90, VSyncRequest::None}
+    Connection{0x72c7aefbecf0, VSyncRequest::None}
+    Connection{0x72c7aefbaf10, VSyncRequest::None}
+    Connection{0x72c7aefbbed0, VSyncRequest::None}
+    Connection{0x72c7aefbd1f0, VSyncRequest::None}
+    Connection{0x72c7aefc72d0, VSyncRequest::None}
+    Connection{0x72c7aefbf4d0, VSyncRequest::None}
+    Connection{0x72c7aefb7910, VSyncRequest::None}
+    Connection{0x72c7aefc4db0, VSyncRequest::None}
+    Connection{0x72c7aefc1210, VSyncRequest::None}
+    Connection{0x72c7aefc06d0, VSyncRequest::None}
+    Connection{0x72c7aefc2770, VSyncRequest::None}
+    Connection{0x72c7aefc60d0, VSyncRequest::None}
 
 VsyncSchedule for pacesetter 4619827259835644672:
 hwVsyncState=Enabled
@@ -94,29 +93,29 @@ VsyncDispatch:
 		DebugState: Waiting
 	mTimerSlack: 0.50ms mMinVsyncDistance: 3.00ms
 	mIntendedWakeupTime: 9223372013568.00ms from now
-	mLastTimerCallback: 162.87ms ago mLastTimerSchedule: 180.07ms ago
+	mLastTimerCallback: 94.15ms ago mLastTimerSchedule: 105.27ms ago
 	Callbacks:
 		appSf:  
-			workDuration: 16.67ms readyDuration: 15.67ms earliestVsync: -58381.20ms relative to now
-			mLastDispatchTime: 58364.54ms ago
+			workDuration: 16.67ms readyDuration: 15.67ms earliestVsync: -10978.89ms relative to now
+			mLastDispatchTime: 10962.23ms ago
 		sf:  
-			workDuration: 15.67ms readyDuration: 0.00ms earliestVsync: -497.87ms relative to now
-			mLastDispatchTime: 147.88ms ago
+			workDuration: 15.67ms readyDuration: 0.00ms earliestVsync: -378.90ms relative to now
+			mLastDispatchTime: 78.90ms ago
 		app:  
-			workDuration: 16.67ms readyDuration: 15.67ms earliestVsync: -147.88ms relative to now
-			mLastDispatchTime: 131.21ms ago
+			workDuration: 16.67ms readyDuration: 15.67ms earliestVsync: -128.90ms relative to now
+			mLastDispatchTime: 112.24ms ago
 
-Total missed frame count: 220
-HWC missed frame count: 220
+Total missed frame count: 225
+HWC missed frame count: 225
 GPU missed frame count: 0
 
 Visible layers (count = 93)
 Composition layers
-* Layer 0x7f8e793e8b30 (Display 0 name="Built-in Screen"#1)
+* Layer 0x72c83efac010 (Display 0 name="Built-in Screen"#1)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193efc70, count=1)
+        Region transparentRegionHint (this=0x72c65efb2380, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -124,11 +123,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793f6f00 (WindowedMagnification:0:31#2)
+* Layer 0x72c83efbff00 (WindowedMagnification:0:31#2)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193ee3e0, count=1)
+        Region transparentRegionHint (this=0x72c65efb1b50, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -136,11 +135,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793f13e0 (HideDisplayCutout:0:14#3)
+* Layer 0x72c83efb7650 (HideDisplayCutout:0:14#3)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193ec320, count=1)
+        Region transparentRegionHint (this=0x72c65efb3c10, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -148,11 +147,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793f4170 (OneHanded:0:14#4)
+* Layer 0x72c83efba3e0 (OneHanded:0:14#4)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f04a0, count=1)
+        Region transparentRegionHint (this=0x72c65efb5cd0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -160,11 +159,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793ee650 (FullscreenMagnification:0:12#5)
+* Layer 0x72c83efbd170 (FullscreenMagnification:0:12#5)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193ef440, count=1)
+        Region transparentRegionHint (this=0x72c65efb4c70, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -172,11 +171,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793f9c90 (Leaf:0:1#6)
+* Layer 0x72c83efc87b0 (Leaf:0:1#6)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f0cd0, count=1)
+        Region transparentRegionHint (this=0x72c65efb33e0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -184,11 +183,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79496680 (WallpaperWindowToken{bc28c00 token=android.os.Binder@2bce283}#63)
+* Layer 0x72c83f05c8f0 (WallpaperWindowToken{7974292 token=android.os.Binder@851c6e1}#63)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940a630, count=1)
+        Region transparentRegionHint (this=0x72c65efd4810, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -196,11 +195,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7949ef30 (c90f530 com.android.systemui.wallpapers.ImageWallpaper#64)
+* Layer 0x72c83f0651a0 (a717442 com.android.systemui.wallpapers.ImageWallpaper#64)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940c6f0, count=1)
+        Region transparentRegionHint (this=0x72c65efd0690, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -208,11 +207,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7949c1a0 (com.android.systemui.wallpapers.ImageWallpaper#65)
+* Layer 0x72c83f062410 (com.android.systemui.wallpapers.ImageWallpaper#65)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940bec0, count=1)
+        Region transparentRegionHint (this=0x72c65efd3fe0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -220,26 +219,26 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79499410 (Wallpaper BBQ wrapper#66)
+* Layer 0x72c83f067f30 (Wallpaper BBQ wrapper#66)
       isSecure=false geomUsesSourceCrop=true geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (SCALE TRANSLATE)
     2.5138  0.0000  -54.0000
     0.0000  2.5137  -117.0000
     0.0000  0.0000  1.0000
 
       geomBufferSize=[0 0 922 1024] geomContentCrop=[0 0 922 1024] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940ae60, count=1)
+        Region transparentRegionHint (this=0x72c65efd0ec0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 922.000000 1024.000000]       shadowRadius=0.000000 
       blend=PREMULTIPLIED (2) alpha=1.000000 backgroundBlurRadius=0 composition type=DEVICE (2) 
-      buffer: buffer=0x7f8e493eba30 
+      buffer: buffer=0x72c7aefc4ff0 
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=false hasProtectedContent=false isColorspaceAgnostic=false dataspace=V0_SRGB (142671872) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793fca20 (DefaultTaskDisplayArea#7)
+* Layer 0x72c83efc2c90 (DefaultTaskDisplayArea#7)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193ebaf0, count=1)
+        Region transparentRegionHint (this=0x72c65efb0af0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -247,11 +246,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79468d80 (Task=1#44)
+* Layer 0x72c83f0294d0 (Task=1#44)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193ff210, count=1)
+        Region transparentRegionHint (this=0x72c65efc62d0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -259,11 +258,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794e34b0 (Task=7#101)
+* Layer 0x72c83f05f680 (Task=7#101)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19416280, count=1)
+        Region transparentRegionHint (this=0x72c65efc9c20, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -271,11 +270,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794fcec0 (8c642d1 ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#108)
+* Layer 0x72c83f0ba880 (ebda658 ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#105)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1941dd50, count=1)
+        Region transparentRegionHint (this=0x72c65efe0460, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -283,11 +282,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794eeaf0 (ActivityRecord{36c5136 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102)
+* Layer 0x72c83f0af240 (ActivityRecord{f7ed3b1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1941edb0, count=1)
+        Region transparentRegionHint (this=0x72c65efde3a0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -295,11 +294,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794cc830 (5e2adfc com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#123)
+* Layer 0x72c83f04e520 (33778e8 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#131)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1941c4c0, count=1)
+        Region transparentRegionHint (this=0x72c65efdd340, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -307,23 +306,23 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794e8fd0 (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#129)
+* Layer 0x72c83f09b350 (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#136)
       isSecure=false geomUsesSourceCrop=true geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 1080 2340] geomContentCrop=[0 0 1080 2340] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940df80, count=1)
+        Region transparentRegionHint (this=0x72c65efdfc30, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 1080.000000 2340.000000]       shadowRadius=0.000000 
       blend=PREMULTIPLIED (2) alpha=1.000000 backgroundBlurRadius=0 composition type=DEVICE (2) 
-      buffer: buffer=0x7f8e493e77d0 
+      buffer: buffer=0x72c7aefc6790 
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=false hasProtectedContent=false isColorspaceAgnostic=false dataspace=V0_SRGB (142671872) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794052d0 (ImeContainer#10)
+* Layer 0x72c83efd6b80 (ImeContainer#10)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f2d90, count=1)
+        Region transparentRegionHint (this=0x72c65efb8df0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -331,11 +330,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794d50e0 (WindowToken{d32ddd type=2011 android.os.Binder@5979db4}#94)
+* Layer 0x72c83f0a0e70 (WindowToken{98c96ce type=2011 android.os.Binder@f0b53d0}#92)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19419bd0, count=1)
+        Region transparentRegionHint (this=0x72c65efcbce0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -343,11 +342,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794e6240 (Surface(name=116644d InputMethod)/@0x9934f7c - animation-leash of insets_animation#142)
+* Layer 0x72c83f0a9720 (Surface(name=762506f InputMethod)/@0x3cfda05 - animation-leash of insets_animation#163)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19421ed0, count=1)
+        Region transparentRegionHint (this=0x72c65efe2d50, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -355,11 +354,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794e0720 (116644d InputMethod#98)
+* Layer 0x72c83f059b60 (762506f InputMethod#162)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19413160, count=1)
+        Region transparentRegionHint (this=0x72c65efe66a0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -367,11 +366,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794f4610 (76768ae com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#136)
+* Layer 0x72c83f0b1fd0 (3ab5633 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#156)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194193a0, count=1)
+        Region transparentRegionHint (this=0x72c65efddb70, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -379,11 +378,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7944c5e0 (Task=2#45)
+* Layer 0x72c83f034b10 (Task=2#45)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193ffa40, count=1)
+        Region transparentRegionHint (this=0x72c65efc7b60, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -391,11 +390,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79471630 (Task=3#46)
+* Layer 0x72c83f03a630 (Task=3#46)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194064b0, count=1)
+        Region transparentRegionHint (this=0x72c65efcdda0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -403,11 +402,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794743c0 (Task=4#47)
+* Layer 0x72c83f0378a0 (Task=4#47)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19406ce0, count=1)
+        Region transparentRegionHint (this=0x72c65efcd570, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -415,11 +414,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793ff7b0 (Leaf:3:12#8)
+* Layer 0x72c83efc5a20 (Leaf:3:12#8)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193eec10, count=1)
+        Region transparentRegionHint (this=0x72c65efb54a0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -427,11 +426,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e793e3010 (WindowToken{78a4acf type=2038 android.os.BinderProxy@1b8ff38}#48)
+* Layer 0x72c83f03d3c0 (WindowToken{1a61b78 type=2038 android.os.BinderProxy@eb34e3a}#48)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193ea260, count=1)
+        Region transparentRegionHint (this=0x72c65efcc510, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -439,11 +438,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7946e8a0 (28de50b ShellDropTarget#49)
+* Layer 0x72c83f045c70 (1f628c ShellDropTarget#49)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193edbb0, count=1)
+        Region transparentRegionHint (this=0x72c65efce5d0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -451,11 +450,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794dac00 (WindowToken{eb81932 type=2038 android.os.BinderProxy@146a4ef}#143)
+* Layer 0x72c83f0c3130 (WindowToken{d116d72 type=2038 android.os.BinderProxy@8c2b8d4}#147)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19410040, count=1)
+        Region transparentRegionHint (this=0x72c65efe8760, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -463,11 +462,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794c3f80 (abc2683 com.pyoseongo.memozzang#144)
+* Layer 0x72c83f09e0e0 (7f085c3 com.pyoseongo.memozzang#148)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19418340, count=1)
+        Region transparentRegionHint (this=0x72c65efe3db0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -475,26 +474,26 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794f1880 (#150)
+* Layer 0x72c83f042ee0 (#152)
       isSecure=false geomUsesSourceCrop=true geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (TRANSLATE)
     1.0000  0.0000  0.0000
     0.0000  1.0000  136.0000
     0.0000  0.0000  1.0000
 
       geomBufferSize=[0 0 1080 2138] geomContentCrop=[0 0 1080 2138] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194172e0, count=1)
+        Region transparentRegionHint (this=0x72c65efd37b0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 1080.000000 2138.000000]       shadowRadius=0.000000 
       blend=PREMULTIPLIED (2) alpha=1.000000 backgroundBlurRadius=0 composition type=DEVICE (2) 
-      buffer: buffer=0x7f8e493e5610 
+      buffer: buffer=0x72c7aefc0fd0 
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=false hasProtectedContent=false isColorspaceAgnostic=false dataspace=V0_SRGB (142671872) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794fa130 (WindowToken{323963c type=2038 android.os.BinderProxy@dc7002f}#145)
+* Layer 0x72c83f08fd10 (WindowToken{8a88381 type=2038 android.os.BinderProxy@de3f368}#149)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19420e70, count=1)
+        Region transparentRegionHint (this=0x72c65efe4e10, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -502,11 +501,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79479ee0 (c556fc5 com.pyoseongo.memozzang#146)
+* Layer 0x72c83f081940 (9b7a067 com.pyoseongo.memozzang#150)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194095d0, count=1)
+        Region transparentRegionHint (this=0x72c65efe1cf0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -514,26 +513,26 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794ffc50 (#151)
+* Layer 0x72c83f0b7af0 (#155)
       isSecure=false geomUsesSourceCrop=true geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (TRANSLATE)
     1.0000  0.0000  915.0000
     0.0000  1.0000  383.0000
     0.0000  0.0000  1.0000
 
       geomBufferSize=[0 0 132 132] geomContentCrop=[0 0 132 132] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1941fe10, count=1)
+        Region transparentRegionHint (this=0x72c65efc93f0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 132.000000 132.000000]       shadowRadius=0.000000 
       blend=PREMULTIPLIED (2) alpha=1.000000 backgroundBlurRadius=0 composition type=DEVICE (2) 
-      buffer: buffer=0x7f8e493e39f0 
+      buffer: buffer=0x72c7aefc7f30 
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=false hasProtectedContent=false isColorspaceAgnostic=false dataspace=V0_SRGB (142671872) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79402540 (ImePlaceholder:13:14#9)
+* Layer 0x72c83efcb540 (ImePlaceholder:13:14#9)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193eb2c0, count=1)
+        Region transparentRegionHint (this=0x72c65efb02c0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -541,11 +540,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7940adf0 (OneHanded:15:15#11)
+* Layer 0x72c83efce2d0 (OneHanded:15:15#11)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f1500, count=1)
+        Region transparentRegionHint (this=0x72c65efb6d30, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -553,11 +552,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7940db80 (FullscreenMagnification:15:15#12)
+* Layer 0x72c83efd3df0 (FullscreenMagnification:15:15#12)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f5680, count=1)
+        Region transparentRegionHint (this=0x72c65efb7d90, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -565,11 +564,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79408060 (Leaf:15:15#13)
+* Layer 0x72c83efd1060 (Leaf:15:15#13)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f2560, count=1)
+        Region transparentRegionHint (this=0x72c65efb7560, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -577,11 +576,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794be460 (WindowToken{486352e type=2000 android.os.BinderProxy@6507330}#76)
+* Layer 0x72c83f079090 (WindowToken{805e648 type=2000 android.os.BinderProxy@e99b43a}#76)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19415a50, count=1)
+        Region transparentRegionHint (this=0x72c65efd5040, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -589,11 +588,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794d2350 (Surface(name=ecd8cf StatusBar)/@0x573bc06 - animation-leash of insets_animation#140)
+* Layer 0x72c83f095830 (Surface(name=a5d2ce1 StatusBar)/@0x1b71ef4 - animation-leash of insets_animation#161)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194216a0, count=1)
+        Region transparentRegionHint (this=0x72c65efd1f20, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -601,11 +600,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794c11f0 (ecd8cf StatusBar#77)
+* Layer 0x72c83f0846d0 (a5d2ce1 StatusBar#77)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19410870, count=1)
+        Region transparentRegionHint (this=0x72c65efd91c0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -613,23 +612,23 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7948ddd0 (StatusBar#92)
+* Layer 0x72c83f0ac4b0 (StatusBar#99)
       isSecure=false geomUsesSourceCrop=true geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 1080 136] geomContentCrop=[0 0 1080 136] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1941b460, count=1)
+        Region transparentRegionHint (this=0x72c65efdc2e0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 1080.000000 136.000000]       shadowRadius=0.000000 
       blend=PREMULTIPLIED (2) alpha=1.000000 backgroundBlurRadius=0 composition type=DEVICE (2) 
-      buffer: buffer=0x7f8e493db9b0 
+      buffer: buffer=0x72c7aefc3bb0 
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=false hasProtectedContent=false isColorspaceAgnostic=true dataspace=V0_SRGB (142671872) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79410910 (HideDisplayCutout:16:16#14)
+* Layer 0x72c83efdc6a0 (HideDisplayCutout:16:16#14)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f4e50, count=1)
+        Region transparentRegionHint (this=0x72c65efba680, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -637,11 +636,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79416430 (OneHanded:16:16#15)
+* Layer 0x72c83efdf430 (OneHanded:16:16#15)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f4620, count=1)
+        Region transparentRegionHint (this=0x72c65efbaeb0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -649,11 +648,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794191c0 (FullscreenMagnification:16:16#16)
+* Layer 0x72c83efe21c0 (FullscreenMagnification:16:16#16)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f6f10, count=1)
+        Region transparentRegionHint (this=0x72c65efb9e50, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -661,11 +660,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794136a0 (Leaf:16:16#17)
+* Layer 0x72c83efd9910 (Leaf:16:16#17)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f3df0, count=1)
+        Region transparentRegionHint (this=0x72c65efbb6e0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -673,11 +672,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7941bf50 (OneHanded:17:17#18)
+* Layer 0x72c83efe4f50 (OneHanded:17:17#18)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f1d30, count=1)
+        Region transparentRegionHint (this=0x72c65efb9620, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -685,11 +684,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7941ece0 (FullscreenMagnification:17:17#19)
+* Layer 0x72c83efe7ce0 (FullscreenMagnification:17:17#19)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f5eb0, count=1)
+        Region transparentRegionHint (this=0x72c65efb6500, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -697,11 +696,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79421a70 (Leaf:17:17#20)
+* Layer 0x72c83efed800 (Leaf:17:17#20)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f66e0, count=1)
+        Region transparentRegionHint (this=0x72c65efb85c0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -709,11 +708,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794b5bb0 (WindowToken{4b4d1ad type=2040 android.os.BinderProxy@87d05d7}#74)
+* Layer 0x72c83f07ebb0 (WindowToken{751decf type=2040 android.os.BinderProxy@a99f1a9}#74)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19415220, count=1)
+        Region transparentRegionHint (this=0x72c65efda220, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -721,11 +720,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794b8940 (1ae2ce2 NotificationShade#75)
+* Layer 0x72c83f087460 (2d9205c NotificationShade#75)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940cf20, count=1)
+        Region transparentRegionHint (this=0x72c65efd68d0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -733,11 +732,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79427590 (HideDisplayCutout:18:23#21)
+* Layer 0x72c83efeaa70 (HideDisplayCutout:18:23#21)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f35c0, count=1)
+        Region transparentRegionHint (this=0x72c65efbbf10, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -745,11 +744,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7942a320 (OneHanded:18:23#22)
+* Layer 0x72c83eff0590 (OneHanded:18:23#22)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fd150, count=1)
+        Region transparentRegionHint (this=0x72c65efc08c0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -757,11 +756,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79424800 (FullscreenMagnification:18:23#23)
+* Layer 0x72c83eff3320 (FullscreenMagnification:18:23#23)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f7740, count=1)
+        Region transparentRegionHint (this=0x72c65efbf860, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -769,11 +768,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79432bd0 (Leaf:18:23#24)
+* Layer 0x72c83eff60b0 (Leaf:18:23#24)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f9800, count=1)
+        Region transparentRegionHint (this=0x72c65efc2150, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -781,11 +780,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7942d0b0 (Leaf:24:25#25)
+* Layer 0x72c83effe960 (Leaf:24:25#25)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fa030, count=1)
+        Region transparentRegionHint (this=0x72c65efbc740, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -793,11 +792,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794a1cc0 (WindowToken{948f74 type=2019 android.os.BinderProxy@cd4ccda}#67)
+* Layer 0x72c83f073570 (WindowToken{a16ab0e type=2019 android.os.BinderProxy@cdfbe10}#67)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19409e00, count=1)
+        Region transparentRegionHint (this=0x72c65efd8160, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -805,11 +804,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79490b60 (Surface(name=aae9c9d NavigationBar0)/@0x49310b3 - animation-leash of insets_animation#141)
+* Layer 0x72c83f0a6990 (Surface(name=e99492f NavigationBar0)/@0x7a74d07 - animation-leash of insets_animation#160)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194118d0, count=1)
+        Region transparentRegionHint (this=0x72c65efe45e0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -817,11 +816,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794aa570 (aae9c9d NavigationBar0#68)
+* Layer 0x72c83f0707e0 (e99492f NavigationBar0#68)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19412100, count=1)
+        Region transparentRegionHint (this=0x72c65efd7930, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -829,26 +828,26 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794a77e0 (NavigationBar0#90)
+* Layer 0x72c83f0512b0 (NavigationBar0#91)
       isSecure=false geomUsesSourceCrop=true geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (TRANSLATE)
     1.0000  0.0000  0.0000
     0.0000  1.0000  2208.0000
     0.0000  0.0000  1.0000
 
       geomBufferSize=[0 0 1080 132] geomContentCrop=[0 0 1080 132] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940e7b0, count=1)
+        Region transparentRegionHint (this=0x72c65efd99f0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 1080.000000 132.000000]       shadowRadius=0.000000 
       blend=PREMULTIPLIED (2) alpha=1.000000 backgroundBlurRadius=0 composition type=DEVICE (2) 
-      buffer: buffer=0x7f8e493e5850 
+      buffer: buffer=0x72c7aefb8330 
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=false hasProtectedContent=false isColorspaceAgnostic=true dataspace=V0_SRGB (142671872) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794ad300 (WindowToken{bd5c582 type=2024 android.os.BinderProxy@b0ee8cd}#71)
+* Layer 0x72c83f07be20 (WindowToken{f48a93 type=2024 android.os.BinderProxy@6624382}#71)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19405c80, count=1)
+        Region transparentRegionHint (this=0x72c65efd5870, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -856,11 +855,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794b2e20 (79e4cd0 EdgeBackGestureHandler0#72)
+* Layer 0x72c83f076300 (b09fad0 EdgeBackGestureHandler0#72)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19405450, count=1)
+        Region transparentRegionHint (this=0x72c65efcee00, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -868,11 +867,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794cf5c0 (WindowToken{57a5d81 type=2024 android.os.BinderProxy@da3265a}#88)
+* Layer 0x72c83f08a1f0 (WindowToken{b6ff3f type=2024 android.os.BinderProxy@7802f5e}#89)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19418b70, count=1)
+        Region transparentRegionHint (this=0x72c65efe0c90, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -880,11 +879,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794b0090 (5d4e26 SecondaryHomeHandle0#89)
+* Layer 0x72c83f06acc0 (96a100c SecondaryHomeHandle0#90)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940b690, count=1)
+        Region transparentRegionHint (this=0x72c65efdb280, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -892,11 +891,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7942fe40 (HideDisplayCutout:26:31#26)
+* Layer 0x72c83eff8e40 (HideDisplayCutout:26:31#26)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fa860, count=1)
+        Region transparentRegionHint (this=0x72c65efbe800, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -904,11 +903,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79435960 (OneHanded:26:31#27)
+* Layer 0x72c83effbbd0 (OneHanded:26:31#27)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f87a0, count=1)
+        Region transparentRegionHint (this=0x72c65efc1920, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -916,11 +915,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79440fa0 (FullscreenMagnification:26:27#28)
+* Layer 0x72c83f0016f0 (FullscreenMagnification:26:27#28)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fc920, count=1)
+        Region transparentRegionHint (this=0x72c65efbcf70, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -928,11 +927,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7943e210 (Leaf:26:27#29)
+* Layer 0x72c83f009fa0 (Leaf:26:27#29)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fb090, count=1)
+        Region transparentRegionHint (this=0x72c65efbd7a0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -940,11 +939,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794386f0 (Leaf:28:28#30)
+* Layer 0x72c83f004480 (Leaf:28:28#30)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f7f70, count=1)
+        Region transparentRegionHint (this=0x72c65efc10f0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -952,11 +951,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7943b480 (FullscreenMagnification:29:31#31)
+* Layer 0x72c83f007210 (FullscreenMagnification:29:31#31)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fb8c0, count=1)
+        Region transparentRegionHint (this=0x72c65efbdfd0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -964,11 +963,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79443d30 (Leaf:29:31#32)
+* Layer 0x72c83f00cd30 (Leaf:29:31#32)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fc0f0, count=1)
+        Region transparentRegionHint (this=0x72c65efbf030, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -976,11 +975,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79446ac0 (HideDisplayCutout:32:35#33)
+* Layer 0x72c83f012850 (HideDisplayCutout:32:35#33)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193f8fd0, count=1)
+        Region transparentRegionHint (this=0x72c65efc0090, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -988,11 +987,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79449850 (OneHanded:32:32#34)
+* Layer 0x72c83f0155e0 (OneHanded:32:32#34)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194012d0, count=1)
+        Region transparentRegionHint (this=0x72c65efc6b00, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1000,11 +999,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7944f370 (Leaf:32:32#35)
+* Layer 0x72c83f020c20 (Leaf:32:32#35)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fe1b0, count=1)
+        Region transparentRegionHint (this=0x72c65efc2980, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1012,11 +1011,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79452100 (FullscreenMagnification:33:33#36)
+* Layer 0x72c83f01b100 (FullscreenMagnification:33:33#36)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19400270, count=1)
+        Region transparentRegionHint (this=0x72c65efc5aa0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1024,11 +1023,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79454e90 (Leaf:33:33#37)
+* Layer 0x72c83f01de90 (Leaf:33:33#37)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fd980, count=1)
+        Region transparentRegionHint (this=0x72c65efc5270, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1036,11 +1035,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79457c20 (OneHanded:34:35#38)
+* Layer 0x72c83f018370 (OneHanded:34:35#38)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19400aa0, count=1)
+        Region transparentRegionHint (this=0x72c65efc4a40, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1048,11 +1047,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7945d740 (FullscreenMagnification:34:35#39)
+* Layer 0x72c83f026740 (FullscreenMagnification:34:35#39)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19401b00, count=1)
+        Region transparentRegionHint (this=0x72c65efc8390, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1060,11 +1059,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7945a9b0 (Leaf:34:35#40)
+* Layer 0x72c83f0239b0 (Leaf:34:35#40)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19402330, count=1)
+        Region transparentRegionHint (this=0x72c65efc31b0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1072,11 +1071,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79465ff0 (Leaf:36:36#41)
+* Layer 0x72c83f031d80 (Leaf:36:36#41)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19402b60, count=1)
+        Region transparentRegionHint (this=0x72c65efc7330, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1084,11 +1083,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794604d0 (Accessibility Overlays#43)
+* Layer 0x72c83f02c260 (Accessibility Overlays#43)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19403390, count=1)
+        Region transparentRegionHint (this=0x72c65efc39e0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1096,11 +1095,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79463260 (Display Overlays#42)
+* Layer 0x72c83f02eff0 (Display Overlays#42)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f193fe9e0, count=1)
+        Region transparentRegionHint (this=0x72c65efc4210, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1108,11 +1107,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794a4a50 ([Gesture Monitor] edge-swipe#70)
+* Layer 0x72c83f06da50 ([Gesture Monitor] edge-swipe#70)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f1940efe0, count=1)
+        Region transparentRegionHint (this=0x72c65efb2bb0, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1120,11 +1119,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794bb6d0 ([Gesture Monitor] swipe-up#80)
+* Layer 0x72c83f056dd0 ([Gesture Monitor] swipe-up#146)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f194141c0, count=1)
+        Region transparentRegionHint (this=0x72c65efdcb10, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1132,11 +1131,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e794dd990 (Input Consumer recents_animation_input_consumer#97)
+* Layer 0x72c83f092aa0 (Input Consumer recents_animation_input_consumer#140)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19416ab0, count=1)
+        Region transparentRegionHint (this=0x72c65efd2750, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1144,11 +1143,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7947fa00 (WindowToken{b5fe662 type=2024 android.os.BinderProxy@a9b812d}#54)
+* Layer 0x72c83f00fac0 (WindowToken{d093a05 type=2024 android.os.BinderProxy@cfb217c}#54)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19404c20, count=1)
+        Region transparentRegionHint (this=0x72c65efca450, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1156,11 +1155,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79485520 (1d323f3 ScreenDecorOverlay#55)
+* Layer 0x72c83efb48c0 (1796a5a ScreenDecorOverlay#55)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19408da0, count=1)
+        Region transparentRegionHint (this=0x72c65efaa080, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1168,11 +1167,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e79482790 (WindowToken{4036427 type=2024 android.os.BinderProxy@ecf6e6}#56)
+* Layer 0x72c83f04b790 (WindowToken{fac0741 type=2024 android.os.BinderProxy@1f82e28}#56)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19408570, count=1)
+        Region transparentRegionHint (this=0x72c65efcfe60, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1180,11 +1179,11 @@ Composition layers
       sideband stream=0x0 
       color=[0.000000 0.000000 0.000000] 
       isOpaque=true hasProtectedContent=false isColorspaceAgnostic=false dataspace=UNKNOWN (0) hdr metadata types=0 dimming enabled=true colorTransform=[[1.000,0.000,0.000,0.000][0.000,1.000,0.000,0.000][0.000,0.000,1.000,0.000][0.000,0.000,0.000,1.000]] caching hint=Enabled 
-* Layer 0x7f8e7948b040 (b1fb6d4 ScreenDecorOverlayBottom#57)
+* Layer 0x72c83f054040 (3bb14e6 ScreenDecorOverlayBottom#57)
       isSecure=false geomUsesSourceCrop=false geomBufferUsesDisplayInverseTransform=false geomLayerTransform (ROT_0) (IDENTITY)
 
       geomBufferSize=[0 0 -1 -1] geomContentCrop=[0 0 -1 -1] geomCrop=[0 0 -1 -1] geomBufferTransform=0 
-        Region transparentRegionHint (this=0x7f8f19403bc0, count=1)
+        Region transparentRegionHint (this=0x72c65efcac80, count=1)
     [  0,   0,   0,   0]
       geomLayerBounds=[0.000000 0.000000 0.000000 0.000000]       shadowRadius=0.000000 
       blend=INVALID (0) alpha=1.000000 backgroundBlurRadius=0 composition type=INVALID (0) 
@@ -1232,7 +1231,7 @@ Display 4619827259835644672 (physical, "EMU_display_0")
    HWC Support: wideColorGamut=false hdr10plus=false hdr10=false hlg=false dv=false metadata=0 
 
    Composition RenderSurface State:
-   size=[1080 2340] ANativeWindow=0x7f8f293e8230 (format 1) 
+   size=[1080 2340] ANativeWindow=0x72c7befb7230 (format 1) 
    FramebufferSurface
       mDataspace=Default (0)
       mAbandoned=0
@@ -1242,127 +1241,127 @@ Display 4619827259835644672 (physical, "EMU_display_0")
         default-size=[1080x2340] default-format=1         transform-hint=00 frame-counter=0
         mTransformHintInUse=00 mAutoPrerotation=0
       FIFO(0):
-      (mConsumerName=FramebufferSurface, mConnectedApi=1, mConsumerUsageBits=6656, mId=18b00000000, producer=[395:/system/bin/surfaceflinger], consumer=[395:/system/bin/surfaceflinger])
+      (mConsumerName=FramebufferSurface, mConnectedApi=1, mConsumerUsageBits=6656, mId=19100000000, producer=[401:/system/bin/surfaceflinger], consumer=[401:/system/bin/surfaceflinger])
       Slots:
-        [01:0x7f8e493dbd10] state=FREE     0x7f8ed93f3930 frame=0 [1080x2340:   0,  1]
-        [00:0x7f8e493dc3d0] state=FREE     0x7f8ed93f4980 frame=0 [1080x2340:   0,  1]
+        [01:0x72c7aefb8e70] state=FREE     0x72c70efb9ff0 frame=0 [1080x2340:   0,  1]
+        [00:0x72c7aefba3d0] state=FREE     0x72c70efb9150 frame=0 [1080x2340:   0,  1]
 
    6 Layers
-  - Output Layer 0x7f90193ea6e0(Wallpaper BBQ wrapper#66)
-        Region visibleRegion (this=0x7f90193ea6f8, count=1)
+  - Output Layer 0x72c64efc4f30(Wallpaper BBQ wrapper#66)
+        Region visibleRegion (this=0x72c64efc4f48, count=1)
     [-53, -116, 2264, 2457]
-        Region visibleNonTransparentRegion (this=0x7f90193ea760, count=1)
+        Region visibleNonTransparentRegion (this=0x72c64efc4fb0, count=1)
     [-53, -116, 2264, 2457]
-        Region coveredRegion (this=0x7f90193ea7c8, count=1)
+        Region coveredRegion (this=0x72c64efc5018, count=1)
     [  0,   0, 1080, 2340]
-        Region output visibleRegion (this=0x7f90193ea8a0, count=1)
+        Region output visibleRegion (this=0x72c64efc50f0, count=1)
     [  0,   0, 1080, 2340]
-        Region shadowRegion (this=0x7f90193ea908, count=1)
+        Region shadowRegion (this=0x72c64efc5158, count=1)
     [  0,   0,   0,   0]
-        Region outputSpaceBlockingRegionHint (this=0x7f90193ea9a0, count=1)
+        Region outputSpaceBlockingRegionHint (this=0x72c64efc51f0, count=1)
     [  0,   0,   0,   0]
-      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 1080 2340] sourceCrop=[21.000000 47.000000 451.000000 977.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7f90193eaa50, count=1)
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 1080 2340] sourceCrop=[21.000000 47.000000 451.000000 977.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x72c64efc52a0, count=1)
     [  0,   0,  -1,  -1]
- override visible region=  Region  (this=0x7f90193eaab8, count=1)
+ override visible region=  Region  (this=0x72c64efc5308, count=1)
     [  0,   0,   0,   0]
  override peekThroughLayer=0x0 override disableBackgroundBlur=false 
-      hwc: layer=0x0817 composition=DEVICE (2) 
-  - Output Layer 0x7f90193f47d0(com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#129)
-        Region visibleRegion (this=0x7f90193f47e8, count=1)
+      hwc: layer=0x0815 composition=DEVICE (2) 
+  - Output Layer 0x72c64efc3be0(com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#136)
+        Region visibleRegion (this=0x72c64efc3bf8, count=1)
     [  0,   0, 1080, 2340]
-        Region visibleNonTransparentRegion (this=0x7f90193f4850, count=1)
+        Region visibleNonTransparentRegion (this=0x72c64efc3c60, count=1)
     [  0,   0, 1080, 2340]
-        Region coveredRegion (this=0x7f90193f48b8, count=1)
+        Region coveredRegion (this=0x72c64efc3cc8, count=1)
     [  0,   0, 1080, 2340]
-        Region output visibleRegion (this=0x7f90193f4990, count=1)
+        Region output visibleRegion (this=0x72c64efc3da0, count=1)
     [  0,   0, 1080, 2340]
-        Region shadowRegion (this=0x7f90193f49f8, count=1)
+        Region shadowRegion (this=0x72c64efc3e08, count=1)
     [  0,   0,   0,   0]
-        Region outputSpaceBlockingRegionHint (this=0x7f90193f4a90, count=1)
+        Region outputSpaceBlockingRegionHint (this=0x72c64efc3ea0, count=1)
     [  0,   0,   0,   0]
-      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 1080 2340] sourceCrop=[0.000000 0.000000 1080.000000 2340.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7f90193f4b40, count=1)
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 1080 2340] sourceCrop=[0.000000 0.000000 1080.000000 2340.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x72c64efc3f50, count=1)
     [  0,   0,  -1,  -1]
- override visible region=  Region  (this=0x7f90193f4ba8, count=1)
+ override visible region=  Region  (this=0x72c64efc3fb8, count=1)
     [  0,   0,   0,   0]
  override peekThroughLayer=0x0 override disableBackgroundBlur=false 
       hwc: layer=0x0816 composition=DEVICE (2) 
-  - Output Layer 0x7f90193fe250(#150)
-        Region visibleRegion (this=0x7f90193fe268, count=1)
+  - Output Layer 0x72c64efc2890(#152)
+        Region visibleRegion (this=0x72c64efc28a8, count=1)
     [  0, 136, 1080, 2274]
-        Region visibleNonTransparentRegion (this=0x7f90193fe2d0, count=1)
+        Region visibleNonTransparentRegion (this=0x72c64efc2910, count=1)
     [  0, 136, 1080, 2274]
-        Region coveredRegion (this=0x7f90193fe338, count=2)
+        Region coveredRegion (this=0x72c64efc2978, count=2)
     [915, 383, 1047, 515]
     [  0, 2208, 1080, 2274]
-        Region output visibleRegion (this=0x7f90193fe410, count=1)
+        Region output visibleRegion (this=0x72c64efc2a50, count=1)
     [  0, 136, 1080, 2274]
-        Region shadowRegion (this=0x7f90193fe478, count=1)
+        Region shadowRegion (this=0x72c64efc2ab8, count=1)
     [  0,   0,   0,   0]
-        Region outputSpaceBlockingRegionHint (this=0x7f90193fe510, count=1)
+        Region outputSpaceBlockingRegionHint (this=0x72c64efc2b50, count=1)
     [  0,   0,   0,   0]
-      forceClientComposition=false clearClientTarget=false displayFrame=[0 136 1080 2274] sourceCrop=[0.000000 0.000000 1080.000000 2138.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7f90193fe5c0, count=1)
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 136 1080 2274] sourceCrop=[0.000000 0.000000 1080.000000 2138.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x72c64efc2c00, count=1)
     [  0,   0,  -1,  -1]
- override visible region=  Region  (this=0x7f90193fe628, count=1)
+ override visible region=  Region  (this=0x72c64efc2c68, count=1)
     [  0,   0,   0,   0]
  override peekThroughLayer=0x0 override disableBackgroundBlur=false 
-      hwc: layer=0x0819 composition=DEVICE (2) 
-  - Output Layer 0x7f90193f8ea0(#151)
-        Region visibleRegion (this=0x7f90193f8eb8, count=1)
+      hwc: layer=0x0817 composition=DEVICE (2) 
+  - Output Layer 0x72c64efc4250(#155)
+        Region visibleRegion (this=0x72c64efc4268, count=1)
     [915, 383, 1047, 515]
-        Region visibleNonTransparentRegion (this=0x7f90193f8f20, count=1)
+        Region visibleNonTransparentRegion (this=0x72c64efc42d0, count=1)
     [915, 383, 1047, 515]
-        Region coveredRegion (this=0x7f90193f8f88, count=1)
+        Region coveredRegion (this=0x72c64efc4338, count=1)
     [  0,   0,   0,   0]
-        Region output visibleRegion (this=0x7f90193f9060, count=1)
+        Region output visibleRegion (this=0x72c64efc4410, count=1)
     [915, 383, 1047, 515]
-        Region shadowRegion (this=0x7f90193f90c8, count=1)
+        Region shadowRegion (this=0x72c64efc4478, count=1)
     [  0,   0,   0,   0]
-        Region outputSpaceBlockingRegionHint (this=0x7f90193f9160, count=1)
+        Region outputSpaceBlockingRegionHint (this=0x72c64efc4510, count=1)
     [  0,   0,   0,   0]
-      forceClientComposition=false clearClientTarget=false displayFrame=[915 383 1047 515] sourceCrop=[0.000000 0.000000 132.000000 132.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7f90193f9210, count=1)
+      forceClientComposition=false clearClientTarget=false displayFrame=[915 383 1047 515] sourceCrop=[0.000000 0.000000 132.000000 132.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x72c64efc45c0, count=1)
     [  0,   0,  -1,  -1]
- override visible region=  Region  (this=0x7f90193f9278, count=1)
+ override visible region=  Region  (this=0x72c64efc4628, count=1)
     [  0,   0,   0,   0]
  override peekThroughLayer=0x0 override disableBackgroundBlur=false 
-      hwc: layer=0x081a composition=DEVICE (2) 
-  - Output Layer 0x7f90193f6e70(StatusBar#92)
-        Region visibleRegion (this=0x7f90193f6e88, count=1)
+      hwc: layer=0x0818 composition=DEVICE (2) 
+  - Output Layer 0x72c64efbc800(StatusBar#99)
+        Region visibleRegion (this=0x72c64efbc818, count=1)
     [  0,   0, 1080, 136]
-        Region visibleNonTransparentRegion (this=0x7f90193f6ef0, count=1)
+        Region visibleNonTransparentRegion (this=0x72c64efbc880, count=1)
     [  0,   0, 1080, 136]
-        Region coveredRegion (this=0x7f90193f6f58, count=1)
+        Region coveredRegion (this=0x72c64efbc8e8, count=1)
     [  0,   0,   0,   0]
-        Region output visibleRegion (this=0x7f90193f7030, count=1)
+        Region output visibleRegion (this=0x72c64efbc9c0, count=1)
     [  0,   0, 1080, 136]
-        Region shadowRegion (this=0x7f90193f7098, count=1)
+        Region shadowRegion (this=0x72c64efbca28, count=1)
     [  0,   0,   0,   0]
-        Region outputSpaceBlockingRegionHint (this=0x7f90193f7130, count=1)
+        Region outputSpaceBlockingRegionHint (this=0x72c64efbcac0, count=1)
     [  0,   0,   0,   0]
-      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 1080 136] sourceCrop=[0.000000 0.000000 1080.000000 136.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7f90193f71e0, count=1)
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 0 1080 136] sourceCrop=[0.000000 0.000000 1080.000000 136.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x72c64efbcb70, count=1)
     [  0,   0,  -1,  -1]
- override visible region=  Region  (this=0x7f90193f7248, count=1)
+ override visible region=  Region  (this=0x72c64efbcbd8, count=1)
     [  0,   0,   0,   0]
  override peekThroughLayer=0x0 override disableBackgroundBlur=false 
-      hwc: layer=0x0811 composition=DEVICE (2) 
-  - Output Layer 0x7f90193f4160(NavigationBar0#90)
-        Region visibleRegion (this=0x7f90193f4178, count=1)
+      hwc: layer=0x08f composition=DEVICE (2) 
+  - Output Layer 0x72c64efb0d50(NavigationBar0#91)
+        Region visibleRegion (this=0x72c64efb0d68, count=1)
     [  0, 2208, 1080, 2340]
-        Region visibleNonTransparentRegion (this=0x7f90193f41e0, count=1)
+        Region visibleNonTransparentRegion (this=0x72c64efb0dd0, count=1)
     [  0, 2208, 1080, 2340]
-        Region coveredRegion (this=0x7f90193f4248, count=1)
+        Region coveredRegion (this=0x72c64efb0e38, count=1)
     [  0,   0,   0,   0]
-        Region output visibleRegion (this=0x7f90193f4320, count=1)
+        Region output visibleRegion (this=0x72c64efb0f10, count=1)
     [  0, 2208, 1080, 2340]
-        Region shadowRegion (this=0x7f90193f4388, count=1)
+        Region shadowRegion (this=0x72c64efb0f78, count=1)
     [  0,   0,   0,   0]
-        Region outputSpaceBlockingRegionHint (this=0x7f90193f4420, count=1)
+        Region outputSpaceBlockingRegionHint (this=0x72c64efb1010, count=1)
     [  0,   0,   0,   0]
-      forceClientComposition=false clearClientTarget=false displayFrame=[0 2208 1080 2340] sourceCrop=[0.000000 0.000000 1080.000000 132.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x7f90193f44d0, count=1)
+      forceClientComposition=false clearClientTarget=false displayFrame=[0 2208 1080 2340] sourceCrop=[0.000000 0.000000 1080.000000 132.000000] bufferTransform=0 (0) dataspace=V0_SRGB (142671872) whitePointNits=-1.000000 dimmingRatio=1.000000 override buffer=0x0 override acquire fence=0x0 override display frame=[0 0 -1 -1] override dataspace=UNKNOWN (0) override display space=ProjectionSpace{bounds=Rect(0, 0, -1, -1), content=Rect(0, 0, -1, -1), orientation=ROTATION_0} override damage region=  Region  (this=0x72c64efb10c0, count=1)
     [  0,   0,  -1,  -1]
- override visible region=  Region  (this=0x7f90193f4538, count=1)
+ override visible region=  Region  (this=0x72c64efb1128, count=1)
     [  0,   0,   0,   0]
  override peekThroughLayer=0x0 override disableBackgroundBlur=false 
-      hwc: layer=0x0810 composition=DEVICE (2) 
+      hwc: layer=0x08d composition=DEVICE (2) 
 
 
 SurfaceFlinger global state:
@@ -1378,65 +1377,67 @@ RenderEngine shaders cached since last dump/primeCache: 92
 Skia CPU Caches:  0 bytes, 0.00 bytes (0.00 bytes is purgeable)
 Skia's GPU Caches:  1403524 bytes, 1.34 MB (810.50 KB is purgeable)
   Texture/RenderBuffer: 712.00 KB (4 entries)
-    skia/gpu_resources/resource_19/texture_renderbuffer: size[4.00 KB] type[RenderTarget] category[Scratch] purgeable_size[4.00 KB]
-    skia/gpu_resources/resource_18/texture_renderbuffer: size[4.00 KB] type[RenderTarget] category[Scratch] purgeable_size[4.00 KB]
-    skia/gpu_resources/resource_123/texture_renderbuffer: size[640.00 KB] type[RenderTarget] category[Scratch] purgeable_size[640.00 KB]
-    skia/gpu_resources/resource_17/texture_renderbuffer: size[64.00 KB] type[RenderTarget] category[Scratch] purgeable_size[64.00 KB]
+    skia/gpu_resources/resource_123/texture_renderbuffer: size[640.00 KB] category[Scratch] type[RenderTarget] purgeable_size[640.00 KB]
+    skia/gpu_resources/resource_17/texture_renderbuffer: size[64.00 KB] category[Scratch] type[RenderTarget] purgeable_size[64.00 KB]
+    skia/gpu_resources/resource_19/texture_renderbuffer: size[4.00 KB] category[Scratch] type[RenderTarget] purgeable_size[4.00 KB]
+    skia/gpu_resources/resource_18/texture_renderbuffer: size[4.00 KB] category[Scratch] type[RenderTarget] purgeable_size[4.00 KB]
   Texture: 32.12 KB (2 entries)
-    skia/gpu_resources/resource_3/texture: size[32.00 KB] type[Texture] category[Scratch] purgeable_size[32.00 KB]
-    skia/gpu_resources/resource_9/texture: size[128.00 bytes] type[Texture] category[Scratch]
+    skia/gpu_resources/resource_3/texture: size[32.00 KB] category[Scratch] type[Texture] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_9/texture: size[128.00 bytes] category[Scratch] type[Texture]
   Other: 626.50 KB (8 entries)
-    skia/gpu_resources/resource_124: size[272.00 bytes] type[Buffer Object] category[Other] purgeable_size[272.00 bytes]
-    skia/gpu_resources/resource_4: size[32.00 KB] type[Buffer Object] category[Scratch] purgeable_size[32.00 KB]
-    skia/gpu_resources/resource_125: size[192.00 bytes] type[Buffer Object] category[Other] purgeable_size[192.00 bytes]
-    skia/gpu_resources/resource_6: size[1.88 KB] type[Buffer Object] category[Other] purgeable_size[1.88 KB]
-    skia/gpu_resources/resource_5: size[180.00 bytes] type[Buffer Object] category[Other] purgeable_size[180.00 bytes]
-    skia/gpu_resources/resource_214: size[48.00 KB] type[Buffer Object] category[Scratch]
-    skia/gpu_resources/resource_10: size[32.00 KB] type[Buffer Object] category[Scratch] purgeable_size[32.00 KB]
-    skia/gpu_resources/resource_126: size[512.00 KB] type[StencilAttachment] category[Other]
+    skia/gpu_resources/resource_124: size[272.00 bytes] category[Other] type[Buffer Object] purgeable_size[272.00 bytes]
+    skia/gpu_resources/resource_4: size[32.00 KB] category[Scratch] type[Buffer Object] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_125: size[192.00 bytes] category[Other] type[Buffer Object] purgeable_size[192.00 bytes]
+    skia/gpu_resources/resource_6: size[1.88 KB] category[Other] type[Buffer Object] purgeable_size[1.88 KB]
+    skia/gpu_resources/resource_5: size[180.00 bytes] category[Other] type[Buffer Object] purgeable_size[180.00 bytes]
+    skia/gpu_resources/resource_10: size[32.00 KB] category[Scratch] type[Buffer Object] purgeable_size[32.00 KB]
+    skia/gpu_resources/resource_153: size[48.00 KB] category[Scratch] type[Buffer Object]
+    skia/gpu_resources/resource_126: size[512.00 KB] category[Other] type[StencilAttachment]
 Skia's Wrapped Objects:
   Texture/RenderBuffer: 91.01 KB (1 entry)
     skia/gpu_resources/resource_127/texture_renderbuffer: size[91.01 KB]
-RenderEngine tracked buffers: 18
+RenderEngine tracked buffers: 19
 Dumping buffer ids...
-- 0xe5300000001 - 1 refs 
-- 0xe5300000002 - 1 refs 
-- 0xe5300000003 - 1 refs 
-- 0x36700000019 - 1 refs 
-- 0x71b00000009 - 1 refs 
-- 0x71b0000000a - 1 refs 
-- 0x36700000018 - 1 refs 
-- 0x4720000000a - 1 refs 
-- 0xe5300000000 - 1 refs 
-- 0x4720000000b - 1 refs 
-- 0x47200000009 - 1 refs 
-- 0x71b00000008 - 1 refs 
-- 0x3670000001b - 1 refs 
-- 0x36700000004 - 1 refs 
-- 0x18b0000000e - 1 refs 
-- 0x36700000006 - 1 refs 
-- 0x3670000001a - 1 refs 
-- 0x36700000003 - 1 refs 
-RenderEngine AHB/BackendTexture cache size: 18
+- 0x12c400000001 - 1 refs 
+- 0x12c400000000 - 1 refs 
+- 0x35c0000001e - 1 refs 
+- 0xcb100000005 - 1 refs 
+- 0xcb100000006 - 1 refs 
+- 0xcb100000004 - 1 refs 
+- 0xe2600000000 - 1 refs 
+- 0x35c00000018 - 1 refs 
+- 0x35c00000014 - 1 refs 
+- 0xe2600000003 - 1 refs 
+- 0x35c00000004 - 1 refs 
+- 0x12c400000002 - 1 refs 
+- 0x35c00000013 - 1 refs 
+- 0x35c00000005 - 1 refs 
+- 0xe2600000001 - 1 refs 
+- 0x35c00000019 - 1 refs 
+- 0x1910000000d - 1 refs 
+- 0xe2600000002 - 1 refs 
+- 0x35c00000003 - 1 refs 
+RenderEngine AHB/BackendTexture cache size: 19
 Dumping buffer ids...
-- 0xe5300000001
-- 0xe5300000002
-- 0xe5300000003
-- 0x36700000019
-- 0x71b00000009
-- 0x71b0000000a
-- 0x36700000018
-- 0x4720000000a
-- 0xe5300000000
-- 0x4720000000b
-- 0x47200000009
-- 0x71b00000008
-- 0x3670000001b
-- 0x36700000004
-- 0x18b0000000e
-- 0x36700000006
-- 0x3670000001a
-- 0x36700000003
+- 0x12c400000001
+- 0x12c400000000
+- 0x35c0000001e
+- 0xcb100000005
+- 0xcb100000006
+- 0xcb100000004
+- 0xe2600000000
+- 0x35c00000018
+- 0x35c00000014
+- 0xe2600000003
+- 0x35c00000004
+- 0x12c400000002
+- 0x35c00000013
+- 0x35c00000005
+- 0xe2600000001
+- 0x35c00000019
+- 0x1910000000d
+- 0xe2600000002
+- 0x35c00000003
 
 Skia's GPU Protected Caches:  0 bytes, 0.00 bytes (0.00 bytes is purgeable)
 Skia's Protected Wrapped Objects:
@@ -1444,30 +1445,30 @@ Skia's Protected Wrapped Objects:
 RenderEngine runtime effects: 0
 
 ClientCache state:
- Cache owner: 0x7f8e993e7620
-	ID: 3740916514843, size: 922x1024
-	ID: 3740916514840, size: 1080x136
-	ID: 3740916514842, size: 1080x136
-	ID: 3740916514820, size: 1080x132
-	ID: 3740916514841, size: 1080x136
-	ID: 3740916514819, size: 1080x132
-	ID: 3740916514822, size: 1080x132
- Cache owner: 0x7f8e993e7a40
- Cache owner: 0x7f8e993ec110
-	ID: 7812545511434, size: 1080x2340
-	ID: 7812545511433, size: 1080x2340
-	ID: 7812545511432, size: 1080x2340
- Cache owner: 0x7f8e993ecc10
-	ID: 4887672782858, size: 1080x2340
-	ID: 4887672782859, size: 1080x2340
-	ID: 4887672782857, size: 1080x2340
- Cache owner: 0x7f8e993ed710
- Cache owner: 0x7f8e993ee630
-	ID: 15749645074433, size: 1080x2138
-	ID: 15749645074434, size: 1080x2138
-	ID: 15749645074435, size: 132x132
-	ID: 15749645074432, size: 1080x2138
-  Region undefinedRegion (this=0x7f8e593ead08, count=1)
+ Cache owner: 0x72c6defae350
+ Cache owner: 0x72c6defb58e0
+	ID: 3693671874584, size: 1080x136
+	ID: 3693671874580, size: 1080x136
+	ID: 3693671874564, size: 1080x132
+	ID: 3693671874565, size: 1080x132
+	ID: 3693671874563, size: 1080x132
+	ID: 3693671874590, size: 922x1024
+	ID: 3693671874579, size: 1080x136
+ Cache owner: 0x72c6defb9350
+	ID: 20633022889985, size: 1080x2340
+	ID: 20633022889986, size: 1080x2340
+	ID: 20633022889984, size: 1080x2340
+ Cache owner: 0x72c6defb94b0
+ Cache owner: 0x72c6defbbf50
+	ID: 15556371546113, size: 1080x2138
+	ID: 15556371546114, size: 1080x2138
+	ID: 15556371546115, size: 132x132
+	ID: 15556371546112, size: 1080x2138
+ Cache owner: 0x72c6defbc420
+	ID: 13954348744709, size: 1080x2340
+	ID: 13954348744710, size: 1080x2340
+	ID: 13954348744708, size: 1080x2340
+  Region undefinedRegion (this=0x72c6befad018, count=1)
     [  0,   0, 1080, 2340]
   orientation=ROTATION_0, isPoweredOn=1
   transaction-flags         : 00000000
@@ -1480,7 +1481,7 @@ Tracing state: disabled
 
 Transaction tracing: enabled
   queued transactions=0 created layers=0 states=0
-  number of entries: 613 (0.08MB / 0.50MB) duration: 136051ms
+  number of entries: 553 (0.07MB / 0.50MB) duration: 118644ms
 
 Display 4619827259835644672 (active) HWC layers:
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -1490,19 +1491,19 @@ Display 4619827259835644672 (active) HWC layers:
  Wallpaper BBQ wrapper#66
   rel      0 |            0 |     DEVICE |          0 |    0    0 1080 2340 |   21.0   47.0  451.0  977.0 |                                              [ ]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
- com.google.android.apps.nexuslaunche[...]uslauncher.NexusLauncherActivity#129
+ com.google.android.apps.nexuslaunche[...]uslauncher.NexusLauncherActivity#136
   rel      0 |            1 |     DEVICE |          0 |    0    0 1080 2340 |    0.0    0.0 1080.0 2340.0 |                                              [*]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
- #150
+ #152
   rel      0 |         2038 |     DEVICE |          0 |    0  136 1080 2274 |    0.0    0.0 1080.0 2138.0 |                                              [ ]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
- #151
+ #155
   rel      0 |         2038 |     DEVICE |          0 |  915  383 1047  515 |    0.0    0.0  132.0  132.0 |                                              [ ]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
- StatusBar#92
+ StatusBar#99
   rel      0 |         2000 |     DEVICE |          0 |    0    0 1080  136 |    0.0    0.0 1080.0  136.0 |                                              [ ]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
- NavigationBar0#90
+ NavigationBar0#91
   rel      0 |         2019 |     DEVICE |          0 |    0 2208 1080 2340 |    0.0    0.0 1080.0  132.0 |                                              [ ]
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -1511,9 +1512,9 @@ h/w composer state:
   h/w composer enabled
 TODOGraphicBufferAllocator buffers:
     Handle |        Size |     W (Stride) x H | Layers |   Format |      Usage | Requestor
-0x7f8ed93f3930 |     unknown | 1080 (   0) x 2340 |      1 |        1 | 0x    1b00 | FramebufferSurface
-0x7f8ed93f4980 |     unknown | 1080 (   0) x 2340 |      1 |        1 | 0x    1b00 | FramebufferSurface
-0x7f8ed93fc810 |   91.01 KiB |  353 ( 353) x   66 |      1 |        1 | 0x     303 | RegionSamplingThread
+0x72c70efb9150 |     unknown | 1080 (   0) x 2340 |      1 |        1 | 0x    1b00 | FramebufferSurface
+0x72c70efb9ff0 |     unknown | 1080 (   0) x 2340 |      1 |        1 | 0x    1b00 | FramebufferSurface
+0x72c70efc56c0 |   91.01 KiB |  353 ( 353) x   66 |      1 |        1 | 0x     303 | RegionSamplingThread
 Total allocated by GraphicBufferAllocator (estimate): 91.01 KB
 GoldfishAllocator::dumpDebugInfo is not implementedFlagManager values: 
 demo_flag: -1
@@ -1524,8 +1525,8 @@ Number of layers currently being tracked is 0
 Number of layers in the stats pool is 0
 
 Window Infos:
-  max send vsync id: 1971
-  max send delay (ns): 192257833 ns
+  max send vsync id: 3044
+  max send delay (ns): 581562726 ns
   unsent messages: 0
 
 + Layer (Display 0 name="Built-in Screen"#1) uid=1000
@@ -1576,31 +1577,31 @@ Window Infos:
       parent=FullscreenMagnification:0:12#5
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WallpaperWindowToken{bc28c00 token=android.os.Binder@2bce283}#63) uid=1000
++ Layer (WallpaperWindowToken{7974292 token=android.os.Binder@851c6e1}#63) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
-      layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,   0,   0], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
+      layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
       parent=Leaf:0:1#6
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (c90f530 com.android.systemui.wallpapers.ImageWallpaper#64) uid=1000
++ Layer (a717442 com.android.systemui.wallpapers.ImageWallpaper#64) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(-54,-117), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[2.51, 0.00][0.00, 2.51]
-      parent=WallpaperWindowToken{bc28c00 token=android.os.Binder@2bce283}#63
+      parent=WallpaperWindowToken{7974292 token=android.os.Binder@851c6e1}#63
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (com.android.systemui.wallpapers.ImageWallpaper#65) uid=10164
++ Layer (com.android.systemui.wallpapers.ImageWallpaper#65) uid=10169
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(-54,-117), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[2.51, 0.00][0.00, 2.51]
-      parent=c90f530 com.android.systemui.wallpapers.ImageWallpaper#64
+      parent=a717442 com.android.systemui.wallpapers.ImageWallpaper#64
       zOrderRelativeOf=none
-      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={windowType:2013, 9:4bytes, ownerPID:871, ownerUID:10164}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (Wallpaper BBQ wrapper#66) uid=10164
+      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, windowType:2013, ownerPID:860, ownerUID:10169}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
++ Layer (Wallpaper BBQ wrapper#66) uid=10169
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=1)
     [-53, -116, 2264, 2457]
@@ -1608,7 +1609,7 @@ Window Infos:
       layerStack=   0, z=        0, pos=(-54,-117), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000100, tr=[2.51, 0.00][0.00, 2.51]
       parent=com.android.systemui.wallpapers.ImageWallpaper#65
       zOrderRelativeOf=none
-      activeBuffer=[ 922x1024:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, dequeueTime:99702549658}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
+      activeBuffer=[ 922x1024:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={dequeueTime:127054560948, 9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (DefaultTaskDisplayArea#7) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
@@ -1632,16 +1633,16 @@ Window Infos:
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,   0,   0], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
       parent=Task=1#44
       zOrderRelativeOf=none
-      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, taskId:7}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (8c642d1 ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#108) uid=1000
+      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={taskId:7, 9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
++ Layer (ebda658 ActivityRecordInputSink com.google.android.apps.nexuslauncher/.NexusLauncherActivity#105) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=-2147483648, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=ActivityRecord{36c5136 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
+      parent=ActivityRecord{f7ed3b1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (ActivityRecord{36c5136 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102) uid=1000
++ Layer (ActivityRecord{f7ed3b1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1649,32 +1650,32 @@ Window Infos:
       parent=Task=7#101
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (5e2adfc com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#123) uid=1000
++ Layer (33778e8 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#131) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,   0,   0], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=ActivityRecord{36c5136 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
+      parent=ActivityRecord{f7ed3b1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#129) uid=10168
++ Layer (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#136) uid=10168
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=1)
     [  0,   0, 1080, 2340]
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000100, tr=[0.00, 0.00][0.00, 0.00]
-      parent=5e2adfc com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#123
+      parent=33778e8 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#131
       zOrderRelativeOf=none
-      activeBuffer=[1080x2340:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, ownerPID:1138, ownerUID:10168, dequeueTime:156003331850, windowType:1}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
+      activeBuffer=[1080x2340:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={windowType:1, dequeueTime:145909314005, ownerUID:10168, ownerPID:3249, 9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (ImeContainer#10) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        1, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=ActivityRecord{36c5136 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
-      zOrderRelativeOf=5e2adfc com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#123
+      parent=ActivityRecord{f7ed3b1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
+      zOrderRelativeOf=33778e8 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#131
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{d32ddd type=2011 android.os.Binder@5979db4}#94) uid=1000
++ Layer (WindowToken{98c96ce type=2011 android.os.Binder@f0b53d0}#92) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1682,38 +1683,38 @@ Window Infos:
       parent=ImeContainer#10
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (Surface(name=116644d InputMethod)/@0x9934f7c - animation-leash of insets_animation#142) uid=1000
++ Layer (Surface(name=762506f InputMethod)/@0x3cfda05 - animation-leash of insets_animation#163) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
-      layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,   0,   0], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,0.000), flags=0x00000001, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{d32ddd type=2011 android.os.Binder@5979db4}#94
+      layerStack=   0, z=        0, pos=(0,136), size=(   0,   0), crop=[  0,   0,   0,   0], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,0.000), flags=0x00000001, tr=[0.00, 0.00][0.00, 0.00]
+      parent=WindowToken{98c96ce type=2011 android.os.Binder@f0b53d0}#92
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (116644d InputMethod#98) uid=1000
++ Layer (762506f InputMethod#162) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
-      layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,0.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=Surface(name=116644d InputMethod)/@0x9934f7c - animation-leash of insets_animation#142
+      layerStack=   0, z=        0, pos=(0,136), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,0.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
+      parent=Surface(name=762506f InputMethod)/@0x3cfda05 - animation-leash of insets_animation#163
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (76768ae com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#136) uid=1000
++ Layer (3ab5633 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#156) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        1, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=ActivityRecord{36c5136 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
+      parent=ActivityRecord{f7ed3b1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity#102
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#139) uid=10131
++ Layer (com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#159) uid=10132
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,0.000), flags=0x00000100, tr=[0.00, 0.00][0.00, 0.00]
-      parent=76768ae com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#136
+      parent=3ab5633 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#156
       zOrderRelativeOf=none
-      activeBuffer=[1080x2340:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, dequeueTime:100693606869, windowType:4, ownerPID:1819, ownerUID:10131}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
+      activeBuffer=[1080x2340:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, ownerPID:4804, ownerUID:10132, dequeueTime:157972445110, windowType:4}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (Task=2#45) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
@@ -1721,7 +1722,7 @@ Window Infos:
       layerStack=   0, z=        1, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000001, tr=[0.00, 0.00][0.00, 0.00]
       parent=DefaultTaskDisplayArea#7
       zOrderRelativeOf=none
-      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={taskId:2, 9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
+      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, taskId:2}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (Task=3#46) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
@@ -1729,8 +1730,8 @@ Window Infos:
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000001, tr=[0.00, 0.00][0.00, 0.00]
       parent=Task=2#45
       zOrderRelativeOf=none
-      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={taskId:3, 9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (Dim layer#50) uid=10164
+      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, taskId:3}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
++ Layer (Dim layer#50) uid=10169
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1746,7 +1747,7 @@ Window Infos:
       parent=Task=2#45
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={taskId:4, 9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (Dim layer#51) uid=10164
++ Layer (Dim layer#51) uid=10169
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1762,7 +1763,23 @@ Window Infos:
       parent=FullscreenMagnification:0:12#5
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{78a4acf type=2038 android.os.BinderProxy@1b8ff38}#48) uid=1000
++ Layer (WindowToken{1a61b78 type=2038 android.os.BinderProxy@eb34e3a}#48) uid=1000
+  Region TransparentRegion (this=0 count=0)
+  Region VisibleRegion (this=0 count=0)
+  Region SurfaceDamageRegion (this=0 count=0)
+      layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
+      parent=Leaf:3:12#8
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
++ Layer (1f628c ShellDropTarget#49) uid=1000
+  Region TransparentRegion (this=0 count=0)
+  Region VisibleRegion (this=0 count=0)
+  Region SurfaceDamageRegion (this=0 count=0)
+      layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
+      parent=WindowToken{1a61b78 type=2038 android.os.BinderProxy@eb34e3a}#48
+      zOrderRelativeOf=none
+      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
++ Layer (WindowToken{d116d72 type=2038 android.os.BinderProxy@8c2b8d4}#147) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1770,15 +1787,25 @@ Window Infos:
       parent=Leaf:3:12#8
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (28de50b ShellDropTarget#49) uid=1000
++ Layer (7f085c3 com.pyoseongo.memozzang#148) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
-      layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{78a4acf type=2038 android.os.BinderProxy@1b8ff38}#48
+      layerStack=   0, z=        0, pos=(0,136), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
+      parent=WindowToken{d116d72 type=2038 android.os.BinderProxy@8c2b8d4}#147
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{eb81932 type=2038 android.os.BinderProxy@146a4ef}#143) uid=1000
++ Layer (#152) uid=10192
+  Region TransparentRegion (this=0 count=0)
+  Region VisibleRegion (this=0 count=1)
+    [  0, 136, 1080, 2274]
+  Region SurfaceDamageRegion (this=0 count=1)
+    [362, 1003, 718, 1135]
+      layerStack=   0, z=        0, pos=(0,136), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000100, tr=[0.00, 0.00][0.00, 0.00]
+      parent=7f085c3 com.pyoseongo.memozzang#148
+      zOrderRelativeOf=none
+      activeBuffer=[1080x2138:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={ownerUID:10192, ownerPID:3622, 9:4bytes, windowType:2038, dequeueTime:158591931753}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
++ Layer (WindowToken{8a88381 type=2038 android.os.BinderProxy@de3f368}#149) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1786,49 +1813,23 @@ Window Infos:
       parent=Leaf:3:12#8
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (abc2683 com.pyoseongo.memozzang#144) uid=1000
-  Region TransparentRegion (this=0 count=0)
-  Region VisibleRegion (this=0 count=0)
-  Region SurfaceDamageRegion (this=0 count=0)
-      layerStack=   0, z=        0, pos=(0,136), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{eb81932 type=2038 android.os.BinderProxy@146a4ef}#143
-      zOrderRelativeOf=none
-      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (#150) uid=10192
-  Region TransparentRegion (this=0 count=0)
-  Region VisibleRegion (this=0 count=1)
-    [  0, 136, 1080, 2274]
-  Region SurfaceDamageRegion (this=0 count=1)
-    [362, 1003, 718, 1135]
-      layerStack=   0, z=        0, pos=(0,136), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000100, tr=[0.00, 0.00][0.00, 0.00]
-      parent=abc2683 com.pyoseongo.memozzang#144
-      zOrderRelativeOf=none
-      activeBuffer=[1080x2138:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={ownerUID:10192, ownerPID:3667, 9:4bytes, dequeueTime:173363564940, windowType:2038}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{323963c type=2038 android.os.BinderProxy@dc7002f}#145) uid=1000
-  Region TransparentRegion (this=0 count=0)
-  Region VisibleRegion (this=0 count=0)
-  Region SurfaceDamageRegion (this=0 count=0)
-      layerStack=   0, z=        3, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=Leaf:3:12#8
-      zOrderRelativeOf=none
-      activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (c556fc5 com.pyoseongo.memozzang#146) uid=1000
++ Layer (9b7a067 com.pyoseongo.memozzang#150) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(915,383), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{323963c type=2038 android.os.BinderProxy@dc7002f}#145
+      parent=WindowToken{8a88381 type=2038 android.os.BinderProxy@de3f368}#149
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (#151) uid=10192
++ Layer (#155) uid=10192
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=1)
     [915, 383, 1047, 515]
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(915,383), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000100, tr=[0.00, 0.00][0.00, 0.00]
-      parent=c556fc5 com.pyoseongo.memozzang#146
+      parent=9b7a067 com.pyoseongo.memozzang#150
       zOrderRelativeOf=none
-      activeBuffer=[ 132x 132:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, ownerUID:10192, ownerPID:3667, dequeueTime:103085248784, windowType:2038}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
+      activeBuffer=[ 132x 132:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={windowType:2038, dequeueTime:118531956985, 9:4bytes, ownerUID:10192, ownerPID:3622}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (ImePlaceholder:13:14#9) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
@@ -1861,7 +1862,7 @@ Window Infos:
       parent=FullscreenMagnification:15:15#12
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{486352e type=2000 android.os.BinderProxy@6507330}#76) uid=1000
++ Layer (WindowToken{805e648 type=2000 android.os.BinderProxy@e99b43a}#76) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1869,31 +1870,31 @@ Window Infos:
       parent=Leaf:15:15#13
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (Surface(name=ecd8cf StatusBar)/@0x573bc06 - animation-leash of insets_animation#140) uid=1000
++ Layer (Surface(name=a5d2ce1 StatusBar)/@0x1b71ef4 - animation-leash of insets_animation#161) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,   0,   0], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{486352e type=2000 android.os.BinderProxy@6507330}#76
+      parent=WindowToken{805e648 type=2000 android.os.BinderProxy@e99b43a}#76
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (ecd8cf StatusBar#77) uid=1000
++ Layer (a5d2ce1 StatusBar#77) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=Surface(name=ecd8cf StatusBar)/@0x573bc06 - animation-leash of insets_animation#140
+      parent=Surface(name=a5d2ce1 StatusBar)/@0x1b71ef4 - animation-leash of insets_animation#161
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (StatusBar#92) uid=10164
++ Layer (StatusBar#99) uid=10169
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=1)
     [  0,   0, 1080, 136]
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000100, tr=[0.00, 0.00][0.00, 0.00]
-      parent=ecd8cf StatusBar#77
+      parent=a5d2ce1 StatusBar#77
       zOrderRelativeOf=none
-      activeBuffer=[1080x 136:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, ownerPID:871, ownerUID:10164, dequeueTime:165148991706, windowType:2000}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
+      activeBuffer=[1080x 136:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={dequeueTime:157793448156, windowType:2000, 9:4bytes, ownerPID:860, ownerUID:10169}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (HideDisplayCutout:16:16#14) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
@@ -1950,7 +1951,7 @@ Window Infos:
       parent=FullscreenMagnification:17:17#19
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{4b4d1ad type=2040 android.os.BinderProxy@87d05d7}#74) uid=1000
++ Layer (WindowToken{751decf type=2040 android.os.BinderProxy@a99f1a9}#74) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -1958,12 +1959,12 @@ Window Infos:
       parent=Leaf:17:17#20
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (1ae2ce2 NotificationShade#75) uid=1000
++ Layer (2d9205c NotificationShade#75) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{4b4d1ad type=2040 android.os.BinderProxy@87d05d7}#74
+      parent=WindowToken{751decf type=2040 android.os.BinderProxy@a99f1a9}#74
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (HideDisplayCutout:18:23#21) uid=1000
@@ -2006,7 +2007,7 @@ Window Infos:
       parent=WindowedMagnification:0:31#2
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{948f74 type=2019 android.os.BinderProxy@cd4ccda}#67) uid=1000
++ Layer (WindowToken{a16ab0e type=2019 android.os.BinderProxy@cdfbe10}#67) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -2014,32 +2015,32 @@ Window Infos:
       parent=Leaf:24:25#25
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (Surface(name=aae9c9d NavigationBar0)/@0x49310b3 - animation-leash of insets_animation#141) uid=1000
++ Layer (Surface(name=e99492f NavigationBar0)/@0x7a74d07 - animation-leash of insets_animation#160) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,2208), size=(   0,   0), crop=[  0,   0,   0,   0], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{948f74 type=2019 android.os.BinderProxy@cd4ccda}#67
+      parent=WindowToken{a16ab0e type=2019 android.os.BinderProxy@cdfbe10}#67
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (aae9c9d NavigationBar0#68) uid=1000
++ Layer (e99492f NavigationBar0#68) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,2208), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=Surface(name=aae9c9d NavigationBar0)/@0x49310b3 - animation-leash of insets_animation#141
+      parent=Surface(name=e99492f NavigationBar0)/@0x7a74d07 - animation-leash of insets_animation#160
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (NavigationBar0#90) uid=10164
++ Layer (NavigationBar0#91) uid=10169
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=1)
     [  0, 2208, 1080, 2340]
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,2208), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=0, dataspace=BT709 sRGB Full range, defaultPixelFormat=RGBA_8888, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000100, tr=[0.00, 0.00][0.00, 0.00]
-      parent=aae9c9d NavigationBar0#68
+      parent=e99492f NavigationBar0#68
       zOrderRelativeOf=none
-      activeBuffer=[1080x 132:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes, ownerPID:871, ownerUID:10164, windowType:2019, dequeueTime:96027922838}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{bd5c582 type=2024 android.os.BinderProxy@b0ee8cd}#71) uid=1000
+      activeBuffer=[1080x 132:2816,RGBA_8888], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={windowType:2019, dequeueTime:98807201211, ownerUID:10169, ownerPID:860, 9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
++ Layer (WindowToken{f48a93 type=2024 android.os.BinderProxy@6624382}#71) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -2047,15 +2048,15 @@ Window Infos:
       parent=Leaf:24:25#25
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (79e4cd0 EdgeBackGestureHandler0#72) uid=1000
++ Layer (b09fad0 EdgeBackGestureHandler0#72) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(395,801), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{bd5c582 type=2024 android.os.BinderProxy@b0ee8cd}#71
+      parent=WindowToken{f48a93 type=2024 android.os.BinderProxy@6624382}#71
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{57a5d81 type=2024 android.os.BinderProxy@da3265a}#88) uid=1000
++ Layer (WindowToken{b6ff3f type=2024 android.os.BinderProxy@7802f5e}#89) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -2063,12 +2064,12 @@ Window Infos:
       parent=Leaf:24:25#25
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (5d4e26 SecondaryHomeHandle0#89) uid=1000
++ Layer (96a100c SecondaryHomeHandle0#90) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(540,1170), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{57a5d81 type=2024 android.os.BinderProxy@da3265a}#88
+      parent=WindowToken{b6ff3f type=2024 android.os.BinderProxy@7802f5e}#89
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 + Layer (HideDisplayCutout:26:31#26) uid=1000
@@ -2223,7 +2224,7 @@ Window Infos:
       parent=Display 0 name="Built-in Screen"#1
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer ([Gesture Monitor] swipe-up#80) uid=1000
++ Layer ([Gesture Monitor] swipe-up#146) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -2231,7 +2232,7 @@ Window Infos:
       parent=Display 0 name="Built-in Screen"#1
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (Input Consumer recents_animation_input_consumer#97) uid=1000
++ Layer (Input Consumer recents_animation_input_consumer#140) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -2239,7 +2240,7 @@ Window Infos:
       parent=none
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{b5fe662 type=2024 android.os.BinderProxy@a9b812d}#54) uid=1000
++ Layer (WindowToken{d093a05 type=2024 android.os.BinderProxy@cfb217c}#54) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -2247,15 +2248,15 @@ Window Infos:
       parent=none
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (1d323f3 ScreenDecorOverlay#55) uid=1000
++ Layer (1796a5a ScreenDecorOverlay#55) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,0), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{b5fe662 type=2024 android.os.BinderProxy@a9b812d}#54
+      parent=WindowToken{d093a05 type=2024 android.os.BinderProxy@cfb217c}#54
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (WindowToken{4036427 type=2024 android.os.BinderProxy@ecf6e6}#56) uid=1000
++ Layer (WindowToken{fac0741 type=2024 android.os.BinderProxy@1f82e28}#56) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
@@ -2263,14 +2264,14 @@ Window Infos:
       parent=none
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
-+ Layer (b1fb6d4 ScreenDecorOverlayBottom#57) uid=1000
++ Layer (3bb14e6 ScreenDecorOverlayBottom#57) uid=1000
   Region TransparentRegion (this=0 count=0)
   Region VisibleRegion (this=0 count=0)
   Region SurfaceDamageRegion (this=0 count=0)
       layerStack=   0, z=        0, pos=(0,2274), size=(   0,   0), crop=[  0,   0,  -1,  -1], cornerRadius=0.000000, isProtected=0, isTrustedOverlay=0, isOpaque=0, invalidate=1, dataspace=BT709 sRGB Full range, defaultPixelFormat=Unknown/None, backgroundBlurRadius=0, color=(-1.000,-1.000,-1.000,1.000), flags=0x00000000, tr=[0.00, 0.00][0.00, 0.00]
-      parent=WindowToken{4036427 type=2024 android.os.BinderProxy@ecf6e6}#56
+      parent=WindowToken{fac0741 type=2024 android.os.BinderProxy@1f82e28}#56
       zOrderRelativeOf=none
       activeBuffer=[   0x   0:   0,Unknown/None], tr=[0.00, 0.00][0.00, 0.00] queued-frames=0 metadata={9:4bytes}, cornerRadiusCrop=[0.00, 0.00, 0.00, 0.00],  shadowRadius=0.000, 
 
 Offscreen Layers:
-Layer Task=5#52 pid:533 uid:1000 handleAlive
+Layer Toast#154 (contains buffer) pid:860 uid:10169 handleAlive
