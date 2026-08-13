@@ -481,7 +481,11 @@ class OverlayService : Service() {
             }
             saveMemos()
             refreshVisibility()
-            if (!editMode) rebuildPassViews()
+            // 🎯 **끝나면 반드시 편집 모드로 둔다.** 찍는 쪽이 "한 번 누르면 통과"라고
+            //    셈할 수 있어야 한다 — 2차 촬영에서 설정 앱이 뜰 때 앱이 잠깐 죽었다
+            //    되살아났는데(가상 폰 메모리), 되살아난 모드를 몰라 통과인 줄 알고
+            //    찍은 장면이 편집이었다. 상태를 못 박아 두면 그런 일이 없다.
+            if (!editMode) toggleMode() else rebuildPassViews()
         }
         // 🧪 외국어 줄바뀜 표본 (사용자 2026-08-13: "외국어 모드에서도 테스트 줄바뀜 등").
         //    오른쪽 끝 표본(a)의 글을 언어별 문장으로 바꾼다 — 아랍어(오른쪽→왼쪽),

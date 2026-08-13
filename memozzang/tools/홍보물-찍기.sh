@@ -95,14 +95,24 @@ wait_yellow "$OUT/1-home-pass.png" 1500
 
 say "③ 다른 앱 위 — '화면이 바뀌어도 남아있는 메모'"
 # 설정 앱을 쓴다. 타사 로고가 없고 어느 폰에나 있다.
+#
+# 🩹 2차 촬영에서 이 장면만 메모도 초록 원도 없이 나왔다. 앱 창이 **통째로** 없었으니
+#    앱이 잠깐 죽은 것이다(가상 폰은 메모리가 빠듯해 새 앱이 뜰 때 뒤엣것을 잘라 낸다).
+#    실제 폰에서는 유튜브 위에 잘 떠 있는 것이 확인돼 있다 — 가상 폰 사정이다.
+#    그래서 **앱을 먼저 띄우지 않고, 설정 앱을 띄운 뒤에 다시 심는다.** 이러면
+#    죽었든 살았든 결과가 같다 (start-foreground-service 는 죽었으면 되살린다).
 adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1
-sleep 4
+sleep 5
+svc TEST_SHOT --es shot home     # 끝나면 반드시 편집 모드다 (서비스가 못 박아 준다)
+sleep 3
+svc TEST_TOGGLE                  # 그러므로 한 번 누르면 언제나 통과 모드
 wait_yellow "$OUT/2-over-app.png" 1500
 
 say "④ 편집(노랑) 모드 — 사용자가 직접 만지는 화면"
 home; sleep 3
-svc TEST_TOGGLE
-wait_yellow "$OUT/3-home-edit.png" 1500
+svc TEST_SHOT --es shot home     # 편집 모드로 못 박고
+sleep 3
+wait_yellow "$OUT/3-home-edit.png" 1500   # 그대로 찍는다 (편집이 기본 모드다)
 # 영상은 통과 모드에서 시작한다
 svc TEST_TOGGLE
 sleep 3
@@ -139,26 +149,32 @@ adb pull /sdcard/memozzang-demo.mp4 "$OUT/demo.mp4" >/dev/null 2>&1 \
     && echo "  녹화됨: demo.mp4" \
     || echo "  ⚠️ 녹화 실패 — 가상 폰이 screenrecord 를 못 하는 경우가 있다"
 
-say "⑥ 마무리 — 찍힌 것이 새까맣지 않은지 스스로 검사한다"
-# 1차 실행에서 새까만 캡처를 그대로 반출했다. 다시는 그러지 않는다.
+say "⑥ 마무리 — 스스로 검사한다"
+# 🩹 두 번 데였다. 두 조건을 **다** 본다:
+#    ① 1차: 새까만 캡처를 그대로 반출했다 → 그려진 비율을 본다
+#    ② 2차: 설정 앱만 있고 메모가 없는 장면을 **검사가 통과시켰다** → 노란 글씨도 센다.
+#       "안 검다"만 보면 남의 앱 화면을 스토어에 올리게 된다. 잣대가 반쪽이면 반쪽만 잡는다.
 python3 - "$OUT" <<'PY'
 import sys, glob, os
 from PIL import Image
 bad = []
 for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.png"))):
     im = Image.open(f).convert("RGB"); w, h = im.size; px = im.load()
-    tot = lit = 0
+    tot = lit = yellow = 0
     for y in range(0, h, 8):
         for x in range(0, w, 8):
             r, g, b = px[x, y]; tot += 1
             if r + g + b > 30: lit += 1
+            if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50: yellow += 1
     pct = 100 * lit // tot
-    print(f"  {os.path.basename(f)}: 그려진 비율 {pct}%")
-    if pct < 50: bad.append(os.path.basename(f))
+    name = os.path.basename(f)
+    print(f"  {name}: 그려진 비율 {pct}% · 노란 글씨 {yellow}")
+    if pct < 50:    bad.append(f"{name}(새까맣다)")
+    elif yellow < 60: bad.append(f"{name}(메모가 없다)")
 if bad:
-    print("  ❌ 새까만 캡처가 있다:", ", ".join(bad))
+    print("  ❌ 스토어에 못 쓸 그림:", ", ".join(bad))
     sys.exit(1)
-print("  ✅ 세 장 모두 제대로 그려졌다")
+print("  ✅ 세 장 모두 제대로 그려졌고 메모가 보인다")
 PY
 adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1
 ls -la "$OUT"
