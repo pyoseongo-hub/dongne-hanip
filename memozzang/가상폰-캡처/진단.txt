@@ -1,32 +1,31 @@
 --- appops (오버레이 허용 상태) ---
-SYSTEM_ALERT_WINDOW: allow; time=+48s776ms ago (running)
+SYSTEM_ALERT_WINDOW: allow; time=+24s757ms ago (running)
 --- 창 목록 ---
-  Window #0 Window{6149775 u0 ScreenDecorOverlayBottom}:
-  Window #1 Window{70ecb03 u0 ScreenDecorOverlay}:
-  Window #2 Window{60355b5 u0 SecondaryHomeHandle0}:
-  Window #3 Window{7530688 u0 EdgeBackGestureHandler0}:
-  Window #4 Window{4b357ef u0 NavigationBar0}:
-  Window #5 Window{52111ec u0 NotificationShade}:
-  Window #6 Window{1b9b284 u0 StatusBar}:
-  Window #7 Window{9d1655d u0 com.pyoseongo.memozzang}:
+  Window #0 Window{6779e3c u0 ScreenDecorOverlayBottom}:
+  Window #1 Window{1f11ea4 u0 ScreenDecorOverlay}:
+  Window #2 Window{f5f1f84 u0 EdgeBackGestureHandler0}:
+  Window #3 Window{d5e96ef u0 NavigationBar0}:
+  Window #4 Window{396cc1b u0 NotificationShade}:
+  Window #5 Window{75ccfcd u0 StatusBar}:
+  Window #6 Window{9fd2f68 u0 com.pyoseongo.memozzang}:
     mOwnerUid=10192 showForAllUsers=false package=com.pyoseongo.memozzang appop=SYSTEM_ALERT_WINDOW
-  Window #8 Window{44bdcae u0 com.pyoseongo.memozzang}:
+  Window #7 Window{3d77bc8 u0 ShellDropTarget}:
+  Window #8 Window{3f3d75c u0 com.pyoseongo.memozzang}:
     mOwnerUid=10192 showForAllUsers=false package=com.pyoseongo.memozzang appop=SYSTEM_ALERT_WINDOW
-  Window #9 Window{45a9f4e u0 ShellDropTarget}:
-  Window #10 Window{f553751 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
-  Window #11 Window{f32d2a7 u0 InputMethod}:
-  Window #12 Window{4a07cac u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
-  Window #13 Window{32b3057 u0 com.android.systemui.wallpapers.ImageWallpaper}:
+  Window #9 Window{d4c464f u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
+  Window #10 Window{bf8d381 u0 InputMethod}:
+  Window #11 Window{d6008a4 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}:
 --- 서비스 상세 ---
 ACTIVITY MANAGER SERVICES (dumpsys activity services)
   Last ANR service:
-ServiceRecord{f020b55 u0 com.google.android.gms/com.google.android.location.fused.FusedLocationService}
-    intent={act=com.android.location.service.FusedLocationProvider cmp=com.google.android.gms/com.google.android.location.fused.FusedLocationService}
+ServiceRecord{ebd89e8 u0 com.google.android.gms/com.google.android.location.network.NetworkLocationService}
+    intent={act=com.android.location.service.v3.NetworkLocationProvider cmp=com.google.android.gms/com.google.android.location.network.NetworkLocationService}
     packageName=com.google.android.gms
     processName=com.google.android.gms.persistent
+    permission=android.permission.WRITE_SECURE_SETTINGS
     baseDir=/product/priv-app/PrebuiltGmsCore/PrebuiltGmsCore.apk
     dataDir=/data/user/0/com.google.android.gms
-    app=ProcessRecord{838fb73 4240:com.google.android.gms.persistent/u0a129}
+    app=ProcessRecord{defe69b 1436:com.google.android.gms.persistent/u0a128}
     mAllowWhileInUsePermissionInFgsReason=DENIED
     allowUiJobScheduling=false
     recentCallingPackage=android
@@ -34,53 +33,52 @@ ServiceRecord{f020b55 u0 com.google.android.gms/com.google.android.location.fuse
     allowStartForeground=DENIED
     startForegroundCount=0
     infoAllowStartForeground=null
-    createTime=-25s542ms startingBgTimeout=--
-    lastActivity=-24s901ms restartTime=-- createdFromFg=true
-    executeNesting=2 executeFg=true executingStart=-20s645ms
-    destroying=true destroyTime=-20s645ms
+    createTime=-20s10ms startingBgTimeout=--
+    lastActivity=-20s10ms restartTime=-- createdFromFg=true
+    executeNesting=4 executeFg=true executingStart=-20s4ms
+    destroying=true destroyTime=-20s4ms
 
   User 0 active services:
-  * ServiceRecord{de40d7 u0 com.pyoseongo.memozzang/.OverlayService}
+  * ServiceRecord{f11efad u0 com.pyoseongo.memozzang/.OverlayService}
     intent={cmp=com.pyoseongo.memozzang/.OverlayService}
-    packageName=com.pyoseongo.memozzang
 --- 앱 로그 ---
-08-13 09:53:25.090   528  2297 W AppOps  : Noting op not finished: uid 10192 pkg com.pyoseongo.memozzang code 24 startTime of in progress event=1786614804989
-08-13 09:53:25.110   528   829 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.pyoseongo.memozzang, mAppProcessToken='null'}
-08-13 09:53:25.385   528   528 I NotificationService: Cannot find enqueued record for key: 0|com.pyoseongo.memozzang|1|null|10192
-08-13 09:53:25.494   528   611 W InputManager-JNI: Input channel object '9c3cbc5 com.pyoseongo.memozzang (client)' was disposed without first being removed with the input manager!
-08-13 09:53:25.658   528   774 W AppOps  : Noting op not finished: uid 10192 pkg com.pyoseongo.memozzang code 24 startTime of in progress event=1786614804989
-08-13 09:53:25.947   528   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
-08-13 09:53:26.078   859   859 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.pyoseongo.memozzang, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
-08-13 09:53:26.131  1069  1069 D CarrierSvcBindHelper: onPackageModified: com.pyoseongo.memozzang
-08-13 09:53:26.206  1069  1354 D ImsResolver: maybeAddedImsService, packageName: com.pyoseongo.memozzang
-08-13 09:53:26.241   528  1665 D CoreBackPreview: Window{44bdcae u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e687139, mPriority=0, mIsAnimationCallback=false}
-08-13 09:53:28.083   528   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
-08-13 09:53:28.124   528   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
-08-13 09:53:28.731   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{227d5c8 com.google.android.googlequicksearchbox/10132} BLOCKED
-08-13 09:53:28.732   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{55d1586 com.google.android.gm/10140} BLOCKED
-08-13 09:53:28.732   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{d52e47 com.google.android.devicelockcontroller/10191} BLOCKED
-08-13 09:53:29.243   528  2310 D CoreBackPreview: Window{42e98b3 u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@319e53a, mPriority=0, mIsAnimationCallback=false}
-08-13 09:53:30.322   528   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
-08-13 09:53:30.336   528   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
-08-13 09:53:32.166  3525  3910 D ProfileInstaller: Installing profile for com.pyoseongo.memozzang
-08-13 09:53:32.383   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{74dfaf1 com.google.android.settings.intelligence/10118} BLOCKED
-08-13 09:53:37.495  3344  3435 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MainActivity}
-08-13 09:53:45.154   528  4141 E ActivityManager:   2% 3525/com.pyoseongo.memozzang: 0.2% user + 1.7% kernel / faults: 6 minor
-08-13 09:53:48.431   528  2284 W InputManager-JNI: Input channel object '42e98b3 com.pyoseongo.memozzang (client)' was disposed without first being removed with the input manager!
-08-13 09:53:48.438   528  1603 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.pyoseongo.memozzang
-08-13 09:53:48.532   528   924 W AppOps  : Noting op not finished: uid 10192 pkg com.pyoseongo.memozzang code 24 startTime of in progress event=1786614804989
-08-13 09:53:48.617   528  2284 D CoreBackPreview: Window{9d1655d u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@cea1ea0, mPriority=0, mIsAnimationCallback=false}
-08-13 09:53:51.703   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{261dad3 com.google.android.rkpdapp/10177} BLOCKED
-08-13 09:53:54.000  3525  3543 I eongo.memozzang: Background concurrent copying GC freed 15598(809KB) AllocSpace objects, 4(208KB) LOS objects, 49% free, 2428KB/4856KB, paused 33us,9us total 908.927ms
-08-13 09:53:55.728   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{91e74df com.android.camera2/10145} BLOCKED
-08-13 09:53:59.312   528  2309 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{31eb8f7 com.google.android.gm/10140} BLOCKED
-08-13 09:53:59.752   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{6158933 com.google.android.devicelockcontroller/10191} BLOCKED
-08-13 09:54:02.105   528  2295 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{388c338 com.google.android.settings.intelligence/10118} BLOCKED
-08-13 09:54:02.109   528  2295 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{2065f11 com.google.android.settings.intelligence/10118} BLOCKED
-08-13 09:54:02.926   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{6ccd2d3 com.google.android.googlequicksearchbox/10132} BLOCKED
-08-13 09:54:02.926   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{fa43e10 com.google.android.rkpdapp/10177} BLOCKED
-08-13 09:54:02.926   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{7aa04f2 com.google.android.projection.gearhead/10123} BLOCKED
-08-13 09:54:06.805   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{e58732 com.google.android.gm/10140} BLOCKED
-08-13 09:54:09.003   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{a461fbe com.google.android.gm/10140} BLOCKED
-08-13 09:54:10.102   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{b756087 com.google.android.settings.intelligence/10118} BLOCKED
-08-13 09:54:12.817   528   588 I AppsFilter: interaction: PackageSetting{4f5966b com.pyoseongo.memozzang/10192} -> PackageSetting{c9f827 com.google.android.googlequicksearchbox/10132} BLOCKED
+08-13 10:03:59.034  3528  3528 V GraphicsEnvironment: com.pyoseongo.memozzang is not listed in per-application setting
+08-13 10:04:00.077   527   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
+08-13 10:04:00.079   527   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
+08-13 10:04:00.085   527   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
+08-13 10:04:01.430   527   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
+08-13 10:04:04.208   527  2245 W ActivityManager: Scheduling restart of crashed service com.google.android.googlequicksearchbox/com.google.android.apps.gsa.nowoverlayservice.DrawerOverlayService in 326531ms for connection
+08-13 10:04:04.312   527   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
+08-13 10:04:04.922   527   967 W AppOps  : Noting op not finished: uid 10192 pkg com.pyoseongo.memozzang code 24 startTime of in progress event=1786615444338
+08-13 10:04:05.035   527  2100 D CoreBackPreview: Window{3f3d75c u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e4e7e78, mPriority=0, mIsAnimationCallback=false}
+08-13 10:04:05.131   527   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
+08-13 10:04:05.170   527   563 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.pyoseongo.memozzang/com.pyoseongo.memozzang.MemoWidgetProvider} won't be persisted.
+08-13 10:04:05.888   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{c1807f1 com.android.camera2/10146} BLOCKED
+08-13 10:04:05.888   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{e0cffd6 com.google.android.gm/10143} BLOCKED
+08-13 10:04:05.888   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{7005257 com.google.android.devicelockcontroller/10180} BLOCKED
+08-13 10:04:05.889   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{a83c144 com.google.android.settings.intelligence/10117} BLOCKED
+08-13 10:04:06.931   527  2097 D CoreBackPreview: Window{5c728be u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bca3a2c, mPriority=0, mIsAnimationCallback=false}
+08-13 10:04:07.327   527  1738 W InputManager-JNI: Input channel object '5c728be com.pyoseongo.memozzang (client)' was disposed without first being removed with the input manager!
+08-13 10:04:07.331   527  1738 W AppOps  : Noting op not finished: uid 10192 pkg com.pyoseongo.memozzang code 24 startTime of in progress event=1786615444338
+08-13 10:04:07.342   527  1751 I WindowManager: setOnBackInvokedCallback(): No window state for package:com.pyoseongo.memozzang
+08-13 10:04:07.641   527   913 D CoreBackPreview: Window{4745aed u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@de49202, mPriority=0, mIsAnimationCallback=false}
+08-13 10:04:10.426  3528  4396 D ProfileInstaller: Installing profile for com.pyoseongo.memozzang
+08-13 10:04:11.742   527   913 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{6d74299 com.google.android.gm/10143} BLOCKED
+08-13 10:04:12.016   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{d425185 com.google.android.gm/10143} BLOCKED
+08-13 10:04:12.022   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{bf16bda com.google.android.devicelockcontroller/10180} BLOCKED
+08-13 10:04:12.858   527   548 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{aa79661 com.google.android.settings.intelligence/10117} BLOCKED
+08-13 10:04:12.863   527   548 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{932c586 com.google.android.settings.intelligence/10117} BLOCKED
+08-13 10:04:13.462   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{2a3974a com.google.android.rkpdapp/10175} BLOCKED
+08-13 10:04:13.462   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{192a6f0 com.google.android.projection.gearhead/10126} BLOCKED
+08-13 10:04:15.904  1568  1568 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.pyoseongo.memozzang], userId:[0], reason:[package is added.].
+08-13 10:04:15.996  1568  1568 I AiAiEcho: AppFetcherImpl onPackageChanged com.pyoseongo.memozzang.
+08-13 10:04:16.004  1568  3197 I AiAiEcho: AppIndexer Package:[com.pyoseongo.memozzang] UserProfile:[0] Enabled:[true].
+08-13 10:04:16.005  1568  3197 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.pyoseongo.memozzang], userId:[0], reason:[package is updated.].
+08-13 10:04:16.526   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{a3899d4 com.google.android.googlequicksearchbox/10132} BLOCKED
+08-13 10:04:16.538   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{b78393d com.google.android.settings.intelligence/10117} BLOCKED
+08-13 10:04:19.660   527   587 I AppsFilter: interaction: PackageSetting{c660398 com.pyoseongo.memozzang/10192} -> PackageSetting{de80ead com.google.android.googlequicksearchbox/10132} BLOCKED
+08-13 10:04:26.391   527  1124 D CoreBackPreview: Window{4745aed u0 com.pyoseongo.memozzang}: Setting back callback null
+08-13 10:04:26.398   527   841 W InputManager-JNI: Input channel object '4745aed com.pyoseongo.memozzang (client)' was disposed without first being removed with the input manager!
+08-13 10:04:26.398  3528  3543 I eongo.memozzang: Background concurrent copying GC freed 16189(831KB) AllocSpace objects, 4(208KB) LOS objects, 49% free, 2396KB/4792KB, paused 72us,7us total 230.978ms
+08-13 10:04:26.596   527  2089 W AppOps  : Noting op not finished: uid 10192 pkg com.pyoseongo.memozzang code 24 startTime of in progress event=1786615444338
+08-13 10:04:26.811   527  2089 D CoreBackPreview: Window{9fd2f68 u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b9f0c67, mPriority=0, mIsAnimationCallback=false}
