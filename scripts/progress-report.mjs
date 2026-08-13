@@ -138,6 +138,33 @@ if (ONLY_SIDO) {
     }
   }
 
+  // ⏳ **남은 시간·돈** (2026-08-13 사용자 요청: "보고할때 남은 예상 시간도 알려줘").
+  //
+  //   짐작이 아니라 **실측**으로 센다. 지금 쓰는 값은 부산에서 잰 것이다:
+  //     · 발굴 시간 — 부산 서구(26동) 160분 + 영도구(22동) 130분 = 48동에 290분 → **동당 6분**
+  //     · 네이버   — 발굴 검색 `동당 262회`(격자 크기에서 나온 수)
+  //                  발굴 블로그 `동당 후보 9.7곳 × 2회` ≈ 20회
+  //                  regrade    `동당 새 곳 11.2곳 × 2회` ≈ 22회   → 합쳐 **동당 약 304회**
+  //     · 하루 가용 네이버 21,000회 (25,000에서 예약분 4,000을 뺀 것)
+  //
+  //   ⚠️ 이 값들은 **부산 기준**이다. 도(道) 지역은 동네가 성기어 후보가 적을 수 있다 —
+  //      시·도가 바뀌면 다시 재서 이 숫자를 고칠 것. 안 고치면 남은 날짜가 조용히 틀어진다.
+  const MIN_PER_DONG = 6;          // 발굴 벽시계 (부산 실측)
+  const CALLS_PER_DONG = 304;      // 네이버 (검색 262 + 발굴 블로그 20 + regrade 22)
+  const DAILY_CALLS = 21000;
+  const RATE = 0.008;              // GitHub Actions $/분
+
+  const leftDongs = totalDongs - totalDone;
+  const days = Math.ceil((leftDongs * CALLS_PER_DONG) / DAILY_CALLS);
+  const cost = leftDongs * MIN_PER_DONG * RATE;
+  const done = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
+  console.log(`\n⏳ 남은 일 — 동 ${leftDongs.toLocaleString()}개`);
+  console.log(`   네이버 한도가 병목이다: 동당 약 ${CALLS_PER_DONG}회 × ${leftDongs.toLocaleString()}동 ÷ 하루 ${DAILY_CALLS.toLocaleString()}회`);
+  console.log(`   → **약 ${days}일** (쉬는 날 없이 매일 한도를 다 쓸 때. ${done}쯤)`);
+  console.log(`   → Actions 값 **약 $${cost.toFixed(0)}** (동당 ${MIN_PER_DONG}분 × $${RATE})`);
+  console.log(`   ⚠️ 부산에서 잰 값이다. 도 지역은 동네가 성기어 달라질 수 있다 — 시·도가 바뀌면 다시 잰다.`);
+
   const untouched = sidos.filter((s) => !sidoDone[s]);
   if (untouched.length) {
     console.log(`\n⬜ 아직 칸도 안 만든 시·도 ${untouched.length}곳: ${untouched.join(" · ")}`);
