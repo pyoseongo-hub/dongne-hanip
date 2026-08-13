@@ -1071,10 +1071,8 @@ class OverlayService : Service() {
         val pieces = mutableListOf<PassPiece>()
 
         memos.forEach { m ->
-            // 🕰️ 예약 대기 메모도 **사라지지 않는다** (2026-08-13 사용자: "사라지는 거
-            //    중점으로 수정" — 숨기니 '없어졌다'는 오해가 하루 세 번 나왔다).
-            //    숨기는 대신 흐리게 두고, 시각이 되면 또렷해진다(+켰다면 소리).
-            val dimWaiting = m.waitingForAlarm() && !inPreAlarmWindow(m)
+            // 아직 뜰 때가 안 된 예약 메모 — 단, 예고 깜박임 구간이면 미리 나타난다
+            if (m.waitingForAlarm() && !inPreAlarmWindow(m)) return@forEach
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
             val tv = TextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
@@ -1092,9 +1090,7 @@ class OverlayService : Service() {
              * 누르는 순간 통과로 돌아간다. 터치를 받는 창은 0.8 규칙과 무관해
              * 1.0 으로 또렷하게 띄운다 — 그리고 **합칠 수도 없다** (터치를 받아야 하니).
              */
-            // 대기 중(흐림)에는 확인 창을 만들지 않는다 — 아직 안 뜬 메모가 터치를
-            // 받으면 안 되고, 나타난 뒤에 확인을 받는 것이 순서다.
-            if (!dimWaiting && m.awaitingConfirm()) {
+            if (m.awaitingConfirm()) {
                 tv.maxWidth = (layerW - ex).coerceAtLeast(dp(48))
                 tv.setOnClickListener { confirmMemo(m) }
                 val p = WindowManager.LayoutParams(
@@ -1117,10 +1113,6 @@ class OverlayService : Service() {
                 if (added && (m.confirmBlink || inPreAlarmWindow(m))) startBlink(tv)
                 if (added) bringControlToFront()
             } else {
-                // 대기 중이면 흐리게 — 사라지는 것이 아니라 "아직 때가 아니다"가 보인다.
-                // 편집 모드의 흐림(0.45)보다 살짝 진하게 두는 이유: 통과 창 자체가
-                // 이미 0.78이라, 곱하면 눈에 띄는 최소선이 여기다.
-                if (dimWaiting) tv.alpha = 0.5f
                 // 통과 메모는 바로 안 붙이고 조각으로 모은다 — 아래에서 겹침을 보고 합친다.
                 // 높이는 편집 레이어와 같은 폭 제한(AT_MOST layerW-ex)으로 미리 잰다.
                 tv.measure(
