@@ -501,21 +501,34 @@ class OverlayService : Service() {
             memos.clear()
             clearPassViews()
             val shot = intent.getStringExtra("shot") ?: "home"
+            /*
+             * 🎨 자리·크기·색 (2026-08-13 사용자가 세 번에 걸쳐 잡아 준 것):
+             *  · "텍스트 배치도 한쪽으로, 다른 어플 통과지만 눈에 보이기 좋게"
+             *    → **왼쪽 위 빈 자리**에 둔다. 아이콘·검색창을 가로지르면 지저분하다
+             *  · "누가 그렇게 늘어놔"
+             *    → 같은 줄에 같은 간격으로 세우면 그건 메모가 아니라 **할 일 목록**이다.
+             *      크기를 달리하고 들여쓰기를 어긋내 **실제로 붙여 둔 것처럼** 만든다
+             *  · "메시지마다 색도 다르게"
+             *    → 색을 달리해 **색 고르기가 되는 앱**이라는 것도 같이 보인다
+             *
+             * (글, 왼쪽dp, 위dp, 글자크기, 색)
+             */
             val plan = when (shot) {
-                // 메모 하나만 크게. **다른 앱 위 장면은 반드시 이쪽이다** —
-                // 셋을 깔면 키패드·목록을 뒤덮어 지저분하고, 무엇을 보여 주는지 흐려진다
-                // (2026-08-13 전화 키패드 위에 셋을 깔아 보고 알았다).
-                "one", "lock" -> listOf(Triple("가스불 껐나?", 40, 200))
-                // 사용자가 고른 문구 (2026-08-13). 셋이 한 사람의 하루로 읽힌다 —
-                // 나가기 전 / 퇴근 후 / 오는 길. 광고 문구가 아니라 진짜 메모처럼 보인다.
+                // 다른 앱 위 장면은 **하나만**. 셋을 깔면 키패드를 뒤덮어 지저분하고
+                // 무엇을 보여 주는 그림인지 흐려진다 (2026-08-13 키패드에 셋을 깔아 보고 알았다)
+                "one", "lock" -> listOf(
+                    Shot("가스불 껐나?", 40, 200, 66f, "#FFEB3B")
+                )
+                // 홈 화면은 **둘**. 큰 것 하나 + 작은 것 하나가 가장 자연스럽다
                 else -> listOf(
-                    Triple("가스불 껐나?", 40, 150),
-                    Triple("퇴근 후 분유 사기", 40, 420),
-                    Triple("약국 들르기", 40, 690)
+                    Shot("가스불 껐나?", 40, 150, 66f, "#FFEB3B"),
+                    Shot("약국 들르기", 150, 268, 44f, "#69F0AE")
                 )
             }
-            plan.forEach { (t, x, y) ->
-                val m = Memo(t, dp(x), dp(y), textSize = 62f)
+            plan.forEach { s ->
+                val m = Memo(s.text, dp(s.x), dp(s.y), textSize = s.size).apply {
+                    textColor = Color.parseColor(s.color)
+                }
                 memos.add(m)
                 attachMemoView(m)
             }
@@ -554,6 +567,11 @@ class OverlayService : Service() {
 
     /** 가상 폰 검사(TEST_SEED)가 심은 오른쪽 끝 표본 — TEST_LANG 이 글만 바꿔 가며 쓴다. */
     private var testSeedA: Memo? = null
+
+    /** 📸 홍보물용 표본 메모 한 장의 설계 (TEST_SHOT 이 쓴다). */
+    private data class Shot(
+        val text: String, val x: Int, val y: Int, val size: Float, val color: String
+    )
 
     /**
      * 모드 원의 크기 — **보이는 것과 눌리는 것을 따로 둔다.**
