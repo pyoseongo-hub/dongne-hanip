@@ -22,7 +22,7 @@
 #    메모 자리·색·크기)만 고치면 워크플로가 안 돈다. 2026-08-13 에 메모 배치를
 #    고쳐 놓고 안 찍혀서 한참 기다렸다.
 #    (앱 소스 전체를 트리거에 넣지는 않는다 — 푸시마다 10분짜리 촬영이 돌아 버린다)
-SHOOT=3
+SHOOT=4
 
 set -u
 
@@ -157,6 +157,27 @@ wait_yellow "$OUT/3-home-edit.png" 1500   # 그대로 찍는다 (편집이 기�
 svc TEST_TOGGLE
 sleep 3
 
+say "④-2 설정 화면 — 글꼴 고르기 · 알람 (설명 5·6번을 보여 줄 화면)"
+# 사용자가 정리해 준 설명에 "알람으로 특정 시간에 소리와 점멸", "다양한 폰트로 꾸밈"이
+# 있는데 **그걸 보여 줄 화면이 없었다.** 편집 창을 열어 쓸어올려 가며 찍는다.
+home; sleep 2
+svc TEST_SHOT --es shot edit
+sleep 6
+adb exec-out screencap -p > "$OUT/4-panel-font.png"
+echo "  찍음: 4-panel-font.png"
+# 알람 자리까지 쓸어올린다 (창이 길어 두 번)
+adb shell input swipe 540 1750 540 700 350; sleep 2
+adb shell input swipe 540 1750 540 800 350; sleep 3
+adb exec-out screencap -p > "$OUT/5-panel-alarm.png"
+echo "  찍음: 5-panel-alarm.png"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+home; sleep 2
+# 영상은 홈 표본으로 다시 돌려놓고 찍는다
+svc TEST_SHOT --es shot home
+sleep 3
+svc TEST_TOGGLE
+sleep 5
+
 say "⑤ 시연 영상 녹화 (대본: store_assets/영상-대본.md)"
 # screenrecord 는 가상 폰에서 실패하는 일이 있다 — 실패해도 스크린샷은 이미 있으니
 # 여기서 죽이지 않는다.
@@ -218,7 +239,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.png"))):
     name = os.path.basename(f)
     print(f"  {name}: 그려진 비율 {pct}% · 노란 글씨 {yellow}")
     if pct < 50:    bad.append(f"{name}(새까맣다)")
-    elif yellow < 60: bad.append(f"{name}(메모가 없다)")
+    elif yellow < 60 and "panel" not in name: bad.append(f"{name}(메모가 없다)")
 if bad:
     print("  ❌ 스토어에 못 쓸 그림:", ", ".join(bad))
     sys.exit(1)

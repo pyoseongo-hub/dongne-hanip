@@ -519,19 +519,28 @@ class OverlayService : Service() {
                 "one", "lock" -> listOf(
                     Shot("가스불 껐나?", 40, 200, 66f, "#FFEB3B")
                 )
+                // 설정 화면을 찍을 때는 메모 하나면 된다 (창이 화면을 거의 덮는다)
+                "edit" -> listOf(Shot("퇴근 후 분유 사기", 40, 150, 56f, "#FFEB3B"))
                 // 홈 화면은 **둘**. 큰 것 하나 + 작은 것 하나가 가장 자연스럽다
                 else -> listOf(
                     Shot("가스불 껐나?", 40, 150, 66f, "#FFEB3B"),
                     Shot("약국 들르기", 150, 268, 44f, "#69F0AE")
                 )
             }
+            var first: Memo? = null
             plan.forEach { s ->
                 val m = Memo(s.text, dp(s.x), dp(s.y), textSize = s.size).apply {
                     textColor = Color.parseColor(s.color)
                 }
                 memos.add(m)
                 attachMemoView(m)
+                if (first == null) first = m
             }
+            // 📝 설정 화면도 찍는다 (2026-08-13 사용자가 정리해 준 설명 5·6번 —
+            //    "알람 기능으로 특정 시간에 소리와 화면에 보이게, 점멸로 눈에 띄게",
+            //    "다양한 폰트로 꾸밈 가능"). 그 둘은 **보여 줄 화면이 있어야** 전달된다.
+            //    편집 창을 열어 두면 찍는 쪽이 쓸어올려 가며 글꼴·알람 자리를 찍는다.
+            if (shot == "edit") first?.let { editMemo(it) }
             saveMemos()
             refreshVisibility()
             // 🎯 **끝나면 반드시 편집 모드로 둔다.** 찍는 쪽이 "한 번 누르면 통과"라고
