@@ -1090,7 +1090,10 @@ class OverlayService : Service() {
              * 누르는 순간 통과로 돌아간다. 터치를 받는 창은 0.8 규칙과 무관해
              * 1.0 으로 또렷하게 띄운다 — 그리고 **합칠 수도 없다** (터치를 받아야 하니).
              */
-            if (m.awaitingConfirm()) {
+            // ⚠️ 예고 깜박임(뜨기 전 미리 보기) 중에는 확인을 받지 않는다 —
+            //    45분 알람인데 35분(예고)에 눌러 '확인함'이 찍히는 모순이 있었다
+            //    (2026-08-13 사용자 발견). 확인은 알람이 울린 뒤부터다.
+            if (!m.waitingForAlarm() && m.awaitingConfirm()) {
                 tv.maxWidth = (layerW - ex).coerceAtLeast(dp(48))
                 tv.setOnClickListener { confirmMemo(m) }
                 val p = WindowManager.LayoutParams(
@@ -2068,7 +2071,14 @@ class OverlayService : Service() {
                 setOnClickListener {
                     m.alarmMode = mode
                     // 시간을 새로 정했으면 '이미 떴음' 표시를 지운다. 안 그러면 다시 안 뜬다.
-                    if (mode == Memo.ALARM_SHOW) m.alarmShown = false
+                    if (mode == Memo.ALARM_SHOW) {
+                        m.alarmShown = false
+                        // 옛 확인 기록도 새로 — 45분 알람에 '35분 확인함'이 남아 있으면
+                        // 모순이다 (2026-08-13 사용자 발견). 새 알람 = 새 확인 차례.
+                        if (m.confirmMode != Memo.CONFIRM_OFF) {
+                            m.confirmedAt = 0L; m.driftStep = 0
+                        }
+                    }
                     paintAlarm()
                     refreshMemoView(m)
                 }
@@ -2088,6 +2098,10 @@ class OverlayService : Service() {
                 { _, h, min ->
                     m.alarmHour = h; m.alarmMinute = min
                     m.alarmShown = false          // 시각이 바뀌었으니 다시 기다린다
+                    // 시각을 바꿨으면 옛 확인 기록도 새로 시작한다 (위 알람 칩과 같은 이유)
+                    if (m.confirmMode != Memo.CONFIRM_OFF) {
+                        m.confirmedAt = 0L; m.driftStep = 0
+                    }
                     timeBtn.text = timeText()
                 },
                 m.alarmHour, m.alarmMinute, false
@@ -2120,6 +2134,10 @@ class OverlayService : Service() {
             m.alarmTomorrow = !m.alarmTomorrow
             m.alarmTomorrowAt = System.currentTimeMillis()
             m.alarmShown = false          // 날이 바뀌었으니 다시 기다린다
+            // 날을 바꿨으면 옛 확인 기록도 새로 시작한다 (위 알람 칩과 같은 이유)
+            if (m.confirmMode != Memo.CONFIRM_OFF) {
+                m.confirmedAt = 0L; m.driftStep = 0
+            }
             paintDay()
         }
         card.addView(alarmDetail)
