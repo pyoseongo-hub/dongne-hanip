@@ -14,6 +14,35 @@ PKG=com.pyoseongo.memozzang
 OUT=${1:-emulator-out}
 mkdir -p "$OUT"
 
+# 📸 노란 표본이 **실제로 화면에 나올 때까지** 기다렸다가 찍는다.
+#    고정 대기(3초→7초)는 15차·17차 두 번 졌다 — 에뮬레이터 속도가 실행마다 다르다.
+#    $1=저장 파일, $2=최소 표본 수(4칸 건너 셈). 못 채워도 마지막 캡처로 진행한다.
+wait_yellow() {
+    N=0
+    for i in $(seq 1 15); do
+        adb exec-out screencap -p > "$1"
+        N=$(python3 - "$1" <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+w, h = im.size; px = im.load(); n = 0
+for y in range(0, h, 4):
+    for x in range(0, w, 4):
+        r, g, b = px[x, y]
+        if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50: n += 1
+print(n)
+PY
+)
+        if [ "$N" -ge "$2" ]; then
+            echo "   노란 표본 $N (${i}번째 시도)"
+            return 0
+        fi
+        sleep 2
+    done
+    echo "   ⚠️ 기다려도 표본 $N 뿐 — 마지막 캡처로 진행 (판정은 픽셀 검사가 한다)"
+    return 0
+}
+
 echo "⓪ 준비 — adb 루트·화면 깨우기"
 # OverlayService 는 exported=false 다 (다른 앱이 못 부르게 일부러 잠갔다).
 # adb 가 대신 부르려면 루트가 필요하다 — 에뮬레이터(userdebug)라서 가능하다.
@@ -71,9 +100,8 @@ sleep 3   # 표면이 생긴 뒤 한 박자 — 글자까지 그려질 시간
 echo "③-2 표본 메모 심기 — 사용자 폰의 '통과에서만 줄바뀜' 그림(2026-08-12 밤) 재현"
 # 오른쪽 끝에 붙는 "새 메모" + 이모지 메모. 편집·통과에서 자리가 같아야 정상이다.
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_SEED
-# ⏳ 3초로는 표본이 그려지기 전을 찍었다 (15차: 편집 +114 오탐) — 넉넉히 기다린다
-sleep 7
-adb exec-out screencap -p > "$OUT/1-edit.png"
+# 표본(노랑 대량)이 실제로 그려질 때까지 — 빈 화면도 런처 노랑이 ~500이라 문턱은 1500
+wait_yellow "$OUT/1-edit.png" 1500
 # 어느 창이 실제로 붙었는지 + 권한·서비스·앱 로그 근거를 남긴다 (5차 '창이 하나도
 # 없는데 서비스는 살아 있는' 모순을 가리기 위한 진단)
 {
@@ -92,14 +120,14 @@ adb shell dumpsys SurfaceFlinger > "$OUT/표면-편집.txt" 2>&1 || true
 
 echo "④ 통과(초록) 모드로 전환"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
-sleep 6
-adb exec-out screencap -p > "$OUT/2-pass.png"
+sleep 2
+wait_yellow "$OUT/2-pass.png" 1500
 adb shell dumpsys window windows > "$OUT/창덤프-통과.txt" 2>&1 || true
 
 echo "⑤ 다시 편집으로 (왕복해도 사는지)"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
-sleep 6
-adb exec-out screencap -p > "$OUT/3-edit-again.png"
+sleep 2
+wait_yellow "$OUT/3-edit-again.png" 1500
 
 echo "⑤-2 외국어 표본 — 오른쪽 끝 메모의 줄바뀜이 언어마다 두 모드에서 같은가"
 # 아랍어(오른쪽→왼쪽)·태국어(조합 문자)·러시아어·독일어·일본어. 문장은 앱 안에 있다.
