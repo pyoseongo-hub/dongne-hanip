@@ -406,6 +406,13 @@ object Lang {
             HI to "परीक्षण सूचना भेजने के लिए दबाएं",
             AR to "اضغط لإرسال إشعار تجريبي"
         ),
+        // 💳 제목 뒤에 붙는 작은 꼬리표. 자물쇠 대신 글자로 — 벽이 아니라 정보다.
+        "premium_tag" to mapOf(
+            KO to "프리미엄", EN to "Premium", JA to "プレミアム", ZH to "高级",
+            ES to "Premium", FR to "Premium", DE to "Premium", RU to "Премиум",
+            PT to "Premium", VI to "Premium", TH to "พรีเมียม", ID to "Premium",
+            HI to "प्रीमियम", AR to "مميز"
+        ),
         // 🔤 글꼴 갈래 이름 (2026-08-13 폰트 업그레이드). 26개를 한 줄에 늘어놓으면
         //    아무도 끝까지 안 민다 — 갈래로 묶어야 고를 수 있다.
         "font_group_plain" to mapOf(

@@ -227,6 +227,20 @@ class OverlayService : Service() {
     /** 글꼴이 뒤늦게 도착했을 때 고르는 화면의 흐림을 걷어 주는 자리 (편집 창이 채운다). */
     private var fontRepaint: (() -> Unit)? = null
 
+    /**
+     * 💳 제목 뒤에 붙이는 작은 **프리미엄** 꼬리표.
+     *
+     * 사용자 지시(2026-08-13): *"유료가 어떤 건지 확실히 선을 그어서 보여 주고,
+     * 나중에 필요시 결제."* — 두 달 체험 중에도 **어디까지가 프리미엄인지 보여 준다.**
+     * 두 달 뒤에 처음 알면 배신감이지만, 첫날부터 알고 있으면 그냥 정보다.
+     *
+     * ⚠️ **이미 산 사람에게는 안 보인다.** 산 뒤에도 '프리미엄'이라고 계속 적혀 있으면
+     * 자기가 못 쓰는 줄 안다.
+     * ⚠️ 자물쇠 그림은 쓰지 않는다 — 벽을 그리는 그림이다 (Plus 의 파는 방식 규칙).
+     */
+    private fun plusTag(): String =
+        if (Plus.bought(this)) "" else "  · " + Lang.s(this, "premium_tag")
+
     private fun resolveTypeface(key: String): Typeface =
         Fonts.get(this, key) {
             // 글꼴이 뒤늦게 도착했다. 지금 화면에 있는 것들을 그 글꼴로 다시 그린다.
@@ -1527,7 +1541,11 @@ class OverlayService : Service() {
 
         // ---- 폰트 선택 줄 ----
         val fontLabel = TextView(this).apply {
-            text = Lang.s(this@OverlayService, "font")
+            // 💳 **프리미엄이라고 미리 적어 둔다** (2026-08-13 사용자: "유료가 어떤 건지
+            //    확실히 선을 그어서 보여 주고"). 두 달 뒤에 처음 알면 그게 배신감이지만,
+            //    첫날부터 알고 있으면 그냥 정보다.
+            //    ⚠️ 자물쇠는 안 쓴다 — 자물쇠는 벽을 그리는 그림이다 (Plus 의 파는 방식 규칙).
+            text = Lang.s(this@OverlayService, "font") + plusTag()
             textSize = 16f
             setPadding(0, dp(14), 0, dp(4))
         }
@@ -1920,8 +1938,11 @@ class OverlayService : Service() {
             setPadding(dp(15), dp(9), dp(15), dp(9))
         }
         fun paintBlink() {
+            // 점멸도 프리미엄이다 (2026-08-13). 칩은 좁아서 꼬리표를 앞이 아니라
+            // 켬/끔 뒤에 붙인다 — 줄이 길어지면 잘려서 오히려 안 읽힌다.
             blinkChip.text = Lang.s(this@OverlayService, "confirm_blink") +
-                "  " + Lang.s(this@OverlayService, if (m.confirmBlink) "on" else "off")
+                "  " + Lang.s(this@OverlayService, if (m.confirmBlink) "on" else "off") +
+                plusTag()
             blinkChip.background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
                 setColor(Color.parseColor(if (m.confirmBlink) "#FFCB4D" else "#2A2E36"))
@@ -1987,7 +2008,9 @@ class OverlayService : Service() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(16), 0, dp(2))
             addView(TextView(this@OverlayService).apply {
-                text = Lang.s(this@OverlayService, "alarm")
+                // 알람은 통째로 프리미엄이다 (진동 포함 — 진동만 열어 두면 그걸로
+                // 알람을 대신 쓸 수 있어 선이 무너진다. 2026-08-13 사용자 판단)
+                text = Lang.s(this@OverlayService, "alarm") + plusTag()
                 textSize = 16f
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(alarmSw)
