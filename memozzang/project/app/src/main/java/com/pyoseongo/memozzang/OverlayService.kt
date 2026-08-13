@@ -520,7 +520,9 @@ class OverlayService : Service() {
                     Shot("가스불 껐나?", 36, 200, 52f, "#FFEB3B")
                 )
                 // 설정 화면을 찍을 때는 메모 하나면 된다 (창이 화면을 거의 덮는다)
-                "edit" -> listOf(Shot("퇴근 후 분유 사기", 40, 150, 56f, "#FFEB3B"))
+                // 편집 창을 찍을 때는 표본을 **아주 작게** 둔다 — 메모 층이 창 위에
+                // 그려져서(2026-08-13 확인) 큰 글씨면 설정 화면을 통째로 덮는다.
+                "edit", "alarm" -> listOf(Shot("퇴근 후 분유 사기", 24, 640, 13f, "#FFEB3B"))
                 // 홈 화면은 **둘**. 큰 것 하나 + 작은 것 하나가 가장 자연스럽다.
                 //
                 // ⚠️ **크기는 한 줄에 들어가는 선까지만.** 66sp 로 찍었더니
@@ -545,7 +547,10 @@ class OverlayService : Service() {
             //    "알람 기능으로 특정 시간에 소리와 화면에 보이게, 점멸로 눈에 띄게",
             //    "다양한 폰트로 꾸밈 가능"). 그 둘은 **보여 줄 화면이 있어야** 전달된다.
             //    편집 창을 열어 두면 찍는 쪽이 쓸어올려 가며 글꼴·알람 자리를 찍는다.
-            if (shot == "edit") first?.let { editMemo(it) }
+            if (shot == "edit" || shot == "alarm") {
+                shotScrollToAlarm = (shot == "alarm")
+                first?.let { editMemo(it) }
+            }
             saveMemos()
             refreshVisibility()
             // 🎯 **끝나면 반드시 편집 모드로 둔다.** 찍는 쪽이 "한 번 누르면 통과"라고
@@ -581,6 +586,12 @@ class OverlayService : Service() {
 
     /** 가상 폰 검사(TEST_SEED)가 심은 오른쪽 끝 표본 — TEST_LANG 이 글만 바꿔 가며 쓴다. */
     private var testSeedA: Memo? = null
+
+    /** 📸 편집 창의 '알람' 제목 — 촬영이 그 자리로 굴려 갈 때 쓴다. */
+    private var shotAlarmAnchor: View? = null
+
+    /** 📸 다음에 편집 창을 열면 알람 자리로 굴려 놓으라는 표시. */
+    private var shotScrollToAlarm = false
 
     /** 📸 홍보물용 표본 메모 한 장의 설계 (TEST_SHOT 이 쓴다). */
     private data class Shot(
@@ -2044,6 +2055,10 @@ class OverlayService : Service() {
                 // 알람을 대신 쓸 수 있어 선이 무너진다. 2026-08-13 사용자 판단)
                 text = Lang.s(this@OverlayService, "alarm") + plusTag()
                 textSize = 16f
+                // 📸 홍보물 촬영이 이 자리로 굴려 간다 — 편집 모드에서는 메모 층이
+                //    터치를 받아 **쓸어올리기가 창에 안 닿는다**(2026-08-13에 확인).
+                //    손으로 굴리는 대신 자리를 알려 주는 편이 확실하다.
+                shotAlarmAnchor = this
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(alarmSw)
         }, LinearLayout.LayoutParams(
@@ -2542,6 +2557,16 @@ class OverlayService : Service() {
         dialogRef = dialog
         dialog.window?.setType(overlayType())
         dialog.show()
+        // 📸 촬영이 "알람 자리를 찍겠다"고 했으면 거기로 굴려 놓는다
+        if (shotScrollToAlarm) {
+            shotScrollToAlarm = false
+            scroll.post {
+                shotAlarmAnchor?.let { a ->
+                    // 제목이 화면 위쪽에 오게 — 위에 조금 여유를 둔다
+                    scroll.scrollTo(0, (a.top - dp(40)).coerceAtLeast(0))
+                }
+            }
+        }
         // 📐 화면 가득 채운다 (2026-08-10 사용자: "왜 화면이 꽉 차 보이지 않지.
         //    배경 그림이 보이고 전체적으로 작아서 답답").
         //    대화상자의 기본 폭은 좁게 잡혀 양옆이 뜬다 — 설정 '페이지'처럼 꽉 채워야

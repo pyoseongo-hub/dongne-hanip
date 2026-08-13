@@ -22,7 +22,7 @@
 #    메모 자리·색·크기)만 고치면 워크플로가 안 돈다. 2026-08-13 에 메모 배치를
 #    고쳐 놓고 안 찍혀서 한참 기다렸다.
 #    (앱 소스 전체를 트리거에 넣지는 않는다 — 푸시마다 10분짜리 촬영이 돌아 버린다)
-SHOOT=5
+SHOOT=6
 
 set -u
 
@@ -81,6 +81,24 @@ wait_yellow() {
     echo "  ⚠️ $(basename "$1") 안정 못 함(마지막 $N) — 마지막 캡처로 둔다. 눈으로 볼 것"
     return 0
 }
+
+say "①-0 가상 폰을 한국어로 — 스토어에 올릴 그림이다"
+# 🇰🇷 4차 촬영에서 편집 창이 "Edit Memo · Modes · Font" 로 나왔다. 한국 스토어에
+#    올릴 그림인데 영어면 못 쓴다. 폰 언어를 바꾸면 런처 날짜·전화 앱까지 같이 한국어가 된다.
+#    ⚠️ 틀(framework)을 다시 올려야 먹는다 — 40초쯤 걸리고, 그 뒤 부팅 완료를 기다린다.
+adb shell "setprop persist.sys.locale ko-KR; setprop ctl.restart zygote" >/dev/null 2>&1 || true
+sleep 25
+for i in $(seq 1 30); do
+    [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
+    sleep 3
+done
+adb wait-for-device
+sleep 8
+echo "   폰 언어: $(adb shell getprop persist.sys.locale | tr -d '\r')"
+# 틀을 다시 올렸으니 앱도 다시 띄운다 (서비스가 같이 내려갔다)
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow >/dev/null 2>&1 || true
+adb shell am start-foreground-service -n "$SVC" >/dev/null 2>&1 || true
+sleep 6
 
 say "① 준비 — 상태바를 깔끔하게 고정"
 awake
@@ -165,9 +183,13 @@ svc TEST_SHOT --es shot edit
 sleep 6
 adb exec-out screencap -p > "$OUT/4-panel-font.png"
 echo "  찍음: 4-panel-font.png"
-# 알람 자리까지 쓸어올린다 (창이 길어 두 번)
-adb shell input swipe 540 1750 540 700 350; sleep 2
-adb shell input swipe 540 1750 540 800 350; sleep 3
+# 🩹 알람 자리는 **쓸어올려서 못 간다** — 편집 모드에서 메모 층이 터치를 받아
+#    창까지 안 닿는다 (4차 촬영에서 두 장이 똑같이 나와 알았다).
+#    그래서 앱에게 "알람 자리로 굴려 달라"고 시킨다 (TEST_SHOT --es shot alarm).
+adb shell input keyevent KEYCODE_BACK; sleep 2
+home; sleep 2
+svc TEST_SHOT --es shot alarm
+sleep 7
 adb exec-out screencap -p > "$OUT/5-panel-alarm.png"
 echo "  찍음: 5-panel-alarm.png"
 adb shell input keyevent KEYCODE_BACK; sleep 2
