@@ -464,8 +464,10 @@ class OverlayService : Service() {
             clearPassViews()
             val shot = intent.getStringExtra("shot") ?: "home"
             val plan = when (shot) {
-                // 잠금화면·알림 장면은 메모 하나만 크게 — 알림 줄에 그대로 실린다
-                "lock" -> listOf(Triple("가스불 껐나?", 40, 200))
+                // 메모 하나만 크게. **다른 앱 위 장면은 반드시 이쪽이다** —
+                // 셋을 깔면 키패드·목록을 뒤덮어 지저분하고, 무엇을 보여 주는지 흐려진다
+                // (2026-08-13 전화 키패드 위에 셋을 깔아 보고 알았다).
+                "one", "lock" -> listOf(Triple("가스불 껐나?", 40, 200))
                 // 사용자가 고른 문구 (2026-08-13). 셋이 한 사람의 하루로 읽힌다 —
                 // 나가기 전 / 퇴근 후 / 오는 길. 광고 문구가 아니라 진짜 메모처럼 보인다.
                 else -> listOf(

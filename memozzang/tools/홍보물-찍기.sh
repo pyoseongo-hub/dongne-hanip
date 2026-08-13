@@ -121,12 +121,16 @@ for T in DIAL MESSAGING BROWSER; do
                        -c android.intent.category.APP_BROWSER >/dev/null 2>&1 ;;
     esac
     sleep 5
-    # 앱을 띄운 **뒤에** 심는다 — 그 사이 앱이 잘려 나갔어도 여기서 되살아난다
-    svc TEST_SHOT --es shot home   # 끝나면 반드시 편집 모드다 (서비스가 못 박아 준다)
+    # 앱을 띄운 **뒤에** 심는다 — 그 사이 앱이 잘려 나갔어도 여기서 되살아난다.
+    # 이 장면은 메모 **하나**다 (셋을 깔면 키패드를 뒤덮어 지저분하다).
+    svc TEST_SHOT --es shot one    # 끝나면 반드시 편집 모드다 (서비스가 못 박아 준다)
     sleep 3
     svc TEST_TOGGLE                # 그러므로 한 번 누르면 언제나 통과 모드
-    wait_yellow "$OUT/2-over-app.png" 1500
-    if [ "$(count_yellow "$OUT/2-over-app.png")" -ge 1500 ]; then
+    # ⏳ 모드를 바꾸면 안내 문구(토스트)가 몇 초 뜬다. 그게 찍히면 스토어에 못 쓴다 —
+    #    가상 폰은 영어라 "Pass mode: apps are touchable" 이 그대로 박혔다. 지나갈 때까지 기다린다.
+    sleep 5
+    wait_yellow "$OUT/2-over-app.png" 600      # 메모 하나라 문턱도 낮춘다
+    if [ "$(count_yellow "$OUT/2-over-app.png")" -ge 600 ]; then
         echo "   ✅ $DESC 위에서 메모가 보인다 — 이 장면을 쓴다"
         OVER_OK=1
         break
@@ -139,7 +143,8 @@ done
 say "④ 편집(노랑) 모드 — 사용자가 직접 만지는 화면"
 home; sleep 3
 svc TEST_SHOT --es shot home     # 편집 모드로 못 박고
-sleep 3
+# 모드가 바뀌면 안내 문구(토스트)가 뜬다 — 지나갈 때까지 기다렸다 찍는다 (③과 같은 이유)
+sleep 6
 wait_yellow "$OUT/3-home-edit.png" 1500   # 그대로 찍는다 (편집이 기본 모드다)
 # 영상은 통과 모드에서 시작한다
 svc TEST_TOGGLE
