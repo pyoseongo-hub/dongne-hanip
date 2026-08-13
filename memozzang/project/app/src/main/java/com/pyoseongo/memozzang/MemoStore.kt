@@ -118,7 +118,12 @@ data class Memo(
      * 소리를 못 듣는 사람에게는 진동이 알람이다. 큰글씨와 같은 이유로 **영원히 무료**다 —
      * 장애를 보조하는 기능에 돈을 받으면 안 된다.
      */
-    var alarmVibrate: Boolean = false
+    var alarmVibrate: Boolean = false,
+    /**
+     * 🔔 '그 시각에 나타나기' 알람이 나타나며 **소리도 같이** 낼지 (2026-08-13 사용자:
+     * "알람이면 소리도 같이 받을 수 있어야지, 따로따로네. 선택할 수 있게").
+     */
+    var alarmShowSound: Boolean = false
 ) {
     var view: TextView? = null
 
@@ -273,7 +278,8 @@ object MemoStore {
                         o.optBoolean("alarmTomorrow", false),
                         o.optLong("alarmTomorrowAt", 0L),
                         o.optString("soundUri", ""),
-                        o.optBoolean("alarmVibrate", false)
+                        o.optBoolean("alarmVibrate", false),
+                        o.optBoolean("alarmShowSound", false)
                     )
                 )
             }
@@ -304,6 +310,7 @@ object MemoStore {
                     put("alarmTomorrowAt", it.alarmTomorrowAt)
                     put("soundUri", it.soundUri)
                     put("alarmVibrate", it.alarmVibrate)
+                    put("alarmShowSound", it.alarmShowSound)
                 }
                 if (it.confirmMode != Memo.CONFIRM_OFF) {
                     put("confirmMode", it.confirmMode)

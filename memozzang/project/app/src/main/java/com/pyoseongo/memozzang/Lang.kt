@@ -1049,6 +1049,13 @@ object Lang {
             HI to "डिफ़ॉल्ट ध्वनि", AR to "النغمة الافتراضية"
         ),
         // 📳 청각 장애용 센 진동 (2026-08-11 사용자: "진동모드 청각 장애용")
+        // '그 시각에 나타나기' 알람에 소리를 얹는 선택 (2026-08-13 사용자 요청)
+        "show_sound" to mapOf(
+            KO to "소리도 울리기", EN to "Also ring", JA to "音も鳴らす", ZH to "同时响铃",
+            ES to "También sonar", FR to "Sonner aussi", DE to "Auch klingeln", RU to "И со звуком",
+            PT to "Também tocar", VI to "Kèm chuông", TH to "มีเสียงด้วย", ID to "Juga berbunyi",
+            HI to "आवाज़ भी", AR to "مع صوت"
+        ),
         "vibrate" to mapOf(
             KO to "진동", EN to "Vibrate", JA to "振動", ZH to "振动",
             ES to "Vibración", FR to "Vibration", DE to "Vibration", RU to "Вибрация",

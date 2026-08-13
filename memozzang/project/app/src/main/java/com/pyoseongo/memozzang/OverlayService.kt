@@ -1955,6 +1955,24 @@ class OverlayService : Service() {
             if (m.alarmVibrate) alarmBuzz()   // 켜는 순간 맛보기 — 어떤 느낌인지 바로 안다
         }
 
+        // 🔔 '나타나기'에도 소리를 얹는 선택 (2026-08-13 사용자: "알람이면 소리도 같이
+        //    받을 수 있어야지, 따로따로네. 선택할 수 있게"). 켜면 소리·진동 단추가 나타난다.
+        val showSoundChip = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+        }
+        fun paintShowSound() {
+            showSoundChip.text = "🔔 " + Lang.s(this@OverlayService, "show_sound") +
+                "  " + Lang.s(this@OverlayService, if (m.alarmShowSound) "on" else "off")
+            showSoundChip.setTextColor(
+                Color.parseColor(if (m.alarmShowSound) "#111111" else "#CCCCCC")
+            )
+            showSoundChip.background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor(if (m.alarmShowSound) "#FFD54F" else "#2A2E36"))
+            }
+        }
+
         // ⏰ 알람 예고 깜박임 줄 — 울리기 전에 미리 깜박여 알린다 (사용자 2026-08-10)
         val blinkBeforeLabel = TextView(this).apply {
             text = Lang.s(this@OverlayService, "blink_before")
@@ -2020,13 +2038,17 @@ class OverlayService : Service() {
             // '그때 띄우기'는 성격상 한 번뿐이다. 반복을 물으면 헷갈리기만 한다.
             repeatBtn.visibility =
                 if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
-            // 알림음·진동도 소리 알람에만 뜻이 있다
-            soundBtn.visibility =
-                if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
-            vibBtn.visibility =
-                if (m.alarmMode == Memo.ALARM_SOUND) View.VISIBLE else View.GONE
+            // 알림음·진동은 '소리 알람'이거나 '나타나기 + 소리도 울리기'일 때 뜻이 있다
+            val rings = m.alarmMode == Memo.ALARM_SOUND ||
+                    (m.alarmMode == Memo.ALARM_SHOW && m.alarmShowSound)
+            soundBtn.visibility = if (rings) View.VISIBLE else View.GONE
+            vibBtn.visibility = if (rings) View.VISIBLE else View.GONE
+            // '소리도 울리기' 선택은 나타나기 모드에만 (소리 알람은 이미 소리가 전부다)
+            showSoundChip.visibility =
+                if (m.alarmMode == Memo.ALARM_SHOW) View.VISIBLE else View.GONE
             paintSound()
             paintVib()
+            paintShowSound()
             // 오늘/내일은 '한 번' 울리는 알람에만 뜻이 있다 — 매일 울리는 것엔 숨긴다
             dayBtn.visibility = when {
                 m.alarmMode == Memo.ALARM_SHOW -> View.VISIBLE
@@ -2101,9 +2123,17 @@ class OverlayService : Service() {
             paintDay()
         }
         card.addView(alarmDetail)
+        showSoundChip.setOnClickListener {
+            m.alarmShowSound = !m.alarmShowSound
+            paintAlarm()   // 켜면 소리·진동 단추가 나타난다
+        }
         // 🔔 소리 + 📳 진동을 한 줄에 — 같은 '울리는 방법' 카테고리다
         val soundRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            addView(showSoundChip, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(10) })
             addView(soundBtn, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -2598,9 +2628,11 @@ class OverlayService : Service() {
         m.alarmTomorrow = false
         when (m.alarmMode) {
             Memo.ALARM_SHOW -> {
-                // 숨어 있던 메모가 나타난다. 이게 알림 자체다 — 소리는 내지 않는다.
+                // 숨어 있던 메모가 나타난다. 기본은 조용히 —
+                // '소리도 울리기'를 켠 메모만 소리·진동까지 함께 낸다 (2026-08-13 사용자).
                 m.alarmShown = true
                 refreshMemoView(m)
+                if (m.alarmShowSound) ringAlarm(m)
             }
             Memo.ALARM_SOUND -> {
                 ringAlarm(m)
