@@ -74,6 +74,11 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
 
+      # 찍은 그림이 새까맣지 않은지 스스로 검사한다 — 1차 실행에서 새까만 캡처를
+      # 그대로 반출했다. 그 검사가 PIL 을 쓴다.
+      - name: 픽셀 검사 도구(PIL) 준비
+        run: pip3 install --quiet pillow
+
       - name: 에뮬레이터 부팅 + 홍보물 찍기
         uses: reactivecircus/android-emulator-runner@v2
         with:

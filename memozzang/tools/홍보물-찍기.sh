@@ -12,7 +12,11 @@
 # ⚠️ 검사(에뮬레이터-검사.sh)와 갈라 둔다. 저쪽 표본(TEST_SEED)은 오른쪽 끝·이모지처럼
 #    **일부러 괴롭히는 값**이라 홍보물에 쓸 그림이 아니다. 여기는 TEST_SHOT 을 쓴다.
 #
-# 대본은 store_assets/영상-대본.md 그대로다.
+# 🩹 1차 실행(2026-08-13)에서 앞 두 장이 새까맣게 나왔다. 배운 것 둘:
+#    ① `service call notification 1` 을 넣었던 게 화근으로 보인다 — 알림 셰이드를
+#       닫으려던 것인데 시스템 서비스에 임의 번호로 들이받는 위험한 호출이다. 뺐다.
+#    ② **고정 대기(sleep)로는 진다.** 가상 폰 검사가 20차에 걸쳐 배운 그대로다 —
+#       노란 글씨가 실제로 그려질 때까지 세면서 기다린다(wait_yellow).
 set -u
 
 PKG=com.pyoseongo.memozzang
@@ -21,63 +25,92 @@ OUT=${1:-promo-out}
 mkdir -p "$OUT"
 
 say()  { echo "=== $* ==="; }
-shot() { adb exec-out screencap -p > "$OUT/$1"; echo "  찍음: $1"; }
 # ⚠️ 반드시 **검사 스크립트와 같은 형태**로 부른다 (-n 컴포넌트 -a 액션).
-#    am startservice 는 안드로이드 8+ 에서 배경 제한에 걸린다 —
+#    am startservice 는 안드로이드 8+ 배경 제한에 걸린다 —
 #    이 서비스는 포그라운드 서비스라 start-foreground-service 가 맞다.
 svc()  { local a="$1"; shift; adb shell am start-foreground-service -n "$SVC" \
              -a "com.pyoseongo.memozzang.$a" "$@" >/dev/null 2>&1; }
 home() { adb shell input keyevent KEYCODE_HOME; }
+# 찍기 전에 늘 화면을 깨운다 — 새까만 캡처의 절반은 잠든 화면 때문이다
+awake() {
+    adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+    adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+}
 
-say "① 준비 — 알림 걷어내고 홈으로"
-adb shell service call notification 1 >/dev/null 2>&1 || true
+# 📸 노란 글씨가 **실제로 그려질 때까지** 기다렸다 찍는다.
+#    가상 폰 검사의 wait_yellow 와 같은 방식이다 (그쪽 주석에 20차에 걸친 이유가 있다):
+#    ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없다).
+#    $1=저장 파일, $2=최소 노란 표본 수.
+wait_yellow() {
+    N=0; PREV=-99999
+    for i in $(seq 1 20); do
+        awake
+        adb exec-out screencap -p > "$1"
+        N=$(python3 - "$1" <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+w, h = im.size; px = im.load(); n = 0
+for y in range(0, h, 4):
+    for x in range(0, w, 4):
+        r, g, b = px[x, y]
+        if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50: n += 1
+print(n)
+PY
+)
+        DIFF=$((N - PREV)); [ "$DIFF" -lt 0 ] && DIFF=$((-DIFF))
+        TOL=$((N / 20 + 50))
+        if [ "$N" -ge "$2" ] && [ "$DIFF" -le "$TOL" ]; then
+            echo "  찍음: $(basename "$1") (노랑 $N, ${i}번째 시도)"
+            return 0
+        fi
+        PREV=$N
+        sleep 2
+    done
+    echo "  ⚠️ $(basename "$1") 안정 못 함(마지막 $N) — 마지막 캡처로 둔다. 눈으로 볼 것"
+    return 0
+}
+
+say "① 준비 — 상태바를 깔끔하게 고정"
+awake
+# 실제 폰으로 찍을 때도 하는 일(시각 고정·배터리 100·신호 가득)을 데모 모드가 대신한다.
+# ⚠️ 여기서 시스템 서비스에 임의 호출을 하지 않는다 — 1차 실행에서 화면을 잃었다.
 adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1
-# 상태바를 깔끔하게 고정한다 (시각 고정·배터리 100·신호 가득).
-# 실제 폰으로 찍을 때도 하는 일인데, 여기서는 데모 모드가 대신해 준다.
-adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1
-adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0930 >/dev/null 2>&1
-adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1
-adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 >/dev/null 2>&1
-adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1
-home; sleep 2
+for c in "command enter" \
+         "command clock -e hhmm 0930" \
+         "command battery -e level 100 -e plugged false" \
+         "command network -e wifi show -e level 4" \
+         "command notifications -e visible false"; do
+    adb shell am broadcast -a com.android.systemui.demo -e $c >/dev/null 2>&1
+done
+home; sleep 3
 
 say "② 홍보 문구 메모 심기 (TEST_SHOT home)"
 svc TEST_SHOT --es shot home
 sleep 3
 # 통과(초록) 모드로 — 스토어에 보여 줄 것은 '가리지 않는 상태'다
 svc TEST_TOGGLE
+# 빈 홈 화면에도 런처 노랑이 ~500 있다. 메모 셋이 뜨면 그보다 훨씬 크다.
+wait_yellow "$OUT/1-home-pass.png" 1500
+
+say "③ 다른 앱 위 — '화면이 바뀌어도 남아있는 메모'"
+# 설정 앱을 쓴다. 타사 로고가 없고 어느 폰에나 있다.
+adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1
 sleep 4
-shot 1-home-pass.png
+wait_yellow "$OUT/2-over-app.png" 1500
 
-say "③ 편집(노랑) 모드 — 사용자가 직접 만지는 화면"
+say "④ 편집(노랑) 모드 — 사용자가 직접 만지는 화면"
+home; sleep 3
 svc TEST_TOGGLE
-sleep 4
-shot 2-home-edit.png
-# 다시 통과로 되돌려 놓고 나머지를 찍는다
+wait_yellow "$OUT/3-home-edit.png" 1500
+# 영상은 통과 모드에서 시작한다
 svc TEST_TOGGLE
 sleep 3
 
-say "④ 잠금화면 — 알림 메모가 보이는 장면"
-svc TEST_SHOT --es shot lock
-sleep 3
-adb shell input keyevent KEYCODE_SLEEP
-sleep 2
-adb shell input keyevent KEYCODE_WAKEUP
-sleep 3
-shot 3-lock.png
-adb shell wm dismiss-keyguard || true   # 암호가 없으니 이걸로 열린다
-sleep 2
-home; sleep 2
-
-say "⑤ 다시 홈 표본으로 되돌리고 영상 준비"
-svc TEST_SHOT --es shot home
-sleep 3
-svc TEST_TOGGLE    # 통과 모드에서 시작한다
-sleep 3
-
-say "⑥ 시연 영상 녹화 (대본: 영상-대본.md)"
-# screenrecord 는 에뮬레이터에서 실패하는 일이 있다 — 실패해도 스크린샷은 이미 있으니
+say "⑤ 시연 영상 녹화 (대본: store_assets/영상-대본.md)"
+# screenrecord 는 가상 폰에서 실패하는 일이 있다 — 실패해도 스크린샷은 이미 있으니
 # 여기서 죽이지 않는다.
+awake
 adb shell screenrecord --time-limit 24 --size 720x1560 --bit-rate 6000000 \
     /sdcard/memozzang-demo.mp4 &
 REC=$!
@@ -104,8 +137,28 @@ wait $REC 2>/dev/null || true
 sleep 2
 adb pull /sdcard/memozzang-demo.mp4 "$OUT/demo.mp4" >/dev/null 2>&1 \
     && echo "  녹화됨: demo.mp4" \
-    || echo "  ⚠️ 녹화 실패 — 가상 폰이 screenrecord 를 못 하는 경우가 있다. 스크린샷은 위에 있다"
+    || echo "  ⚠️ 녹화 실패 — 가상 폰이 screenrecord 를 못 하는 경우가 있다"
 
-say "⑦ 마무리"
+say "⑥ 마무리 — 찍힌 것이 새까맣지 않은지 스스로 검사한다"
+# 1차 실행에서 새까만 캡처를 그대로 반출했다. 다시는 그러지 않는다.
+python3 - "$OUT" <<'PY'
+import sys, glob, os
+from PIL import Image
+bad = []
+for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.png"))):
+    im = Image.open(f).convert("RGB"); w, h = im.size; px = im.load()
+    tot = lit = 0
+    for y in range(0, h, 8):
+        for x in range(0, w, 8):
+            r, g, b = px[x, y]; tot += 1
+            if r + g + b > 30: lit += 1
+    pct = 100 * lit // tot
+    print(f"  {os.path.basename(f)}: 그려진 비율 {pct}%")
+    if pct < 50: bad.append(os.path.basename(f))
+if bad:
+    print("  ❌ 새까만 캡처가 있다:", ", ".join(bad))
+    sys.exit(1)
+print("  ✅ 세 장 모두 제대로 그려졌다")
+PY
 adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1
 ls -la "$OUT"
