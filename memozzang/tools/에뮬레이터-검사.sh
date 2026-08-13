@@ -18,8 +18,11 @@ mkdir -p "$OUT"
 #    고정 대기(3초→7초)는 15차·17차 두 번 졌다 — 에뮬레이터 속도가 실행마다 다르다.
 #    $1=저장 파일, $2=최소 표본 수(4칸 건너 셈). 못 채워도 마지막 캡처로 진행한다.
 wait_yellow() {
-    N=0
-    for i in $(seq 1 15); do
+    # 19차의 교훈: 문턱만으로는 진다 — 느린 에뮬레이터는 메모를 **한 장씩** 그려서,
+    # 첫 장만 나온 시점에도 문턱을 넘는다. 그래서 두 조건을 다 본다:
+    # ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없음, 안정).
+    N=0; PREV=-99999
+    for i in $(seq 1 20); do
         adb exec-out screencap -p > "$1"
         N=$(python3 - "$1" <<'PY'
 import sys
@@ -33,13 +36,16 @@ for y in range(0, h, 4):
 print(n)
 PY
 )
-        if [ "$N" -ge "$2" ]; then
-            echo "   노란 표본 $N (${i}번째 시도)"
+        DIFF=$((N - PREV)); [ "$DIFF" -lt 0 ] && DIFF=$((-DIFF))
+        TOL=$((N / 20 + 50))
+        if [ "$N" -ge "$2" ] && [ "$DIFF" -le "$TOL" ]; then
+            echo "   노란 표본 $N 안정 (${i}번째 시도)"
             return 0
         fi
+        PREV=$N
         sleep 2
     done
-    echo "   ⚠️ 기다려도 표본 $N 뿐 — 마지막 캡처로 진행 (판정은 픽셀 검사가 한다)"
+    echo "   ⚠️ 안정 못 함(마지막 $N) — 마지막 캡처로 진행 (판정은 픽셀 검사가 한다)"
     return 0
 }
 
