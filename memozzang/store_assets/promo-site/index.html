@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="절대 까먹을 수 없는 메모. 글자만 남기고 투명해서 아래 앱을 가리지 않고, 그 위를 눌러도 터치가 그대로 통과합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="메모짱 — 절대 까먹을 수 없는 메모">
+<meta property="og:description" content="화면 위에 글자만 남깁니다. 그 위를 눌러도 손가락은 아래 앱으로 그대로 통과합니다. 시험판을 같이 써 볼 분을 찾습니다.">
+<meta property="og:image" content="preview.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FFD54F'/><rect x='7' y='10' width='18' height='3' rx='1.5' fill='%2317150F'/><rect x='7' y='16' width='18' height='3' rx='1.5' fill='%2317150F'/><rect x='7' y='22' width='11' height='3' rx='1.5' fill='%2317150F'/></svg>">
+<style>html{background:#FFFDF7}@media(prefers-color-scheme:dark){html{background:#141310}}</style>
+<title>메모짱</title>
+<style>
+  /* ---------- 토큰: 밝은 화면이 기본, 어두운 화면은 값만 갈아 끼운다 ---------- */
+  :root {
+    --yellow:      #FFD54F;   /* 앱이 실제로 쓰는 노랑 그대로 */
+    --yellow-deep: #E9A400;
+    --yellow-soft: #FFF3CC;
+    --ink:         #17150F;   /* 따뜻한 먹빛 */
+    --bg:          #FFFDF7;
+    --surface:     #FFFFFF;
+    --muted:       #6E6653;   /* 노랑 쪽으로 기운 회색 */
+    --line:        #E8E2D2;
+    --shadow:      0 10px 30px rgba(60, 48, 12, .10);
+    --shadow-note: 0 12px 26px rgba(60, 48, 12, .16);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --yellow-soft: #2B2617;
+      --ink:         #F3EFE3;
+      --bg:          #141310;
+      --surface:     #1E1C17;
+      --muted:       #A49C88;
+      --line:        #302C23;
+      --shadow:      0 10px 30px rgba(0, 0, 0, .45);
+      --shadow-note: 0 12px 26px rgba(0, 0, 0, .55);
+    }
+  }
+  :root[data-theme="dark"] {
+    --yellow-soft: #2B2617;
+    --ink:         #F3EFE3;
+    --bg:          #141310;
+    --surface:     #1E1C17;
+    --muted:       #A49C88;
+    --line:        #302C23;
+    --shadow:      0 10px 30px rgba(0, 0, 0, .45);
+    --shadow-note: 0 12px 26px rgba(0, 0, 0, .55);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", Pretendard,
+                 "Noto Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+    font-size: 18px;          /* 눈이 침침한 분을 먼저 생각한 크기 */
+    line-height: 1.8;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 22px; }
+
+  /* ---------- 마커로 그은 듯한 강조 — 이 페이지의 목소리 ---------- */
+  .mark {
+    position: relative;
+    white-space: nowrap;
+    z-index: 0;
+  }
+  .mark::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -.14em; right: -.14em;
+    bottom: .04em; height: .52em;
+    background: var(--yellow);
+    transform: rotate(-1.1deg);
+    border-radius: .28em .5em .34em .44em;
+  }
+
+  /* ---------- 머리 ---------- */
+  header { padding: 56px 0 8px; }
+  .eyebrow {
+    display: inline-block;
+    font-size: .78rem; font-weight: 700;
+    letter-spacing: .14em;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    background: var(--surface);
+  }
+  h1 {
+    margin: 20px 0 0;
+    font-size: clamp(2.1rem, 8.5vw, 3.35rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.28;
+    text-wrap: balance;
+  }
+  .lede {
+    margin: 18px 0 0;
+    font-size: 1.15rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  /* ---------- 시연: 진짜로 통과한다 ---------- */
+  .demo { margin: 34px 0 0; }
+  .phone {
+    position: relative;
+    margin: 0 auto;
+    width: min(300px, 82vw);
+    aspect-ratio: 9 / 15;
+    border-radius: 30px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    padding: 12px;
+  }
+  .screen {
+    position: relative;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 80% at 20% 0%, rgba(255, 213, 79, .16), transparent 60%),
+      linear-gradient(170deg, #3A3730, #1B1915);
+    padding: 16px 14px;
+  }
+  .apps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px 10px;
+    margin-top: 34px;
+  }
+  .app {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    aspect-ratio: 1;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .13);
+    cursor: pointer;
+    transition: transform .18s ease, background .18s ease;
+  }
+  .app::after {
+    content: "";
+    display: block;
+    width: 42%; height: 42%;
+    margin: 29% auto;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .34);
+  }
+  .app:nth-child(3n)::after { border-radius: 50%; }
+  .app:nth-child(4n)::after { border-radius: 2px; height: 26%; margin: 37% auto; }
+  .app:hover { background: rgba(255, 255, 255, .2); }
+  .app:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+  .app.hit {
+    transform: scale(.82);
+    background: rgba(255, 213, 79, .55);
+  }
+
+  /* 🔑 메모 층은 터치를 안 받는다 — 앱이 하는 일과 똑같다 */
+  .memo-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    padding: 22px 18px;
+  }
+  .memo-text {
+    display: inline-block;
+    color: var(--yellow);
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.35;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 14px rgba(0, 0, 0, .4);
+  }
+  .memo-text.second {
+    display: block;
+    margin-top: 58%;
+    font-size: 1.2rem;
+  }
+  /* 아래쪽 독 — 진짜 홈 화면처럼 보이게, 그리고 누를 곳을 하나 더 준다 */
+  .dock {
+    position: absolute;
+    left: 14px; right: 14px; bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: rgba(255, 255, 255, .1);
+    border-radius: 18px;
+    padding: 10px;
+  }
+  .ripple {
+    position: absolute;
+    width: 14px; height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: rgba(255, 213, 79, .85);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @keyframes tap {
+    from { opacity: .9; transform: scale(.4); }
+    to   { opacity: 0;  transform: scale(6); }
+  }
+  .ripple.go { animation: tap .55s ease-out forwards; }
+
+  .demo-cap {
+    margin: 16px auto 0;
+    max-width: 30em;
+    text-align: center;
+    font-size: .98rem;
+    color: var(--muted);
+    min-height: 3.4em;
+  }
+  .demo-cap strong { color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ripple.go { animation: none; }
+    .app { transition: none; }
+  }
+
+  /* ---------- 본문 ---------- */
+  section { padding: 52px 0 0; }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 1.62rem;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  p { margin: 0 0 16px; text-wrap: pretty; }
+  .quiet { color: var(--muted); }
+  .small { font-size: .92rem; }
+
+  .rule {
+    height: 1px;
+    background: var(--line);
+    border: 0;
+    margin: 52px 0 0;
+  }
+
+  /* 목록 — 번호가 뜻을 갖는 곳에만 번호를 쓴다 */
+  .places { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; }
+  .places li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .places b { font-size: 1.02rem; }
+  .num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: #17150F;
+    font-weight: 800;
+    font-size: .95rem;
+    display: grid;
+    place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .places p { margin: 2px 0 0; color: var(--muted); font-size: .98rem; }
+
+  .who { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .who li {
+    padding-left: 26px;
+    position: relative;
+  }
+  .who li::before {
+    content: "";
+    position: absolute;
+    left: 2px; top: .72em;
+    width: 10px; height: 10px;
+    border-radius: 3px;
+    background: var(--yellow);
+    transform: rotate(-8deg);
+  }
+
+  /* 없는 것 셋 — 진짜 쪽지처럼 */
+  .nones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 24px 0 0;
+  }
+  .note {
+    background: var(--yellow);
+    color: #17150F;
+    border-radius: 4px 16px 6px 12px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow-note);
+    text-align: center;
+  }
+  .note:nth-child(1) { transform: rotate(-1.2deg); }
+  .note:nth-child(2) { transform: rotate(.7deg); }
+  .note:nth-child(3) { transform: rotate(-.5deg); }
+  .note b { display: block; font-size: 1.16rem; font-weight: 800; letter-spacing: -.02em; }
+  .note span { display: block; margin-top: 4px; font-size: .88rem; opacity: .72; }
+
+  /* ---------- 가입 ---------- */
+  .join {
+    margin: 26px 0 0;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    border-radius: 20px;
+    padding: 26px 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .steps { counter-reset: s; list-style: none; margin: 0 0 22px; padding: 0; display: grid; gap: 18px; }
+  .steps li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+  .steps li::before {
+    counter-increment: s;
+    content: counter(s);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 800; font-size: .9rem;
+    display: grid; place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .mailrow {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    margin-top: 8px;
+  }
+  .mail {
+    font-size: 1.12rem; font-weight: 700;
+    background: var(--yellow-soft);
+    border-radius: 8px;
+    padding: 6px 12px;
+    word-break: break-all;
+  }
+  .copy {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font: inherit;
+    font-size: .92rem;
+    cursor: pointer;
+  }
+  .copy:hover { border-color: var(--yellow-deep); }
+  .copy:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+  .btn {
+    display: block;
+    text-align: center;
+    background: var(--yellow);
+    color: #17150F;
+    font-size: 1.12rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    text-decoration: none;
+    padding: 17px 20px;
+    border-radius: 14px;
+    border: 2px solid var(--ink);
+    box-shadow: 0 4px 0 var(--ink);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+  .btn:focus-visible { outline: 3px solid var(--yellow-deep); outline-offset: 4px; }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: none;
+    border: 2px solid var(--line);
+    font-size: 1rem;
+    margin-top: 12px;
+  }
+  .btn.ghost:hover { transform: none; border-color: var(--ink); }
+
+  .caution {
+    margin: 16px 0 0;
+    font-size: .9rem;
+    color: var(--muted);
+    border-left: 3px solid var(--yellow);
+    padding-left: 14px;
+  }
+
+  /* ---------- 설치 뒤 ---------- */
+  .after { margin: 22px 0 0; padding: 0; list-style: none; counter-reset: a; display: grid; gap: 16px; }
+  .after li { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; }
+  .after li::before {
+    counter-increment: a;
+    content: counter(a);
+    width: 26px; height: 26px;
+    border-radius: 8px;
+    background: var(--yellow-soft);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    font-weight: 800; font-size: .86rem;
+    display: grid; place-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .dot {
+    display: inline-block;
+    width: .72em; height: .72em;
+    border-radius: 50%;
+    vertical-align: baseline;
+    margin: 0 1px;
+  }
+  .dot.y { background: var(--yellow); }
+  .dot.g { background: #35C759; }
+
+  footer {
+    margin: 60px 0 0;
+    padding: 28px 0 60px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .92rem;
+  }
+  footer a { color: var(--muted); }
+  footer p { margin: 0 0 8px; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="eyebrow">시험판을 같이 써 볼 분을 찾습니다</span>
+    <h1>절대 까먹을 수 없는<br><span class="mark">메모 짱</span> 👍</h1>
+    <p class="lede">화면 위에 글자만 남깁니다.<br>
+      그 위를 눌러도 손가락은 <b>아래 앱으로 그대로 통과</b>합니다.</p>
+  </header>
+
+  <div class="demo">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="apps" id="apps">
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+        </div>
+        <div class="dock" id="dock">
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+          <button class="app" aria-label="아래 앱 아이콘 (예시)"></button>
+        </div>
+        <div class="memo-layer" aria-hidden="true">
+          <span class="memo-text">가스불 껐나?</span>
+          <span class="memo-text second">약 먹기</span>
+        </div>
+        <span class="ripple" id="ripple"></span>
+      </div>
+    </div>
+    <p class="demo-cap" id="cap">노란 글씨 위를 눌러 보세요. 아래 아이콘이 눌립니다.</p>
+  </div>
+
+  <hr class="rule">
+
+  <section>
+    <h2>가리지 않으니, 치우지 않습니다</h2>
+    <p>메모 앱을 켜 두면 결국 아래 앱이 가려져서 쓸 수가 없습니다.
+      그래서 접어 두게 되고, <b>접어 둔 메모는 결국 잊어버립니다.</b></p>
+    <p>메모짱은 반대로 갑니다. 가릴 걱정이 없으니 접을 이유가 없고,
+      접지 않으니 잊지 않습니다. 치우지 않은 메모는 하루에도 수십 번 눈에 들어와,
+      애쓰지 않아도 저절로 각인됩니다.</p>
+    <p class="small quiet">지금 이 페이지의 노란 글씨에도 앱과 같은 성질을 줬습니다 —
+      눌러도 아래가 눌립니다. 앱에서는 이것이 폰 화면 전체에 걸쳐 일어납니다.</p>
+  </section>
+
+  <section>
+    <h2>메모가 보이는 곳, 세 군데</h2>
+    <ul class="places">
+      <li><span class="num">1</span>
+        <div><b>화면 위</b><p>홈 화면 어디든 자유롭게 놓습니다. 아이콘 터치는 그대로 통과합니다.</p></div>
+      </li>
+      <li><span class="num">2</span>
+        <div><b>잠금화면과 알림</b><p>폰을 잠근 채로도 메모를 확인할 수 있습니다.</p></div>
+      </li>
+      <li><span class="num">3</span>
+        <div><b>홈 화면 위젯</b><p>앱을 열 필요 없이 바로 봅니다. 이 둘은 권한 없이도 씁니다.</p></div>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>이런 분께 씁니다</h2>
+    <ul class="who">
+      <li>가스불 껐나, 약 먹었나 — <b>자꾸 깜박하시는 분</b></li>
+      <li>외울 영단어를 화면에 붙여 두고 <b>눈에 익히고 싶은 분</b></li>
+      <li>눈이 침침해 <b>큰 글씨가 필요한 분</b> — 글자 크기를 120까지 키웁니다</li>
+      <li>녹음도 됩니다. 폰에 있는 녹음 앱을 빌려 쓰므로 <b>마이크 권한을 요구하지 않습니다</b></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>없는 것이 셋입니다</h2>
+    <div class="nones">
+      <div class="note"><b>광고 없음</b><span>화면을 가리는 것이 없습니다</span></div>
+      <div class="note"><b>수집 없음</b><span>메모는 폰 안에만 있습니다</span></div>
+      <div class="note"><b>인터넷 권한 없음</b><span>서버로 나가는 것이 없습니다</span></div>
+    </div>
+    <p class="small quiet" style="margin-top:20px">주고받는 것이 없어 배터리도 거의 먹지 않습니다.
+      그리고 <b>가리지 않는 메모 자체는 앞으로도 계속 무료</b>입니다.</p>
+  </section>
+
+  <hr class="rule">
+
+  <section id="join">
+    <h2>시험판, 같이 써 보실래요?</h2>
+    <p class="quiet">지금은 구글 플레이 <b>비공개 테스트</b> 중입니다.
+      참여해 주시면 정식 출시 전에 먼저 쓰실 수 있습니다.</p>
+
+    <div class="join">
+      <ol class="steps">
+        <li>
+          <div>
+            <b>쓰시는 구글 계정(Gmail) 주소를 보내 주세요</b>
+            <div class="mailrow">
+              <span class="mail" id="mail">phyo01@naver.com</span>
+              <button class="copy" id="copyBtn" type="button">주소 복사</button>
+            </div>
+          </div>
+        </li>
+        <li><div><b>등록해 드리고 알려 드립니다</b>
+          <p class="quiet small" style="margin:2px 0 0">보통 하루 안에 끝납니다.</p></div></li>
+        <li><div><b>아래 버튼을 눌러 설치하시면 끝입니다</b></div></li>
+      </ol>
+
+      <a class="btn" href="https://play.google.com/apps/testing/com.pyoseongo.memozzang">참여 링크 열기</a>
+      <a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.pyoseongo.memozzang">스토어에서 메모짱 보기</a>
+
+      <p class="caution">구글 규칙상 <b>미리 등록된 계정만</b> 시험판을 받을 수 있습니다.
+        등록 전에 링크를 누르면 “페이지를 찾을 수 없음”이 뜹니다 — 고장이 아닙니다.
+        주소를 보내 주시면 등록해 드리겠습니다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>설치하신 뒤, 세 걸음</h2>
+    <ol class="after">
+      <li><div>앱을 열고 아래쪽 <b>[메모 켜기]</b>를 누릅니다.</div></li>
+      <li><div><b>‘다른 앱 위에 표시’를 허용</b>해 주세요.
+        이 권한이 없으면 화면 위 메모가 보이지 않습니다.</div></li>
+      <li><div>오른쪽에 작은 동그라미가 생깁니다. 누를 때마다
+        <span class="dot y"></span> <b>노란색(쓰기)</b> ↔
+        <span class="dot g"></span> <b>초록색(통과)</b> 으로 바뀝니다.
+        끄실 때는 동그라미를 1초쯤 길게 누르세요.</div></li>
+    </ol>
+    <p class="caution" style="margin-top:22px">써 보시다 이상한 점이 있으면
+      <b>화면을 찍어</b> phyo01@naver.com 으로 보내 주세요. 그게 가장 큰 도움이 됩니다.</p>
+  </section>
+
+  <footer>
+    <p>메모짱 · 만든 사람 표성오 · 문의 phyo01@naver.com</p>
+    <p><a href="https://pyoseongo-hub.github.io/memozzang-privacy/">개인정보처리방침</a></p>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var screen = document.getElementById("screen");
+    var ripple = document.getElementById("ripple");
+    var cap    = document.getElementById("cap");
+    var apps   = document.getElementById("apps");
+    var tapped = false;
+
+    function hit(el, x, y) {
+      if (x !== null) {
+        var r = screen.getBoundingClientRect();
+        ripple.style.left = (x - r.left) + "px";
+        ripple.style.top  = (y - r.top) + "px";
+        ripple.classList.remove("go");
+        void ripple.offsetWidth;
+        ripple.classList.add("go");
+      }
+      el.classList.add("hit");
+      setTimeout(function () { el.classList.remove("hit"); }, 200);
+      if (!tapped) {
+        tapped = true;
+        cap.innerHTML = "<strong>눌린 것은 아래 앱입니다.</strong> 노란 글씨는 그 자리에 그대로 있죠 — 이것이 메모짱입니다.";
+      }
+    }
+
+    apps.addEventListener("pointerdown", function (e) {
+      var el = e.target.closest(".app");
+      if (el) hit(el, e.clientX, e.clientY);
+    });
+    apps.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var el = e.target.closest(".app");
+      if (el) hit(el, null, null);
+    });
+
+    var btn  = document.getElementById("copyBtn");
+    var mail = document.getElementById("mail");
+    btn.addEventListener("click", function () {
+      var text = mail.textContent.trim();
+      function done() { btn.textContent = "복사했습니다"; setTimeout(reset, 2000); }
+      function fail() { btn.textContent = "직접 복사해 주세요"; setTimeout(reset, 2600); }
+      function reset() { btn.textContent = "주소 복사"; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fail);
+      } else {
+        fail();
+      }
+    });
+  })();
+</script>
+
+</body>
+</html>
