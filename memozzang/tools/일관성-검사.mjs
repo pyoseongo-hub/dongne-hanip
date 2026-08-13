@@ -123,6 +123,15 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
         check("짝규칙", sh.includes(ACTION) && OS.includes(`"${ACTION}"`),
             `${act} 손잡이가 한쪽(스크립트/서비스)에서 사라졌다 - 가상 폰 검사가 헛돈다`);
     }
+    // 📸 홍보물 찍기도 같은 짝이다 (2026-08-13) — 스크린샷·시연 영상을 가상 폰에서
+    // 진짜 앱으로 찍는다. 한쪽만 바뀌면 빈 화면을 찍어 스토어에 올릴 뻔한다.
+    const shot = readFileSync(new URL("홍보물-찍기.sh", import.meta.url), "utf8");
+    for (const act of ["TEST_SHOT", "TEST_TOGGLE"]) {
+        const ACTION = `com.pyoseongo.memozzang.${act}`;
+        check("짝규칙",
+            shot.includes(act) && OS.includes(`"${ACTION}"`),
+            `${act} 손잡이가 한쪽(홍보물-찍기/서비스)에서 사라졌다 - 홍보물이 빈 화면으로 나온다`);
+    }
     // 손잡이가 생긴 만큼 문은 계속 잠겨 있어야 한다 — adb 만 부를 수 있는 이유가 exported=false 다
     check("짝규칙",
         /android:name="\.OverlayService"[\s\S]{0,120}?android:exported="false"/.test(manifest),

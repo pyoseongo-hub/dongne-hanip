@@ -1,0 +1,107 @@
+# 📸🎬 메모짱 스토어 스크린샷·시연 영상 — 가상 폰에서 진짜 앱 화면을 찍는다.
+#
+# 왜 (2026-08-13 사용자가 스토어 화면을 찍어 보내며 "이것도 수정, 동영상제작"):
+#   올라가 있던 스크린샷 두 장에 **남의 유튜브 영상·댓글**과 **넷플릭스·카카오·국세청
+#   같은 타사 로고, 그리고 사장님이 쓰시는 앱 목록**이 그대로 드러나 있었다.
+#   메모 글씨도 "테스트"라 무엇을 보여 주는 화면인지 전달이 안 됐다.
+#
+#   가상 폰에는 개인 앱이 없고, 무엇보다 **실제로 도는 앱을 찍는 것**이라
+#   지어낸 그림과 달리 스토어 심사에서도 안전하다.
+#
+# 나오는 것 (Artifacts: memozzang-promo + 브랜치 memozzang/홍보-캡처/):
+#   1-home-pass.png  통과(초록) — 메모가 떠 있는데 아래가 안 가려진 상태
+#   2-home-edit.png  편집(노랑) — 사용자가 직접 만지는 화면
+#   3-lock.png       잠금화면 알림 메모
+#   demo.mp4         대본대로 연기시킨 시연 영상 (store_assets/영상-대본.md)
+#
+# ⚠️ 손으로 돌린다(workflow_dispatch). 푸시마다 돌 이유가 없다 — 홍보물은
+#    문구나 화면이 바뀔 때만 다시 찍으면 된다.
+name: 메모짱 홍보물 찍기
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # 캡처를 브랜치에 커밋해 반출하려면 쓰기가 필요하다
+
+jobs:
+  promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # 아래 넷은 가상 폰 검사 워크플로와 같은 이유다 (그쪽 주석 참고)
+      - name: 디스크 비우기 (.NET 등 이 작업에 안 쓰는 것)
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+
+      - name: KVM 허용
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: JDK 17 준비
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle 준비 (캐시 포함)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 디버그 APK 빌드
+        working-directory: memozzang/project
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --stacktrace
+
+      - name: 에뮬레이터 부팅 + 홍보물 찍기
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          # 스토어가 요구하는 세로 비율에 맞는 실기기 프로필 (1080x2340)
+          profile: pixel_5
+          disk-size: 4096M
+          disable-animations: true
+          working-directory: memozzang/project
+          script: bash ../tools/홍보물-준비.sh && bash ../tools/홍보물-찍기.sh promo-out
+
+      - name: 홍보물 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: memozzang-promo
+          path: memozzang/project/promo-out/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      # 아티팩트 저장소(Azure)가 막힌 환경에서도 눈으로 볼 수 있게 브랜치에도 남긴다.
+      # ⚠️ 반출 폴더는 다른 워크플로의 트리거 경로 밖이어야 한다 (무한 고리 방지).
+      - name: 홍보물을 브랜치에 남기기
+        if: always()
+        working-directory: .
+        run: |
+          [ -d memozzang/project/promo-out ] || exit 0
+          BR="${GITHUB_REF_NAME}"
+          mkdir -p memozzang/홍보-캡처
+          cp memozzang/project/promo-out/* memozzang/홍보-캡처/ || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BR"
+          git add memozzang/홍보-캡처
+          git commit -m "홍보물 캡처 (자동 반출, run ${GITHUB_RUN_ID}) [skip ci]" || exit 0
+          git push origin "$BR" || {
+            git rebase --abort 2>/dev/null || true
+            git fetch origin "$BR"
+            git reset --hard "origin/$BR"
+            cp memozzang/project/promo-out/* memozzang/홍보-캡처/
+            git add memozzang/홍보-캡처
+            git commit -m "홍보물 캡처 (자동 반출, run ${GITHUB_RUN_ID}) [skip ci]" \
+              && git push origin "$BR" \
+              || echo "반출 실패 - 아티팩트에는 남아 있다"
+          }

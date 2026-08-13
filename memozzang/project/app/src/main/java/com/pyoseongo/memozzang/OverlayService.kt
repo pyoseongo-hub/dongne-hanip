@@ -453,6 +453,36 @@ class OverlayService : Service() {
             refreshVisibility()
             if (!editMode) rebuildPassViews()
         }
+        // 📸 스토어 스크린샷·시연 영상용 표본 (2026-08-13 사용자: 스크린샷에 개인 앱과
+        //    타사 로고가 그대로 나온다 → 가상 폰에서 진짜 앱 화면을 찍기로 했다).
+        //    검사 표본(TEST_SEED)과 갈라 둔다 — 저쪽은 오른쪽 끝·이모지처럼 **일부러
+        //    괴롭히는 값**이라 홍보물에 쓸 그림이 아니다. 여기는 홍보 문구를 심는다.
+        //    --es shot 으로 장면을 고른다: home(기본) · lock
+        if (intent?.action == "com.pyoseongo.memozzang.TEST_SHOT" && isRunning) {
+            memos.forEach { m -> m.view?.let { memoLayer.removeView(it) } }
+            memos.clear()
+            clearPassViews()
+            val shot = intent.getStringExtra("shot") ?: "home"
+            val plan = when (shot) {
+                // 잠금화면·알림 장면은 메모 하나만 크게 — 알림 줄에 그대로 실린다
+                "lock" -> listOf(Triple("가스불 껐나?", 40, 200))
+                // 사용자가 고른 문구 (2026-08-13). 셋이 한 사람의 하루로 읽힌다 —
+                // 나가기 전 / 퇴근 후 / 오는 길. 광고 문구가 아니라 진짜 메모처럼 보인다.
+                else -> listOf(
+                    Triple("가스불 껐나?", 40, 150),
+                    Triple("퇴근 후 분유 사기", 40, 420),
+                    Triple("약국 들르기", 40, 690)
+                )
+            }
+            plan.forEach { (t, x, y) ->
+                val m = Memo(t, dp(x), dp(y), textSize = 62f)
+                memos.add(m)
+                attachMemoView(m)
+            }
+            saveMemos()
+            refreshVisibility()
+            if (!editMode) rebuildPassViews()
+        }
         // 🧪 외국어 줄바뀜 표본 (사용자 2026-08-13: "외국어 모드에서도 테스트 줄바뀜 등").
         //    오른쪽 끝 표본(a)의 글을 언어별 문장으로 바꾼다 — 아랍어(오른쪽→왼쪽),
         //    태국어(조합 문자), 긴 키릴·독일어가 위험군이다. adb 로 유니코드를 넘기면
