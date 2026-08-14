@@ -96,12 +96,36 @@ const minutes = after.reduce((a, [, r]) => a + r.min, 0);
 const spent = led.calibration.spent + minutes * (led.rate || RATE);
 const pct = led.budget ? (spent / led.budget) * 100 : 0;
 
+// ⏳ **언제 바닥나나** (2026-08-13 사용자 지시: "소진 3일전부터 알림").
+//
+//   퍼센트만 보면 늦는다. 80%에서 알려도 하루에 20%를 태우면 그날 끝이다.
+//   그래서 **최근에 얼마씩 쓰고 있나(하루 소진)**를 재서 남은 날짜로 바꾼다.
+//   · 최근 7일만 본다 — 옛날 느린 회차까지 섞으면 지금 속도가 안 보인다.
+//   · 하루도 안 쓴 날은 셈에서 빼지 않는다(그날도 달력에서는 하루다).
+//   · 3일 이하로 남으면 🚨를 띄운다. 사장님이 예산을 올릴 시간을 벌기 위한 값이다.
+const WARN_DAYS = 3;
+const DAY = 86400000;
+const now = Date.now();
+const recent = after.filter(([, r]) => now - new Date(r.at).getTime() <= 7 * DAY);
+const recentSpend = recent.reduce((a, [, r]) => a + r.min, 0) * (led.rate || RATE);
+// 장부에 담긴 가장 오래된 최근-실행부터 지금까지를 '며칠'로 본다(최소 1일).
+const oldestRecent = recent.length ? Math.min(...recent.map(([, r]) => new Date(r.at).getTime())) : now;
+const spanDays = Math.max(1, (now - oldestRecent) / DAY);
+const perDay = recentSpend / spanDays;
+const left = Math.max(0, led.budget - spent);
+const daysLeft = perDay > 0 ? left / perDay : Infinity;
+const emptyOn = Number.isFinite(daysLeft)
+  ? new Date(now + daysLeft * DAY).toISOString().slice(0, 10) : null;
+
 // 워크플로별로 갈라 본다 — 어디에 새는지 봐야 줄일 수 있다
 const byName = {};
 for (const [, r] of after) byName[r.name] = (byName[r.name] || 0) + r.min;
 
 if (asJson) {
-  console.log(JSON.stringify({ since, minutes: Math.round(minutes), spent: +spent.toFixed(2), budget: led.budget, pct: +pct.toFixed(1), warn: pct >= WARN_AT * 100 }));
+  console.log(JSON.stringify({ since, minutes: Math.round(minutes), spent: +spent.toFixed(2),
+    budget: led.budget, pct: +pct.toFixed(1), perDay: +perDay.toFixed(2),
+    daysLeft: Number.isFinite(daysLeft) ? +daysLeft.toFixed(1) : null, emptyOn,
+    warn: pct >= WARN_AT * 100 || daysLeft <= WARN_DAYS }));
 } else {
   const BAR = 24;
   const on = Math.max(0, Math.min(BAR, Math.round((pct / 100) * BAR)));
@@ -112,9 +136,17 @@ if (asJson) {
     for (const [n, m] of Object.entries(byName).sort((a, b) => b[1] - a[1]))
       console.log(`   ${(n || "(이름 없음)").padEnd(22)} ${String(Math.round(m)).padStart(5)}분  $${(m * RATE).toFixed(2)}`);
   }
-  if (pct >= WARN_AT * 100)
-    console.log(`\n🚨 한도의 ${pct.toFixed(0)}%를 썼습니다 — 사용자에게 알릴 것. 남은 돈 약 $${(led.budget - spent).toFixed(2)}`);
-  else
-    console.log(`\n   남은 돈 약 $${(led.budget - spent).toFixed(2)} · 발굴 한 구에 약 $0.17이면 ${Math.floor((led.budget - spent) / 0.17)}개 구를 더 돌 수 있습니다`);
+  console.log(`\n── 언제 바닥나나 ───────────────────────────────`);
+  if (perDay > 0) {
+    console.log(`   요즘 하루 $${perDay.toFixed(2)}씩 쓰고 있습니다 (최근 ${spanDays.toFixed(1)}일 기준)`);
+    console.log(`   남은 돈 $${left.toFixed(2)} → **약 ${daysLeft.toFixed(0)}일 뒤 (${emptyOn})** 바닥납니다`);
+  } else {
+    console.log(`   최근 7일에 쓴 게 없어 하루 소진을 못 잽니다 — 남은 돈 $${left.toFixed(2)}`);
+  }
+
+  if (daysLeft <= WARN_DAYS)
+    console.log(`\n🚨 **${daysLeft.toFixed(0)}일 뒤면 바닥입니다 — 사용자에게 지금 알릴 것.** (사용자 지시: 소진 3일 전부터)`);
+  else if (pct >= WARN_AT * 100)
+    console.log(`\n🚨 한도의 ${pct.toFixed(0)}%를 썼습니다 — 사용자에게 알릴 것.`);
   console.log(`   ⚠️ 어림값입니다. 청구 화면을 보시면 --calibrate로 다시 맞춰 주세요.`);
 }

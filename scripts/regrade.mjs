@@ -176,7 +176,26 @@ let failStreak = 0;
 let attempted = 0;
 let failed = 0;
 
-for (const r of targets) {
+// 💾 **중간중간 저장한다** (2026-08-11에 계산으로 잡았다).
+//
+//   앞 회차 실측이 **곳당 3.6초**였다. 서울 남은 6,753곳이면 **6.75시간**이다 —
+//   GitHub Actions는 job 하나를 **6시간**에서 끊는다. 그런데 저장 지점이 맨 끝 한 번뿐이라,
+//   6시간째에 잘리면 **그때까지 잰 6천 곳이 통째로 사라진다.** 네이버 한도까지 같이 날아간다.
+//   (한도 소진으로 멈출 때는 저장하게 이미 고쳐 뒀는데, **시간 초과는 그 길로 안 온다** —
+//    프로세스가 그냥 죽는다. 두 가지를 따로 막아야 한다.)
+//
+//   그래서 ① 200곳마다 저장하고 ② 시간 예산을 넘기면 스스로 곱게 끝낸다.
+//   남은 곳은 --skip-measured가 있으니 다음 회차가 그대로 이어받는다.
+const SAVE_EVERY = 200;
+const MAX_MINUTES = Number(args.includes("--max-minutes") ? args[args.indexOf("--max-minutes") + 1] : 0) || 320;
+const startedAt = Date.now();
+let sinceSave = 0;
+let stoppedEarly = null;
+
+// 🏃 **한 곳을 처리하는 일** — 아래 작업자 여러 개가 이걸 동시에 돌린다.
+//   예전에는 이 내용이 for 문 안에 그대로 있었다. 바꾼 이유는 바로 아래 🚄 주석에.
+//   ⚠️ 예전의 `continue`는 여기서 `return`이다 (그 곳 하나를 건너뛴다는 뜻은 같다).
+async function processOne(r) {
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
   //
   //   1차 시도: region의 괄호를 떼고 "의정부 용현동 하정식당"으로 검색 → **결과가 그대로 6건**이었다.
@@ -199,6 +218,25 @@ for (const r of targets) {
   // 네이버는 짧은 시간에 많이 부르면 HTTP 429(속도 제한)를 낸다. 2026-07-26 첫 실행에서
   // 왕가네숯불구이 한 곳이 이걸로 통째로 빠졌다 — 한 곳이라도 빠지면 등급이 비는 셈이라
   // 잠깐 쉬었다 다시 부른다 (0.6초 → 1.8초 → 5.4초). 캐시에 걸리면 어차피 호출도 안 한다.
+  // 💸 **두 번을 동시에 부른다** (2026-08-12).
+  //
+  //   곳당 네이버를 두 번 부른다 — ① 지역+상호 ② 상호만(특이도). ②는 ①의 결과가 필요 없다
+  //   (필요한 건 나눗셈뿐). 그런데도 줄줄이 기다리고 있어서 동시에 부르게 바꿨다.
+  //
+  //   🚨 **그런데 재 보니 빨라지지 않았다.** 값을 반으로 줄일 거라고 했는데 사실이 아니었다:
+  //        3,000곳 · 곳당 2.61초   (고치기 전)
+  //        5,794곳 · 곳당 3.33초   (고치기 전)
+  //          959곳 · 곳당 3.53초   (고친 뒤)  ← 오히려 느리다
+  //      회차마다 네이버 응답 시간이 들쭉날쭉해서 이 정도 차이는 그 안에 묻힌다.
+  //      **곳 하나를 빠르게 하는 길로는 값이 안 줄어든다** — 이 코드를 다시 손볼 사람은
+  //      여기서 시간을 쓰지 말 것. 줄이려면 **여러 곳을 동시에 도는 것**(작업자 여러 개)이어야 한다.
+  //      바꾼 것 자체는 그대로 둔다 — 틀리지 않았고, 호출 수가 같으니 느려질 이유도 없다.
+  //
+  //   ⚠️ ②를 먼저 띄워 놓고 나중에 기다리므로, **여기서 바로 .catch를 달아 둔다.**
+  //      안 달면 아래에서 일찍 continue 할 때 처리 안 된 거부로 남아 프로세스가 시끄러워진다.
+  const onlyPromise = naverConfigured()
+    ? withRetry(() => searchBlog(r.name, 1), `상호만: ${r.name}`).catch(() => null)
+    : Promise.resolve(null);
   try {
     if (naverConfigured()) naver = await withRetry(() => searchBlog(query, 25), query);
   } catch (e) { console.error(`  [네이버 실패] ${query}: ${e.message}`); }
@@ -221,7 +259,7 @@ for (const r of targets) {
       console.error(`   (등급 반영은 하지 않습니다. --skip-measured로 다시 돌리면 남은 곳만 봅니다)`);
       process.exit(1);
     }
-    continue;
+    return;
   }
   attempted++; failStreak = 0;
 
@@ -304,13 +342,10 @@ for (const r of targets) {
   //     · 특이한 상호(진미통닭): 그 가게가 수원에만 있으니 두 수가 비슷 → 1에 가깝다
   //     · 흔한 낱말(나이스): 전국 글이 압도적으로 많다 → 0에 가깝다
   //   호출이 한 곳당 한 번 늘지만, 이걸 안 재면 등급이 통째로 흔들린다.
+  //   위에서 이미 띄워 둔 호출을 여기서 받는다(동시 호출 — 위 💸 주석 참고).
   let specificity = null;
-  try {
-    if (naverConfigured()) {
-      const only = await withRetry(() => searchBlog(r.name, 1), `상호만: ${r.name}`);
-      if (only && only.total > 0) specificity = blogTotal / only.total;
-    }
-  } catch { /* 못 재면 아래 길이·크기 규칙만으로 판단한다 */ }
+  const only = await onlyPromise;
+  if (only && only.total > 0) specificity = blogTotal / only.total;
 
   //   ④⑤ **길이와 크기로 한 번 더 자른다** (특이도를 못 잰 경우의 받침이기도 하다).
   //      ①~③으로도 이런 것들이 통과했다 — 전부 세 글자짜리 흔한 낱말이다:
@@ -415,7 +450,7 @@ for (const r of targets) {
   }
 
   // 사용자가 직접 정한 등급(gradeLocked)은 자동 재분류가 건드리지 않는다.
-  if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); continue; }
+  if (r.gradeLocked) { console.log(`  🔒 ${r.region} ${r.name}: ${r.grade} (사용자 지정 — 건너뜀)`); return; }
 
   // 🔢 못 믿을 수치로는 등급을 올리지 않는다.
   //   ⚠️ 그냥 건너뛰기만 하면 **예전에 그 수치로 받은 그린이 그대로 남는다**
@@ -434,7 +469,7 @@ for (const r of targets) {
     } else {
       console.log(`  🔢 ${r.region} ${r.name}: ${r.grade || "수집중"} (${note})`);
     }
-    continue;
+    return;
   }
 
   // 🚨 **지역 이름까지 넘긴다** (2026-07-28). 상호만 보면 흔한 이름이 가짜로 통과한다 —
@@ -461,12 +496,49 @@ for (const r of targets) {
     next = "red";
   }
 
-  if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); continue; }
+  if (next === null) { undecided.push({ r, why: "블로그 수치 없음" }); return; }
   const same = (cur || undefined) === (next || undefined);
   const line = `${same ? "  " : "→ "}${r.region} ${r.name}: ${cur || "수집중"}${same ? "" : ` ⇒ ${next || "수집중"}`}  |  ${explainGrade(next, gradeInput)}`;
   console.log(line);
   if (!same) changes.push({ id: r.id, name: r.name, region: r.region, from: cur, to: next });
 }
+
+
+// 🚄 **여러 곳을 동시에 돈다** (2026-08-12. 사용자: "작업 빨리 끝낼 수 있는 방향").
+//
+//   앞서 "곳당 두 호출을 동시에 부르면 값이 반이 된다"고 했다가 **틀렸다.**
+//   실측이 2.61 → 3.53초로 오히려 늘었다(위 💸 주석에 숫자를 남겨 뒀다).
+//   곳 하나를 빠르게 하는 길로는 안 된다는 뜻이다 — 시간은 거의 전부 네이버를
+//   **기다리는** 데 쓰이고, 기다리는 동안 러너는 놀면서 값만 낸다.
+//   그러면 **기다리는 김에 다른 곳도 같이 기다리면 된다.** 그게 이 작업자 묶음이다.
+//
+//   ⚠️ 몇 개까지가 좋은지는 **네이버가 정한다.** 많이 띄우면 429(속도 제한)가 나고
+//      withRetry가 0.6→1.8→5.4초를 쉬어 버려 오히려 느려진다. 그래서 기본은 4로 두고
+//      회차마다 실측해서 올릴지 내릴지 정한다. (--concurrency 로 바꾼다)
+//
+//   ⚠️ **바뀌는 것 두 가지** — 판정 결과는 안 바뀌지만 이건 알고 있어야 한다:
+//      · 로그 줄 순서가 섞인다. 한 곳의 줄끼리는 붙어 나오지만 곳 사이는 뒤섞인다.
+//      · "연속 실패"가 말 그대로 연속은 아니게 된다. 그래도 뜻은 같다 —
+//        작업자 넷이 줄줄이 실패하면 그건 한도가 떨어진 것이다.
+const CONCURRENCY = Number(args.includes("--concurrency") ? args[args.indexOf("--concurrency") + 1] : 0) || 4;
+console.log(`   작업자 ${CONCURRENCY}개로 동시에 돕니다\n`);
+
+let cursor = 0;
+async function worker() {
+  for (;;) {
+    if ((Date.now() - startedAt) / 60000 >= MAX_MINUTES) {
+      stoppedEarly = `시간 예산 ${MAX_MINUTES}분을 넘겨 여기서 멈춥니다`;
+      return;
+    }
+    const i = cursor++;
+    if (i >= targets.length) return;
+    if (sinceSave >= SAVE_EVERY) { saveBlogData(BLOG_FILE, blogData); sinceSave = 0; }
+    sinceSave++;
+    await processOne(targets[i]);
+  }
+}
+await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+
 
 // 🚨 연속은 아니어도 **거의 다 실패**했다면 그 회차는 믿을 게 없다 (위 FAIL_STREAK_LIMIT과 짝).
 //    연속 실패는 한도가 '중간에' 떨어졌을 때 잡고, 이 검사는 실패가 띄엄띄엄 섞였을 때 잡는다.
@@ -477,6 +549,11 @@ if (attempted >= 30 && failed / attempted >= 0.9) {
   process.exit(1);
 }
 
+if (stoppedEarly) {
+  saveBlogData(BLOG_FILE, blogData);
+  console.log(`\n⏱️ ${stoppedEarly} — 여기까지 잰 것은 저장했습니다.`);
+  console.log(`   남은 곳은 --skip-measured 로 다시 돌리면 그대로 이어받습니다.`);
+}
 console.log(`\n판정 완료 — 바뀔 등급 ${changes.length}건 / 판정 불가 ${undecided.length}건`);
 if (failed) console.log(`   (부른 ${attempted}건 중 ${failed}건 실패)`);
 if (unverifiedRedHeld.length) {
