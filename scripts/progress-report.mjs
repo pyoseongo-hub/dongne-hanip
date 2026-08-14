@@ -101,12 +101,64 @@ if (ONLY_SIDO) {
   console.log("");
   console.log(line("합계", sidoDone[full] || 0, sidoTotal[full] || 0, sidoPlaces[full] || 0, 10));
 } else {
-  console.log(`📊 전국 진행률 — ${new Date().toISOString().slice(0, 10)}\n`);
-  console.log(line("🇰🇷 전국", totalDone, totalDongs, SEED_RESTAURANTS.length, 12));
+  // 📅 **어제와 나란히 놓는다** (2026-08-13 사용자 요청:
+  //    "어제거 같이 오늘옆에 / 어제 파란그래프 오늘 빨간 그래프 / 비교할수 있게").
+  //
+  //    그러려면 **어제 숫자가 남아 있어야 한다.** 지금까지는 매번 새로 세기만 하고
+  //    버렸다 — 그래서 날마다 기록을 파일에 쌓는다(날짜가 열쇠라 같은 날 두 번 돌려도 안 겹친다).
+  //    · 🟦 어제 · 🟥 오늘. 터미널 색은 이 화면에서 안 살아나므로 **네모 문자**로 칠한다.
+  //    · 막대는 12칸으로 줄였다 — 두 줄을 겹쳐 놓아야 하고, 사장님이 휴대폰으로 보신다.
+  const HIST = path.join(__dirname, "..", "data", "progress-history.json");
+  let hist = {};
+  try { hist = JSON.parse(fs.readFileSync(HIST, "utf8")); } catch { /* 처음이면 빈 값 */ }
+  const today = new Date().toISOString().slice(0, 10);
+  const past = Object.keys(hist).filter((d) => d < today).sort();
+  const prevKey = past[past.length - 1] || null;
+  const prev = prevKey ? hist[prevKey] : null;
+
+  // 🎨 **한 줄에 겹쳐 그린다** (사용자 제안: "어제 그래프 위에 반투명 붉은색으로 덮어").
+  //    두 줄로 나란히 놓는 것보다 한 줄이 훨씬 빨리 읽힌다 — **오늘 늘어난 만큼만 빨갛다.**
+  //      ⬛ 어제까지 채운 것   🟥 오늘 늘어난 것   ⬜ 아직 빈 것
+  //    ⚠️ 셋 다 **그림문자**로 통일한다. 네모(⬛)와 점(·)을 섞으면 글자 너비가 달라
+  //       줄마다 끝이 어긋나서 오히려 못 읽는다.
+  const BAR2 = 12;
+  function overlay(pct, wasPct) {
+    const now = Math.max(0, Math.min(BAR2, Math.round((pct / 100) * BAR2)));
+    const was = Math.max(0, Math.min(now, Math.round((wasPct / 100) * BAR2)));
+    return "⬛".repeat(was) + "🟥".repeat(now - was) + "⬜".repeat(BAR2 - now);
+  }
+  function pair(label, done, total, places, prevRow, width = 12) {
+    const pct = total ? Math.min(100, (done / total) * 100) : 0;
+    const wasPct = prevRow && prevRow.total ? Math.min(100, (prevRow.done / prevRow.total) * 100) : 0;
+    const dd = prevRow ? done - prevRow.done : 0;
+    const dp = prevRow ? places - prevRow.places : 0;
+    console.log(
+      `${label.padEnd(width)} ${overlay(pct, wasPct)} ${pct.toFixed(0).padStart(3)}%` +
+      `  ${String(done).padStart(4)}/${String(total).padStart(4)}동 ${places.toLocaleString().padStart(6)}곳` +
+      // ⚠️ 부호를 손으로 붙이지 않는다 — "+-31동"처럼 찍힌 적이 있다(로컬이 옛 상태로
+      //    돌아가 어제보다 줄어 보였을 때). 줄면 ▼로 적어 **눈에 띄게** 한다.
+      (dd || dp
+        ? (dd >= 0 && dp >= 0
+            ? `  🟥 +${dd}동 +${dp.toLocaleString()}곳`
+            : `  ▼ ${dd}동 ${dp.toLocaleString()}곳  ← 줄었다. 확인할 것`)
+        : "")
+    );
+  }
+
+  console.log(`📊 전국 진행률 — ${today}` + (prevKey ? `   ⬛ ${prevKey}까지 · 🟥 오늘 늘어난 것` : "   (첫 기록 — 어제 것이 없습니다)") + "\n");
+  pair("🇰🇷 전국", totalDone, totalDongs, SEED_RESTAURANTS.length, prev && prev.전국);
   console.log("");
   console.log("── 시·도별 ──────────────────────────────────────────────");
   const sidos = Object.keys(sidoTotal).sort((a, b) => ((sidoDone[b] || 0) / sidoTotal[b]) - ((sidoDone[a] || 0) / sidoTotal[a]));
-  for (const s of sidos) console.log(line(s, sidoDone[s] || 0, sidoTotal[s], sidoPlaces[s] || 0, 12));
+  for (const s of sidos) pair(s, sidoDone[s] || 0, sidoTotal[s], sidoPlaces[s] || 0, prev && prev[s]);
+
+  // 오늘 것을 남긴다 — 내일 이 자리가 🟦가 된다.
+  hist[today] = { 전국: { done: totalDone, total: totalDongs, places: SEED_RESTAURANTS.length } };
+  for (const s of sidos) hist[today][s] = { done: sidoDone[s] || 0, total: sidoTotal[s], places: sidoPlaces[s] || 0 };
+  // 오래된 기록은 30일까지만 둔다 — 비교에 쓰는 건 바로 전날뿐이다.
+  for (const k of Object.keys(hist).sort().slice(0, -30)) delete hist[k];
+  fs.mkdirSync(path.dirname(HIST), { recursive: true });
+  fs.writeFileSync(HIST, JSON.stringify(hist, null, 2) + "\n");
 
   console.log("\n── 서울 25개 구 ─────────────────────────────────────────");
   const seoul = districts.filter((d) => d.sido === "서울특별시").sort((a, b) => (b.done / b.total) - (a.done / a.total));
