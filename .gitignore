@@ -26,5 +26,10 @@ data/*
 #    빠지면 세션이 바뀔 때마다 처음부터 다시 세야 한다 — 12쪽을 다시 받아야 했다.
 !data/actions-spend.json
 
+# 📅 진행률 기록 — `scripts/progress-report.mjs`가 읽고 쓴다 (2026-08-14).
+#    어제 그래프를 오늘 위에 겹쳐 그리려면 어제 숫자가 남아 있어야 한다.
+#    ⚠️ 이걸 안 빼 두면 커밋이 안 돼서 날마다 "첫 기록 — 어제 것이 없습니다"가 된다(실제로 그랬다).
+!data/progress-history.json
+
 # 빌드 결과물 (npm start 때 app.jsx에서 자동 생성됨)
 public/app.js
