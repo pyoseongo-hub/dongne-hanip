@@ -101,12 +101,64 @@ if (ONLY_SIDO) {
   console.log("");
   console.log(line("합계", sidoDone[full] || 0, sidoTotal[full] || 0, sidoPlaces[full] || 0, 10));
 } else {
-  console.log(`📊 전국 진행률 — ${new Date().toISOString().slice(0, 10)}\n`);
-  console.log(line("🇰🇷 전국", totalDone, totalDongs, SEED_RESTAURANTS.length, 12));
+  // 📅 **어제와 나란히 놓는다** (2026-08-13 사용자 요청:
+  //    "어제거 같이 오늘옆에 / 어제 파란그래프 오늘 빨간 그래프 / 비교할수 있게").
+  //
+  //    그러려면 **어제 숫자가 남아 있어야 한다.** 지금까지는 매번 새로 세기만 하고
+  //    버렸다 — 그래서 날마다 기록을 파일에 쌓는다(날짜가 열쇠라 같은 날 두 번 돌려도 안 겹친다).
+  //    · 🟦 어제 · 🟥 오늘. 터미널 색은 이 화면에서 안 살아나므로 **네모 문자**로 칠한다.
+  //    · 막대는 12칸으로 줄였다 — 두 줄을 겹쳐 놓아야 하고, 사장님이 휴대폰으로 보신다.
+  const HIST = path.join(__dirname, "..", "data", "progress-history.json");
+  let hist = {};
+  try { hist = JSON.parse(fs.readFileSync(HIST, "utf8")); } catch { /* 처음이면 빈 값 */ }
+  const today = new Date().toISOString().slice(0, 10);
+  const past = Object.keys(hist).filter((d) => d < today).sort();
+  const prevKey = past[past.length - 1] || null;
+  const prev = prevKey ? hist[prevKey] : null;
+
+  // 🎨 **한 줄에 겹쳐 그린다** (사용자 제안: "어제 그래프 위에 반투명 붉은색으로 덮어").
+  //    두 줄로 나란히 놓는 것보다 한 줄이 훨씬 빨리 읽힌다 — **오늘 늘어난 만큼만 빨갛다.**
+  //      ⬛ 어제까지 채운 것   🟥 오늘 늘어난 것   ⬜ 아직 빈 것
+  //    ⚠️ 셋 다 **그림문자**로 통일한다. 네모(⬛)와 점(·)을 섞으면 글자 너비가 달라
+  //       줄마다 끝이 어긋나서 오히려 못 읽는다.
+  const BAR2 = 12;
+  function overlay(pct, wasPct) {
+    const now = Math.max(0, Math.min(BAR2, Math.round((pct / 100) * BAR2)));
+    const was = Math.max(0, Math.min(now, Math.round((wasPct / 100) * BAR2)));
+    return "⬛".repeat(was) + "🟥".repeat(now - was) + "⬜".repeat(BAR2 - now);
+  }
+  function pair(label, done, total, places, prevRow, width = 12) {
+    const pct = total ? Math.min(100, (done / total) * 100) : 0;
+    const wasPct = prevRow && prevRow.total ? Math.min(100, (prevRow.done / prevRow.total) * 100) : 0;
+    const dd = prevRow ? done - prevRow.done : 0;
+    const dp = prevRow ? places - prevRow.places : 0;
+    console.log(
+      `${label.padEnd(width)} ${overlay(pct, wasPct)} ${pct.toFixed(0).padStart(3)}%` +
+      `  ${String(done).padStart(4)}/${String(total).padStart(4)}동 ${places.toLocaleString().padStart(6)}곳` +
+      // ⚠️ 부호를 손으로 붙이지 않는다 — "+-31동"처럼 찍힌 적이 있다(로컬이 옛 상태로
+      //    돌아가 어제보다 줄어 보였을 때). 줄면 ▼로 적어 **눈에 띄게** 한다.
+      (dd || dp
+        ? (dd >= 0 && dp >= 0
+            ? `  🟥 +${dd}동 +${dp.toLocaleString()}곳`
+            : `  ▼ ${dd}동 ${dp.toLocaleString()}곳  ← 줄었다. 확인할 것`)
+        : "")
+    );
+  }
+
+  console.log(`📊 전국 진행률 — ${today}` + (prevKey ? `   ⬛ ${prevKey}까지 · 🟥 오늘 늘어난 것` : "   (첫 기록 — 어제 것이 없습니다)") + "\n");
+  pair("🇰🇷 전국", totalDone, totalDongs, SEED_RESTAURANTS.length, prev && prev.전국);
   console.log("");
   console.log("── 시·도별 ──────────────────────────────────────────────");
   const sidos = Object.keys(sidoTotal).sort((a, b) => ((sidoDone[b] || 0) / sidoTotal[b]) - ((sidoDone[a] || 0) / sidoTotal[a]));
-  for (const s of sidos) console.log(line(s, sidoDone[s] || 0, sidoTotal[s], sidoPlaces[s] || 0, 12));
+  for (const s of sidos) pair(s, sidoDone[s] || 0, sidoTotal[s], sidoPlaces[s] || 0, prev && prev[s]);
+
+  // 오늘 것을 남긴다 — 내일 이 자리가 🟦가 된다.
+  hist[today] = { 전국: { done: totalDone, total: totalDongs, places: SEED_RESTAURANTS.length } };
+  for (const s of sidos) hist[today][s] = { done: sidoDone[s] || 0, total: sidoTotal[s], places: sidoPlaces[s] || 0 };
+  // 오래된 기록은 30일까지만 둔다 — 비교에 쓰는 건 바로 전날뿐이다.
+  for (const k of Object.keys(hist).sort().slice(0, -30)) delete hist[k];
+  fs.mkdirSync(path.dirname(HIST), { recursive: true });
+  fs.writeFileSync(HIST, JSON.stringify(hist, null, 2) + "\n");
 
   console.log("\n── 서울 25개 구 ─────────────────────────────────────────");
   const seoul = districts.filter((d) => d.sido === "서울특별시").sort((a, b) => (b.done / b.total) - (a.done / a.total));
@@ -137,6 +189,43 @@ if (ONLY_SIDO) {
       console.log(`   ＋ 읍·면 위주 군 지역 ${smallDone.length}곳에 ${p.toLocaleString()}곳 (동이 1~2개뿐이라 따로 안 적는다)`);
     }
   }
+
+  // ⏳ **남은 시간·돈** (2026-08-13 사용자 요청: "보고할때 남은 예상 시간도 알려줘").
+  //
+  //   짐작이 아니라 **실측**으로 센다. 지금 쓰는 값은 부산에서 잰 것이다:
+  //     · 발굴 시간 — 부산 서구(26동) 160분 + 영도구(22동) 130분 = 48동에 290분 → **동당 6분**
+  //     · 네이버   — 발굴 검색 `동당 262회`(격자 크기에서 나온 수)
+  //                  발굴 블로그 `동당 후보 9.7곳 × 2회` ≈ 20회
+  //                  regrade    `동당 새 곳 11.2곳 × 2회` ≈ 22회   → 합쳐 **동당 약 304회**
+  //     · 하루 가용 네이버 21,000회 (25,000에서 예약분 4,000을 뺀 것)
+  //
+  //   ⚠️ 이 값들은 **부산 기준**이다. 도(道) 지역은 동네가 성기어 후보가 적을 수 있다 —
+  //      시·도가 바뀌면 다시 재서 이 숫자를 고칠 것. 안 고치면 남은 날짜가 조용히 틀어진다.
+  // 🕐 **시간대가 3배를 가른다** (2026-08-13 실측. 예상 못 한 발견이다).
+  //    같은 22동짜리 구인데 걸린 시간이 이렇게 갈렸다:
+  //      영도구 22동 · 142.7분 (동당 6.5분) — 12:49 UTC 시작 = 한국 밤 9시
+  //      강서구 22동 ·  40.7분 (동당 1.9분) — 15:21 UTC 시작 = 한국 밤 12시
+  //      금정구 13동 ·  29.7분 (동당 2.3분) — 같은 시각
+  //    후보 수는 강서(689)가 영도(305)보다 **많은데도** 3.5배 빨랐다 —
+  //    곳 수 때문이 아니라 **네이버가 한가한 시각이라서**다.
+  //    → 15:05 UTC 예약(한국 자정)은 우연히 가장 좋은 자리에 있다. 옮기지 말 것.
+  //    ⚠️ 병렬로 둘을 돌려도 **값은 둘 다 낸다.** 그래서 여기 쓰는 값은 '벽시계'가 아니라
+  //       **러너가 청구한 분**이다: (29.7 + 40.7) ÷ 35동 = 2.0분.
+  const MIN_PER_DONG = 2;          // 러너 청구 분 (부산 실측, 한국 자정 시간대)
+  const CALLS_PER_DONG = 304;      // 네이버 (검색 262 + 발굴 블로그 20 + regrade 22)
+  const DAILY_CALLS = 21000;
+  const RATE = 0.008;              // GitHub Actions $/분
+
+  const leftDongs = totalDongs - totalDone;
+  const days = Math.ceil((leftDongs * CALLS_PER_DONG) / DAILY_CALLS);
+  const cost = leftDongs * MIN_PER_DONG * RATE;
+  const done = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+
+  console.log(`\n⏳ 남은 일 — 동 ${leftDongs.toLocaleString()}개`);
+  console.log(`   네이버 한도가 병목이다: 동당 약 ${CALLS_PER_DONG}회 × ${leftDongs.toLocaleString()}동 ÷ 하루 ${DAILY_CALLS.toLocaleString()}회`);
+  console.log(`   → **약 ${days}일** (쉬는 날 없이 매일 한도를 다 쓸 때. ${done}쯤)`);
+  console.log(`   → Actions 값 **약 $${cost.toFixed(0)}** (동당 ${MIN_PER_DONG}분 × $${RATE})`);
+  console.log(`   ⚠️ 부산에서 잰 값이다. 도 지역은 동네가 성기어 달라질 수 있다 — 시·도가 바뀌면 다시 잰다.`);
 
   const untouched = sidos.filter((s) => !sidoDone[s]);
   if (untouched.length) {
