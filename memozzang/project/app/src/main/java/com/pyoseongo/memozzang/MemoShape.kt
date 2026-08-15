@@ -48,6 +48,9 @@ class MemoShape(
         Memo.SHAPE_CLOUD -> 10
         Memo.SHAPE_WAVE -> 6
         Memo.SHAPE_UNDER -> 8      // 밑줄이 앉을 자리
+        // 💗 하트는 아래가 **한 점으로 모인다** — 글자를 그 위에 띄워야 안 걸린다
+        Memo.SHAPE_HEART -> 26
+        Memo.SHAPE_THOUGHT -> 15   // 방울 셋이 앉을 자리
         else -> 0
     }
 
@@ -57,13 +60,37 @@ class MemoShape(
      * ☁️ 구름은 **위로 부풀어 오르는** 모양이라 글자와 같은 높이만 주면 혹이 잘린다.
      * 위아래로 자리를 내주고 나서야 덩어리로 보인다.
      */
-    fun extraTopDp(): Int = if (kind == Memo.SHAPE_CLOUD) 10 else 0
+    fun extraTopDp(): Int = when (kind) {
+        Memo.SHAPE_CLOUD -> 10
+        // 💗 하트는 위 가운데가 **파인다** — 그 아래로 글자를 내려야 안 걸린다
+        Memo.SHAPE_HEART -> 22
+        Memo.SHAPE_THOUGHT -> 8
+        else -> 0
+    }
 
     /** 꼬리표의 왼쪽 홈·구름 혹이 글자를 안 먹게, 모양마다 더 필요한 왼쪽 여백(dp). */
     fun extraLeftDp(): Int = when (kind) {
         Memo.SHAPE_TAG -> 16
         Memo.SHAPE_CLOUD -> 8
         Memo.SHAPE_PILL -> 10      // 알약은 양옆이 완전히 둥글다
+        // 하트·티켓·배너는 **양옆이 안으로 파인다** — 좌우를 같이 물려야 글자가 안 잘린다
+        Memo.SHAPE_HEART -> 24
+        Memo.SHAPE_TICKET -> 12
+        Memo.SHAPE_BANNER -> 14
+        else -> 0
+    }
+
+    /**
+     * 오른쪽 여백(dp).
+     *
+     * 여태 왼쪽만 있었다 — 꼬리표·구름은 왼쪽만 파였기 때문이다. 그런데 하트·티켓·배너는
+     * **좌우가 대칭으로 파인다.** 왼쪽만 물리면 글이 오른쪽으로 밀려 한쪽이 잘린다.
+     */
+    fun extraRightDp(): Int = when (kind) {
+        Memo.SHAPE_HEART -> 24
+        Memo.SHAPE_TICKET -> 12
+        Memo.SHAPE_BANNER -> 14
+        Memo.SHAPE_PILL -> 10
         else -> 0
     }
 
@@ -97,6 +124,20 @@ class MemoShape(
                 Path.Direction.CW)
             Memo.SHAPE_WAVE -> wave(w, h)
             Memo.SHAPE_UNDER -> underline(w, h)
+            Memo.SHAPE_HEART -> heart(w, h)
+            Memo.SHAPE_TICKET -> ticket(w, h)
+            Memo.SHAPE_BANNER -> banner(w, h)
+            Memo.SHAPE_THOUGHT -> thought(w, h)
+            Memo.SHAPE_CORNER -> corners(w, h)
+            Memo.SHAPE_DOUBLE -> {                 // 테 두 겹 — 문구점 편지지 느낌
+                path.addRoundRect(inset(w, h), 12 * d, 12 * d, Path.Direction.CW)
+                val g = 5 * d                      // 두 겹 사이
+                path.addRoundRect(
+                    RectF(inset(w, h).left + g, inset(w, h).top + g,
+                        inset(w, h).right - g, inset(w, h).bottom - g),
+                    8 * d, 8 * d, Path.Direction.CW
+                )
+            }
             // 테만 · 점선 테는 둘 다 그냥 네모다 — 다른 것은 **칠하느냐**뿐이다
             Memo.SHAPE_FRAME, Memo.SHAPE_DASH ->
                 path.addRoundRect(inset(w, h), 12 * d, 12 * d, Path.Direction.CW)
@@ -261,6 +302,123 @@ class MemoShape(
             path.quadTo(x - s * 0.75f, h - a - a * 1.7f, x - s, h - a)
         }
         path.close()
+    }
+
+    /**
+     * 💗 **하트 메모지** — 사용자가 콕 집어 요청한 것 (2026-08-15:
+     * *"이 메모장을 하트 하나 만들어 봐"*).
+     *
+     * ## 어려운 점: 하트는 **글자가 앉을 자리가 좁다**
+     * 위는 가운데가 파이고 아래는 한 점으로 모인다. 네모라면 다 쓸 수 있는 자리를
+     * 하트는 위아래로 잘라 먹는다. 글자를 그대로 두면 파인 곳에 걸린다.
+     *
+     * → **위아래로 자리를 넉넉히 내주고**([extraTopDp]·[extraBottomDp]) 글자는
+     *   가운데 띠에만 앉게 한다. 하트에서 가장 넓은 곳이 거기다.
+     * → 가로로 길쭉한 메모에서는 저절로 **넓은 하트**가 된다. 그게 오히려 읽기 좋다.
+     */
+    private fun heart(w: Float, h: Float) {
+        /*
+         * 👀 **한 번 틀렸다가 그림으로 보고 고쳤다** (2026-08-15).
+         *
+         * 처음엔 곡선 **두 개**로 그렸다 — 아래 끝에서 봉우리를 돌아 가운데로, 좌우 하나씩.
+         * 그러면 조종점 하나가 '옆으로 벌리기'와 '봉우리 세우기'를 **겸해야** 해서
+         * 둘 다 어중간해진다. 그려 보니 **열기구**처럼 나왔다 — 봉우리는 가운데로 몰리고
+         * 허리는 잘록하고.
+         *
+         * → 반쪽마다 곡선을 **둘로 나눈다**: ① 아래 끝 → 옆구리(밖으로 한껏 부풀린다)
+         *   ② 옆구리 → 가운데 파인 곳(여기서 봉우리를 세운다). 하나가 한 가지 일만 하니
+         *   양쪽 다 제대로 나온다.
+         *
+         * 숫자는 **가로세로 1인 칸**을 기준으로 잡고 폭·높이에 곱한다 — 그래야
+         * 가로로 긴 메모에서는 저절로 **넓은 하트**가 된다.
+         */
+        fun x(f: Float) = w * f
+        fun y(f: Float) = h * f
+        path.moveTo(x(0.50f), y(1.00f))                                   // 아래 뾰족한 끝
+        path.cubicTo(x(0.05f), y(0.62f), x(0.00f), y(0.26f), x(0.25f), y(0.13f))
+        path.cubicTo(x(0.40f), y(0.05f), x(0.48f), y(0.15f), x(0.50f), y(0.24f))
+        path.cubicTo(x(0.52f), y(0.15f), x(0.60f), y(0.05f), x(0.75f), y(0.13f))
+        path.cubicTo(x(1.00f), y(0.26f), x(0.95f), y(0.62f), x(0.50f), y(1.00f))
+        path.close()
+    }
+
+    /** 🎟 **티켓** — 양옆이 반달로 파인 표. 파인 곳이 '뜯는 자리'로 읽힌다. */
+    private fun ticket(w: Float, h: Float) {
+        val out = Path().apply {
+            addRoundRect(RectF(0f, 0f, w, h), 8 * d, 8 * d, Path.Direction.CW)
+        }
+        val r = h * 0.22f
+        val bite = Path()
+        // 왼쪽·오른쪽에서 반달만큼 **파낸다**
+        bite.addCircle(0f, h / 2f, r, Path.Direction.CW)
+        out.op(bite, Path.Op.DIFFERENCE)
+        bite.reset(); bite.addCircle(w, h / 2f, r, Path.Direction.CW)
+        out.op(bite, Path.Op.DIFFERENCE)
+        path.set(out)
+    }
+
+    /** 🎀 **리본 배너** — 양끝이 제비꼬리로 파인 띠. 상장·머리띠에서 보던 그것. */
+    private fun banner(w: Float, h: Float) {
+        val n = minOf(w * 0.10f, h * 0.42f)   // 제비꼬리 깊이 (좁은 메모에서 안 넘치게)
+        path.moveTo(0f, 0f)
+        path.lineTo(w, 0f)
+        path.lineTo(w - n, h / 2f)            // 오른쪽 제비꼬리
+        path.lineTo(w, h)
+        path.lineTo(0f, h)
+        path.lineTo(n, h / 2f)                // 왼쪽 제비꼬리
+        path.close()
+    }
+
+    /**
+     * 💭 **생각풍선** — 말풍선과 갈래가 다르다. 꼬리 대신 **방울 셋**이 따라간다.
+     * 가장자리도 몽글몽글해야 '생각'으로 읽힌다.
+     */
+    private fun thought(w: Float, h: Float) {
+        val tail = 13 * d                     // 방울이 앉을 아래 자리
+        val body = h - tail
+        val out = Path().apply {
+            addRoundRect(RectF(0f, 0f, w, body), body * 0.46f, body * 0.46f,
+                Path.Direction.CW)
+        }
+        // 가장자리에 몽글몽글한 혹 — 구름처럼 위쪽에만 얹는다
+        val bump = Path()
+        val lobes = Math.round(w / (body * 0.62f)).coerceIn(3, 14)
+        val step = w / lobes
+        val mul = floatArrayOf(0.30f, 0.22f, 0.27f)
+        for (i in 0 until lobes) {
+            bump.reset()
+            bump.addCircle(step * i + step / 2f, body * 0.30f, body * mul[i % mul.size],
+                Path.Direction.CW)
+            out.op(bump, Path.Op.UNION)
+        }
+        // 방울 셋 — 왼쪽 아래로 작아지며 흩어진다
+        val dots = arrayOf(
+            floatArrayOf(0.22f, 0.42f), floatArrayOf(0.13f, 0.26f),
+            floatArrayOf(0.07f, 0.16f)
+        )
+        for ((i, dd) in dots.withIndex()) {
+            bump.reset()
+            bump.addCircle(w * dd[0], body + tail * (0.30f + i * 0.30f), tail * dd[1],
+                Path.Direction.CW)
+            out.op(bump, Path.Op.UNION)
+        }
+        path.set(out)
+    }
+
+    /**
+     * ⌜⌝ **모서리만** — 네 귀퉁이에 ㄱ자만 긋는다.
+     *
+     * 글을 가두지 않으면서 '여기가 메모다'만 말해 주는 가장 조용한 모양이다.
+     * 뒤가 거의 다 보이므로 이 앱의 통과와 가장 잘 맞는다.
+     */
+    private fun corners(w: Float, h: Float) {
+        val s = edge.strokeWidth / 2f
+        val a = minOf(w, h) * 0.24f           // ㄱ자 한 변의 길이
+        val l = s; val t = s; val r = w - s; val b = h - s
+        path.moveTo(l, t + a); path.lineTo(l, t); path.lineTo(l + a, t)   // ⌜
+        path.moveTo(r - a, t); path.lineTo(r, t); path.lineTo(r, t + a)   // ⌝
+        path.moveTo(l, b - a); path.lineTo(l, b); path.lineTo(l + a, b)   // ⌞
+        path.moveTo(r - a, b); path.lineTo(r, b); path.lineTo(r, b - a)   // ⌟
     }
 
     /** ✏️ 밑줄 하나. 종이가 아예 없다 — 뒤가 100% 다 보인다. */

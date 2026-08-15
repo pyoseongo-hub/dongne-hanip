@@ -1064,6 +1064,44 @@ object Lang {
             PT to "Sublinhado", VI to "Gạch chân", TH to "ขีดเส้นใต้", ID to "Garis bawah",
             HI to "रेखांकन", AR to "تسطير"
         ),
+        // 💗 2026-08-15 에 여섯을 더 넣었다 (사용자: "이 메모장을 하트 하나 만들어 봐",
+        //    "메모지 모양도 다른 거 추가해 봐"). 네모가 아예 아닌 것 + 문구점 느낌
+        "shape_heart" to mapOf(
+            KO to "하트", EN to "Heart", JA to "ハート", ZH to "爱心",
+            ES to "Corazón", FR to "Cœur", DE to "Herz", RU to "Сердце",
+            PT to "Coração", VI to "Trái tim", TH to "หัวใจ", ID to "Hati",
+            HI to "दिल", AR to "قلب"
+        ),
+        "shape_ticket" to mapOf(
+            KO to "티켓", EN to "Ticket", JA to "チケット", ZH to "票券",
+            ES to "Entrada", FR to "Ticket", DE to "Ticket", RU to "Билет",
+            PT to "Bilhete", VI to "Vé", TH to "ตั๋ว", ID to "Tiket",
+            HI to "टिकट", AR to "تذكرة"
+        ),
+        "shape_banner" to mapOf(
+            KO to "리본 배너", EN to "Banner", JA to "バナー", ZH to "飘带",
+            ES to "Banderola", FR to "Banderole", DE to "Banner", RU to "Лента",
+            PT to "Faixa", VI to "Băng rôn", TH to "แบนเนอร์", ID to "Spanduk",
+            HI to "बैनर", AR to "لافتة"
+        ),
+        "shape_double" to mapOf(
+            KO to "두 겹 테", EN to "Double line", JA to "二重枠", ZH to "双线框",
+            ES to "Doble línea", FR to "Double trait", DE to "Doppelrahmen", RU to "Двойная рамка",
+            PT to "Linha dupla", VI to "Viền đôi", TH to "กรอบสองชั้น", ID to "Garis ganda",
+            HI to "दोहरी रेखा", AR to "إطار مزدوج"
+        ),
+        "shape_corner" to mapOf(
+            KO to "모서리만", EN to "Corners", JA to "角だけ", ZH to "仅四角",
+            ES to "Solo esquinas", FR to "Coins seuls", DE to "Nur Ecken", RU to "Только углы",
+            PT to "Só cantos", VI to "Chỉ góc", TH to "เฉพาะมุม", ID to "Hanya sudut",
+            HI to "सिर्फ़ कोने", AR to "الزوايا فقط"
+        ),
+        "shape_thought" to mapOf(
+            KO to "생각풍선", EN to "Thought bubble", JA to "思考の吹き出し", ZH to "思考气泡",
+            ES to "Globo de pensamiento", FR to "Bulle de pensée", DE to "Gedankenblase", RU to "Облако мыслей",
+            PT to "Balão de pensamento", VI to "Bong bóng suy nghĩ", TH to "บับเบิลความคิด", ID to "Balon pikiran",
+            HI to "विचार बबल", AR to "فقاعة تفكير"
+        ),
         // ⭐ 스티커 (2026-08-15) — 전부 우리가 직접 그렸다 (저작권)
         "sticker" to mapOf(
             KO to "스티커", EN to "Sticker", JA to "ステッカー", ZH to "贴纸",
@@ -1098,6 +1136,12 @@ object Lang {
             ES to "Estrella", FR to "Étoile", DE to "Stern", RU to "Звезда",
             PT to "Estrela", VI to "Ngôi sao", TH to "ดาว", ID to "Bintang",
             HI to "तारा", AR to "نجمة"
+        ),
+        "sticker_sparkle" to mapOf(
+            KO to "반짝", EN to "Sparkle", JA to "キラキラ", ZH to "闪耀",
+            ES to "Destello", FR to "Étincelle", DE to "Funkeln", RU to "Блеск",
+            PT to "Brilho", VI to "Lấp lánh", TH to "ประกาย", ID to "Kilau",
+            HI to "चमक", AR to "بريق"
         ),
         "sticker_check" to mapOf(
             KO to "체크", EN to "Check", JA to "チェック", ZH to "对勾",

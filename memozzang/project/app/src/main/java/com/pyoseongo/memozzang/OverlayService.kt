@@ -204,7 +204,7 @@ class OverlayService : Service() {
      */
     private fun applyPaper(tv: TextView, m: Memo) {
         val mv = tv as? MemoTextView
-        var padL = 10; var padT = 8; val padR = 10; var padB = 8
+        var padL = 10; var padT = 8; var padR = 10; var padB = 8
 
         if (m.shape != Memo.SHAPE_NONE) {
             /*
@@ -230,6 +230,7 @@ class OverlayService : Service() {
                 resources.displayMetrics.density)
             tv.background = shape
             padL += shape.extraLeftDp()
+            padR += shape.extraRightDp()
             padB += shape.extraBottomDp()
             padT += shape.extraTopDp()
         } else {

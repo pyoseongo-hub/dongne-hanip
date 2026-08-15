@@ -22,19 +22,88 @@ object Stickers {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
 
-    /** 스티커마다 정해 둔 색. 글자 색과 따로 논다 — 빨간 하트는 빨개야 하트다. */
+    /**
+     * 스티커마다 정해 둔 색. 글자 색과 따로 논다 — 빨간 하트는 빨개야 하트다.
+     *
+     * 🎨 **2026-08-15 에 색을 한 번 눕혔다** (사용자: *"촌스러"*).
+     * 원색에 가까울수록 클립아트로 보인다. 채도를 한 단계 낮추고 밝기를 올려
+     * **파스텔 쪽**으로 옮겼다 — 요즘 스티커·아이콘이 그 자리에 있다.
+     */
     fun colorOf(kind: Int): Int = when (kind) {
-        Memo.STICKER_HEART -> Color.parseColor("#FF5C7A")
-        Memo.STICKER_STAR -> Color.parseColor("#FFD54F")
-        Memo.STICKER_CHECK -> Color.parseColor("#69F0AE")
-        Memo.STICKER_FLOWER -> Color.parseColor("#FFB3C7")
-        Memo.STICKER_RIBBON -> Color.parseColor("#FF8A65")
-        Memo.STICKER_PAW -> Color.parseColor("#FFAFC5")     // 🐾 분홍 젤리
-        Memo.STICKER_CLOVER -> Color.parseColor("#7BE38B")  // 🍀
-        Memo.STICKER_MOON -> Color.parseColor("#FFE082")    // 🌙
-        Memo.STICKER_CROWN -> Color.parseColor("#FFC94D")   // 👑
-        Memo.STICKER_BUTTERFLY -> Color.parseColor("#C9A7FF") // 🦋
+        Memo.STICKER_HEART -> Color.parseColor("#FF7A93")
+        Memo.STICKER_STAR -> Color.parseColor("#FFD36E")
+        Memo.STICKER_SPARKLE -> Color.parseColor("#FFE27A")
+        Memo.STICKER_CHECK -> Color.parseColor("#6FE3B0")
+        Memo.STICKER_FLOWER -> Color.parseColor("#FFB6CE")
+        Memo.STICKER_RIBBON -> Color.parseColor("#FF9BB3")   // 🎀 주황 → 분홍 (리본은 분홍이다)
+        Memo.STICKER_PAW -> Color.parseColor("#FFAFC5")      // 🐾 분홍 젤리
+        Memo.STICKER_CLOVER -> Color.parseColor("#8BE0A0")   // 🍀
+        Memo.STICKER_MOON -> Color.parseColor("#FFE29A")     // 🌙
+        Memo.STICKER_CROWN -> Color.parseColor("#FFCE72")    // 👑
+        Memo.STICKER_BUTTERFLY -> Color.parseColor("#C3AEFF") // 🦋
         else -> Color.TRANSPARENT
+    }
+
+    /**
+     * ✨ **윤기 한 점** — 왼쪽 위에 얹는 작고 흰 빛.
+     *
+     * 2026-08-15 사용자: *"촌스러."* 찾아보니 요즘 스티커·아이콘은 **말랑하고 도톰한**
+     * 쪽이고, 우리 것은 **납작한 단색 실루엣**이라 옛날 클립아트로 읽혔다.
+     * 3D로 그릴 것도 없이 **빛 한 점**만 얹어도 덩어리에 두께가 생긴다 —
+     * 값이 거의 안 들고 작은 크기에서도 안 지저분한, 가장 싼 한 수다.
+     *
+     * ⚠️ 체크·반짝처럼 **가느다란 것에는 안 얹는다.** 얹을 살이 없어 얼룩으로만 보인다.
+     *
+     * 🚨 **반드시 스티커 안으로 잘라 낸다**([Canvas.clipPath]). 미리보기로 그려 보고
+     *    알았다 — 안 자르면 빛이 스티커 **밖까지 번져** 어두운 배경 위에 **허연 얼룩**이
+     *    뜬다. 발자국의 발가락 옆, 초승달의 파인 쪽에서 특히 험하게 보였다.
+     *    잘라 두면 자리를 조금 잘못 잡아도 최악이 '안 보임'이라 안전하다.
+     */
+    private fun glint(canvas: Canvas, kind: Int, cx: Float, cy: Float, r: Float) {
+        if (kind == Memo.STICKER_CHECK || kind == Memo.STICKER_SPARKLE) return
+        p.style = Paint.Style.FILL
+        p.color = Color.argb(115, 255, 255, 255)
+        canvas.save()
+        canvas.clipPath(path)                     // ← 빛은 스티커 안에서만
+        canvas.rotate(-28f, cx, cy)
+        canvas.drawOval(
+            cx - r * 0.44f, cy - r * 0.60f, cx - r * 0.12f, cy - r * 0.16f, p
+        )
+        canvas.restore()
+    }
+
+    /**
+     * 뾰족한 다각형을 **모서리가 둥근** 다각형으로 그린다.
+     *
+     * 🚨 여기가 "촌스러"의 가장 큰 몫이었다. 별·왕관을 `lineTo` 로만 이으면
+     * 꼭짓점이 **면도날처럼** 서고, 그 각진 맛이 2000년대 클립아트의 인상 그 자체다.
+     * 같은 꼭짓점이라도 살짝 굴리면 **말랑한 스티커**로 읽힌다 — 형태는 그대로 두고
+     * 인상만 바꾸는 방법이라 값이 싸다.
+     *
+     * @param pts (x,y) 를 늘어놓은 배열. 닫힌 다각형으로 본다.
+     * @param rad 굴릴 반지름(px). 변 길이의 절반을 넘지 않게 저절로 줄어든다.
+     */
+    private fun roundedPoly(pts: FloatArray, rad: Float) {
+        val n = pts.size / 2
+        if (n < 3) return
+        fun x(i: Int) = pts[((i + n) % n) * 2]
+        fun y(i: Int) = pts[((i + n) % n) * 2 + 1]
+        for (i in 0 until n) {
+            val px = x(i - 1); val py = y(i - 1)
+            val cx = x(i);     val cy = y(i)
+            val nx = x(i + 1); val ny = y(i + 1)
+            // 앞뒤 변 길이의 절반을 넘지 않게 — 넘으면 모서리가 서로 먹는다
+            val d1 = Math.hypot((cx - px).toDouble(), (cy - py).toDouble()).toFloat()
+            val d2 = Math.hypot((nx - cx).toDouble(), (ny - cy).toDouble()).toFloat()
+            val r = minOf(rad, d1 / 2f, d2 / 2f)
+            val ax = cx + (px - cx) / d1 * r
+            val ay = cy + (py - cy) / d1 * r
+            val bx = cx + (nx - cx) / d2 * r
+            val by = cy + (ny - cy) / d2 * r
+            if (i == 0) path.moveTo(ax, ay) else path.lineTo(ax, ay)
+            path.quadTo(cx, cy, bx, by)          // 꼭짓점을 스쳐 지나가며 굴린다
+        }
+        path.close()
     }
 
     /**
@@ -60,6 +129,7 @@ object Stickers {
                 path.lineTo(cx - r * 0.18f, cy + r * 0.6f)
                 path.lineTo(cx + r * 0.74f, cy - r * 0.62f)
             }
+            Memo.STICKER_SPARKLE -> sparkle(cx, cy, r)
             Memo.STICKER_FLOWER -> flower(cx, cy, r)
             Memo.STICKER_RIBBON -> ribbon(cx, cy, r)
             Memo.STICKER_PAW -> paw(cx, cy, r)
@@ -70,21 +140,32 @@ object Stickers {
             else -> return
         }
         canvas.drawPath(path, p)
-        // 꽃 가운데의 노란 심 — 한 겹 더 있어야 꽃으로 읽힌다
+        // 꽃 가운데의 심 — 한 겹 더 있어야 꽃으로 읽힌다.
+        // 노랑은 너무 셌다(데이지 클립아트) → 같은 분홍 계열로 눕혔다
         if (kind == Memo.STICKER_FLOWER) {
             p.style = Paint.Style.FILL
-            p.color = Color.parseColor("#FFD54F")
+            p.color = Color.parseColor("#FFF0C2")
             canvas.drawCircle(cx, cy, r * 0.3f, p)
         }
-        // 나비 몸통 — 날개만 있으면 꽃잎으로 보인다
+        // 나비 몸통 — 날개만 있으면 꽃잎으로 보인다. 검보라는 세서 한 톤 눕혔다
         if (kind == Memo.STICKER_BUTTERFLY) {
             p.style = Paint.Style.FILL
-            p.color = Color.parseColor("#6F4FA8")
+            p.color = Color.parseColor("#8A6FD0")
             canvas.drawRoundRect(
                 cx - r * 0.10f, cy - r * 0.68f, cx + r * 0.10f, cy + r * 0.62f,
                 r * 0.10f, r * 0.10f, p
             )
         }
+        // 리본 가운데 매듭 — 두 고리를 묶어 주는 것이 있어야 나비매듭으로 읽힌다
+        if (kind == Memo.STICKER_RIBBON) {
+            p.style = Paint.Style.FILL
+            p.color = Color.parseColor("#FF7FA0")
+            canvas.drawRoundRect(
+                cx - r * 0.20f, cy - r * 0.22f, cx + r * 0.20f, cy + r * 0.22f,
+                r * 0.13f, r * 0.13f, p
+            )
+        }
+        glint(canvas, kind, cx, cy, r)
     }
 
     private fun heart(cx: Float, cy: Float, r: Float) {
@@ -95,15 +176,46 @@ object Stickers {
         path.close()
     }
 
+    /**
+     * ⭐ 별 — 꼭짓점 5개. 안쪽 반지름은 바깥의 0.48.
+     *
+     * 🚨 **모서리를 굴린다** (2026-08-15 "촌스러"). 예전엔 `lineTo` 로만 이어서
+     * 꼭짓점이 면도날처럼 섰다 — 그 각진 맛이 옛날 클립아트의 인상이다.
+     * 안쪽 반지름도 0.42 → 0.48 로 올렸다. 너무 깊게 파면 별이 **거미**처럼 마른다.
+     */
     private fun star(cx: Float, cy: Float, r: Float) {
-        // 꼭짓점 5개. 안쪽 반지름은 바깥의 0.42 — 이 비율이 별처럼 보인다
+        val pts = FloatArray(20)
         for (i in 0 until 10) {
-            val rad = if (i % 2 == 0) r else r * 0.42f
+            val rad = if (i % 2 == 0) r else r * 0.48f
             val a = Math.toRadians(-90.0 + i * 36.0)
-            val x = cx + (Math.cos(a) * rad).toFloat()
-            val y = cy + (Math.sin(a) * rad).toFloat()
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            pts[i * 2] = cx + (Math.cos(a) * rad).toFloat()
+            pts[i * 2 + 1] = cy + (Math.sin(a) * rad).toFloat()
         }
+        roundedPoly(pts, r * 0.16f)
+    }
+
+    /**
+     * ✨ **반짝** — 네 갈래 별. 요즘 스티커·아이콘에서 가장 많이 보이는 모양이다.
+     *
+     * 오목한 곡선으로 허리를 잘록하게 만드는 것이 전부다 — 직선으로 이으면
+     * 그냥 마름모가 되고, 굴리면 별이 아니라 꽃이 된다. 그 사이가 '반짝'이다.
+     */
+    private fun sparkle(cx: Float, cy: Float, r: Float) {
+        val k = r * 0.16f          // 허리가 잘록해지는 정도 (작을수록 날카롭다)
+        path.moveTo(cx, cy - r)
+        path.quadTo(cx + k, cy - k, cx + r, cy)
+        path.quadTo(cx + k, cy + k, cx, cy + r)
+        path.quadTo(cx - k, cy + k, cx - r, cy)
+        path.quadTo(cx - k, cy - k, cx, cy - r)
+        path.close()
+        // 작은 짝 하나를 옆에 둔다 — 하나만 있으면 '별', 둘이면 '반짝'으로 읽힌다
+        val sx = cx + r * 0.72f; val sy = cy + r * 0.70f; val sr = r * 0.34f
+        val k2 = sr * 0.16f
+        path.moveTo(sx, sy - sr)
+        path.quadTo(sx + k2, sy - k2, sx + sr, sy)
+        path.quadTo(sx + k2, sy + k2, sx, sy + sr)
+        path.quadTo(sx - k2, sy + k2, sx - sr, sy)
+        path.quadTo(sx - k2, sy - k2, sx, sy - sr)
         path.close()
     }
 
@@ -186,21 +298,28 @@ object Stickers {
         path.set(full)
     }
 
-    /** 👑 왕관 — 뿔 셋에 아래는 반듯한 띠. */
+    /**
+     * 👑 왕관 — 뿔 셋에 아래는 반듯한 띠. **모서리를 굴린다** (2026-08-15 "촌스러").
+     * 지그재그를 직선으로만 그으면 톱니처럼 서서 클립아트로 읽힌다.
+     */
     private fun crown(cx: Float, cy: Float, r: Float) {
         val top = cy - r * 0.72f
         val mid = cy + r * 0.08f
         val bot = cy + r * 0.66f
-        path.moveTo(cx - r * 0.92f, mid)
-        path.lineTo(cx - r * 0.92f, top)          // 왼쪽 뿔
-        path.lineTo(cx - r * 0.42f, mid + r * 0.06f)
-        path.lineTo(cx, top - r * 0.18f)          // 가운데 뿔이 가장 높다
-        path.lineTo(cx + r * 0.42f, mid + r * 0.06f)
-        path.lineTo(cx + r * 0.92f, top)          // 오른쪽 뿔
-        path.lineTo(cx + r * 0.92f, mid)
-        path.lineTo(cx + r * 0.80f, bot)          // 아래 띠는 살짝 좁아진다
-        path.lineTo(cx - r * 0.80f, bot)
-        path.close()
+        roundedPoly(
+            floatArrayOf(
+                cx - r * 0.92f, mid,
+                cx - r * 0.92f, top,               // 왼쪽 뿔
+                cx - r * 0.42f, mid + r * 0.06f,
+                cx, top - r * 0.18f,               // 가운데 뿔이 가장 높다
+                cx + r * 0.42f, mid + r * 0.06f,
+                cx + r * 0.92f, top,               // 오른쪽 뿔
+                cx + r * 0.92f, mid,
+                cx + r * 0.80f, bot,               // 아래 띠는 살짝 좁아진다
+                cx - r * 0.80f, bot
+            ),
+            r * 0.14f
+        )
     }
 
     /**
@@ -223,16 +342,45 @@ object Stickers {
             Path.Direction.CW)
     }
 
+    /**
+     * 🎀 **리본(나비매듭)** — 2026-08-15 에 다시 그렸다.
+     *
+     * 예전 것은 **삼각형 두 개**였다. 그건 리본이 아니라 **나비넥타이**로 보이고,
+     * 색까지 주황이라 더 그랬다. 진짜 나비매듭은 셋으로 되어 있다 —
+     * **둥근 고리 두 개 · 가운데 매듭 · 아래로 늘어진 꼬리 두 가닥.**
+     * 꼬리가 없으면 아무리 굴려도 나비넥타이에서 못 벗어난다.
+     * (매듭은 [draw] 가 한 겹 더 얹는다.)
+     */
     private fun ribbon(cx: Float, cy: Float, r: Float) {
-        // 나비 매듭 — 양쪽 날개 + 가운데 마디
-        path.moveTo(cx, cy)
-        path.lineTo(cx - r, cy - r * 0.7f)
-        path.lineTo(cx - r, cy + r * 0.7f)
-        path.close()
-        path.moveTo(cx, cy)
-        path.lineTo(cx + r, cy - r * 0.7f)
-        path.lineTo(cx + r, cy + r * 0.7f)
-        path.close()
-        path.addCircle(cx, cy, r * 0.3f, Path.Direction.CW)
+        // 고리 둘 — 바깥으로 부풀고 안쪽은 매듭으로 모인다
+        for (s in intArrayOf(-1, 1)) {
+            path.moveTo(cx + r * 0.10f * s, cy)
+            path.cubicTo(
+                cx + r * 0.62f * s, cy - r * 0.86f,
+                cx + r * 1.16f * s, cy - r * 0.40f,
+                cx + r * 0.96f * s, cy + r * 0.06f
+            )
+            path.cubicTo(
+                cx + r * 0.82f * s, cy + r * 0.42f,
+                cx + r * 0.40f * s, cy + r * 0.30f,
+                cx + r * 0.10f * s, cy
+            )
+            path.close()
+        }
+        // 꼬리 둘 — 아래로 늘어진다. 이게 리본과 나비넥타이를 가른다
+        for (s in intArrayOf(-1, 1)) {
+            path.moveTo(cx + r * 0.06f * s, cy + r * 0.12f)
+            path.cubicTo(
+                cx + r * 0.24f * s, cy + r * 0.52f,
+                cx + r * 0.30f * s, cy + r * 0.72f,
+                cx + r * 0.52f * s, cy + r * 0.98f
+            )
+            path.cubicTo(
+                cx + r * 0.28f * s, cy + r * 0.94f,
+                cx + r * 0.14f * s, cy + r * 0.66f,
+                cx - r * 0.04f * s, cy + r * 0.30f
+            )
+            path.close()
+        }
     }
 }

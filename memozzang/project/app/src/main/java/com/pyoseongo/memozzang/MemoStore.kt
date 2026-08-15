@@ -232,10 +232,23 @@ data class Memo(
         const val SHAPE_DASH = 8     // 점선 테만
         const val SHAPE_WAVE = 9     // 물결치는 가장자리
         const val SHAPE_UNDER = 10   // 밑줄 하나만
+        /*
+         * 💕 2026-08-15 에 여섯을 더 넣었다 (사용자: *"이 메모장을 하트 하나 만들어 봐"*,
+         *    *"메모지 모양도 다른 거 추가해 봐"*).
+         *    앞의 것들이 '네모를 손본 것'에 머물러 있어서, 이번에는 **네모가 아예 아닌 것**과
+         *    **문구점 느낌**으로 갈랐다 — 하트·티켓·리본 배너 / 두 겹 테·모서리만·생각풍선.
+         */
+        const val SHAPE_HEART = 11    // 💗 하트 — 사용자가 콕 집어 말한 것
+        const val SHAPE_TICKET = 12   // 🎟 티켓 — 양옆이 반달로 파인 표
+        const val SHAPE_BANNER = 13   // 🎀 리본 배너 — 양끝이 제비꼬리
+        const val SHAPE_DOUBLE = 14   // ▤ 두 겹 테 (선만)
+        const val SHAPE_CORNER = 15   // ⌜⌝ 모서리만 (선만)
+        const val SHAPE_THOUGHT = 16  // 💭 생각풍선 — 방울이 따라간다
 
         /** 속을 안 칠하고 **선만 두르는** 모양인가. 뒤가 그대로 다 보인다. */
         fun shapeIsOutlineOnly(shape: Int): Boolean =
-            shape == SHAPE_FRAME || shape == SHAPE_DASH || shape == SHAPE_UNDER
+            shape == SHAPE_FRAME || shape == SHAPE_DASH || shape == SHAPE_UNDER ||
+                    shape == SHAPE_DOUBLE || shape == SHAPE_CORNER
 
         /**
          * ⭐ 스티커. 저장되는 숫자라 **순서를 바꾸지 말 것**.
@@ -254,6 +267,7 @@ data class Memo(
         const val STICKER_MOON = 8      // 🌙 초승달
         const val STICKER_CROWN = 9     // 👑 왕관
         const val STICKER_BUTTERFLY = 10 // 🦋 나비
+        const val STICKER_SPARKLE = 11  // ✨ 반짝 — 요즘 스티커의 얼굴 격인 네 갈래 별
 
         /*
          * ── 📋 고를 수 있는 것들의 **유일한 목록** ──────────────────
@@ -273,18 +287,25 @@ data class Memo(
             FX_NEON to "fx_neon", FX_GRADIENT to "fx_gradient", FX_RAINBOW to "fx_rainbow"
         )
         val SHAPES = listOf(
+            // 💗 하트가 맨 앞이다 — 사용자가 콕 집어 말했고, 열어서 가장 먼저 보일 것이다
+            SHAPE_HEART to "shape_heart",
             SHAPE_POSTIT to "shape_postit", SHAPE_BUBBLE to "shape_bubble",
-            SHAPE_TORN to "shape_torn", SHAPE_CLOUD to "shape_cloud",
-            SHAPE_TAG to "shape_tag", SHAPE_PILL to "shape_pill",
-            SHAPE_FRAME to "shape_frame", SHAPE_DASH to "shape_dash",
-            SHAPE_WAVE to "shape_wave", SHAPE_UNDER to "shape_under"
+            SHAPE_THOUGHT to "shape_thought", SHAPE_TORN to "shape_torn",
+            SHAPE_CLOUD to "shape_cloud", SHAPE_TAG to "shape_tag",
+            SHAPE_TICKET to "shape_ticket", SHAPE_BANNER to "shape_banner",
+            SHAPE_PILL to "shape_pill", SHAPE_WAVE to "shape_wave",
+            // 선만 두르는 것들은 뒤로 모은다 — 성격이 한 갈래다
+            SHAPE_FRAME to "shape_frame", SHAPE_DOUBLE to "shape_double",
+            SHAPE_DASH to "shape_dash", SHAPE_CORNER to "shape_corner",
+            SHAPE_UNDER to "shape_under"
         )
         val STICKERS = listOf(
             STICKER_HEART to "sticker_heart", STICKER_STAR to "sticker_star",
-            STICKER_CHECK to "sticker_check", STICKER_FLOWER to "sticker_flower",
-            STICKER_RIBBON to "sticker_ribbon", STICKER_PAW to "sticker_paw",
-            STICKER_CLOVER to "sticker_clover", STICKER_MOON to "sticker_moon",
-            STICKER_CROWN to "sticker_crown", STICKER_BUTTERFLY to "sticker_butterfly"
+            STICKER_SPARKLE to "sticker_sparkle", STICKER_CHECK to "sticker_check",
+            STICKER_FLOWER to "sticker_flower", STICKER_RIBBON to "sticker_ribbon",
+            STICKER_PAW to "sticker_paw", STICKER_CLOVER to "sticker_clover",
+            STICKER_MOON to "sticker_moon", STICKER_CROWN to "sticker_crown",
+            STICKER_BUTTERFLY to "sticker_butterfly"
         )
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
