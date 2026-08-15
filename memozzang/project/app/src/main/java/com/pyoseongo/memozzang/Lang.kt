@@ -200,6 +200,18 @@ object Lang {
             TH to "ความเข้มพื้นหลัง (0 = โปร่งใส)", ID to "Kepekatan latar (0 = transparan)",
             HI to "पृष्ठभूमि गहराई (0 = पारदर्शी)", AR to "شفافية الخلفية (0 = شفاف)"
         ),
+        // ✍️ 글자 진하기 (2026-08-16 사용자: "글씨도 투명도 조절해서 쓸 수는 없나").
+        //    이름에 **옅게만 된다**는 뜻을 담았다 — "진하기"만 적어 두면 끝까지 올려도
+        //    안 진해지는 것을 두고 고장으로 읽는다. 최대가 곧 지금 상태라는 것을 말해 준다.
+        "text_alpha" to mapOf(
+            KO to "글자 진하기 (100 = 지금 그대로)", EN to "Text opacity (100 = as now)",
+            JA to "文字の濃さ (100 = 今のまま)", ZH to "文字深浅 (100 = 保持现状)",
+            ES to "Opacidad del texto (100 = actual)", FR to "Opacité du texte (100 = actuel)",
+            DE to "Textdeckkraft (100 = wie jetzt)", RU to "Плотность текста (100 = как сейчас)",
+            PT to "Opacidade do texto (100 = atual)", VI to "Độ đậm chữ (100 = như hiện tại)",
+            TH to "ความเข้มตัวอักษร (100 = เท่าเดิม)", ID to "Kepekatan teks (100 = seperti sekarang)",
+            HI to "टेक्स्ट गहराई (100 = अभी जैसा)", AR to "شفافية النص (100 = كما هو)"
+        ),
         "bg_alpha_line" to mapOf(
             KO to "테두리만", EN to "outline only", JA to "枠だけ", ZH to "仅边框",
             ES to "solo contorno", FR to "contour seul", DE to "nur Rahmen", RU to "только контур",

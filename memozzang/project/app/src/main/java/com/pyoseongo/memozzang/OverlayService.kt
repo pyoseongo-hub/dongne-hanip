@@ -177,6 +177,20 @@ class OverlayService : Service() {
     }
 
     /**
+     * ✍️ 글자 진하기([Memo.textAlpha])를 색에 입힌다.
+     *
+     * 🚨 **글자 한 벌이 통째로 같이 옅어져야 한다.** 글자 속만 옅게 하고 테두리를
+     *    그대로 두면, 진하기를 내릴수록 **테두리만 남아 글자가 속 빈 윤곽선**이 된다 —
+     *    옅어지는 게 아니라 딴 모양이 되는 것이다. 그래서 속·테두리·번짐 **셋 다**
+     *    이 함수를 지난다. 부르는 자리를 늘릴 때도 같은 규칙을 지킬 것.
+     */
+    private fun fade(color: Int, pct: Int): Int {
+        val p = pct.coerceIn(Memo.TEXT_ALPHA_MIN, Memo.TEXT_ALPHA_MAX)
+        if (p >= Memo.TEXT_ALPHA_MAX) return color
+        return (color and 0x00FFFFFF) or ((255 * p / Memo.TEXT_ALPHA_MAX) shl 24)
+    }
+
+    /**
      * 메모 한 장의 겉모습을 한곳에서 정한다.
      *
      * 미리보기와 실제 화면이 서로 다른 코드로 그려지면 반드시 어긋난다.
@@ -185,7 +199,7 @@ class OverlayService : Service() {
     private fun applyLook(tv: TextView, m: Memo) {
         tv.text = memoLabel(m)
         tv.textSize = m.textSize
-        tv.setTextColor(m.textColor)
+        tv.setTextColor(fade(m.textColor, m.textAlpha))
         tv.typeface = resolveTypeface(m.font)
         applyPaper(tv, m)  // 🗒️ 바탕(모양) + ⭐ 스티커 + 여백
         applyFx(tv, m)     // ✒️ 테두리 + 글자 효과
@@ -256,7 +270,8 @@ class OverlayService : Service() {
     private fun outlineByShadow(tv: TextView, m: Memo) {
         if (m.outline > 0) {
             // 치우침 없는(offset 0) 그림자는 사방으로 퍼져 테두리처럼 보인다.
-            tv.setShadowLayer(m.outline.toFloat(), 0f, 0f, outlineColorFor(m.textColor))
+            tv.setShadowLayer(m.outline.toFloat(), 0f, 0f,
+                fade(outlineColorFor(m.textColor), m.textAlpha))
         } else {
             tv.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
         }
@@ -324,11 +339,12 @@ class OverlayService : Service() {
             }
             Memo.FX_NEON -> {
                 mv?.strokePx = strokePxFor(m)
-                mv?.strokeColor = outlineColorFor(m.textColor)
+                mv?.strokeColor = fade(outlineColorFor(m.textColor), m.textAlpha)
                 // 글자색으로 번지게 한다. ⚠️ 너무 넓게 번지면 글자 사이가 메워져
                 //    **읽기 어려워진다** (2026-08-15 사용자 지적). 0.32 → 0.18 로 줄였다.
                 //    25 는 안드로이드 그림자 흐림의 위 끝이라 그 아래에 상한을 둔다.
-                tv.setShadowLayer((m.textSize * 0.18f).coerceIn(5f, 18f), 0f, 0f, m.textColor)
+                tv.setShadowLayer((m.textSize * 0.18f).coerceIn(5f, 18f), 0f, 0f,
+                    fade(m.textColor, m.textAlpha))
             }
             Memo.FX_GRADIENT -> {
                 // 그라데이션은 물감의 무늬(shader)만 쓴다 — 그림자 층을 안 건드리니
@@ -1860,6 +1876,7 @@ class OverlayService : Service() {
         val origText = m.text
         val origSize = m.textSize
         val origAlpha = m.bgAlpha
+        val origTextAlpha = m.textAlpha
         val origFont = m.font
         val origColor = m.textColor
         val origOutline = m.outline
@@ -2532,10 +2549,41 @@ class OverlayService : Service() {
             })
         }
 
+        // ---- ✍️ 글자 진하기 ----
+        // 2026-08-16 사용자: *"글씨도 투명도 조절해서 쓸 수는 없나."*
+        // ⚠️ **옅게만 된다.** 100 이 이미 끝이다 — 통과 모드 창의 알파(0.78)가 위에서
+        //    한 번 더 곱해지는데 그건 안드로이드 12 의 터치 통과 규칙이라 못 올린다.
+        //    바로 아래 [Memo.textAlpha] 설명에 왜 그런지 적어 뒀다.
+        val textAlphaLabel = TextView(this).apply {
+            text = "${Lang.s(this@OverlayService, "text_alpha")}: ${m.textAlpha}"
+            textSize = 16f
+            setPadding(0, dp(14), 0, 0)
+        }
+        val textAlphaBar = SeekBar(this).apply {
+            keepDragInScroll()
+            // 슬라이더는 0 부터 세므로 **바닥값만큼 밀어서** 쓴다. 이러면 손잡이를
+            // 끝까지 내려도 글자가 사라지지 않는다 (사라지면 되돌릴 길이 안 보인다).
+            max = Memo.TEXT_ALPHA_MAX - Memo.TEXT_ALPHA_MIN
+            progress = (m.textAlpha - Memo.TEXT_ALPHA_MIN).coerceIn(0, max)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    val pct = v + Memo.TEXT_ALPHA_MIN
+                    textAlphaLabel.text =
+                        "${Lang.s(this@OverlayService, "text_alpha")}: $pct"
+                    m.textAlpha = pct
+                    refreshMemoView(m)
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+
         section()
-        thickTrack(sizeBar); thickTrack(alphaBar)
+        thickTrack(sizeBar); thickTrack(alphaBar); thickTrack(textAlphaBar)
         card.addView(sizeLabel); card.addView(sizeBar, thickParams())
         card.addView(alphaLabel); card.addView(alphaBar, thickParams())
+        card.addView(textAlphaLabel); card.addView(textAlphaBar, thickParams())
 
         // 확인·알람 카드는 녹음 바로 위에 둔다 (2026-08-11 사용자: "알람 확인 위치를 녹음 위로")
         // ---- ✅ 확인 받기 (가스불·문단속) ----
@@ -3192,6 +3240,7 @@ class OverlayService : Service() {
             .setNegativeButton(Lang.s(this, "cancel")) { _, _ ->
                 // 녹음은 되돌리지 않는다 — 이 창 밖에서 이미 저장까지 끝난 일이다
                 m.text = origText; m.textSize = origSize; m.bgAlpha = origAlpha; m.font = origFont
+                m.textAlpha = origTextAlpha
                 m.textColor = origColor; m.outline = origOutline
                 m.move = origMove; m.fx = origFx
                 m.shape = origShape; m.sticker = origSticker

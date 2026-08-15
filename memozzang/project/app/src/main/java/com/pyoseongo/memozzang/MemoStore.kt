@@ -184,7 +184,27 @@ data class Memo(
      * 🔔 '그 시각에 나타나기' 알람이 나타나며 **소리도 같이** 낼지 (2026-08-13 사용자:
      * "알람이면 소리도 같이 받을 수 있어야지, 따로따로네. 선택할 수 있게").
      */
-    var alarmShowSound: Boolean = false
+    var alarmShowSound: Boolean = false,
+    /**
+     * ✍️ **글자 진하기** (0~100 %, 기본 100). 2026-08-16 사용자:
+     * *"글씨도 투명도 조절해서 쓸 수는 없나."*
+     *
+     * ## ⚠️ 이 손잡이가 **못 하는 일**을 먼저 적어 둔다
+     * 이건 **옅게 하는 쪽으로만** 간다. 진하게 하는 쪽은 **물리적으로 막혀 있다** —
+     * 통과 모드의 메모 창은 창 자체의 알파가 0.78 이고(안드로이드 12 의 0.8 초과 시
+     * 터치 차단 규칙), 창 안에서 글자는 이미 **꽉 찬 불투명**이다. 100 % 가 곧 0.78 이다.
+     * 그러니 *"활성화하면 글씨가 약해진다"* 는 이걸로 안 풀린다. 그건 창 알파의 몫이다.
+     *
+     * ## 그럼 왜 넣나
+     * 반대쪽이 쓸모 있기 때문이다. 이 앱은 **남의 앱 위에 늘 떠 있다** — 화면을 덜
+     * 가리고 싶은 순간이 반드시 온다. 여태 그럴 때 손잡이가 **메모지 진하기 하나뿐**
+     * 이었는데, 종이를 다 지워도 글자는 그대로 진했다. 이제 글자까지 같이 옅어진다.
+     *
+     * 바닥값([TEXT_ALPHA_MIN])을 둔 이유: 0 까지 열어 두면 **글자가 통째로 사라진
+     * 메모**를 만들 수 있다. 그 메모는 고장 난 것처럼 보이고, 되돌릴 손잡이도
+     * 안 보이는 자리에 있다 — 빠져나올 길이 없는 상태는 만들지 않는다.
+     */
+    var textAlpha: Int = 100
 ) {
     var view: TextView? = null
 
@@ -340,6 +360,10 @@ data class Memo(
         // (2026-08-12 사용자: "테두리도 처음부터 최대치")
         const val DEFAULT_OUTLINE = 14
 
+        /** ✍️ [textAlpha] 의 위·아래 끝. 아래를 25 로 막는 이유는 그 칸 설명에 적었다. */
+        const val TEXT_ALPHA_MAX = 100
+        const val TEXT_ALPHA_MIN = 25
+
         const val ALARM_OFF = 0
         const val ALARM_SHOW = 1    // 그때 띄우기 (그전에는 숨어 있다)
         const val ALARM_SOUND = 2   // 계속 띄우고, 그 시각에 소리
@@ -494,7 +518,9 @@ object MemoStore {
                         o.optLong("alarmTomorrowAt", 0L),
                         o.optString("soundUri", ""),
                         o.optBoolean("alarmVibrate", false),
-                        o.optBoolean("alarmShowSound", false)
+                        o.optBoolean("alarmShowSound", false),
+                        // 옛 메모에는 이 칸이 없다 → 꽉 찬 진하기로 읽는다 (여태 그랬으니까)
+                        o.optInt("textAlpha", Memo.TEXT_ALPHA_MAX)
                     )
                 )
             }
@@ -539,6 +565,8 @@ object MemoStore {
                 //    안 쓰는 값(0)은 안 적어 저장을 가볍게 둔다.
                 if (it.move != Memo.MOVE_NONE) put("move", it.move)
                 if (it.fx != Memo.FX_NONE) put("fx", it.fx)
+                // 기본값(꽉 참)이면 안 적는다 — 저장을 가볍게 (움직임·효과와 같은 규칙)
+                if (it.textAlpha != Memo.TEXT_ALPHA_MAX) put("textAlpha", it.textAlpha)
                 if (it.shape != Memo.SHAPE_NONE) put("shape", it.shape)
                 if (it.sticker != Memo.STICKER_NONE) put("sticker", it.sticker)
                 it.voice?.let { v -> put("voice", v) }
