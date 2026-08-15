@@ -20,12 +20,52 @@ PKG=com.pyoseongo.memozzang
 OUT=${1:-emulator-out}
 mkdir -p "$OUT"
 
+# 📸 **화면을 찍는다 — 온전한 그림이 나올 때까지.**
+#
+# 🚨 2026-08-16 에 세 번째로 여기서 졌다. 남은 것은 **336KB 짜리 1-edit.png** 였는데
+#    PIL 이 `image file is truncated` 로 죽었다. 그래서 이 워크플로가 통째로 실패했다.
+#
+#    막아 뒀다고 생각한 자리다 — `[ ! -s ]` 로 **0바이트**를 걸렀으니까.
+#    그런데 진짜로 나는 사고는 **잘리다 만 파일**이다. 크기가 0 이 아니라 그 그물을
+#    그대로 빠져나간다. "비었나"를 물으면 안 되고 **"열리나"를 물어야 했다.**
+#
+#    PNG 는 반드시 IEND 조각(`49 45 4E 44 AE 42 60 82`)으로 끝난다. 그 여덟 바이트가
+#    있으면 끝까지 받은 것이다 — PIL 을 부르지 않고도 값싸게 가른다.
+#    ⚠️ 앞으로 화면을 찍을 때는 `adb exec-out screencap` 을 직접 부르지 말고
+#       **반드시 이 함수를 쓸 것.** 직접 부르면 이 그물을 우회한다.
+capture() {
+    for _try in 1 2 3; do
+        adb exec-out screencap -p > "$1" 2>/dev/null
+        if [ -s "$1" ] && [ "$(tail -c 8 "$1" | od -An -tx1 | tr -d ' \n')" = "49454e44ae426082" ]; then
+            return 0
+        fi
+        echo "   ⚠️ 캡처가 잘렸다($(wc -c < "$1" 2>/dev/null || echo 0)바이트, ${_try}번째) — 다시 찍는다"
+        sleep 2
+    done
+    echo "   🚨 세 번 다 잘렸다 — 누가 죽었는지 본다"
+    if ! adb shell true >/dev/null 2>&1; then
+        echo "   → **가상 폰(에뮬레이터)이 죽었다.** adb 가 기기에 못 붙는다."
+    elif ! adb shell pidof "$PKG" >/dev/null 2>&1; then
+        echo "   → **앱이 죽었다.** 아래는 마지막 죽은 자리:"
+        adb logcat -d -b crash -t 80 2>/dev/null | tail -50 || true
+    else
+        echo "   → 둘 다 살아 있다. 캡처만 실패했다."
+    fi
+    return 1
+}
+
 # 노란 표본을 센다(4칸 건너). 파일 하나 → 숫자 하나.
+# ⚠️ 잘린 그림이 들어오면 **0 을 준다.** 예전에는 PIL 이 그대로 죽으면서 검사 전체가
+#    멈췄다 — 판정이 하나 틀리는 것보다 검사가 통째로 죽는 쪽이 훨씬 나쁘다.
 count_yellow() {
     python3 - "$1" <<'PY'
 import sys
-from PIL import Image
-im = Image.open(sys.argv[1]).convert("RGB")
+from PIL import Image, ImageFile
+ImageFile.LOAD_TRUNCATED_IMAGES = True    # 잘린 그림도 있는 데까지는 읽는다
+try:
+    im = Image.open(sys.argv[1]).convert("RGB")
+except Exception as e:
+    print(0); sys.exit(0)                 # 검사를 죽이지 않는다 (위 주석 참고)
 w, h = im.size; px = im.load(); n = 0
 for y in range(0, h, 4):
     for x in range(0, w, 4):
@@ -55,23 +95,10 @@ wait_yellow() {
     # ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없음, 안정).
     N=0; PREV=-99999
     for i in $(seq 1 20); do
-        adb exec-out screencap -p > "$1"
-        # 🩺 **빈 캡처를 말없이 넘기지 않는다** (2026-08-15).
-        #    두 번 잇달아 여기서 졌는데, 남은 것이라고는 **0바이트짜리 1-edit.png** 뿐이라
-        #    앱이 죽은 건지 가상 폰이 죽은 건지 알 수가 없었다. 둘은 고치는 곳이 다르다.
-        #    → 캡처가 비면 그 자리에서 누가 죽었는지 적어 두고 빠져나온다.
-        if [ ! -s "$1" ]; then
-            echo "   🚨 캡처가 0바이트다 (${i}번째 시도) — 누가 죽었는지 본다"
-            if ! adb shell true >/dev/null 2>&1; then
-                echo "   → **가상 폰(에뮬레이터)이 죽었다.** adb 가 기기에 못 붙는다."
-            elif ! adb shell pidof "$PKG" >/dev/null 2>&1; then
-                echo "   → **앱이 죽었다.** 아래는 마지막 죽은 자리:"
-                adb logcat -d -b crash -t 80 2>/dev/null | tail -50 || true
-            else
-                echo "   → 둘 다 살아 있다. 캡처만 실패했다(일시적일 수 있다)."
-            fi
-            return 0
-        fi
+        # 🩺 캡처가 잘리거나 비면 [capture] 가 **누가 죽었는지 적고** 실패를 준다.
+        #    (예전에는 그 판단이 여기 있었는데, 화면 찍는 자리가 다섯 군데라
+        #     한 곳만 고치면 나머지는 그대로 뚫려 있었다 — 그래서 찍는 쪽으로 옮겼다.)
+        capture "$1" || return 0
         N=$(count_yellow "$1")
         DIFF=$((N - PREV)); [ "$DIFF" -lt 0 ] && DIFF=$((-DIFF))
         TOL=$((N / 20 + 50))
@@ -109,7 +136,7 @@ echo "⓪-2 기준선 캡처 — 앱을 켜기 전의 화면"
 #    잡힌다(+2062 가짜 통과). 홈을 누르고 런처가 다 그려질 때까지 기다린 뒤 찍는다.
 adb shell input keyevent KEYCODE_HOME || true
 sleep 8
-adb exec-out screencap -p > "$OUT/0-baseline.png"
+capture "$OUT/0-baseline.png" || true
 adb shell wm size || true
 adb shell wm density || true
 
@@ -140,7 +167,7 @@ adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard || true
 adb shell input keyevent KEYCODE_HOME || true
 sleep 5
-adb exec-out screencap -p > "$OUT/0-바닥.png"
+capture "$OUT/0-바닥.png" || true
 YFLOOR=$(count_yellow "$OUT/0-바닥.png")
 YBASE=$(count_yellow "$OUT/0-baseline.png")
 if [ "${YFLOOR:-0}" -lt "${YBASE:-0}" ]; then
@@ -203,10 +230,10 @@ for L in ar th ru de ja; do
         -a com.pyoseongo.memozzang.TEST_LANG --es lang $L
     # ⏳ 2초로는 이전 언어가 화면에 남은 채 찍혔다 (15차 태국어 오탐)
     sleep 5
-    adb exec-out screencap -p > "$OUT/lang-$L-edit.png"
+    capture "$OUT/lang-$L-edit.png" || true
     adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
     sleep 4
-    adb exec-out screencap -p > "$OUT/lang-$L-pass.png"
+    capture "$OUT/lang-$L-pass.png" || true
     adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
     sleep 4
 done
