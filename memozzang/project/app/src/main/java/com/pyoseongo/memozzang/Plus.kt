@@ -262,8 +262,15 @@ object Plus {
     /** 값. 원. 한 번 사면 끝이고 **다시 받지 않는다**. */
     const val PRICE_KRW = 3000
 
-    /** 묶음에 든 것 한 줄. [count] 가 0이면 개수를 안 적는다. */
-    class Item(val titleKey: String, val count: Int, val bodyKey: String)
+    /**
+     * 묶음에 든 것 한 줄. [count] 가 0이면 개수를 안 적는다.
+     *
+     * 🚫 **설명(bodyKey)을 두지 않는다** (2026-08-15 사용자가 시안 B 를 고르며:
+     *    *"문구 빼. 어색한 한국어고 이미 내용 다 보여."*).
+     *    파는 화면은 **무엇이 들었는지 목록만** 보여 주고, 각 기능이 무엇인지는
+     *    **앱을 쓰면서 금줄로 익힌다** ("사용하면서 숙지하게").
+     */
+    class Item(val titleKey: String, val count: Int)
 
     /**
      * 묶음에 무엇이 들었나.
@@ -274,15 +281,15 @@ object Plus {
      * (문턱 1,500 을 못 박아 뒀다가 검사가 빈 화면을 통과시킨 것과 같은 줄기다.)
      */
     fun bundle(): List<Item> = listOf(
-        Item("plus_i_theme", Themes.all.size, "plus_i_theme_b"),
-        Item("plus_i_font", Fonts.faces.count { it.plus }, "plus_i_font_b"),
-        Item("plus_i_shape", 5, "plus_i_shape_b"),       // SHAPE_POSTIT..SHAPE_TAG
-        Item("plus_i_sticker", 5, "plus_i_sticker_b"),   // STICKER_HEART..STICKER_RIBBON
-        Item("plus_i_move", 3, "plus_i_move_b"),         // SWAY·BREATH·TWINKLE
-        Item("plus_i_fx", 3, "plus_i_fx_b"),             // SHADOW·NEON·GRADIENT
-        Item("plus_i_alarm", 0, "plus_i_alarm_b"),
-        Item("plus_i_confirm", 0, "plus_i_confirm_b"),
-        Item("plus_i_drift", 0, "plus_i_drift_b")
+        Item("plus_i_theme", Themes.all.size),
+        Item("plus_i_font", Fonts.faces.count { it.plus }),
+        Item("plus_i_shape", 5),       // SHAPE_POSTIT..SHAPE_TAG
+        Item("plus_i_sticker", 5),   // STICKER_HEART..STICKER_RIBBON
+        Item("plus_i_move", 3),         // SWAY·BREATH·TWINKLE
+        Item("plus_i_fx", 3),             // SHADOW·NEON·GRADIENT
+        Item("plus_i_alarm", 0),
+        Item("plus_i_confirm", 0),
+        Item("plus_i_drift", 0)
     )
 
     /** 묶음에 든 낱개 개수 합계 — "이만큼이 3,000원"을 말할 때 쓴다. */

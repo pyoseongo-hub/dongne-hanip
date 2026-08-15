@@ -61,18 +61,13 @@ class PlusActivity : AppCompatActivity() {
         }
 
         root.addView(text(Lang.s(this, "plus_title"), 28f, "#FFFFFF", bold = true))
-        root.addView(text(Lang.s(this, "plus_sub"), 14.5f, "#9AA3B5").apply {
-            setPadding(0, dp(6), 0, dp(18))
-            setLineSpacing(dp(3).toFloat(), 1f)
-        })
 
         /*
-         * ── ① **세는 숫자** — 첫 사용부터 며칠째인지 (2026-08-15 사용자:
-         *    *"첫 사용 시 60일간 프리미엄 버전 사용, 숫자 카운팅. 후 무료 버전 전환."*)
+         * ── ① **세는 숫자** (2026-08-15 사용자: *"첫 사용 시 60일간 프리미엄 사용,
+         *    숫자 카운팅. 후 무료 버전 전환."*)
          *
-         * 남은 날을 **크게** 적는다. 겁주려는 것이 아니라 **사실을 보여 주는 것**이다 —
-         * 모른 채 지나갔다가 어느 날 잠기면 그게 배신감이 된다.
-         * 그래서 밑에 **끝나면 어떻게 되는지**까지 미리 적어 둔다. 놀랄 일이 없어야 한다.
+         * 겁주려는 것이 아니라 **사실을 보여 주는 것**이다 — 모른 채 지나갔다가
+         * 어느 날 잠기면 그게 배신감이 된다. 끝나면 어떻게 되는지까지 미리 적는다.
          */
         val head = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -89,7 +84,7 @@ class PlusActivity : AppCompatActivity() {
             Plus.inTrial(this) -> {
                 head.addView(text(
                     Lang.s(this, "plus_days_left").replace("%d", Plus.daysLeft(this).toString()),
-                    34f, "#8CD9A6", bold = true
+                    32f, "#8CD9A6", bold = true
                 ))
                 head.addView(text(
                     Lang.s(this, "plus_days_of")
@@ -110,75 +105,57 @@ class PlusActivity : AppCompatActivity() {
         }
         root.addView(head, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(18) })
+        ).apply { topMargin = dp(14); bottomMargin = dp(16) })
 
         /*
-         * ── ② **무료 버전이 먼저다** (사용자: "카드 위 무료 버전, 아래 프리미엄 버전").
+         * ── ② **무료와 프리미엄을 나란히** (2026-08-15 사용자가 시안 B 를 골랐다).
          *
-         * 순서가 곧 뜻이다. **"이건 계속 무료입니다"를 먼저** 보여 주고 나서 파는 것을 말한다.
-         * 파는 것부터 보이면 벽부터 보인다.
+         * 세로로 떨어뜨려 놓으면 **둘을 견주려고 화면을 오르내려야** 한다.
+         * 나란히 놓으면 한눈에 견줘진다 — "사는 게 이익이다"를 말로 하지 않고
+         * **길이로 보여 주는 것**이다.
+         *
+         * 🚫 설명 문장을 밑에 안 붙인다 (사용자: *"문구 빼. 어색한 한국어고
+         *    이미 내용 다 보여."*). 표가 이미 말하고 있는 것을 글로 또 적으면
+         *    **읽는 사람을 못 믿는 화면**이 된다.
+         * 🚫 낱개 설명(무엇이 어떤 기능인지)도 여기 안 적는다 —
+         *    그건 **앱을 쓰면서 금줄로 익힌다** (사용자: "사용하면서 숙지하게").
          */
-        root.addView(text(Lang.s(this, "plus_free_t"), 19f, "#F2F4F8", bold = true))
-        root.addView(text(Lang.s(this, "plus_free_sub"), 13.5f, "#9AA3B5").apply {
-            setPadding(0, dp(4), 0, dp(10))
-        })
-        val freeCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = roundBg(Color.parseColor("#161B24"), 16, Color.parseColor("#232B38"))
-            setPadding(dp(18), dp(14), dp(18), dp(15))
-        }
-        Plus.freeList().forEach { k ->
-            freeCard.addView(text("· " + Lang.s(this, k), 14.5f, "#C7CCD8").apply {
-                setPadding(0, dp(6), 0, dp(6)); setLineSpacing(dp(2).toFloat(), 1f)
-            })
-        }
-        root.addView(freeCard, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(22) })
-
-        // ── ③ 프리미엄 버전 ────────────────────────────────────
-        root.addView(text(Lang.s(this, "plus_prem_t"), 19f, "#FFD54F", bold = true))
-        root.addView(text(
-            Lang.s(this, "plus_all_in").replace("%d", Plus.bundleCount().toString()),
-            13.5f, "#9AA3B5"
-        ).apply { setPadding(0, dp(4), 0, dp(10)) })
-
-        Plus.bundle().forEach { item ->
-            val c = LinearLayout(this).apply {
+        fun column(titleKey: String, titleColor: String, bg: String, line: String,
+                   lines: List<String>): LinearLayout {
+            val col = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                background = roundBg(Color.parseColor("#1B212C"), 16, Color.parseColor("#262D3A"))
-                setPadding(dp(18), dp(14), dp(18), dp(15))
+                background = roundBg(Color.parseColor(bg), 18, Color.parseColor(line))
+                setPadding(dp(16), dp(16), dp(14), dp(18))
             }
-            val title = Lang.s(this, item.titleKey) +
-                    if (item.count > 0) "  ${item.count}" else ""
-            c.addView(text(title, 16.5f, "#FFE082", bold = true))
-            c.addView(text(Lang.s(this, item.bodyKey), 14f, "#C7CCD8").apply {
-                setPadding(0, dp(6), 0, 0)
-                setLineSpacing(dp(2).toFloat(), 1f)
+            col.addView(text(Lang.s(this, titleKey), 17f, titleColor, bold = true).apply {
+                setPadding(0, 0, 0, dp(10))
             })
-            root.addView(c, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(10) })
+            lines.forEach { l ->
+                col.addView(text("· $l", 13.5f, "#C7CCD8").apply {
+                    setPadding(0, dp(5), 0, dp(5)); setLineSpacing(dp(2).toFloat(), 1f)
+                })
+            }
+            return col
         }
 
-        // ── 약속 세 줄 — 망설이는 이유를 하나씩 없앤다 ──────────
-        // 사람이 결제를 망설이는 이유는 값이 아니라 **모르는 것**이다:
-        // 또 받나 · 매달 나가나 · 인터넷으로 뭘 보내나. 셋 다 여기서 답한다.
-        val promise = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = roundBg(Color.parseColor("#141A24"), 16, Color.parseColor("#22303F"))
-            setPadding(dp(18), dp(16), dp(18), dp(16))
-        }
-        promise.addView(text(Lang.s(this, "plus_promise_t"), 16f, "#F2F4F8", bold = true))
-        listOf("plus_promise_1", "plus_promise_2", "plus_promise_3").forEach { k ->
-            promise.addView(text("· " + Lang.s(this, k), 14f, "#B9C0CE").apply {
-                setPadding(0, dp(8), 0, 0)
-                setLineSpacing(dp(2).toFloat(), 1f)
-            })
-        }
-        root.addView(promise, LinearLayout.LayoutParams(
+        val cols = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        cols.addView(
+            column("plus_free_t", "#F2F4F8", "#161B24", "#232B38",
+                Plus.freeList().map { Lang.s(this, it) }),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+                .apply { marginEnd = dp(6) }
+        )
+        cols.addView(
+            column("plus_prem_t", "#FFD54F", "#1B212C", "#FFD54F",
+                Plus.bundle().map {
+                    Lang.s(this, it.titleKey) + if (it.count > 0) " ${it.count}" else ""
+                }),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+                .apply { marginStart = dp(6) }
+        )
+        root.addView(cols, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(8); bottomMargin = dp(16) })
+        ).apply { bottomMargin = dp(20) })
 
         // ── 값 — 목록을 다 보고 난 **뒤에** 말한다 ─────────────
         //    사용자 말대로다: "사용해 봐야 값어치를 알고 아낌없이 결제."

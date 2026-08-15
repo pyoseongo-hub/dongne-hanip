@@ -573,22 +573,6 @@ object Lang {
             VI to "MemoZzang Premium", TH to "MemoZzang พรีเมียม", ID to "MemoZzang Premium",
             HI to "MemoZzang प्रीमियम", AR to "MemoZzang بريميوم"
         ),
-        "plus_sub" to mapOf(
-            KO to "낱개로 팔지 않습니다. 전부 한 묶음입니다.",
-            EN to "Nothing is sold separately. It is all one bundle.",
-            JA to "個別販売はありません。すべて一つのセットです。",
-            ZH to "不单卖。全部都在一个套装里。",
-            ES to "No se vende por separado. Todo va en un solo pack.",
-            FR to "Rien n'est vendu séparément. Tout est dans un seul pack.",
-            DE to "Nichts wird einzeln verkauft. Alles in einem Paket.",
-            RU to "Ничего не продаётся по отдельности. Всё в одном наборе.",
-            PT to "Nada é vendido separadamente. Tudo em um só pacote.",
-            VI to "Không bán lẻ. Tất cả trong một gói.",
-            TH to "ไม่ขายแยก ทั้งหมดอยู่ในชุดเดียว",
-            ID to "Tidak dijual terpisah. Semuanya dalam satu paket.",
-            HI to "कुछ भी अलग से नहीं बिकता। सब एक ही बंडल में है।",
-            AR to "لا يُباع شيء بشكل منفصل. كل شيء في حزمة واحدة."
-        ),
         // 🎁 파는 방식 전체가 이 세 줄이다 (2026-08-15 사용자):
         //    "60일 무료 · 기본 기능도 광고 없이 평생 무료 · 사용해 봐야 값어치를 알고 아낌없이 결제"
         //    그래서 화면 맨 위는 값이 아니라 **무료**다. 값은 목록을 다 본 뒤에 나온다.
@@ -704,22 +688,6 @@ object Lang {
             RU to "🆓 Бесплатная версия", PT to "🆓 Versão gratuita", VI to "🆓 Bản miễn phí",
             TH to "🆓 รุ่นฟรี", ID to "🆓 Versi gratis", HI to "🆓 मुफ़्त संस्करण",
             AR to "🆓 النسخة المجانية"
-        ),
-        "plus_free_sub" to mapOf(
-            KO to "광고 없이 평생 무료입니다. 값을 안 내셔도 이만큼은 계속 쓰십니다.",
-            EN to "Free forever, no ads. All of this stays yours without paying anything.",
-            JA to "広告なしでずっと無料です。お支払いがなくてもここまでは使えます。",
-            ZH to "永久免费且无广告。即使不付费，这些也一直可用。",
-            ES to "Gratis para siempre, sin anuncios. Todo esto sigue siendo tuyo sin pagar.",
-            FR to "Gratuit à vie, sans publicité. Tout cela reste à vous sans rien payer.",
-            DE to "Für immer gratis, ohne Werbung. Das alles bleibt dir, ohne zu zahlen.",
-            RU to "Бесплатно навсегда и без рекламы. Всё это остаётся у вас бесплатно.",
-            PT to "Grátis para sempre, sem anúncios. Tudo isso continua seu sem pagar nada.",
-            VI to "Miễn phí trọn đời, không quảng cáo. Bạn giữ toàn bộ phần này mà không phải trả gì.",
-            TH to "ฟรีตลอดชีพ ไม่มีโฆษณา ไม่จ่ายเงินก็ใช้ส่วนนี้ได้ตลอด",
-            ID to "Gratis selamanya, tanpa iklan. Semua ini tetap bisa dipakai tanpa bayar.",
-            HI to "हमेशा मुफ़्त, बिना विज्ञापन। बिना भुगतान भी यह सब आपका रहेगा।",
-            AR to "مجاني للأبد وبلا إعلانات. كل هذا يبقى لك دون دفع."
         ),
         "plus_prem_t" to mapOf(
             KO to "🔒 프리미엄 버전", EN to "🔒 Premium version", JA to "🔒 プレミアム版",
@@ -906,65 +874,17 @@ object Lang {
             HI to "देखें इसमें क्या है →",
             AR to "اطّلع على المحتويات →"
         ),
-        "plus_all_in" to mapOf(
-            KO to "이 %d가지가 전부 들어 있습니다",
-            EN to "All %d of these are included",
-            JA to "この%d種類がすべて入っています",
-            ZH to "以下 %d 项全部包含",
-            ES to "Incluye las %d cosas siguientes",
-            FR to "Ces %d éléments sont tous inclus",
-            DE to "Diese %d Dinge sind alle dabei",
-            RU to "Всё это — %d элементов — включено",
-            PT to "Todos estes %d itens estão incluídos",
-            VI to "Bao gồm toàn bộ %d mục sau",
-            TH to "รวมทั้ง %d รายการนี้",
-            ID to "Semua %d item ini termasuk",
-            HI to "ये सभी %d चीज़ें शामिल हैं",
-            AR to "كل هذه العناصر الـ%d مشمولة"
-        ),
         "plus_i_theme" to mapOf(
             KO to "한 벌로 꾸미기", EN to "Theme packs", JA to "テーマ一式", ZH to "主题套装",
             ES to "Packs de tema", FR to "Packs de thème", DE to "Themenpakete",
             RU to "Наборы тем", PT to "Pacotes de tema", VI to "Bộ chủ đề",
             TH to "ชุดธีม", ID to "Paket tema", HI to "थीम पैक", AR to "حزم المظهر"
         ),
-        "plus_i_theme_b" to mapOf(
-            KO to "한 번 누르면 색·글꼴·모양·스티커가 한꺼번에 바뀝니다. 벚꽃·눈·크리스마스도 들어 있습니다.",
-            EN to "One tap swaps color, font, shape and sticker together. Cherry blossom, snow and Christmas included.",
-            JA to "一度押すだけで色・書体・形・ステッカーがまとめて変わります。桜・雪・クリスマスも入っています。",
-            ZH to "一按即可同时更换颜色、字体、形状和贴纸。含樱花、雪和圣诞。",
-            ES to "Un toque cambia color, fuente, forma y pegatina. Incluye cerezo, nieve y Navidad.",
-            FR to "Un appui change couleur, police, forme et autocollant. Cerisier, neige et Noël inclus.",
-            DE to "Ein Tippen ändert Farbe, Schrift, Form und Sticker. Kirschblüte, Schnee und Weihnachten dabei.",
-            RU to "Одно касание меняет цвет, шрифт, форму и наклейку. Сакура, снег и Рождество внутри.",
-            PT to "Um toque muda cor, fonte, forma e adesivo. Inclui cerejeira, neve e Natal.",
-            VI to "Một chạm đổi cả màu, phông, hình dạng và nhãn dán. Có cả hoa anh đào, tuyết và Giáng sinh.",
-            TH to "แตะครั้งเดียวเปลี่ยนสี ฟอนต์ รูปทรง และสติกเกอร์ มีทั้งซากุระ หิมะ และคริสต์มาส",
-            ID to "Sekali ketuk mengubah warna, font, bentuk, dan stiker. Termasuk sakura, salju, dan Natal.",
-            HI to "एक टैप में रंग, फ़ॉन्ट, आकार और स्टिकर बदलें। चेरी ब्लॉसम, बर्फ़ और क्रिसमस भी।",
-            AR to "لمسة واحدة تغيّر اللون والخط والشكل والملصق. يشمل زهر الكرز والثلج وعيد الميلاد."
-        ),
         "plus_i_font" to mapOf(
             KO to "글꼴", EN to "Fonts", JA to "書体", ZH to "字体",
             ES to "Fuentes", FR to "Polices", DE to "Schriften", RU to "Шрифты",
             PT to "Fontes", VI to "Phông chữ", TH to "ฟอนต์", ID to "Font",
             HI to "फ़ॉन्ट", AR to "خطوط"
-        ),
-        "plus_i_font_b" to mapOf(
-            KO to "손글씨·붓글씨·굵고 큰 글씨까지 갈래별로. 앱 용량은 안 늘어납니다.",
-            EN to "Handwriting, brush and big bold faces, sorted by kind. The app does not get bigger.",
-            JA to "手書き・筆文字・太い書体まで種類別に。アプリの容量は増えません。",
-            ZH to "手写、毛笔到粗大字体，按类别分好。不会增加应用体积。",
-            ES to "Manuscritas, pincel y negritas grandes, por categorías. La app no crece.",
-            FR to "Manuscrites, pinceau et grasses, classées par type. L'app ne grossit pas.",
-            DE to "Handschrift, Pinsel und fette Schriften, nach Art sortiert. Die App wird nicht größer.",
-            RU to "Рукописные, кистью и жирные — по группам. Приложение не растёт.",
-            PT to "Manuscritas, pincel e negritos, por categoria. O app não fica maior.",
-            VI to "Chữ viết tay, bút lông và chữ đậm lớn, chia theo nhóm. Ứng dụng không nặng thêm.",
-            TH to "ลายมือ พู่กัน และตัวหนาใหญ่ แยกตามหมวด แอปไม่ใหญ่ขึ้น",
-            ID to "Tulisan tangan, kuas, dan huruf tebal besar, per kategori. Ukuran aplikasi tetap.",
-            HI to "हस्तलेख, ब्रश और मोटे बड़े फ़ॉन्ट, श्रेणी के अनुसार। ऐप का आकार नहीं बढ़ता।",
-            AR to "خطوط يدوية وفرشاة وعريضة كبيرة، مرتّبة حسب النوع. حجم التطبيق لا يزيد."
         ),
         "plus_i_shape" to mapOf(
             KO to "메모지 모양", EN to "Paper shapes", JA to "メモ用紙の形", ZH to "便签形状",
@@ -973,65 +893,17 @@ object Lang {
             TH to "รูปทรงกระดาษ", ID to "Bentuk kertas", HI to "काग़ज़ के आकार",
             AR to "أشكال الورقة"
         ),
-        "plus_i_shape_b" to mapOf(
-            KO to "포스트잇·말풍선·찢은 종이·구름·꼬리표. 종이 색은 글자가 잘 보이도록 저절로 정해집니다.",
-            EN to "Sticky note, bubble, torn paper, cloud and tag. The paper color is chosen automatically for readability.",
-            JA to "付せん・吹き出し・ちぎった紙・雲・タグ。紙の色は読みやすいように自動で決まります。",
-            ZH to "便利贴、气泡、撕纸、云朵、标签。纸色会自动选择以保证易读。",
-            ES to "Nota adhesiva, bocadillo, papel rasgado, nube y etiqueta. El color se elige solo para leerse bien.",
-            FR to "Post-it, bulle, papier déchiré, nuage et étiquette. La couleur est choisie pour rester lisible.",
-            DE to "Haftnotiz, Blase, abgerissenes Papier, Wolke und Anhänger. Die Farbe wird lesbar gewählt.",
-            RU to "Стикер, облачко, оторванный лист, облако и ярлык. Цвет подбирается для читаемости.",
-            PT to "Nota adesiva, balão, papel rasgado, nuvem e etiqueta. A cor é escolhida para ficar legível.",
-            VI to "Giấy dán, bong bóng, giấy xé, đám mây và nhãn treo. Màu giấy tự chọn để chữ dễ đọc.",
-            TH to "โน้ตกาว บับเบิล กระดาษฉีก ก้อนเมฆ และป้ายห้อย สีกระดาษเลือกให้อ่านง่ายอัตโนมัติ",
-            ID to "Sticky note, balon, kertas sobek, awan, dan label. Warna kertas dipilih otomatis agar terbaca.",
-            HI to "स्टिकी नोट, बबल, फटा काग़ज़, बादल और टैग। रंग अपने आप पठनीय चुना जाता है।",
-            AR to "ورقة لاصقة وفقاعة وورق ممزّق وسحابة وبطاقة. يُختار لون الورقة تلقائيًا للوضوح."
-        ),
         "plus_i_sticker" to mapOf(
             KO to "스티커", EN to "Stickers", JA to "ステッカー", ZH to "贴纸",
             ES to "Pegatinas", FR to "Autocollants", DE to "Sticker", RU to "Наклейки",
             PT to "Adesivos", VI to "Nhãn dán", TH to "สติกเกอร์", ID to "Stiker",
             HI to "स्टिकर", AR to "ملصقات"
         ),
-        "plus_i_sticker_b" to mapOf(
-            KO to "하트·별·체크·꽃·리본. 전부 저희가 직접 그렸습니다.",
-            EN to "Heart, star, check, flower and ribbon. All drawn by us.",
-            JA to "ハート・星・チェック・花・リボン。すべて自作です。",
-            ZH to "爱心、星星、对勾、花朵、蝴蝶结。全部由我们自己绘制。",
-            ES to "Corazón, estrella, marca, flor y lazo. Dibujados por nosotros.",
-            FR to "Cœur, étoile, coche, fleur et ruban. Dessinés par nous.",
-            DE to "Herz, Stern, Häkchen, Blume und Schleife. Alle selbst gezeichnet.",
-            RU to "Сердце, звезда, галочка, цветок и бантик. Всё нарисовано нами.",
-            PT to "Coração, estrela, visto, flor e laço. Desenhados por nós.",
-            VI to "Trái tim, ngôi sao, dấu tích, bông hoa và nơ. Tất cả do chúng tôi tự vẽ.",
-            TH to "หัวใจ ดาว เครื่องหมายถูก ดอกไม้ และโบว์ วาดเองทั้งหมด",
-            ID to "Hati, bintang, centang, bunga, dan pita. Semua kami gambar sendiri.",
-            HI to "दिल, तारा, चेक, फूल और रिबन। सब हमने खुद बनाए हैं।",
-            AR to "قلب ونجمة وعلامة صح وزهرة وشريطة. رسمناها جميعًا بأنفسنا."
-        ),
         "plus_i_move" to mapOf(
             KO to "움직임", EN to "Motion", JA to "動き", ZH to "动效",
             ES to "Movimiento", FR to "Mouvement", DE to "Bewegung", RU to "Движение",
             PT to "Movimento", VI to "Chuyển động", TH to "การเคลื่อนไหว", ID to "Gerakan",
             HI to "गति", AR to "حركة"
-        ),
-        "plus_i_move_b" to mapOf(
-            KO to "살랑·숨쉬기·반짝. 눈에 익어 안 보이게 되는 것을 막아 줍니다.",
-            EN to "Sway, breathe and twinkle. Keeps the memo from fading into the background.",
-            JA to "ゆらゆら・呼吸・きらきら。見慣れて目に入らなくなるのを防ぎます。",
-            ZH to "轻摆、呼吸、闪烁。避免看久了视而不见。",
-            ES to "Balanceo, respiración y destello. Evita que la nota se vuelva invisible por costumbre.",
-            FR to "Balancement, respiration et scintillement. Empêche la note de se fondre dans le décor.",
-            DE to "Wiegen, Atmen und Funkeln. Verhindert, dass die Notiz übersehen wird.",
-            RU to "Покачивание, дыхание и мерцание. Заметка не растворяется в фоне.",
-            PT to "Balanço, respiração e brilho. Impede que a nota vire paisagem.",
-            VI to "Đung đưa, thở và lấp lánh. Giúp ghi chú không bị mắt bỏ qua.",
-            TH to "แกว่ง หายใจ และระยิบระยับ ช่วยไม่ให้ชินตาจนมองข้าม",
-            ID to "Ayun, bernapas, dan berkelip. Mencegah memo jadi tak terlihat karena terbiasa.",
-            HI to "झूलना, साँस और टिमटिमाहट। मेमो नज़र से ओझल नहीं होता।",
-            AR to "تمايل وتنفّس ووميض. يمنع المذكرة من أن تصبح غير مرئية بالاعتياد."
         ),
         "plus_i_fx" to mapOf(
             KO to "글자 효과", EN to "Text effects", JA to "文字の効果", ZH to "文字效果",
@@ -1040,44 +912,12 @@ object Lang {
             TH to "เอฟเฟกต์ตัวอักษร", ID to "Efek teks", HI to "टेक्स्ट प्रभाव",
             AR to "تأثيرات النص"
         ),
-        "plus_i_fx_b" to mapOf(
-            KO to "그림자·네온·그라데이션. 읽히게 해 주는 테두리는 그대로 둡니다.",
-            EN to "Shadow, neon and gradient. The outline that keeps text readable stays.",
-            JA to "影・ネオン・グラデーション。読みやすさを支える縁取りはそのままです。",
-            ZH to "阴影、霓虹、渐变。保证可读性的描边保持不变。",
-            ES to "Sombra, neón y degradado. El contorno que hace legible el texto se mantiene.",
-            FR to "Ombre, néon et dégradé. Le contour qui garde le texte lisible reste.",
-            DE to "Schatten, Neon und Verlauf. Die lesbarkeitsichernde Kontur bleibt.",
-            RU to "Тень, неон и градиент. Обводка, обеспечивающая читаемость, остаётся.",
-            PT to "Sombra, néon e gradiente. O contorno que garante a leitura permanece.",
-            VI to "Đổ bóng, neon và chuyển màu. Viền giúp chữ dễ đọc vẫn giữ nguyên.",
-            TH to "เงา นีออน และไล่สี เส้นขอบที่ทำให้อ่านง่ายยังอยู่ครบ",
-            ID to "Bayangan, neon, dan gradasi. Garis tepi penjaga keterbacaan tetap ada.",
-            HI to "छाया, नियॉन और ग्रेडिएंट। पढ़ने लायक बनाए रखने वाला किनारा वैसा ही रहता है।",
-            AR to "ظل ونيون وتدرّج لوني. تبقى الحدود التي تحافظ على وضوح النص."
-        ),
         "plus_i_alarm" to mapOf(
             KO to "알람 전부", EN to "All alarms", JA to "アラーム全部", ZH to "全部闹钟",
             ES to "Todas las alarmas", FR to "Toutes les alarmes", DE to "Alle Wecker",
             RU to "Все будильники", PT to "Todos os alarmes", VI to "Toàn bộ báo thức",
             TH to "การเตือนทั้งหมด", ID to "Semua alarm", HI to "सभी अलार्म",
             AR to "كل المنبهات"
-        ),
-        "plus_i_alarm_b" to mapOf(
-            KO to "시각 알람·소리·진동·매일 반복·미리 알리는 깜박임까지.",
-            EN to "Timed alarms, sound, vibration, daily repeat and an early blinking warning.",
-            JA to "時刻アラーム・音・振動・毎日繰り返し・事前の点滅予告まで。",
-            ZH to "定时闹钟、声音、振动、每日重复，以及提前闪烁提醒。",
-            ES to "Alarmas por hora, sonido, vibración, repetición diaria y aviso parpadeante.",
-            FR to "Alarmes horaires, son, vibration, répétition quotidienne et clignotement d'avertissement.",
-            DE to "Zeitalarme, Ton, Vibration, tägliche Wiederholung und blinkende Vorwarnung.",
-            RU to "Будильники по времени, звук, вибрация, ежедневный повтор и мигание заранее.",
-            PT to "Alarmes por horário, som, vibração, repetição diária e aviso piscando.",
-            VI to "Báo theo giờ, âm thanh, rung, lặp hằng ngày và nhấp nháy báo trước.",
-            TH to "ตั้งเวลาเตือน เสียง สั่น ทำซ้ำทุกวัน และกะพริบเตือนล่วงหน้า",
-            ID to "Alarm berjadwal, suara, getar, ulang harian, dan kedipan peringatan awal.",
-            HI to "समय अलार्म, आवाज़, कंपन, रोज़ दोहराव और पहले से चमकती चेतावनी।",
-            AR to "منبهات بالتوقيت وصوت واهتزاز وتكرار يومي وتنبيه وامض مسبق."
         ),
         "plus_i_confirm" to mapOf(
             KO to "확인 메모", EN to "Confirm memos", JA to "確認メモ", ZH to "确认便签",
@@ -1086,98 +926,12 @@ object Lang {
             VI to "Ghi chú xác nhận", TH to "โน้ตยืนยัน", ID to "Memo konfirmasi",
             HI to "पुष्टि मेमो", AR to "مذكرات التأكيد"
         ),
-        "plus_i_confirm_b" to mapOf(
-            KO to "가스불·문단속. 누르면 언제 확인했는지가 남습니다.",
-            EN to "Gas and door checks. Tap it and the time you checked stays on screen.",
-            JA to "ガス・戸締まり。押すといつ確認したかが残ります。",
-            ZH to "燃气、门锁。按一下就会留下确认时间。",
-            ES to "Gas y cerraduras. Al tocarlo queda la hora en que lo comprobaste.",
-            FR to "Gaz et serrures. Une pression garde l'heure de la vérification.",
-            DE to "Gas und Türschloss. Ein Tippen merkt sich, wann du geprüft hast.",
-            RU to "Газ и замки. Нажмите — и время проверки останется на экране.",
-            PT to "Gás e trancas. Ao tocar, fica registrado quando você conferiu.",
-            VI to "Bếp ga, khoá cửa. Chạm vào là lưu lại lúc bạn đã kiểm tra.",
-            TH to "แก๊สและล็อกประตู แตะแล้วจะบันทึกว่าตรวจตอนไหน",
-            ID to "Gas dan kunci pintu. Sekali ketuk, waktu pengecekan tercatat.",
-            HI to "गैस और दरवाज़ा। दबाते ही जाँच का समय दर्ज रहता है।",
-            AR to "الغاز وإقفال الباب. اضغط ليبقى وقت التحقق ظاهرًا."
-        ),
         "plus_i_drift" to mapOf(
             KO to "자리 옮김", EN to "Drift", JA to "位置ずらし", ZH to "位置微移",
             ES to "Desplazamiento", FR to "Déplacement", DE to "Versetzen",
             RU to "Смещение", PT to "Deslocamento", VI to "Dời chỗ",
             TH to "ขยับตำแหน่ง", ID to "Geser posisi", HI to "जगह बदलना",
             AR to "تغيير الموضع"
-        ),
-        "plus_i_drift_b" to mapOf(
-            KO to "확인 안 한 메모가 조금씩 자리를 옮깁니다. 눈은 안 움직이는 것을 지워 버립니다.",
-            EN to "Unconfirmed memos shift a little at a time. Eyes erase whatever never moves.",
-            JA to "確認していないメモが少しずつ動きます。目は動かないものを消してしまいます。",
-            ZH to "未确认的便签会一点点挪动。眼睛会自动忽略静止不动的东西。",
-            ES to "Las notas sin confirmar se mueven poco a poco. El ojo borra lo que nunca se mueve.",
-            FR to "Les notes non confirmées se décalent peu à peu. L'œil efface ce qui ne bouge jamais.",
-            DE to "Unbestätigte Notizen wandern langsam. Das Auge blendet Unbewegtes aus.",
-            RU to "Неподтверждённые заметки понемногу смещаются. Глаз перестаёт замечать неподвижное.",
-            PT to "Notas não confirmadas se deslocam aos poucos. O olho apaga o que nunca se move.",
-            VI to "Ghi chú chưa xác nhận sẽ dịch dần. Mắt bỏ qua những gì không hề chuyển động.",
-            TH to "โน้ตที่ยังไม่ยืนยันจะค่อย ๆ ขยับ ตาจะมองข้ามสิ่งที่ไม่เคยเคลื่อนไหว",
-            ID to "Memo yang belum dikonfirmasi bergeser sedikit demi sedikit. Mata mengabaikan yang diam.",
-            HI to "बिना पुष्टि वाले मेमो धीरे-धीरे खिसकते हैं। आँख स्थिर चीज़ों को नज़रअंदाज़ कर देती है।",
-            AR to "المذكرات غير المؤكدة تتحرك قليلًا. العين تتجاهل ما لا يتحرك أبدًا."
-        ),
-        "plus_promise_t" to mapOf(
-            KO to "약속", EN to "Our promises", JA to "お約束", ZH to "我们的承诺",
-            ES to "Nuestras promesas", FR to "Nos engagements", DE to "Unsere Zusagen",
-            RU to "Наши обещания", PT to "Nossas promessas", VI to "Cam kết",
-            TH to "คำสัญญา", ID to "Janji kami", HI to "हमारे वादे", AR to "وعودنا"
-        ),
-        "plus_promise_1" to mapOf(
-            KO to "앞으로 기능이 늘어나도 값을 다시 받지 않습니다.",
-            EN to "We will not charge again, no matter how much we add later.",
-            JA to "今後機能が増えても、追加でお金はいただきません。",
-            ZH to "以后功能再多，也不会再收费。",
-            ES to "No cobraremos de nuevo por mucho que añadamos después.",
-            FR to "Nous ne facturerons jamais deux fois, quoi qu'on ajoute ensuite.",
-            DE to "Wir berechnen nichts erneut, egal wie viel noch dazukommt.",
-            RU to "Мы не возьмём денег снова, сколько бы ни добавили потом.",
-            PT to "Não cobraremos de novo, por mais que acrescentemos depois.",
-            VI to "Dù thêm bao nhiêu tính năng nữa, chúng tôi cũng không thu tiền lần thứ hai.",
-            TH to "ต่อให้เพิ่มฟีเจอร์อีกเท่าไร ก็จะไม่เก็บเงินซ้ำ",
-            ID to "Kami tidak akan menagih lagi, sebanyak apa pun yang ditambahkan nanti.",
-            HI to "आगे कितना भी जुड़े, दोबारा शुल्क नहीं लेंगे।",
-            AR to "لن نطلب دفعًا مرة أخرى مهما أضفنا لاحقًا."
-        ),
-        "plus_promise_2" to mapOf(
-            KO to "글자 크기·색·테두리·비상 끄기는 언제나 무료입니다.",
-            EN to "Text size, color, outline and the emergency off button stay free forever.",
-            JA to "文字サイズ・色・縁取り・緊急オフはずっと無料です。",
-            ZH to "文字大小、颜色、描边和紧急关闭永远免费。",
-            ES to "Tamaño, color, contorno y el botón de apagado siempre serán gratis.",
-            FR to "Taille, couleur, contour et l'arrêt d'urgence restent gratuits.",
-            DE to "Schriftgröße, Farbe, Kontur und Not-Aus bleiben für immer kostenlos.",
-            RU to "Размер, цвет, обводка и аварийное выключение навсегда бесплатны.",
-            PT to "Tamanho, cor, contorno e o desligamento de emergência ficam sempre grátis.",
-            VI to "Cỡ chữ, màu, viền và nút tắt khẩn cấp luôn miễn phí.",
-            TH to "ขนาดตัวอักษร สี เส้นขอบ และปุ่มปิดฉุกเฉิน ฟรีตลอดไป",
-            ID to "Ukuran teks, warna, garis tepi, dan tombol mati darurat selalu gratis.",
-            HI to "टेक्स्ट का आकार, रंग, किनारा और आपातकालीन बंद हमेशा मुफ़्त हैं।",
-            AR to "حجم الخط واللون والحدود وزر الإيقاف الطارئ مجانية دائمًا."
-        ),
-        "plus_promise_3" to mapOf(
-            KO to "인터넷 권한이 없습니다. 적으신 메모는 폰 밖으로 나가지 않습니다.",
-            EN to "The app has no internet permission. Your memos never leave the phone.",
-            JA to "インターネット権限がありません。書いたメモは端末の外に出ません。",
-            ZH to "本应用没有联网权限。你写的便签不会离开手机。",
-            ES to "La app no tiene permiso de internet. Tus notas nunca salen del teléfono.",
-            FR to "L'app n'a aucune permission internet. Vos notes ne quittent jamais le téléphone.",
-            DE to "Die App hat keine Internetberechtigung. Deine Notizen verlassen das Handy nie.",
-            RU to "У приложения нет доступа в интернет. Заметки не покидают телефон.",
-            PT to "O app não tem permissão de internet. Suas notas nunca saem do telefone.",
-            VI to "Ứng dụng không có quyền internet. Ghi chú của bạn không rời khỏi máy.",
-            TH to "แอปไม่มีสิทธิ์อินเทอร์เน็ต โน้ตของคุณไม่ออกจากเครื่อง",
-            ID to "Aplikasi tidak punya izin internet. Memo Anda tidak pernah keluar dari ponsel.",
-            HI to "ऐप के पास इंटरनेट अनुमति नहीं है। आपके मेमो फ़ोन से बाहर नहीं जाते।",
-            AR to "التطبيق بلا إذن إنترنت. مذكراتك لا تغادر هاتفك."
         ),
         // 🚫 "한 묶음 사기" 는 안 쓴다 (2026-08-15 사용자: "이런 표현은 안 써").
         //    '묶음'은 파는 사람의 말이지 쓰는 사람의 말이 아니다.

@@ -1749,12 +1749,26 @@ class OverlayService : Service() {
 
         // 지금부터 만드는 항목이 들어갈 카드. section() 이 새 카드로 바꿔 끼운다.
         var card: LinearLayout = box
-        fun section() {
+        /*
+         * 🟡 **프리미엄 칸에는 금줄을 두른다** (2026-08-15 사용자:
+         * *"사용하면서 숙지하게, 유료 기능 테두리에 색이나 반짝 효과로 알 수 있게.
+         *   이미지처럼 프리미엄 금줄 하던가."*).
+         *
+         * 글씨로 '프리미엄'이라고 적어 두는 것만으로는 **읽어야 알 수 있다.**
+         * 테두리 색은 읽지 않아도 눈에 들어온다 — 쓰다 보면 저절로
+         * "금줄 = 나중에 값을 받는 것"이 몸에 익는다. 두 달 뒤에 잠겨도 놀랄 일이 없다.
+         *
+         * ⚠️ **자물쇠가 아니다.** 금줄은 벽이 아니라 **표시**다 —
+         *    체험 중에는 다 열려 있고, 금줄이 둘린 칸도 그냥 쓰인다
+         *    (Plus 의 "자물쇠를 안 그린다" 규칙).
+         */
+        fun section(plus: Boolean = false) {
             card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = GradientDrawable().apply {
                     cornerRadius = dp(26).toFloat()
                     setColor(Color.parseColor("#1B212F"))
+                    if (plus) setStroke(dp(2), Color.parseColor("#FFD54F"))
                 }
                 // 첫 화면(MainActivity)의 카드와 같은 숨통 (2026-08-10 사용자:
                 // "안에 작은 사각 키워서 위에처럼 맞춰") — 안 여백이 좁으면
@@ -1878,7 +1892,7 @@ class OverlayService : Service() {
         var applyTheme: ((Themes.Pack) -> Unit)? = null
         val themeChips = mutableListOf<TextView>()
         var repaintThemes: (() -> Unit)? = null
-        section()
+        section(plus = true)
         card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "theme") + plusTag()
             textSize = 16f
@@ -1923,7 +1937,7 @@ class OverlayService : Service() {
             textSize = 16f
             setPadding(0, dp(14), 0, dp(4))
         }
-        section()
+        section(plus = true)
         card.addView(fontLabel)
 
         /*
@@ -2037,7 +2051,7 @@ class OverlayService : Service() {
             get: () -> Int,
             set: (Int) -> Unit
         ): (Int) -> Unit {
-            section()
+            section(plus = true)
             val head = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -2391,7 +2405,7 @@ class OverlayService : Service() {
         // ---- ✅ 확인 받기 (가스불·문단속) ----
         // 사용자가 잡아 준 정체에서 나온 것: "가스불 켰는지 에어컨 껐는지".
         // 이건 '알려 줄 일'이 아니라 **'확인해 준 일'** 이다.
-        section()
+        section(plus = true)
         card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "confirm")
             textSize = 16f
@@ -2522,7 +2536,7 @@ class OverlayService : Service() {
         //    갈아엎었다. **저장 칸은 그대로다**:
         //    알람 ON = alarmMode != OFF · 글씨 ON = ALARM_SHOW ·
         //    소리 ON = ALARM_SOUND 또는 (SHOW && alarmShowSound)
-        section()
+        section(plus = true)
         var alarmOn = m.alarmMode != Memo.ALARM_OFF
         var textOn = m.alarmMode == Memo.ALARM_SHOW
         var soundOn = m.alarmMode == Memo.ALARM_SOUND ||

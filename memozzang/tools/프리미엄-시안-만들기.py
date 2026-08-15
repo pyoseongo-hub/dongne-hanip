@@ -145,7 +145,6 @@ def plan_b():
     prems = "".join(f'<div class="l">· {t}</div>' for t, _ in PREM)
     return f"""
     <h1>메모짱 프리미엄</h1>
-    <div class="sub">낱개로 팔지 않습니다. 전부 한 묶음입니다.</div>
     {head_card()}
     <div class="cols">
       <div class="col" style="background:{FREE_BG};border:3px solid {FREE_LINE}">
@@ -155,7 +154,6 @@ def plan_b():
         <div class="colT" style="color:{GOLD}">🔒 프리미엄</div>{prems}
       </div>
     </div>
-    <div class="secS" style="margin-top:20px">무료 쪽은 값을 안 내셔도 평생 그대로입니다.</div>
     {price_block()}"""
 
 
@@ -180,7 +178,9 @@ def plan_c():
     <div class="card freeCard">{frees}</div>"""
 
 
-PLANS = [("안A-지금안.png", plan_a()), ("안B-나란히비교.png", plan_b()), ("안C-값먼저.png", plan_c())]
+# ✅ **안B 로 정해졌다** (2026-08-15 사용자). 지금 앱에 들어 있는 것이 안B 다.
+#    안A·안C 는 왜 안 골랐는지 남기려고 그대로 둔다 — 다음에 또 흔들릴 때 여기를 본다.
+PLANS = [("안B-정해진안.png", plan_b()), ("안A-안쓴안.png", plan_a()), ("안C-안쓴안.png", plan_c())]
 
 os.makedirs(OUT, exist_ok=True)
 made = []
