@@ -97,9 +97,16 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
 // ═══ ⑤ 짝 규칙 — 두 군데가 같이 움직여야 하는 것들 ═══════════════
 {
     const OS = src["OverlayService.kt"];
-    // 편집·통과 모드의 안쪽 여백은 글자 폭을 바꾼다 - 둘이 똑같아야 줄이 같이 바뀐다
-    const pads = [...OS.matchAll(/setPadding\(dp\(10\), dp\(8\), dp\(10\), dp\(8\)\)/g)].length;
-    check("짝규칙", pads >= 2, "편집·통과 메모의 여백이 더는 같지 않다");
+    // 🚨 메모 여백은 글자 폭을 바꾼다 — 편집·통과가 다르면 두 모드에서 줄이 다르게 갈린다
+    //    (2026-08-12 밤 사용자 폰에서 실제로 난 사고).
+    //    예전에는 "두 곳이 같은 값을 쓰는가"로 지켰는데, 스티커·말풍선 꼬리처럼
+    //    **여백이 메모마다 달라지는** 것이 생기면 그 방식으로는 못 지킨다.
+    //    그래서 2026-08-15 부터 **applyPaper 한 곳에서만** 정한다.
+    check("짝규칙", /fun applyPaper\([\s\S]{0,2000}?tv\.setPadding\(/.test(OS),
+        "메모 여백을 applyPaper 가 안 정한다 - 편집·통과 여백이 다시 갈라질 수 있다");
+    check("짝규칙",
+        [...OS.matchAll(/MemoTextView\(this\)[\s\S]{0,200}?setPadding/g)].length === 0,
+        "메모 창을 만드는 자리가 여백을 직접 정한다 - 여백은 applyPaper 한 곳에서만");
     // 조임(clampMemoX)은 정의+통과+편집+끌기저장 네 곳 - 하나라도 빠지면 반쪽 적용
     check("짝규칙", (OS.match(/clampMemoX\(/g) || []).length >= 4,
         "clampMemoX 반쪽 적용 - 세로 글자/못 잡는 메모가 재발한다");

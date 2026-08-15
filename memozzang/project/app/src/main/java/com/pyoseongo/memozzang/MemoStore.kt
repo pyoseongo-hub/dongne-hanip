@@ -103,6 +103,25 @@ data class Memo(
     var fx: Int = FX_NONE,
 
     /**
+     * 🗒️ **메모지 모양** (2026-08-15). 꾸미기 세 번째 갈래 — 체감이 가장 크다.
+     *
+     * [SHAPE_NONE] 네모(지금까지) · [SHAPE_POSTIT] 포스트잇 · [SHAPE_BUBBLE] 말풍선 ·
+     * [SHAPE_TORN] 찢은 종이 · [SHAPE_CLOUD] 구름 · [SHAPE_TAG] 꼬리표
+     *
+     * 종이 색은 **사람이 안 고른다** — 글자 색을 보고 자동으로 정한다
+     * ([MemoShape.paperFor]). 노란 종이에 노란 글씨를 만들 수 있으면 안 된다.
+     */
+    var shape: Int = SHAPE_NONE,
+
+    /**
+     * ⭐ **스티커** (2026-08-15). 메모 왼쪽에 붙는 작은 그림.
+     *
+     * 🚨 전부 우리가 [android.graphics.Path] 로 직접 그린다 ([Stickers]) —
+     * 남의 이모티콘을 가져오면 저작권 문제가 된다.
+     */
+    var sticker: Int = STICKER_NONE,
+
+    /**
      * ⏰ **알람 예고 깜박임** — 알람이 울리기 몇 분 **전부터** 깜박여 미리 알린다.
      * (2026-08-10 사용자: "깜박이는 알람 울리기 10분전 20분전 이런식")
      *
@@ -167,6 +186,22 @@ data class Memo(
         const val FX_SHADOW = 1      // 오른쪽 아래로 드리운 그림자
         const val FX_NEON = 2        // 글자색으로 번지는 빛
         const val FX_GRADIENT = 3    // 위에서 아래로 색이 흐른다
+
+        /** 🗒️ 메모지 모양. 저장되는 숫자라 **순서를 바꾸지 말 것**. */
+        const val SHAPE_NONE = 0
+        const val SHAPE_POSTIT = 1   // 오른쪽 아래 귀가 접힌 포스트잇
+        const val SHAPE_BUBBLE = 2   // 꼬리가 달린 말풍선
+        const val SHAPE_TORN = 3     // 아래를 찢어 낸 종이
+        const val SHAPE_CLOUD = 4    // 위아래가 동글동글한 구름
+        const val SHAPE_TAG = 5      // 왼쪽이 뾰족한 꼬리표
+
+        /** ⭐ 스티커. 저장되는 숫자라 **순서를 바꾸지 말 것**. */
+        const val STICKER_NONE = 0
+        const val STICKER_HEART = 1
+        const val STICKER_STAR = 2
+        const val STICKER_CHECK = 3
+        const val STICKER_FLOWER = 4
+        const val STICKER_RIBBON = 5
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
         // 처음부터 최대치(슬라이더 끝 14)로 — 어떤 배경 위에서도 읽히게
@@ -314,6 +349,8 @@ object MemoStore {
                         o.optBoolean("confirmBlink", true),
                         o.optInt("move", Memo.MOVE_NONE),
                         o.optInt("fx", Memo.FX_NONE),
+                        o.optInt("shape", Memo.SHAPE_NONE),
+                        o.optInt("sticker", Memo.STICKER_NONE),
                         o.optInt("blinkBefore", 0),
                         o.optBoolean("alarmTomorrow", false),
                         o.optLong("alarmTomorrowAt", 0L),
@@ -362,6 +399,8 @@ object MemoStore {
                 //    안 쓰는 값(0)은 안 적어 저장을 가볍게 둔다.
                 if (it.move != Memo.MOVE_NONE) put("move", it.move)
                 if (it.fx != Memo.FX_NONE) put("fx", it.fx)
+                if (it.shape != Memo.SHAPE_NONE) put("shape", it.shape)
+                if (it.sticker != Memo.STICKER_NONE) put("sticker", it.sticker)
                 it.voice?.let { v -> put("voice", v) }
             })
         }

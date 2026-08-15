@@ -552,6 +552,215 @@ object Lang {
             PT to "Gradiente", VI to "Chuyển màu", TH to "ไล่สี", ID to "Gradasi",
             HI to "ग्रेडिएंट", AR to "تدرّج لوني"
         ),
+        // 🧭 크기 칸으로 가는 길 (2026-08-15) — 크기를 꾸미기 카드 사이로 옮겼으니
+        //    길을 잃지 않을 장치가 반드시 있어야 한다
+        "goto_size" to mapOf(
+            KO to "글자 크기로 가기 ↓", EN to "Go to text size ↓", JA to "文字サイズへ ↓",
+            ZH to "前往文字大小 ↓", ES to "Ir al tamaño ↓", FR to "Aller à la taille ↓",
+            DE to "Zur Schriftgröße ↓", RU to "К размеру текста ↓",
+            PT to "Ir para o tamanho ↓", VI to "Đến cỡ chữ ↓", TH to "ไปที่ขนาดตัวอักษร ↓",
+            ID to "Ke ukuran teks ↓", HI to "टेक्स्ट आकार पर जाएँ ↓", AR to "الانتقال إلى حجم الخط ↓"
+        ),
+        "goto_size_hint" to mapOf(
+            KO to "내려가는 길에 꾸미기가 다 있어요",
+            EN to "The decorations are all on the way down",
+            JA to "下がる途中に飾りがそろっています",
+            ZH to "往下滑的途中就是各种装饰",
+            ES to "Las decoraciones están de camino hacia abajo",
+            FR to "Toutes les décorations sont sur le chemin",
+            DE to "Auf dem Weg nach unten liegt der ganze Schmuck",
+            RU to "По пути вниз — всё оформление",
+            PT to "As decorações estão no caminho para baixo",
+            VI to "Trên đường xuống là toàn bộ phần trang trí",
+            TH to "ระหว่างเลื่อนลงจะเจอของตกแต่งทั้งหมด",
+            ID to "Semua hiasan ada di sepanjang jalan ke bawah",
+            HI to "नीचे जाते रास्ते में सारी सजावट है",
+            AR to "كل عناصر التزيين في طريقك للأسفل"
+        ),
+        // 🎀 테마 팩 (2026-08-15) — 파는 단위는 낱개가 아니라 한 벌이다
+        "theme" to mapOf(
+            KO to "한 벌로 꾸미기", EN to "Theme packs", JA to "テーマ一式", ZH to "主题套装",
+            ES to "Packs de tema", FR to "Packs de thème", DE to "Themenpakete",
+            RU to "Наборы тем", PT to "Pacotes de tema", VI to "Bộ chủ đề",
+            TH to "ชุดธีม", ID to "Paket tema", HI to "थीम पैक", AR to "حزم المظهر"
+        ),
+        "theme_desc" to mapOf(
+            KO to "한 번 누르면 색·글꼴·모양이 한꺼번에 바뀝니다",
+            EN to "One tap changes color, font and shape together",
+            JA to "一度押すと色・書体・形がまとめて変わります",
+            ZH to "一按即可同时更换颜色、字体和形状",
+            ES to "Un toque cambia color, fuente y forma a la vez",
+            FR to "Un appui change couleur, police et forme d'un coup",
+            DE to "Ein Tippen ändert Farbe, Schrift und Form zugleich",
+            RU to "Одно касание меняет цвет, шрифт и форму сразу",
+            PT to "Um toque muda cor, fonte e forma de uma vez",
+            VI to "Một chạm đổi cả màu, phông và hình dạng",
+            TH to "แตะครั้งเดียวเปลี่ยนทั้งสี ฟอนต์ และรูปทรง",
+            ID to "Sekali ketuk mengubah warna, font, dan bentuk sekaligus",
+            HI to "एक टैप में रंग, फ़ॉन्ट और आकार सब बदल जाते हैं",
+            AR to "لمسة واحدة تغيّر اللون والخط والشكل معًا"
+        ),
+        "theme_pastel" to mapOf(
+            KO to "파스텔", EN to "Pastel", JA to "パステル", ZH to "粉彩",
+            ES to "Pastel", FR to "Pastel", DE to "Pastell", RU to "Пастель",
+            PT to "Pastel", VI to "Pastel", TH to "พาสเทล", ID to "Pastel",
+            HI to "पेस्टल", AR to "باستيل"
+        ),
+        "theme_neon" to mapOf(
+            KO to "네온 밤", EN to "Neon night", JA to "ネオンの夜", ZH to "霓虹夜",
+            ES to "Noche neón", FR to "Nuit néon", DE to "Neonnacht", RU to "Неоновая ночь",
+            PT to "Noite néon", VI to "Đêm neon", TH to "ค่ำคืนนีออน", ID to "Malam neon",
+            HI to "नियॉन रात", AR to "ليل نيون"
+        ),
+        "theme_note" to mapOf(
+            KO to "공책", EN to "Notebook", JA to "ノート", ZH to "笔记本",
+            ES to "Cuaderno", FR to "Cahier", DE to "Notizbuch", RU to "Тетрадь",
+            PT to "Caderno", VI to "Sổ tay", TH to "สมุดโน้ต", ID to "Buku catatan",
+            HI to "नोटबुक", AR to "دفتر"
+        ),
+        "theme_bubble" to mapOf(
+            KO to "말풍선", EN to "Speech bubble", JA to "吹き出し", ZH to "对话框",
+            ES to "Bocadillo", FR to "Bulle", DE to "Sprechblase", RU to "Речевое облако",
+            PT to "Balão de fala", VI to "Bong bóng thoại", TH to "บับเบิลคำพูด",
+            ID to "Balon ucapan", HI to "स्पीच बबल", AR to "فقاعة كلام"
+        ),
+        "theme_spring" to mapOf(
+            KO to "벚꽃", EN to "Cherry blossom", JA to "桜", ZH to "樱花",
+            ES to "Flor de cerezo", FR to "Fleur de cerisier", DE to "Kirschblüte",
+            RU to "Сакура", PT to "Flor de cerejeira", VI to "Hoa anh đào",
+            TH to "ซากุระ", ID to "Bunga sakura", HI to "चेरी ब्लॉसम", AR to "زهر الكرز"
+        ),
+        "theme_winter" to mapOf(
+            KO to "눈", EN to "Snow", JA to "雪", ZH to "雪",
+            ES to "Nieve", FR to "Neige", DE to "Schnee", RU to "Снег",
+            PT to "Neve", VI to "Tuyết", TH to "หิมะ", ID to "Salju",
+            HI to "बर्फ़", AR to "ثلج"
+        ),
+        "theme_xmas" to mapOf(
+            KO to "크리스마스", EN to "Christmas", JA to "クリスマス", ZH to "圣诞",
+            ES to "Navidad", FR to "Noël", DE to "Weihnachten", RU to "Рождество",
+            PT to "Natal", VI to "Giáng sinh", TH to "คริสต์มาส", ID to "Natal",
+            HI to "क्रिसमस", AR to "عيد الميلاد"
+        ),
+        // 🗒️ 메모지 모양 (2026-08-15) — 꾸미기 중 체감이 가장 큰 갈래
+        "shape" to mapOf(
+            KO to "메모지 모양", EN to "Paper shape", JA to "メモ用紙の形", ZH to "便签形状",
+            ES to "Forma del papel", FR to "Forme du papier", DE to "Zettelform",
+            RU to "Форма листка", PT to "Forma do papel", VI to "Hình giấy nhớ",
+            TH to "รูปทรงกระดาษ", ID to "Bentuk kertas", HI to "काग़ज़ का आकार",
+            AR to "شكل الورقة"
+        ),
+        "shape_desc" to mapOf(
+            KO to "종이 색은 글자가 잘 보이도록 저절로 정해집니다",
+            EN to "The paper color is chosen automatically so the text stays readable",
+            JA to "紙の色は文字が読みやすいように自動で決まります",
+            ZH to "纸张颜色会自动选择，确保文字清晰",
+            ES to "El color del papel se elige solo para que el texto se lea bien",
+            FR to "La couleur du papier est choisie pour garder le texte lisible",
+            DE to "Die Papierfarbe wird automatisch lesbar gewählt",
+            RU to "Цвет бумаги подбирается сам, чтобы текст читался",
+            PT to "A cor do papel é escolhida sozinha para o texto ficar legível",
+            VI to "Màu giấy tự chọn để chữ luôn dễ đọc",
+            TH to "สีกระดาษถูกเลือกให้อัตโนมัติเพื่อให้อ่านง่าย",
+            ID to "Warna kertas dipilih otomatis agar teks tetap terbaca",
+            HI to "काग़ज़ का रंग अपने आप चुना जाता है ताकि लिखा पढ़ा जा सके",
+            AR to "يُختار لون الورقة تلقائيًا ليبقى النص واضحًا"
+        ),
+        "shape_none" to mapOf(
+            KO to "네모", EN to "Plain", JA to "四角", ZH to "方形",
+            ES to "Liso", FR to "Simple", DE to "Schlicht", RU to "Прямоугольник",
+            PT to "Simples", VI to "Vuông", TH to "สี่เหลี่ยม", ID to "Polos",
+            HI to "सादा", AR to "مربّع"
+        ),
+        "shape_postit" to mapOf(
+            KO to "포스트잇", EN to "Sticky note", JA to "付せん", ZH to "便利贴",
+            ES to "Nota adhesiva", FR to "Post-it", DE to "Haftnotiz", RU to "Стикер",
+            PT to "Nota adesiva", VI to "Giấy dán", TH to "โน้ตกาว", ID to "Sticky note",
+            HI to "स्टिकी नोट", AR to "ورقة لاصقة"
+        ),
+        "shape_bubble" to mapOf(
+            KO to "말풍선", EN to "Bubble", JA to "吹き出し", ZH to "气泡",
+            ES to "Bocadillo", FR to "Bulle", DE to "Blase", RU to "Облачко",
+            PT to "Balão", VI to "Bong bóng", TH to "บับเบิล", ID to "Balon",
+            HI to "बबल", AR to "فقاعة"
+        ),
+        "shape_torn" to mapOf(
+            KO to "찢은 종이", EN to "Torn paper", JA to "ちぎった紙", ZH to "撕纸",
+            ES to "Papel rasgado", FR to "Papier déchiré", DE to "Abgerissen",
+            RU to "Оторванный лист", PT to "Papel rasgado", VI to "Giấy xé",
+            TH to "กระดาษฉีก", ID to "Kertas sobek", HI to "फटा काग़ज़", AR to "ورق ممزّق"
+        ),
+        "shape_cloud" to mapOf(
+            KO to "구름", EN to "Cloud", JA to "雲", ZH to "云朵",
+            ES to "Nube", FR to "Nuage", DE to "Wolke", RU to "Облако",
+            PT to "Nuvem", VI to "Đám mây", TH to "ก้อนเมฆ", ID to "Awan",
+            HI to "बादल", AR to "سحابة"
+        ),
+        "shape_tag" to mapOf(
+            KO to "꼬리표", EN to "Tag", JA to "タグ", ZH to "标签",
+            ES to "Etiqueta", FR to "Étiquette", DE to "Anhänger", RU to "Ярлык",
+            PT to "Etiqueta", VI to "Nhãn treo", TH to "ป้ายห้อย", ID to "Label",
+            HI to "टैग", AR to "بطاقة"
+        ),
+        // ⭐ 스티커 (2026-08-15) — 전부 우리가 직접 그렸다 (저작권)
+        "sticker" to mapOf(
+            KO to "스티커", EN to "Sticker", JA to "ステッカー", ZH to "贴纸",
+            ES to "Pegatina", FR to "Autocollant", DE to "Sticker", RU to "Наклейка",
+            PT to "Adesivo", VI to "Nhãn dán", TH to "สติกเกอร์", ID to "Stiker",
+            HI to "स्टिकर", AR to "ملصق"
+        ),
+        "sticker_desc" to mapOf(
+            KO to "메모 왼쪽에 작은 그림을 붙입니다",
+            EN to "Puts a small mark on the left of the memo",
+            JA to "メモの左に小さな絵を付けます",
+            ZH to "在便签左侧加上小图案",
+            ES to "Pone un dibujito a la izquierda de la nota",
+            FR to "Ajoute un petit motif à gauche de la note",
+            DE to "Setzt ein kleines Bild links an die Notiz",
+            RU to "Ставит маленький значок слева от заметки",
+            PT to "Coloca um desenho pequeno à esquerda da nota",
+            VI to "Gắn một hình nhỏ bên trái ghi chú",
+            TH to "ติดรูปเล็ก ๆ ไว้ทางซ้ายของโน้ต",
+            ID to "Menempelkan gambar kecil di kiri memo",
+            HI to "मेमो के बाईं ओर छोटा चित्र लगाता है",
+            AR to "يضع رسمًا صغيرًا يسار المذكرة"
+        ),
+        "sticker_none" to mapOf(
+            KO to "안 씀", EN to "None", JA to "なし", ZH to "无",
+            ES to "Ninguna", FR to "Aucun", DE to "Keiner", RU to "Нет",
+            PT to "Nenhum", VI to "Không", TH to "ไม่ใช้", ID to "Tidak ada",
+            HI to "नहीं", AR to "بدون"
+        ),
+        "sticker_heart" to mapOf(
+            KO to "하트", EN to "Heart", JA to "ハート", ZH to "爱心",
+            ES to "Corazón", FR to "Cœur", DE to "Herz", RU to "Сердце",
+            PT to "Coração", VI to "Trái tim", TH to "หัวใจ", ID to "Hati",
+            HI to "दिल", AR to "قلب"
+        ),
+        "sticker_star" to mapOf(
+            KO to "별", EN to "Star", JA to "星", ZH to "星星",
+            ES to "Estrella", FR to "Étoile", DE to "Stern", RU to "Звезда",
+            PT to "Estrela", VI to "Ngôi sao", TH to "ดาว", ID to "Bintang",
+            HI to "तारा", AR to "نجمة"
+        ),
+        "sticker_check" to mapOf(
+            KO to "체크", EN to "Check", JA to "チェック", ZH to "对勾",
+            ES to "Marca", FR to "Coche", DE to "Häkchen", RU to "Галочка",
+            PT to "Visto", VI to "Dấu tích", TH to "เครื่องหมายถูก", ID to "Centang",
+            HI to "चेक", AR to "علامة صح"
+        ),
+        "sticker_flower" to mapOf(
+            KO to "꽃", EN to "Flower", JA to "花", ZH to "花朵",
+            ES to "Flor", FR to "Fleur", DE to "Blume", RU to "Цветок",
+            PT to "Flor", VI to "Bông hoa", TH to "ดอกไม้", ID to "Bunga",
+            HI to "फूल", AR to "زهرة"
+        ),
+        "sticker_ribbon" to mapOf(
+            KO to "리본", EN to "Ribbon", JA to "リボン", ZH to "蝴蝶结",
+            ES to "Lazo", FR to "Ruban", DE to "Schleife", RU to "Бантик",
+            PT to "Laço", VI to "Nơ", TH to "โบว์", ID to "Pita",
+            HI to "रिबन", AR to "شريطة"
+        ),
         // 💳 프리미엄 (2026-08-13 사용자: "유료라고 하지 말고 일부 기능 프리미엄
         //    이런 문구로"). 화면에는 '유료'라는 말을 쓰지 않는다 — 값을 먼저 말하면
         //    기능이 안 보이고 값만 보인다. 지금은 두 달 체험이라 잠기지도 않는다.

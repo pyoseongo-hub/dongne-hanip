@@ -41,6 +41,12 @@ class MemoTextView(ctx: Context) : TextView(ctx) {
     /** 위→아래 그라데이션의 **끝 색**. null 이면 안 쓴다. */
     var gradTo: Int? = null
 
+    /** ⭐ 왼쪽에 붙는 스티커 ([Memo.STICKER_NONE] 이면 없음). */
+    var sticker: Int = Memo.STICKER_NONE
+
+    /** 스티커 지름(px). 글자 크기에 비례해 밖에서 정해 준다. */
+    var stickerPx = 0f
+
     // 그라데이션은 글자 판 높이를 알아야 만들 수 있다. 높이·색이 그대로면 다시 안 만든다.
     private var gradH = 0
     private var gradFrom = 0
@@ -51,6 +57,8 @@ class MemoTextView(ctx: Context) : TextView(ctx) {
         gradTo = null
         gradH = 0
         paint.shader = null
+        // ⚠️ 스티커는 여기서 안 지운다 — 스티커는 '글자 효과'가 아니라 '바탕' 쪽이고,
+        //    지우는 자리가 둘이면 부르는 순서에 따라 사라지는 사고가 난다.
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -93,5 +101,16 @@ class MemoTextView(ctx: Context) : TextView(ctx) {
             p.color = oColor
         }
         super.onDraw(canvas)
+
+        // ⭐ 스티커는 **글자 위에 그린다** — 왼쪽 여백을 그만큼 넓혀 뒀으므로
+        //    글자를 덮지 않는다 (여백은 OverlayService.applyLook 이 한곳에서 정한다).
+        if (sticker != Memo.STICKER_NONE && stickerPx > 0f) {
+            Stickers.draw(
+                canvas, sticker,
+                paddingLeft - stickerPx * 0.62f,
+                height / 2f,
+                stickerPx
+            )
+        }
     }
 }

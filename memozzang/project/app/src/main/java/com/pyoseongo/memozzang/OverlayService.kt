@@ -174,9 +174,46 @@ class OverlayService : Service() {
         tv.textSize = m.textSize
         tv.setTextColor(m.textColor)
         tv.typeface = resolveTypeface(m.font)
-        tv.background = memoBg(m.bgAlpha)
+        applyPaper(tv, m)  // 🗒️ 바탕(모양) + ⭐ 스티커 + 여백
         applyFx(tv, m)     // ✒️ 테두리 + 글자 효과
         applyMove(tv, m)   // ✨ 움직임 — 편집·통과 어느 쪽으로 그려도 여기를 지난다
+    }
+
+    /**
+     * 🗒️ 바탕(메모지 모양) · ⭐ 스티커 · **여백**을 한곳에서 정한다.
+     *
+     * 🚨 **여백이 여기 있는 이유** (2026-08-15). 예전에는 창을 만드는 두 곳
+     * (`rebuildPassViews` · `attachMemoView`)이 각자 `setPadding` 을 갖고 있었다.
+     * 여백은 글자 폭을 바꾸므로 **한쪽만 달라지면 두 모드에서 줄이 다르게 갈린다** —
+     * 2026-08-12 밤 사용자 폰에서 실제로 났던 사고다. 검사로 "둘이 같은가"를 지키고
+     * 있었지만, 스티커·말풍선 꼬리처럼 **여백이 메모마다 달라지는** 것이 생기면
+     * 그 방식으로는 못 지킨다. 그래서 아예 **한 군데서만** 정한다.
+     */
+    private fun applyPaper(tv: TextView, m: Memo) {
+        val mv = tv as? MemoTextView
+        var padL = 10; val padT = 8; val padR = 10; var padB = 8
+
+        if (m.shape != Memo.SHAPE_NONE) {
+            // 모양을 골랐으면 종이가 보여야 한다. 바탕이 너무 옅으면 모양이 안 보이니
+            // 최소한만 채운다 — 사람이 바탕 슬라이더로 더 진하게/옅게 계속 만질 수 있다.
+            val paperAlpha = m.bgAlpha.coerceAtLeast(190)
+            val shape = MemoShape(m.shape, MemoShape.paperFor(m.textColor, paperAlpha),
+                resources.displayMetrics.density)
+            tv.background = shape
+            padL += shape.extraLeftDp()
+            padB += shape.extraBottomDp()
+        } else {
+            tv.background = memoBg(m.bgAlpha)
+        }
+
+        mv?.sticker = m.sticker
+        mv?.stickerPx = 0f
+        if (mv != null && m.sticker != Memo.STICKER_NONE) {
+            mv.stickerPx = m.textSize * resources.displayMetrics.density * 0.72f
+            // 스티커가 앉을 자리를 왼쪽에 낸다. 안 내면 첫 글자를 덮는다.
+            padL += (mv.stickerPx / resources.displayMetrics.density).toInt() + 4
+        }
+        tv.setPadding(dp(padL), dp(padT), dp(padR), dp(padB))
     }
 
     /** 예전 그대로 — 그림자 층 한 겹을 통째로 **테두리**에 쓴다. 효과가 없을 때의 길이다. */
@@ -1330,11 +1367,8 @@ class OverlayService : Service() {
             if (m.waitingForAlarm() && !inPreAlarmWindow(m)) return@forEach
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
             // ✒️ MemoTextView 여야 글자 효과가 걸린다 (편집 쪽과 반드시 같은 종류)
-            val tv = MemoTextView(this).apply {
-                // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
-                //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-            }
+            // 여백은 여기서 안 정한다 — applyLook(applyPaper) 한곳에서만 정한다.
+            val tv = MemoTextView(this)
             applyLook(tv, m)
             // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
             // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
@@ -1521,10 +1555,8 @@ class OverlayService : Service() {
 
     private fun attachMemoView(m: Memo) {
         // ✒️ MemoTextView 여야 글자 효과가 걸린다 (통과 모드 쪽과 반드시 같은 종류)
-        val tv = MemoTextView(this).apply {
-            // ⚠️ 활성화 모드 창(rebuildPassViews)과 **같은 여백**이어야 같은 자리에 보인다
-            setPadding(dp(10), dp(8), dp(10), dp(8))
-        }
+        // 여백은 여기서 안 정한다 — applyLook(applyPaper) 한곳에서만 정한다.
+        val tv = MemoTextView(this)
         applyLook(tv, m)
         m.view = tv
         // 통과 모드와 **같은 조임**(clampMemoX)을 쓴다. 여기만 안 조이면
@@ -1601,6 +1633,8 @@ class OverlayService : Service() {
         // 꾸미기(움직임·글자 효과)도 '취소'로 되돌려야 한다 — 골라 보다 만 것이 남으면 안 된다
         val origMove = m.move
         val origFx = m.fx
+        val origShape = m.shape
+        val origSticker = m.sticker
         val origAlarmMode = m.alarmMode
         val origAlarmHour = m.alarmHour
         val origAlarmMinute = m.alarmMinute
@@ -1715,6 +1749,86 @@ class OverlayService : Service() {
             presetRow.addView(chip, lp)
         }
         card.addView(HorizontalScrollView(this).apply { addView(presetRow) })
+
+        /*
+         * 🧭 **"글자 크기는 어디 갔지"를 막는 안내** (2026-08-15 사용자 지시:
+         * *"크기 조절 카드를 유료 카드 중간에 넣어서 이런 기능이 있으니 한번 봐,
+         * 이렇게 하면 어떨까. 물론 위치 알 수 있게 화살표나 스크롤 안내"*).
+         *
+         * 크기 칸을 꾸미기 카드들 **사이**로 옮겼다 — 크기를 찾아 내려가는 길에
+         * 글꼴·움직임·효과·모양·스티커를 지나가게 된다. 사고 싶어서가 아니라
+         * **뭐가 있는지 몰라서** 안 사는 쪽이 훨씬 많다.
+         *
+         * ⚠️ 다만 **크기는 눈이 보이느냐의 문제**다. 찾다가 못 찾으면 그건 사고다.
+         *    그래서 맨 위에 **눌러서 바로 가는 단추**를 둔다. 화살표(↓)로 아래에
+         *    있다는 것을 말하고, 누르면 그 자리까지 저절로 굴러간다.
+         *    큰글씨가 급한 사람에게는 바로 위 '모드' 줄이 여전히 한 번에 해결해 준다.
+         */
+        var scrollToSize: (() -> Unit)? = null
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "goto_size")
+            textSize = 14.5f
+            setTextColor(Color.parseColor("#111111"))
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor("#FFD54F"))
+            }
+            setOnClickListener { scrollToSize?.invoke() }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(12) })
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "goto_size_hint")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, dp(6), 0, 0)
+        })
+
+        // ---- 🎀 테마 팩 (한 벌) — 2026-08-15 ----
+        // 파는 단위는 낱개가 아니라 **한 벌**이다 (이모티콘이 세트로 팔리는 이유와 같다).
+        // 그래서 꾸미기의 얼굴로 맨 앞에 둔다 — 한 번 눌러 화면이 확 바뀌는 경험이
+        // 슬라이더 열 개를 만지는 것보다 훨씬 세다.
+        var applyTheme: ((Themes.Pack) -> Unit)? = null
+        val themeChips = mutableListOf<TextView>()
+        var repaintThemes: (() -> Unit)? = null
+        section()
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "theme") + plusTag()
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(2))
+        })
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "theme_desc")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, 0, 0, dp(6))
+        })
+        val themeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        Themes.all.forEach { pack ->
+            val chip = TextView(this).apply {
+                text = Lang.s(this@OverlayService, pack.key)
+                textSize = 15f
+                tag = pack
+                setTextColor(Color.parseColor("#111111"))
+                setPadding(dp(15), dp(9), dp(15), dp(9))
+                setOnClickListener {
+                    if (!Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+                    applyTheme?.invoke(pack)
+                }
+            }
+            themeChips.add(chip)
+            themeRow.addView(chip, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+        }
+        card.addView(HorizontalScrollView(this).apply { addView(themeRow) })
 
         // ---- 폰트 선택 줄 ----
         val fontLabel = TextView(this).apply {
@@ -1882,6 +1996,47 @@ class OverlayService : Service() {
         paintMove(m.move)
         card.addView(HorizontalScrollView(this).apply { addView(moveRow) })
 
+        /*
+         * ---- 글자 크기 (2026-08-15 에 이 자리로 옮겼다) ----
+         *
+         * 무료 기능인데 **프리미엄 카드들 한가운데**에 있다. 일부러 그렇게 뒀다
+         * (사용자 지시): 크기를 찾아 내려오는 길에 글꼴·움직임·효과·모양·스티커를
+         * 지나가게 된다. **뭐가 있는지 몰라서** 안 사는 쪽이 훨씬 많기 때문이다.
+         *
+         * ⚠️ 길을 잃으면 안 되므로 맨 위에 "글자 크기 ↓" 단추를 뒀다 — 누르면 여기까지
+         *    저절로 굴러온다([scrollToSize] · [sizeAnchor]). 큰글씨가 급한 사람은
+         *    맨 위 '모드' 줄에서 한 번에 끝난다.
+         */
+        section()
+        val sizeLabel = TextView(this).apply {
+            text = "${Lang.s(this@OverlayService, "text_size")}: ${m.textSize.toInt()}"
+            textSize = 16f
+            setPadding(0, dp(16), 0, 0)
+        }
+        val sizeBar = SeekBar(this).apply {
+            keepDragInScroll()
+            max = SIZE_MAX - SIZE_MIN
+            progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    val newSize = (v + SIZE_MIN).toFloat()
+                    sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
+                    m.textSize = newSize
+                    // 🗒️ 크기가 바뀌면 스티커 크기·왼쪽 여백도 같이 바뀐다 —
+                    //    textSize 만 바꾸면 스티커가 글자를 덮는다. 통째로 다시 그린다.
+                    refreshMemoView(m)
+                    repaintPresets?.invoke()
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+        thickTrack(sizeBar)
+        card.addView(sizeLabel)
+        card.addView(sizeBar, thickParams())
+        val sizeAnchor: View = sizeLabel
+
         // ---- ✒️ 글자 효과 (2026-08-14) ----
         // 꾸미기 두 번째 갈래. 움직임 바로 아래 — 글꼴·움직임·효과가 한자리에 모인다.
         section()
@@ -1941,6 +2096,139 @@ class OverlayService : Service() {
         }
         paintFx(m.fx)
         card.addView(HorizontalScrollView(this).apply { addView(fxRow) })
+
+        /*
+         * ---- 🗒️ 메모지 모양 (2026-08-15) ----
+         *
+         * 꾸미기 중 **체감이 가장 큰** 갈래다. 색·글꼴은 자세히 봐야 알지만
+         * 모양은 화면을 열자마자 통째로 달라 보인다.
+         *
+         * 종이 **색은 안 고르게 한다** — 글자 색을 보고 자동으로 정한다
+         * ([MemoShape.paperFor]). 고를 것을 하나 줄이면서 "노란 종이에 노란 글씨"를 막는다.
+         */
+        section()
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "shape") + plusTag()
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(2))
+        })
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "shape_desc")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, 0, 0, dp(6))
+        })
+        val shapeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val shapeBtns = mutableListOf<TextView>()
+        fun paintShape(sel: Int) {
+            shapeBtns.forEach { b ->
+                val on = (b.tag as Int) == sel
+                b.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+                }
+                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+            }
+        }
+        listOf(
+            Memo.SHAPE_NONE to "shape_none",
+            Memo.SHAPE_POSTIT to "shape_postit",
+            Memo.SHAPE_BUBBLE to "shape_bubble",
+            Memo.SHAPE_TORN to "shape_torn",
+            Memo.SHAPE_CLOUD to "shape_cloud",
+            Memo.SHAPE_TAG to "shape_tag"
+        ).forEach { (kind, key) ->
+            val b = TextView(this).apply {
+                text = Lang.s(this@OverlayService, key)
+                textSize = 15f
+                tag = kind
+                setPadding(dp(15), dp(9), dp(15), dp(9))
+                setOnClickListener {
+                    if (kind != Memo.SHAPE_NONE &&
+                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+                    m.shape = kind
+                    paintShape(kind)
+                    refreshMemoView(m)
+                    repaintThemes?.invoke()
+                }
+            }
+            shapeRow.addView(b, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+            shapeBtns.add(b)
+        }
+        paintShape(m.shape)
+        card.addView(HorizontalScrollView(this).apply { addView(shapeRow) })
+
+        /*
+         * ---- ⭐ 스티커 (2026-08-15) ----
+         * 🚨 전부 우리가 직접 그린 그림이다 ([Stickers]) — 남의 이모티콘은 저작권 문제다.
+         */
+        section()
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "sticker") + plusTag()
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(2))
+        })
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "sticker_desc")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, 0, 0, dp(6))
+        })
+        val stickerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val stickerBtns = mutableListOf<TextView>()
+        fun paintSticker(sel: Int) {
+            stickerBtns.forEach { b ->
+                val on = (b.tag as Int) == sel
+                b.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+                }
+                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+            }
+        }
+        listOf(
+            Memo.STICKER_NONE to "sticker_none",
+            Memo.STICKER_HEART to "sticker_heart",
+            Memo.STICKER_STAR to "sticker_star",
+            Memo.STICKER_CHECK to "sticker_check",
+            Memo.STICKER_FLOWER to "sticker_flower",
+            Memo.STICKER_RIBBON to "sticker_ribbon"
+        ).forEach { (kind, key) ->
+            val b = TextView(this).apply {
+                text = Lang.s(this@OverlayService, key)
+                textSize = 15f
+                tag = kind
+                setPadding(dp(15), dp(9), dp(15), dp(9))
+                setOnClickListener {
+                    if (kind != Memo.STICKER_NONE &&
+                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+                    m.sticker = kind
+                    paintSticker(kind)
+                    refreshMemoView(m)
+                    repaintThemes?.invoke()
+                }
+            }
+            stickerRow.addView(b, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+            stickerBtns.add(b)
+        }
+        paintSticker(m.sticker)
+        card.addView(HorizontalScrollView(this).apply { addView(stickerRow) })
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
@@ -2113,30 +2401,6 @@ class OverlayService : Service() {
         thickTrack(outlineBar)
         card.addView(outlineLabel); card.addView(outlineBar, thickParams())
 
-        // ---- 글자 크기 ----
-        val sizeLabel = TextView(this).apply {
-            text = "${Lang.s(this@OverlayService, "text_size")}: ${m.textSize.toInt()}"
-            textSize = 16f
-            setPadding(0, dp(16), 0, 0)
-        }
-        val sizeBar = SeekBar(this).apply {
-            keepDragInScroll()
-            max = SIZE_MAX - SIZE_MIN
-            progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                    val newSize = (v + SIZE_MIN).toFloat()
-                    sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
-                    m.textSize = newSize
-                    m.view?.textSize = newSize
-                    repaintPresets?.invoke()
-                }
-
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        }
-
         // ---- 배경 진하기 ----
         val alphaLabel = TextView(this).apply {
             text = "${Lang.s(this@OverlayService, "bg_alpha")}: ${m.bgAlpha}"
@@ -2150,7 +2414,9 @@ class OverlayService : Service() {
                 override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
                     alphaLabel.text = "${Lang.s(this@OverlayService, "bg_alpha")}: $v"
                     m.bgAlpha = v
-                    m.view?.background = memoBg(v)
+                    // 🗒️ 모양을 고른 메모는 바탕이 memoBg 가 아니라 종이(MemoShape)다 —
+                    //    여기서 memoBg 로 덮으면 고른 모양이 사라진다. applyLook 을 탄다.
+                    refreshMemoView(m)
                     repaintPresets?.invoke()
                 }
 
@@ -2160,8 +2426,7 @@ class OverlayService : Service() {
         }
 
         section()
-        thickTrack(sizeBar); thickTrack(alphaBar)
-        card.addView(sizeLabel); card.addView(sizeBar, thickParams())
+        thickTrack(alphaBar)
         card.addView(alphaLabel); card.addView(alphaBar, thickParams())
 
         // 확인·알람 카드는 녹음 바로 위에 둔다 (2026-08-11 사용자: "알람 확인 위치를 녹음 위로")
@@ -2733,6 +2998,44 @@ class OverlayService : Service() {
             repaintPresets?.invoke()
         }
 
+        // 🎀 한 벌을 누르면 꾸미기 칸이 **통째로** 그 한 벌이 된다.
+        // ⚠️ 글자 크기는 절대 안 건드린다 — 크기는 꾸밈이 아니라 눈이 보이느냐의 문제다.
+        //    한 벌을 고르다 글씨가 작아지면 큰글씨가 필요한 사람이 다친다.
+        applyTheme = { p ->
+            m.font = p.font
+            m.move = p.move
+            m.fx = p.fx
+            m.shape = p.shape
+            m.sticker = p.sticker
+            m.bgAlpha = p.bgAlpha
+            // 조절 칸도 같이 움직인다. 안 그러면 다음에 만지는 순간 옛 값으로 튄다.
+            alphaBar.progress = p.bgAlpha.coerceIn(0, alphaBar.max)
+            refreshFontSelection(p.font)
+            paintMove(p.move); paintFx(p.fx); paintShape(p.shape); paintSticker(p.sticker)
+            setColor(Color.parseColor(p.color), moveBars = true)   // 안에서 다시 그린다
+            refreshMemoView(m)
+            repaintThemes?.invoke()
+            repaintPresets?.invoke()
+        }
+
+        // 지금 메모가 어느 한 벌과 똑같은지 보고 그 단추에 굵은 흰 테를 두른다.
+        // 뒤에 색이나 글꼴을 손대면 테가 사라진다 — 그게 사실이라 맞다.
+        repaintThemes = {
+            val on = Themes.matching(m)
+            themeChips.forEach { chip ->
+                val p = chip.tag as Themes.Pack
+                chip.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(p.swatch))
+                    setStroke(
+                        dp(if (p === on) 4 else 1),
+                        Color.parseColor(if (p === on) "#FFFFFF" else "#00000000")
+                    )
+                }
+            }
+        }
+        repaintThemes?.invoke()
+
         // 지금 메모 값이 어느 모드와 똑같은지 보고 그 단추에 굵은 테를 두른다.
         // 사용자가 슬라이더를 건드려 값이 달라지면 테가 사라진다 — 그게 사실이라 맞다.
         // (2026-08-08 사용자 지적: "모드 선택하면 테두리 같은 게 있어야 선택한 줄 알지")
@@ -2791,6 +3094,7 @@ class OverlayService : Service() {
                 m.text = origText; m.textSize = origSize; m.bgAlpha = origAlpha; m.font = origFont
                 m.textColor = origColor; m.outline = origOutline
                 m.move = origMove; m.fx = origFx
+                m.shape = origShape; m.sticker = origSticker
                 m.alarmMode = origAlarmMode
                 m.alarmHour = origAlarmHour; m.alarmMinute = origAlarmMinute
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
@@ -2812,6 +3116,18 @@ class OverlayService : Service() {
             .create()
         dialogRef = dialog
         dialog.window?.setType(overlayType())
+        // 🧭 "글자 크기 ↓" 단추가 실제로 굴러가게 한다. 크기 칸을 꾸미기 카드들
+        //    사이로 옮겼으니(사용자 지시 2026-08-15), 길을 잃지 않을 장치가 반드시 있어야 한다.
+        //    ⚠️ 창이 뜨기 전에는 자리를 잴 수 없다 — post 로 한 박자 뒤에 잰다.
+        //    ⚠️ 그리고 sizeAnchor.top 은 **바로 위 부모 안에서의 자리**라 그대로 쓰면 안 된다
+        //       (6차 촬영이 안 굴러간 원인이 이것이었다). 굴릴 창 기준으로 다시 잰다.
+        scrollToSize = {
+            scroll.post {
+                val r = android.graphics.Rect(0, 0, sizeAnchor.width, sizeAnchor.height)
+                scroll.offsetDescendantRectToMyCoords(sizeAnchor, r)
+                scroll.smoothScrollTo(0, (r.top - dp(40)).coerceAtLeast(0))
+            }
+        }
         dialog.show()
         // 📸 촬영이 "알람 자리를 찍겠다"고 했으면 거기로 굴려 놓는다
         if (shotScrollToAlarm) {
