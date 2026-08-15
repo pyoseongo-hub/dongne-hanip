@@ -132,7 +132,7 @@ data class Memo(
      *
      * 처음에는 [android.graphics.Path] 로 직접 그렸는데, 사용자가 *"촌스러"* 라고 해서
      * **말랑한 3D 그림 파일로 바꿨다** (`res/drawable-nodpi/st_*.webp` · [Stickers]).
-     * ⚠️ 그림의 **저작권 출처는 사용자가 확인해 주어야 한다** — [Stickers] 설명 참고.
+     * 그림은 사용자가 **디자인 AI 로 뽑은 것**이다 (남의 아이콘이 아니다) — [Stickers] 참고.
      */
     var sticker: Int = STICKER_NONE,
 
