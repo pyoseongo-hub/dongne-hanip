@@ -60,7 +60,35 @@ class PlusActivity : AppCompatActivity() {
             setPadding(dp(24), dp(28), dp(24), dp(30))
         }
 
-        root.addView(text(Lang.s(this, "plus_title"), 28f, "#FFFFFF", bold = true))
+        /*
+         * 🚪 **나가는 길이 늘 보여야 한다** (2026-08-15 사용자:
+         * *"이 화면 나가기·끄기가 없네. 결제 강요 같아."*).
+         *
+         * 맞는 지적이다. 뒤로 가기(제스처)가 있긴 하지만 **화면에 안 보이면 없는 것**이다.
+         * 게다가 이 화면은 **파는 화면**이라, 나갈 길이 안 보이는 순간
+         * "닫지 못하게 해 놨다"로 읽힌다 — 이 앱이 정한 파는 방식
+         * (거부감을 만들지 않는다 · 한 번만 묻는다)과 정면으로 어긋난다.
+         *
+         * → 위에 ✕, 아래에 '닫기'. **두 군데** 둔다 — 화면이 길어서 아래까지 내려간
+         *   사람이 나가려고 다시 위로 올라가야 하면 그것도 갇힌 느낌이다.
+         */
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        titleRow.addView(
+            text(Lang.s(this, "plus_title"), 28f, "#FFFFFF", bold = true),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        titleRow.addView(text("✕", 22f, "#9AA3B5").apply {
+            gravity = android.view.Gravity.CENTER
+            // 손가락이 닿을 만큼 넉넉히 — 작은 ✕는 있으나 마나다
+            setPadding(dp(16), dp(10), dp(6), dp(10))
+            setOnClickListener { finish() }
+        })
+        root.addView(titleRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
 
         /*
          * ── ① **세는 숫자** (2026-08-15 사용자: *"첫 사용 시 60일간 프리미엄 사용,
@@ -198,6 +226,17 @@ class PlusActivity : AppCompatActivity() {
             setPadding(0, dp(14), 0, 0)
             setLineSpacing(dp(2).toFloat(), 1f)
         })
+
+        // 🚪 아래쪽 나가는 길. ⚠️ **죄책감을 주는 문구를 쓰지 않는다** —
+        //    "안 살래요" 같은 말은 안 산 사람을 나쁜 사람으로 만든다. 그냥 '닫기'다.
+        root.addView(text(Lang.s(this, "close"), 16f, "#9AA3B5").apply {
+            gravity = android.view.Gravity.CENTER
+            background = roundBg(android.graphics.Color.TRANSPARENT, 26, Color.parseColor("#2C3442"))
+            setPadding(dp(20), dp(15), dp(20), dp(15))
+            setOnClickListener { finish() }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(18) })
 
         val scroll = ScrollView(this).apply {
             addView(root)

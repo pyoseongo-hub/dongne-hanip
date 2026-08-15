@@ -65,6 +65,11 @@ h1 {{ font-size:52px; font-weight:900; letter-spacing:-1.5px; }}
 .buy {{ background:{GOLD}; color:#141414; font-size:34px; font-weight:900;
        text-align:center; border-radius:44px; padding:30px; margin-top:26px; }}
 .note {{ font-size:24px; color:#7C8598; margin-top:22px; line-height:1.45; }}
+.hrow {{ display:flex; align-items:center; }}
+.hrow h1 {{ flex:1; }}
+.x {{ font-size:40px; color:#9AA3B5; padding:0 10px; }}
+.close {{ text-align:center; font-size:30px; color:#9AA3B5; border:3px solid #2C3442;
+         border-radius:40px; padding:26px; margin-top:26px; }}
 /* 안 B — 무료·프리미엄을 나란히 */
 .cols {{ display:flex; gap:22px; margin-top:22px; }}
 .col {{ flex:1; border-radius:34px; padding:30px 26px; }}
@@ -116,7 +121,8 @@ def price_block():
       <div class="wonS">{PRICE_SUB}</div>
     </div>
     <div class="buy">{BUY}</div>
-    <div class="note">{NOTE}</div>"""
+    <div class="note">{NOTE}</div>
+    <div class="close">닫기</div>"""
 
 
 # ── 안 A — 지금 코드에 들어 있는 차례 (숫자 → 무료 → 프리미엄 → 값) ──────
@@ -144,7 +150,7 @@ def plan_b():
     frees = "".join(f'<div class="l">· {x}</div>' for x in FREE)
     prems = "".join(f'<div class="l">· {t}</div>' for t, _ in PREM)
     return f"""
-    <h1>메모짱 프리미엄</h1>
+    <div class="hrow"><h1>메모짱 프리미엄</h1><div class="x">✕</div></div>
     {head_card()}
     <div class="cols">
       <div class="col" style="background:{FREE_BG};border:3px solid {FREE_LINE}">

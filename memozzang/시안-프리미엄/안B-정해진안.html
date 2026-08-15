@@ -25,13 +25,18 @@ h1 { font-size:52px; font-weight:900; letter-spacing:-1.5px; }
 .buy { background:#FFD54F; color:#141414; font-size:34px; font-weight:900;
        text-align:center; border-radius:44px; padding:30px; margin-top:26px; }
 .note { font-size:24px; color:#7C8598; margin-top:22px; line-height:1.45; }
+.hrow { display:flex; align-items:center; }
+.hrow h1 { flex:1; }
+.x { font-size:40px; color:#9AA3B5; padding:0 10px; }
+.close { text-align:center; font-size:30px; color:#9AA3B5; border:3px solid #2C3442;
+         border-radius:40px; padding:26px; margin-top:26px; }
 /* 안 B — 무료·프리미엄을 나란히 */
 .cols { display:flex; gap:22px; margin-top:22px; }
 .col { flex:1; border-radius:34px; padding:30px 26px; }
 .colT { font-size:31px; font-weight:900; margin-bottom:18px; }
 .col div.l { font-size:24px; color:#C7CCD8; padding:9px 0; line-height:1.35; }
 </style>
-    <h1>메모짱 프리미엄</h1>
+    <div class="hrow"><h1>메모짱 프리미엄</h1><div class="x">✕</div></div>
     
     <div class="card head">
       <div class="days">47일 남았습니다</div>
@@ -54,3 +59,4 @@ h1 { font-size:52px; font-weight:900; letter-spacing:-1.5px; }
     </div>
     <div class="buy">평생 프리미엄</div>
     <div class="note">체험 기간에는 아무것도 잠기지 않습니다. 먼저 써 보시고 정하세요.</div>
+    <div class="close">닫기</div>

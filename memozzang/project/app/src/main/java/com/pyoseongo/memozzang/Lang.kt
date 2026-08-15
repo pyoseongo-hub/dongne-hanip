@@ -573,6 +573,14 @@ object Lang {
             VI to "MemoZzang Premium", TH to "MemoZzang พรีเมียม", ID to "MemoZzang Premium",
             HI to "MemoZzang प्रीमियम", AR to "MemoZzang بريميوم"
         ),
+        // 🚪 나가는 길 (2026-08-15 사용자: "이 화면 나가기·끄기가 없네. 결제 강요 같아").
+        //    ⚠️ 죄책감 주는 말("안 살래요")을 쓰지 않는다. 그냥 닫는 것이다.
+        "close" to mapOf(
+            KO to "닫기", EN to "Close", JA to "閉じる", ZH to "关闭",
+            ES to "Cerrar", FR to "Fermer", DE to "Schließen", RU to "Закрыть",
+            PT to "Fechar", VI to "Đóng", TH to "ปิด", ID to "Tutup",
+            HI to "बंद करें", AR to "إغلاق"
+        ),
         // 🎁 파는 방식 전체가 이 세 줄이다 (2026-08-15 사용자):
         //    "60일 무료 · 기본 기능도 광고 없이 평생 무료 · 사용해 봐야 값어치를 알고 아낌없이 결제"
         //    그래서 화면 맨 위는 값이 아니라 **무료**다. 값은 목록을 다 본 뒤에 나온다.
