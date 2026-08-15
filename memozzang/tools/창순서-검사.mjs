@@ -286,6 +286,35 @@ console.log('🧪 메모짱 창 순서 · 터치 전달 검사');
 시나리오6_끄면_창이_하나도_없다();
 시나리오7_옛_코드는_실패해야_한다();
 시나리오8_소스에서_규칙_확인();
+시나리오9_오버레이_위에서_화면열기();
+
+
+
+/**
+ * [9] **오버레이 창 위에서 앱 화면을 열 때** (2026-08-15 사용자가 잡아 줌:
+ * *"여기를 누르면 자연스럽게 넘어가는 게 아니고 화면을 내리거나 취소.
+ *   소비자가 알기 어렵게 해 놨어."*).
+ *
+ * 🚨 편집창은 **오버레이 창**이라 앱 화면(Activity)보다 위에 있다.
+ *    그냥 startActivity 하면 화면이 **편집창 뒤에서 열려 안 보인다** —
+ *    누른 사람은 "아무 일도 안 났네"라고 느낀다.
+ * → 열기 전에 편집창을 **감추고**(hide, dismiss 아님 — 적던 내용이 살아야 한다),
+ *   화면이 닫히면 신호를 받아 **도로 보여 준다**.
+ */
+function 시나리오9_오버레이_위에서_화면열기() {
+  console.log('\n[9] 오버레이 창 위에서 앱 화면을 열 때');
+  const fs = fsMod;
+  const dir = '../project/app/src/main/java/com/pyoseongo/memozzang/';
+  const OS = fs.readFileSync(new URL(dir + 'OverlayService.kt', import.meta.url), 'utf8');
+  const PA = fs.readFileSync(new URL(dir + 'PlusActivity.kt', import.meta.url), 'utf8');
+  const openPlus = /private fun openPlus\(\) \{[\s\S]*?\n    \}/.exec(OS)?.[0] ?? '';
+  check('화면을 열기 전에 편집창을 감춘다', /dialogRef\?\.hide\(\)/.test(openPlus), '');
+  check('감추는 것이지 닫는 것이 아니다 (적던 내용이 산다)',
+    !/dialogRef\?\.dismiss\(\)/.test(openPlus), '');
+  check('화면이 닫히면 서비스에 알린다', PA.includes('ACTION_PLUS_CLOSED'), '');
+  check('우리가 감춘 경우에만 도로 보여 준다 (옛 창 되살리기 방지)',
+    /plusHidDialog/.test(OS), '');
+}
 
 console.log(`\n합계: ✅ ${pass}  ❌ ${fail}`);
 process.exit(fail ? 1 : 0);

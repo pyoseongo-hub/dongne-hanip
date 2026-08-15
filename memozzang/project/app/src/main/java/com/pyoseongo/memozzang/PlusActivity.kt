@@ -52,6 +52,25 @@ class PlusActivity : AppCompatActivity() {
             if (bold) typeface = Typeface.DEFAULT_BOLD
         }
 
+    /**
+     * 🔙 나갈 때 **오버레이 서비스에 알린다.**
+     *
+     * 편집창에서 이 화면을 열 때 편집창을 감춰 뒀다 (오버레이 창이 앱 화면보다 위라
+     * 안 감추면 이 화면이 뒤에서 열려 안 보인다). 나가면 도로 보여 줘야 한다 —
+     * 안 그러면 **적던 메모가 사라진 것처럼** 보인다.
+     *
+     * ⚠️ ✕·닫기·뒤로 가기 **어느 길로 나가도** 여기를 지나야 한다. 그래서 onDestroy 다.
+     */
+    override fun onDestroy() {
+        super.onDestroy()
+        if (OverlayService.isRunning) runCatching {
+            startService(
+                android.content.Intent(this, OverlayService::class.java)
+                    .setAction(OverlayService.ACTION_PLUS_CLOSED)
+            )
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 

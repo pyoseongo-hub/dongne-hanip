@@ -76,6 +76,18 @@ class OverlayService : Service() {
 
         /** 울리는 알람 소리를 끄는 손잡이 — 알림 지우기·앱 열기가 이걸 보낸다. */
         const val ACTION_STOP_RING = "com.pyoseongo.memozzang.STOP_RING"
+
+        /**
+         * 📦 프리미엄 화면이 닫혔다고 알려 주는 신호.
+         *
+         * 🚨 **편집창은 오버레이 창이라 앱 화면(Activity)보다 위에 있다** —
+         * 그냥 화면을 열면 **편집창 뒤에서 열려 안 보인다** (2026-08-15 사용자:
+         * *"여기를 누르면 자연스럽게 넘어가는 게 아니고 화면을 내리거나 취소.
+         *   소비자가 알기 어렵게 해 놨어."*).
+         * 그래서 열기 전에 편집창을 **감추고**, 닫히면 이 신호를 받아 **다시 보여 준다.**
+         * (닫는 게 아니라 감추는 것이라 **적던 내용이 그대로 살아 있다.**)
+         */
+        const val ACTION_PLUS_CLOSED = "com.pyoseongo.memozzang.PLUS_CLOSED"
     }
 
     private lateinit var wm: WindowManager
@@ -374,13 +386,24 @@ class OverlayService : Service() {
      *
      * ⚠️ 서비스에서 화면을 여는 것이라 NEW_TASK 가 있어야 한다.
      */
+    /** 프리미엄 화면을 열면서 **우리가** 편집창을 감췄는가. 되돌릴 때만 쓴다. */
+    private var plusHidDialog = false
+
     private fun openPlus() {
+        // 🚨 **편집창을 먼저 감춘다.** 오버레이 창은 앱 화면보다 위라, 안 감추면
+        //    프리미엄 화면이 **뒤에서 열려 안 보인다** — 누른 사람은 "아무 일도 안 났네"
+        //    라고 느낀다 (2026-08-15 사용자가 잡아 줌).
+        //    ⚠️ dismiss 가 아니라 **hide** 다. 적던 내용이 살아 있어야 한다.
+        plusHidDialog = dialogRef?.isShowing == true
+        if (plusHidDialog) runCatching { dialogRef?.hide() }
         runCatching {
             startActivity(
                 android.content.Intent(this, PlusActivity::class.java)
                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }.onFailure {
+            // 못 열었으면 도로 보여 준다
+            if (plusHidDialog) { plusHidDialog = false; runCatching { dialogRef?.show() } }
             Toast.makeText(this, Lang.s(this, "plus_only"), Toast.LENGTH_SHORT).show()
         }
     }
@@ -593,6 +616,15 @@ class OverlayService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // 🔕 울리고 있는 알람 소리 끄기 — 알림을 지우거나 앱을 열면 여기로 온다.
         if (intent?.action == ACTION_STOP_RING) stopAlarmRing()
+        // 📦 프리미엄 화면이 닫혔다 — **우리가 감춘 경우에만** 도로 보여 준다.
+        //    ⚠️ 첫 화면(MainActivity)에서 연 경우에도 이 신호가 온다. 그때 무턱대고
+        //       show() 하면 **이미 닫힌 옛 편집창이 되살아난다.** 표시를 보고 가른다.
+        if (intent?.action == ACTION_PLUS_CLOSED) {
+            if (plusHidDialog) {
+                plusHidDialog = false
+                runCatching { dialogRef?.show() }
+            }
+        }
         // 🧪 에뮬레이터 검사가 모드를 바꿀 때 쓰는 손잡이 (2026-08-12 "오류를 줄이려면").
         //    이 서비스는 exported=false 라 다른 앱은 못 부른다 — adb(검사)만 닿는다.
         if (intent?.action == "com.pyoseongo.memozzang.TEST_TOGGLE" && isRunning) toggleMode()
@@ -1945,13 +1977,16 @@ class OverlayService : Service() {
                             "  ·  " + Lang.s(this@OverlayService, "plus_see")
                 else -> Lang.s(this@OverlayService, "plus_see")
             }
-            textSize = 13.5f
+            textSize = 14f
             setTextColor(Color.parseColor("#FFE082"))
-            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setPadding(dp(16), dp(13), dp(16), dp(13))
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
-                setColor(Color.parseColor("#241F12"))
-                setStroke(dp(1), Color.parseColor("#5C4E20"))
+                setColor(Color.parseColor("#2B2416"))
+                // 🖱️ **누를 수 있는 것처럼 보여야 한다** (2026-08-15 사용자:
+                //    "소비자가 알기 어렵게 해 놨어"). 테를 진하게 하고 여백을 키워
+                //    '글줄'이 아니라 '단추'로 읽히게 한다.
+                setStroke(dp(1), Color.parseColor("#8A7430"))
             }
             setOnClickListener { openPlus() }
         }, LinearLayout.LayoutParams(
