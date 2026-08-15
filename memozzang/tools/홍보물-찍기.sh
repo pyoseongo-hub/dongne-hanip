@@ -22,7 +22,7 @@
 #    메모 자리·색·크기)만 고치면 워크플로가 안 돈다. 2026-08-13 에 메모 배치를
 #    고쳐 놓고 안 찍혀서 한참 기다렸다.
 #    (앱 소스 전체를 트리거에 넣지는 않는다 — 푸시마다 10분짜리 촬영이 돌아 버린다)
-SHOOT=16
+SHOOT=17
 
 set -u
 
@@ -268,6 +268,14 @@ for sheet in shapes stickers fx; do
     esac
     adb exec-out screencap -p > "$OUT/$name"
     echo "  찍음: $name"
+    # 🩺 **빈 시험지를 말없이 넘기지 않는다** (2026-08-15).
+    #    스티커 시험지가 통째로 비어 나왔는데, 앱이 죽은 건지 안 그려진 건지
+    #    **로그가 없어서 알 수가 없었다.** 추측으로 고치면 다음에 또 여기 선다.
+    #    → 찍은 뒤 바로 앱이 살아 있는지 보고, 죽었으면 죽은 자리를 적어 둔다.
+    if ! adb shell pidof "$PKG" >/dev/null 2>&1; then
+        echo "  🚨 $sheet 찍은 뒤 앱이 죽어 있다 — 아래는 마지막 죽은 자리"
+        adb logcat -d -b crash -t 60 2>/dev/null | tail -40 || true
+    fi
 done
 
 # ✍️ 음각 서명 — 첫 화면 맨 아래. **맨 마지막에 찍는다.**

@@ -42,6 +42,7 @@ OUT = os.path.join(HERE, "..", "시안-그림")
 
 D = 2.75                       # dp → px (Pixel 5, 440dpi)
 MEMO_H = 129                   # 26sp 메모의 실제 높이 (위 주의 3 참고)
+NARROW_W = 198                 # "구름" 두 글자짜리 짧은 메모의 실제 폭 — 여기서 깨졌다
 BG = (24, 30, 42, 255)
 RIM = (255, 255, 255, 235)     # MemoShape.rimOf — 테는 진하다
 FILL = (255, 255, 255, 14)     # 바닥값 5 ≈ 2%. 사용자 지시로 거의 투명하다
@@ -154,15 +155,22 @@ def quad_pts(pts, p0, p1, p2, n=16):
 
 
 def sh_cloud(dr, ox, oy, w, h):
+    """☁️ 뭉게구름.
+
+    🚨 **여기서 한 번 놓쳤다** (2026-08-15). 혹 크기를 높이로만 잡았더니 짧은 메모에서
+       혹 하나가 메모보다 넓어져 **좌우가 잘리고 위·아래 호만 남았다.** 미리보기는
+       멀쩡했는데 — 구름의 **덤 여백 20dp** 를 안 더해 메모를 실제보다 낮게 그렸기
+       때문이다. 가상 폰이 잡아 줬다. 이제 혹 크기에 **폭도 함께** 물린다.
+    """
     base = h * 0.56
     dr.rounded_rectangle([ox, oy+base, ox+w, oy+h], radius=(h-base)*.5,
                          fill=FILL, outline=RIM, width=3)
-    mul = [.40, .53, .34, .47, .38]
-    rmax = h * .53
-    lobes = max(3, round(w / (rmax * 1.15)))
+    mul = [.75, 1.00, .64, .89, .72]          # 가장 큰 혹을 1 로 본 비율
+    rmax = min(h * .53, w / 3.4)              # 높이로도 폭으로도 안 넘치게
+    lobes = min(24, max(3, round(w / (rmax * 1.15))))
     step = w / lobes
     for i in range(lobes):
-        r = h * mul[i % 5]
+        r = rmax * mul[i % 5]
         cx = step*i + step/2
         dr.ellipse([ox+cx-r, oy+base-r, ox+cx+r, oy+base+r],
                    fill=FILL, outline=RIM, width=3)
@@ -258,10 +266,15 @@ def sh_under(dr, ox, oy, w, h):
     dr.line([ox+7, oy+h-7, ox+w-7, oy+h-7], fill=RIM, width=7)
 
 
-SHAPES = [("포스트잇", sh_postit), ("말풍선", sh_bubble), ("찢은 종이", sh_torn),
-          ("뭉게구름", sh_cloud), ("꼬리표", sh_tag), ("알약", sh_pill),
-          ("테만", sh_frame), ("점선 테", sh_dash), ("물결", sh_wave),
-          ("밑줄", sh_under)]
+# 모양마다 **덤 여백**이 다르다 (MemoShape.extraTopDp/extraBottomDp/extraLeftDp).
+# 🚨 이걸 안 더하면 미리보기가 실제보다 **낮고 좁은** 메모를 그리고, 높이·폭에
+#    기대는 모양(구름·물결)이 실제와 다르게 나온다 — 2026-08-15 에 구름을 그렇게 놓쳤다.
+#    (dp 단위. 그림에서는 × D 해서 쓴다)
+SHAPES = [("포스트잇", sh_postit, 0, 0), ("말풍선", sh_bubble, 0, 12),
+          ("찢은 종이", sh_torn, 0, 8), ("뭉게구름", sh_cloud, 10, 10),
+          ("꼬리표", sh_tag, 0, 0), ("알약", sh_pill, 0, 0),
+          ("테만", sh_frame, 0, 0), ("점선 테", sh_dash, 0, 0),
+          ("물결", sh_wave, 0, 6), ("밑줄", sh_under, 0, 8)]
 
 
 def sticker_sheet():
@@ -277,16 +290,19 @@ def sticker_sheet():
 
 
 def shape_sheet():
-    img = Image.new("RGBA", (1120, 5 * 190 + 40), BG)
+    img = Image.new("RGBA", (1120, 5 * 230 + 40), BG)
     dr = ImageDraw.Draw(img)
-    dr.text((16, 10), f"메모지 모양 10 — 메모 높이 {MEMO_H}px (26sp 실제값)", fill=LABEL)
-    for i, (name, fn) in enumerate(SHAPES):
+    dr.text((16, 10), f"메모지 모양 10 — 긴 메모(300px) · 짧은 메모({NARROW_W}px, "
+                      f'"구름" 두 글자 실측)', fill=LABEL)
+    for i, (name, fn, top, bot) in enumerate(SHAPES):
         col, row = i % 2, i // 2
-        ox, oy = 40 + col * 540, 60 + row * 190
-        dr.text((ox, oy - 20), name, fill=LABEL)
-        fn(dr, ox, oy, 300, MEMO_H)
-        # 좁은 메모에서도 무너지지 않는지 — 혹·물결 개수가 폭에 따라 달라진다
-        fn(dr, ox + 340, oy, 150, MEMO_H)
+        ox, oy = 40 + col * 540, 66 + row * 230
+        h = MEMO_H + (top + bot) * D          # 그 모양의 덤 여백까지 더한 진짜 높이
+        dr.text((ox, oy - 22), name, fill=LABEL)
+        fn(dr, ox, oy, 300, h)
+        # 🚨 **짧은 메모를 꼭 같이 볼 것.** 구름이 깨진 것이 바로 이 자리였다 —
+        #    긴 메모에서는 멀쩡하고 짧은 메모에서만 무너진다
+        fn(dr, ox + 340, oy, NARROW_W, h)
     return img
 
 

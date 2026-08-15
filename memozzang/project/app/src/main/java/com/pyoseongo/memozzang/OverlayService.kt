@@ -806,7 +806,17 @@ class OverlayService : Service() {
                 samples.forEach { memos.add(it); attachMemoView(it) }
                 saveMemos()
                 refreshVisibility()
-                if (editMode) toggleMode()      // 통과(초록)로 — 뒤가 보이는지도 같이 본다
+                /*
+                 * 통과(초록)로 — 뒤가 보이는지도 같이 본다.
+                 *
+                 * 🐞 **이미 통과 모드일 때를 빠뜨렸었다** (2026-08-15).
+                 *    시험지를 셋 잇달아 찍으면 첫 장이 통과로 바꿔 놓는다. 그러면 둘째 장은
+                 *    `if (editMode)` 가 거짓이라 [toggleMode] 를 안 타는데,
+                 *    통과 모드의 메모는 [rebuildPassViews] 가 만든 창으로만 보인다 —
+                 *    바로 위에서 [clearPassViews] 로 지워 놓고 다시 안 만들면 **빈 화면**이다.
+                 *    "메모를 넣었는데 아무것도 안 보인다"가 여기서 나온다.
+                 */
+                if (editMode) toggleMode() else rebuildPassViews()
                 return START_STICKY
             }
             var first: Memo? = null
