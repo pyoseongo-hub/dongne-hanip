@@ -77,6 +77,20 @@ data class Memo(
     var confirmBlink: Boolean = true,
 
     /**
+     * ✨ **움직임** — 꾸미기이면서 '눈에 띄게 하는 힘' (2026-08-13 사용자:
+     * "꾸미기도 필요해. 글꼴 말고도 늘릴 수 있는 것").
+     *
+     * 두 축이 만나는 자리다. 예쁘라고 넣는 것이면서, **눈에 익어 안 보이게 되는 것**
+     * (치우지 않는 메모의 유일한 약점)을 막는 장치이기도 하다.
+     *
+     * [MOVE_NONE] 안 씀 · [MOVE_SWAY] 살랑 · [MOVE_BREATH] 숨쉬기 · [MOVE_TWINKLE] 반짝
+     *
+     * ⚠️ 아주 약해야 한다. 크게 움직이면 **글을 읽기 어려워지고**, 이 앱은
+     * 읽히는 것이 전부다. 흔들림 3도·크기 4% 를 넘기지 말 것.
+     */
+    var move: Int = MOVE_NONE,
+
+    /**
      * ⏰ **알람 예고 깜박임** — 알람이 울리기 몇 분 **전부터** 깜박여 미리 알린다.
      * (2026-08-10 사용자: "깜박이는 알람 울리기 10분전 20분전 이런식")
      *
@@ -129,6 +143,12 @@ data class Memo(
 
     companion object {
         val DEFAULT_COLOR: Int = Color.parseColor("#FFEB3B")
+
+        /** ✨ 움직임 갈래. 저장되는 숫자라 **순서를 바꾸지 말 것**. */
+        const val MOVE_NONE = 0
+        const val MOVE_SWAY = 1      // 살랑살랑 좌우로
+        const val MOVE_BREATH = 2    // 커졌다 작아졌다
+        const val MOVE_TWINKLE = 3   // 밝기가 톡톡
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
         // 처음부터 최대치(슬라이더 끝 14)로 — 어떤 배경 위에서도 읽히게
@@ -274,6 +294,7 @@ object MemoStore {
                         o.optLong("confirmedAt", 0L),
                         o.optInt("driftStep", 0),
                         o.optBoolean("confirmBlink", true),
+                        o.optInt("move", Memo.MOVE_NONE),
                         o.optInt("blinkBefore", 0),
                         o.optBoolean("alarmTomorrow", false),
                         o.optLong("alarmTomorrowAt", 0L),
@@ -318,6 +339,9 @@ object MemoStore {
                     put("driftStep", it.driftStep)
                     put("confirmBlink", it.confirmBlink)
                 }
+                // ✨ 움직임은 확인 메모와 무관하다 — 밖에서 적는다.
+                //    안 쓰는 값(0)은 안 적어 저장을 가볍게 둔다.
+                if (it.move != Memo.MOVE_NONE) put("move", it.move)
                 it.voice?.let { v -> put("voice", v) }
             })
         }

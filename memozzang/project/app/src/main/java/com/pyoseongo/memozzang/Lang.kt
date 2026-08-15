@@ -457,6 +457,53 @@ object Lang {
             HI to "फ़ॉन्ट आ रहा है — जल्द बदल जाएगा",
             AR to "جارٍ تنزيل الخط — سيتغير قريبًا"
         ),
+        // ✨ 움직임 (2026-08-13) — 꾸미기이면서 눈에 띄게 하는 힘
+        "move" to mapOf(
+            KO to "움직임", EN to "Motion", JA to "動き", ZH to "动效",
+            ES to "Movimiento", FR to "Mouvement", DE to "Bewegung", RU to "Движение",
+            PT to "Movimento", VI to "Chuyển động", TH to "การเคลื่อนไหว", ID to "Gerakan",
+            HI to "गति", AR to "حركة"
+        ),
+        "move_desc" to mapOf(
+            KO to "아주 조금 움직여 눈에 다시 들어오게 합니다",
+            EN to "A tiny motion so it catches your eye again",
+            JA to "ほんの少し動いて、また目に入ります",
+            ZH to "轻微动效，让你再次注意到",
+            ES to "Un movimiento mínimo para volver a llamar la atención",
+            FR to "Un léger mouvement pour attirer à nouveau l'œil",
+            DE to "Eine kleine Bewegung, damit es wieder auffällt",
+            RU to "Лёгкое движение, чтобы снова заметить",
+            PT to "Um leve movimento para chamar a atenção de novo",
+            VI to "Chuyển động nhẹ để bạn chú ý lại",
+            TH to "ขยับเล็กน้อยเพื่อให้สะดุดตาอีกครั้ง",
+            ID to "Gerakan kecil agar kembali terlihat",
+            HI to "हल्की सी हलचल ताकि फिर नज़र आए",
+            AR to "حركة خفيفة لتلفت الانتباه من جديد"
+        ),
+        "move_none" to mapOf(
+            KO to "안 씀", EN to "None", JA to "なし", ZH to "无",
+            ES to "Ninguno", FR to "Aucun", DE to "Keine", RU to "Нет",
+            PT to "Nenhum", VI to "Không", TH to "ไม่ใช้", ID to "Tidak ada",
+            HI to "नहीं", AR to "بدون"
+        ),
+        "move_sway" to mapOf(
+            KO to "살랑", EN to "Sway", JA to "ゆらゆら", ZH to "轻摆",
+            ES to "Balanceo", FR to "Balancement", DE to "Wiegen", RU to "Покачивание",
+            PT to "Balanço", VI to "Đung đưa", TH to "แกว่ง", ID to "Ayun",
+            HI to "झूलना", AR to "تمايل"
+        ),
+        "move_breath" to mapOf(
+            KO to "숨쉬기", EN to "Breathe", JA to "呼吸", ZH to "呼吸",
+            ES to "Respirar", FR to "Respiration", DE to "Atmen", RU to "Дыхание",
+            PT to "Respirar", VI to "Thở", TH to "หายใจ", ID to "Bernapas",
+            HI to "साँस", AR to "تنفّس"
+        ),
+        "move_twinkle" to mapOf(
+            KO to "반짝", EN to "Twinkle", JA to "きらきら", ZH to "闪烁",
+            ES to "Destello", FR to "Scintillement", DE to "Funkeln", RU to "Мерцание",
+            PT to "Brilho", VI to "Lấp lánh", TH to "ระยิบระยับ", ID to "Berkelip",
+            HI to "टिमटिमाहट", AR to "وميض"
+        ),
         // 💳 프리미엄 (2026-08-13 사용자: "유료라고 하지 말고 일부 기능 프리미엄
         //    이런 문구로"). 화면에는 '유료'라는 말을 쓰지 않는다 — 값을 먼저 말하면
         //    기능이 안 보이고 값만 보인다. 지금은 두 달 체험이라 잠기지도 않는다.

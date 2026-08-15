@@ -181,6 +181,7 @@ class OverlayService : Service() {
         } else {
             tv.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
         }
+        applyMove(tv, m)   // ✨ 움직임 — 편집·통과 어느 쪽으로 그려도 여기를 지난다
     }
 
     /**
@@ -913,7 +914,8 @@ class OverlayService : Service() {
     }
 
     private fun clearPassViews() {
-        stopBlink()   // 걷어낸 뷰를 계속 붙들고 있으면 샌다
+        stopBlink()
+            stopMove()   // 걷어낸 뷰를 계속 붙들고 있으면 샌다
         // ⚠️ removeView 가 아니라 removeViewImmediate.
         //    removeView 는 다음 프레임에 처리된다 — 모드를 빨리 여러 번 바꾸면
         //    걷힌 줄 알았던 창들이 **쌓인다.** 사용자가 느낀 "밀리는 느낌"이 이것이다.
@@ -982,6 +984,60 @@ class OverlayService : Service() {
             blinkViews.forEach { it.alpha = if (blinkDim) 0.35f else 1f }
             blinkHandler.postDelayed(this, 700)
         }
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // ✨ 움직임 (2026-08-13) — 꾸미기이면서 '눈에 띄게 하는 힘'
+    //
+    // 치우지 않는 메모의 유일한 약점은 **눈에 익어 안 보이게 되는 것**이다.
+    // 아주 약하게 움직이면 그게 풀린다. 그리고 예쁘다 — 두 축이 만나는 자리다.
+    //
+    // ⚠️ **약해야 한다.** 크게 움직이면 글을 읽기 어려워지고, 이 앱은 읽히는 것이 전부다.
+    //    흔들림 3도 · 크기 4% 를 넘기지 않는다.
+    // ⚠️ 깜박임(blinkViews)과 **따로 돈다.** 확인 메모가 깜박이는 것과 겹쳐도
+    //    서로 알파를 덮어쓰지 않게, 움직임은 **회전·크기**만 건드린다
+    //    (반짝임만 알파를 쓰는데, 그건 깜박이지 않는 메모에만 준다).
+    private val moveHandler = Handler(Looper.getMainLooper())
+    private val moveViews = mutableMapOf<View, Int>()
+    private var movePhase = 0
+
+    private val moveTick = object : Runnable {
+        override fun run() {
+            if (moveViews.isEmpty()) return
+            movePhase++
+            val t = movePhase * 0.25         // 라디안 비슷하게 쓰는 값
+            moveViews.forEach { (v, kind) ->
+                when (kind) {
+                    Memo.MOVE_SWAY -> v.rotation = (Math.sin(t) * 3.0).toFloat()
+                    Memo.MOVE_BREATH -> {
+                        val k = (1.0 + Math.sin(t) * 0.04).toFloat()
+                        v.scaleX = k; v.scaleY = k
+                    }
+                    Memo.MOVE_TWINKLE ->
+                        // 깜박이는 메모에는 안 준다 — 알파를 서로 덮어쓴다
+                        if (v !in blinkViews) v.alpha = (0.72 + Math.sin(t) * 0.28).toFloat()
+                }
+            }
+            moveHandler.postDelayed(this, 120)
+        }
+    }
+
+    /** 이 메모에 움직임을 건다(안 쓰면 걷어 낸다). 창을 다시 그릴 때마다 부른다. */
+    private fun applyMove(v: View, m: Memo) {
+        moveViews.remove(v)
+        v.rotation = 0f; v.scaleX = 1f; v.scaleY = 1f
+        if (m.move != Memo.MOVE_NONE) {
+            moveViews[v] = m.move
+            if (moveViews.size == 1) moveHandler.postDelayed(moveTick, 120)
+        }
+        if (moveViews.isEmpty()) moveHandler.removeCallbacks(moveTick)
+    }
+
+    /** 창을 통째로 지울 때 — 남은 참조가 없어야 시계가 헛돌지 않는다. */
+    private fun stopMove() {
+        moveHandler.removeCallbacks(moveTick)
+        moveViews.clear()
+        movePhase = 0
     }
 
     private fun startBlink(v: View) {
@@ -1698,6 +1754,67 @@ class OverlayService : Service() {
         refreshFontSelection(m.font)
         // 글꼴이 뒤늦게 도착하면 흐림을 걷어 준다 — 기다린 보람이 눈에 보여야 한다
         fontRepaint = { runCatching { refreshFontSelection(m.font) } }
+
+        // ---- ✨ 움직임 (2026-08-13) ----
+        // 꾸미기이면서 '눈에 띄게 하는 힘'이다. 글꼴 바로 아래 둔다 — 둘 다 꾸미기라
+        // 한자리에 모여야 찾기 쉽다.
+        section()
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "move") + plusTag()
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(2))
+        })
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "move_desc")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, 0, 0, dp(6))
+        })
+        val moveRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val moveBtns = mutableListOf<TextView>()
+        fun paintMove(sel: Int) {
+            moveBtns.forEach { b ->
+                val on = (b.tag as Int) == sel
+                b.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+                }
+                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+            }
+        }
+        listOf(
+            Memo.MOVE_NONE to "move_none",
+            Memo.MOVE_SWAY to "move_sway",
+            Memo.MOVE_BREATH to "move_breath",
+            Memo.MOVE_TWINKLE to "move_twinkle"
+        ).forEach { (kind, key) ->
+            val b = TextView(this).apply {
+                text = Lang.s(this@OverlayService, key)
+                textSize = 15f
+                tag = kind
+                setPadding(dp(15), dp(9), dp(15), dp(9))
+                setOnClickListener {
+                    if (kind != Memo.MOVE_NONE &&
+                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+                    m.move = kind
+                    paintMove(kind)
+                    // 고르는 즉시 화면의 메모가 그렇게 움직인다 — 골라 보고 정한다
+                    m.view?.let { v -> applyMove(v, m) }
+                }
+            }
+            moveRow.addView(b, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+            moveBtns.add(b)
+        }
+        paintMove(m.move)
+        card.addView(HorizontalScrollView(this).apply { addView(moveRow) })
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
@@ -3147,6 +3264,7 @@ class OverlayService : Service() {
         watchdogHandler.removeCallbacks(watchdog)
         guidePulseStop()
         stopBlink()
+        stopMove()
         stopVoice()
         stopAlarmRing()
         cancelAlarms()
