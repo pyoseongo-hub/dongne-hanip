@@ -105,7 +105,7 @@ data class Memo(
     /**
      * ✒️ **글자 효과** (2026-08-14). 꾸미기 두 번째 갈래다.
      *
-     * [FX_NONE] 없음 · [FX_SHADOW] 그림자 · [FX_NEON] 네온 · [FX_GRADIENT] 그라데이션
+     * [FX_NONE] 없음 · [FX_NEON] 네온 · [FX_GRADIENT] 그라데이션 · [FX_RAINBOW] 무지개
      *
      * 🚨 **테두리를 잡아먹지 않게 만들었다.** TextView 의 그림자 층은 한 겹뿐인데
      * 이 앱은 그 한 겹을 **테두리**(읽히느냐의 문제)에 쓰고 있었다.
@@ -118,7 +118,9 @@ data class Memo(
      * 🗒️ **메모지 모양** (2026-08-15). 꾸미기 세 번째 갈래 — 체감이 가장 크다.
      *
      * [SHAPE_NONE] 네모(지금까지) · [SHAPE_POSTIT] 포스트잇 · [SHAPE_BUBBLE] 말풍선 ·
-     * [SHAPE_TORN] 찢은 종이 · [SHAPE_CLOUD] 구름 · [SHAPE_TAG] 꼬리표
+     * [SHAPE_TORN] 찢은 종이 · [SHAPE_CLOUD] 뭉게구름 · [SHAPE_TAG] 꼬리표 ·
+     * [SHAPE_PILL] 알약 · [SHAPE_FRAME] 테만 · [SHAPE_DASH] 점선 테 ·
+     * [SHAPE_WAVE] 물결 · [SHAPE_UNDER] 밑줄
      *
      * 종이 색은 **사람이 안 고른다** — 글자 색을 보고 자동으로 정한다
      * ([MemoShape.paperFor]). 노란 종이에 노란 글씨를 만들 수 있으면 안 된다.
@@ -195,25 +197,95 @@ data class Memo(
 
         /** ✒️ 글자 효과 갈래. 저장되는 숫자라 **순서를 바꾸지 말 것**. */
         const val FX_NONE = 0
-        const val FX_SHADOW = 1      // 오른쪽 아래로 드리운 그림자
+        /**
+         * ❌ **그림자 — 뺐다** (2026-08-15 사용자: *"글자 효과 그림자도 배경 진하기와
+         * 겹치니 빼고 다른 거 넣어"*). 맞는 말이다. 그림자는 글자 뒤에 **어두운 판**을
+         * 까는 일이라 **배경 진하기 슬라이더가 하는 일과 겹친다** — 고를 것이 둘인데
+         * 결과가 비슷하면 그건 갈래가 아니라 혼란이다.
+         *
+         * ⚠️ **숫자는 지우지 않는다.** 이미 이 값으로 저장된 메모가 있을 수 있고,
+         * 뒤 숫자를 하나씩 당기면 **저장된 네온이 그림자로 바뀐다.** 값은 그대로 두고
+         * [MemoStore] 가 읽을 때 [FX_NONE] 으로 바꿔 준다.
+         */
+        const val FX_SHADOW = 1      // (안 씀 — 위 설명 참고)
         const val FX_NEON = 2        // 글자색으로 번지는 빛
         const val FX_GRADIENT = 3    // 위에서 아래로 색이 흐른다
+        const val FX_RAINBOW = 4     // 무지개 — 그림자 대신 넣은 것
 
         /** 🗒️ 메모지 모양. 저장되는 숫자라 **순서를 바꾸지 말 것**. */
         const val SHAPE_NONE = 0
         const val SHAPE_POSTIT = 1   // 오른쪽 아래 귀가 접힌 포스트잇
         const val SHAPE_BUBBLE = 2   // 꼬리가 달린 말풍선
         const val SHAPE_TORN = 3     // 아래를 찢어 낸 종이
-        const val SHAPE_CLOUD = 4    // 위아래가 동글동글한 구름
+        const val SHAPE_CLOUD = 4    // 뭉게구름
         const val SHAPE_TAG = 5      // 왼쪽이 뾰족한 꼬리표
+        /*
+         * 🖼️ **테만 두르는 것들** (2026-08-15 사용자: *"네모칸에 구애받지 말고
+         * 도형·패턴, 테두리만 둘러도 여러 개 만들 수 있겠어"*).
+         *
+         * 맞는 말이다. 지금까지는 모양 = **속을 칠한 종이**였는데, 그러면 뒤가 가려져
+         * '통과'와 부딪힌다. **선만 두르면** 뒤는 그대로 다 보이면서 메모는 예뻐진다 —
+         * 이 앱에서는 그쪽이 오히려 정답에 가깝다. 만드는 값도 거의 안 든다.
+         */
+        const val SHAPE_PILL = 6     // 알약 — 모서리가 완전히 둥근 것
+        const val SHAPE_FRAME = 7    // 테만 (속을 안 칠한다)
+        const val SHAPE_DASH = 8     // 점선 테만
+        const val SHAPE_WAVE = 9     // 물결치는 가장자리
+        const val SHAPE_UNDER = 10   // 밑줄 하나만
 
-        /** ⭐ 스티커. 저장되는 숫자라 **순서를 바꾸지 말 것**. */
+        /** 속을 안 칠하고 **선만 두르는** 모양인가. 뒤가 그대로 다 보인다. */
+        fun shapeIsOutlineOnly(shape: Int): Boolean =
+            shape == SHAPE_FRAME || shape == SHAPE_DASH || shape == SHAPE_UNDER
+
+        /**
+         * ⭐ 스티커. 저장되는 숫자라 **순서를 바꾸지 말 것**.
+         *
+         * 6번부터는 2026-08-15 에 늘린 것이다 (사용자: *"하트나 고양이 발자국, 별
+         * 이런 거. 여자들이 좋아할 만한"*).
+         */
         const val STICKER_NONE = 0
         const val STICKER_HEART = 1
         const val STICKER_STAR = 2
         const val STICKER_CHECK = 3
         const val STICKER_FLOWER = 4
         const val STICKER_RIBBON = 5
+        const val STICKER_PAW = 6       // 🐾 고양이 발자국 (사용자가 콕 집어 말한 것)
+        const val STICKER_CLOVER = 7    // 🍀 네잎클로버
+        const val STICKER_MOON = 8      // 🌙 초승달
+        const val STICKER_CROWN = 9     // 👑 왕관
+        const val STICKER_BUTTERFLY = 10 // 🦋 나비
+
+        /*
+         * ── 📋 고를 수 있는 것들의 **유일한 목록** ──────────────────
+         *
+         * 🚨 2026-08-15 에 여기로 모았다. 그전에는 목록이 **두 군데**에 있었다 —
+         *    편집창(OverlayService)이 칩을 그릴 때 쓰는 목록과, 파는 화면(Plus)이
+         *    "모양 5가지"라고 **손으로 적어 둔 숫자**. 모양을 다섯에서 열로 늘리는 순간
+         *    파는 화면은 **거짓말하는 화면**이 된다. 그래서 한 곳에서만 적는다.
+         *
+         * 짝은 (값, Lang 키)다. '안 씀'은 여기 없다 — 그것은 켬/끔 스위치가 맡는다.
+         */
+        val MOVES = listOf(
+            MOVE_SWAY to "move_sway", MOVE_BREATH to "move_breath",
+            MOVE_TWINKLE to "move_twinkle"
+        )
+        val FXS = listOf(
+            FX_NEON to "fx_neon", FX_GRADIENT to "fx_gradient", FX_RAINBOW to "fx_rainbow"
+        )
+        val SHAPES = listOf(
+            SHAPE_POSTIT to "shape_postit", SHAPE_BUBBLE to "shape_bubble",
+            SHAPE_TORN to "shape_torn", SHAPE_CLOUD to "shape_cloud",
+            SHAPE_TAG to "shape_tag", SHAPE_PILL to "shape_pill",
+            SHAPE_FRAME to "shape_frame", SHAPE_DASH to "shape_dash",
+            SHAPE_WAVE to "shape_wave", SHAPE_UNDER to "shape_under"
+        )
+        val STICKERS = listOf(
+            STICKER_HEART to "sticker_heart", STICKER_STAR to "sticker_star",
+            STICKER_CHECK to "sticker_check", STICKER_FLOWER to "sticker_flower",
+            STICKER_RIBBON to "sticker_ribbon", STICKER_PAW to "sticker_paw",
+            STICKER_CLOVER to "sticker_clover", STICKER_MOON to "sticker_moon",
+            STICKER_CROWN to "sticker_crown", STICKER_BUTTERFLY to "sticker_butterfly"
+        )
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
         // 처음부터 최대치(슬라이더 끝 14)로 — 어떤 배경 위에서도 읽히게
@@ -361,7 +433,12 @@ object MemoStore {
                         o.optBoolean("drift", true),
                         o.optBoolean("confirmBlink", true),
                         o.optInt("move", Memo.MOVE_NONE),
-                        o.optInt("fx", Memo.FX_NONE),
+                        // ❌ 그림자로 저장돼 있던 메모는 **'효과 없음'으로 읽는다.**
+                        //    그림자를 뺐으니(배경 진하기와 겹쳐서) 그 값은 갈 곳이 없다.
+                        //    숫자를 지우고 뒤를 당기면 저장된 네온이 그림자가 된다 —
+                        //    그래서 숫자는 두고 **읽을 때** 바꾼다.
+                        o.optInt("fx", Memo.FX_NONE)
+                            .let { if (it == Memo.FX_SHADOW) Memo.FX_NONE else it },
                         o.optInt("shape", Memo.SHAPE_NONE),
                         o.optInt("sticker", Memo.STICKER_NONE),
                         o.optInt("blinkBefore", 0),

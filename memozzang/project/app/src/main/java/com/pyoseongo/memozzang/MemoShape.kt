@@ -3,6 +3,7 @@ package com.pyoseongo.memozzang
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -44,12 +45,27 @@ class MemoShape(
     fun extraBottomDp(): Int = when (kind) {
         Memo.SHAPE_BUBBLE -> 12
         Memo.SHAPE_TORN -> 8
-        Memo.SHAPE_CLOUD -> 6
+        Memo.SHAPE_CLOUD -> 10
+        Memo.SHAPE_WAVE -> 6
+        Memo.SHAPE_UNDER -> 8      // 밑줄이 앉을 자리
         else -> 0
     }
 
-    /** 꼬리표의 왼쪽 홈이 글자를 안 먹게, 모양마다 더 필요한 왼쪽 여백(dp). */
-    fun extraLeftDp(): Int = if (kind == Memo.SHAPE_TAG) 16 else 0
+    /**
+     * 구름 혹이 글자 위로 올라앉을 자리(dp).
+     *
+     * ☁️ 구름은 **위로 부풀어 오르는** 모양이라 글자와 같은 높이만 주면 혹이 잘린다.
+     * 위아래로 자리를 내주고 나서야 덩어리로 보인다.
+     */
+    fun extraTopDp(): Int = if (kind == Memo.SHAPE_CLOUD) 10 else 0
+
+    /** 꼬리표의 왼쪽 홈·구름 혹이 글자를 안 먹게, 모양마다 더 필요한 왼쪽 여백(dp). */
+    fun extraLeftDp(): Int = when (kind) {
+        Memo.SHAPE_TAG -> 16
+        Memo.SHAPE_CLOUD -> 8
+        Memo.SHAPE_PILL -> 10      // 알약은 양옆이 완전히 둥글다
+        else -> 0
+    }
 
     override fun draw(canvas: Canvas) {
         val b = bounds
@@ -61,6 +77,14 @@ class MemoShape(
         // 테는 종이보다 조금 밝게/어둡게 — 어느 배경 위에서도 종이의 경계가 보인다
         edge.color = rimOf(paper)
         edge.strokeWidth = 1.2f * d
+        // 🖼️ **테만 두르는 모양은 선을 더 굵게.** 채우기가 없으니 선 하나가 모양의 전부다
+        if (Memo.shapeIsOutlineOnly(kind)) edge.strokeWidth = 2.4f * d
+        // ┈ 점선은 물감에 무늬를 얹어서 만든다. 다른 모양에는 반드시 null 로 되돌린다 —
+        //   물감을 돌려 쓰므로 안 지우면 다음 모양까지 점선이 된다
+        edge.pathEffect = if (kind == Memo.SHAPE_DASH)
+            DashPathEffect(floatArrayOf(7 * d, 5 * d), 0f) else null
+        // 밑줄은 끝이 둥글어야 '줄'로 보인다. 네모 끝은 잘린 막대처럼 보인다
+        edge.strokeCap = if (kind == Memo.SHAPE_UNDER) Paint.Cap.ROUND else Paint.Cap.BUTT
 
         path.reset()
         when (kind) {
@@ -69,11 +93,19 @@ class MemoShape(
             Memo.SHAPE_TORN -> torn(w, h)
             Memo.SHAPE_CLOUD -> cloud(w, h)
             Memo.SHAPE_TAG -> tag(w, h)
+            Memo.SHAPE_PILL -> path.addRoundRect(RectF(0f, 0f, w, h), h / 2f, h / 2f,
+                Path.Direction.CW)
+            Memo.SHAPE_WAVE -> wave(w, h)
+            Memo.SHAPE_UNDER -> underline(w, h)
+            // 테만 · 점선 테는 둘 다 그냥 네모다 — 다른 것은 **칠하느냐**뿐이다
+            Memo.SHAPE_FRAME, Memo.SHAPE_DASH ->
+                path.addRoundRect(inset(w, h), 12 * d, 12 * d, Path.Direction.CW)
             else -> path.addRoundRect(RectF(0f, 0f, w, h), 10 * d, 10 * d, Path.Direction.CW)
         }
         canvas.save()
         canvas.translate(b.left.toFloat(), b.top.toFloat())
-        canvas.drawPath(path, fill)
+        // 🖼️ 테만 두르는 모양은 **속을 안 칠한다** — 뒤가 그대로 다 보인다
+        if (!Memo.shapeIsOutlineOnly(kind)) canvas.drawPath(path, fill)
         canvas.drawPath(path, edge)
         // 포스트잇은 접힌 귀를 한 겹 더 그린다 — 이게 있어야 '포스트잇'으로 읽힌다
         if (kind == Memo.SHAPE_POSTIT) {
@@ -84,6 +116,12 @@ class MemoShape(
             canvas.drawPath(ear, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = rimOf(paper) })
         }
         canvas.restore()
+    }
+
+    /** 선 굵기의 절반만큼 안으로 들인 네모. 안 들이면 선이 판 밖으로 잘려 나간다. */
+    private fun inset(w: Float, h: Float): RectF {
+        val s = edge.strokeWidth / 2f
+        return RectF(s, s, w - s, h - s)
     }
 
     // ── 모양들 ──────────────────────────────────────────────
@@ -144,23 +182,67 @@ class MemoShape(
         path.close()
     }
 
-    /** 위·아래를 동그란 혹으로 덮어 구름처럼. **합쳐서** 그려야 구슬 목걸이가 안 된다. */
+    /**
+     * ☁️ **뭉게구름** — 2026-08-15 다시 그렸다.
+     *
+     * 사용자가 폰에서 짚었다: *"메모지 모양 구름 어정쩡해. 진짜 구름 느낌 만들든가 빼."*
+     * 맞는 말이었다. 처음 것은 **위아래 똑같은 크기의 혹**을 같은 간격으로 둘렀는데,
+     * 그건 구름이 아니라 **레이스 무늬**다. 구름으로 안 읽힌 이유가 셋이었다:
+     *
+     * ① **밑이 평평해야 구름이다.** 진짜 구름은 아래가 눌린 듯 반듯하다 —
+     *    아래까지 동글동글하면 그냥 '울퉁불퉁한 알약'이 된다.
+     * ② **혹의 크기가 달라야 한다.** 다 같으면 사람 눈이 '무늬'로 읽는다.
+     *    큰 혹·작은 혹을 섞어야 덩어리로 보인다.
+     * ③ **혹이 서로 깊이 겹쳐야 한다.** 살짝만 닿으면 사이에 목이 생겨 구슬로 보인다.
+     *    이웃한 두 혹의 반지름 합이 간격보다 넉넉히 크게 잡는다.
+     */
     private fun cloud(w: Float, h: Float) {
-        val r = 9 * d
+        val base = h * 0.56f                       // ① 이 아래는 평평한 바닥
         val out = Path().apply {
-            addRoundRect(RectF(0f, r, w, h - r), r, r, Path.Direction.CW)
+            addRoundRect(RectF(0f, base, w, h), (h - base) * 0.5f, (h - base) * 0.5f,
+                Path.Direction.CW)
         }
-        val bumps = maxOf(3, (w / (r * 2.2f)).toInt())
-        val step = w / bumps
+        // ② 큰 혹·작은 혹을 섞는다. 되풀이되는 티가 덜 나게 다섯 개짜리 차례로
+        val mul = floatArrayOf(0.40f, 0.53f, 0.34f, 0.47f, 0.38f)
+        val rMax = h * 0.53f
+        // ③ 간격을 가장 큰 혹보다 좁게 잡아 이웃끼리 반드시 겹치게
+        val lobes = maxOf(3, Math.round(w / (rMax * 1.15f)))
+        val step = w / lobes
         val bump = Path()
-        for (i in 0 until bumps) {
-            val cx = step * i + step / 2
-            bump.reset(); bump.addCircle(cx, r * 1.05f, r * 1.15f, Path.Direction.CW)
-            out.op(bump, Path.Op.UNION)
-            bump.reset(); bump.addCircle(cx, h - r * 1.05f, r * 1.15f, Path.Direction.CW)
+        for (i in 0 until lobes) {
+            val r = h * mul[i % mul.size]
+            bump.reset()
+            bump.addCircle(step * i + step / 2f, base, r, Path.Direction.CW)
             out.op(bump, Path.Op.UNION)
         }
         path.set(out)
+    }
+
+    /** 🌊 가장자리가 물결치는 종이. 위아래를 같은 파장으로 오르내린다. */
+    private fun wave(w: Float, h: Float) {
+        val a = 4.5f * d                            // 물결 높이
+        val n = maxOf(2, Math.round(w / (26 * d)))  // 물결 개수
+        val s = w / n
+        path.moveTo(0f, a)
+        for (i in 0 until n) {                      // 위쪽 — 왼쪽에서 오른쪽으로
+            val x = s * i
+            path.quadTo(x + s * 0.25f, a - a * 1.7f, x + s * 0.5f, a)
+            path.quadTo(x + s * 0.75f, a + a * 1.7f, x + s, a)
+        }
+        path.lineTo(w, h - a)
+        for (i in n downTo 1) {                     // 아래쪽 — 되돌아오며
+            val x = s * i
+            path.quadTo(x - s * 0.25f, h - a + a * 1.7f, x - s * 0.5f, h - a)
+            path.quadTo(x - s * 0.75f, h - a - a * 1.7f, x - s, h - a)
+        }
+        path.close()
+    }
+
+    /** ✏️ 밑줄 하나. 종이가 아예 없다 — 뒤가 100% 다 보인다. */
+    private fun underline(w: Float, h: Float) {
+        val y = h - edge.strokeWidth
+        path.moveTo(edge.strokeWidth, y)
+        path.lineTo(w - edge.strokeWidth, y)
     }
 
     private fun tag(w: Float, h: Float) {

@@ -216,6 +216,29 @@ class GuideActivity : AppCompatActivity() {
             )
         )
 
+        /*
+         * ⑧ **설정 앱 위에서는 메모가 안 보인다 — 고장이 아니다.**
+         *
+         * 2026-08-15 사용자가 폰에서 보고했다: *"메모가 설정 창에서만 안 보임."*
+         * 우리 잘못이 아니라 **안드로이드가 일부러 가린 것**이다 — 안드로이드 12부터
+         * 앱이 `setHideOverlayWindows(true)` 로 남의 오버레이를 통째로 숨길 수 있고,
+         * 설정처럼 민감한 화면이 그것을 쓴다(탭재킹 방지). **우리가 못 고친다.**
+         *
+         * 못 고치는 것은 **미리 알려 주는 것**이 유일한 답이다. 안 적어 두면
+         * 사용자는 앱이 고장 났다고 여기고, 그건 별점으로 돌아온다.
+         * ⚠️ 이 자리에서 실마리는 **초록 원까지 같이 사라지는 것**이다 —
+         *    메모만 없으면 그리기 문제지만, 창이 통째로 없으면 시스템이 가린 것이다.
+         */
+        card(
+            Lang.s(this, "guide_settings_t"), Lang.s(this, "guide_settings_b"),
+            stage(
+                plainText("⚙️", 24f, "#FFFFFF"),
+                plainText("→", 20f, "#7C8598"),
+                memoText("MEMO", 16f).apply { alpha = 0.18f },
+                plainText("👁", 20f, "#7C8598")
+            )
+        )
+
         val scroll = ScrollView(this).apply {
             addView(root)
             isFillViewport = true

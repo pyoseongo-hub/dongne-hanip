@@ -15,7 +15,7 @@ import android.graphics.Path
  * 사용자 지시(2026-08-15): *"꾸미고 싶은 욕구를 충족시킬 만한 꾸미기."*
  * 카카오톡 이모티콘이 10년간 7,000억 원어치 팔린 시장이 이 갈래다
  * (근거는 `docs-수익-계획.md`). 파는 단위는 낱개가 아니라 **한 벌**이므로,
- * 스티커는 [Themes] 의 한 벌 안에 섞여 팔린다.
+ * 스티커도 낱개가 아니라 **묶음 하나**에 섞여 팔린다 ([Plus.bundle]).
  */
 object Stickers {
 
@@ -29,6 +29,11 @@ object Stickers {
         Memo.STICKER_CHECK -> Color.parseColor("#69F0AE")
         Memo.STICKER_FLOWER -> Color.parseColor("#FFB3C7")
         Memo.STICKER_RIBBON -> Color.parseColor("#FF8A65")
+        Memo.STICKER_PAW -> Color.parseColor("#FFAFC5")     // 🐾 분홍 젤리
+        Memo.STICKER_CLOVER -> Color.parseColor("#7BE38B")  // 🍀
+        Memo.STICKER_MOON -> Color.parseColor("#FFE082")    // 🌙
+        Memo.STICKER_CROWN -> Color.parseColor("#FFC94D")   // 👑
+        Memo.STICKER_BUTTERFLY -> Color.parseColor("#C9A7FF") // 🦋
         else -> Color.TRANSPARENT
     }
 
@@ -57,6 +62,11 @@ object Stickers {
             }
             Memo.STICKER_FLOWER -> flower(cx, cy, r)
             Memo.STICKER_RIBBON -> ribbon(cx, cy, r)
+            Memo.STICKER_PAW -> paw(cx, cy, r)
+            Memo.STICKER_CLOVER -> clover(cx, cy, r)
+            Memo.STICKER_MOON -> moon(cx, cy, r)
+            Memo.STICKER_CROWN -> crown(cx, cy, r)
+            Memo.STICKER_BUTTERFLY -> butterfly(cx, cy, r)
             else -> return
         }
         canvas.drawPath(path, p)
@@ -65,6 +75,15 @@ object Stickers {
             p.style = Paint.Style.FILL
             p.color = Color.parseColor("#FFD54F")
             canvas.drawCircle(cx, cy, r * 0.3f, p)
+        }
+        // 나비 몸통 — 날개만 있으면 꽃잎으로 보인다
+        if (kind == Memo.STICKER_BUTTERFLY) {
+            p.style = Paint.Style.FILL
+            p.color = Color.parseColor("#6F4FA8")
+            canvas.drawRoundRect(
+                cx - r * 0.09f, cy - r * 0.62f, cx + r * 0.09f, cy + r * 0.62f,
+                r * 0.09f, r * 0.09f, p
+            )
         }
     }
 
@@ -96,6 +115,93 @@ object Stickers {
             val y = cy + (Math.sin(a) * r * 0.55f).toFloat()
             path.addCircle(x, y, r * 0.45f, Path.Direction.CW)
         }
+    }
+
+    /*
+     * ── 2026-08-15 에 늘린 다섯 ──────────────────────────────
+     * 사용자 지시: *"하트나 고양이 발자국, 별 이런 거. 여자들이 좋아할 만한."*
+     * 앞의 다섯(하트·별·체크·꽃·리본)에서 **체크만 성격이 다르다**(할 일 표시).
+     * 그래서 늘리는 쪽은 전부 '귀엽다'로 몰았다 — 발자국·클로버·달·왕관·나비.
+     *
+     * ⚠️ 작게 그려진다는 것을 잊지 말 것. 스티커는 글자 높이의 72% 다 —
+     *    선이 가늘거나 조각이 많으면 폰에서 **뭉쳐서 얼룩으로 보인다.**
+     *    덩어리는 굵게, 개수는 적게.
+     */
+
+    /** 🐾 고양이 발자국 — 사용자가 콕 집어 말한 것. 발가락 넷 + 발바닥 젤리. */
+    private fun paw(cx: Float, cy: Float, r: Float) {
+        // 발바닥 — 살짝 눌린 타원이라야 젤리로 보인다
+        path.addOval(
+            cx - r * 0.58f, cy + r * 0.02f, cx + r * 0.58f, cy + r * 0.92f,
+            Path.Direction.CW
+        )
+        // 발가락 넷 — 바깥 둘은 조금 작고 아래로 처져 있다 (진짜 발자국이 그렇다)
+        val toes = arrayOf(
+            floatArrayOf(-0.62f, -0.34f, 0.26f),
+            floatArrayOf(-0.22f, -0.66f, 0.29f),
+            floatArrayOf(0.22f, -0.66f, 0.29f),
+            floatArrayOf(0.62f, -0.34f, 0.26f)
+        )
+        for (t in toes) path.addCircle(cx + r * t[0], cy + r * t[1], r * t[2], Path.Direction.CW)
+    }
+
+    /** 🍀 네잎클로버 — 잎 넉 장은 하트 모양이라야 클로버로 읽힌다. */
+    private fun clover(cx: Float, cy: Float, r: Float) {
+        val d = r * 0.42f      // 잎 하나가 중심에서 밀려난 거리
+        val lr = r * 0.46f     // 잎 반지름
+        // 잎은 '모서리 하나가 뾰족한 동그라미' — 뾰족한 쪽을 가운데로 모은다
+        for (i in 0 until 4) {
+            val a = Math.toRadians(45.0 + i * 90.0)
+            val x = cx + (Math.cos(a) * d).toFloat()
+            val y = cy + (Math.sin(a) * d).toFloat()
+            path.addCircle(x, y, lr, Path.Direction.CW)
+        }
+        // 줄기 — 짧게 아래로. 없으면 꽃과 구분이 안 된다
+        path.moveTo(cx - r * 0.07f, cy + r * 0.30f)
+        path.lineTo(cx + r * 0.07f, cy + r * 0.30f)
+        path.lineTo(cx + r * 0.03f, cy + r * 0.98f)
+        path.lineTo(cx - r * 0.11f, cy + r * 0.98f)
+        path.close()
+    }
+
+    /** 🌙 초승달 — 동그라미에서 **살짝 비낀 동그라미를 뺀다**. */
+    private fun moon(cx: Float, cy: Float, r: Float) {
+        val full = Path().apply { addCircle(cx, cy, r * 0.92f, Path.Direction.CW) }
+        val bite = Path().apply {
+            addCircle(cx + r * 0.42f, cy - r * 0.20f, r * 0.86f, Path.Direction.CW)
+        }
+        full.op(bite, Path.Op.DIFFERENCE)
+        path.set(full)
+    }
+
+    /** 👑 왕관 — 뿔 셋에 아래는 반듯한 띠. */
+    private fun crown(cx: Float, cy: Float, r: Float) {
+        val top = cy - r * 0.72f
+        val mid = cy + r * 0.08f
+        val bot = cy + r * 0.66f
+        path.moveTo(cx - r * 0.92f, mid)
+        path.lineTo(cx - r * 0.92f, top)          // 왼쪽 뿔
+        path.lineTo(cx - r * 0.42f, mid + r * 0.06f)
+        path.lineTo(cx, top - r * 0.18f)          // 가운데 뿔이 가장 높다
+        path.lineTo(cx + r * 0.42f, mid + r * 0.06f)
+        path.lineTo(cx + r * 0.92f, top)          // 오른쪽 뿔
+        path.lineTo(cx + r * 0.92f, mid)
+        path.lineTo(cx + r * 0.80f, bot)          // 아래 띠는 살짝 좁아진다
+        path.lineTo(cx - r * 0.80f, bot)
+        path.close()
+    }
+
+    /** 🦋 나비 — 날개 넉 장. 몸통은 [draw] 가 한 겹 더 얹는다. */
+    private fun butterfly(cx: Float, cy: Float, r: Float) {
+        // 위 날개 둘 (크다) · 아래 날개 둘 (작다). 타원을 바깥으로 눕혀 놓는다
+        path.addOval(cx - r * 0.98f, cy - r * 0.86f, cx - r * 0.06f, cy + r * 0.06f,
+            Path.Direction.CW)
+        path.addOval(cx + r * 0.06f, cy - r * 0.86f, cx + r * 0.98f, cy + r * 0.06f,
+            Path.Direction.CW)
+        path.addOval(cx - r * 0.80f, cy - r * 0.02f, cx - r * 0.06f, cy + r * 0.78f,
+            Path.Direction.CW)
+        path.addOval(cx + r * 0.06f, cy - r * 0.02f, cx + r * 0.80f, cy + r * 0.78f,
+            Path.Direction.CW)
     }
 
     private fun ribbon(cx: Float, cy: Float, r: Float) {

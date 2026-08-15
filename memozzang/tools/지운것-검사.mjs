@@ -49,6 +49,15 @@ const all = files.map((f) => [f, readFileSync(f, "utf8")]);
 const alive = new Set();
 for (const [, src] of all) {
     for (const m of src.matchAll(/(?:val|var|fun)\s+(\w+)/g)) alive.add(m[1]);
+    /*
+     * 🐛 **함수의 인자 이름도 '살아 있는 것'이다** (2026-08-15에 헛불을 봤다).
+     *
+     * 구름을 다시 그리며 지역 변수 `val cx = …` 를 지웠더니, 이 검사가
+     * **Stickers 의 `fun draw(…, cx: Float, …)`** 를 "지운 걸 아직 쓴다"고 짚었다.
+     * 이름만 같을 뿐 남남이다. 인자는 `val` 로 안 적히므로 따로 주워 담는다.
+     * 헛불이 잦으면 사람이 검사를 안 믿게 되고, 그러면 검사가 있으나 마나다.
+     */
+    for (const m of src.matchAll(/(\w+)\s*:\s*[A-Z(]/g)) alive.add(m[1]);
 }
 
 // 남은 이름을 아직 쓰는 곳이 있나 — 주석은 빼고 본다 (주석에서 옛 이름을 이야기하는 것은 괜찮다)
@@ -58,7 +67,12 @@ for (const name of gone) {
     if (alive.has(name)) continue;             // 옮겨 갔을 뿐 살아 있다
     checked++;
     for (const [file, raw] of all) {
-        const code = raw.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (s) => s.replace(/[^\n]/g, " "));
+        const code = raw
+            .replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (s) => s.replace(/[^\n]/g, " "))
+            // 🐛 **글월(문자열) 안도 코드가 아니다.** `Lang.s(…, "off")` 의 "off" 를
+            //    지운 지역 변수 `off` 로 읽어 헛불을 냈다. 언어 파일이 통째로 글월이라
+            //    이걸 안 걷어 내면 짧은 이름은 죄다 걸린다.
+            .replace(/"(?:[^"\\\n]|\\.)*"/g, (s) => s.replace(/[^\n]/g, " "));
         const re = new RegExp(`\\b${name}\\b`);
         const hit = code.split("\n").findIndex((l) => re.test(l));
         if (hit >= 0) {

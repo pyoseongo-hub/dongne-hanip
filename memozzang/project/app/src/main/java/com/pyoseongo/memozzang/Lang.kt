@@ -545,12 +545,6 @@ object Lang {
             HI to "पढ़ने लायक किनारा वैसा ही, बस सजावट",
             AR to "يضيف لمسة جمالية مع الإبقاء على الحدود"
         ),
-        "fx_shadow" to mapOf(
-            KO to "그림자", EN to "Shadow", JA to "影", ZH to "阴影",
-            ES to "Sombra", FR to "Ombre", DE to "Schatten", RU to "Тень",
-            PT to "Sombra", VI to "Đổ bóng", TH to "เงา", ID to "Bayangan",
-            HI to "छाया", AR to "ظل"
-        ),
         "fx_neon" to mapOf(
             KO to "네온", EN to "Neon", JA to "ネオン", ZH to "霓虹",
             ES to "Neón", FR to "Néon", DE to "Neon", RU to "Неон",
@@ -562,6 +556,13 @@ object Lang {
             ES to "Degradado", FR to "Dégradé", DE to "Verlauf", RU to "Градиент",
             PT to "Gradiente", VI to "Chuyển màu", TH to "ไล่สี", ID to "Gradasi",
             HI to "ग्रेडिएंट", AR to "تدرّج لوني"
+        ),
+        // 🌈 그림자를 뺀 자리에 넣은 것 (2026-08-15). 색만 건드리니 배경 진하기와 안 겹친다
+        "fx_rainbow" to mapOf(
+            KO to "무지개", EN to "Rainbow", JA to "レインボー", ZH to "彩虹",
+            ES to "Arcoíris", FR to "Arc-en-ciel", DE to "Regenbogen", RU to "Радуга",
+            PT to "Arco-íris", VI to "Cầu vồng", TH to "สายรุ้ง", ID to "Pelangi",
+            HI to "इंद्रधनुष", AR to "قوس قزح"
         ),
         // 📦 묶음 한 장 (2026-08-15 사용자: "판매는 전부 묶음이야. 사는 걸 망설이지 않게,
         //    사는 게 이익이다라는 감정이 들게"). 낱개 상품은 만들지 않는다.
@@ -882,12 +883,6 @@ object Lang {
             HI to "देखें इसमें क्या है →",
             AR to "اطّلع على المحتويات →"
         ),
-        "plus_i_theme" to mapOf(
-            KO to "한 벌로 꾸미기", EN to "Theme packs", JA to "テーマ一式", ZH to "主题套装",
-            ES to "Packs de tema", FR to "Packs de thème", DE to "Themenpakete",
-            RU to "Наборы тем", PT to "Pacotes de tema", VI to "Bộ chủ đề",
-            TH to "ชุดธีม", ID to "Paket tema", HI to "थीम पैक", AR to "حزم المظهر"
-        ),
         "plus_i_font" to mapOf(
             KO to "글꼴", EN to "Fonts", JA to "書体", ZH to "字体",
             ES to "Fuentes", FR to "Polices", DE to "Schriften", RU to "Шрифты",
@@ -983,71 +978,6 @@ object Lang {
             HI to "ट्रायल के दौरान कुछ भी लॉक नहीं है। पहले आज़माइए, फिर तय कीजिए।",
             AR to "لا شيء مقفل خلال التجربة. جرّبه أولًا ثم قرّر."
         ),
-        // 🎀 테마 팩 (2026-08-15) — 파는 단위는 낱개가 아니라 한 벌이다
-        "theme" to mapOf(
-            KO to "한 벌로 꾸미기", EN to "Theme packs", JA to "テーマ一式", ZH to "主题套装",
-            ES to "Packs de tema", FR to "Packs de thème", DE to "Themenpakete",
-            RU to "Наборы тем", PT to "Pacotes de tema", VI to "Bộ chủ đề",
-            TH to "ชุดธีม", ID to "Paket tema", HI to "थीम पैक", AR to "حزم المظهر"
-        ),
-        "theme_desc" to mapOf(
-            KO to "한 번 누르면 색·글꼴·모양이 한꺼번에 바뀝니다",
-            EN to "One tap changes color, font and shape together",
-            JA to "一度押すと色・書体・形がまとめて変わります",
-            ZH to "一按即可同时更换颜色、字体和形状",
-            ES to "Un toque cambia color, fuente y forma a la vez",
-            FR to "Un appui change couleur, police et forme d'un coup",
-            DE to "Ein Tippen ändert Farbe, Schrift und Form zugleich",
-            RU to "Одно касание меняет цвет, шрифт и форму сразу",
-            PT to "Um toque muda cor, fonte e forma de uma vez",
-            VI to "Một chạm đổi cả màu, phông và hình dạng",
-            TH to "แตะครั้งเดียวเปลี่ยนทั้งสี ฟอนต์ และรูปทรง",
-            ID to "Sekali ketuk mengubah warna, font, dan bentuk sekaligus",
-            HI to "एक टैप में रंग, फ़ॉन्ट और आकार सब बदल जाते हैं",
-            AR to "لمسة واحدة تغيّر اللون والخط والشكل معًا"
-        ),
-        "theme_pastel" to mapOf(
-            KO to "파스텔", EN to "Pastel", JA to "パステル", ZH to "粉彩",
-            ES to "Pastel", FR to "Pastel", DE to "Pastell", RU to "Пастель",
-            PT to "Pastel", VI to "Pastel", TH to "พาสเทล", ID to "Pastel",
-            HI to "पेस्टल", AR to "باستيل"
-        ),
-        "theme_neon" to mapOf(
-            KO to "네온 밤", EN to "Neon night", JA to "ネオンの夜", ZH to "霓虹夜",
-            ES to "Noche neón", FR to "Nuit néon", DE to "Neonnacht", RU to "Неоновая ночь",
-            PT to "Noite néon", VI to "Đêm neon", TH to "ค่ำคืนนีออน", ID to "Malam neon",
-            HI to "नियॉन रात", AR to "ليل نيون"
-        ),
-        "theme_note" to mapOf(
-            KO to "공책", EN to "Notebook", JA to "ノート", ZH to "笔记本",
-            ES to "Cuaderno", FR to "Cahier", DE to "Notizbuch", RU to "Тетрадь",
-            PT to "Caderno", VI to "Sổ tay", TH to "สมุดโน้ต", ID to "Buku catatan",
-            HI to "नोटबुक", AR to "دفتر"
-        ),
-        "theme_bubble" to mapOf(
-            KO to "말풍선", EN to "Speech bubble", JA to "吹き出し", ZH to "对话框",
-            ES to "Bocadillo", FR to "Bulle", DE to "Sprechblase", RU to "Речевое облако",
-            PT to "Balão de fala", VI to "Bong bóng thoại", TH to "บับเบิลคำพูด",
-            ID to "Balon ucapan", HI to "स्पीच बबल", AR to "فقاعة كلام"
-        ),
-        "theme_spring" to mapOf(
-            KO to "벚꽃", EN to "Cherry blossom", JA to "桜", ZH to "樱花",
-            ES to "Flor de cerezo", FR to "Fleur de cerisier", DE to "Kirschblüte",
-            RU to "Сакура", PT to "Flor de cerejeira", VI to "Hoa anh đào",
-            TH to "ซากุระ", ID to "Bunga sakura", HI to "चेरी ब्लॉसम", AR to "زهر الكرز"
-        ),
-        "theme_winter" to mapOf(
-            KO to "눈", EN to "Snow", JA to "雪", ZH to "雪",
-            ES to "Nieve", FR to "Neige", DE to "Schnee", RU to "Снег",
-            PT to "Neve", VI to "Tuyết", TH to "หิมะ", ID to "Salju",
-            HI to "बर्फ़", AR to "ثلج"
-        ),
-        "theme_xmas" to mapOf(
-            KO to "크리스마스", EN to "Christmas", JA to "クリスマス", ZH to "圣诞",
-            ES to "Navidad", FR to "Noël", DE to "Weihnachten", RU to "Рождество",
-            PT to "Natal", VI to "Giáng sinh", TH to "คริสต์มาส", ID to "Natal",
-            HI to "क्रिसमस", AR to "عيد الميلاد"
-        ),
         // 🗒️ 메모지 모양 (2026-08-15) — 꾸미기 중 체감이 가장 큰 갈래
         "shape" to mapOf(
             KO to "메모지 모양", EN to "Paper shape", JA to "メモ用紙の形", ZH to "便签形状",
@@ -1102,6 +1032,38 @@ object Lang {
             PT to "Etiqueta", VI to "Nhãn treo", TH to "ป้ายห้อย", ID to "Label",
             HI to "टैग", AR to "بطاقة"
         ),
+        // 🖼️ 네모 종이가 아닌 것들 (2026-08-15 사용자: "네모칸에 구애받지 말고").
+        //    테만·점선 테·밑줄은 **속을 안 칠한다** — 뒤가 100% 다 보인다
+        "shape_pill" to mapOf(
+            KO to "알약", EN to "Pill", JA to "カプセル", ZH to "胶囊形",
+            ES to "Cápsula", FR to "Gélule", DE to "Kapsel", RU to "Капсула",
+            PT to "Cápsula", VI to "Viên nhộng", TH to "แคปซูล", ID to "Kapsul",
+            HI to "कैप्सूल", AR to "كبسولة"
+        ),
+        "shape_frame" to mapOf(
+            KO to "테만", EN to "Outline only", JA to "枠だけ", ZH to "仅描边",
+            ES to "Solo contorno", FR to "Contour seul", DE to "Nur Rahmen", RU to "Только рамка",
+            PT to "Só contorno", VI to "Chỉ viền", TH to "เฉพาะขอบ", ID to "Hanya garis",
+            HI to "सिर्फ़ किनारा", AR to "الإطار فقط"
+        ),
+        "shape_dash" to mapOf(
+            KO to "점선 테", EN to "Dashed", JA to "点線枠", ZH to "虚线框",
+            ES to "Discontinuo", FR to "Pointillés", DE to "Gestrichelt", RU to "Пунктир",
+            PT to "Tracejado", VI to "Nét đứt", TH to "เส้นประ", ID to "Garis putus",
+            HI to "बिंदुदार", AR to "متقطّع"
+        ),
+        "shape_wave" to mapOf(
+            KO to "물결", EN to "Wavy", JA to "波形", ZH to "波浪边",
+            ES to "Ondulado", FR to "Ondulé", DE to "Wellig", RU to "Волнистый",
+            PT to "Ondulado", VI to "Gợn sóng", TH to "หยัก", ID to "Bergelombang",
+            HI to "लहरदार", AR to "متموّج"
+        ),
+        "shape_under" to mapOf(
+            KO to "밑줄", EN to "Underline", JA to "下線", ZH to "下划线",
+            ES to "Subrayado", FR to "Souligné", DE to "Unterstrich", RU to "Подчёркивание",
+            PT to "Sublinhado", VI to "Gạch chân", TH to "ขีดเส้นใต้", ID to "Garis bawah",
+            HI to "रेखांकन", AR to "تسطير"
+        ),
         // ⭐ 스티커 (2026-08-15) — 전부 우리가 직접 그렸다 (저작권)
         "sticker" to mapOf(
             KO to "스티커", EN to "Sticker", JA to "ステッカー", ZH to "贴纸",
@@ -1154,6 +1116,37 @@ object Lang {
             ES to "Lazo", FR to "Ruban", DE to "Schleife", RU to "Бантик",
             PT to "Laço", VI to "Nơ", TH to "โบว์", ID to "Pita",
             HI to "रिबन", AR to "شريطة"
+        ),
+        // 🐾 2026-08-15 에 늘린 다섯 (사용자: "하트나 고양이 발자국, 별 이런 거")
+        "sticker_paw" to mapOf(
+            KO to "고양이 발자국", EN to "Paw print", JA to "にくきゅう", ZH to "猫爪印",
+            ES to "Huella de gato", FR to "Patte de chat", DE to "Pfotenabdruck", RU to "Кошачья лапка",
+            PT to "Patinha", VI to "Dấu chân mèo", TH to "รอยเท้าแมว", ID to "Jejak kaki kucing",
+            HI to "बिल्ली का पंजा", AR to "بصمة قطة"
+        ),
+        "sticker_clover" to mapOf(
+            KO to "네잎클로버", EN to "Clover", JA to "四つ葉", ZH to "四叶草",
+            ES to "Trébol", FR to "Trèfle", DE to "Kleeblatt", RU to "Клевер",
+            PT to "Trevo", VI to "Cỏ bốn lá", TH to "โคลเวอร์", ID to "Semanggi",
+            HI to "तिपतिया", AR to "برسيم"
+        ),
+        "sticker_moon" to mapOf(
+            KO to "초승달", EN to "Moon", JA to "三日月", ZH to "月牙",
+            ES to "Luna", FR to "Lune", DE to "Mond", RU to "Луна",
+            PT to "Lua", VI to "Trăng lưỡi liềm", TH to "พระจันทร์", ID to "Bulan",
+            HI to "चाँद", AR to "هلال"
+        ),
+        "sticker_crown" to mapOf(
+            KO to "왕관", EN to "Crown", JA to "王冠", ZH to "皇冠",
+            ES to "Corona", FR to "Couronne", DE to "Krone", RU to "Корона",
+            PT to "Coroa", VI to "Vương miện", TH to "มงกุฎ", ID to "Mahkota",
+            HI to "ताज", AR to "تاج"
+        ),
+        "sticker_butterfly" to mapOf(
+            KO to "나비", EN to "Butterfly", JA to "ちょう", ZH to "蝴蝶",
+            ES to "Mariposa", FR to "Papillon", DE to "Schmetterling", RU to "Бабочка",
+            PT to "Borboleta", VI to "Con bướm", TH to "ผีเสื้อ", ID to "Kupu-kupu",
+            HI to "तितली", AR to "فراشة"
         ),
         // 💳 프리미엄 (2026-08-13 사용자: "유료라고 하지 말고 일부 기능 프리미엄
         //    이런 문구로"). 화면에는 '유료'라는 말을 쓰지 않는다 — 값을 먼저 말하면
@@ -1838,6 +1831,65 @@ object Lang {
             AR to "إذا ظهرت الحروف عمودياً فالمذكرة عالقة عند الحافة. في الوضع الأحمر اسحبها قليلاً واتركها — تُصلح فوراً. أو المسها واضغط «حذف»."
         ),
 
+        // ⚙️ 설정 앱에서는 메모가 안 보인다 — 안드로이드가 일부러 가리는 것이라
+        //    우리가 못 고친다. 못 고치는 것은 미리 알려 주는 것이 유일한 답이다.
+        "guide_settings_t" to mapOf(
+            KO to "설정 앱에서는 안 보여요",
+            EN to "Not shown over Settings",
+            JA to "設定アプリの上では見えません",
+            ZH to "在系统设置上方不显示",
+            ES to "No aparece sobre Ajustes",
+            FR to "Invisible au-dessus des Réglages",
+            DE to "Über den Einstellungen nicht sichtbar",
+            RU to "Не видно поверх Настроек",
+            PT to "Não aparece sobre as Definições",
+            VI to "Không hiện trên ứng dụng Cài đặt",
+            TH to "ไม่แสดงบนแอปการตั้งค่า",
+            ID to "Tidak tampil di atas Setelan",
+            HI to "सेटिंग्स ऐप के ऊपर नहीं दिखता",
+            AR to "لا يظهر فوق تطبيق الإعدادات"
+        ),
+        "guide_settings_b" to mapOf(
+            KO to "안드로이드가 설정처럼 민감한 화면에서는 다른 앱의 창을 가리도록 " +
+                "정해 두었습니다. 고장이 아니고, 앱에서 고칠 수 있는 것도 아닙니다. " +
+                "설정에서 나오면 메모가 그대로 다시 보입니다.",
+            EN to "Android hides windows from other apps on sensitive screens like " +
+                "Settings. Nothing is broken, and no app can change this. " +
+                "Your memos come back as soon as you leave Settings.",
+            JA to "Androidは設定のような重要な画面では他アプリの窓を隠す決まりです。" +
+                "故障ではなく、アプリ側では直せません。設定から出れば元どおり見えます。",
+            ZH to "在设置等敏感界面，Android 会隐藏其他应用的浮窗。这不是故障，应用也无法" +
+                "更改。离开设置后便签就会恢复显示。",
+            ES to "Android oculta las ventanas de otras apps en pantallas sensibles " +
+                "como Ajustes. No es un fallo y ninguna app puede cambiarlo. " +
+                "Tus notas vuelven al salir de Ajustes.",
+            FR to "Android masque les fenêtres des autres applis sur les écrans " +
+                "sensibles comme les Réglages. Ce n'est pas un bug et aucune appli " +
+                "ne peut le changer. Vos notes reviennent en quittant les Réglages.",
+            DE to "Android blendet Fenster anderer Apps auf sensiblen Bildschirmen " +
+                "wie den Einstellungen aus. Das ist kein Fehler und keine App kann " +
+                "das ändern. Ihre Notizen erscheinen wieder, sobald Sie sie verlassen.",
+            RU to "На важных экранах вроде Настроек Android скрывает окна других " +
+                "приложений. Это не сбой, и приложение не может это изменить. " +
+                "Заметки вернутся, как только вы выйдете из Настроек.",
+            PT to "O Android oculta janelas de outras apps em ecrãs sensíveis como " +
+                "as Definições. Não é uma falha e nenhuma app pode mudar isso. " +
+                "As notas voltam assim que sair das Definições.",
+            VI to "Android ẩn cửa sổ của ứng dụng khác trên các màn hình nhạy cảm " +
+                "như Cài đặt. Đây không phải lỗi và ứng dụng không thể thay đổi. " +
+                "Ghi chú sẽ hiện lại ngay khi bạn rời Cài đặt.",
+            TH to "Android จะซ่อนหน้าต่างของแอปอื่นบนหน้าจอสำคัญอย่างการตั้งค่า " +
+                "ไม่ใช่ความผิดพลาด และแอปแก้ไม่ได้ โน้ตจะกลับมาเมื่อออกจากการตั้งค่า",
+            ID to "Android menyembunyikan jendela aplikasi lain di layar sensitif " +
+                "seperti Setelan. Ini bukan kerusakan dan tak bisa diubah aplikasi. " +
+                "Memo muncul lagi begitu Anda keluar dari Setelan.",
+            HI to "सेटिंग्स जैसी संवेदनशील स्क्रीन पर Android दूसरे ऐप की विंडो छिपा देता है। " +
+                "यह ख़राबी नहीं है और कोई ऐप इसे बदल नहीं सकता। " +
+                "सेटिंग्स से बाहर आते ही मेमो फिर दिख जाएँगे।",
+            AR to "يُخفي أندرويد نوافذ التطبيقات الأخرى في الشاشات الحساسة مثل الإعدادات. " +
+                "هذا ليس عطلًا ولا يمكن لأي تطبيق تغييره. " +
+                "تعود مذكراتك بمجرد خروجك من الإعدادات."
+        ),
         // ---- 🔔 알림음 (2026-08-11 사용자: "무료. 소리는 선택할 수 있게") ----
         "sound_pick" to mapOf(
             KO to "알림음 고르기", EN to "Choose alarm sound", JA to "通知音を選ぶ",

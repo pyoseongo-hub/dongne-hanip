@@ -204,7 +204,7 @@ class OverlayService : Service() {
      */
     private fun applyPaper(tv: TextView, m: Memo) {
         val mv = tv as? MemoTextView
-        var padL = 10; val padT = 8; val padR = 10; var padB = 8
+        var padL = 10; var padT = 8; val padR = 10; var padB = 8
 
         if (m.shape != Memo.SHAPE_NONE) {
             /*
@@ -215,17 +215,23 @@ class OverlayService : Service() {
              * 이 앱의 전부인 '통과'와 앞뒤가 안 맞는다. 아래 앱이 눌리기는 하는데
              * **보이지가 않으면** 통과가 무슨 소용인가.
              *
-             * → 채우기는 아주 옅게(46 ≈ 18%) 두고, **모양은 '테'로 읽히게** 한다
+             * → 채우기는 아주 옅게 두고, **모양은 '테'로 읽히게** 한다
              *   ([MemoShape.rimOf] 가 테를 진하게 잡는다). 포스트잇인지 말풍선인지는
              *   실루엣이 말해 준다 — 속을 칠하지 않아도 알아본다.
              * → 더 진한 종이를 원하면 **바탕 진하기 슬라이더**로 사람이 올린다.
+             *
+             * 📉 **바닥값 46 → 5** (2026-08-15 사용자: *"기본 배경 진하기를 5로 낮추고"*).
+             *    46(18%)도 아직 진했다. 5 는 슬라이더 0~200 에서 2% — 사실상 안 칠하는 것과
+             *    같고, 모양은 **테가 혼자** 보여 준다. 그래도 0 이 아니라 5 인 것에는 뜻이 있다:
+             *    아주 옅은 한 겹이 있어야 밝은 배경 위에서 종이의 '안'이 눈에 잡힌다.
              */
-            val paperAlpha = m.bgAlpha.coerceAtLeast(46)
+            val paperAlpha = m.bgAlpha.coerceAtLeast(PAPER_ALPHA_FLOOR)
             val shape = MemoShape(m.shape, MemoShape.paperFor(m.textColor, paperAlpha),
                 resources.displayMetrics.density)
             tv.background = shape
             padL += shape.extraLeftDp()
             padB += shape.extraBottomDp()
+            padT += shape.extraTopDp()
         } else {
             tv.background = memoBg(m.bgAlpha)
         }
@@ -286,22 +292,29 @@ class OverlayService : Service() {
     /**
      * ✒️ **글자 효과**를 건다 (2026-08-14).
      *
-     * ⚠️ **테두리를 먼저 지킨다.** 효과가 그림자 층을 쓰는 경우에는 테두리를 획으로
+     * ⚠️ **테두리를 먼저 지킨다.** 효과가 그림자 층을 쓰는 경우(네온)에는 테두리를 획으로
      * 옮겨 그린다([MemoTextView]) — 배경이 무엇일지 모르는 앱이라 테를 잃으면 안 읽힌다.
-     * 효과가 없거나 그라데이션이면 그림자 층이 비니 예전 길([outlineByShadow])을 그대로 탄다.
+     * 효과가 없거나 물감 무늬만 쓰는 것(그라데이션·무지개)이면 그림자 층이 비니
+     * 예전 길([outlineByShadow])을 그대로 탄다.
      */
     private fun applyFx(tv: TextView, m: Memo) {
         val mv = tv as? MemoTextView
         mv?.clearFx()
         when (if (mv == null) Memo.FX_NONE else m.fx) {
-            Memo.FX_SHADOW -> {
-                mv?.strokePx = strokePxFor(m)
-                mv?.strokeColor = outlineColorFor(m.textColor)
-                val off = (m.textSize * 0.055f).coerceAtLeast(2f)
-                tv.setShadowLayer(
-                    (m.textSize * 0.10f).coerceIn(3f, 25f), off, off,
-                    Color.parseColor("#CC000000")
-                )
+            /*
+             * ❌ [Memo.FX_SHADOW] 는 여기 없다 — 2026-08-15 에 뺐다.
+             *    사용자: *"글자 효과 그림자도 배경 진하기와 겹치니 빼고 다른 거 넣어."*
+             *    그림자는 글자 뒤에 **어두운 판**을 까는 일이고, 배경 진하기 슬라이더가
+             *    하는 일도 그것이다. 같은 결과를 내는 손잡이가 둘이면 갈래가 아니라 혼란이다.
+             *    그 자리에 [Memo.FX_RAINBOW] 를 넣었다 — **색만** 건드리니 안 겹친다.
+             *    옛 메모에 남아 있는 값은 [MemoStore] 가 읽으면서 '없음'으로 바꾼다.
+             */
+            Memo.FX_RAINBOW -> {
+                // 무지개는 물감 무늬(shader)만 쓴다 — 그림자 층을 안 건드리니
+                // 테두리는 **예전 길 그대로** 살아 있다 (그라데이션과 똑같다).
+                // ⚠️ 그래서 획(strokePx)은 안 건다 — 걸면 테가 두 겹이 되어 뭉개진다.
+                mv?.rainbow = true
+                outlineByShadow(tv, m)
             }
             Memo.FX_NEON -> {
                 mv?.strokePx = strokePxFor(m)
@@ -457,6 +470,17 @@ class OverlayService : Service() {
      * → `Untrusted touch due to occlusion by com.pyoseongo.memozzang` 이 뜨면 막힌 것.
      */
     private val PASS_ALPHA = 0.78f
+
+    /**
+     * 🗒️ 모양을 고른 메모의 **종이 진하기 바닥값** (슬라이더 0~200 중).
+     *
+     * 사용자가 두 번에 걸쳐 낮추라고 했다 —
+     * *"메모지도 더 투명해야 해, 거의 투명하게"*(190→46) →
+     * *"기본 배경 진하기를 5로 낮추고"*(46→5, 2026-08-15).
+     * **통과 기능을 쓰려면 뒤가 보여야 한다**는 것이 이 앱의 전부라 옳은 방향이다.
+     * 모양은 [MemoShape] 의 진한 테가 혼자 보여 준다.
+     */
+    private val PAPER_ALPHA_FLOOR = 5
 
     /**
      * **편집 모드 전용** 전체 화면 레이어.
@@ -663,7 +687,7 @@ class OverlayService : Service() {
                 shape = Memo.SHAPE_POSTIT
                 sticker = Memo.STICKER_HEART
                 move = Memo.MOVE_SWAY
-                fx = Memo.FX_SHADOW
+                fx = Memo.FX_RAINBOW
             }
             memos.add(a); memos.add(b); memos.add(c); memos.add(d)
             attachMemoView(a); attachMemoView(b); attachMemoView(c); attachMemoView(d)
@@ -739,33 +763,45 @@ class OverlayService : Service() {
              * 🧪 **시험판 — 눈으로 확인하려고 만든 장면** (2026-08-15 사용자:
              * *"효과 하나씩 같이 켜지는 거 없는지 등 테스트해 보고 수정"*).
              *
-             * 말로 "고쳤습니다" 하는 것보다 **다섯 모양·세 효과를 한 장에 늘어놓고**
+             * 말로 "고쳤습니다" 하는 것보다 **모양·스티커·효과를 한 장에 늘어놓고**
              * 보는 편이 빠르다. 폰에서 하나씩 눌러 보지 않아도 어긋난 것이 바로 보인다.
              * ⚠️ 홍보물이 아니다 — 스토어에 올릴 그림과 갈라 둔다.
+             *
+             * 🚨 **목록을 여기에 다시 적지 않는다** (2026-08-15). 전에는 여섯 개를
+             *    손으로 적어 뒀는데, 그날 모양이 열로 늘자 시험지가 **다섯만 보여 주는
+             *    거짓말**이 될 뻔했다. [Memo.SHAPES] 를 그대로 돈다 — 새 모양을 넣으면
+             *    시험지에 저절로 나타난다.
+             *
+             * 🚨 **자리는 화면 안에.** 지난번 시험지에서 여섯 중 둘(꼬리표·스티커)이
+             *    안 나왔다. 130dp 씩 아래로 쌓아 770dp 까지 내려갔던 탓이다 —
+             *    Pixel 5 는 851dp 인데 아래쪽은 손잡이·표시줄이 먹는다.
+             *    그래서 **두 칸씩 나란히**, 위 520dp 안에서 끝낸다.
              */
-            if (shot == "shapes" || shot == "fx") {
-                val samples: List<Memo> = if (shot == "shapes") listOf(
-                    Memo("포스트잇", dp(30), dp(120), textSize = 26f)
-                        .apply { shape = Memo.SHAPE_POSTIT },
-                    Memo("말풍선", dp(30), dp(250), textSize = 26f)
-                        .apply { shape = Memo.SHAPE_BUBBLE },
-                    Memo("찢은 종이", dp(30), dp(380), textSize = 26f)
-                        .apply { shape = Memo.SHAPE_TORN },
-                    Memo("구름", dp(30), dp(510), textSize = 26f)
-                        .apply { shape = Memo.SHAPE_CLOUD },
-                    Memo("꼬리표", dp(30), dp(640), textSize = 26f)
-                        .apply { shape = Memo.SHAPE_TAG },
-                    // 스티커가 글자를 안 덮는지도 같이 본다
-                    Memo("스티커", dp(30), dp(770), textSize = 26f)
-                        .apply { shape = Memo.SHAPE_POSTIT; sticker = Memo.STICKER_HEART }
-                ) else listOf(
-                    Memo("그림자 가나다", dp(30), dp(150), textSize = 34f)
-                        .apply { fx = Memo.FX_SHADOW },
-                    Memo("네온 가나다", dp(30), dp(320), textSize = 34f)
-                        .apply { fx = Memo.FX_NEON },
-                    Memo("그라데이션 가나다", dp(30), dp(490), textSize = 34f)
-                        .apply { fx = Memo.FX_GRADIENT },
-                    Memo("효과 없음 가나다", dp(30), dp(660), textSize = 34f)
+            if (shot == "shapes" || shot == "fx" || shot == "stickers") {
+                val kinds: List<Pair<Int, String>> = when (shot) {
+                    "shapes" -> Memo.SHAPES
+                    "stickers" -> Memo.STICKERS
+                    else -> Memo.FXS
+                }
+                val cols = if (shot == "fx") 1 else 2
+                val samples = kinds.mapIndexed { i, (kind, key) ->
+                    val col = i % cols
+                    val rowN = i / cols
+                    Memo(
+                        Lang.s(this, key),
+                        dp(20 + col * 178), dp(96 + rowN * 84),
+                        textSize = if (cols == 1) 32f else 20f
+                    ).apply {
+                        when (shot) {
+                            "shapes" -> shape = kind
+                            // 스티커는 종이 위에 얹어 봐야 글자를 덮는지 보인다
+                            "stickers" -> { sticker = kind; shape = Memo.SHAPE_POSTIT }
+                            else -> fx = kind
+                        }
+                    }
+                } + Memo(
+                    if (shot == "fx") "효과 없음 가나다" else "꾸밈 없음",
+                    dp(20), dp(96 + ((kinds.size + cols - 1) / cols) * 84), textSize = 20f
                 )
                 samples.forEach { memos.add(it); attachMemoView(it) }
                 saveMemos()
@@ -2004,47 +2040,24 @@ class OverlayService : Service() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(14) })
 
-        // ---- 🎀 테마 팩 (한 벌) — 2026-08-15 ----
-        // 파는 단위는 낱개가 아니라 **한 벌**이다 (이모티콘이 세트로 팔리는 이유와 같다).
-        // 그래서 꾸미기의 얼굴로 맨 앞에 둔다 — 한 번 눌러 화면이 확 바뀌는 경험이
-        // 슬라이더 열 개를 만지는 것보다 훨씬 세다.
-        var applyTheme: ((Themes.Pack) -> Unit)? = null
-        val themeChips = mutableListOf<TextView>()
-        var repaintThemes: (() -> Unit)? = null
-        section(plus = true)
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "theme") + plusTag()
-            textSize = 16f
-            setPadding(0, dp(16), 0, dp(2))
-        })
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "theme_desc")
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#9AA3B5"))
-            setPadding(0, 0, 0, dp(6))
-        })
-        val themeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        Themes.all.forEach { pack ->
-            val chip = TextView(this).apply {
-                text = Lang.s(this@OverlayService, pack.key)
-                textSize = 15f
-                tag = pack
-                setTextColor(Color.parseColor("#111111"))
-                setPadding(dp(15), dp(9), dp(15), dp(9))
-                setOnClickListener {
-                    if (!Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        openPlus()
-                        return@setOnClickListener
-                    }
-                    applyTheme?.invoke(pack)
-                }
-            }
-            themeChips.add(chip)
-            themeRow.addView(chip, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) })
-        }
-        card.addView(HorizontalScrollView(this).apply { addView(themeRow) })
+        /*
+         * ❌ **'한 벌로 꾸미기'(테마 팩) 는 뺐다** — 2026-08-15.
+         *
+         * 사용자: *"모드 / 한 벌 꾸미기 빼. 큰 특징이 없어. 자기가 다 꾸미게 해.
+         * 겹치고 헷갈려."*
+         *
+         * 맞는 지적이다. 바로 위에 **모드**(큰글씨·형광·파스텔)가 이미 있었고,
+         * 그것도 "한 번 눌러 여러 칸이 한꺼번에 바뀌는" 것이다. 같은 일을 하는 줄이
+         * 두 개 겹쳐 있으니 **무엇을 누른 건지 알 수 없게** 된다 —
+         * 아래 꾸미기 네 줄의 칩 테두리가 한 벌 때문에 저 혼자 움직이기도 했다.
+         *
+         * 그래서 **한 벌을 없애고, 고르는 것은 사람에게 다 돌려줬다.**
+         * 대신 고를 것을 크게 늘렸다 (모양 5→10 · 스티커 5→10) —
+         * 미리 짜 준 일곱 벌보다 **직접 섞어 만드는 쪽**이 경우의 수가 비교가 안 된다.
+         *
+         * ⚠️ 되살리고 싶어지면 먼저 이 문단을 읽을 것. 뺀 이유는 '만들기 귀찮아서'가
+         *    아니라 **모드와 겹쳐서**다. 모드를 먼저 없애지 않는 한 같은 문제가 돌아온다.
+         */
 
         // ---- 폰트 선택 줄 ----
         val fontLabel = TextView(this).apply {
@@ -2234,7 +2247,6 @@ class OverlayService : Service() {
                 if (v != noneValue) last = v
                 paint(v)
                 refreshMemoView(m)
-                repaintThemes?.invoke()
             }
 
             sw.setOnClickListener {
@@ -2262,53 +2274,31 @@ class OverlayService : Service() {
         }
 
         // ✨ 움직임 — 꾸미기이면서 '눈에 띄게 하는 힘'. 글꼴 바로 아래 둔다
-        val paintMove = decorRow(
-            "move", "move_desc",
-            listOf(
-                Memo.MOVE_SWAY to "move_sway",
-                Memo.MOVE_BREATH to "move_breath",
-                Memo.MOVE_TWINKLE to "move_twinkle"
-            ),
-            Memo.MOVE_NONE, { m.move }, { m.move = it }
-        )
+        // ⚠️ 고를 것의 목록은 **Memo 한 곳에만** 적혀 있다. 여기에 또 적으면
+        //    파는 화면(Plus)의 개수와 언젠가 어긋난다 — 그 화면이 거짓말을 하게 된다.
+        decorRow("move", "move_desc", Memo.MOVES, Memo.MOVE_NONE, { m.move }, { m.move = it })
 
         // ✒️ 글자 효과 — 테두리는 그대로 두고 멋만 더한다
-        val paintFx = decorRow(
-            "fx", "fx_desc",
-            listOf(
-                Memo.FX_SHADOW to "fx_shadow",
-                Memo.FX_NEON to "fx_neon",
-                Memo.FX_GRADIENT to "fx_gradient"
-            ),
-            Memo.FX_NONE, { m.fx }, { m.fx = it }
-        )
+        // ❌ 그림자는 뺐다 (2026-08-15) — 배경 진하기와 하는 일이 겹쳤다.
+        //    그 자리에 **무지개**를 넣었다. 색만 건드리니 어느 슬라이더와도 안 겹친다.
+        decorRow("fx", "fx_desc", Memo.FXS, Memo.FX_NONE, { m.fx }, { m.fx = it })
 
-        // 🗒️ 메모지 모양 — 꾸미기 중 체감이 가장 크다.
-        //    종이 색은 사람이 안 고른다 (글자 색을 보고 자동으로 정한다)
-        val paintShape = decorRow(
-            "shape", "shape_desc",
-            listOf(
-                Memo.SHAPE_POSTIT to "shape_postit",
-                Memo.SHAPE_BUBBLE to "shape_bubble",
-                Memo.SHAPE_TORN to "shape_torn",
-                Memo.SHAPE_CLOUD to "shape_cloud",
-                Memo.SHAPE_TAG to "shape_tag"
-            ),
-            Memo.SHAPE_NONE, { m.shape }, { m.shape = it }
-        )
+        /*
+         * 🗒️ 메모지 모양 — 꾸미기 중 체감이 가장 크다.
+         *    종이 색은 사람이 안 고른다 (글자 색을 보고 자동으로 정한다).
+         *
+         * 🖼️ **뒤의 다섯은 네모 종이가 아니다** (2026-08-15 사용자:
+         *    *"네모 칸에 구애받지 말고, 도형·패턴, 테두리만 둘러도 여러 개 만들 수 있겠어"*).
+         *    알약 · 테만 · 점선 테 · 물결 · 밑줄. 이 중 셋은 **속을 아예 안 칠한다** —
+         *    뒤가 100% 다 보이니 이 앱의 '통과'와 가장 잘 맞는 모양이기도 하다.
+         */
+        decorRow("shape", "shape_desc", Memo.SHAPES, Memo.SHAPE_NONE,
+            { m.shape }, { m.shape = it })
 
         // ⭐ 스티커 — 전부 우리가 Path 로 직접 그렸다 (남의 이모티콘은 저작권 문제)
-        val paintSticker = decorRow(
-            "sticker", "sticker_desc",
-            listOf(
-                Memo.STICKER_HEART to "sticker_heart",
-                Memo.STICKER_STAR to "sticker_star",
-                Memo.STICKER_CHECK to "sticker_check",
-                Memo.STICKER_FLOWER to "sticker_flower",
-                Memo.STICKER_RIBBON to "sticker_ribbon"
-            ),
-            Memo.STICKER_NONE, { m.sticker }, { m.sticker = it }
-        )
+        //    뒤의 다섯은 2026-08-15 에 늘린 것 (사용자: "하트나 고양이 발자국, 별 이런 거")
+        decorRow("sticker", "sticker_desc", Memo.STICKERS, Memo.STICKER_NONE,
+            { m.sticker }, { m.sticker = it })
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
@@ -3120,44 +3110,6 @@ class OverlayService : Service() {
             refreshMemoView(m)
             repaintPresets?.invoke()
         }
-
-        // 🎀 한 벌을 누르면 꾸미기 칸이 **통째로** 그 한 벌이 된다.
-        // ⚠️ 글자 크기는 절대 안 건드린다 — 크기는 꾸밈이 아니라 눈이 보이느냐의 문제다.
-        //    한 벌을 고르다 글씨가 작아지면 큰글씨가 필요한 사람이 다친다.
-        applyTheme = { p ->
-            m.font = p.font
-            m.move = p.move
-            m.fx = p.fx
-            m.shape = p.shape
-            m.sticker = p.sticker
-            m.bgAlpha = p.bgAlpha
-            // 조절 칸도 같이 움직인다. 안 그러면 다음에 만지는 순간 옛 값으로 튄다.
-            alphaBar.progress = p.bgAlpha.coerceIn(0, alphaBar.max)
-            refreshFontSelection(p.font)
-            paintMove(p.move); paintFx(p.fx); paintShape(p.shape); paintSticker(p.sticker)
-            setColor(Color.parseColor(p.color), moveBars = true)   // 안에서 다시 그린다
-            refreshMemoView(m)
-            repaintThemes?.invoke()
-            repaintPresets?.invoke()
-        }
-
-        // 지금 메모가 어느 한 벌과 똑같은지 보고 그 단추에 굵은 흰 테를 두른다.
-        // 뒤에 색이나 글꼴을 손대면 테가 사라진다 — 그게 사실이라 맞다.
-        repaintThemes = {
-            val on = Themes.matching(m)
-            themeChips.forEach { chip ->
-                val p = chip.tag as Themes.Pack
-                chip.background = GradientDrawable().apply {
-                    cornerRadius = dp(20).toFloat()
-                    setColor(Color.parseColor(p.swatch))
-                    setStroke(
-                        dp(if (p === on) 4 else 1),
-                        Color.parseColor(if (p === on) "#FFFFFF" else "#00000000")
-                    )
-                }
-            }
-        }
-        repaintThemes?.invoke()
 
         // 지금 메모 값이 어느 모드와 똑같은지 보고 그 단추에 굵은 테를 두른다.
         // 사용자가 슬라이더를 건드려 값이 달라지면 테가 사라진다 — 그게 사실이라 맞다.

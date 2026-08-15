@@ -215,8 +215,10 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     //    *"효과 하나씩 같이 켜지는 거 없는지 등 테스트해 보고 수정"*).
     //
     //    꾸미기 네 줄(움직임·효과·모양·스티커)은 각자 **자기 칸 하나만** 건드려야 한다.
-    //    여러 칸을 한꺼번에 바꾸는 것은 **한 벌(applyTheme) 하나뿐**이다 — 그게 한 벌의 뜻이다.
     //    ⚠️ 이 규칙이 깨지면 "살랑을 골랐는데 종이 모양이 바뀌네" 같은 일이 난다.
+    //
+    //    🎀 2026-08-15 에 **한 벌(테마 팩)을 뺐다** (사용자: "한 벌 꾸미기 빼. 모드와
+    //       겹치고 헷갈려"). 그래서 이제 **여러 칸을 한꺼번에 바꾸는 자리는 모드뿐**이다.
     {
         // decorRow(...) 호출의 마지막 인자가 set 람다다: { m.move = it } 꼴이어야 한다
         const rows = [...OS.matchAll(/Memo\.(\w+_NONE),\s*\{[^}]*\},\s*\{([^}]*)\}\s*\)/g)];
@@ -226,22 +228,27 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
             const assigns = [...setter.matchAll(/m\.(\w+)\s*=/g)].map(x => x[1]);
             check("짝규칙", assigns.length === 1,
                 `꾸미기 줄(${none})이 칸을 ${assigns.length}개 바꾼다 [${assigns}] - ` +
-                `하나만 바꿔야 한다. 여러 칸을 한꺼번에 바꾸는 것은 한 벌뿐이다`);
+                `하나만 바꿔야 한다`);
         }
-        // 한 벌은 반대로, 여러 칸을 바꾸는 것이 맞다 — 다만 **글자 크기는 절대 아니다**
-        const theme = /applyTheme = \{ p ->([\s\S]*?)\n        \}/.exec(OS)?.[1] ?? "";
-        check("짝규칙", !/m\.textSize\s*=/.test(theme),
-            "한 벌이 글자 크기를 바꾼다 - 크기는 꾸밈이 아니라 눈이 보이느냐의 문제다");
-        check("짝규칙", /m\.shape\s*=/.test(theme) && /m\.sticker\s*=/.test(theme),
-            "한 벌이 모양·스티커를 안 바꾼다 - 한 벌은 한꺼번에 바뀌는 것이 뜻이다");
+        // 한 벌은 되살아나면 안 된다 — 뺀 이유(모드와 겹침)가 그대로 살아 있다
+        check("짝규칙", !/applyTheme|Themes\./.test(OS),
+            "한 벌(테마 팩)이 되살아났다 - 모드와 겹쳐서 뺀 것이다. Plus.kt 표를 먼저 읽을 것");
     }
 
     // 📦 **묶음 하나로만 판다** (2026-08-15 사용자 결정: "판매는 전부 묶음이야").
     //    · 개수를 손으로 적으면 언젠가 어긋나고, 그때 파는 화면이 **거짓말하는 화면**이 된다
-    //    · 그래서 글꼴·한 벌 개수는 반드시 실제 목록에서 센다
+    //    · 그래서 개수는 **하나도 빠짐없이** 실제 목록에서 센다
+    //      (2026-08-15: 모양·스티커만 `5` 라고 손으로 적혀 있었는데 그날 둘 다 열이 됐다)
     const PL = src["Plus.kt"];
-    check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL) && /Themes\.all\.size/.test(PL),
-        "묶음 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
+    check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL),
+        "묶음의 글꼴 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
+    for (const reg of ["SHAPES", "STICKERS", "MOVES", "FXS"]) {
+        check("짝규칙", new RegExp(`Memo\\.${reg}\\.size`).test(PL),
+            `묶음이 Memo.${reg}.size 를 안 쓴다 - 손으로 적은 숫자는 언젠가 어긋난다`);
+        // 목록은 Memo 한 곳에만 있어야 한다. 화면이 자기 목록을 따로 적으면 다시 갈라진다
+        check("짝규칙", new RegExp(`Memo\\.${reg}[,)]`).test(OS),
+            `편집창이 Memo.${reg} 를 안 쓴다 - 목록이 두 군데가 되면 파는 화면과 어긋난다`);
+    }
     //    · 금지어(후원·기부·응원·커피 한 잔)는 파는 화면에 못 들어간다 — 한국엔 팁 문화가 없다
     const sellText = src["Lang.kt"]
         .split("\n").filter(l => /plus_|theme_|sticker_|shape_/.test(l)).join("\n");
