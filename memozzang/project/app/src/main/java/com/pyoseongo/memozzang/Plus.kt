@@ -123,6 +123,8 @@ object Plus {
     private const val PREF = "plus"
     private const val KEY = "bought"
     private const val KEY_FIRST = "firstRunAt"
+    /** 여태 **가장 멀리 본 시각**. 폰 시계를 되돌려도 체험이 안 늘어나게 하는 빗장. */
+    private const val KEY_SEEN = "seenMax"
 
     /** 실제로 샀는가. 결제를 붙이면 여기만 채우면 된다. */
     fun bought(ctx: Context): Boolean =
@@ -149,12 +151,33 @@ object Plus {
         return t
     }
 
-    /** 체험 기간이 몇 날 남았나. 0이면 끝났다. 산 사람에게는 뜻이 없다. */
-    fun daysLeft(ctx: Context): Int {
-        val passed = System.currentTimeMillis() - firstRunAt(ctx)
-        val left = TRIAL_DAYS - (passed / 86_400_000L).toInt()
-        return left.coerceAtLeast(0)
+    /**
+     * 지금 시각 — 단, **뒤로는 안 간다**.
+     *
+     * 🚨 폰 시계를 어제로 돌리면 체험이 하루 늘어난다 (2026-08-15 사용자:
+     * *"깔고 지우고 다시 깔면 계속 사용할 수 있을 수도 있으니 그런 버그 잘 잡아."*
+     * 같은 줄기의 구멍이다). 여태 본 가장 먼 시각을 적어 두고 그보다 뒤면 무시한다.
+     *
+     * ⚠️ 이건 **시계 되돌리기**만 막는다. **지우고 다시 까는 것**은 못 막는다 —
+     *    왜 못 막는지는 [TRIAL_NOTE] 에 정직하게 적어 뒀다.
+     */
+    private fun monotonicNow(ctx: Context): Long {
+        val p = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val seen = p.getLong(KEY_SEEN, 0L)
+        if (now > seen) {
+            p.edit().putLong(KEY_SEEN, now).apply()
+            return now
+        }
+        return seen          // 시계를 되돌렸다 — 못 본 척한다
     }
+
+    /** 처음 쓴 날부터 며칠 지났나. 화면에 세어 보여 주는 숫자다. */
+    fun daysUsed(ctx: Context): Int =
+        ((monotonicNow(ctx) - firstRunAt(ctx)) / 86_400_000L).toInt().coerceAtLeast(0)
+
+    /** 체험 기간이 몇 날 남았나. 0이면 끝났다. 산 사람에게는 뜻이 없다. */
+    fun daysLeft(ctx: Context): Int = (TRIAL_DAYS - daysUsed(ctx)).coerceAtLeast(0)
 
     /** 아직 체험 기간인가. */
     fun inTrial(ctx: Context): Boolean = daysLeft(ctx) > 0
@@ -192,6 +215,49 @@ object Plus {
     //    "묶음이 이득"이라는 셈이 성립하려면 낱개가 비싸야 하고, 그러면
     //    낱개를 산 사람이 손해를 본 사람이 된다. 처음부터 하나만 판다.
     // ══════════════════════════════════════════════════════════════
+
+
+    /**
+     * 🚨 **"지우고 다시 깔면 또 60일" — 어디까지 막았고 어디는 못 막나** (2026-08-15 사용자).
+     *
+     * ## 막은 것
+     * · **폰 시계 되돌리기** — [monotonicNow]. 여태 본 가장 먼 시각보다 뒤면 무시한다.
+     * · **지우고 다시 깔기(대부분의 경우)** — 매니페스트의 `allowBackup="true"` 로
+     *   안드로이드 자동 백업이 이 설정 파일을 구글 계정에 올려 두고, **다시 깔 때 되돌려 준다.**
+     *   그러면 [KEY_FIRST] 가 살아 돌아와 체험이 이어서 센다.
+     *
+     * ## 못 막는 것 — 정직하게
+     * 백업을 꺼 둔 사람, 구글 계정이 없는 폰, 백업 복원을 건너뛴 사람은
+     * **다시 깔면 60일이 새로 시작된다.** 이걸 완전히 막으려면 방법이 둘뿐이다:
+     *
+     * | 방법 | 왜 안 쓰나 |
+     * |---|---|
+     * | 서버에 기기 식별자를 적어 둔다 | **인터넷 권한이 필요하다.** "인터넷 권한이 없습니다"는 이 앱이 파는 것 중 하나다 |
+     * | 공용 저장소에 표시를 남긴다 | **저장소 권한이 필요하다.** 메모 앱이 사진첩 권한을 달라고 하면 그게 더 무섭다 |
+     *
+     * **3,000원짜리를 지키자고 앱의 가장 큰 자산을 버릴 수 없다.**
+     * 게다가 이 정도 수고를 하는 사람은 애초에 3,000원을 낼 사람이 아니다 —
+     * 막아 봐야 매출은 그대로고, 잃는 것(권한·신뢰)만 확실하다.
+     *
+     * ⚠️ **결제를 붙일 때 다시 볼 것**: 구글 플레이 결제를 넣으면 구매 기록이
+     * 구글 계정에 남아 **다시 깔아도 산 사람은 그대로 산 사람**이 된다 (이 문제의 절반이
+     * 저절로 풀린다). 다만 **결제 라이브러리가 인터넷 권한을 요구하는지**는 자료가
+     * 엇갈린다 — 넣기 전에 **공식 문서로 반드시 확인**할 것. 요구한다면
+     * "인터넷 권한이 없습니다" 문구를 먼저 고쳐야 한다. 화면이 거짓말하면 안 된다.
+     */
+    const val TRIAL_NOTE = "reinstall-not-blockable-without-internet"
+
+    /**
+     * 🆓 **무료 버전에 들어 있는 것** — 파는 화면 **위쪽** 카드다
+     * (2026-08-15 사용자: *"카드 위 무료 버전, 아래 프리미엄 버전"*).
+     *
+     * 순서가 뜻이다. **먼저 "이건 계속 무료입니다"를 보여 주고** 나서 파는 것을 말한다.
+     * 파는 것부터 보이면 벽부터 보인다.
+     */
+    fun freeList(): List<String> = listOf(
+        "plus_f_pass", "plus_f_count", "plus_f_preset",
+        "plus_f_read", "plus_f_exit", "plus_f_noads", "plus_f_lang"
+    )
 
     /** 값. 원. 한 번 사면 끝이고 **다시 받지 않는다**. */
     const val PRICE_KRW = 3000

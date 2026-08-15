@@ -67,58 +67,81 @@ class PlusActivity : AppCompatActivity() {
         })
 
         /*
-         * ── 맨 위는 **값이 아니라 "60일 무료"** 다 (2026-08-15 사용자가 정리해 준 말).
+         * ── ① **세는 숫자** — 첫 사용부터 며칠째인지 (2026-08-15 사용자:
+         *    *"첫 사용 시 60일간 프리미엄 버전 사용, 숫자 카운팅. 후 무료 버전 전환."*)
          *
-         * > *"60일 무료. 프리미엄 기능은 60일간 무료로 쓸 수 있습니다.
-         * >  기본 기능도 광고 없이 평생 무료. **사용해 봐야 값어치를 알고 아낌없이 결제.**"*
-         *
-         * 값을 먼저 들이밀면 **써 보기도 전에** 값어치를 재게 된다 — 그 판단은 반드시
-         * 진다. 아직 아무것도 안 써 봤으니 값어치가 0으로 보인다.
-         * 순서를 뒤집는다: **먼저 60일 무료 → 무엇이 들었나 → 그러고 나서 값.**
+         * 남은 날을 **크게** 적는다. 겁주려는 것이 아니라 **사실을 보여 주는 것**이다 —
+         * 모른 채 지나갔다가 어느 날 잠기면 그게 배신감이 된다.
+         * 그래서 밑에 **끝나면 어떻게 되는지**까지 미리 적어 둔다. 놀랄 일이 없어야 한다.
          */
-        val freeCard = LinearLayout(this).apply {
+        val head = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = roundBg(Color.parseColor("#13251A"), 18, Color.parseColor("#2E6B45"))
             setPadding(dp(20), dp(18), dp(20), dp(20))
         }
-        freeCard.addView(text(
-            Lang.s(this, "plus_60_title").replace("%d", Plus.TRIAL_DAYS.toString()),
-            30f, "#8CD9A6", bold = true
-        ))
-        freeCard.addView(text(
-            Lang.s(this, "plus_60_body").replace("%d", Plus.TRIAL_DAYS.toString()),
-            14.5f, "#CFE3D6"
-        ).apply {
-            setPadding(0, dp(8), 0, 0)
-            setLineSpacing(dp(3).toFloat(), 1f)
-        })
-        freeCard.addView(text(Lang.s(this, "plus_forever"), 14.5f, "#FFE082", bold = true).apply {
-            setPadding(0, dp(12), 0, 0)
-            setLineSpacing(dp(3).toFloat(), 1f)
-        })
-        root.addView(freeCard, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(14) })
-
-        // ── 지금 상태 (체험 중이면 남은 날) ─────────────────────
-        val state = when {
-            Plus.bought(this) -> Lang.s(this, "plus_owned")
-            Plus.inTrial(this) ->
-                Lang.s(this, "plus_trial_left").replace("%d", Plus.daysLeft(this).toString())
-            else -> Lang.s(this, "plus_trial_over")
+        when {
+            Plus.bought(this) -> {
+                head.addView(text(Lang.s(this, "plus_owned"), 22f, "#8CD9A6", bold = true))
+                head.addView(text(Lang.s(this, "plus_owned_b"), 14.5f, "#CFE3D6").apply {
+                    setPadding(0, dp(8), 0, 0); setLineSpacing(dp(3).toFloat(), 1f)
+                })
+            }
+            Plus.inTrial(this) -> {
+                head.addView(text(
+                    Lang.s(this, "plus_days_left").replace("%d", Plus.daysLeft(this).toString()),
+                    34f, "#8CD9A6", bold = true
+                ))
+                head.addView(text(
+                    Lang.s(this, "plus_days_of")
+                        .replace("%1", (Plus.daysUsed(this) + 1).toString())
+                        .replace("%2", Plus.TRIAL_DAYS.toString()),
+                    14f, "#8FA79A"
+                ).apply { setPadding(0, dp(4), 0, 0) })
+                head.addView(text(Lang.s(this, "plus_after"), 14.5f, "#CFE3D6").apply {
+                    setPadding(0, dp(12), 0, 0); setLineSpacing(dp(3).toFloat(), 1f)
+                })
+            }
+            else -> {
+                head.addView(text(Lang.s(this, "plus_now_free"), 22f, "#8CD9A6", bold = true))
+                head.addView(text(Lang.s(this, "plus_after"), 14.5f, "#CFE3D6").apply {
+                    setPadding(0, dp(8), 0, 0); setLineSpacing(dp(3).toFloat(), 1f)
+                })
+            }
         }
-        root.addView(text(state, 15f, "#8CD9A6", bold = true).apply {
-            background = roundBg(Color.parseColor("#14251B"), 14)
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-        }, LinearLayout.LayoutParams(
+        root.addView(head, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(18) })
 
-        // ── 묶음 목록 ────────────────────────────────────────
+        /*
+         * ── ② **무료 버전이 먼저다** (사용자: "카드 위 무료 버전, 아래 프리미엄 버전").
+         *
+         * 순서가 곧 뜻이다. **"이건 계속 무료입니다"를 먼저** 보여 주고 나서 파는 것을 말한다.
+         * 파는 것부터 보이면 벽부터 보인다.
+         */
+        root.addView(text(Lang.s(this, "plus_free_t"), 19f, "#F2F4F8", bold = true))
+        root.addView(text(Lang.s(this, "plus_free_sub"), 13.5f, "#9AA3B5").apply {
+            setPadding(0, dp(4), 0, dp(10))
+        })
+        val freeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundBg(Color.parseColor("#161B24"), 16, Color.parseColor("#232B38"))
+            setPadding(dp(18), dp(14), dp(18), dp(15))
+        }
+        Plus.freeList().forEach { k ->
+            freeCard.addView(text("· " + Lang.s(this, k), 14.5f, "#C7CCD8").apply {
+                setPadding(0, dp(6), 0, dp(6)); setLineSpacing(dp(2).toFloat(), 1f)
+            })
+        }
+        root.addView(freeCard, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(22) })
+
+        // ── ③ 프리미엄 버전 ────────────────────────────────────
+        root.addView(text(Lang.s(this, "plus_prem_t"), 19f, "#FFD54F", bold = true))
         root.addView(text(
             Lang.s(this, "plus_all_in").replace("%d", Plus.bundleCount().toString()),
-            17f, "#F2F4F8", bold = true
-        ).apply { setPadding(0, 0, 0, dp(10)) })
+            13.5f, "#9AA3B5"
+        ).apply { setPadding(0, dp(4), 0, dp(10)) })
 
         Plus.bundle().forEach { item ->
             val c = LinearLayout(this).apply {
@@ -126,9 +149,9 @@ class PlusActivity : AppCompatActivity() {
                 background = roundBg(Color.parseColor("#1B212C"), 16, Color.parseColor("#262D3A"))
                 setPadding(dp(18), dp(14), dp(18), dp(15))
             }
-            val head = Lang.s(this, item.titleKey) +
+            val title = Lang.s(this, item.titleKey) +
                     if (item.count > 0) "  ${item.count}" else ""
-            c.addView(text(head, 16.5f, "#FFE082", bold = true))
+            c.addView(text(title, 16.5f, "#FFE082", bold = true))
             c.addView(text(Lang.s(this, item.bodyKey), 14f, "#C7CCD8").apply {
                 setPadding(0, dp(6), 0, 0)
                 setLineSpacing(dp(2).toFloat(), 1f)

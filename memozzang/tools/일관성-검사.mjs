@@ -183,6 +183,34 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
             `${helper} 를 선언보다 먼저 쓴다 - 컴파일이 깨진다 (칸 순서를 바꿀 때 조심)`);
     }
 
+    // 🔁 **지우고 다시 깔아도 체험이 이어지게** (2026-08-15 사용자:
+    //    "깔고 지우고 다시 깔면 계속 사용할 수 있을 수도 있으니 그런 버그 잘 잡아").
+    //    자동 백업이 plus.xml 을 되돌려 주는 것이 이 문제의 유일한 방어다 —
+    //    설정 파일 이름을 바꾸거나 규칙에서 빠뜨리면 **조용히 무너진다.**
+    {
+        const back = readFileSync(new URL(
+            "../project/app/src/main/res/xml/backup_rules.xml", import.meta.url), "utf8");
+        const extract = readFileSync(new URL(
+            "../project/app/src/main/res/xml/data_extraction_rules.xml", import.meta.url), "utf8");
+        // 코드가 실제로 쓰는 설정 파일 이름 (getSharedPreferences 의 첫 인자)
+        const prefName = /private const val PREF = "(\w+)"/.exec(src["Plus.kt"])?.[1];
+        check("짝규칙", prefName === "plus", `Plus 의 설정 파일 이름이 "${prefName}" 로 바뀌었다 - 백업 규칙도 같이 고칠 것`);
+        for (const [name, xml] of [["backup_rules", back], ["data_extraction_rules", extract]]) {
+            check("짝규칙", xml.includes(`path="${prefName}.xml"`),
+                `${name}.xml 이 ${prefName}.xml 을 안 담는다 - 다시 깔면 체험이 처음부터 시작된다`);
+            check("짝규칙", xml.includes('path="memos.xml"'),
+                `${name}.xml 이 memos.xml 을 안 담는다 - 폰을 바꾸면 메모가 사라진다`);
+        }
+        // 안드로이드 12+ 는 두 갈래를 따로 본다. 한쪽만 적으면 다른 쪽이 조용히 빠진다
+        check("짝규칙",
+            /<cloud-backup>/.test(extract) && /<device-transfer>/.test(extract),
+            "data_extraction_rules 에 cloud-backup·device-transfer 둘 다 있어야 한다");
+        check("짝규칙",
+            /android:fullBackupContent="@xml\/backup_rules"/.test(manifest) &&
+            /android:dataExtractionRules="@xml\/data_extraction_rules"/.test(manifest),
+            "매니페스트가 백업 규칙 파일을 안 가리킨다 - 규칙이 있어도 안 쓰인다");
+    }
+
     // 📦 **묶음 하나로만 판다** (2026-08-15 사용자 결정: "판매는 전부 묶음이야").
     //    · 개수를 손으로 적으면 언젠가 어긋나고, 그때 파는 화면이 **거짓말하는 화면**이 된다
     //    · 그래서 글꼴·한 벌 개수는 반드시 실제 목록에서 센다
