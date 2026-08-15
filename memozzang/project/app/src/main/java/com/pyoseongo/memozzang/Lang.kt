@@ -457,6 +457,21 @@ object Lang {
             HI to "फ़ॉन्ट आ रहा है — जल्द बदल जाएगा",
             AR to "جارٍ تنزيل الخط — سيتغير قريبًا"
         ),
+        // 🔀 켬/끔 스위치 (2026-08-15 사용자: "기능 중 '안 씀' 있으면 온 오프").
+        //    '안 씀'은 다른 것들과 층이 다르다 — 살랑·숨쉬기·반짝은 "무엇을"이고,
+        //    안 씀은 "쓰냐 마냐"다. 갈라 두면 끄는 길이 언제나 같은 자리에 있다.
+        "sw_on" to mapOf(
+            KO to "켬", EN to "On", JA to "オン", ZH to "开",
+            ES to "Sí", FR to "Oui", DE to "An", RU to "Вкл",
+            PT to "Sim", VI to "Bật", TH to "เปิด", ID to "Nyala",
+            HI to "चालू", AR to "تشغيل"
+        ),
+        "sw_off" to mapOf(
+            KO to "끔", EN to "Off", JA to "オフ", ZH to "关",
+            ES to "No", FR to "Non", DE to "Aus", RU to "Выкл",
+            PT to "Não", VI to "Tắt", TH to "ปิด", ID to "Mati",
+            HI to "बंद", AR to "إيقاف"
+        ),
         // ✨ 움직임 (2026-08-13) — 꾸미기이면서 눈에 띄게 하는 힘
         "move" to mapOf(
             KO to "움직임", EN to "Motion", JA to "動き", ZH to "动效",
@@ -479,12 +494,6 @@ object Lang {
             ID to "Gerakan kecil agar kembali terlihat",
             HI to "हल्की सी हलचल ताकि फिर नज़र आए",
             AR to "حركة خفيفة لتلفت الانتباه من جديد"
-        ),
-        "move_none" to mapOf(
-            KO to "안 씀", EN to "None", JA to "なし", ZH to "无",
-            ES to "Ninguno", FR to "Aucun", DE to "Keine", RU to "Нет",
-            PT to "Nenhum", VI to "Không", TH to "ไม่ใช้", ID to "Tidak ada",
-            HI to "नहीं", AR to "بدون"
         ),
         "move_sway" to mapOf(
             KO to "살랑", EN to "Sway", JA to "ゆらゆら", ZH to "轻摆",
@@ -527,12 +536,6 @@ object Lang {
             ID to "Menambah gaya tanpa menghilangkan garis tepi",
             HI to "पढ़ने लायक किनारा वैसा ही, बस सजावट",
             AR to "يضيف لمسة جمالية مع الإبقاء على الحدود"
-        ),
-        "fx_none" to mapOf(
-            KO to "안 씀", EN to "None", JA to "なし", ZH to "无",
-            ES to "Ninguno", FR to "Aucun", DE to "Keiner", RU to "Нет",
-            PT to "Nenhum", VI to "Không", TH to "ไม่ใช้", ID to "Tidak ada",
-            HI to "नहीं", AR to "بدون"
         ),
         "fx_shadow" to mapOf(
             KO to "그림자", EN to "Shadow", JA to "影", ZH to "阴影",
@@ -627,7 +630,7 @@ object Lang {
             HI to "%d ₩", AR to "%d ₩"
         ),
         "plus_once" to mapOf(
-            KO to "한 번만 냅니다. 매달 나가는 것이 아닙니다.",
+            KO to "한 번 결제로 평생 씁니다. 매달 나가는 것이 없습니다.",
             EN to "Paid once. Not a monthly subscription.",
             JA to "支払いは一度きり。毎月かかるものではありません。",
             ZH to "一次性付费，不是每月订阅。",
@@ -956,12 +959,15 @@ object Lang {
             HI to "ऐप के पास इंटरनेट अनुमति नहीं है। आपके मेमो फ़ोन से बाहर नहीं जाते।",
             AR to "التطبيق بلا إذن إنترنت. مذكراتك لا تغادر هاتفك."
         ),
+        // 🚫 "한 묶음 사기" 는 안 쓴다 (2026-08-15 사용자: "이런 표현은 안 써").
+        //    '묶음'은 파는 사람의 말이지 쓰는 사람의 말이 아니다.
+        //    손님이 얻는 것을 적는다 — **평생 쓴다**는 것.
         "plus_buy" to mapOf(
-            KO to "한 묶음 사기", EN to "Get the bundle", JA to "セットを購入",
-            ZH to "购买套装", ES to "Conseguir el pack", FR to "Obtenir le pack",
-            DE to "Paket holen", RU to "Купить набор", PT to "Obter o pacote",
-            VI to "Mua trọn gói", TH to "รับชุดรวม", ID to "Ambil paketnya",
-            HI to "बंडल लें", AR to "احصل على الحزمة"
+            KO to "평생 프리미엄", EN to "Premium for life", JA to "ずっとプレミアム",
+            ZH to "终身高级版", ES to "Premium de por vida", FR to "Premium à vie",
+            DE to "Premium für immer", RU to "Премиум навсегда", PT to "Premium para sempre",
+            VI to "Premium trọn đời", TH to "พรีเมียมตลอดชีพ", ID to "Premium selamanya",
+            HI to "आजीवन प्रीमियम", AR to "بريميوم مدى الحياة"
         ),
         "plus_not_yet" to mapOf(
             KO to "아직 결제를 붙이지 않았습니다. 체험 기간이라 지금은 전부 그냥 쓰실 수 있습니다.",
@@ -1084,12 +1090,6 @@ object Lang {
             HI to "काग़ज़ का रंग अपने आप चुना जाता है ताकि लिखा पढ़ा जा सके",
             AR to "يُختار لون الورقة تلقائيًا ليبقى النص واضحًا"
         ),
-        "shape_none" to mapOf(
-            KO to "네모", EN to "Plain", JA to "四角", ZH to "方形",
-            ES to "Liso", FR to "Simple", DE to "Schlicht", RU to "Прямоугольник",
-            PT to "Simples", VI to "Vuông", TH to "สี่เหลี่ยม", ID to "Polos",
-            HI to "सादा", AR to "مربّع"
-        ),
         "shape_postit" to mapOf(
             KO to "포스트잇", EN to "Sticky note", JA to "付せん", ZH to "便利贴",
             ES to "Nota adhesiva", FR to "Post-it", DE to "Haftnotiz", RU to "Стикер",
@@ -1142,12 +1142,6 @@ object Lang {
             ID to "Menempelkan gambar kecil di kiri memo",
             HI to "मेमो के बाईं ओर छोटा चित्र लगाता है",
             AR to "يضع رسمًا صغيرًا يسار المذكرة"
-        ),
-        "sticker_none" to mapOf(
-            KO to "안 씀", EN to "None", JA to "なし", ZH to "无",
-            ES to "Ninguna", FR to "Aucun", DE to "Keiner", RU to "Нет",
-            PT to "Nenhum", VI to "Không", TH to "ไม่ใช้", ID to "Tidak ada",
-            HI to "नहीं", AR to "بدون"
         ),
         "sticker_heart" to mapOf(
             KO to "하트", EN to "Heart", JA to "ハート", ZH to "爱心",

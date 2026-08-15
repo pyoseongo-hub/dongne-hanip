@@ -26,6 +26,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -1128,13 +1129,24 @@ class OverlayService : Service() {
     //    (반짝임만 알파를 쓰는데, 그건 깜박이지 않는 메모에만 준다).
     private val moveHandler = Handler(Looper.getMainLooper())
     private val moveViews = mutableMapOf<View, Int>()
-    private var movePhase = 0
 
     private val moveTick = object : Runnable {
         override fun run() {
             if (moveViews.isEmpty()) return
-            movePhase++
-            val t = movePhase * 0.25         // 라디안 비슷하게 쓰는 값
+            /*
+             * 🚨 **시간으로 센다 — 몇 번 돌았는지로 세면 안 된다** (2026-08-15 사용자 발견:
+             * *"움직임 세 가지, 저장에 보이는 거하고 초록불 실행하면 속도 등 움직임이 다르네"*).
+             *
+             * 예전에는 `movePhase++` 로 **돈 횟수**를 셌다. 그런데 통과 모드는 메모 창을
+             * 통째로 다시 만들기 때문에([rebuildPassViews]) 시계가 **여러 개 겹쳐 돌 수**
+             * 있었고, 그러면 한 번 틱에 위상이 두세 칸씩 뛰어 **같은 '살랑'인데 편집에서는
+             * 느리고 통과에서는 빨랐다.**
+             *
+             * 시각(uptimeMillis)으로 위상을 구하면 시계가 몇 개든 **속도가 같다** —
+             * 겹침을 막는 것과 별개로, 애초에 겹쳐도 안 틀리게 만드는 쪽이 튼튼하다.
+             * (겹침 자체는 [applyMove] 가 막는다. 두 겹으로 지킨다.)
+             */
+            val t = (SystemClock.uptimeMillis() % 3_600_000L) / 480.0
             moveViews.forEach { (v, kind) ->
                 when (kind) {
                     Memo.MOVE_SWAY -> v.rotation = (Math.sin(t) * 3.0).toFloat()
@@ -1147,20 +1159,28 @@ class OverlayService : Service() {
                         if (v !in blinkViews) v.alpha = (0.72 + Math.sin(t) * 0.28).toFloat()
                 }
             }
-            moveHandler.postDelayed(this, 120)
+            moveHandler.postDelayed(this, MOVE_TICK_MS)
         }
     }
 
-    /** 이 메모에 움직임을 건다(안 쓰면 걷어 낸다). 창을 다시 그릴 때마다 부른다. */
+    /**
+     * 이 메모에 움직임을 건다(안 쓰면 걷어 낸다). 창을 다시 그릴 때마다 부른다.
+     *
+     * 🚨 **시계는 언제나 한 개만 돈다.** 예전에는 `moveViews.size == 1` 일 때만
+     * 시계를 걸었는데, 통과 모드는 창을 통째로 다시 만들어서 이 조건이 **여러 번**
+     * 참이 됐다 — 그때마다 시계가 하나씩 더 붙어 **움직임이 점점 빨라졌다.**
+     * 걸기 전에 반드시 걷어 낸다.
+     */
     private fun applyMove(v: View, m: Memo) {
         moveViews.remove(v)
         v.rotation = 0f; v.scaleX = 1f; v.scaleY = 1f
-        if (m.move != Memo.MOVE_NONE) {
-            moveViews[v] = m.move
-            if (moveViews.size == 1) moveHandler.postDelayed(moveTick, 120)
-        }
-        if (moveViews.isEmpty()) moveHandler.removeCallbacks(moveTick)
+        if (m.move != Memo.MOVE_NONE) moveViews[v] = m.move
+        moveHandler.removeCallbacks(moveTick)              // 겹치지 않게 먼저 걷는다
+        if (moveViews.isNotEmpty()) moveHandler.postDelayed(moveTick, MOVE_TICK_MS)
     }
+
+    /** 움직임 시계 간격. 편집·통과 어느 쪽이든 같은 값을 쓴다. */
+    private val MOVE_TICK_MS = 120L
 
     /** 창을 통째로 지울 때 — 남은 참조가 없어야 시계가 헛돌지 않는다. */
     private fun stopMove() {
@@ -1983,247 +2003,165 @@ class OverlayService : Service() {
         // 글꼴이 뒤늦게 도착하면 흐림을 걷어 준다 — 기다린 보람이 눈에 보여야 한다
         fontRepaint = { runCatching { refreshFontSelection(m.font) } }
 
-        // ---- ✨ 움직임 (2026-08-13) ----
-        // 꾸미기이면서 '눈에 띄게 하는 힘'이다. 글꼴 바로 아래 둔다 — 둘 다 꾸미기라
-        // 한자리에 모여야 찾기 쉽다.
-        section()
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "move") + plusTag()
-            textSize = 16f
-            setPadding(0, dp(16), 0, dp(2))
-        })
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "move_desc")
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#9AA3B5"))
-            setPadding(0, 0, 0, dp(6))
-        })
-        val moveRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val moveBtns = mutableListOf<TextView>()
-        fun paintMove(sel: Int) {
-            moveBtns.forEach { b ->
-                val on = (b.tag as Int) == sel
-                b.background = GradientDrawable().apply {
-                    cornerRadius = dp(20).toFloat()
-                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
-                }
-                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
-            }
-        }
-        listOf(
-            Memo.MOVE_NONE to "move_none",
-            Memo.MOVE_SWAY to "move_sway",
-            Memo.MOVE_BREATH to "move_breath",
-            Memo.MOVE_TWINKLE to "move_twinkle"
-        ).forEach { (kind, key) ->
-            val b = TextView(this).apply {
-                text = Lang.s(this@OverlayService, key)
-                textSize = 15f
-                tag = kind
-                setPadding(dp(15), dp(9), dp(15), dp(9))
-                setOnClickListener {
-                    if (kind != Memo.MOVE_NONE &&
-                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        openPlus()
-                        return@setOnClickListener
-                    }
-                    m.move = kind
-                    paintMove(kind)
-                    // 고르는 즉시 화면의 메모가 그렇게 움직인다 — 골라 보고 정한다
-                    m.view?.let { v -> applyMove(v, m) }
-                }
-            }
-            moveRow.addView(b, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) })
-            moveBtns.add(b)
-        }
-        paintMove(m.move)
-        card.addView(HorizontalScrollView(this).apply { addView(moveRow) })
-
-        // ---- ✒️ 글자 효과 (2026-08-14) ----
-        // 꾸미기 두 번째 갈래. 움직임 바로 아래 — 글꼴·움직임·효과가 한자리에 모인다.
-        section()
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "fx") + plusTag()
-            textSize = 16f
-            setPadding(0, dp(16), 0, dp(2))
-        })
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "fx_desc")
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#9AA3B5"))
-            setPadding(0, 0, 0, dp(6))
-        })
-        val fxRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val fxBtns = mutableListOf<TextView>()
-        fun paintFx(sel: Int) {
-            fxBtns.forEach { b ->
-                val on = (b.tag as Int) == sel
-                b.background = GradientDrawable().apply {
-                    cornerRadius = dp(20).toFloat()
-                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
-                }
-                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
-            }
-        }
-        listOf(
-            Memo.FX_NONE to "fx_none",
-            Memo.FX_SHADOW to "fx_shadow",
-            Memo.FX_NEON to "fx_neon",
-            Memo.FX_GRADIENT to "fx_gradient"
-        ).forEach { (kind, key) ->
-            val b = TextView(this).apply {
-                text = Lang.s(this@OverlayService, key)
-                textSize = 15f
-                tag = kind
-                setPadding(dp(15), dp(9), dp(15), dp(9))
-                setOnClickListener {
-                    if (kind != Memo.FX_NONE &&
-                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        openPlus()
-                        return@setOnClickListener
-                    }
-                    m.fx = kind
-                    paintFx(kind)
-                    // 고르는 즉시 화면의 진짜 메모가 그렇게 보인다 — 골라 보고 정한다
-                    refreshMemoView(m)
-                }
-            }
-            fxRow.addView(b, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) })
-            fxBtns.add(b)
-        }
-        paintFx(m.fx)
-        card.addView(HorizontalScrollView(this).apply { addView(fxRow) })
-
         /*
-         * ---- 🗒️ 메모지 모양 (2026-08-15) ----
+         * ---- 🎨 꾸미기 네 줄 (움직임 · 글자 효과 · 메모지 모양 · 스티커) ----
          *
-         * 꾸미기 중 **체감이 가장 큰** 갈래다. 색·글꼴은 자세히 봐야 알지만
-         * 모양은 화면을 열자마자 통째로 달라 보인다.
+         * 🔀 **켬/끔 스위치** (2026-08-15 사용자: *"메모지 모양 on off.
+         *    기능 중 '안 씀' 있으면 온 오프"*).
          *
-         * 종이 **색은 안 고르게 한다** — 글자 색을 보고 자동으로 정한다
-         * ([MemoShape.paperFor]). 고를 것을 하나 줄이면서 "노란 종이에 노란 글씨"를 막는다.
+         * 예전에는 '안 씀'이 고르는 칩 하나로 끼어 있었다. 그런데 '안 씀'은
+         * **다른 것들과 같은 층이 아니다** — 살랑·숨쉬기·반짝은 "무엇을"이고,
+         * 안 씀은 "쓰냐 마냐"다. 층이 다른 것을 한 줄에 늘어놓으면
+         * **끄려고 칩을 뒤지게** 된다. 스위치로 갈라 두면 끄는 길이 언제나 같은 자리다.
+         *
+         * 껐다 켜면 **직전에 고른 것으로 돌아온다** — 껐다고 고른 것까지 잊으면
+         * 다시 고르는 수고가 생긴다.
          */
-        section()
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "shape") + plusTag()
-            textSize = 16f
-            setPadding(0, dp(16), 0, dp(2))
-        })
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "shape_desc")
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#9AA3B5"))
-            setPadding(0, 0, 0, dp(6))
-        })
-        val shapeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val shapeBtns = mutableListOf<TextView>()
-        fun paintShape(sel: Int) {
-            shapeBtns.forEach { b ->
-                val on = (b.tag as Int) == sel
-                b.background = GradientDrawable().apply {
-                    cornerRadius = dp(20).toFloat()
-                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
-                }
-                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+        fun decorRow(
+            titleKey: String,
+            descKey: String,
+            options: List<Pair<Int, String>>,   // (값, Lang 키). '안 씀'은 여기 없다
+            noneValue: Int,
+            get: () -> Int,
+            set: (Int) -> Unit
+        ): (Int) -> Unit {
+            section()
+            val head = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
             }
-        }
-        listOf(
-            Memo.SHAPE_NONE to "shape_none",
-            Memo.SHAPE_POSTIT to "shape_postit",
-            Memo.SHAPE_BUBBLE to "shape_bubble",
-            Memo.SHAPE_TORN to "shape_torn",
-            Memo.SHAPE_CLOUD to "shape_cloud",
-            Memo.SHAPE_TAG to "shape_tag"
-        ).forEach { (kind, key) ->
-            val b = TextView(this).apply {
-                text = Lang.s(this@OverlayService, key)
-                textSize = 15f
-                tag = kind
-                setPadding(dp(15), dp(9), dp(15), dp(9))
-                setOnClickListener {
-                    if (kind != Memo.SHAPE_NONE &&
-                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        openPlus()
-                        return@setOnClickListener
-                    }
-                    m.shape = kind
-                    paintShape(kind)
-                    refreshMemoView(m)
-                    repaintThemes?.invoke()
-                }
+            head.addView(TextView(this).apply {
+                text = Lang.s(this@OverlayService, titleKey) + plusTag()
+                textSize = 16f
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            val sw = TextView(this).apply {
+                textSize = 14f
+                setPadding(dp(16), dp(7), dp(16), dp(7))
             }
-            shapeRow.addView(b, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) })
-            shapeBtns.add(b)
-        }
-        paintShape(m.shape)
-        card.addView(HorizontalScrollView(this).apply { addView(shapeRow) })
+            head.addView(sw)
+            card.addView(head, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(16); bottomMargin = dp(2) })
 
-        /*
-         * ---- ⭐ 스티커 (2026-08-15) ----
-         * 🚨 전부 우리가 직접 그린 그림이다 ([Stickers]) — 남의 이모티콘은 저작권 문제다.
-         */
-        section()
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "sticker") + plusTag()
-            textSize = 16f
-            setPadding(0, dp(16), 0, dp(2))
-        })
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "sticker_desc")
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#9AA3B5"))
-            setPadding(0, 0, 0, dp(6))
-        })
-        val stickerRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val stickerBtns = mutableListOf<TextView>()
-        fun paintSticker(sel: Int) {
-            stickerBtns.forEach { b ->
-                val on = (b.tag as Int) == sel
-                b.background = GradientDrawable().apply {
+            card.addView(TextView(this).apply {
+                text = Lang.s(this@OverlayService, descKey)
+                textSize = 12.5f
+                setTextColor(Color.parseColor("#9AA3B5"))
+                setPadding(0, 0, 0, dp(6))
+            })
+
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val btns = mutableListOf<TextView>()
+            // 껐을 때도 기억해 둔다 — 다시 켜면 이걸로 돌아온다
+            var last = get().takeIf { it != noneValue } ?: options.first().first
+
+            fun paint(sel: Int) {
+                val on = sel != noneValue
+                sw.text = Lang.s(this@OverlayService, if (on) "sw_on" else "sw_off")
+                sw.background = GradientDrawable().apply {
                     cornerRadius = dp(20).toFloat()
                     setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
                 }
-                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
-            }
-        }
-        listOf(
-            Memo.STICKER_NONE to "sticker_none",
-            Memo.STICKER_HEART to "sticker_heart",
-            Memo.STICKER_STAR to "sticker_star",
-            Memo.STICKER_CHECK to "sticker_check",
-            Memo.STICKER_FLOWER to "sticker_flower",
-            Memo.STICKER_RIBBON to "sticker_ribbon"
-        ).forEach { (kind, key) ->
-            val b = TextView(this).apply {
-                text = Lang.s(this@OverlayService, key)
-                textSize = 15f
-                tag = kind
-                setPadding(dp(15), dp(9), dp(15), dp(9))
-                setOnClickListener {
-                    if (kind != Memo.STICKER_NONE &&
-                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        openPlus()
-                        return@setOnClickListener
+                sw.setTextColor(Color.parseColor(if (on) "#111111" else "#8A93A5"))
+                btns.forEach { b ->
+                    val picked = on && (b.tag as Int) == sel
+                    b.background = GradientDrawable().apply {
+                        cornerRadius = dp(20).toFloat()
+                        setColor(Color.parseColor(if (picked) "#FFD54F" else "#2A2E36"))
                     }
-                    m.sticker = kind
-                    paintSticker(kind)
-                    refreshMemoView(m)
-                    repaintThemes?.invoke()
+                    b.setTextColor(Color.parseColor(if (picked) "#111111" else "#CCCCCC"))
+                    // 꺼져 있으면 칩을 흐리게 — 지금 안 쓰고 있다는 것이 보여야 한다
+                    b.alpha = if (on) 1f else 0.45f
                 }
             }
-            stickerRow.addView(b, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = dp(8) })
-            stickerBtns.add(b)
+
+            // 프리미엄 검사는 한 곳에서. 통과하면 true.
+            fun gate(): Boolean {
+                if (Plus.can(this@OverlayService, Plus.Feature.DECORATE)) return true
+                openPlus()
+                return false
+            }
+
+            fun choose(v: Int) {
+                set(v)
+                if (v != noneValue) last = v
+                paint(v)
+                refreshMemoView(m)
+                repaintThemes?.invoke()
+            }
+
+            sw.setOnClickListener {
+                if (get() != noneValue) choose(noneValue)     // 끄는 것은 언제나 무료다
+                else if (gate()) choose(last)
+            }
+
+            options.forEach { (kind, key) ->
+                val b = TextView(this).apply {
+                    text = Lang.s(this@OverlayService, key)
+                    textSize = 15f
+                    tag = kind
+                    setPadding(dp(15), dp(9), dp(15), dp(9))
+                    // 꺼져 있어도 칩을 누르면 켜지면서 그것이 골라진다 — 두 번 안 누르게
+                    setOnClickListener { if (gate()) choose(kind) }
+                }
+                row.addView(b, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(8) })
+                btns.add(b)
+            }
+            paint(get())
+            card.addView(HorizontalScrollView(this).apply { addView(row) })
+            return { v -> paint(v) }
         }
-        paintSticker(m.sticker)
-        card.addView(HorizontalScrollView(this).apply { addView(stickerRow) })
+
+        // ✨ 움직임 — 꾸미기이면서 '눈에 띄게 하는 힘'. 글꼴 바로 아래 둔다
+        val paintMove = decorRow(
+            "move", "move_desc",
+            listOf(
+                Memo.MOVE_SWAY to "move_sway",
+                Memo.MOVE_BREATH to "move_breath",
+                Memo.MOVE_TWINKLE to "move_twinkle"
+            ),
+            Memo.MOVE_NONE, { m.move }, { m.move = it }
+        )
+
+        // ✒️ 글자 효과 — 테두리는 그대로 두고 멋만 더한다
+        val paintFx = decorRow(
+            "fx", "fx_desc",
+            listOf(
+                Memo.FX_SHADOW to "fx_shadow",
+                Memo.FX_NEON to "fx_neon",
+                Memo.FX_GRADIENT to "fx_gradient"
+            ),
+            Memo.FX_NONE, { m.fx }, { m.fx = it }
+        )
+
+        // 🗒️ 메모지 모양 — 꾸미기 중 체감이 가장 크다.
+        //    종이 색은 사람이 안 고른다 (글자 색을 보고 자동으로 정한다)
+        val paintShape = decorRow(
+            "shape", "shape_desc",
+            listOf(
+                Memo.SHAPE_POSTIT to "shape_postit",
+                Memo.SHAPE_BUBBLE to "shape_bubble",
+                Memo.SHAPE_TORN to "shape_torn",
+                Memo.SHAPE_CLOUD to "shape_cloud",
+                Memo.SHAPE_TAG to "shape_tag"
+            ),
+            Memo.SHAPE_NONE, { m.shape }, { m.shape = it }
+        )
+
+        // ⭐ 스티커 — 전부 우리가 Path 로 직접 그렸다 (남의 이모티콘은 저작권 문제)
+        val paintSticker = decorRow(
+            "sticker", "sticker_desc",
+            listOf(
+                Memo.STICKER_HEART to "sticker_heart",
+                Memo.STICKER_STAR to "sticker_star",
+                Memo.STICKER_CHECK to "sticker_check",
+                Memo.STICKER_FLOWER to "sticker_flower",
+                Memo.STICKER_RIBBON to "sticker_ribbon"
+            ),
+            Memo.STICKER_NONE, { m.sticker }, { m.sticker = it }
+        )
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
