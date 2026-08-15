@@ -22,7 +22,7 @@
 #    메모 자리·색·크기)만 고치면 워크플로가 안 돈다. 2026-08-13 에 메모 배치를
 #    고쳐 놓고 안 찍혀서 한참 기다렸다.
 #    (앱 소스 전체를 트리거에 넣지는 않는다 — 푸시마다 10분짜리 촬영이 돌아 버린다)
-SHOOT=12
+SHOOT=13
 
 set -u
 
@@ -207,8 +207,15 @@ adb shell input keyevent KEYCODE_BACK; sleep 2
 home; sleep 2
 adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1 || true
 sleep 4
-adb shell input swipe 540 1800 540 400 400   # 맨 아래까지 쓸어올린다
-sleep 2
+# 🩹 **한 번 쓸어서는 맨 아래까지 안 간다** (2026-08-15 첫 촬영에서 확인 —
+#    "메모가 보이는 곳"까지만 나오고 서명이 있는 맨 밑을 못 찍었다).
+#    첫 화면은 길다. 여러 번 쓸어올리고, 다 내려갔는지 **눈으로 셀 수 있게**
+#    마지막에 한 박자 더 준다.
+for _ in 1 2 3 4 5; do
+    adb shell input swipe 540 1900 540 300 250
+    sleep 1
+done
+sleep 3
 adb exec-out screencap -p > "$OUT/7-음각서명.png"
 echo "  찍음: 7-음각서명.png"
 adb shell input keyevent KEYCODE_BACK; sleep 2
