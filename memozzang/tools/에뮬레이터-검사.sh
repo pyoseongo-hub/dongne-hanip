@@ -10,6 +10,12 @@
 # 한계(정직하게): 순정 안드로이드다. 삼성 특유의 동작(경고창 등)은 여전히 폰에서만 보인다.
 set -euo pipefail
 
+# 🔁 **주기 실행용 셈** (2026-08-15). 이 워크플로는 `memozzang/project/**` 와
+#    이 파일이 바뀔 때만 돈다. 코드가 안 바뀐 날에도 한 번 돌리고 싶으면
+#    이 숫자만 올려 커밋하면 된다 — 하는 일은 하나도 안 바뀌고 검사만 다시 돈다.
+#    (홍보물-찍기.sh 의 SHOOT 과 같은 장치다.)
+RUN=1
+
 PKG=com.pyoseongo.memozzang
 OUT=${1:-emulator-out}
 mkdir -p "$OUT"
