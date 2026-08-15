@@ -386,6 +386,17 @@ class OverlayService : Service() {
      *
      * ⚠️ 서비스에서 화면을 여는 것이라 NEW_TASK 가 있어야 한다.
      */
+    /**
+     * 지금 떠 있는 **편집창**. 서비스 어디에서든 잡아야 해서 클래스 자리에 둔다.
+     *
+     * 🚨 예전에는 `dialogRef` 가 editMemo 안의 **지역 변수**뿐이었다 — 그래서
+     * [openPlus] 에서 편집창을 감추려 했을 때 **보이지가 않아 컴파일이 깨졌다**
+     * (2026-08-15). 창을 밖에서 다루려면 밖에 있어야 한다.
+     * ⚠️ 닫힐 때 반드시 null 로 비운다. 닫힌 창을 붙들고 있으면 나중에
+     *    show() 가 **죽은 창을 되살리려** 든다.
+     */
+    private var editDialog: android.app.Dialog? = null
+
     /** 프리미엄 화면을 열면서 **우리가** 편집창을 감췄는가. 되돌릴 때만 쓴다. */
     private var plusHidDialog = false
 
@@ -394,8 +405,8 @@ class OverlayService : Service() {
         //    프리미엄 화면이 **뒤에서 열려 안 보인다** — 누른 사람은 "아무 일도 안 났네"
         //    라고 느낀다 (2026-08-15 사용자가 잡아 줌).
         //    ⚠️ dismiss 가 아니라 **hide** 다. 적던 내용이 살아 있어야 한다.
-        plusHidDialog = dialogRef?.isShowing == true
-        if (plusHidDialog) runCatching { dialogRef?.hide() }
+        plusHidDialog = editDialog?.isShowing == true
+        if (plusHidDialog) runCatching { editDialog?.hide() }
         runCatching {
             startActivity(
                 android.content.Intent(this, PlusActivity::class.java)
@@ -403,7 +414,7 @@ class OverlayService : Service() {
             )
         }.onFailure {
             // 못 열었으면 도로 보여 준다
-            if (plusHidDialog) { plusHidDialog = false; runCatching { dialogRef?.show() } }
+            if (plusHidDialog) { plusHidDialog = false; runCatching { editDialog?.show() } }
             Toast.makeText(this, Lang.s(this, "plus_only"), Toast.LENGTH_SHORT).show()
         }
     }
@@ -622,7 +633,7 @@ class OverlayService : Service() {
         if (intent?.action == ACTION_PLUS_CLOSED) {
             if (plusHidDialog) {
                 plusHidDialog = false
-                runCatching { dialogRef?.show() }
+                runCatching { editDialog?.show() }
             }
         }
         // 🧪 에뮬레이터 검사가 모드를 바꿀 때 쓰는 손잡이 (2026-08-12 "오류를 줄이려면").
@@ -3227,6 +3238,8 @@ class OverlayService : Service() {
             }
             .create()
         dialogRef = dialog
+        editDialog = dialog              // 밖(openPlus)에서도 이 창을 잡아야 한다
+        dialog.setOnDismissListener { if (editDialog === dialog) editDialog = null }
         dialog.window?.setType(overlayType())
         dialog.show()
         // 📸 촬영이 "금줄 자리를 찍겠다"고 했으면 꾸미기 칸으로 굴려 놓는다
@@ -3308,6 +3321,9 @@ class OverlayService : Service() {
                 false   // 입력은 평소처럼 - 손짓만 걷는다
             }
             dialog.setOnDismissListener {
+                // ⚠️ 닫힘 리스너는 **하나뿐**이다. 여기서 다시 달면 위에서 단 것이
+                //    사라진다 — 그래서 위에서 하던 일(편집창 놓기)을 여기서도 해 준다.
+                if (editDialog === dialog) editDialog = null
                 // 저장을 눌렀으면 이미 원 펄스가 시작됐다 - 그건 살려 둔다
                 if (guidePulse === input || guidePulse === saveBtn) guidePulseStop()
             }

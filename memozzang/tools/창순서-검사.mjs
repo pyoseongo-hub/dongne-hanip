@@ -308,9 +308,9 @@ function 시나리오9_오버레이_위에서_화면열기() {
   const OS = fs.readFileSync(new URL(dir + 'OverlayService.kt', import.meta.url), 'utf8');
   const PA = fs.readFileSync(new URL(dir + 'PlusActivity.kt', import.meta.url), 'utf8');
   const openPlus = /private fun openPlus\(\) \{[\s\S]*?\n    \}/.exec(OS)?.[0] ?? '';
-  check('화면을 열기 전에 편집창을 감춘다', /dialogRef\?\.hide\(\)/.test(openPlus), '');
+  check('화면을 열기 전에 편집창을 감춘다', /editDialog\?\.hide\(\)/.test(openPlus), '');
   check('감추는 것이지 닫는 것이 아니다 (적던 내용이 산다)',
-    !/dialogRef\?\.dismiss\(\)/.test(openPlus), '');
+    !/editDialog\?\.dismiss\(\)/.test(openPlus), '');
   check('화면이 닫히면 서비스에 알린다', PA.includes('ACTION_PLUS_CLOSED'), '');
   check('우리가 감춘 경우에만 도로 보여 준다 (옛 창 되살리기 방지)',
     /plusHidDialog/.test(OS), '');
