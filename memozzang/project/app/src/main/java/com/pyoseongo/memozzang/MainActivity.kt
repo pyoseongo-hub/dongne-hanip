@@ -35,7 +35,7 @@ class MainActivity : AppCompatActivity() {
      * 여기 한 줄만 고치면 된다 — 고칠 자리를 하나로 모아 둔 이유다.
      * ⚠️ 사람 이름이라 **번역 대상이 아니다** (Lang 에 안 넣는다).
      */
-    private val SIGNATURE = "성공자"
+    private val SIGNATURE = "표성오"
 
     private fun roundBg(color: Int, radius: Int, strokeColor: Int = 0): GradientDrawable =
         GradientDrawable().apply {
