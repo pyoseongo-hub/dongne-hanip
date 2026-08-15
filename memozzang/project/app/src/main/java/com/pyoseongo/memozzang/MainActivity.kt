@@ -29,6 +29,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
+    /**
+     * ✍️ 맨 아래에 음각으로 새길 이름. **빈 칸이면 아무것도 안 그린다.**
+     *
+     * 여기 한 줄만 고치면 된다 — 고칠 자리를 하나로 모아 둔 이유다.
+     * ⚠️ 사람 이름이라 **번역 대상이 아니다** (Lang 에 안 넣는다).
+     */
+    private val SIGNATURE = "성공자"
+
     private fun roundBg(color: Int, radius: Int, strokeColor: Int = 0): GradientDrawable =
         GradientDrawable().apply {
             cornerRadius = dp(radius).toFloat()
@@ -512,6 +520,33 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(20), 0, 0)
         })
+
+        /*
+         * ✍️ **만든 사람 — 음각으로** (2026-08-15 사용자: *"개인적 욕심.
+         * 체크한 부분에 희미하게, 잘 안 보이게 음각으로 내 이름 넣고 싶어."*).
+         *
+         * 음각(파 넣은 글씨)은 색으로 만드는 게 아니라 **빛으로** 만든다:
+         * 글자를 **바탕보다 살짝 어둡게** 칠하고, 바로 **아래에 한 픽셀 밝은 그림자**를 둔다.
+         * 그러면 눈이 "이 자리가 파여 있다"고 읽는다 — 위에서 빛이 온다고 여기기 때문이다.
+         * (반대로 밝은 글자 + 위쪽 어두운 그림자면 양각이 된다.)
+         *
+         * ⚠️ **일부러 잘 안 보이게 둔다.** 바탕 #0A0D13 과의 차이가 거의 없다 —
+         *    아는 사람 눈에만 들어오는 정도가 '음각'의 뜻이다. 대비를 올리면
+         *    그건 그냥 작은 글씨지 새겨 넣은 것이 아니다.
+         * ⚠️ 화면에 읽히라고 둔 글이 아니므로 **번역하지 않는다** (Lang 에 안 넣는다).
+         *    사람 이름은 언어가 바뀐다고 바뀌지 않는다.
+         */
+        if (SIGNATURE.isNotBlank()) {
+            root.addView(TextView(this).apply {
+                text = SIGNATURE
+                textSize = 12f
+                letterSpacing = 0.28f
+                gravity = Gravity.CENTER
+                setTextColor(Color.parseColor("#12161F"))          // 바탕(#0A0D13)보다 아주 조금 밝게
+                setShadowLayer(0.6f, 0f, 1f, Color.parseColor("#242B39"))  // 아래로 한 겹 — 파인 느낌
+                setPadding(0, dp(10), 0, dp(6))
+            })
+        }
 
         val scroll = ScrollView(this).apply {
             addView(root)

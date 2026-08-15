@@ -678,8 +678,12 @@ class OverlayService : Service() {
             //    "알람 기능으로 특정 시간에 소리와 화면에 보이게, 점멸로 눈에 띄게",
             //    "다양한 폰트로 꾸밈 가능"). 그 둘은 **보여 줄 화면이 있어야** 전달된다.
             //    편집 창을 열어 두면 찍는 쪽이 쓸어올려 가며 글꼴·알람 자리를 찍는다.
-            if (shot == "edit" || shot == "alarm") {
+            if (shot == "edit" || shot == "alarm" || shot == "decor") {
                 shotScrollToAlarm = (shot == "alarm")
+                // 🟡 금줄이 실제로 어떻게 보이는지 찍는 장면 (2026-08-15 사용자:
+                //    "금줄 스샷 찍어서 보여 줘"). 꾸미기 칸으로 굴려 놓는다 —
+                //    거기가 금줄이 네 칸 연달아 나오는 자리라 한 장에 다 담긴다.
+                shotScrollToDecor = (shot == "decor")
                 // 🔔 알람 화면은 **켜 놓고** 찍는다. 꺼진 채로 찍으면 아래가 전부
                 //    회색이라 "무엇을 할 수 있는 화면인지"가 안 보인다 (2026-08-13 확인).
                 //    사용자가 정리해 준 설명 5번 그대로 보이게 맞춘다 —
@@ -735,6 +739,8 @@ class OverlayService : Service() {
 
     /** 📸 다음에 편집 창을 열면 알람 자리로 굴려 놓으라는 표시. */
     private var shotScrollToAlarm = false
+    private var shotScrollToDecor = false
+    private var shotDecorAnchor: View? = null
 
     /** 📸 홍보물용 표본 메모 한 장의 설계 (TEST_SHOT 이 쓴다). */
     private data class Shot(
@@ -1687,6 +1693,7 @@ class OverlayService : Service() {
 
     // ---------- 메모 편집 (폰트 선택 + 실시간 미리보기) ----------
     private fun editMemo(m: Memo) {
+        shotDecorAnchor = null   // 📸 이 창의 것으로 다시 잡는다
         val origText = m.text
         val origSize = m.textSize
         val origAlpha = m.bgAlpha
@@ -2059,6 +2066,8 @@ class OverlayService : Service() {
             head.addView(TextView(this).apply {
                 text = Lang.s(this@OverlayService, titleKey) + plusTag()
                 textSize = 16f
+                // 📸 촬영이 굴러올 기준점 — 꾸미기 첫 칸(움직임) 하나면 된다
+                if (shotDecorAnchor == null) shotDecorAnchor = this
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             val sw = TextView(this).apply {
                 textSize = 14f
@@ -3119,6 +3128,17 @@ class OverlayService : Service() {
         dialogRef = dialog
         dialog.window?.setType(overlayType())
         dialog.show()
+        // 📸 촬영이 "금줄 자리를 찍겠다"고 했으면 꾸미기 칸으로 굴려 놓는다
+        if (shotScrollToDecor) {
+            shotScrollToDecor = false
+            scroll.post {
+                shotDecorAnchor?.let { a ->
+                    val r = android.graphics.Rect(0, 0, a.width, a.height)
+                    scroll.offsetDescendantRectToMyCoords(a, r)
+                    scroll.scrollTo(0, (r.top - dp(56)).coerceAtLeast(0))
+                }
+            }
+        }
         // 📸 촬영이 "알람 자리를 찍겠다"고 했으면 거기로 굴려 놓는다
         if (shotScrollToAlarm) {
             shotScrollToAlarm = false

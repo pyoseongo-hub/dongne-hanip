@@ -22,7 +22,7 @@
 #    메모 자리·색·크기)만 고치면 워크플로가 안 돈다. 2026-08-13 에 메모 배치를
 #    고쳐 놓고 안 찍혀서 한참 기다렸다.
 #    (앱 소스 전체를 트리거에 넣지는 않는다 — 푸시마다 10분짜리 촬영이 돌아 버린다)
-SHOOT=9
+SHOOT=10
 
 set -u
 
@@ -193,6 +193,25 @@ sleep 7
 adb exec-out screencap -p > "$OUT/5-panel-alarm.png"
 echo "  찍음: 5-panel-alarm.png"
 adb shell input keyevent KEYCODE_BACK; sleep 2
+# 🟡 금줄 — 프리미엄 칸에 두른 금색 테두리가 실제로 어떻게 보이는지
+#    (2026-08-15 사용자: "금줄 스샷 찍어서 보여 줘").
+#    꾸미기 칸으로 굴려 놓고 찍는다 — 금줄이 네 칸 연달아 나오는 자리다.
+home; sleep 2
+svc TEST_SHOT --es shot decor
+sleep 7
+adb exec-out screencap -p > "$OUT/6-panel-금줄.png"
+echo "  찍음: 6-panel-금줄.png"
+adb shell input keyevent KEYCODE_BACK; sleep 2
+# ✍️ 음각 서명 — 첫 화면 맨 아래. 일부러 잘 안 보이게 새긴 것이라
+#    캡처로만 확인할 수 있다 (눈으로는 "있나?" 싶은 정도가 맞다).
+home; sleep 2
+adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1 || true
+sleep 4
+adb shell input swipe 540 1800 540 400 400   # 맨 아래까지 쓸어올린다
+sleep 2
+adb exec-out screencap -p > "$OUT/7-음각서명.png"
+echo "  찍음: 7-음각서명.png"
+adb shell input keyevent KEYCODE_BACK; sleep 2
 home; sleep 2
 # 영상은 홈 표본으로 다시 돌려놓고 찍는다
 svc TEST_SHOT --es shot home
@@ -261,11 +280,15 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.png"))):
     name = os.path.basename(f)
     print(f"  {name}: 그려진 비율 {pct}% · 노란 글씨 {yellow}")
     if pct < 50:    bad.append(f"{name}(새까맣다)")
-    elif yellow < 60 and "panel" not in name: bad.append(f"{name}(메모가 없다)")
+    # 메모가 나올 자리인 그림만 노란 글씨를 따진다.
+    # 설정 창(panel)·음각 서명(첫 화면)에는 애초에 메모가 없다 —
+    # 여기서 안 갈라 두면 멀쩡한 그림이 빨간불로 잡힌다.
+    elif yellow < 60 and not any(k in name for k in ("panel", "서명")):
+        bad.append(f"{name}(메모가 없다)")
 if bad:
     print("  ❌ 스토어에 못 쓸 그림:", ", ".join(bad))
     sys.exit(1)
-print("  ✅ 세 장 모두 제대로 그려졌고 메모가 보인다")
+print("  ✅ 홍보용 그림이 전부 제대로 그려졌고, 메모가 나올 자리에는 메모가 보인다")
 PY
 adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1
 ls -la "$OUT"
