@@ -99,16 +99,32 @@ class MemoShape(
         path.close()
     }
 
+    /*
+     * 🚨 **덩어리를 여러 개 그리면 테가 안쪽까지 그려진다** (2026-08-15 사용자가 폰에서
+     * 잡아 줌: *"말풍선 그림 닫혀 있고 말풍선 꼬리표"*).
+     *
+     * 몸통과 꼬리를 **따로** 얹으면 채우기는 멀쩡한데, 테(STROKE)가 **각 덩어리의
+     * 테두리를 다 그린다** — 몸통 아랫변이 꼬리를 가로질러 **꼬리가 따로 닫힌 삼각형**
+     * 으로 보인다. 구름이 '구슬 목걸이'로 보인 것도 같은 원인이다(동그라미마다 테).
+     *
+     * → [Path.op] 로 **하나로 합친 뒤** 그린다. 합치면 바깥 실루엣만 남는다.
+     */
     private fun bubble(w: Float, h: Float) {
         val tail = 11 * d
         val r = 14 * d
-        path.addRoundRect(RectF(0f, 0f, w, h - tail), r, r, Path.Direction.CW)
-        // 왼쪽 아래로 내려오는 꼬리
+        val body = Path().apply {
+            addRoundRect(RectF(0f, 0f, w, h - tail), r, r, Path.Direction.CW)
+        }
+        // ⚠️ 꼬리는 **몸통 안에서 시작**해야 합칠 때 틈 없이 이어진다
         val x = r + 8 * d
-        path.moveTo(x, h - tail - 1f)
-        path.lineTo(x + 16 * d, h - tail - 1f)
-        path.lineTo(x + 2 * d, h)
-        path.close()
+        val tip = Path().apply {
+            moveTo(x, h - tail - r)
+            lineTo(x + 16 * d, h - tail - r)
+            lineTo(x + 2 * d, h)
+            close()
+        }
+        body.op(tip, Path.Op.UNION)
+        path.set(body)
     }
 
     private fun torn(w: Float, h: Float) {
@@ -128,17 +144,23 @@ class MemoShape(
         path.close()
     }
 
+    /** 위·아래를 동그란 혹으로 덮어 구름처럼. **합쳐서** 그려야 구슬 목걸이가 안 된다. */
     private fun cloud(w: Float, h: Float) {
-        // 위·아래를 동그란 혹으로 덮어 구름처럼 만든다
         val r = 9 * d
-        path.addRoundRect(RectF(0f, r, w, h - r), r, r, Path.Direction.CW)
+        val out = Path().apply {
+            addRoundRect(RectF(0f, r, w, h - r), r, r, Path.Direction.CW)
+        }
         val bumps = maxOf(3, (w / (r * 2.2f)).toInt())
         val step = w / bumps
+        val bump = Path()
         for (i in 0 until bumps) {
             val cx = step * i + step / 2
-            path.addCircle(cx, r * 1.1f, r * 1.15f, Path.Direction.CW)
-            path.addCircle(cx, h - r * 1.1f, r * 1.15f, Path.Direction.CW)
+            bump.reset(); bump.addCircle(cx, r * 1.05f, r * 1.15f, Path.Direction.CW)
+            out.op(bump, Path.Op.UNION)
+            bump.reset(); bump.addCircle(cx, h - r * 1.05f, r * 1.15f, Path.Direction.CW)
+            out.op(bump, Path.Op.UNION)
         }
+        path.set(out)
     }
 
     private fun tag(w: Float, h: Float) {
@@ -152,8 +174,10 @@ class MemoShape(
         path.lineTo(n, h)
         path.lineTo(0f, h / 2)              // 왼쪽 끝이 뾰족한 꼬리표
         path.close()
-        // 끈을 꿰는 구멍
-        path.addCircle(n * 0.95f, h / 2, 3.2f * d, Path.Direction.CCW)
+        // 끈을 꿰는 구멍 — 방향(CCW)에 기대지 않고 **빼서** 뚫는다.
+        // 방향에 기대면 채우기 규칙이 바뀌는 순간 구멍이 메워진다.
+        val hole = Path().apply { addCircle(n * 0.95f, h / 2, 3.2f * d, Path.Direction.CW) }
+        path.op(hole, Path.Op.DIFFERENCE)
     }
 
     // ── Drawable 규약 ──────────────────────────────────────
@@ -169,7 +193,10 @@ class MemoShape(
         private fun rimOf(paper: Int): Int {
             val lum = 0.299 * Color.red(paper) + 0.587 * Color.green(paper) +
                     0.114 * Color.blue(paper)
-            val a = maxOf(Color.alpha(paper), 90)
+            // ⚠️ **테는 채우기보다 훨씬 진하다.** 종이를 거의 투명하게 두기로 했으므로
+            //    (뒤가 보여야 하니까) 모양을 알아보게 하는 일은 **테가 혼자 한다.**
+            //    채우기 진하기를 따라가게 두면 옅은 종이에서 모양이 통째로 사라진다.
+            val a = maxOf(Color.alpha(paper), 190)
             return if (lum > 140) Color.argb(a, 0, 0, 0) else Color.argb(a, 255, 255, 255)
         }
 

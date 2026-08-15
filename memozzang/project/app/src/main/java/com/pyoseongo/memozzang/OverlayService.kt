@@ -195,9 +195,20 @@ class OverlayService : Service() {
         var padL = 10; val padT = 8; val padR = 10; var padB = 8
 
         if (m.shape != Memo.SHAPE_NONE) {
-            // 모양을 골랐으면 종이가 보여야 한다. 바탕이 너무 옅으면 모양이 안 보이니
-            // 최소한만 채운다 — 사람이 바탕 슬라이더로 더 진하게/옅게 계속 만질 수 있다.
-            val paperAlpha = m.bgAlpha.coerceAtLeast(190)
+            /*
+             * 🚨 **종이는 거의 투명해야 한다** (2026-08-15 사용자:
+             * *"메모지도 더 투명해야 해. 이 통과 기능 쓸 거면 뒤가 보여야지, 거의 투명하게."*).
+             *
+             * 맞는 말이다. 처음엔 190(75%)으로 채웠는데 그러면 **뒤가 안 보인다** —
+             * 이 앱의 전부인 '통과'와 앞뒤가 안 맞는다. 아래 앱이 눌리기는 하는데
+             * **보이지가 않으면** 통과가 무슨 소용인가.
+             *
+             * → 채우기는 아주 옅게(46 ≈ 18%) 두고, **모양은 '테'로 읽히게** 한다
+             *   ([MemoShape.rimOf] 가 테를 진하게 잡는다). 포스트잇인지 말풍선인지는
+             *   실루엣이 말해 준다 — 속을 칠하지 않아도 알아본다.
+             * → 더 진한 종이를 원하면 **바탕 진하기 슬라이더**로 사람이 올린다.
+             */
+            val paperAlpha = m.bgAlpha.coerceAtLeast(46)
             val shape = MemoShape(m.shape, MemoShape.paperFor(m.textColor, paperAlpha),
                 resources.displayMetrics.density)
             tv.background = shape
@@ -237,7 +248,21 @@ class OverlayService : Service() {
     private fun strokePxFor(m: Memo): Float {
         if (m.outline <= 0) return 0f
         val d = resources.displayMetrics.density
-        return (m.outline / 14f) * m.textSize * d * 0.10f
+        /*
+         * 🚨 **획은 흐림보다 훨씬 얇아야 한다** (2026-08-15 사용자가 폰에서:
+         * *"글자 효과 쓰면 글자가 뭉개지듯 합쳐 보여. 가독성 떨어짐."*).
+         *
+         * 처음에 0.10 을 썼다. 기본 테두리가 **최대치 14**라 50sp 글자에서 획이
+         * 13.75px — 획은 선 한가운데를 기준으로 그려지니 **사방 7px씩 번진다.**
+         * 한글은 'ㅁ·ㅂ·ㅎ'처럼 **속이 뚫린 글자**가 많아서, 7px이면 그 구멍이 메워지고
+         * 획끼리 붙는다. 그게 '뭉개져 보인다'의 정체다.
+         *
+         * 테두리가 원래 쓰던 그림자(흐림)는 **퍼지면서 옅어진다** — 같은 14라도 순한다.
+         * 획은 끝까지 진하다. 그래서 **같은 숫자를 쓰면 안 된다.**
+         * 글자 높이의 3.5% 로 낮추고, 그 위에 5% 상한을 둔다(50sp 에서 약 4.8px).
+         */
+        val byOutline = (m.outline / 14f) * m.textSize * d * 0.035f
+        return byOutline.coerceAtMost(m.textSize * d * 0.05f)
     }
 
     /** 🌈 그라데이션의 끝 색 — 같은 색 계열에서 조금 돌리고 밝힌다. 튀지 않게. */
@@ -269,8 +294,10 @@ class OverlayService : Service() {
             Memo.FX_NEON -> {
                 mv?.strokePx = strokePxFor(m)
                 mv?.strokeColor = outlineColorFor(m.textColor)
-                // 글자색으로 번지게 한다. 25 는 안드로이드 그림자 흐림의 위 끝이다.
-                tv.setShadowLayer((m.textSize * 0.32f).coerceIn(8f, 25f), 0f, 0f, m.textColor)
+                // 글자색으로 번지게 한다. ⚠️ 너무 넓게 번지면 글자 사이가 메워져
+                //    **읽기 어려워진다** (2026-08-15 사용자 지적). 0.32 → 0.18 로 줄였다.
+                //    25 는 안드로이드 그림자 흐림의 위 끝이라 그 아래에 상한을 둔다.
+                tv.setShadowLayer((m.textSize * 0.18f).coerceIn(5f, 18f), 0f, 0f, m.textColor)
             }
             Memo.FX_GRADIENT -> {
                 // 그라데이션은 물감의 무늬(shader)만 쓴다 — 그림자 층을 안 건드리니
@@ -664,6 +691,44 @@ class OverlayService : Service() {
                     Shot("가스불 껐나?", 36, 150, 46f, "#FFEB3B"),
                     Shot("약국 들르기", 150, 262, 34f, "#69F0AE")
                 )
+            }
+            /*
+             * 🧪 **시험판 — 눈으로 확인하려고 만든 장면** (2026-08-15 사용자:
+             * *"효과 하나씩 같이 켜지는 거 없는지 등 테스트해 보고 수정"*).
+             *
+             * 말로 "고쳤습니다" 하는 것보다 **다섯 모양·세 효과를 한 장에 늘어놓고**
+             * 보는 편이 빠르다. 폰에서 하나씩 눌러 보지 않아도 어긋난 것이 바로 보인다.
+             * ⚠️ 홍보물이 아니다 — 스토어에 올릴 그림과 갈라 둔다.
+             */
+            if (shot == "shapes" || shot == "fx") {
+                val samples: List<Memo> = if (shot == "shapes") listOf(
+                    Memo("포스트잇", dp(30), dp(120), textSize = 26f)
+                        .apply { shape = Memo.SHAPE_POSTIT },
+                    Memo("말풍선", dp(30), dp(250), textSize = 26f)
+                        .apply { shape = Memo.SHAPE_BUBBLE },
+                    Memo("찢은 종이", dp(30), dp(380), textSize = 26f)
+                        .apply { shape = Memo.SHAPE_TORN },
+                    Memo("구름", dp(30), dp(510), textSize = 26f)
+                        .apply { shape = Memo.SHAPE_CLOUD },
+                    Memo("꼬리표", dp(30), dp(640), textSize = 26f)
+                        .apply { shape = Memo.SHAPE_TAG },
+                    // 스티커가 글자를 안 덮는지도 같이 본다
+                    Memo("스티커", dp(30), dp(770), textSize = 26f)
+                        .apply { shape = Memo.SHAPE_POSTIT; sticker = Memo.STICKER_HEART }
+                ) else listOf(
+                    Memo("그림자 가나다", dp(30), dp(150), textSize = 34f)
+                        .apply { fx = Memo.FX_SHADOW },
+                    Memo("네온 가나다", dp(30), dp(320), textSize = 34f)
+                        .apply { fx = Memo.FX_NEON },
+                    Memo("그라데이션 가나다", dp(30), dp(490), textSize = 34f)
+                        .apply { fx = Memo.FX_GRADIENT },
+                    Memo("효과 없음 가나다", dp(30), dp(660), textSize = 34f)
+                )
+                samples.forEach { memos.add(it); attachMemoView(it) }
+                saveMemos()
+                refreshVisibility()
+                if (editMode) toggleMode()      // 통과(초록)로 — 뒤가 보이는지도 같이 본다
+                return START_STICKY
             }
             var first: Memo? = null
             plan.forEach { s ->

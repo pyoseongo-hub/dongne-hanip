@@ -22,7 +22,7 @@
 #    메모 자리·색·크기)만 고치면 워크플로가 안 돈다. 2026-08-13 에 메모 배치를
 #    고쳐 놓고 안 찍혀서 한참 기다렸다.
 #    (앱 소스 전체를 트리거에 넣지는 않는다 — 푸시마다 10분짜리 촬영이 돌아 버린다)
-SHOOT=14
+SHOOT=15
 
 set -u
 
@@ -252,6 +252,21 @@ say "⑥ 마무리 — 스스로 검사한다"
 # 🩹 두 번 데였다. 두 조건을 **다** 본다:
 #    ① 1차: 새까만 캡처를 그대로 반출했다 → 그려진 비율을 본다
 #    ② 2차: 설정 앱만 있고 메모가 없는 장면을 **검사가 통과시켰다** → 노란 글씨도 센다.
+# 🧪 시험판 — 다섯 모양·네 효과를 한 장씩. 눈으로 확인하려고 찍는다
+#    (2026-08-15 사용자: "효과 하나씩 같이 켜지는 거 없는지 등 테스트해 보고 수정").
+#    ⚠️ 홍보물이 아니다. 스토어에 올릴 그림과 갈라 둔다.
+say "⑤-2 시험판 — 모양 다섯·효과 넷"
+home; sleep 2
+svc TEST_SHOT --es shot shapes
+sleep 6
+adb exec-out screencap -p > "$OUT/시험-모양.png"
+echo "  찍음: 시험-모양.png"
+home; sleep 2
+svc TEST_SHOT --es shot fx
+sleep 6
+adb exec-out screencap -p > "$OUT/시험-효과.png"
+echo "  찍음: 시험-효과.png"
+
 # ✍️ 음각 서명 — 첫 화면 맨 아래. **맨 마지막에 찍는다.**
 #
 # 🚨 두 번 헛찍고 알았다 (2026-08-15). 쓸어올려도 화면이 안 내려갔다 —
@@ -295,7 +310,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.png"))):
     # 메모가 나올 자리인 그림만 노란 글씨를 따진다.
     # 설정 창(panel)·음각 서명(첫 화면)에는 애초에 메모가 없다 —
     # 여기서 안 갈라 두면 멀쩡한 그림이 빨간불로 잡힌다.
-    elif yellow < 60 and not any(k in name for k in ("panel", "서명")):
+    elif yellow < 60 and not any(k in name for k in ("panel", "서명", "시험")):
         bad.append(f"{name}(메모가 없다)")
 if bad:
     print("  ❌ 스토어에 못 쓸 그림:", ", ".join(bad))
