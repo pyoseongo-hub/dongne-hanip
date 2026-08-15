@@ -220,19 +220,31 @@ class OverlayService : Service() {
              *   실루엣이 말해 준다 — 속을 칠하지 않아도 알아본다.
              * → 더 진한 종이를 원하면 **바탕 진하기 슬라이더**로 사람이 올린다.
              *
-             * 📉 **바닥값 46 → 5** (2026-08-15 사용자: *"기본 배경 진하기를 5로 낮추고"*).
-             *    46(18%)도 아직 진했다. 5 는 슬라이더 0~200 에서 2% — 사실상 안 칠하는 것과
-             *    같고, 모양은 **테가 혼자** 보여 준다. 그래도 0 이 아니라 5 인 것에는 뜻이 있다:
-             *    아주 옅은 한 겹이 있어야 밝은 배경 위에서 종이의 '안'이 눈에 잡힌다.
+             * 🎚️ **바닥값을 없앴다 — 0 이면 테두리만** (2026-08-15 사용자:
+             *    *"투명도 조절하게 해서 0은 테두리만 나오게"*).
+             *    전에는 5 를 바닥으로 깔아 **아무리 내려도 속이 조금 남았다.**
+             *    이제 슬라이더가 진짜로 끝까지 내려가고, 0 에서는 **테두리만** 뜬다 —
+             *    아래 화면이 100% 다 보인다. '통과'를 끝까지 밀어붙인 자리다.
              */
-            val paperAlpha = m.bgAlpha.coerceAtLeast(PAPER_ALPHA_FLOOR)
-            val shape = MemoShape(m.shape, MemoShape.paperFor(m.textColor, paperAlpha),
-                resources.displayMetrics.density)
-            tv.background = shape
-            padL += shape.extraLeftDp()
-            padR += shape.extraRightDp()
-            padB += shape.extraBottomDp()
-            padT += shape.extraTopDp()
+            val fillPct = m.bgAlpha * 100 / ALPHA_MAX          // 0~200 → 0~100%
+            if (Paper.nameOf(m.shape) != null) {
+                // 🖼️ 그림 메모지 — 9조각으로 늘여 그린다 ([PaperShape])
+                tv.background = PaperShape(resources, m.shape, fillPct)
+                padL += Paper.padLeftDp(m.shape)
+                padR += Paper.padRightDp(m.shape)
+                padB += Paper.padBottomDp(m.shape)
+                padT += Paper.padTopDp(m.shape)
+            } else {
+                // ✏️ 우리가 그리는 것 — 하트·티켓·두 겹 테·모서리만·밑줄
+                val shape = MemoShape(m.shape,
+                    MemoShape.paperFor(m.textColor, m.bgAlpha),
+                    resources.displayMetrics.density)
+                tv.background = shape
+                padL += shape.extraLeftDp()
+                padR += shape.extraRightDp()
+                padB += shape.extraBottomDp()
+                padT += shape.extraTopDp()
+            }
         } else {
             tv.background = memoBg(m.bgAlpha)
         }
@@ -473,15 +485,17 @@ class OverlayService : Service() {
     private val PASS_ALPHA = 0.78f
 
     /**
-     * 🗒️ 모양을 고른 메모의 **종이 진하기 바닥값** (슬라이더 0~200 중).
+     * 🎚️ 바탕·종이 진하기 슬라이더의 최대값.
      *
-     * 사용자가 두 번에 걸쳐 낮추라고 했다 —
+     * 사용자가 세 번에 걸쳐 이 값을 밀어 내렸다 —
      * *"메모지도 더 투명해야 해, 거의 투명하게"*(190→46) →
-     * *"기본 배경 진하기를 5로 낮추고"*(46→5, 2026-08-15).
-     * **통과 기능을 쓰려면 뒤가 보여야 한다**는 것이 이 앱의 전부라 옳은 방향이다.
-     * 모양은 [MemoShape] 의 진한 테가 혼자 보여 준다.
+     * *"기본 배경 진하기를 5로"*(46→5) →
+     * *"투명도 조절하게 해서 **0은 테두리만** 나오게"*(바닥값 아예 없앰, 2026-08-15).
+     *
+     * 방향이 한결같다: **통과 기능을 쓰려면 뒤가 보여야 한다.**
+     * 이제 0 이면 종이가 아예 없고 [PaperShape] 의 테두리만 뜬다.
      */
-    private val PAPER_ALPHA_FLOOR = 5
+    private val ALPHA_MAX = 200
 
     /**
      * **편집 모드 전용** 전체 화면 레이어.
@@ -2495,17 +2509,24 @@ class OverlayService : Service() {
         }
 
         // ---- 배경 진하기 ----
+        // 🎚️ 0 에서 무슨 일이 나는지 이름에 적어 준다 — 안 적으면 끝까지 내려 볼
+        //    생각을 못 한다 (사용자 지시: "0은 테두리만 나오게").
+        fun alphaText(v: Int): String {
+            val base = "${Lang.s(this@OverlayService, "bg_alpha")}: $v"
+            return if (v == 0 && m.shape != Memo.SHAPE_NONE)
+                "$base  (${Lang.s(this@OverlayService, "bg_alpha_line")})" else base
+        }
         val alphaLabel = TextView(this).apply {
-            text = "${Lang.s(this@OverlayService, "bg_alpha")}: ${m.bgAlpha}"
+            text = alphaText(m.bgAlpha)
             textSize = 16f
             setPadding(0, dp(14), 0, 0)
         }
         val alphaBar = SeekBar(this).apply {
             keepDragInScroll()
-            max = 200; progress = m.bgAlpha
+            max = ALPHA_MAX; progress = m.bgAlpha
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                    alphaLabel.text = "${Lang.s(this@OverlayService, "bg_alpha")}: $v"
+                    alphaLabel.text = alphaText(v)
                     m.bgAlpha = v
                     // 🗒️ 모양을 고른 메모는 바탕이 memoBg 가 아니라 종이(MemoShape)다 —
                     //    여기서 memoBg 로 덮으면 고른 모양이 사라진다. applyLook 을 탄다.

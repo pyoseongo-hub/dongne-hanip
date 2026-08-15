@@ -346,7 +346,7 @@ check("줄바뀜", 0, (SRC.match(/clampMemoY\(/g) || []).length >= 4,
 //    예전에는 "두 곳이 같은 값을 쓰는가"로 지켰다. 2026-08-15 에 스티커·말풍선 꼬리가
 //    생기면서 **여백이 메모마다 달라지게** 됐다 — 그 방식으로는 더 못 지킨다.
 //    이제 여백은 applyPaper 한 곳에서만 정하고, 두 모드가 같은 함수를 탄다.
-check("줄바뀜", 0, /fun applyPaper\([\s\S]{0,2000}?tv\.setPadding\(/.test(SRC),
+check("줄바뀜", 0, /fun applyPaper\([\s\S]{0,4500}?tv\.setPadding\(/.test(SRC),
     "메모 여백을 applyPaper 가 안 정한다 - 두 모드의 여백이 갈라질 수 있다");
 check("줄바뀜", 0,
     (SRC.match(/MemoTextView\(this\)[\s\S]{0,200}?setPadding/g) || []).length === 0,

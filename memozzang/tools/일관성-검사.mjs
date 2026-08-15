@@ -102,7 +102,7 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     //    예전에는 "두 곳이 같은 값을 쓰는가"로 지켰는데, 스티커·말풍선 꼬리처럼
     //    **여백이 메모마다 달라지는** 것이 생기면 그 방식으로는 못 지킨다.
     //    그래서 2026-08-15 부터 **applyPaper 한 곳에서만** 정한다.
-    check("짝규칙", /fun applyPaper\([\s\S]{0,2000}?tv\.setPadding\(/.test(OS),
+    check("짝규칙", /fun applyPaper\([\s\S]{0,4500}?tv\.setPadding\(/.test(OS),
         "메모 여백을 applyPaper 가 안 정한다 - 편집·통과 여백이 다시 갈라질 수 있다");
     check("짝규칙",
         [...OS.matchAll(/MemoTextView\(this\)[\s\S]{0,200}?setPadding/g)].length === 0,
@@ -242,6 +242,36 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     const PL = src["Plus.kt"];
     check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL),
         "묶음의 글꼴 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
+    // 🖼️ **그림 메모지도 파일과 짝이다** (2026-08-15). 스티커와 같은 부류의 사고다 —
+    //    갈래만 늘리고 그림을 안 넣으면 빌드는 통과하고 화면에서만 사라진다.
+    //    메모지는 **속·테두리 두 장**이라 짝이 두 배로 어긋나기 쉽다.
+    {
+        const PS = src["PaperShape.kt"];
+        const names = [...PS.matchAll(/Memo\.(SHAPE_\w+) -> "(\w+)"/g)];
+        check("짝규칙", names.length >= 10,
+            `그림 메모지가 ${names.length}개로 읽힌다 - 검사가 헛돌 수 있다`);
+        const dir = "../project/app/src/main/res/drawable-nodpi";
+        for (const [, kind, name] of names) {
+            for (const suffix of ["", "_line"]) {
+                const f = new URL(`${dir}/pp_${name}${suffix}.webp`, import.meta.url);
+                check("짝규칙", existsSync(f),
+                    `메모지 ${kind} 의 pp_${name}${suffix}.webp 가 없다 - 그림이 안 뜬다`);
+            }
+            // 속·테두리 두 장이 모두 코드에 물려 있어야 한다
+            check("짝규칙",
+                new RegExp(`Memo\\.${kind} -> R\\.drawable\\.pp_${name}\\b`).test(PS) &&
+                new RegExp(`Memo\\.${kind} -> R\\.drawable\\.pp_${name}_line`).test(PS),
+                `메모지 ${kind} 가 속·테두리 두 장을 다 안 가리킨다 - 반쪽만 그려진다`);
+            // 늘일 띠 표에도 있어야 한다 (없으면 기본값으로 늘어나 모양이 뭉개진다)
+            check("짝규칙", new RegExp(`"${name}" to floatArrayOf`).test(src["PaperArt.kt"]),
+                `메모지 ${name} 가 PaperArt 의 늘일 띠 표에 없다 - 귀퉁이가 찌그러진다`);
+        }
+        // 한 모양은 한 곳에서만 그린다 — 그림이 맡은 것을 MemoShape 가 또 그리면 안 된다
+        const drawn = new Set(names.map(n => n[1]));
+        check("짝규칙", drawn.size === names.length,
+            "그림 메모지 이름이 겹친다 - 같은 그림이 두 갈래에 물린다");
+    }
+
     // 🖼️ **스티커는 그림 파일과 짝이다** (2026-08-15, Path 에서 그림으로 갈아 끼우며).
     //    갈래를 늘리고 그림을 안 넣으면 **빌드는 통과하고 화면에서만 조용히 사라진다.**
     //    (오타 난 글꼴 이름이 조용히 안 오던 것과 똑같은 부류다.)

@@ -229,7 +229,9 @@ data class Memo(
          * 이 앱에서는 그쪽이 오히려 정답에 가깝다. 만드는 값도 거의 안 든다.
          */
         const val SHAPE_PILL = 6     // 알약 — 모서리가 완전히 둥근 것
-        const val SHAPE_FRAME = 7    // 테만 (속을 안 칠한다)
+        const val SHAPE_FRAME = 7    // 금테 라벨 (그림). 예전엔 '테만'이었다
+        /** [SHAPE_FRAME] 의 또렷한 이름. 지금은 금테 라벨 그림이다. */
+        const val SHAPE_GOLD_FRAME = SHAPE_FRAME
         const val SHAPE_DASH = 8     // 점선 테만
         const val SHAPE_WAVE = 9     // 물결치는 가장자리
         const val SHAPE_UNDER = 10   // 밑줄 하나만
@@ -244,7 +246,8 @@ data class Memo(
         const val SHAPE_BANNER = 13   // 🎀 리본 배너 — 양끝이 제비꼬리
         const val SHAPE_DOUBLE = 14   // ▤ 두 겹 테 (선만)
         const val SHAPE_CORNER = 15   // ⌜⌝ 모서리만 (선만)
-        const val SHAPE_THOUGHT = 16  // 💭 생각풍선 — 방울이 따라간다
+        const val SHAPE_THOUGHT = 16  // 💭 분홍 말풍선 (그림)
+        const val SHAPE_MEMO = 17     // 📝 크림 접힌 메모 (그림)
 
         /** 속을 안 칠하고 **선만 두르는** 모양인가. 뒤가 그대로 다 보인다. */
         fun shapeIsOutlineOnly(shape: Int): Boolean =
@@ -292,17 +295,27 @@ data class Memo(
         val FXS = listOf(
             FX_NEON to "fx_neon", FX_GRADIENT to "fx_gradient", FX_RAINBOW to "fx_rainbow"
         )
+        /**
+         * 🗒️ 고를 수 있는 메모지.
+         *
+         * 앞의 12개는 **그림**이고([Paper]), 뒤의 5개는 여전히 **Path** 로 그린다
+         * ([MemoShape]) — 받은 그림에 없는 것들이다(하트·티켓·두 겹 테·모서리만·밑줄).
+         * ⚠️ 한 모양은 **한 곳에서만** 그린다. 어느 쪽인지는 [Paper.nameOf] 가 정한다.
+         *
+         * 🔢 **숫자는 그대로 두고 그리는 쪽만 바꿨다.** 예전에 포스트잇(1)을 골라 둔
+         *    메모는 그대로 1이고, 이제 그 자리에 **그림 종이**가 깔린다 —
+         *    저장된 값을 건드리지 않고도 화면이 좋아진다.
+         */
         val SHAPES = listOf(
-            // 💗 하트가 맨 앞이다 — 사용자가 콕 집어 말했고, 열어서 가장 먼저 보일 것이다
-            SHAPE_HEART to "shape_heart",
-            SHAPE_POSTIT to "shape_postit", SHAPE_BUBBLE to "shape_bubble",
-            SHAPE_THOUGHT to "shape_thought", SHAPE_TORN to "shape_torn",
-            SHAPE_CLOUD to "shape_cloud", SHAPE_TAG to "shape_tag",
-            SHAPE_TICKET to "shape_ticket", SHAPE_BANNER to "shape_banner",
-            SHAPE_PILL to "shape_pill", SHAPE_WAVE to "shape_wave",
-            // 선만 두르는 것들은 뒤로 모은다 — 성격이 한 갈래다
-            SHAPE_FRAME to "shape_frame", SHAPE_DOUBLE to "shape_double",
-            SHAPE_DASH to "shape_dash", SHAPE_CORNER to "shape_corner",
+            SHAPE_MEMO to "shape_memo", SHAPE_POSTIT to "shape_postit",
+            SHAPE_BUBBLE to "shape_bubble", SHAPE_THOUGHT to "shape_thought",
+            SHAPE_CLOUD to "shape_cloud", SHAPE_TORN to "shape_torn",
+            SHAPE_TAG to "shape_tag", SHAPE_PILL to "shape_pill",
+            SHAPE_WAVE to "shape_wave", SHAPE_GOLD_FRAME to "shape_frame",
+            SHAPE_DASH to "shape_dash", SHAPE_BANNER to "shape_banner",
+            // 💗 하트는 사용자가 콕 집어 말한 것 — 그림에 없어서 우리가 그린다
+            SHAPE_HEART to "shape_heart", SHAPE_TICKET to "shape_ticket",
+            SHAPE_DOUBLE to "shape_double", SHAPE_CORNER to "shape_corner",
             SHAPE_UNDER to "shape_under"
         )
         val STICKERS = listOf(

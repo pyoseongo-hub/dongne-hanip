@@ -200,6 +200,12 @@ object Lang {
             TH to "ความเข้มพื้นหลัง (0 = โปร่งใส)", ID to "Kepekatan latar (0 = transparan)",
             HI to "पृष्ठभूमि गहराई (0 = पारदर्शी)", AR to "شفافية الخلفية (0 = شفاف)"
         ),
+        "bg_alpha_line" to mapOf(
+            KO to "테두리만", EN to "outline only", JA to "枠だけ", ZH to "仅边框",
+            ES to "solo contorno", FR to "contour seul", DE to "nur Rahmen", RU to "только контур",
+            PT to "só contorno", VI to "chỉ viền", TH to "เฉพาะขอบ", ID to "hanya garis",
+            HI to "सिर्फ़ किनारा", AR to "الحدود فقط"
+        ),
         "save" to mapOf(
             KO to "저장", EN to "Save", JA to "保存", ZH to "保存", ES to "Guardar",
             FR to "Enregistrer", DE to "Speichern", RU to "Сохранить", PT to "Salvar",
@@ -1003,10 +1009,16 @@ object Lang {
             AR to "يُختار لون الورقة تلقائيًا ليبقى النص واضحًا"
         ),
         "shape_postit" to mapOf(
-            KO to "포스트잇", EN to "Sticky note", JA to "付せん", ZH to "便利贴",
-            ES to "Nota adhesiva", FR to "Post-it", DE to "Haftnotiz", RU to "Стикер",
-            PT to "Nota adesiva", VI to "Giấy dán", TH to "โน้ตกาว", ID to "Sticky note",
-            HI to "स्टिकी नोट", AR to "ورقة لاصقة"
+            KO to "귀 접힌 종이", EN to "Folded note", JA to "角折れメモ", ZH to "折角便签",
+            ES to "Nota doblada", FR to "Note pliée", DE to "Geknickter Zettel", RU to "Загнутый листок",
+            PT to "Nota dobrada", VI to "Giấy gấp góc", TH to "กระดาษพับมุม", ID to "Kertas terlipat",
+            HI to "मुड़ा काग़ज़", AR to "ورقة مطوية"
+        ),
+        "shape_memo" to mapOf(
+            KO to "크림 메모", EN to "Cream note", JA to "クリームメモ", ZH to "米色便签",
+            ES to "Nota crema", FR to "Note crème", DE to "Cremezettel", RU to "Кремовый листок",
+            PT to "Nota creme", VI to "Giấy kem", TH to "โน้ตครีม", ID to "Memo krem",
+            HI to "क्रीम नोट", AR to "مذكرة كريمية"
         ),
         "shape_bubble" to mapOf(
             KO to "말풍선", EN to "Bubble", JA to "吹き出し", ZH to "气泡",
@@ -1021,10 +1033,10 @@ object Lang {
             TH to "กระดาษฉีก", ID to "Kertas sobek", HI to "फटा काग़ज़", AR to "ورق ممزّق"
         ),
         "shape_cloud" to mapOf(
-            KO to "구름", EN to "Cloud", JA to "雲", ZH to "云朵",
-            ES to "Nube", FR to "Nuage", DE to "Wolke", RU to "Облако",
-            PT to "Nuvem", VI to "Đám mây", TH to "ก้อนเมฆ", ID to "Awan",
-            HI to "बादल", AR to "سحابة"
+            KO to "생각풍선", EN to "Thought bubble", JA to "思考の吹き出し", ZH to "思考气泡",
+            ES to "Globo de pensamiento", FR to "Bulle de pensée", DE to "Gedankenblase", RU to "Облако мыслей",
+            PT to "Balão de pensamento", VI to "Bong bóng suy nghĩ", TH to "บับเบิลความคิด", ID to "Balon pikiran",
+            HI to "विचार बबल", AR to "فقاعة تفكير"
         ),
         "shape_tag" to mapOf(
             KO to "꼬리표", EN to "Tag", JA to "タグ", ZH to "标签",
@@ -1041,22 +1053,22 @@ object Lang {
             HI to "कैप्सूल", AR to "كبسولة"
         ),
         "shape_frame" to mapOf(
-            KO to "테만", EN to "Outline only", JA to "枠だけ", ZH to "仅描边",
-            ES to "Solo contorno", FR to "Contour seul", DE to "Nur Rahmen", RU to "Только рамка",
-            PT to "Só contorno", VI to "Chỉ viền", TH to "เฉพาะขอบ", ID to "Hanya garis",
-            HI to "सिर्फ़ किनारा", AR to "الإطار فقط"
+            KO to "금테 라벨", EN to "Gold label", JA to "金縁ラベル", ZH to "金边标签",
+            ES to "Etiqueta dorada", FR to "Étiquette dorée", DE to "Goldetikett", RU to "Золотая этикетка",
+            PT to "Etiqueta dourada", VI to "Nhãn viền vàng", TH to "ป้ายขอบทอง", ID to "Label emas",
+            HI to "सुनहरा लेबल", AR to "بطاقة ذهبية"
         ),
         "shape_dash" to mapOf(
-            KO to "점선 테", EN to "Dashed", JA to "点線枠", ZH to "虚线框",
-            ES to "Discontinuo", FR to "Pointillés", DE to "Gestrichelt", RU to "Пунктир",
-            PT to "Tracejado", VI to "Nét đứt", TH to "เส้นประ", ID to "Garis putus",
-            HI to "बिंदुदार", AR to "متقطّع"
+            KO to "점선 카드", EN to "Dashed card", JA to "点線カード", ZH to "虚线卡片",
+            ES to "Tarjeta punteada", FR to "Carte pointillée", DE to "Gestrichelte Karte", RU to "Пунктирная карточка",
+            PT to "Cartão tracejado", VI to "Thẻ nét đứt", TH to "การ์ดเส้นประ", ID to "Kartu garis putus",
+            HI to "बिंदुदार कार्ड", AR to "بطاقة متقطّعة"
         ),
         "shape_wave" to mapOf(
-            KO to "물결", EN to "Wavy", JA to "波形", ZH to "波浪边",
-            ES to "Ondulado", FR to "Ondulé", DE to "Wellig", RU to "Волнистый",
-            PT to "Ondulado", VI to "Gợn sóng", TH to "หยัก", ID to "Bergelombang",
-            HI to "लहरदार", AR to "متموّج"
+            KO to "물결 액자", EN to "Wavy frame", JA to "波形フレーム", ZH to "波浪边框",
+            ES to "Marco ondulado", FR to "Cadre ondulé", DE to "Wellenrahmen", RU to "Волнистая рамка",
+            PT to "Moldura ondulada", VI to "Khung gợn sóng", TH to "กรอบหยัก", ID to "Bingkai bergelombang",
+            HI to "लहरदार फ़्रेम", AR to "إطار متموّج"
         ),
         "shape_under" to mapOf(
             KO to "밑줄", EN to "Underline", JA to "下線", ZH to "下划线",
@@ -1097,10 +1109,10 @@ object Lang {
             HI to "सिर्फ़ कोने", AR to "الزوايا فقط"
         ),
         "shape_thought" to mapOf(
-            KO to "생각풍선", EN to "Thought bubble", JA to "思考の吹き出し", ZH to "思考气泡",
-            ES to "Globo de pensamiento", FR to "Bulle de pensée", DE to "Gedankenblase", RU to "Облако мыслей",
-            PT to "Balão de pensamento", VI to "Bong bóng suy nghĩ", TH to "บับเบิลความคิด", ID to "Balon pikiran",
-            HI to "विचार बबल", AR to "فقاعة تفكير"
+            KO to "분홍 말풍선", EN to "Pink bubble", JA to "ピンクの吹き出し", ZH to "粉色对话框",
+            ES to "Bocadillo rosa", FR to "Bulle rose", DE to "Rosa Sprechblase", RU to "Розовое облачко",
+            PT to "Balão rosa", VI to "Bong bóng hồng", TH to "บับเบิลชมพู", ID to "Balon merah muda",
+            HI to "गुलाबी बबल", AR to "فقاعة وردية"
         ),
         // ⭐ 스티커 (2026-08-15) — 전부 우리가 직접 그렸다 (저작권)
         "sticker" to mapOf(

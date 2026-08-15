@@ -95,6 +95,14 @@ class MemoShape(
     }
 
     override fun draw(canvas: Canvas) {
+        /*
+         * 🖼️ **그림이 맡은 모양은 여기서 안 그린다** (2026-08-15).
+         *    포스트잇·말풍선·구름·꼬리표·알약·물결·점선·배너 …는 [PaperShape] 가
+         *    그림으로 그린다. 여기 남은 것은 **받은 그림에 없는 다섯** 뿐이다 —
+         *    하트·티켓·두 겹 테·모서리만·밑줄.
+         *    ⚠️ 둘 다 그리면 겹쳐서 지저분해지고, 어느 쪽이 보이는지도 알 수 없게 된다.
+         */
+        if (Paper.nameOf(kind) != null) return
         val b = bounds
         val w = b.width().toFloat()
         val h = b.height().toFloat()
