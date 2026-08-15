@@ -119,11 +119,12 @@ data class Memo(
      *
      * [SHAPE_NONE] 네모(지금까지) · [SHAPE_POSTIT] 포스트잇 · [SHAPE_BUBBLE] 말풍선 ·
      * [SHAPE_TORN] 찢은 종이 · [SHAPE_CLOUD] 뭉게구름 · [SHAPE_TAG] 꼬리표 ·
-     * [SHAPE_PILL] 알약 · [SHAPE_FRAME] 테만 · [SHAPE_DASH] 점선 테 ·
-     * [SHAPE_WAVE] 물결 · [SHAPE_UNDER] 밑줄
+     * [SHAPE_PILL] 알약 · [SHAPE_FRAME] 금테 · [SHAPE_DASH] 점선 테 ·
+     * [SHAPE_WAVE] 물결 · [SHAPE_UNDER] 밑줄 · [SHAPE_HEART] 하트 …
      *
-     * 종이 색은 **사람이 안 고른다** — 글자 색을 보고 자동으로 정한다
-     * ([MemoShape.paperFor]). 노란 종이에 노란 글씨를 만들 수 있으면 안 된다.
+     * 종이 색은 **사람이 안 고른다** — 모양마다 정해져 있다([Paper.colorOf]).
+     * 하트는 분홍, 구름은 하늘빛이라야 그 모양으로 읽히기 때문이다.
+     * 글자와 부딪히는 것은 **진하기 슬라이더**가 막는다 — 끝까지 내리면 테두리만 남는다.
      */
     var shape: Int = SHAPE_NONE,
 
@@ -229,9 +230,7 @@ data class Memo(
          * 이 앱에서는 그쪽이 오히려 정답에 가깝다. 만드는 값도 거의 안 든다.
          */
         const val SHAPE_PILL = 6     // 알약 — 모서리가 완전히 둥근 것
-        const val SHAPE_FRAME = 7    // 금테 라벨 (그림). 예전엔 '테만'이었다
-        /** [SHAPE_FRAME] 의 또렷한 이름. 지금은 금테 라벨 그림이다. */
-        const val SHAPE_GOLD_FRAME = SHAPE_FRAME
+        const val SHAPE_FRAME = 7    // 금테 라벨 — 겹테를 두른 크림 종이
         const val SHAPE_DASH = 8     // 점선 테만
         const val SHAPE_WAVE = 9     // 물결치는 가장자리
         const val SHAPE_UNDER = 10   // 밑줄 하나만
@@ -246,13 +245,20 @@ data class Memo(
         const val SHAPE_BANNER = 13   // 🎀 리본 배너 — 양끝이 제비꼬리
         const val SHAPE_DOUBLE = 14   // ▤ 두 겹 테 (선만)
         const val SHAPE_CORNER = 15   // ⌜⌝ 모서리만 (선만)
-        const val SHAPE_THOUGHT = 16  // 💭 분홍 말풍선 (그림)
-        const val SHAPE_MEMO = 17     // 📝 크림 접힌 메모 (그림)
+        const val SHAPE_THOUGHT = 16  // 💭 분홍 생각풍선
+        const val SHAPE_MEMO = 17     // 📝 크림 접힌 메모
 
-        /** 속을 안 칠하고 **선만 두르는** 모양인가. 뒤가 그대로 다 보인다. */
+        /**
+         * 속이 아예 없는 **선 장식**인가. 뒤가 그대로 다 보인다.
+         *
+         * 🔧 2026-08-16 에 셋으로 줄었다. 전에는 금테·점선도 여기 있었는데,
+         * 그러면 **진하기 슬라이더가 그 둘에서만 먹통**이었다 — 종이 색을 정해 놓고
+         * 칠하지는 않았으니 앞뒤가 안 맞는다. 이제 그 둘도 속을 칠하고,
+         * *"0은 테두리만"* 은 슬라이더가 알아서 한다.
+         * 여기 남은 셋은 **칠할 속이라는 게 없는** 것들이다 (겹테·모서리·밑줄).
+         */
         fun shapeIsOutlineOnly(shape: Int): Boolean =
-            shape == SHAPE_FRAME || shape == SHAPE_DASH || shape == SHAPE_UNDER ||
-                    shape == SHAPE_DOUBLE || shape == SHAPE_CORNER
+            shape == SHAPE_UNDER || shape == SHAPE_DOUBLE || shape == SHAPE_CORNER
 
         /**
          * ⭐ 스티커. 저장되는 숫자라 **순서를 바꾸지 말 것**.
@@ -298,22 +304,23 @@ data class Memo(
         /**
          * 🗒️ 고를 수 있는 메모지.
          *
-         * 앞의 12개는 **그림**이고([Paper]), 뒤의 5개는 여전히 **Path** 로 그린다
-         * ([MemoShape]) — 받은 그림에 없는 것들이다(하트·티켓·두 겹 테·모서리만·밑줄).
-         * ⚠️ 한 모양은 **한 곳에서만** 그린다. 어느 쪽인지는 [Paper.nameOf] 가 정한다.
+         * ✏️ **17개 전부 [MemoShape] 가 선으로 그린다.** 2026-08-15 에 그림(webp)을
+         *    통째로 걷어냈다 — 사용자: *"테두리를 깔끔히 따든 새로 그리든 해야지,
+         *    내가 준 걸 너무 그대로 쓰려고 하면 어떻게"*, *"세 가지가 아니라 전부 다"*.
+         *    받은 그림을 따내면 가장자리에 톱니가 남고, 글자 칸에 맞춰 늘리면 찌그러진다.
+         *    선으로 그리면 **어떤 크기에서도 깨끗하고**, 색과 굵기를 우리가 정할 수 있다.
          *
          * 🔢 **숫자는 그대로 두고 그리는 쪽만 바꿨다.** 예전에 포스트잇(1)을 골라 둔
-         *    메모는 그대로 1이고, 이제 그 자리에 **그림 종이**가 깔린다 —
-         *    저장된 값을 건드리지 않고도 화면이 좋아진다.
+         *    메모는 그대로 1이다 — 저장된 값은 한 자도 안 건드렸다.
          */
         val SHAPES = listOf(
             SHAPE_MEMO to "shape_memo", SHAPE_POSTIT to "shape_postit",
             SHAPE_BUBBLE to "shape_bubble", SHAPE_THOUGHT to "shape_thought",
             SHAPE_CLOUD to "shape_cloud", SHAPE_TORN to "shape_torn",
             SHAPE_TAG to "shape_tag", SHAPE_PILL to "shape_pill",
-            SHAPE_WAVE to "shape_wave", SHAPE_GOLD_FRAME to "shape_frame",
+            SHAPE_WAVE to "shape_wave", SHAPE_FRAME to "shape_frame",
             SHAPE_DASH to "shape_dash", SHAPE_BANNER to "shape_banner",
-            // 💗 하트는 사용자가 콕 집어 말한 것 — 그림에 없어서 우리가 그린다
+            // 💗 하트는 사용자가 콕 집어 말한 것
             SHAPE_HEART to "shape_heart", SHAPE_TICKET to "shape_ticket",
             SHAPE_DOUBLE to "shape_double", SHAPE_CORNER to "shape_corner",
             SHAPE_UNDER to "shape_under"

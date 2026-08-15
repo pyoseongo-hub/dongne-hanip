@@ -242,34 +242,23 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     const PL = src["Plus.kt"];
     check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL),
         "묶음의 글꼴 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
-    // 🖼️ **그림 메모지도 파일과 짝이다** (2026-08-15). 스티커와 같은 부류의 사고다 —
-    //    갈래만 늘리고 그림을 안 넣으면 빌드는 통과하고 화면에서만 사라진다.
-    //    메모지는 **속·테두리 두 장**이라 짝이 두 배로 어긋나기 쉽다.
+    // 🖊️ **메모지는 전부 우리가 그린다** (2026-08-16). 그림 파일로 따 쓰던 것을
+    //    되물렸다 — 래스터 가장자리는 다듬어도 자국이 남고, 늘이면 같이 늘어난다.
+    //    (사용자: "테두리를 깔끔히 따든 새로 그리든 해야지" / "전부 다")
+    //    ⚠️ 다시 그림으로 가고 싶어지면 **이 줄을 먼저 읽을 것.** 되돌린 이유가 있다.
     {
         const PS = src["PaperShape.kt"];
-        const names = [...PS.matchAll(/Memo\.(SHAPE_\w+) -> "(\w+)"/g)];
-        check("짝규칙", names.length >= 10,
-            `그림 메모지가 ${names.length}개로 읽힌다 - 검사가 헛돌 수 있다`);
-        const dir = "../project/app/src/main/res/drawable-nodpi";
-        for (const [, kind, name] of names) {
-            for (const suffix of ["", "_line"]) {
-                const f = new URL(`${dir}/pp_${name}${suffix}.webp`, import.meta.url);
-                check("짝규칙", existsSync(f),
-                    `메모지 ${kind} 의 pp_${name}${suffix}.webp 가 없다 - 그림이 안 뜬다`);
-            }
-            // 속·테두리 두 장이 모두 코드에 물려 있어야 한다
-            check("짝규칙",
-                new RegExp(`Memo\\.${kind} -> R\\.drawable\\.pp_${name}\\b`).test(PS) &&
-                new RegExp(`Memo\\.${kind} -> R\\.drawable\\.pp_${name}_line`).test(PS),
-                `메모지 ${kind} 가 속·테두리 두 장을 다 안 가리킨다 - 반쪽만 그려진다`);
-            // 늘일 띠 표에도 있어야 한다 (없으면 기본값으로 늘어나 모양이 뭉개진다)
-            check("짝규칙", new RegExp(`"${name}" to floatArrayOf`).test(src["PaperArt.kt"]),
-                `메모지 ${name} 가 PaperArt 의 늘일 띠 표에 없다 - 귀퉁이가 찌그러진다`);
+        check("짝규칙", /fun nameOf\(kind: Int\): String\? = null/.test(PS),
+            "메모지가 다시 그림 파일을 쓴다 - 래스터 자국 때문에 되물린 것이다");
+        // 모양마다 색이 있어야 한다 — 없으면 화면에서 종이가 통째로 안 보인다
+        const kinds = [...src["MemoStore.kt"].matchAll(/(SHAPE_\w+) to "shape_/g)].map(m => m[1]);
+        const colored = new Set([...PS.matchAll(/Memo\.(SHAPE_\w+) ->/g)].map(m => m[1]));
+        for (const k of kinds) {
+            if (["SHAPE_HEART", "SHAPE_TICKET", "SHAPE_DOUBLE", "SHAPE_CORNER",
+                 "SHAPE_UNDER"].includes(k)) continue;   // 선만 두르는 것들은 색이 없어도 된다
+            check("짝규칙", colored.has(k),
+                `메모지 ${k} 에 종이 색이 없다 - 화면에서 속이 통째로 안 보인다`);
         }
-        // 한 모양은 한 곳에서만 그린다 — 그림이 맡은 것을 MemoShape 가 또 그리면 안 된다
-        const drawn = new Set(names.map(n => n[1]));
-        check("짝규칙", drawn.size === names.length,
-            "그림 메모지 이름이 겹친다 - 같은 그림이 두 갈래에 물린다");
     }
 
     // 🖼️ **스티커는 그림 파일과 짝이다** (2026-08-15, Path 에서 그림으로 갈아 끼우며).

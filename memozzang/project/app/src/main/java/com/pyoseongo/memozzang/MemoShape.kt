@@ -4,79 +4,156 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.DashPathEffect
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
+import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
 
 /**
- * 🗒️ **메모지 모양** (2026-08-15).
+ * 🗒️ **메모지 모양** — 17가지를 전부 여기서 **선으로 그린다.**
  *
- * 지금까지 메모는 **네모난 반투명 판** 하나뿐이었다. 모양이 바뀌면 화면이 통째로
- * 달라 보인다 — 꾸미기 갈래 중에서 체감이 가장 크다.
+ * # 2026-08-16: *"촌스러"* 를 듣고 통째로 다시 그렸다
  *
- * 사용자 지시(2026-08-15): *"메모이고 눈에 띄는 건 당연한 건데,
- * **꾸미고 싶은 욕구를 충족시킬 만한 꾸미기**를 만들어 줘."*
- * → 그래서 이 갈래는 '잘 보이게' 가 아니라 **'예쁘게'** 를 목표로 만든다.
+ * 사용자가 폰 화면 여섯 장을 보내며 짚었다 —
+ * *"하트가 너무 텍스트 맞추려니 찌그러지네. 너무 칸에 맞추지 말고."*
+ * *"테두리를 깔끔히 따든 새로 그리든 해야지. 내가 준 거 너무 그대로 쓰려고 하면 어떻게."*
+ * 그리고 세 개만 고쳐 왔더니 — ***"세 가지가 아니라 전부 다."***
  *
- * ## 종이 색을 사람이 안 고르는 이유
- * 종이 색까지 고르게 하면 **글자가 안 보이는 조합**(노란 종이 + 노란 글씨)을
- * 손쉽게 만들 수 있다. 그래서 종이 색은 **글자 색을 보고 자동으로 정한다** —
- * 밝은 글자엔 어두운 종이, 어두운 글자엔 밝은 종이. 여기에 글자 색을 아주 조금(12%)
- * 섞어 한 벌처럼 보이게 한다. 고를 것을 하나 줄이면서 읽히는 것도 지킨다.
+ * ## 왜 촌스러웠나 — 원인은 네 가지였다
  *
- * ## 진하기
- * [android.graphics.drawable.Drawable] 자체의 불투명도는 **터치 통과와 무관**하다.
- * 통과를 정하는 것은 창(window)의 alpha(0.78) 하나뿐이다 — 그래서 종이를 진하게
- * 칠해도 아래 앱은 그대로 눌린다. 그래도 가상 폰에서 매번 확인할 것. 목숨줄이다.
+ * | 원인 | 무엇이 잘못이었나 | 어떻게 고쳤나 |
+ * |---|---|---|
+ * | ① **평평한 한 색** | 속을 한 가지 색으로 통째로 칠했다. 색종이를 오려 붙인 것처럼 보인다 | 위가 밝고 아래가 진한 **그러데이션** + 위쪽 **윤기** 한 겹 |
+ * | ② **거무튀튀한 테** | 거의 모든 모양이 `#3A3A3A` 한 가지 선이었다. 파스텔에 검은 테 = 90년대 클립아트 | 종이와 **같은 계열의 진한 색** ([Paper.rimOf]) |
+ * | ③ **각진 모서리** | 뾰족한 꼭짓점이 그대로 남아 있었다 | [Paint.Join.ROUND] · 꼭짓점마다 곡선 |
+ * | ④ **칸에 억지로 맞추기** | 하트를 글자 칸에 꽉 채워 납작해졌다 | 제 비율이 있는 것은 **비율을 지키고 남는 자리를 비운다** |
+ *
+ * ## 🩹 겸사겸사 고친 성능 문제
+ *
+ * 예전에는 [Path] 를 **[draw] 안에서 매번 새로 만들었다.** 구름·물결은 한 번 그릴 때
+ * [Path.op] 를 최대 24번 부른다. '반짝임' 움직임이 켜져 있으면 **1초에 60번**
+ * 그 셈을 다시 한다 — 늘 떠 있는 오버레이에서 이건 배터리를 갉아먹는다.
+ * → 이제 모양은 [onBoundsChange] 에서 **크기가 바뀔 때만** 만든다.
+ *   그리기는 이미 만들어 둔 것을 얹기만 한다.
+ *
+ * ## 진하기와 터치 통과
+ * [Drawable] 자체의 불투명도는 **터치 통과와 무관하다.** 통과를 정하는 것은
+ * 창(window)의 alpha(0.78) 하나뿐이다 — 종이를 진하게 칠해도 아래 앱은 그대로 눌린다.
+ * 그래도 가상 폰에서 매번 확인할 것. 목숨줄이다.
  */
 class MemoShape(
     private val kind: Int,
-    private val paper: Int,
+    /** 진하기 0~200. **0이면 속을 안 칠하고 테두리만** (사용자 지시 2026-08-15). */
+    private val alpha: Int,
     private val d: Float          // dp → px 배율
 ) : Drawable() {
 
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val path = Path()
+    /** 이 모양의 종이 색에 진하기를 입힌 것. 0이면 속이 없다. */
+    private val paper: Int = Paper.colorOf(kind).let { base ->
+        if (base == 0 || alpha <= 0 || Memo.shapeIsOutlineOnly(kind)) Color.TRANSPARENT
+        else (base and 0x00FFFFFF) or ((alpha * 255 / ALPHA_SPAN).coerceIn(0, 255) shl 24)
+    }
 
-    /** 말풍선 꼬리·찢은 자국이 글자를 안 먹게, 모양마다 더 필요한 아래 여백(dp). */
-    fun extraBottomDp(): Int = when (kind) {
-        Memo.SHAPE_BUBBLE -> 12
-        Memo.SHAPE_TORN -> 8
-        Memo.SHAPE_CLOUD -> 10
-        Memo.SHAPE_WAVE -> 6
-        Memo.SHAPE_UNDER -> 8      // 밑줄이 앉을 자리
-        // 💗 하트는 아래가 **한 점으로 모인다** — 글자를 그 위에 띄워야 안 걸린다
-        Memo.SHAPE_HEART -> 26
-        Memo.SHAPE_THOUGHT -> 15   // 방울 셋이 앉을 자리
-        else -> 0
+    /** 칠할 속이 있는가. 진하기 0 이거나 선 장식이면 없다. */
+    private val hasFill: Boolean = Color.alpha(paper) > 0
+
+    /**
+     * 테 굵기.
+     *
+     * ⚠️ **속이 없을 때는 굵어져야 한다.** 진하기를 0까지 내리면 모양을 알아보게 하는
+     * 일을 **테가 혼자** 한다 — 그때 실선처럼 가늘면 모양이 통째로 사라진다.
+     */
+    private val rimW: Float = when {
+        !hasFill -> 2.4f * d
+        kind == Memo.SHAPE_FRAME -> 2.6f * d
+        kind == Memo.SHAPE_DASH -> 2.2f * d      // 점선은 굵어야 '점'이 보인다
+        else -> 1.6f * d
     }
 
     /**
-     * 구름 혹이 글자 위로 올라앉을 자리(dp).
+     * ✂️ **다이컷 흰 테** — 요즘 스티커의 그 흰 여백이다.
      *
-     * ☁️ 구름은 **위로 부풀어 오르는** 모양이라 글자와 같은 높이만 주면 혹이 잘린다.
-     * 위아래로 자리를 내주고 나서야 덩어리로 보인다.
+     * 스티커가 스티커로 보이는 이유의 절반이 이것이다. 배경이 무엇이든 모양을
+     * **배경에서 떼어 놓는다.** 종이 계열(메모지·포스트잇·찢은 종이)에는 안 붙인다 —
+     * 종이는 오려 낸 것이 아니라 그냥 종이여야 한다.
      */
-    fun extraTopDp(): Int = when (kind) {
-        Memo.SHAPE_CLOUD -> 10
-        // 💗 하트는 위 가운데가 **파인다** — 그 아래로 글자를 내려야 안 걸린다
-        Memo.SHAPE_HEART -> 22
-        Memo.SHAPE_THOUGHT -> 8
-        else -> 0
+    private val dieCut: Boolean = hasFill && when (kind) {
+        Memo.SHAPE_HEART, Memo.SHAPE_CLOUD, Memo.SHAPE_THOUGHT, Memo.SHAPE_BANNER,
+        Memo.SHAPE_PILL, Memo.SHAPE_WAVE, Memo.SHAPE_TICKET, Memo.SHAPE_BUBBLE -> true
+        else -> false
     }
 
-    /** 꼬리표의 왼쪽 홈·구름 혹이 글자를 안 먹게, 모양마다 더 필요한 왼쪽 여백(dp). */
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val gloss = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        // ③ 뾰족한 꼭짓점을 없앤다 — 각진 이음매가 '오려 붙인 색종이' 느낌의 큰 몫이었다
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val cut = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
+
+    /** 실루엣. 이것 하나가 채워지고 테가 둘린다. */
+    private val path = Path()
+
+    /** 실루엣 **뒤**에 깔리는 조각 — 메모지 묶음의 뒷장, 리본의 접힌 자락. */
+    private val back = Path()
+
+    /** 실루엣 **안**에 그늘로 얹는 조각 — 접힌 귀의 뒷면. */
+    private val shade = Path()
+
+    /** 실루엣 **위**에 가는 선으로 얹는 조각 — 접힌 자국, 금테의 안쪽 줄. */
+    private val deco = Path()
+
+    /**
+     * 이 모양이 성립하려면 있어야 하는 최소 가로·세로(dp).
+     *
+     * 재는 잣대는 하나다 — **모양이 파먹는 깊이 + 남는 살**. 꼬리표는 왼쪽으로 17dp 를
+     * 파고 오른쪽 모서리를 10dp 둥글리니 가로가 34dp 는 돼야 하지만, 세로는 구멍 하나
+     * 들어갈 22dp 면 된다. 말풍선은 거꾸로 세로(꼬리 13dp)가 문제다.
+     */
+    private val minW: Float = when (kind) {
+        Memo.SHAPE_TAG -> 40f
+        Memo.SHAPE_BANNER -> 40f
+        Memo.SHAPE_BUBBLE, Memo.SHAPE_THOUGHT -> 32f
+        Memo.SHAPE_POSTIT, Memo.SHAPE_MEMO -> 26f
+        else -> 20f
+    }
+    private val minH: Float = when (kind) {
+        Memo.SHAPE_BUBBLE -> 28f          // 꼬리 13 + 몸통
+        Memo.SHAPE_THOUGHT -> 30f         // 방울 15 + 몸통
+        Memo.SHAPE_POSTIT, Memo.SHAPE_MEMO -> 24f
+        Memo.SHAPE_TORN, Memo.SHAPE_CLOUD -> 22f
+        else -> 14f
+    }
+
+    private var fillShader: LinearGradient? = null
+    private var glossShader: LinearGradient? = null
+    private var builtW = -1f
+    private var builtH = -1f
+
+    // ── 글자가 앉으면 안 되는 자리 ─────────────────────────────
+    // 꼬리·홈·물결처럼 모양이 안으로 파인 만큼을 여백으로 물려 준다.
+    // ⚠️ 다이컷 흰 테는 밖으로 자라지 않는다(모양 안쪽 절반은 속에 덮인다) — 안 물려도 된다.
+
     fun extraLeftDp(): Int = when (kind) {
-        Memo.SHAPE_TAG -> 16
+        Memo.SHAPE_TAG -> 20        // 뾰족한 끝 + 끈 구멍
+        Memo.SHAPE_PILL -> 12       // 양옆이 완전히 둥글다
+        Memo.SHAPE_BANNER -> 22     // 접힌 자락 + 제비꼬리
+        Memo.SHAPE_TICKET -> 12     // 반달로 파인 자리
+        Memo.SHAPE_HEART -> 10
+        Memo.SHAPE_WAVE -> 9        // 물결이 안으로 들어온 만큼
         Memo.SHAPE_CLOUD -> 8
-        Memo.SHAPE_PILL -> 10      // 알약은 양옆이 완전히 둥글다
-        // 하트·티켓·배너는 **양옆이 안으로 파인다** — 좌우를 같이 물려야 글자가 안 잘린다
-        Memo.SHAPE_HEART -> 24
-        Memo.SHAPE_TICKET -> 12
-        Memo.SHAPE_BANNER -> 14
+        Memo.SHAPE_FRAME -> 8       // 금테 안쪽 줄
+        Memo.SHAPE_DOUBLE -> 10     // 겹테 안쪽 줄
         else -> 0
     }
 
@@ -87,103 +164,238 @@ class MemoShape(
      * **좌우가 대칭으로 파인다.** 왼쪽만 물리면 글이 오른쪽으로 밀려 한쪽이 잘린다.
      */
     fun extraRightDp(): Int = when (kind) {
-        Memo.SHAPE_HEART -> 24
+        Memo.SHAPE_BANNER -> 22
         Memo.SHAPE_TICKET -> 12
-        Memo.SHAPE_BANNER -> 14
-        Memo.SHAPE_PILL -> 10
+        Memo.SHAPE_PILL -> 12
+        Memo.SHAPE_HEART -> 10
+        Memo.SHAPE_WAVE -> 9
+        Memo.SHAPE_FRAME -> 8
+        Memo.SHAPE_DOUBLE -> 10
+        Memo.SHAPE_POSTIT -> 12     // 접힌 귀
+        Memo.SHAPE_MEMO -> 10       // 뒷장이 비어져 나온 만큼
         else -> 0
     }
 
+    fun extraTopDp(): Int = when (kind) {
+        Memo.SHAPE_CLOUD -> 12      // 혹이 위로 부푼다
+        Memo.SHAPE_HEART -> 22      // 위 가운데가 파인다
+        Memo.SHAPE_THOUGHT -> 10
+        Memo.SHAPE_WAVE -> 9
+        Memo.SHAPE_FRAME -> 7
+        Memo.SHAPE_DOUBLE -> 9
+        else -> 0
+    }
+
+    fun extraBottomDp(): Int = when (kind) {
+        Memo.SHAPE_BUBBLE -> 15     // 말풍선 꼬리
+        Memo.SHAPE_THOUGHT -> 17    // 방울 셋
+        Memo.SHAPE_HEART -> 26      // 아래가 한 점으로 모인다
+        Memo.SHAPE_TORN -> 9        // 찢은 자국
+        Memo.SHAPE_CLOUD -> 4
+        Memo.SHAPE_WAVE -> 9
+        Memo.SHAPE_UNDER -> 9       // 밑줄이 앉을 자리
+        Memo.SHAPE_FRAME -> 7
+        Memo.SHAPE_DOUBLE -> 9
+        Memo.SHAPE_POSTIT -> 6
+        Memo.SHAPE_MEMO -> 10
+        else -> 0
+    }
+
+    // ── 그리기 ──────────────────────────────────────────────
+
+    override fun onBoundsChange(bounds: Rect) {
+        build(bounds.width().toFloat(), bounds.height().toFloat())
+    }
+
     override fun draw(canvas: Canvas) {
-        /*
-         * 🖼️ **그림이 맡은 모양은 여기서 안 그린다** (2026-08-15).
-         *    포스트잇·말풍선·구름·꼬리표·알약·물결·점선·배너 …는 [PaperShape] 가
-         *    그림으로 그린다. 여기 남은 것은 **받은 그림에 없는 다섯** 뿐이다 —
-         *    하트·티켓·두 겹 테·모서리만·밑줄.
-         *    ⚠️ 둘 다 그리면 겹쳐서 지저분해지고, 어느 쪽이 보이는지도 알 수 없게 된다.
-         */
-        if (Paper.nameOf(kind) != null) return
         val b = bounds
         val w = b.width().toFloat()
         val h = b.height().toFloat()
         if (w <= 0f || h <= 0f) return
+        // 안전그물 — [onBoundsChange] 가 안 불린 경로가 있어도 모양은 반드시 맞는다
+        if (w != builtW || h != builtH) build(w, h)
 
-        fill.color = paper
-        // 테는 종이보다 조금 밝게/어둡게 — 어느 배경 위에서도 종이의 경계가 보인다
-        edge.color = rimOf(paper)
-        edge.strokeWidth = 1.2f * d
-        // 🖼️ **테만 두르는 모양은 선을 더 굵게.** 채우기가 없으니 선 하나가 모양의 전부다
-        if (Memo.shapeIsOutlineOnly(kind)) edge.strokeWidth = 2.4f * d
+        canvas.save()
+        canvas.translate(b.left.toFloat(), b.top.toFloat())
+
+        edge.color = Paper.rimOf(kind)
+        edge.strokeWidth = rimW
         // ┈ 점선은 물감에 무늬를 얹어서 만든다. 다른 모양에는 반드시 null 로 되돌린다 —
         //   물감을 돌려 쓰므로 안 지우면 다음 모양까지 점선이 된다
         edge.pathEffect = if (kind == Memo.SHAPE_DASH)
-            DashPathEffect(floatArrayOf(7 * d, 5 * d), 0f) else null
-        // 밑줄은 끝이 둥글어야 '줄'로 보인다. 네모 끝은 잘린 막대처럼 보인다
-        edge.strokeCap = if (kind == Memo.SHAPE_UNDER) Paint.Cap.ROUND else Paint.Cap.BUTT
+            DashPathEffect(floatArrayOf(6.5f * d, 5.5f * d), 0f) else null
 
-        path.reset()
-        when (kind) {
-            Memo.SHAPE_POSTIT -> postIt(w, h)
-            Memo.SHAPE_BUBBLE -> bubble(w, h)
-            Memo.SHAPE_TORN -> torn(w, h)
-            Memo.SHAPE_CLOUD -> cloud(w, h)
-            Memo.SHAPE_TAG -> tag(w, h)
-            Memo.SHAPE_PILL -> path.addRoundRect(RectF(0f, 0f, w, h), h / 2f, h / 2f,
-                Path.Direction.CW)
-            Memo.SHAPE_WAVE -> wave(w, h)
-            Memo.SHAPE_UNDER -> underline(w, h)
-            Memo.SHAPE_HEART -> heart(w, h)
-            Memo.SHAPE_TICKET -> ticket(w, h)
-            Memo.SHAPE_BANNER -> banner(w, h)
-            Memo.SHAPE_THOUGHT -> thought(w, h)
-            Memo.SHAPE_CORNER -> corners(w, h)
-            Memo.SHAPE_DOUBLE -> {                 // 테 두 겹 — 문구점 편지지 느낌
-                path.addRoundRect(inset(w, h), 12 * d, 12 * d, Path.Direction.CW)
-                val g = 5 * d                      // 두 겹 사이
-                path.addRoundRect(
-                    RectF(inset(w, h).left + g, inset(w, h).top + g,
-                        inset(w, h).right - g, inset(w, h).bottom - g),
-                    8 * d, 8 * d, Path.Direction.CW
-                )
+        // ① 뒤에 깔리는 조각 — 메모지 뒷장 · 리본 자락
+        if (!back.isEmpty) {
+            if (hasFill) {
+                fill.shader = null
+                fill.color = tint(paper, -0.13f)
+                canvas.drawPath(back, fill)
             }
-            // 테만 · 점선 테는 둘 다 그냥 네모다 — 다른 것은 **칠하느냐**뿐이다
-            Memo.SHAPE_FRAME, Memo.SHAPE_DASH ->
-                path.addRoundRect(inset(w, h), 12 * d, 12 * d, Path.Direction.CW)
-            else -> path.addRoundRect(RectF(0f, 0f, w, h), 10 * d, 10 * d, Path.Direction.CW)
+            canvas.drawPath(back, edge)
         }
-        canvas.save()
-        canvas.translate(b.left.toFloat(), b.top.toFloat())
-        // 🖼️ 테만 두르는 모양은 **속을 안 칠한다** — 뒤가 그대로 다 보인다
-        if (!Memo.shapeIsOutlineOnly(kind)) canvas.drawPath(path, fill)
-        canvas.drawPath(path, edge)
-        // 포스트잇은 접힌 귀를 한 겹 더 그린다 — 이게 있어야 '포스트잇'으로 읽힌다
-        if (kind == Memo.SHAPE_POSTIT) {
-            val f = FOLD * d
-            val ear = Path().apply {
-                moveTo(w - f, h); lineTo(w - f, h - f); lineTo(w, h - f); close()
+
+        // ② 다이컷 흰 테 — 속보다 **먼저** 깔아야 안쪽 절반이 속에 덮인다
+        if (dieCut) {
+            cut.color = Color.argb(Color.alpha(paper), 255, 255, 255)
+            cut.strokeWidth = rimW + CUT * d
+            canvas.drawPath(path, cut)
+        }
+
+        // ③ 속 — 위가 밝고 아래가 진하다. 한 색으로 칠하면 색종이처럼 보인다
+        if (hasFill) {
+            fill.shader = fillShader
+            canvas.drawPath(path, fill)
+            fill.shader = null
+
+            // ④ 윤기 — **모양 안으로 잘라 넣는다.** 안 자르면 밖으로 번져 얼룩이 된다
+            //    (스티커에서 똑같은 사고를 냈다: 빛이 모양 밖으로 새어 회색 자국이 됐다)
+            canvas.save()
+            canvas.clipPath(path)
+            gloss.shader = glossShader
+            canvas.drawRect(0f, 0f, w, h * 0.62f, gloss)
+            gloss.shader = null
+            canvas.restore()
+
+            // ⑤ 접힌 귀의 뒷면 그늘
+            if (!shade.isEmpty) {
+                fill.color = tint(paper, -0.17f)
+                canvas.drawPath(shade, fill)
             }
-            canvas.drawPath(ear, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = rimOf(paper) })
+        }
+
+        // ⑥ 테
+        canvas.drawPath(path, edge)
+
+        // ⑦ 가는 덧줄 — 접힌 자국 · 금테 안쪽 줄
+        if (!deco.isEmpty) {
+            edge.pathEffect = null
+            edge.strokeWidth = (rimW * 0.62f).coerceAtLeast(1f * d)
+            canvas.drawPath(deco, edge)
         }
         canvas.restore()
     }
 
-    /** 선 굵기의 절반만큼 안으로 들인 네모. 안 들이면 선이 판 밖으로 잘려 나간다. */
-    private fun inset(w: Float, h: Float): RectF {
-        val s = edge.strokeWidth / 2f
-        return RectF(s, s, w - s, h - s)
+    /**
+     * 모양을 만든다. **크기가 바뀔 때만** 부른다 — 그리기 안에서 부르면 안 된다.
+     *
+     * 좌표는 전부 (0,0)~(w,h). 그리기 직전에 canvas 를 옮겨 놓는다.
+     * `s` 는 선 굵기의 절반 — 이만큼 안으로 들이지 않으면 테가 판 밖으로 잘려 나간다.
+     */
+    private fun build(w: Float, h: Float) {
+        builtW = w
+        builtH = h
+        path.reset(); back.reset(); shade.reset(); deco.reset()
+        if (w <= 0f || h <= 0f) return
+        val s = rimW / 2f + (if (dieCut) CUT * d / 2f else 0f)
+
+        /*
+         * 🛟 **너무 작으면 모양을 포기하고 둥근 네모로 물러선다.**
+         *
+         * 모양마다 "여기서 n dp 를 판다"는 셈이 들어 있다. 메모가 그 n 보다 작으면
+         * 셈이 뒤집혀 **선이 저 혼자 꼬인 매듭**이 된다. 화면 회전 도중의 찰나에
+         * 실제로 그런 크기가 들어온다.
+         *
+         * 🚨 **하나의 숫자로 가로·세로를 같이 재면 안 된다.** 처음에 44dp 하나로 재게
+         *    짰다가 알아챘다 — 한 줄짜리 메모의 높이는 40dp 안팎이라 **모든 한 줄 메모가
+         *    통째로 둥근 네모가 될 뻔했다.** 모양이 조용히 다 사라지는데 빌드도 검사도
+         *    통과한다. 꼬리표는 **가로만** 넓으면 되고 말풍선은 **세로만** 있으면 된다.
+         */
+        if (w - 2 * s < minW * d || h - 2 * s < minH * d) {
+            path.addRoundRect(
+                RectF(s, s, maxOf(s + 1f, w - s), maxOf(s + 1f, h - s)),
+                8 * d, 8 * d, Path.Direction.CW)
+            makeShaders(h)
+            return
+        }
+
+        when (kind) {
+            Memo.SHAPE_MEMO -> memo(w, h, s)
+            Memo.SHAPE_POSTIT -> postIt(w, h, s)
+            Memo.SHAPE_BUBBLE -> bubble(w, h, s)
+            Memo.SHAPE_TORN -> torn(w, h, s)
+            Memo.SHAPE_CLOUD -> cloud(w, h, s)
+            Memo.SHAPE_TAG -> tag(w, h, s)
+            Memo.SHAPE_PILL -> path.addRoundRect(
+                RectF(s, s, w - s, h - s), (h - 2 * s) / 2f, (h - 2 * s) / 2f, Path.Direction.CW)
+            Memo.SHAPE_WAVE -> scallop(w, h, s)
+            Memo.SHAPE_UNDER -> underline(w, h)
+            Memo.SHAPE_HEART -> heart(w, h, s)
+            Memo.SHAPE_TICKET -> ticket(w, h, s)
+            Memo.SHAPE_BANNER -> banner(w, h, s)
+            Memo.SHAPE_THOUGHT -> thought(w, h, s)
+            Memo.SHAPE_CORNER -> corners(w, h, s)
+            Memo.SHAPE_FRAME -> frame(w, h, s)
+            Memo.SHAPE_DOUBLE -> {                 // 두 겹 테 — 문구점 편지지 느낌
+                val g = 5.5f * d
+                path.addRoundRect(RectF(s, s, w - s, h - s), 13 * d, 13 * d, Path.Direction.CW)
+                path.addRoundRect(
+                    RectF(s + g, s + g, w - s - g, h - s - g), 9 * d, 9 * d, Path.Direction.CW)
+            }
+            // 점선 카드 · 그 밖의 것은 둥근 네모
+            else -> path.addRoundRect(RectF(s, s, w - s, h - s), 13 * d, 13 * d, Path.Direction.CW)
+        }
+
+        makeShaders(h)
+    }
+
+    /** 속을 칠할 물감 두 벌 — 그러데이션과 윤기. 크기가 바뀔 때만 새로 만든다. */
+    private fun makeShaders(h: Float) {
+        // ① 평평한 한 색을 없앤다 — 위 9% 밝게, 아래 8% 어둡게
+        fillShader = if (hasFill)
+            LinearGradient(0f, 0f, 0f, h, tint(paper, 0.09f), tint(paper, -0.08f),
+                Shader.TileMode.CLAMP) else null
+        // 윤기는 종이가 진할수록 세게 — 옅은 종이에 흰 빛을 얹으면 뿌옇기만 하다
+        glossShader = LinearGradient(0f, 0f, 0f, h * 0.62f,
+            Color.argb(GLOSS * Color.alpha(paper) / 255, 255, 255, 255), Color.TRANSPARENT,
+            Shader.TileMode.CLAMP)
     }
 
     // ── 모양들 ──────────────────────────────────────────────
-    // 좌표는 전부 (0,0)~(w,h). 그리기 직전에 canvas 를 옮겨 놓는다.
 
-    private fun postIt(w: Float, h: Float) {
+    /**
+     * 📝 **크림 메모지** — 한 장이 아니라 **묶음**이다.
+     *
+     * 포스트잇과 갈라 놓아야 했다. 둘 다 '귀가 접힌 네모'면 목록에서 같은 것이 두 개다.
+     * → 메모지는 **뒷장이 살짝 비어져 나오게** 했다. 겹친 종이는 저절로 입체로 보이고,
+     *   진하기를 0으로 내려도 **테 두 겹**이 남아 여전히 묶음으로 읽힌다.
+     */
+    private fun memo(w: Float, h: Float, s: Float) {
+        val off = STACK * d
+        val r = 10 * d
+        back.addRoundRect(RectF(off + s, off + s, w - s, h - s), r, r, Path.Direction.CW)
+        path.addRoundRect(RectF(s, s, w - off - s, h - off - s), r, r, Path.Direction.CW)
+    }
+
+    /**
+     * 🟨 **포스트잇** — 모서리가 각지고 오른쪽 아래 귀가 말려 올라간다.
+     *
+     * 🚨 예전에는 말린 귀를 **테두리 색으로 칠했다.** 테두리 색은 거의 검정이라
+     * 노란 쪽지에 **검은 삼각형**이 붙어 있는 꼴이었다 — 폰 화면에서 제일 먼저 눈에 띈
+     * 촌스러움이었다. 이제 **종이 색을 어둡게 한 그늘**로 칠하고, 말린 자국은
+     * 안으로 휜 곡선으로 긋는다. 그래야 '접혔다'로 읽힌다.
+     */
+    private fun postIt(w: Float, h: Float, s: Float) {
         val f = FOLD * d
-        path.moveTo(0f, 0f)
-        path.lineTo(w, 0f)
-        path.lineTo(w, h - f)
-        path.lineTo(w - f, h)      // 오른쪽 아래 귀가 접혀 있다
-        path.lineTo(0f, h)
+        val r = 2.5f * d                       // 쪽지는 거의 각지다 — 아주 조금만 둥글린다
+        path.moveTo(s + r, s)
+        path.lineTo(w - s - r, s)
+        path.quadTo(w - s, s, w - s, s + r)
+        path.lineTo(w - s, h - s - f)
+        path.lineTo(w - s - f, h - s)          // 말려 올라간 귀
+        path.lineTo(s + r, h - s)
+        path.quadTo(s, h - s, s, h - s - r)
+        path.lineTo(s, s + r)
+        path.quadTo(s, s, s + r, s)
         path.close()
+        // 말린 귀의 뒷면 — 빗변에서 **안으로 휘어** 들어온다
+        val cx = w - s - f * 0.40f
+        val cy = h - s - f * 0.40f
+        shade.moveTo(w - s, h - s - f)
+        shade.quadTo(cx, cy, w - s - f, h - s)
+        shade.close()
+        deco.moveTo(w - s, h - s - f)
+        deco.quadTo(cx, cy, w - s - f, h - s)
     }
 
     /*
@@ -196,152 +408,187 @@ class MemoShape(
      *
      * → [Path.op] 로 **하나로 합친 뒤** 그린다. 합치면 바깥 실루엣만 남는다.
      */
-    private fun bubble(w: Float, h: Float) {
-        val tail = 11 * d
-        val r = 14 * d
+    /**
+     * 💬 **말풍선** — 꼬리를 곡선으로 다시 그렸다.
+     *
+     * 예전 꼬리는 **직선 삼각형**이었다. 만화의 말풍선 꼬리는 삼각형이 아니라
+     * **한쪽으로 휘어 가늘어지는** 모양이다 — 직선이면 '깃발'처럼 보인다.
+     */
+    private fun bubble(w: Float, h: Float, s: Float) {
+        val tail = TAIL * d
+        val r = minOf(16 * d, (h - 2 * s - tail) * 0.45f).coerceAtLeast(4 * d)
         val body = Path().apply {
-            addRoundRect(RectF(0f, 0f, w, h - tail), r, r, Path.Direction.CW)
+            addRoundRect(RectF(s, s, w - s, h - s - tail), r, r, Path.Direction.CW)
         }
-        // ⚠️ 꼬리는 **몸통 안에서 시작**해야 합칠 때 틈 없이 이어진다
-        val x = r + 8 * d
+        val by = h - s - tail                                  // 몸통 아랫변
+        val tw = minOf(19 * d, (w - 2 * s) * 0.34f)            // 꼬리 폭
+        val bx = minOf(s + r + 9 * d, w - s - tw - 3 * d).coerceAtLeast(s + 1 * d)
+        val top = maxOf(s + 1 * d, by - r * 0.55f)             // 몸통 **안**에서 시작해야 틈이 없다
         val tip = Path().apply {
-            moveTo(x, h - tail - r)
-            lineTo(x + 16 * d, h - tail - r)
-            lineTo(x + 2 * d, h)
+            moveTo(bx, top)
+            // 바깥으로 휘어 내려가는 왼쪽 선 → 끝점 → 안으로 돌아 올라오는 오른쪽 선
+            cubicTo(bx + tw * 0.10f, by + tail * 0.50f, bx + tw * 0.17f, by + tail * 0.82f,
+                bx + tw * 0.06f, h - s)
+            cubicTo(bx + tw * 0.52f, by + tail * 0.60f, bx + tw * 0.80f, by + tail * 0.20f,
+                bx + tw, top)
             close()
         }
         body.op(tip, Path.Op.UNION)
         path.set(body)
     }
 
-    private fun torn(w: Float, h: Float) {
-        val t = 7 * d                       // 톱니 깊이
-        path.moveTo(0f, 0f)
-        path.lineTo(w, 0f)
-        path.lineTo(w, h - t)
-        // 아래를 지그재그로 — 찢어 낸 자국
-        val teeth = 9
-        val step = w / teeth
-        var x = w
-        for (i in 0 until teeth) {
-            x -= step
-            path.lineTo(x + step / 2, h)
-            path.lineTo(x, h - t)
+    /**
+     * 📄 **찢은 종이** — 톱니가 아니라 **찢어진 자국**이어야 한다.
+     *
+     * 예전에는 같은 크기의 삼각형 아홉 개를 나란히 뒀다. 그건 찢은 자국이 아니라
+     * **톱니바퀴**다. 종이를 손으로 찢으면 깊이가 제각각이고 선이 휜다.
+     * → 깊이를 들쭉날쭉한 표에서 가져오고, 사이를 **곡선**으로 늘어뜨린다.
+     *   표를 쓰므로 같은 메모는 늘 같은 모양이다 — 매번 달라지면 그리기마다 흔들린다.
+     */
+    private fun torn(w: Float, h: Float, s: Float) {
+        val t = 9 * d
+        val jag = floatArrayOf(
+            0.22f, 0.86f, 0.41f, 1.00f, 0.31f, 0.72f, 0.16f, 0.93f, 0.48f, 0.66f, 0.27f)
+        val n = jag.size
+        val step = (w - 2 * s) / (n - 1)
+        val r = 3 * d
+        path.moveTo(s + r, s)
+        path.lineTo(w - s - r, s)
+        path.quadTo(w - s, s, w - s, s + r)
+        path.lineTo(w - s, h - s - t * jag[n - 1])
+        for (i in n - 2 downTo 0) {
+            val x = s + step * i
+            val y = h - s - t * jag[i]
+            path.quadTo(x + step * 0.5f, h - s, x, y)   // 사이를 아래로 늘어뜨린다
         }
+        path.lineTo(s, s + r)
+        path.quadTo(s, s, s + r, s)
         path.close()
     }
 
     /**
-     * ☁️ **뭉게구름** — 2026-08-15 다시 그렸다.
+     * ☁️ **뭉게구름**.
      *
      * 사용자가 폰에서 짚었다: *"메모지 모양 구름 어정쩡해. 진짜 구름 느낌 만들든가 빼."*
-     * 맞는 말이었다. 처음 것은 **위아래 똑같은 크기의 혹**을 같은 간격으로 둘렀는데,
-     * 그건 구름이 아니라 **레이스 무늬**다. 구름으로 안 읽힌 이유가 셋이었다:
+     * 처음 것은 **위아래 똑같은 크기의 혹**을 같은 간격으로 둘렀다 — 그건 구름이 아니라
+     * **레이스 무늬**다. 구름으로 안 읽힌 이유가 셋이었다:
      *
-     * ① **밑이 평평해야 구름이다.** 진짜 구름은 아래가 눌린 듯 반듯하다 —
-     *    아래까지 동글동글하면 그냥 '울퉁불퉁한 알약'이 된다.
+     * ① **밑이 평평해야 구름이다.** 아래까지 동글동글하면 '울퉁불퉁한 알약'이 된다.
      * ② **혹의 크기가 달라야 한다.** 다 같으면 사람 눈이 '무늬'로 읽는다.
-     *    큰 혹·작은 혹을 섞어야 덩어리로 보인다.
      * ③ **혹이 서로 깊이 겹쳐야 한다.** 살짝만 닿으면 사이에 목이 생겨 구슬로 보인다.
-     *    이웃한 두 혹의 반지름 합이 간격보다 넉넉히 크게 잡는다.
      *
      * ## 🚨 ④ **혹 크기는 높이만 보고 정하면 안 된다** (가상 폰이 잡아 줬다)
+     * 처음엔 반지름을 `높이 × 비율` 로만 잡았다. **짧은 메모("구름" 두 글자)에서
+     * 통째로 깨졌다** — `w=198 h=183 → 반지름 97 → 지름이 메모 폭 전체`. 혹 셋이
+     * 한자리에 겹쳐 **메모보다 큰 원 하나**가 되고 좌우가 잘렸다. 그래서 **폭도 함께** 문다.
      *
-     * 처음엔 반지름을 `높이 × 비율` 로만 잡았다. 넓은 메모에서는 멀쩡했는데
-     * **짧은 메모("구름" 두 글자)에서 통째로 깨졌다** — 화면에 위·아래 호 두 줄만
-     * 남고 구름이 없었다. 셈해 보니 이랬다:
+     * ⚠️ 이 잘못은 미리보기에서 못 봤다 — 미리보기의 메모 높이에 **구름의 덤 여백을
+     *    안 더했기** 때문이다. 크기를 틀리면 미리보기가 거짓말을 한다.
      *
-     * ```
-     * 메모 w=198 h=183  →  가장 큰 혹 반지름 97  →  지름 194 ≒ 메모 폭 전체
-     * 혹 셋이 거의 한자리에 겹쳐 **메모보다 큰 원 하나**가 되고, 좌우가 잘린다
-     * ```
-     *
-     * 구름은 **가로로 길어야** 구름이다. 그래서 혹 크기에 **폭도 함께** 물린다.
-     * ⚠️ 이 잘못은 미리보기에서 못 봤다 — 미리보기의 메모 높이에 **구름의 덤 여백
-     *    20dp 를 안 더했기** 때문이다. 크기를 틀리면 미리보기가 거짓말을 한다.
+     * ## ⑤ 2026-08-16: **색이 주황이었다**
+     * 모양을 아무리 고쳐도 **주황 구름**은 클립아트다. [Paper.colorOf] 에서 하늘빛으로 옮겼다.
      */
-    private fun cloud(w: Float, h: Float) {
-        val base = h * 0.56f                       // ① 이 아래는 평평한 바닥
+    private fun cloud(w: Float, h: Float, s: Float) {
+        val base = s + (h - 2 * s) * 0.58f                 // ① 이 아래는 평평한 바닥
         val out = Path().apply {
-            addRoundRect(RectF(0f, base, w, h), (h - base) * 0.5f, (h - base) * 0.5f,
-                Path.Direction.CW)
+            addRoundRect(RectF(s, base, w - s, h - s), (h - s - base) * 0.5f,
+                (h - s - base) * 0.5f, Path.Direction.CW)
         }
         // ④ 높이로도 폭으로도 넘치지 않는 크기. 3.4 는 "좁은 메모에도 혹이 셋은 보인다"
-        val rMax = minOf(h * 0.53f, w / 3.4f)
+        val rMax = minOf(base - s, (w - 2 * s) / 3.4f)
+        if (rMax <= 1f) { path.set(out); return }
         /*
          * ③ 간격을 가장 큰 혹보다 좁게 잡아 이웃끼리 반드시 겹치게.
          *
          * ⚠️ **위 끝을 못 박아 둔다.** 개수가 `폭 ÷ 혹 크기` 로 정해지는데 둘 다
          *    **바깥에서 오는 값**이다. 아주 넓고 납작한 메모가 들어오면 혹이 수백 개가
          *    되고, 혹마다 [Path.op] 를 부르므로 그리기가 통째로 멈춘다.
-         *    늘 떠 있는 오버레이라 한 번 멈추면 폰이 먹통이 된다.
          */
-        val lobes = Math.round(w / (rMax * 1.15f)).coerceIn(3, 24)
-        val step = w / lobes
+        val lobes = Math.round((w - 2 * s) / (rMax * 1.15f)).coerceIn(3, 20)
+        val step = (w - 2 * s) / lobes
         // ② 큰 혹·작은 혹을 섞는다(가장 큰 것을 1 로 본 비율). 다 같으면 레이스가 된다.
         //    ⚠️ 가장 작은 둘(0.64+0.72)의 합이 1.15 보다 커야 이웃끼리 안 벌어진다
         val mul = floatArrayOf(0.75f, 1.00f, 0.64f, 0.89f, 0.72f)
         val bump = Path()
         for (i in 0 until lobes) {
-            val r = rMax * mul[i % mul.size]
             bump.reset()
-            bump.addCircle(step * i + step / 2f, base, r, Path.Direction.CW)
+            bump.addCircle(s + step * i + step / 2f, base, rMax * mul[i % mul.size],
+                Path.Direction.CW)
             out.op(bump, Path.Op.UNION)
         }
         path.set(out)
     }
 
-    /** 🌊 가장자리가 물결치는 종이. 위아래를 같은 파장으로 오르내린다. */
-    private fun wave(w: Float, h: Float) {
-        val a = 4.5f * d                                     // 물결 높이
-        // 구름과 같은 이유로 위 끝을 둔다 — 개수가 바깥에서 오는 폭을 따라간다
-        val n = Math.round(w / (26 * d)).coerceIn(2, 40)     // 물결 개수
-        val s = w / n
-        path.moveTo(0f, a)
-        for (i in 0 until n) {                      // 위쪽 — 왼쪽에서 오른쪽으로
-            val x = s * i
-            path.quadTo(x + s * 0.25f, a - a * 1.7f, x + s * 0.5f, a)
-            path.quadTo(x + s * 0.75f, a + a * 1.7f, x + s, a)
+    /**
+     * 🌊 **물결(스캘럽)** — 사인 곡선에서 **반원 물결**로 바꿨다.
+     *
+     * 예전 것은 위아래만 사인 곡선으로 오르내렸다. 옆은 반듯한 직선이라
+     * '물결친 종이'라기보다 **구겨진 띠**로 보였다. 요즘 다이어리 꾸미기에 쓰는
+     * 물결은 **네 변을 두르는 반원**이다 — 레이스·도일리에서 온 모양이다.
+     *
+     * ⚠️ 물결은 **안으로 들여서** 만든다(반지름만큼). 밖으로 부풀리면 판 밖으로 잘린다.
+     */
+    private fun scallop(w: Float, h: Float, s: Float) {
+        val r = (minOf(w, h) * 0.11f).coerceIn(5.5f * d, 12f * d)
+        val l = s + r; val t = s + r; val rr = w - s - r; val bb = h - s - r
+        if (rr <= l || bb <= t) {                       // 너무 작은 메모 — 그냥 둥근 네모
+            path.addRoundRect(RectF(s, s, w - s, h - s), r, r, Path.Direction.CW)
+            return
         }
-        path.lineTo(w, h - a)
-        for (i in n downTo 1) {                     // 아래쪽 — 되돌아오며
-            val x = s * i
-            path.quadTo(x - s * 0.25f, h - a + a * 1.7f, x - s * 0.5f, h - a)
-            path.quadTo(x - s * 0.75f, h - a - a * 1.7f, x - s, h - a)
+        val out = Path().apply { addRect(RectF(l, t, rr, bb), Path.Direction.CW) }
+        val nx = Math.round((rr - l) / (r * 2f)).coerceIn(1, 18)
+        val ny = Math.round((bb - t) / (r * 2f)).coerceIn(1, 14)
+        val bump = Path()
+        for (i in 0..nx) {
+            val x = l + (rr - l) * i / nx
+            bump.reset(); bump.addCircle(x, t, r, Path.Direction.CW); out.op(bump, Path.Op.UNION)
+            bump.reset(); bump.addCircle(x, bb, r, Path.Direction.CW); out.op(bump, Path.Op.UNION)
         }
-        path.close()
+        for (j in 1 until ny) {
+            val y = t + (bb - t) * j / ny
+            bump.reset(); bump.addCircle(l, y, r, Path.Direction.CW); out.op(bump, Path.Op.UNION)
+            bump.reset(); bump.addCircle(rr, y, r, Path.Direction.CW); out.op(bump, Path.Op.UNION)
+        }
+        path.set(out)
     }
 
     /**
      * 💗 **하트 메모지** — 사용자가 콕 집어 요청한 것 (2026-08-15:
      * *"이 메모장을 하트 하나 만들어 봐"*).
      *
-     * ## 어려운 점: 하트는 **글자가 앉을 자리가 좁다**
-     * 위는 가운데가 파이고 아래는 한 점으로 모인다. 네모라면 다 쓸 수 있는 자리를
-     * 하트는 위아래로 잘라 먹는다. 글자를 그대로 두면 파인 곳에 걸린다.
+     * ## 🚨 **칸에 억지로 맞추지 않는다**
+     * 2026-08-15 사용자가 폰에서: *"하트가 너무 텍스트 맞추려니 찌그러지네.
+     * 너무 칸에 맞추지 말고."* 메모 칸은 글자를 따라 **가로로 길쭉**하다. 거기에
+     * 하트를 꽉 채우면 옆으로 늘어난 **납작한 하트**가 된다 — 하트로 안 보인다.
+     * → 칸이 아무리 넓어도 하트는 **제 비율(가로:세로 ≒ 1:0.92)을 지키고**,
+     *   남는 자리는 그냥 비워 둔다. 가운데 맞춰 놓으면 글자는 어차피 가운데다.
      *
-     * → **위아래로 자리를 넉넉히 내주고**([extraTopDp]·[extraBottomDp]) 글자는
-     *   가운데 띠에만 앉게 한다. 하트에서 가장 넓은 곳이 거기다.
-     * → 가로로 길쭉한 메모에서는 저절로 **넓은 하트**가 된다. 그게 오히려 읽기 좋다.
+     * ## 그리고 **속이 비어 있었다** (2026-08-16)
+     * 하트는 [Paper.colorOf] 에 색이 없어서 여태 **테두리만** 떴다. 다른 모양은
+     * 다 종이가 깔리는데 하트만 윤곽선이니 초라해 보일 수밖에 없었다. 분홍을 줬다.
      */
-    private fun heart(w: Float, h: Float) {
+    private fun heart(w: Float, h: Float, s: Float) {
+        val iw = w - 2 * s; val ih = h - 2 * s
+        val hw = minOf(iw, ih / 0.92f)        // 비율을 지킨 하트의 폭
+        val hh = hw * 0.92f
+        heartIn(s + (iw - hw) / 2f, s + (ih - hh) / 2f, hw, hh)
+    }
+
+    /** 주어진 네모 **안에** 비율을 지킨 하트를 그린다. */
+    private fun heartIn(ox: Float, oy: Float, w: Float, h: Float) {
         /*
          * 👀 **한 번 틀렸다가 그림으로 보고 고쳤다** (2026-08-15).
          *
          * 처음엔 곡선 **두 개**로 그렸다 — 아래 끝에서 봉우리를 돌아 가운데로, 좌우 하나씩.
          * 그러면 조종점 하나가 '옆으로 벌리기'와 '봉우리 세우기'를 **겸해야** 해서
-         * 둘 다 어중간해진다. 그려 보니 **열기구**처럼 나왔다 — 봉우리는 가운데로 몰리고
-         * 허리는 잘록하고.
+         * 둘 다 어중간해진다. 그려 보니 **열기구**처럼 나왔다.
          *
          * → 반쪽마다 곡선을 **둘로 나눈다**: ① 아래 끝 → 옆구리(밖으로 한껏 부풀린다)
          *   ② 옆구리 → 가운데 파인 곳(여기서 봉우리를 세운다). 하나가 한 가지 일만 하니
          *   양쪽 다 제대로 나온다.
-         *
-         * 숫자는 **가로세로 1인 칸**을 기준으로 잡고 폭·높이에 곱한다 — 그래야
-         * 가로로 긴 메모에서는 저절로 **넓은 하트**가 된다.
          */
-        fun x(f: Float) = w * f
-        fun y(f: Float) = h * f
+        fun x(f: Float) = ox + w * f
+        fun y(f: Float) = oy + h * f
         path.moveTo(x(0.50f), y(1.00f))                                   // 아래 뾰족한 끝
         path.cubicTo(x(0.05f), y(0.62f), x(0.00f), y(0.26f), x(0.25f), y(0.13f))
         path.cubicTo(x(0.40f), y(0.05f), x(0.48f), y(0.15f), x(0.50f), y(0.24f))
@@ -351,66 +598,133 @@ class MemoShape(
     }
 
     /** 🎟 **티켓** — 양옆이 반달로 파인 표. 파인 곳이 '뜯는 자리'로 읽힌다. */
-    private fun ticket(w: Float, h: Float) {
+    private fun ticket(w: Float, h: Float, s: Float) {
         val out = Path().apply {
-            addRoundRect(RectF(0f, 0f, w, h), 8 * d, 8 * d, Path.Direction.CW)
+            addRoundRect(RectF(s, s, w - s, h - s), 9 * d, 9 * d, Path.Direction.CW)
         }
-        val r = h * 0.22f
-        val bite = Path()
-        // 왼쪽·오른쪽에서 반달만큼 **파낸다**
-        bite.addCircle(0f, h / 2f, r, Path.Direction.CW)
-        out.op(bite, Path.Op.DIFFERENCE)
-        bite.reset(); bite.addCircle(w, h / 2f, r, Path.Direction.CW)
-        out.op(bite, Path.Op.DIFFERENCE)
+        val r = minOf((h - 2 * s) * 0.24f, (w - 2 * s) * 0.16f)
+        if (r > 1f) {
+            val bite = Path()
+            bite.addCircle(s, h / 2f, r, Path.Direction.CW)          // 왼쪽에서 파낸다
+            out.op(bite, Path.Op.DIFFERENCE)
+            bite.reset(); bite.addCircle(w - s, h / 2f, r, Path.Direction.CW)
+            out.op(bite, Path.Op.DIFFERENCE)
+        }
         path.set(out)
     }
 
-    /** 🎀 **리본 배너** — 양끝이 제비꼬리로 파인 띠. 상장·머리띠에서 보던 그것. */
-    private fun banner(w: Float, h: Float) {
-        val n = minOf(w * 0.10f, h * 0.42f)   // 제비꼬리 깊이 (좁은 메모에서 안 넘치게)
-        path.moveTo(0f, 0f)
-        path.lineTo(w, 0f)
-        path.lineTo(w - n, h / 2f)            // 오른쪽 제비꼬리
-        path.lineTo(w, h)
-        path.lineTo(0f, h)
-        path.lineTo(n, h / 2f)                // 왼쪽 제비꼬리
+    /**
+     * 🎀 **리본 배너** — 띠만 있으면 그냥 '띠'다. **뒤로 접힌 자락**이 있어야 리본이다.
+     *
+     * 상장·머리띠에서 보던 그 모양은 ① 가운데 띠 ② 양끝의 제비꼬리
+     * ③ **뒤로 접혀 아래로 늘어진 자락** 셋으로 이뤄진다. 여태 ③이 없었다.
+     * 자락은 띠보다 어둡게 칠한다 — 뒤로 접혔으니 빛이 덜 든다.
+     */
+    private fun banner(w: Float, h: Float, s: Float) {
+        val fx = minOf((w - 2 * s) * 0.13f, 14f * d)   // 접힌 자락의 폭
+        val n = minOf((w - 2 * s) * 0.09f, (h - 2 * s) * 0.34f)   // 제비꼬리 깊이
+        val l = s + fx; val r = w - s - fx
+        if (r <= l) {                                  // 너무 좁은 메모 — 띠만 그린다
+            path.addRoundRect(RectF(s, s, w - s, h - s), 6 * d, 6 * d, Path.Direction.CW)
+            return
+        }
+        val lo = minOf(h * 0.94f, h - s)
+        back.moveTo(l, h * 0.18f); back.lineTo(s, h * 0.40f)
+        back.lineTo(s, lo); back.lineTo(l, h * 0.70f); back.close()
+        back.moveTo(r, h * 0.18f); back.lineTo(w - s, h * 0.40f)
+        back.lineTo(w - s, lo); back.lineTo(r, h * 0.70f); back.close()
+        path.moveTo(l, s)
+        path.lineTo(r, s)
+        path.lineTo(r - n, h / 2f)                     // 오른쪽 제비꼬리
+        path.lineTo(r, h - s)
+        path.lineTo(l, h - s)
+        path.lineTo(l + n, h / 2f)                     // 왼쪽 제비꼬리
         path.close()
     }
 
     /**
      * 💭 **생각풍선** — 말풍선과 갈래가 다르다. 꼬리 대신 **방울 셋**이 따라간다.
-     * 가장자리도 몽글몽글해야 '생각'으로 읽힌다.
+     *
+     * 🔧 2026-08-16: 예전에는 **둥근 네모 위에 혹을 얹었다.** 위만 몽글몽글하고
+     * 아래·옆은 반듯해서 '구름 모자를 쓴 알약'이었다. 이제 **타원 둘레를 빙 둘러**
+     * 혹을 얹는다 — 어느 쪽에서 봐도 몽글몽글하다.
      */
-    private fun thought(w: Float, h: Float) {
-        val tail = 13 * d                     // 방울이 앉을 아래 자리
-        val body = h - tail
-        val out = Path().apply {
-            addRoundRect(RectF(0f, 0f, w, body), body * 0.46f, body * 0.46f,
+    private fun thought(w: Float, h: Float, s: Float) {
+        val tail = 15 * d                              // 방울이 앉을 아래 자리
+        val bh = h - s - tail                          // 몸통 아랫변
+        val out = Path()
+        val r = minOf((bh - s) * 0.26f, (w - 2 * s) * 0.13f)
+        val ax = (w - 2 * s) / 2f - r
+        val ay = (bh - s) / 2f - r
+        if (r <= 1f || ax <= r * 0.3f || ay <= r * 0.3f) {   // 너무 작으면 그냥 둥글게
+            out.addRoundRect(RectF(s, s, w - s, bh), (bh - s) / 2f, (bh - s) / 2f,
                 Path.Direction.CW)
-        }
-        // 가장자리에 몽글몽글한 혹 — 구름처럼 위쪽에만 얹는다
-        val bump = Path()
-        val lobes = Math.round(w / (body * 0.62f)).coerceIn(3, 14)
-        val step = w / lobes
-        val mul = floatArrayOf(0.30f, 0.22f, 0.27f)
-        for (i in 0 until lobes) {
-            bump.reset()
-            bump.addCircle(step * i + step / 2f, body * 0.30f, body * mul[i % mul.size],
-                Path.Direction.CW)
-            out.op(bump, Path.Op.UNION)
+        } else {
+            out.addOval(RectF(s, s, w - s, bh), Path.Direction.CW)
+            val cx = w / 2f; val cy = (s + bh) / 2f
+            // 둘레를 따라 혹을 얹는다. 개수는 둘레에 맞추되 **위 끝을 못 박는다**
+            val n = Math.round((ax + ay) * 3.1f / (r * 1.7f)).coerceIn(6, 18)
+            val mul = floatArrayOf(1.00f, 0.76f, 0.92f, 0.68f)
+            val bump = Path()
+            for (i in 0 until n) {
+                val a = (Math.PI * 2.0 * i / n)
+                bump.reset()
+                bump.addCircle(cx + ax * Math.cos(a).toFloat(), cy + ay * Math.sin(a).toFloat(),
+                    r * mul[i % mul.size], Path.Direction.CW)
+                out.op(bump, Path.Op.UNION)
+            }
         }
         // 방울 셋 — 왼쪽 아래로 작아지며 흩어진다
         val dots = arrayOf(
-            floatArrayOf(0.22f, 0.42f), floatArrayOf(0.13f, 0.26f),
-            floatArrayOf(0.07f, 0.16f)
-        )
-        for ((i, dd) in dots.withIndex()) {
+            floatArrayOf(0.22f, 0.42f), floatArrayOf(0.13f, 0.26f), floatArrayOf(0.07f, 0.16f))
+        val bump = Path()
+        for (i in dots.indices) {
             bump.reset()
-            bump.addCircle(w * dd[0], body + tail * (0.30f + i * 0.30f), tail * dd[1],
-                Path.Direction.CW)
+            bump.addCircle(w * dots[i][0], bh + tail * (0.30f + i * 0.30f),
+                tail * dots[i][1], Path.Direction.CW)
             out.op(bump, Path.Op.UNION)
         }
         path.set(out)
+    }
+
+    /**
+     * 🏅 **금테 라벨** — 겹으로 두른 금선.
+     *
+     * 금테는 **한 줄로는 금테로 안 보인다.** 상장·라벨의 금테는 늘 굵은 줄 안에
+     * 가는 줄이 한 겹 더 있다. 그래서 [deco] 에 안쪽 줄을 따로 둔다.
+     *
+     * 🔧 2026-08-16 부터 **속도 칠한다.** 전에는 '테만'으로 못 박혀 있어서
+     *    진하기 슬라이더가 이 모양에서만 먹통이었다.
+     */
+    private fun frame(w: Float, h: Float, s: Float) {
+        val r = 12 * d
+        path.addRoundRect(RectF(s, s, w - s, h - s), r, r, Path.Direction.CW)
+        val g = 4.5f * d
+        if (w - 2 * (s + g) > 2 * d && h - 2 * (s + g) > 2 * d) {
+            deco.addRoundRect(RectF(s + g, s + g, w - s - g, h - s - g),
+                (r - g * 0.5f).coerceAtLeast(2 * d), (r - g * 0.5f).coerceAtLeast(2 * d),
+                Path.Direction.CW)
+        }
+    }
+
+    /** 🏷 **꼬리표** — 왼쪽이 뾰족하고 끈 구멍이 뚫려 있다. */
+    private fun tag(w: Float, h: Float, s: Float) {
+        val n = 17 * d                      // 뾰족한 끝까지의 깊이
+        val r = 10 * d
+        path.moveTo(n, s)
+        path.lineTo(w - s - r, s)
+        path.quadTo(w - s, s, w - s, s + r)
+        path.lineTo(w - s, h - s - r)
+        path.quadTo(w - s, h - s, w - s - r, h - s)
+        path.lineTo(n, h - s)
+        // 뾰족한 끝을 **살짝 둥글린다** — 바늘처럼 뾰족하면 값싸 보인다
+        path.quadTo(s + 2 * d, h / 2f + 3.5f * d, s, h / 2f)
+        path.quadTo(s + 2 * d, h / 2f - 3.5f * d, n, s)
+        path.close()
+        // 끈을 꿰는 구멍 — 방향(CCW)에 기대지 않고 **빼서** 뚫는다.
+        // 방향에 기대면 채우기 규칙이 바뀌는 순간 구멍이 메워진다.
+        val hole = Path().apply { addCircle(n * 0.62f + s, h / 2f, 3.4f * d, Path.Direction.CW) }
+        path.op(hole, Path.Op.DIFFERENCE)
     }
 
     /**
@@ -419,38 +733,32 @@ class MemoShape(
      * 글을 가두지 않으면서 '여기가 메모다'만 말해 주는 가장 조용한 모양이다.
      * 뒤가 거의 다 보이므로 이 앱의 통과와 가장 잘 맞는다.
      */
-    private fun corners(w: Float, h: Float) {
-        val s = edge.strokeWidth / 2f
+    private fun corners(w: Float, h: Float, s: Float) {
         val a = minOf(w, h) * 0.24f           // ㄱ자 한 변의 길이
+        val c = 5 * d                         // 꺾이는 자리를 둥글린다
         val l = s; val t = s; val r = w - s; val b = h - s
-        path.moveTo(l, t + a); path.lineTo(l, t); path.lineTo(l + a, t)   // ⌜
-        path.moveTo(r - a, t); path.lineTo(r, t); path.lineTo(r, t + a)   // ⌝
-        path.moveTo(l, b - a); path.lineTo(l, b); path.lineTo(l + a, b)   // ⌞
-        path.moveTo(r - a, b); path.lineTo(r, b); path.lineTo(r, b - a)   // ⌟
+        path.moveTo(l, t + a); path.lineTo(l, t + c); path.quadTo(l, t, l + c, t)
+        path.lineTo(l + a, t)                                                     // ⌜
+        path.moveTo(r - a, t); path.lineTo(r - c, t); path.quadTo(r, t, r, t + c)
+        path.lineTo(r, t + a)                                                     // ⌝
+        path.moveTo(l, b - a); path.lineTo(l, b - c); path.quadTo(l, b, l + c, b)
+        path.lineTo(l + a, b)                                                     // ⌞
+        path.moveTo(r - a, b); path.lineTo(r - c, b); path.quadTo(r, b, r, b - c)
+        path.lineTo(r, b - a)                                                     // ⌟
     }
 
     /** ✏️ 밑줄 하나. 종이가 아예 없다 — 뒤가 100% 다 보인다. */
     private fun underline(w: Float, h: Float) {
-        val y = h - edge.strokeWidth
-        path.moveTo(edge.strokeWidth, y)
-        path.lineTo(w - edge.strokeWidth, y)
+        val y = h - rimW
+        path.moveTo(rimW, y)
+        path.lineTo(w - rimW, y)
     }
 
-    private fun tag(w: Float, h: Float) {
-        val n = 15 * d                      // 왼쪽 홈 깊이
-        val r = 8 * d
-        path.moveTo(n, 0f)
-        path.lineTo(w - r, 0f)
-        path.quadTo(w, 0f, w, r)
-        path.lineTo(w, h - r)
-        path.quadTo(w, h, w - r, h)
-        path.lineTo(n, h)
-        path.lineTo(0f, h / 2)              // 왼쪽 끝이 뾰족한 꼬리표
-        path.close()
-        // 끈을 꿰는 구멍 — 방향(CCW)에 기대지 않고 **빼서** 뚫는다.
-        // 방향에 기대면 채우기 규칙이 바뀌는 순간 구멍이 메워진다.
-        val hole = Path().apply { addCircle(n * 0.95f, h / 2, 3.2f * d, Path.Direction.CW) }
-        path.op(hole, Path.Op.DIFFERENCE)
+    /** 색을 밝히거나(f>0) 어둡게(f<0) 한다. **진하기는 그대로 둔다.** */
+    private fun tint(c: Int, f: Float): Int {
+        fun ch(v: Int): Int =
+            (if (f >= 0f) v + (255 - v) * f else v * (1f + f)).toInt().coerceIn(0, 255)
+        return Color.argb(Color.alpha(c), ch(Color.red(c)), ch(Color.green(c)), ch(Color.blue(c)))
     }
 
     // ── Drawable 규약 ──────────────────────────────────────
@@ -460,33 +768,12 @@ class MemoShape(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        private const val FOLD = 16f        // 포스트잇 접힌 귀 크기(dp)
-
-        /** 종이 테 색 — 종이가 어두우면 밝게, 밝으면 어둡게. 경계가 늘 보인다. */
-        private fun rimOf(paper: Int): Int {
-            val lum = 0.299 * Color.red(paper) + 0.587 * Color.green(paper) +
-                    0.114 * Color.blue(paper)
-            // ⚠️ **테는 채우기보다 훨씬 진하다.** 종이를 거의 투명하게 두기로 했으므로
-            //    (뒤가 보여야 하니까) 모양을 알아보게 하는 일은 **테가 혼자 한다.**
-            //    채우기 진하기를 따라가게 두면 옅은 종이에서 모양이 통째로 사라진다.
-            val a = maxOf(Color.alpha(paper), 190)
-            return if (lum > 140) Color.argb(a, 0, 0, 0) else Color.argb(a, 255, 255, 255)
-        }
-
-        /**
-         * 글자 색을 보고 **종이 색을 정한다** — 읽히는 것이 먼저다.
-         * 밝은 글자엔 어두운 종이, 어두운 글자엔 밝은 종이. 글자 색을 12%만 섞어
-         * 한 벌처럼 보이게 한다.
-         */
-        fun paperFor(textColor: Int, alpha: Int): Int {
-            val lum = 0.299 * Color.red(textColor) + 0.587 * Color.green(textColor) +
-                    0.114 * Color.blue(textColor)
-            val base = if (lum > 140) 0x18 else 0xF7
-            fun mix(c: Int) = (base * 0.88 + c * 0.12).toInt().coerceIn(0, 255)
-            return Color.argb(
-                alpha.coerceIn(0, 255),
-                mix(Color.red(textColor)), mix(Color.green(textColor)), mix(Color.blue(textColor))
-            )
-        }
+        private const val FOLD = 15f        // 포스트잇 말린 귀 크기(dp)
+        private const val STACK = 5f        // 메모지 뒷장이 비어져 나온 만큼(dp)
+        private const val TAIL = 13f        // 말풍선 꼬리 길이(dp)
+        private const val CUT = 3.4f        // 다이컷 흰 테 굵기(dp)
+        private const val GLOSS = 74        // 윤기의 세기(0~255). 종이가 진할수록 세진다
+        /** 진하기 슬라이더의 최대값 — [OverlayService] 의 `ALPHA_MAX` 와 같아야 한다. */
+        private const val ALPHA_SPAN = 200
     }
 }

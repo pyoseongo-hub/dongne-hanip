@@ -150,10 +150,69 @@ def drop_specks(a, min_frac):
                 if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]:
                     seen[ny, nx] = True
                     stack.append((ny, nx))
-        if len(cur) >= need:
-            idx = np.array(cur)
-            keep[idx[:, 0], idx[:, 1]] = True
+        if len(cur) < need:
+            continue
+        idx = np.array(cur)
+        # 🚨 **얇고 긴 조각은 그림이 아니다** (2026-08-15 사용자가 폰에서 잡아 줌 —
+        #    생각풍선 옆에 **세로 자국 하나**가 떠 있었다). 따내며 생긴 흠집이다.
+        #    진짜 모양(방울까지)은 어느 쪽으로도 이렇게까지 납작하지 않다.
+        hh = int(idx[:, 0].max() - idx[:, 0].min()) + 1
+        ww = int(idx[:, 1].max() - idx[:, 1].min()) + 1
+        if max(hh, ww) / max(1, min(hh, ww)) > 7:
+            continue
+        keep[idx[:, 0], idx[:, 1]] = True
     return np.where(keep, a, 0.0)
+
+
+def make_outline(img):
+    """🖊️ **테두리를 새로 긋는다** — 원본 가장자리를 그대로 따지 않는다.
+
+    🚨 2026-08-15 사용자가 폰에서: *"테두리를 깔끔히 따던 새로 그리던 해야지.
+       내가 준 거 너무 그대로 쓰려고 하면 어떻게."* 맞는 말이었다.
+
+    처음에는 알파에서 **안쪽을 깎아 낸 띠**를 그대로 테두리로 썼다. 그러면
+    따내며 생긴 **오돌토돌한 자국이 고스란히 선이 된다** — 말풍선 테가 톱니처럼
+    보이고, 점선 카드 아랫변이 너덜너덜해졌다. 원본 그림 탓이 아니라
+    **따내는 방식 탓**이다.
+
+    → 이제 두 걸음으로 간다:
+      ① 실루엣을 **매끈하게 다듬는다** (중간값 → 흐림 → 다시 자르기).
+         픽셀 하나짜리 삐죽함이 여기서 다 없어진다.
+      ② 그 매끈한 실루엣의 둘레를 **고른 굵기로** 긋는다.
+         색은 원본 가장자리에서 뽑은 **대표색 하나** — 금테는 금색, 배너는 빨강으로
+         남으면서 선은 고르다.
+    """
+    a = np.asarray(img)[..., 3]
+    rgb = np.asarray(img)[..., :3].astype(int)
+
+    # ① 매끈하게 — 중간값이 삐죽함을 먹고, 흐림이 계단을 없앤다
+    m = Image.fromarray((a > 110).astype(np.uint8) * 255, "L")
+    m = m.filter(ImageFilter.MedianFilter(7))
+    m = m.filter(ImageFilter.GaussianBlur(1.6))
+    sm = (np.asarray(m) > 128)
+
+    # ② 그 둘레를 고른 굵기로 — 밖으로 1, 안으로 2 (선이 안쪽에 얹히게)
+    mi = Image.fromarray(sm.astype(np.uint8) * 255, "L")
+    outer = np.asarray(mi.filter(ImageFilter.MaxFilter(3))) > 128
+    inner = np.asarray(mi.filter(ImageFilter.MinFilter(5))) > 128
+    ring = outer & ~inner
+
+    # 색 — 원본 가장자리 띠에서 **가장 진한 쪽**을 골라 하나로 쓴다.
+    #     평균을 쓰면 배경과 섞여 뿌예진다. 테는 원래 진한 것이 맞다.
+    edge = sm & ~inner
+    if edge.sum() > 50:
+        px = rgb[edge]
+        lum = px.sum(1)
+        col = px[lum <= np.percentile(lum, 35)].mean(0).round().astype(int)
+    else:
+        col = np.array([120, 120, 120])
+
+    out = np.zeros((*a.shape, 4), np.uint8)
+    out[..., 0], out[..., 1], out[..., 2] = col[0], col[1], col[2]
+    # 가장자리를 살짝 부드럽게 — 딱 자르면 톱니가 보인다
+    ra = Image.fromarray((ring * 255).astype(np.uint8), "L")
+    out[..., 3] = np.asarray(ra.filter(ImageFilter.GaussianBlur(0.6)))
+    return out
 
 
 def stretch_band(arr, frac=0.22):
@@ -203,7 +262,7 @@ def main():
             sub_px = rgb[y0:y0 + ch, x0:x0 + cw]
 
             a = (~sub_bg).astype(np.float32)
-            a = drop_specks(a, min_frac=0.002)
+            a = drop_specks(a, min_frac=0.004)
             # 그림자를 걷어 낸다 — 종이 둘레의 옅은 회색 띠다. 어두운 배경 위에
             # 놓이는 앱이라 남겨 두면 **허연 후광**이 된다. 안으로 조금 깎는다.
             am = Image.fromarray((a * 255).astype(np.uint8), "L")
@@ -231,11 +290,7 @@ def main():
             img.save(f, "WEBP", quality=90, method=6)
 
             # ③ 테두리만 남긴 그림 — 슬라이더 0 일 때 쓴다
-            al = np.asarray(img).astype(np.uint8)[..., 3]
-            m = Image.fromarray(al, "L")
-            inner = np.asarray(m.filter(ImageFilter.MinFilter(9))).astype(np.int16)
-            band = np.clip(al.astype(np.int16) - inner, 0, 255).astype(np.uint8)
-            line = np.dstack([np.asarray(img)[..., :3], band]).astype(np.uint8)
+            line = make_outline(img)
             fl = os.path.join(RES, f"pp_{name}_line.webp")
             Image.fromarray(line, "RGBA").save(fl, "WEBP", quality=90, method=6)
 

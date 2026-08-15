@@ -226,25 +226,18 @@ class OverlayService : Service() {
              *    이제 슬라이더가 진짜로 끝까지 내려가고, 0 에서는 **테두리만** 뜬다 —
              *    아래 화면이 100% 다 보인다. '통과'를 끝까지 밀어붙인 자리다.
              */
-            val fillPct = m.bgAlpha * 100 / ALPHA_MAX          // 0~200 → 0~100%
-            if (Paper.nameOf(m.shape) != null) {
-                // 🖼️ 그림 메모지 — 9조각으로 늘여 그린다 ([PaperShape])
-                tv.background = PaperShape(resources, m.shape, fillPct)
-                padL += Paper.padLeftDp(m.shape)
-                padR += Paper.padRightDp(m.shape)
-                padB += Paper.padBottomDp(m.shape)
-                padT += Paper.padTopDp(m.shape)
-            } else {
-                // ✏️ 우리가 그리는 것 — 하트·티켓·두 겹 테·모서리만·밑줄
-                val shape = MemoShape(m.shape,
-                    MemoShape.paperFor(m.textColor, m.bgAlpha),
-                    resources.displayMetrics.density)
-                tv.background = shape
-                padL += shape.extraLeftDp()
-                padR += shape.extraRightDp()
-                padB += shape.extraBottomDp()
-                padT += shape.extraTopDp()
-            }
+            /*
+             * 🖊️ **전부 우리가 그린다** (2026-08-16). 그림 파일을 따 쓰던 것을 되물렸다 —
+             *    래스터 가장자리는 아무리 다듬어도 자국이 남았고, 늘이면 같이 늘어났다.
+             *    (사용자: *"테두리를 깔끔히 따든 새로 그리든 해야지"* / *"전부 다"*)
+             *    색만 받은 그림에서 뽑아 [Paper.colorOf] 에 옮겼다.
+             */
+            val shape = MemoShape(m.shape, m.bgAlpha, resources.displayMetrics.density)
+            tv.background = shape
+            padL += shape.extraLeftDp()
+            padR += shape.extraRightDp()
+            padB += shape.extraBottomDp()
+            padT += shape.extraTopDp()
         } else {
             tv.background = memoBg(m.bgAlpha)
         }

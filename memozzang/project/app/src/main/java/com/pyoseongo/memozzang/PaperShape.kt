@@ -1,210 +1,93 @@
 package com.pyoseongo.memozzang
 
-import android.content.res.Resources
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
-import android.graphics.ColorFilter
-import android.graphics.Paint
-import android.graphics.PixelFormat
-import android.graphics.Rect
-import android.graphics.drawable.Drawable
-
 /**
- * 🗒️ **그림 메모지** — 메모 뒤에 깔리는 종이 중 **그림으로 된 것들**.
+ * 🗒️ **메모지의 색** — 모양은 [MemoShape] 가 **직접 그린다.**
  *
- * # 2026-08-15: 손으로 그리던 것을 그림으로 갈아 끼웠다
+ * # 2026-08-16: 그림 파일을 버리고 **전부 새로 그리기**로 돌아왔다
  *
- * 스티커와 같은 길이다 (사용자: *"메모지 종류도 이 이미지 써"*).
- * 그림은 `res/drawable-nodpi/pp_*.webp`, 따내는 절차는 `tools/메모지-따내기.py`.
+ * 사용자가 준 그림 12장을 따내 9조각으로 늘여 썼다. 그런데 폰에서 보니 —
+ * *"테두리를 깔끔히 따든 새로 그리든 해야지. 내가 준 거 너무 그대로 쓰려고 하면 어떻게."*
+ * *"세 가지가 아니라 전부 다."*
  *
- * ⚠️ **모든 메모지가 그림인 것은 아니다.** 하트·티켓·모서리만·밑줄·두 겹 테는
- *    받은 그림에 없어서 [MemoShape] 가 계속 [android.graphics.Path] 로 그린다.
- *    **한 모양은 한 곳에서만 그린다** — 어느 쪽이 그리는지는 [Paper.nameOf] 하나가 정한다.
+ * ## 왜 따내기로는 안 되나 (다듬어 봤지만 안 됐다)
  *
- * ## 왜 9조각인가 — **메모지는 늘어나야 한다**
+ * 래스터 그림에서 **가장자리를 따면 자국이 남는다.** 중간값·흐림으로 매끈하게
+ * 다듬고, 테두리를 새로 긋고, 부스러기를 걸러도 — **근본이 픽셀**이라
+ * 말풍선 테가 톱니로 보이고 점선 카드 아랫변이 너덜너덜했다.
+ * 게다가 메모지는 **글 길이를 따라 늘어나야 해서** 9조각으로 찢어 늘이면
+ * 그 자국이 같이 늘어난다. 다듬을수록 원본의 종이 결까지 뭉개졌다.
  *
- * 스티커는 지름 하나로 그리면 끝이다. 그런데 메모지는 **글 길이에 따라 폭이 제각각**이다.
- * 통째로 늘이면 귀퉁이가 찌그러지고 물결·찢은 자국·말풍선 꼬리가 뭉개진다.
+ * ## 그래서 그리기로 돌아왔다 — 잃는 것과 얻는 것
  *
- * → 가운데 띠만 늘이고 **귀퉁이는 원래 크기 그대로** 둔다.
- *   늘여도 되는 띠는 도구가 원본을 보고 **자동으로 재어** [PaperArt] 에 적는다 —
- *   줄끼리 가장 안 달라지는 구간을 고르므로 꼬리표의 뾰족한 끝, 배너의 제비꼬리를
- *   저절로 피한다. **손으로 적지 않는다.**
+ * · ❌ 잃는 것: 종이 결(texture). 그건 그림이라야 나온다
+ * · ✅ 얻는 것: **어느 크기·어느 폭에서도 선이 깨끗하다.** 늘여도 자국이 안 생긴다
+ * · ✅ 진하기 0 = 테두리만 이 **저절로** 된다 — 속을 안 칠하면 그만이다
+ * · ✅ 앱이 400KB 가볍고, 저작권 이야기가 아예 사라진다
  *
- * ## 🎚️ 진하기 — 0이면 테두리만 (사용자 지시 2026-08-15)
- *
- * 메모지마다 그림이 **두 장**이다 — 속까지 다 든 것과 가장자리 띠만 남긴 것.
- * 속은 슬라이더만큼 흐리게 깔고 **테두리는 늘 또렷하다.**
- * 이 앱의 전부가 '통과'라 뒤가 보여야 한다 — 0은 그 끝까지 간 자리다.
- */
-class PaperShape(
-    private val res: Resources,
-    private val kind: Int,
-    /** 속을 얼마나 진하게 깔지 (0~100). **0이면 테두리만.** */
-    private val fillPercent: Int
-) : Drawable() {
-
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        isFilterBitmap = true
-        isDither = true
-    }
-    private val s = Rect()
-    private val d = Rect()
-
-    override fun draw(canvas: Canvas) {
-        val name = Paper.nameOf(kind) ?: return
-        if (bounds.width() <= 0 || bounds.height() <= 0) return
-
-        if (fillPercent > 0) {                       // ① 속 — 0이면 아예 안 그린다
-            Paper.bitmap(res, Paper.fillId(kind))?.let {
-                paint.alpha = fillPercent.coerceIn(0, 100) * 255 / 100
-                nine(canvas, it, name)
-            }
-        }
-        Paper.bitmap(res, Paper.lineId(kind))?.let { // ② 테두리 — 늘 또렷하게
-            paint.alpha = 255
-            nine(canvas, it, name)
-        }
-    }
-
-    /**
-     * 9조각으로 나눠 그린다. 늘일 띠를 뺀 나머지는 **원본 픽셀 그대로** 옮긴다.
-     *
-     * ⚠️ 판이 원본의 안 늘일 부분보다 작으면 조각끼리 겹쳐 더 지저분해진다 —
-     *    그럴 때는 그냥 통째로 줄여 그린다.
-     */
-    private fun nine(canvas: Canvas, bmp: Bitmap, name: String) {
-        val b = bounds
-        val band = PaperArt.band[name] ?: floatArrayOf(0.35f, 0.65f, 0.35f, 0.65f)
-        val bw = bmp.width
-        val bh = bmp.height
-        val l = (bw * band[0]).toInt()
-        val r = (bw * (1f - band[1])).toInt()
-        val t = (bh * band[2]).toInt()
-        val bo = (bh * (1f - band[3])).toInt()
-
-        if (b.width() < l + r + 4 || b.height() < t + bo + 4) {
-            s.set(0, 0, bw, bh); d.set(b)
-            canvas.drawBitmap(bmp, s, d, paint)
-            return
-        }
-        val sx = intArrayOf(0, l, bw - r, bw)
-        val sy = intArrayOf(0, t, bh - bo, bh)
-        val dx = intArrayOf(b.left, b.left + l, b.right - r, b.right)
-        val dy = intArrayOf(b.top, b.top + t, b.bottom - bo, b.bottom)
-        for (i in 0 until 3) for (j in 0 until 3) {
-            if (sx[i + 1] <= sx[i] || sy[j + 1] <= sy[j]) continue
-            s.set(sx[i], sy[j], sx[i + 1], sy[j + 1])
-            d.set(dx[i], dy[j], dx[i + 1], dy[j + 1])
-            canvas.drawBitmap(bmp, s, d, paint)
-        }
-    }
-
-    override fun setAlpha(a: Int) { /* 진하기는 만들 때 정한다 */ }
-    override fun setColorFilter(cf: ColorFilter?) { paint.colorFilter = cf }
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
-}
-
-/**
- * 어떤 메모지가 **그림**이고, 그림 파일이 무엇인가. **여기가 유일한 자리다.**
- *
- * ⚠️ `getIdentifier` 로 이름을 찾지 않는다 — 오타가 나도 **빌드가 안 깨지고
- *    화면에서만 조용히 사라진다.** 여기 적어 두면 컴파일러가 잡는다.
- *    (글꼴 이름을 한 글자 틀려 여섯 개가 조용히 안 오던 것과 같은 부류다.)
+ * ⚠️ **받은 그림은 버리지 않는다.** `art/메모지-원본-*.png` 에 그대로 있고,
+ *    모양의 갈래를 거기서 골랐다 — 베낀 것이 아니라 **보고 다시 그린 것**이다.
  */
 object Paper {
 
-    /** 그림으로 그리는 메모지인가 — 아니면 [MemoShape] 가 Path 로 그린다. */
-    fun nameOf(kind: Int): String? = when (kind) {
-        Memo.SHAPE_POSTIT -> "fold"      // 귀 접힌 흰 종이
-        Memo.SHAPE_BUBBLE -> "bubble"    // 말풍선 (검은 테)
-        Memo.SHAPE_TORN -> "torn"        // 찢은 노란 종이
-        Memo.SHAPE_CLOUD -> "thought"    // 생각풍선 (방울 셋)
-        Memo.SHAPE_TAG -> "tag"          // 구멍 뚫린 꼬리표
-        Memo.SHAPE_PILL -> "pill"        // 보라 알약
-        Memo.SHAPE_FRAME -> "gold"       // 금테 라벨
-        Memo.SHAPE_DASH -> "dash"        // 점선 카드
-        Memo.SHAPE_WAVE -> "wave"        // 초록 물결 액자
-        Memo.SHAPE_BANNER -> "banner"    // 빨간 리본 배너
-        Memo.SHAPE_THOUGHT -> "talk"     // 분홍 말풍선
-        Memo.SHAPE_MEMO -> "memo"        // 크림 접힌 메모
-        else -> null
-    }
-
-    fun fillId(kind: Int): Int = when (kind) {
-        Memo.SHAPE_POSTIT -> R.drawable.pp_fold
-        Memo.SHAPE_BUBBLE -> R.drawable.pp_bubble
-        Memo.SHAPE_TORN -> R.drawable.pp_torn
-        Memo.SHAPE_CLOUD -> R.drawable.pp_thought
-        Memo.SHAPE_TAG -> R.drawable.pp_tag
-        Memo.SHAPE_PILL -> R.drawable.pp_pill
-        Memo.SHAPE_FRAME -> R.drawable.pp_gold
-        Memo.SHAPE_DASH -> R.drawable.pp_dash
-        Memo.SHAPE_WAVE -> R.drawable.pp_wave
-        Memo.SHAPE_BANNER -> R.drawable.pp_banner
-        Memo.SHAPE_THOUGHT -> R.drawable.pp_talk
-        Memo.SHAPE_MEMO -> R.drawable.pp_memo
-        else -> 0
-    }
-
-    fun lineId(kind: Int): Int = when (kind) {
-        Memo.SHAPE_POSTIT -> R.drawable.pp_fold_line
-        Memo.SHAPE_BUBBLE -> R.drawable.pp_bubble_line
-        Memo.SHAPE_TORN -> R.drawable.pp_torn_line
-        Memo.SHAPE_CLOUD -> R.drawable.pp_thought_line
-        Memo.SHAPE_TAG -> R.drawable.pp_tag_line
-        Memo.SHAPE_PILL -> R.drawable.pp_pill_line
-        Memo.SHAPE_FRAME -> R.drawable.pp_gold_line
-        Memo.SHAPE_DASH -> R.drawable.pp_dash_line
-        Memo.SHAPE_WAVE -> R.drawable.pp_wave_line
-        Memo.SHAPE_BANNER -> R.drawable.pp_banner_line
-        Memo.SHAPE_THOUGHT -> R.drawable.pp_talk_line
-        Memo.SHAPE_MEMO -> R.drawable.pp_memo_line
-        else -> 0
-    }
-
     /**
-     * 그림 안에 **글자가 앉으면 안 되는 자리**가 있는 것들 (dp).
-     * 꼬리표의 뾰족한 끝, 말풍선 꼬리, 생각풍선 방울 — 글이 그 위로 가면 안 읽힌다.
-     */
-    fun padLeftDp(kind: Int): Int = when (kind) {
-        Memo.SHAPE_TAG -> 22            // 왼쪽이 뾰족하고 구멍이 있다
-        Memo.SHAPE_PILL -> 12           // 양옆이 완전히 둥글다
-        Memo.SHAPE_BANNER -> 16         // 제비꼬리
-        else -> 8
-    }
-
-    fun padRightDp(kind: Int): Int = when (kind) {
-        Memo.SHAPE_PILL -> 12
-        Memo.SHAPE_BANNER -> 16
-        Memo.SHAPE_POSTIT, Memo.SHAPE_MEMO -> 14   // 접힌 귀
-        else -> 8
-    }
-
-    fun padBottomDp(kind: Int): Int = when (kind) {
-        Memo.SHAPE_BUBBLE, Memo.SHAPE_THOUGHT -> 16   // 말풍선 꼬리
-        Memo.SHAPE_CLOUD -> 18                        // 생각풍선 방울 셋
-        Memo.SHAPE_TORN -> 6
-        else -> 4
-    }
-
-    fun padTopDp(kind: Int): Int = if (kind == Memo.SHAPE_CLOUD) 8 else 4
-
-    /**
-     * 그림을 한 번만 읽고 갖고 있는다.
+     * 🎨 메모지마다 정해 둔 종이 색.
      *
-     * 늘 떠 있는 오버레이라 다시 그리기가 잦다 — 그때마다 파일을 읽으면 화면이 끊긴다.
-     * **쓰는 것만** 읽는다 (12종 × 2장을 다 펼치면 크다).
+     * ## 2026-08-16 에 색을 한 번 갈아엎었다
+     * 사용자: *"촌스러."* 맞는 지적이었고, 원인의 절반은 **모양이 아니라 색**이었다.
+     * · 구름이 **주황**이었다 — 구름은 하늘색이거나 희다. 주황 구름은 2000년대 클립아트다
+     * · 배너가 **선명한 빨강**(#9D1520)이었다 — 요즘 스티커는 이 채도를 안 쓴다
+     * · 물결이 **국방색**(#CDCFAA)이었다
+     * → 전부 **채도를 낮추고 밝기를 올린** 파스텔로 옮겼다. 요즘 스티커·다이어리
+     *   꾸미기가 쓰는 색대다. 흰 글씨·검은 글씨 **둘 다** 얹힐 만큼 중간 밝기로 잡았다.
+     *
+     * ⚠️ **글자가 안 읽히면 안 된다.** 진하기 슬라이더가 낮으면 종이가 옅어지고,
+     *    0 이면 아예 테두리만 남으므로 어떤 글자색과도 부딪히지 않는다.
      */
-    private val cache = HashMap<Int, Bitmap?>()
-
-    fun bitmap(res: Resources, id: Int): Bitmap? {
-        if (id == 0) return null
-        return cache.getOrPut(id) {
-            // 그림이 없다고 앱이 죽으면 안 된다 — 메모지는 꾸밈이고 메모가 본체다
-            runCatching { BitmapFactory.decodeResource(res, id) }.getOrNull()
-        }
+    fun colorOf(kind: Int): Int = when (kind) {
+        Memo.SHAPE_MEMO -> 0xFFF7EEDC.toInt()      // 크림 — 메모지 묶음
+        Memo.SHAPE_POSTIT -> 0xFFF6E9A8.toInt()    // 포스트잇 노랑 (탁하던 것을 살렸다)
+        Memo.SHAPE_BUBBLE -> 0xFFF8F8FA.toInt()    // 흰 말풍선
+        Memo.SHAPE_THOUGHT -> 0xFFFBE3DC.toInt()   // 블러시 생각풍선
+        Memo.SHAPE_CLOUD -> 0xFFE9F1FB.toInt()     // ☁️ 하늘빛 구름 (주황이었다)
+        Memo.SHAPE_TORN -> 0xFFFBEFC4.toInt()      // 찢은 노란 종이
+        Memo.SHAPE_TAG -> 0xFFF4EBDC.toInt()       // 꼬리표
+        Memo.SHAPE_PILL -> 0xFFE7D8F0.toInt()      // 라일락 알약
+        Memo.SHAPE_WAVE -> 0xFFDDEFE4.toInt()      // 🌿 민트 물결 (국방색이었다)
+        Memo.SHAPE_FRAME -> 0xFFF9F0DC.toInt()     // 금테 라벨
+        Memo.SHAPE_DASH -> 0xFFF7F7F7.toInt()      // 점선 카드
+        Memo.SHAPE_BANNER -> 0xFFE9808A.toInt()    // 🎀 코럴 로즈 (새빨갛던 것)
+        Memo.SHAPE_HEART -> 0xFFF8CBD8.toInt()     // 💗 하트 — 여태 속이 비어 있었다
+        Memo.SHAPE_TICKET -> 0xFFDCE8F7.toInt()    // 🎟 표
+        else -> 0                                  // 선만 두르는 것들 (겹테·모서리·밑줄)
     }
+
+    /**
+     * 테두리 색.
+     *
+     * 🚨 **여태 여기가 제일 촌스러웠다.** 거의 모든 모양이 `#3A3A3A` — 거무튀튀한
+     * 한 가지 선이었다. 파스텔 종이에 검은 테를 두르면 **1990년대 클립아트**가 된다.
+     * → 이제 **종이 색과 같은 계열의 진한 색**을 준다. 분홍 종이엔 자두색,
+     *   하늘색 종이엔 남색. 이러면 테가 '가둔 선'이 아니라 **그림자처럼** 읽힌다.
+     */
+    fun rimOf(kind: Int): Int = when (kind) {
+        Memo.SHAPE_MEMO -> 0xFFB89B70.toInt()
+        Memo.SHAPE_POSTIT -> 0xFFC9A94A.toInt()
+        Memo.SHAPE_BUBBLE -> 0xFF7C8394.toInt()
+        Memo.SHAPE_THOUGHT -> 0xFFCF8F86.toInt()
+        Memo.SHAPE_CLOUD -> 0xFF8FA9C6.toInt()
+        Memo.SHAPE_TORN -> 0xFFC8A85A.toInt()
+        Memo.SHAPE_TAG -> 0xFFA98E6C.toInt()
+        Memo.SHAPE_PILL -> 0xFF9A78B0.toInt()
+        Memo.SHAPE_WAVE -> 0xFF7BA893.toInt()
+        Memo.SHAPE_FRAME -> 0xFFC9A24B.toInt()     // 금테 — 이름 그대로
+        Memo.SHAPE_DASH -> 0xFF9A9A9A.toInt()
+        Memo.SHAPE_BANNER -> 0xFFFFF0DC.toInt()    // 코럴 위의 크림 선
+        Memo.SHAPE_HEART -> 0xFFD98BA6.toInt()
+        Memo.SHAPE_TICKET -> 0xFF8AA6C7.toInt()
+        // 선만 두르는 것들은 종이가 없다 → 어떤 화면 위에도 보이게 **중간 회색**
+        else -> 0xFF6E6E76.toInt()
+    }
+
+    /** ❌ 이제 그림을 안 쓴다 — 늘 null 이다. [MemoShape] 가 전부 그린다. */
+    fun nameOf(kind: Int): String? = null
 }
