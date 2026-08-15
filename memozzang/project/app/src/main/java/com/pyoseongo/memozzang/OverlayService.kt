@@ -1795,26 +1795,15 @@ class OverlayService : Service() {
         card.addView(HorizontalScrollView(this).apply { addView(presetRow) })
 
         /*
-         * 🧭 **"글자 크기는 어디 갔지"를 막는 안내** (2026-08-15 사용자 지시:
-         * *"크기 조절 카드를 유료 카드 중간에 넣어서 이런 기능이 있으니 한번 봐,
-         * 이렇게 하면 어떨까. 물론 위치 알 수 있게 화살표나 스크롤 안내"*).
+         * 📦 **묶음 띠** — 지금 상태를 사실대로 한 줄로. 누르면 무엇이 들었는지 보여 준다.
          *
-         * 크기 칸을 꾸미기 카드들 **사이**로 옮겼다 — 크기를 찾아 내려가는 길에
-         * 글꼴·움직임·효과·모양·스티커를 지나가게 된다. 사고 싶어서가 아니라
-         * **뭐가 있는지 몰라서** 안 사는 쪽이 훨씬 많다.
+         * 사용자가 정리해 준 말이 이 앱이 파는 방식 전체다 (2026-08-15):
+         * > *"60일 무료. 프리미엄 기능은 60일간 무료로 쓸 수 있습니다.
+         * >  기본 기능도 **광고 없이 평생 무료**. **사용해 봐야 값어치를 알고 아낌없이 결제.**"*
          *
-         * ⚠️ 다만 **크기는 눈이 보이느냐의 문제**다. 찾다가 못 찾으면 그건 사고다.
-         *    그래서 맨 위에 **눌러서 바로 가는 단추**를 둔다. 화살표(↓)로 아래에
-         *    있다는 것을 말하고, 누르면 그 자리까지 저절로 굴러간다.
-         *    큰글씨가 급한 사람에게는 바로 위 '모드' 줄이 여전히 한 번에 해결해 준다.
-         */
-        /*
-         * 📦 **묶음 띠** (2026-08-15) — 지금 상태를 사실대로 한 줄로 적고, 누르면
-         * 무엇이 들었는지 보여 준다.
-         *
-         * 체험 중에는 **잠긴 것이 하나도 없어서** 프리미엄이라는 게 있는 줄도 모른 채
-         * 두 달이 지나갈 수 있다. 그러면 잠기는 날이 곧 배신감이 된다.
-         * 첫날부터 "이건 나중에 값을 받는 것이고, 지금은 열려 있다"를 보여 둔다.
+         * 그래서 이 띠는 **파는 자리가 아니라 알리는 자리**다. 60일 동안은 잠긴 것이
+         * 하나도 없어서, 안 알려 주면 프리미엄이 있는 줄도 모른 채 두 달이 지나간다.
+         * 그러면 잠기는 날이 곧 배신감이 된다.
          * ⚠️ 겁주지 않는다 — "곧 잠깁니다" 같은 말을 안 쓴다. 남은 날만 적는다.
          */
         card.addView(TextView(this).apply {
@@ -1838,27 +1827,6 @@ class OverlayService : Service() {
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(14) })
-
-        var scrollToSize: (() -> Unit)? = null
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "goto_size")
-            textSize = 14.5f
-            setTextColor(Color.parseColor("#111111"))
-            setPadding(dp(14), dp(9), dp(14), dp(9))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(20).toFloat()
-                setColor(Color.parseColor("#FFD54F"))
-            }
-            setOnClickListener { scrollToSize?.invoke() }
-        }, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(12) })
-        card.addView(TextView(this).apply {
-            text = Lang.s(this@OverlayService, "goto_size_hint")
-            textSize = 12.5f
-            setTextColor(Color.parseColor("#9AA3B5"))
-            setPadding(0, dp(6), 0, 0)
-        })
 
         // ---- 🎀 테마 팩 (한 벌) — 2026-08-15 ----
         // 파는 단위는 낱개가 아니라 **한 벌**이다 (이모티콘이 세트로 팔리는 이유와 같다).
@@ -2061,47 +2029,6 @@ class OverlayService : Service() {
         }
         paintMove(m.move)
         card.addView(HorizontalScrollView(this).apply { addView(moveRow) })
-
-        /*
-         * ---- 글자 크기 (2026-08-15 에 이 자리로 옮겼다) ----
-         *
-         * 무료 기능인데 **프리미엄 카드들 한가운데**에 있다. 일부러 그렇게 뒀다
-         * (사용자 지시): 크기를 찾아 내려오는 길에 글꼴·움직임·효과·모양·스티커를
-         * 지나가게 된다. **뭐가 있는지 몰라서** 안 사는 쪽이 훨씬 많기 때문이다.
-         *
-         * ⚠️ 길을 잃으면 안 되므로 맨 위에 "글자 크기 ↓" 단추를 뒀다 — 누르면 여기까지
-         *    저절로 굴러온다([scrollToSize] · [sizeAnchor]). 큰글씨가 급한 사람은
-         *    맨 위 '모드' 줄에서 한 번에 끝난다.
-         */
-        section()
-        val sizeLabel = TextView(this).apply {
-            text = "${Lang.s(this@OverlayService, "text_size")}: ${m.textSize.toInt()}"
-            textSize = 16f
-            setPadding(0, dp(16), 0, 0)
-        }
-        val sizeBar = SeekBar(this).apply {
-            keepDragInScroll()
-            max = SIZE_MAX - SIZE_MIN
-            progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
-                    val newSize = (v + SIZE_MIN).toFloat()
-                    sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
-                    m.textSize = newSize
-                    // 🗒️ 크기가 바뀌면 스티커 크기·왼쪽 여백도 같이 바뀐다 —
-                    //    textSize 만 바꾸면 스티커가 글자를 덮는다. 통째로 다시 그린다.
-                    refreshMemoView(m)
-                    repaintPresets?.invoke()
-                }
-
-                override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) {}
-            })
-        }
-        thickTrack(sizeBar)
-        card.addView(sizeLabel)
-        card.addView(sizeBar, thickParams())
-        val sizeAnchor: View = sizeLabel
 
         // ---- ✒️ 글자 효과 (2026-08-14) ----
         // 꾸미기 두 번째 갈래. 움직임 바로 아래 — 글꼴·움직임·효과가 한자리에 모인다.
@@ -2439,6 +2366,37 @@ class OverlayService : Service() {
         thickTrack(outlineBar)
         card.addView(outlineLabel); card.addView(outlineBar, thickParams())
 
+        // ---- 글자 크기 ----
+        // 🔙 2026-08-15 에 잠깐 꾸미기 카드 사이로 올렸다가 **되돌렸다** (사용자):
+        //    *"60일간 전부 무료로 써 볼 수 있으니, 글씨 크기는 다시 거기에 맞는
+        //    자리로 가도 된다."* 맞는 말이다 — 잠긴 것이 하나도 없는데 크기를
+        //    미끼로 쓸 이유가 없다. **크기는 테두리·바탕과 한 묶음**이 자연스럽다
+        //    (셋 다 '읽히느냐'를 다루는 칸이다).
+        val sizeLabel = TextView(this).apply {
+            text = "${Lang.s(this@OverlayService, "text_size")}: ${m.textSize.toInt()}"
+            textSize = 16f
+            setPadding(0, dp(16), 0, 0)
+        }
+        val sizeBar = SeekBar(this).apply {
+            keepDragInScroll()
+            max = SIZE_MAX - SIZE_MIN
+            progress = (m.textSize.toInt() - SIZE_MIN).coerceIn(0, max)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    val newSize = (v + SIZE_MIN).toFloat()
+                    sizeLabel.text = "${Lang.s(this@OverlayService, "text_size")}: ${newSize.toInt()}"
+                    m.textSize = newSize
+                    // 🗒️ 크기가 바뀌면 스티커 크기·왼쪽 여백도 같이 바뀐다 —
+                    //    textSize 만 바꾸면 스티커가 글자를 덮는다. 통째로 다시 그린다.
+                    refreshMemoView(m)
+                    repaintPresets?.invoke()
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+
         // ---- 배경 진하기 ----
         val alphaLabel = TextView(this).apply {
             text = "${Lang.s(this@OverlayService, "bg_alpha")}: ${m.bgAlpha}"
@@ -2464,7 +2422,8 @@ class OverlayService : Service() {
         }
 
         section()
-        thickTrack(alphaBar)
+        thickTrack(sizeBar); thickTrack(alphaBar)
+        card.addView(sizeLabel); card.addView(sizeBar, thickParams())
         card.addView(alphaLabel); card.addView(alphaBar, thickParams())
 
         // 확인·알람 카드는 녹음 바로 위에 둔다 (2026-08-11 사용자: "알람 확인 위치를 녹음 위로")
@@ -3151,18 +3110,6 @@ class OverlayService : Service() {
             .create()
         dialogRef = dialog
         dialog.window?.setType(overlayType())
-        // 🧭 "글자 크기 ↓" 단추가 실제로 굴러가게 한다. 크기 칸을 꾸미기 카드들
-        //    사이로 옮겼으니(사용자 지시 2026-08-15), 길을 잃지 않을 장치가 반드시 있어야 한다.
-        //    ⚠️ 창이 뜨기 전에는 자리를 잴 수 없다 — post 로 한 박자 뒤에 잰다.
-        //    ⚠️ 그리고 sizeAnchor.top 은 **바로 위 부모 안에서의 자리**라 그대로 쓰면 안 된다
-        //       (6차 촬영이 안 굴러간 원인이 이것이었다). 굴릴 창 기준으로 다시 잰다.
-        scrollToSize = {
-            scroll.post {
-                val r = android.graphics.Rect(0, 0, sizeAnchor.width, sizeAnchor.height)
-                scroll.offsetDescendantRectToMyCoords(sizeAnchor, r)
-                scroll.smoothScrollTo(0, (r.top - dp(40)).coerceAtLeast(0))
-            }
-        }
         dialog.show()
         // 📸 촬영이 "알람 자리를 찍겠다"고 했으면 거기로 굴려 놓는다
         if (shotScrollToAlarm) {

@@ -66,23 +66,37 @@ class PlusActivity : AppCompatActivity() {
             setLineSpacing(dp(3).toFloat(), 1f)
         })
 
-        // ── 값 카드 — 맨 위에 둔다.
-        //    값을 숨기면 "얼마지?"가 끝까지 따라다녀서 목록이 눈에 안 들어온다.
-        //    싼 값은 숨길 이유가 없다. 먼저 말하고 나서 목록을 보여 준다.
-        val priceCard = LinearLayout(this).apply {
+        /*
+         * ── 맨 위는 **값이 아니라 "60일 무료"** 다 (2026-08-15 사용자가 정리해 준 말).
+         *
+         * > *"60일 무료. 프리미엄 기능은 60일간 무료로 쓸 수 있습니다.
+         * >  기본 기능도 광고 없이 평생 무료. **사용해 봐야 값어치를 알고 아낌없이 결제.**"*
+         *
+         * 값을 먼저 들이밀면 **써 보기도 전에** 값어치를 재게 된다 — 그 판단은 반드시
+         * 진다. 아직 아무것도 안 써 봤으니 값어치가 0으로 보인다.
+         * 순서를 뒤집는다: **먼저 60일 무료 → 무엇이 들었나 → 그러고 나서 값.**
+         */
+        val freeCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = roundBg(Color.parseColor("#2A2413"), 18, Color.parseColor("#7A6420"))
+            background = roundBg(Color.parseColor("#13251A"), 18, Color.parseColor("#2E6B45"))
             setPadding(dp(20), dp(18), dp(20), dp(20))
         }
-        priceCard.addView(text(
-            Lang.s(this, "plus_price").replace("%d", "%,d".format(Plus.PRICE_KRW)),
-            30f, "#FFD54F", bold = true
+        freeCard.addView(text(
+            Lang.s(this, "plus_60_title").replace("%d", Plus.TRIAL_DAYS.toString()),
+            30f, "#8CD9A6", bold = true
         ))
-        priceCard.addView(text(Lang.s(this, "plus_once"), 14.5f, "#E8DFC4").apply {
+        freeCard.addView(text(
+            Lang.s(this, "plus_60_body").replace("%d", Plus.TRIAL_DAYS.toString()),
+            14.5f, "#CFE3D6"
+        ).apply {
             setPadding(0, dp(8), 0, 0)
             setLineSpacing(dp(3).toFloat(), 1f)
         })
-        root.addView(priceCard, LinearLayout.LayoutParams(
+        freeCard.addView(text(Lang.s(this, "plus_forever"), 14.5f, "#FFE082", bold = true).apply {
+            setPadding(0, dp(12), 0, 0)
+            setLineSpacing(dp(3).toFloat(), 1f)
+        })
+        root.addView(freeCard, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(14) })
 
@@ -142,6 +156,26 @@ class PlusActivity : AppCompatActivity() {
         root.addView(promise, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8); bottomMargin = dp(16) })
+
+        // ── 값 — 목록을 다 보고 난 **뒤에** 말한다 ─────────────
+        //    사용자 말대로다: "사용해 봐야 값어치를 알고 아낌없이 결제."
+        //    무엇이 들었는지 다 본 다음에 값을 보면, 값이 비교 대상을 갖는다.
+        val priceCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundBg(Color.parseColor("#2A2413"), 18, Color.parseColor("#7A6420"))
+            setPadding(dp(20), dp(18), dp(20), dp(20))
+        }
+        priceCard.addView(text(
+            Lang.s(this, "plus_price").replace("%d", "%,d".format(Plus.PRICE_KRW)),
+            30f, "#FFD54F", bold = true
+        ))
+        priceCard.addView(text(Lang.s(this, "plus_once"), 14.5f, "#E8DFC4").apply {
+            setPadding(0, dp(8), 0, 0)
+            setLineSpacing(dp(3).toFloat(), 1f)
+        })
+        root.addView(priceCard, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(14) })
 
         // ── 살 자리 ──────────────────────────────────────────
         // ⚠️ 결제는 **아직 없다**. 있는 척하지 않는다 — 눌렀는데 아무 일도 안 나는 것이

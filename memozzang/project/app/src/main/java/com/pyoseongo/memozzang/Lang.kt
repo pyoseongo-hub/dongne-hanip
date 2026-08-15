@@ -578,6 +578,48 @@ object Lang {
             HI to "कुछ भी अलग से नहीं बिकता। सब एक ही बंडल में है।",
             AR to "لا يُباع شيء بشكل منفصل. كل شيء في حزمة واحدة."
         ),
+        // 🎁 파는 방식 전체가 이 세 줄이다 (2026-08-15 사용자):
+        //    "60일 무료 · 기본 기능도 광고 없이 평생 무료 · 사용해 봐야 값어치를 알고 아낌없이 결제"
+        //    그래서 화면 맨 위는 값이 아니라 **무료**다. 값은 목록을 다 본 뒤에 나온다.
+        "plus_60_title" to mapOf(
+            KO to "%d일 무료", EN to "%d days free", JA to "%d日間 無料", ZH to "%d 天免费",
+            ES to "%d días gratis", FR to "%d jours gratuits", DE to "%d Tage gratis",
+            RU to "%d дней бесплатно", PT to "%d dias grátis", VI to "Miễn phí %d ngày",
+            TH to "ฟรี %d วัน", ID to "Gratis %d hari", HI to "%d दिन मुफ़्त",
+            AR to "%d يومًا مجانًا"
+        ),
+        "plus_60_body" to mapOf(
+            KO to "프리미엄 기능을 %d일 동안 그대로 쓸 수 있습니다. 잠기는 것이 하나도 없습니다.",
+            EN to "Every premium feature is yours for %d days. Nothing is locked.",
+            JA to "プレミアム機能を%d日間そのまま使えます。ロックされるものは一つもありません。",
+            ZH to "所有高级功能可免费使用 %d 天，不锁定任何内容。",
+            ES to "Todas las funciones premium durante %d días. Nada está bloqueado.",
+            FR to "Toutes les fonctions premium pendant %d jours. Rien n'est bloqué.",
+            DE to "Alle Premium-Funktionen für %d Tage. Nichts ist gesperrt.",
+            RU to "Все премиум-функции на %d дней. Ничего не заблокировано.",
+            PT to "Todos os recursos premium por %d dias. Nada fica bloqueado.",
+            VI to "Dùng trọn tính năng cao cấp trong %d ngày. Không có gì bị khoá.",
+            TH to "ใช้ฟีเจอร์พรีเมียมได้ครบ %d วัน ไม่มีอะไรถูกล็อก",
+            ID to "Semua fitur premium selama %d hari. Tidak ada yang dikunci.",
+            HI to "सभी प्रीमियम सुविधाएँ %d दिन तक। कुछ भी लॉक नहीं।",
+            AR to "كل مزايا بريميوم لمدة %d يومًا. لا شيء مقفل."
+        ),
+        "plus_forever" to mapOf(
+            KO to "기본 기능은 광고 없이 평생 무료입니다.",
+            EN to "The basic features stay free forever, with no ads.",
+            JA to "基本機能は広告なしでずっと無料です。",
+            ZH to "基础功能永久免费，且没有广告。",
+            ES to "Las funciones básicas son gratis para siempre, sin anuncios.",
+            FR to "Les fonctions de base restent gratuites à vie, sans publicité.",
+            DE to "Die Grundfunktionen bleiben für immer gratis — ohne Werbung.",
+            RU to "Базовые функции навсегда бесплатны и без рекламы.",
+            PT to "Os recursos básicos são grátis para sempre, sem anúncios.",
+            VI to "Tính năng cơ bản miễn phí trọn đời, không quảng cáo.",
+            TH to "ฟีเจอร์พื้นฐานฟรีตลอดชีพ ไม่มีโฆษณา",
+            ID to "Fitur dasar gratis selamanya, tanpa iklan.",
+            HI to "बुनियादी सुविधाएँ हमेशा मुफ़्त, बिना विज्ञापन।",
+            AR to "المزايا الأساسية مجانية للأبد وبلا إعلانات."
+        ),
         "plus_price" to mapOf(
             KO to "%d원", EN to "₩%d", JA to "%dウォン", ZH to "%d韩元",
             ES to "%d ₩", FR to "%d ₩", DE to "%d ₩", RU to "%d ₩",
@@ -952,31 +994,6 @@ object Lang {
             ID to "Tidak ada yang dikunci selama uji coba. Coba dulu, baru putuskan.",
             HI to "ट्रायल के दौरान कुछ भी लॉक नहीं है। पहले आज़माइए, फिर तय कीजिए।",
             AR to "لا شيء مقفل خلال التجربة. جرّبه أولًا ثم قرّر."
-        ),
-        // 🧭 크기 칸으로 가는 길 (2026-08-15) — 크기를 꾸미기 카드 사이로 옮겼으니
-        //    길을 잃지 않을 장치가 반드시 있어야 한다
-        "goto_size" to mapOf(
-            KO to "글자 크기로 가기 ↓", EN to "Go to text size ↓", JA to "文字サイズへ ↓",
-            ZH to "前往文字大小 ↓", ES to "Ir al tamaño ↓", FR to "Aller à la taille ↓",
-            DE to "Zur Schriftgröße ↓", RU to "К размеру текста ↓",
-            PT to "Ir para o tamanho ↓", VI to "Đến cỡ chữ ↓", TH to "ไปที่ขนาดตัวอักษร ↓",
-            ID to "Ke ukuran teks ↓", HI to "टेक्स्ट आकार पर जाएँ ↓", AR to "الانتقال إلى حجم الخط ↓"
-        ),
-        "goto_size_hint" to mapOf(
-            KO to "내려가는 길에 꾸미기가 다 있어요",
-            EN to "The decorations are all on the way down",
-            JA to "下がる途中に飾りがそろっています",
-            ZH to "往下滑的途中就是各种装饰",
-            ES to "Las decoraciones están de camino hacia abajo",
-            FR to "Toutes les décorations sont sur le chemin",
-            DE to "Auf dem Weg nach unten liegt der ganze Schmuck",
-            RU to "По пути вниз — всё оформление",
-            PT to "As decorações estão no caminho para baixo",
-            VI to "Trên đường xuống là toàn bộ phần trang trí",
-            TH to "ระหว่างเลื่อนลงจะเจอของตกแต่งทั้งหมด",
-            ID to "Semua hiasan ada di sepanjang jalan ke bawah",
-            HI to "नीचे जाते रास्ते में सारी सजावट है",
-            AR to "كل عناصر التزيين في طريقك للأسفل"
         ),
         // 🎀 테마 팩 (2026-08-15) — 파는 단위는 낱개가 아니라 한 벌이다
         "theme" to mapOf(
