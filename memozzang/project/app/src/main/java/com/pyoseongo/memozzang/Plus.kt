@@ -215,7 +215,8 @@ object Plus {
         Item("plus_i_move", 3, "plus_i_move_b"),         // SWAY·BREATH·TWINKLE
         Item("plus_i_fx", 3, "plus_i_fx_b"),             // SHADOW·NEON·GRADIENT
         Item("plus_i_alarm", 0, "plus_i_alarm_b"),
-        Item("plus_i_confirm", 0, "plus_i_confirm_b")
+        Item("plus_i_confirm", 0, "plus_i_confirm_b"),
+        Item("plus_i_drift", 0, "plus_i_drift_b")
     )
 
     /** 묶음에 든 낱개 개수 합계 — "이만큼이 3,000원"을 말할 때 쓴다. */

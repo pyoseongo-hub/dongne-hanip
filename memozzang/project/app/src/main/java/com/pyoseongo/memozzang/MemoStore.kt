@@ -68,6 +68,18 @@ data class Memo(
     var driftStep: Int = 0,
 
     /**
+     * 🚶 **자리 옮김** (2026-08-15에 켬/끔을 붙였다).
+     *
+     * 확인을 안 한 채 시간이 흐르면 10분마다 18dp 씩 위아래로 조금씩 옮긴다.
+     * 사람 눈은 **안 움직이는 것을 지워 버리기** 때문이다 — 같은 자리에 같은 모습으로
+     * 며칠 있으면 보고도 안 보게 된다.
+     *
+     * 사용자 지적(2026-08-15): *"자리 옮김도 있지 않나."* 맞다 — 움직임·효과처럼
+     * **끌 수 있어야 하는 기능**인데 여태 손잡이가 없었다. 기본은 켜짐(예전 그대로).
+     */
+    var drift: Boolean = true,
+
+    /**
      * 확인을 기다리는 동안 **깜박일지**. (사용자 요청 2026-08-09: "깜박임도 선택하게")
      *
      * 켜 두는 것이 기본이다 — 안 깜박이면 눈에 안 들어와 이 기능의 뜻이 절반 사라진다.
@@ -346,6 +358,7 @@ object MemoStore {
                         o.optInt("confirmMode", Memo.CONFIRM_OFF),
                         o.optLong("confirmedAt", 0L),
                         o.optInt("driftStep", 0),
+                        o.optBoolean("drift", true),
                         o.optBoolean("confirmBlink", true),
                         o.optInt("move", Memo.MOVE_NONE),
                         o.optInt("fx", Memo.FX_NONE),
@@ -393,6 +406,8 @@ object MemoStore {
                     put("confirmMode", it.confirmMode)
                     put("confirmedAt", it.confirmedAt)
                     put("driftStep", it.driftStep)
+                    // 기본이 켜짐이라 **꺼진 것만** 적는다 (저장을 가볍게)
+                    if (!it.drift) put("drift", false)
                     put("confirmBlink", it.confirmBlink)
                 }
                 // ✨ 움직임·✒️ 글자 효과는 확인 메모와 무관하다 — 밖에서 적는다.

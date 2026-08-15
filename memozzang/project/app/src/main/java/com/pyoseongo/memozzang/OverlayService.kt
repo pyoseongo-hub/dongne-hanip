@@ -1066,7 +1066,7 @@ class OverlayService : Service() {
      * 크게 옮기면 "메모가 지 맘대로 움직인다"가 되므로 **한 칸이 18dp**, 위아래로만.
      */
     private fun driftOffset(m: Memo): Int {
-        if (!m.awaitingConfirm()) return 0
+        if (!m.drift || !m.awaitingConfirm()) return 0   // 끈 메모는 제자리에 둔다
         // 0,1,2,3 → 0, +18, 0, -18 … 제자리 근처를 오간다
         return when (m.driftStep % 4) {
             1 -> dp(18)
@@ -1083,7 +1083,7 @@ class OverlayService : Service() {
         if (lastDriftAt == 0L) { lastDriftAt = now; return }
         if (now - lastDriftAt < 10 * 60 * 1000L) return
         lastDriftAt = now
-        val moved = memos.filter { it.awaitingConfirm() }
+        val moved = memos.filter { it.drift && it.awaitingConfirm() }
         if (moved.isEmpty()) return
         moved.forEach { it.driftStep++ }
         saveMemos()
@@ -1362,7 +1362,19 @@ class OverlayService : Service() {
         //    이 셈이 좀 후하게 나오는데, 후한 쪽은 줄이 안 갈리니 안전하다.)
         val label = memoLabel(m).toString()
         val longest = label.split("\n").maxOfOrNull { tv.paint.measureText(it) } ?: 0f
-        return (longest.toInt() + dp(24)).coerceAtLeast(dp(56))
+        /*
+         * 🚨 **여백을 못 박으면 안 된다** (2026-08-15 사용자: *"오른쪽 화면 넘어가면 줄바꿈"*).
+         *
+         * 여기 dp(24) 가 박혀 있었다 — 예전에는 여백이 늘 좌우 10dp 라 맞는 값이었다.
+         * 그런데 ⭐ 스티커를 넣으면서 **왼쪽 여백이 메모마다 달라졌다**(스티커 자리만큼 넓어진다).
+         * 그러면 실제로 필요한 폭보다 **적게 계산**해서, 조임([clampMemoX])이 메모를
+         * 화면 안으로 덜 끌어온다 → 오른쪽 끝에서 글이 갈린다. 사용자 화면에 그대로 났다.
+         *
+         * → 못 박지 말고 **지금 이 창의 진짜 여백**을 쓴다. 스티커가 붙든 말풍선 꼬리가
+         *   달리든 저절로 맞는다. (여백은 applyPaper 가 이미 정해 놓은 뒤에 여기로 온다.)
+         */
+        val pad = tv.paddingLeft + tv.paddingRight
+        return (longest.toInt() + pad + dp(4)).coerceAtLeast(dp(56))
     }
 
     private fun clampMemoX(x: Int, layerW: Int, needPx: Int): Int {
@@ -2459,13 +2471,46 @@ class OverlayService : Service() {
         }
         blinkChip.setOnClickListener { m.confirmBlink = !m.confirmBlink; paintBlink() }
 
+        /*
+         * 🚶 **자리 옮김 켬/끔** (2026-08-15 사용자: *"자리 옮김도 있지 않나."*).
+         *
+         * 맞는 지적이다. 확인을 안 한 메모는 10분마다 18dp 씩 자리를 옮긴다 —
+         * 사람 눈이 **안 움직이는 것을 지워 버리기** 때문에 넣은 장치인데,
+         * 여태 **끄는 길이 없었다.** 움직임·효과처럼 손잡이가 있어야 한다.
+         * (조용히 있어야 할 자리도 있고, 움직이는 것을 싫어하는 사람도 있다.)
+         *
+         * ⚠️ 깜박임과 **따로** 둔다. 깜박임을 꺼도 자리는 옮기던 것이 예전 동작이고,
+         *    둘은 서로 다른 감각(빛 / 위치)이라 한쪽만 쓰고 싶을 수 있다.
+         */
+        val driftChip = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(15), dp(9), dp(15), dp(9))
+        }
+        fun paintDrift() {
+            driftChip.text = Lang.s(this@OverlayService, "drift") +
+                "  " + Lang.s(this@OverlayService, if (m.drift) "on" else "off")
+            driftChip.background = GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.parseColor(if (m.drift) "#FFCB4D" else "#2A2E36"))
+            }
+            driftChip.setTextColor(Color.parseColor(if (m.drift) "#111111" else "#CCCCCC"))
+            driftChip.visibility =
+                if (m.confirmMode == Memo.CONFIRM_OFF) View.GONE else View.VISIBLE
+        }
+        // 끄는 것은 언제나 무료다 — 켜 놓은 걸 못 끄면 갇힌다
+        driftChip.setOnClickListener { m.drift = !m.drift; paintDrift() }
+
         // 칩들의 손잡이(setOnClickListener)는 그대로 두고, **다시 그리는 일만 덧붙인다.**
         // 손잡이를 다시 달면 위에 써 둔 플러스 검사가 두 벌이 되어 나중에 한쪽만 고치게 된다.
         val basePaint = repaintConfirm
-        repaintConfirm = { basePaint?.invoke(); paintBlink() }
+        repaintConfirm = { basePaint?.invoke(); paintBlink(); paintDrift() }
         repaintConfirm?.invoke()
         card.addView(HorizontalScrollView(this).apply { addView(confirmRow) })
         card.addView(blinkChip, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
+        card.addView(driftChip, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })

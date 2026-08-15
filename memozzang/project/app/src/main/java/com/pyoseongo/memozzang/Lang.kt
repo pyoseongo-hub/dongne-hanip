@@ -457,6 +457,14 @@ object Lang {
             HI to "फ़ॉन्ट आ रहा है — जल्द बदल जाएगा",
             AR to "جارٍ تنزيل الخط — سيتغير قريبًا"
         ),
+        // 🚶 자리 옮김 (2026-08-15 사용자: "자리 옮김도 있지 않나")
+        "drift" to mapOf(
+            KO to "자리 옮김", EN to "Drift", JA to "位置ずらし", ZH to "位置微移",
+            ES to "Desplazamiento", FR to "Déplacement", DE to "Versetzen",
+            RU to "Смещение", PT to "Deslocamento", VI to "Dời chỗ",
+            TH to "ขยับตำแหน่ง", ID to "Geser posisi", HI to "जगह बदलना",
+            AR to "تغيير الموضع"
+        ),
         // 🔀 켬/끔 스위치 (2026-08-15 사용자: "기능 중 '안 씀' 있으면 온 오프").
         //    '안 씀'은 다른 것들과 층이 다르다 — 살랑·숨쉬기·반짝은 "무엇을"이고,
         //    안 씀은 "쓰냐 마냐"다. 갈라 두면 끄는 길이 언제나 같은 자리에 있다.
@@ -904,6 +912,29 @@ object Lang {
             ID to "Gas dan kunci pintu. Sekali ketuk, waktu pengecekan tercatat.",
             HI to "गैस और दरवाज़ा। दबाते ही जाँच का समय दर्ज रहता है।",
             AR to "الغاز وإقفال الباب. اضغط ليبقى وقت التحقق ظاهرًا."
+        ),
+        "plus_i_drift" to mapOf(
+            KO to "자리 옮김", EN to "Drift", JA to "位置ずらし", ZH to "位置微移",
+            ES to "Desplazamiento", FR to "Déplacement", DE to "Versetzen",
+            RU to "Смещение", PT to "Deslocamento", VI to "Dời chỗ",
+            TH to "ขยับตำแหน่ง", ID to "Geser posisi", HI to "जगह बदलना",
+            AR to "تغيير الموضع"
+        ),
+        "plus_i_drift_b" to mapOf(
+            KO to "확인 안 한 메모가 조금씩 자리를 옮깁니다. 눈은 안 움직이는 것을 지워 버립니다.",
+            EN to "Unconfirmed memos shift a little at a time. Eyes erase whatever never moves.",
+            JA to "確認していないメモが少しずつ動きます。目は動かないものを消してしまいます。",
+            ZH to "未确认的便签会一点点挪动。眼睛会自动忽略静止不动的东西。",
+            ES to "Las notas sin confirmar se mueven poco a poco. El ojo borra lo que nunca se mueve.",
+            FR to "Les notes non confirmées se décalent peu à peu. L'œil efface ce qui ne bouge jamais.",
+            DE to "Unbestätigte Notizen wandern langsam. Das Auge blendet Unbewegtes aus.",
+            RU to "Неподтверждённые заметки понемногу смещаются. Глаз перестаёт замечать неподвижное.",
+            PT to "Notas não confirmadas se deslocam aos poucos. O olho apaga o que nunca se move.",
+            VI to "Ghi chú chưa xác nhận sẽ dịch dần. Mắt bỏ qua những gì không hề chuyển động.",
+            TH to "โน้ตที่ยังไม่ยืนยันจะค่อย ๆ ขยับ ตาจะมองข้ามสิ่งที่ไม่เคยเคลื่อนไหว",
+            ID to "Memo yang belum dikonfirmasi bergeser sedikit demi sedikit. Mata mengabaikan yang diam.",
+            HI to "बिना पुष्टि वाले मेमो धीरे-धीरे खिसकते हैं। आँख स्थिर चीज़ों को नज़रअंदाज़ कर देती है।",
+            AR to "المذكرات غير المؤكدة تتحرك قليلًا. العين تتجاهل ما لا يتحرك أبدًا."
         ),
         "plus_promise_t" to mapOf(
             KO to "약속", EN to "Our promises", JA to "お約束", ZH to "我们的承诺",

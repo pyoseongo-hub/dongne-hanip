@@ -36,7 +36,7 @@ function memo(over = {}) {
         color: ri(0, 0xffffff), bgAlpha: ri(0, 200), font: "sans-serif", outline: ri(0, 20),
         alarmMode: ALARM_OFF, alarmHour: 8, alarmMinute: 0,
         alarmDaily: true, alarmShown: false,
-        confirmMode: CONFIRM_OFF, confirmedAt: 0, driftStep: 0, confirmBlink: true,
+        confirmMode: CONFIRM_OFF, confirmedAt: 0, driftStep: 0, drift: true, confirmBlink: true,
         blinkBefore: 0, alarmTomorrow: false, alarmTomorrowAt: 0, soundUri: "",
         alarmVibrate: false,
         ...over,
@@ -116,6 +116,8 @@ function saveLoad(m) {
     if (m.confirmMode !== CONFIRM_OFF) {
         o.confirmMode = m.confirmMode; o.confirmedAt = m.confirmedAt;
         o.driftStep = m.driftStep; o.confirmBlink = m.confirmBlink;
+        // 🚶 자리 옮김은 기본이 켜짐이라 **꺼진 것만** 적는다 (Kotlin 쪽과 같은 규칙)
+        if (!m.drift) o.drift = false;
     }
     const j = JSON.parse(JSON.stringify(o));   // 디스크 왕복
     return {
@@ -125,7 +127,7 @@ function saveLoad(m) {
         alarmMinute: j.alarmMinute ?? 0, alarmDaily: j.alarmDaily ?? true,
         alarmShown: j.alarmShown ?? false,
         confirmMode: j.confirmMode ?? CONFIRM_OFF, confirmedAt: j.confirmedAt ?? 0,
-        driftStep: j.driftStep ?? 0, confirmBlink: j.confirmBlink ?? true,
+        driftStep: j.driftStep ?? 0, drift: j.drift ?? true, confirmBlink: j.confirmBlink ?? true,
         blinkBefore: j.blinkBefore ?? 0, alarmTomorrow: j.alarmTomorrow ?? false,
         alarmTomorrowAt: j.alarmTomorrowAt ?? 0, soundUri: j.soundUri ?? "",
         alarmVibrate: j.alarmVibrate ?? false,
