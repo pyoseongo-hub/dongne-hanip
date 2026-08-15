@@ -14,17 +14,9 @@ PKG=com.pyoseongo.memozzang
 OUT=${1:-emulator-out}
 mkdir -p "$OUT"
 
-# 📸 노란 표본이 **실제로 화면에 나올 때까지** 기다렸다가 찍는다.
-#    고정 대기(3초→7초)는 15차·17차 두 번 졌다 — 에뮬레이터 속도가 실행마다 다르다.
-#    $1=저장 파일, $2=최소 표본 수(4칸 건너 셈). 못 채워도 마지막 캡처로 진행한다.
-wait_yellow() {
-    # 19차의 교훈: 문턱만으로는 진다 — 느린 에뮬레이터는 메모를 **한 장씩** 그려서,
-    # 첫 장만 나온 시점에도 문턱을 넘는다. 그래서 두 조건을 다 본다:
-    # ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없음, 안정).
-    N=0; PREV=-99999
-    for i in $(seq 1 20); do
-        adb exec-out screencap -p > "$1"
-        N=$(python3 - "$1" <<'PY'
+# 노란 표본을 센다(4칸 건너). 파일 하나 → 숫자 하나.
+count_yellow() {
+    python3 - "$1" <<'PY'
 import sys
 from PIL import Image
 im = Image.open(sys.argv[1]).convert("RGB")
@@ -35,17 +27,40 @@ for y in range(0, h, 4):
         if r > 150 and g > 140 and b < 130 and (r - b) > 60 and (g - b) > 50: n += 1
 print(n)
 PY
-)
+}
+
+# 🚨 **화면에 노랑이 있다고 메모가 있는 게 아니다** (23차, 2026-08-14).
+#    문턱을 1500 으로 못 박아 뒀는데, 앱을 깔면 **런처에 뜨는 노란 앱 아이콘**만으로
+#    1,752 가 나왔다. 메모가 한 장도 안 그려진 화면이 문턱을 넘어 '안정'으로 통과했고,
+#    그 캡처로 판정이 돌아 엉뚱한 항목(예약 메모)이 빨간불로 잡혔다.
+#    진짜 메모 화면은 4,700~5,200 이다 — 사이가 세 배나 벌어져 있는데도 못 갈랐다.
+#    → 숫자를 못 박지 않는다. **앱을 깐 뒤·서비스를 켜기 전**의 화면을 재서
+#      그 위로 얼마나 늘었는지로 본다([YFLOOR]). 런처가 바뀌어도 따라간다.
+YFLOOR=0
+
+# 📸 노란 표본이 **실제로 화면에 나올 때까지** 기다렸다가 찍는다.
+#    고정 대기(3초→7초)는 15차·17차 두 번 졌다 — 에뮬레이터 속도가 실행마다 다르다.
+#    $1=저장 파일, $2=바닥([YFLOOR]) 위로 더 있어야 할 표본 수.
+#    못 채워도 마지막 캡처로 진행한다 — 판정은 픽셀 검사가 한다.
+wait_yellow() {
+    NEED=$((YFLOOR + $2))
+    # 19차의 교훈: 문턱만으로는 진다 — 느린 에뮬레이터는 메모를 **한 장씩** 그려서,
+    # 첫 장만 나온 시점에도 문턱을 넘는다. 그래서 두 조건을 다 본다:
+    # ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없음, 안정).
+    N=0; PREV=-99999
+    for i in $(seq 1 20); do
+        adb exec-out screencap -p > "$1"
+        N=$(count_yellow "$1")
         DIFF=$((N - PREV)); [ "$DIFF" -lt 0 ] && DIFF=$((-DIFF))
         TOL=$((N / 20 + 50))
-        if [ "$N" -ge "$2" ] && [ "$DIFF" -le "$TOL" ]; then
-            echo "   노란 표본 $N 안정 (${i}번째 시도)"
+        if [ "$N" -ge "$NEED" ] && [ "$DIFF" -le "$TOL" ]; then
+            echo "   노란 표본 $N (바닥 $YFLOOR · 필요 $NEED) 안정 (${i}번째 시도)"
             return 0
         fi
         PREV=$N
         sleep 2
     done
-    echo "   ⚠️ 안정 못 함(마지막 $N) — 마지막 캡처로 진행 (판정은 픽셀 검사가 한다)"
+    echo "   ⚠️ 안정 못 함(마지막 $N · 필요 $NEED) — 마지막 캡처로 진행 (판정은 픽셀 검사가 한다)"
     return 0
 }
 
@@ -89,6 +104,15 @@ echo "② 오버레이 권한 허용 (사람이 설정에서 켜는 것을 adb �
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 
+echo "②-2 노랑 바닥 재기 — 앱을 깐 뒤·켜기 전. 이 위로 늘어난 것만 메모다"
+# 23차의 범인이 여기 있었다: 런처에 뜬 **노란 앱 아이콘**만으로 1,752 가 나와
+# 못 박아 둔 문턱 1,500 을 넘었다 (메모는 한 장도 없었다).
+adb shell input keyevent KEYCODE_HOME || true
+sleep 5
+adb exec-out screencap -p > "$OUT/0-바닥.png"
+YFLOOR=$(count_yellow "$OUT/0-바닥.png")
+echo "   노랑 바닥 $YFLOOR (런처 + 노란 앱 아이콘)"
+
 echo "③ 서비스 시작 (편집 모드로 뜬다)"
 adb shell am start-foreground-service -n $PKG/.OverlayService
 # ⏳ 시간을 추측하지 않는다 — **창이 실제로 그려질 때까지**(mHasSurface=true) 기다린다.
@@ -106,7 +130,8 @@ sleep 3   # 표면이 생긴 뒤 한 박자 — 글자까지 그려질 시간
 echo "③-2 표본 메모 심기 — 사용자 폰의 '통과에서만 줄바뀜' 그림(2026-08-12 밤) 재현"
 # 오른쪽 끝에 붙는 "새 메모" + 이모지 메모. 편집·통과에서 자리가 같아야 정상이다.
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_SEED
-# 표본(노랑 대량)이 실제로 그려질 때까지 — 빈 화면도 런처 노랑이 ~500이라 문턱은 1500
+# 표본(노랑 대량)이 실제로 그려질 때까지. 숫자는 **바닥 위로 얼마나** 늘었는지다 —
+# 실측: 바닥 ~1,750(런처+앱 아이콘) · 메모가 다 그려진 화면 ~5,100 → 늘어난 값 ~3,350.
 wait_yellow "$OUT/1-edit.png" 1500
 # 어느 창이 실제로 붙었는지 + 권한·서비스·앱 로그 근거를 남긴다 (5차 '창이 하나도
 # 없는데 서비스는 살아 있는' 모순을 가리기 위한 진단)
