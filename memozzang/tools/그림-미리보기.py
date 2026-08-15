@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""🖊️ **스티커·메모지 모양을 빌드 전에 눈으로 본다** (2026-08-15).
+"""🖊️ **메모지 모양을 빌드 전에 눈으로 본다** (2026-08-15).
 
 ## 왜 만들었나
 
-스티커와 메모지 모양은 전부 `Path` 셈이라 **코드만 봐서는 어떻게 생겼는지 모른다.**
+메모지 모양은 `Path` 셈이라 **코드만 봐서는 어떻게 생겼는지 모른다.**
 그런데 이 환경은 `dl.google.com` 이 막혀 있어 **여기서 컴파일할 수 없다** —
 확인하려면 깃허브 빌드 10분 + 가상 폰 촬영 20분을 기다려야 한다.
 
@@ -32,7 +32,7 @@
    그리고 **작은 크기로도 같이 본다.** 스티커는 글자 높이의 72% 라 실제로는 작다.
 
 돌리는 법:  python3 memozzang/tools/그림-미리보기.py
-나오는 것:  memozzang/시안-그림/스티커.png · 모양.png
+나오는 것:  memozzang/시안-그림/모양.png
 """
 import math
 import os
@@ -50,40 +50,9 @@ RIM = (255, 255, 255, 235)     # MemoShape.rimOf — 테는 진하다
 FILL = (255, 255, 255, 14)     # 바닥값 5 ≈ 2%. 사용자 지시로 거의 투명하다
 LABEL = (190, 200, 220)
 
-# Stickers.colorOf 와 같아야 한다
-COLOR = {
-    "heart": (255, 122, 147), "star": (255, 211, 110), "sparkle": (255, 226, 122),
-    "check": (111, 227, 176), "flower": (255, 182, 206), "ribbon": (255, 155, 179),
-    "paw": (255, 175, 197), "clover": (139, 224, 160), "moon": (255, 226, 154),
-    "crown": (255, 206, 114), "butterfly": (195, 174, 255),
-}
 
-
-# ── 2026-08-15 "촌스러" 뒤에 들어온 도우미들 ────────────────────────
-#    Stickers.kt 의 roundedPoly · glint · sparkle 을 그대로 옮긴 것.
-#    ⚠️ 스티커 함수들보다 **앞에** 둔다 — 아래 STICKERS 목록이 이름을 바로 집는다.
-def rounded_poly(pts, rad):
-    """뾰족한 다각형을 굴린다. 각진 꼭짓점이 '옛날 클립아트'의 인상 그 자체였다."""
-    n = len(pts)
-    out = []
-    for i in range(n):
-        px, py = pts[(i - 1) % n]
-        cx, cy = pts[i]
-        nx, ny = pts[(i + 1) % n]
-        d1 = math.hypot(cx - px, cy - py) or 1e-6
-        d2 = math.hypot(nx - cx, ny - cy) or 1e-6
-        r = min(rad, d1 / 2, d2 / 2)
-        ax, ay = cx + (px - cx) / d1 * r, cy + (py - cy) / d1 * r
-        bx, by = cx + (nx - cx) / d2 * r, cy + (ny - cy) / d2 * r
-        out.append((ax, ay))
-        for j in range(1, 11):                      # quadTo 를 잘게 쪼갠다
-            t = j / 10; m = 1 - t
-            out.append((m*m*ax + 2*m*t*cx + t*t*bx, m*m*ay + 2*m*t*cy + t*t*by))
-    return out
-
-
+# 🧩 곡선을 점으로 펴는 도우미 — PIL 에는 곡선이 없어서 잘게 쪼갠다
 def quad_chain(start, segs, steps=14):
-    """(control, end) 짝을 이어 붙인 곡선을 점으로 편다."""
     pts = [start]; cur = start
     for c, e in segs:
         for i in range(1, steps + 1):
@@ -103,141 +72,6 @@ def cub_chain(start, segs, steps=20):
                         m**3*cur[1] + 3*m*m*t*c1[1] + 3*m*t*t*c2[1] + t**3*e[1]))
         cur = e
     return pts
-
-
-def sparkle(dr, cx, cy, r, c):
-    """✨ 네 갈래 별. 허리가 잘록해야 '반짝'이다 — 곧게 이으면 마름모가 된다."""
-    def one(x, y, rr):
-        k = rr * 0.16
-        dr.polygon(quad_chain((x, y - rr), [
-            ((x + k, y - k), (x + rr, y)), ((x + k, y + k), (x, y + rr)),
-            ((x - k, y + k), (x - rr, y)), ((x - k, y - k), (x, y - rr))]), fill=c)
-    one(cx, cy, r)
-    one(cx + r * 0.72, cy + r * 0.70, r * 0.34)     # 작은 짝 하나
-
-
-def glint(img, kind, fn, cx, cy, r, c):
-    """✨ 윤기 한 점 — 납작한 단색을 도톰해 보이게 하는 가장 싼 한 수.
-
-    🚨 **스티커 안으로 잘라 낸다**(Kotlin 의 clipPath 와 같다). 안 자르면 빛이 밖까지
-       번져 어두운 배경에 **허연 얼룩**이 뜬다 — 미리보기에서 바로 보였다.
-       그림에서는 '스티커를 한 번 더 그려 만든 가면'으로 자른다.
-    """
-    if kind in ("check", "sparkle"):                # 얹을 살이 없다
-        return
-    # 스티커를 빈 판에 한 번 더 그리고 **그 불투명도**를 가면으로 쓴다.
-    # (모양 함수 안에 꽃 심·나비 몸통처럼 제 색을 쓰는 것이 섞여 있어,
-    #  '흰색으로만 그려' 라고 시킬 수가 없다 — 그려 놓고 실루엣만 빌린다.)
-    tmp = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    fn(ImageDraw.Draw(tmp), cx, cy, r, c)
-    mask = tmp.getchannel("A")
-    lay = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(lay).ellipse(
-        [cx - r*0.44, cy - r*0.60, cx - r*0.12, cy - r*0.16],
-        fill=(255, 255, 255, 115))
-    lay = lay.rotate(28, center=(cx, cy))
-    lay.putalpha(Image.composite(lay.getchannel("A"),
-                                 Image.new("L", img.size, 0), mask))
-    img.alpha_composite(lay)
-
-
-# ══ 스티커 — Stickers.kt 를 옮긴 것 ═══════════════════════════════
-def heart(dr, cx, cy, r, c):
-    pts = []
-
-    # Kotlin 의 cubicTo 두 개를 잘게 쪼개 다각형으로 (PIL 에는 곡선이 없다)
-    def cub(p0, p1, p2, p3, n=24):
-        for i in range(n + 1):
-            t = i / n; m = 1 - t
-            pts.append((m**3*p0[0] + 3*m*m*t*p1[0] + 3*m*t*t*p2[0] + t**3*p3[0],
-                        m**3*p0[1] + 3*m*m*t*p1[1] + 3*m*t*t*p2[1] + t**3*p3[1]))
-    s = (cx, cy + r*0.85)
-    cub(s, (cx-r*1.7, cy-r*0.25), (cx-r*0.55, cy-r*1.2), (cx, cy-r*0.35))
-    cub((cx, cy-r*0.35), (cx+r*0.55, cy-r*1.2), (cx+r*1.7, cy-r*0.25), s)
-    dr.polygon(pts, fill=c)
-
-
-def star(dr, cx, cy, r, c):
-    pts = []
-    for i in range(10):
-        rad = r if i % 2 == 0 else r * 0.48      # 0.42 는 너무 말라 거미처럼 보였다
-        a = math.radians(-90 + i * 36)
-        pts.append((cx + math.cos(a)*rad, cy + math.sin(a)*rad))
-    dr.polygon(rounded_poly(pts, r * 0.16), fill=c)
-
-
-def check(dr, cx, cy, r, c):
-    dr.line([(cx-r*.72, cy+r*.02), (cx-r*.18, cy+r*.6), (cx+r*.74, cy-r*.62)],
-            fill=c, width=int(r*0.42), joint="curve")
-
-
-def flower(dr, cx, cy, r, c):
-    for i in range(5):
-        a = math.radians(-90 + i * 72)
-        x, y = cx + math.cos(a)*r*0.55, cy + math.sin(a)*r*0.55
-        dr.ellipse([x-r*.45, y-r*.45, x+r*.45, y+r*.45], fill=c)
-    dr.ellipse([cx-r*.3, cy-r*.3, cx+r*.3, cy+r*.3], fill=(255, 240, 194))
-
-
-def ribbon(dr, cx, cy, r, c):
-    for s_ in (-1, 1):
-        dr.polygon(cub_chain((cx + r*.10*s_, cy), [
-            ((cx + r*.62*s_, cy - r*.86), (cx + r*1.16*s_, cy - r*.40),
-             (cx + r*.96*s_, cy + r*.06)),
-            ((cx + r*.82*s_, cy + r*.42), (cx + r*.40*s_, cy + r*.30),
-             (cx + r*.10*s_, cy))]), fill=c)
-        dr.polygon(cub_chain((cx + r*.06*s_, cy + r*.12), [
-            ((cx + r*.24*s_, cy + r*.52), (cx + r*.30*s_, cy + r*.72),
-             (cx + r*.52*s_, cy + r*.98)),
-            ((cx + r*.28*s_, cy + r*.94), (cx + r*.14*s_, cy + r*.66),
-             (cx - r*.04*s_, cy + r*.30))]), fill=c)
-    dr.rounded_rectangle([cx-r*.20, cy-r*.22, cx+r*.20, cy+r*.22],
-                         radius=r*.13, fill=(255, 127, 160))
-
-
-def paw(dr, cx, cy, r, c):
-    dr.ellipse([cx-r*.66, cy-r*.10, cx+r*.66, cy+r*.86], fill=c)
-    for tx, ty, tr in ((-.74, -.30, .24), (-.26, -.66, .27),
-                       (.26, -.66, .27), (.74, -.30, .24)):
-        dr.ellipse([cx+r*tx-r*tr, cy+r*ty-r*tr, cx+r*tx+r*tr, cy+r*ty+r*tr], fill=c)
-
-
-def clover(dr, cx, cy, r, c):
-    dr.polygon([(cx-r*.07, cy+r*.34), (cx+r*.07, cy+r*.34),
-                (cx+r*.03, cy+r*.98), (cx-r*.11, cy+r*.98)], fill=c)
-    for i in range(4):
-        a = math.radians(45 + i * 90)
-        x, y = cx + math.cos(a)*r*.54, cy + math.sin(a)*r*.54
-        dr.ellipse([x-r*.40, y-r*.40, x+r*.40, y+r*.40], fill=c)
-
-
-def moon(dr, cx, cy, r, c):
-    # Path.op(DIFFERENCE) 을 그림으로: 보름달을 그리고 비낀 원을 바탕색으로 덮는다
-    dr.ellipse([cx-r*.92, cy-r*.92, cx+r*.92, cy+r*.92], fill=c)
-    dr.ellipse([cx+r*.42-r*.86, cy-r*.20-r*.86,
-                cx+r*.42+r*.86, cy-r*.20+r*.86], fill=BG)
-
-
-def crown(dr, cx, cy, r, c):
-    top, mid, bot = cy-r*.72, cy+r*.08, cy+r*.66
-    dr.polygon(rounded_poly([(cx-r*.92, mid), (cx-r*.92, top), (cx-r*.42, mid+r*.06),
-                (cx, top-r*.18), (cx+r*.42, mid+r*.06), (cx+r*.92, top),
-                (cx+r*.92, mid), (cx+r*.80, bot), (cx-r*.80, bot)], r*.14), fill=c)
-
-
-def butterfly(dr, cx, cy, r, c):
-    for sx in (-1, 1):
-        for b in ((-1.05, -.95, -.08, .02), (-.68, .04, -.08, .74)):
-            x1, x2 = cx + r*b[0]*sx, cx + r*b[2]*sx
-            dr.ellipse([min(x1, x2), cy+r*b[1], max(x1, x2), cy+r*b[3]], fill=c)
-    dr.rounded_rectangle([cx-r*.10, cy-r*.68, cx+r*.10, cy+r*.62],
-                         radius=r*.10, fill=(138, 111, 208))
-
-
-STICKERS = [("heart", heart), ("star", star), ("sparkle", sparkle),
-            ("check", check), ("flower", flower), ("ribbon", ribbon),
-            ("paw", paw), ("clover", clover), ("moon", moon),
-            ("crown", crown), ("butterfly", butterfly)]
 
 
 # ══ 메모지 모양 — MemoShape.kt 를 옮긴 것 ═════════════════════════
@@ -453,20 +287,6 @@ SHAPES = [("하트", sh_heart, 22, 26, 24), ("포스트잇", sh_postit, 0, 0, 0)
           ("모서리만", sh_corner, 0, 0, 0), ("밑줄", sh_under, 0, 8, 0)]
 
 
-def sticker_sheet():
-    img = Image.new("RGBA", (1240, 340), BG)
-    dr = ImageDraw.Draw(img)
-    dr.text((16, 10), "스티커 10 — 위: 크게(96px)  아래: 진짜에 가깝게(40px)", fill=LABEL)
-    for i, (name, fn) in enumerate(STICKERS):
-        x = 70 + i * 105
-        fn(dr, x, 120, 48, COLOR[name])          # 크게
-        glint(img, name, fn, x, 120, 48, COLOR[name])
-        fn(dr, x, 250, 20, COLOR[name])          # 진짜 크기 언저리
-        glint(img, name, fn, x, 250, 20, COLOR[name])
-        dr.text((x - 26, 290), name, fill=LABEL)
-    return img
-
-
 def shape_sheet():
     img = Image.new("RGBA", (1120, 8 * 230 + 40), BG)
     dr = ImageDraw.Draw(img)
@@ -487,7 +307,7 @@ def shape_sheet():
 
 
 os.makedirs(OUT, exist_ok=True)
-for name, img in (("스티커.png", sticker_sheet()), ("모양.png", shape_sheet())):
+for name, img in (("모양.png", shape_sheet()),):
     img.save(os.path.join(OUT, name))
     print("만듦:", name)
 print("\n⚠️ 이건 그림이지 앱이 아니다. 마지막 확인은 가상 폰이 한다.")

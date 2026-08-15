@@ -128,7 +128,7 @@ class MemoTextView(ctx: Context) : TextView(ctx) {
         //    글자를 덮지 않는다 (여백은 OverlayService.applyLook 이 한곳에서 정한다).
         if (sticker != Memo.STICKER_NONE && stickerPx > 0f) {
             Stickers.draw(
-                canvas, sticker,
+                canvas, resources, sticker,
                 paddingLeft - stickerPx * 0.62f,
                 height / 2f,
                 stickerPx

@@ -1192,6 +1192,12 @@ object Lang {
             PT to "Borboleta", VI to "Con bướm", TH to "ผีเสื้อ", ID to "Kupu-kupu",
             HI to "तितली", AR to "فراشة"
         ),
+        "sticker_heart_sparkle" to mapOf(
+            KO to "반짝 하트", EN to "Sparkling heart", JA to "きらめくハート", ZH to "闪耀爱心",
+            ES to "Corazón brillante", FR to "Cœur scintillant", DE to "Funkelndes Herz",
+            RU to "Сияющее сердце", PT to "Coração brilhante", VI to "Trái tim lấp lánh",
+            TH to "หัวใจประกาย", ID to "Hati berkilau", HI to "चमकता दिल", AR to "قلب متلألئ"
+        ),
         // 💳 프리미엄 (2026-08-13 사용자: "유료라고 하지 말고 일부 기능 프리미엄
         //    이런 문구로"). 화면에는 '유료'라는 말을 쓰지 않는다 — 값을 먼저 말하면
         //    기능이 안 보이고 값만 보인다. 지금은 두 달 체험이라 잠기지도 않는다.

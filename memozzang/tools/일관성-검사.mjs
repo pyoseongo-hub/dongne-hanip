@@ -15,7 +15,7 @@
  *
  * 돌리는 법:  node memozzang/tools/일관성-검사.mjs
  */
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 const SRC_DIR = new URL(
     "../project/app/src/main/java/com/pyoseongo/memozzang/", import.meta.url
@@ -242,6 +242,30 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     const PL = src["Plus.kt"];
     check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL),
         "묶음의 글꼴 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
+    // 🖼️ **스티커는 그림 파일과 짝이다** (2026-08-15, Path 에서 그림으로 갈아 끼우며).
+    //    갈래를 늘리고 그림을 안 넣으면 **빌드는 통과하고 화면에서만 조용히 사라진다.**
+    //    (오타 난 글꼴 이름이 조용히 안 오던 것과 똑같은 부류다.)
+    {
+        const ST = src["Stickers.kt"];
+        const kinds = [...src["MemoStore.kt"].matchAll(/(STICKER_\w+) to "sticker_/g)]
+            .map(m => m[1]);
+        check("짝규칙", kinds.length > 0, "스티커 목록을 못 읽었다 - 검사가 헛돌 수 있다");
+        const dir = "../project/app/src/main/res/drawable-nodpi";
+        for (const k of kinds) {
+            const line = new RegExp(`Memo\\.${k} -> R\\.drawable\\.(\\w+)`).exec(ST);
+            check("짝규칙", !!line,
+                `스티커 ${k} 에 그림이 안 물려 있다 - 화면에서 조용히 사라진다`);
+            if (!line) continue;
+            const file = new URL(`${dir}/${line[1]}.webp`, import.meta.url);
+            check("짝규칙", existsSync(file),
+                `스티커 ${k} 가 가리키는 ${line[1]}.webp 가 없다 - 그림이 안 뜬다`);
+        }
+        // 손으로 그리던 시절의 잔재가 남아 있으면 안 된다 — 둘이 섞이면 어느 쪽이
+        // 그려지는지 알 수 없게 된다
+        check("짝규칙", !/fun (heart|star|crown|butterfly|paw|clover)\(/.test(ST),
+            "Stickers 에 직접 그리던 코드가 남아 있다 - 그림 파일과 섞이면 안 된다");
+    }
+
     for (const reg of ["SHAPES", "STICKERS", "MOVES", "FXS"]) {
         check("짝규칙", new RegExp(`Memo\\.${reg}\\.size`).test(PL),
             `묶음이 Memo.${reg}.size 를 안 쓴다 - 손으로 적은 숫자는 언젠가 어긋난다`);

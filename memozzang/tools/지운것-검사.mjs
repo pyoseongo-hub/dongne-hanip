@@ -35,12 +35,25 @@ for (const cmd of ["git diff -U0 -- " + SRC_DIR, "git diff -U0 HEAD~1 -- " + SRC
     catch { /* 커밋이 하나뿐이면 HEAD~1 이 없다 — 없으면 없는 대로 */ }
 }
 
+/*
+ * 🐛 **코틀린 낱말을 이름으로 착각하면 안 된다** (2026-08-15에 헛불).
+ *
+ * 스티커를 그림 파일로 갈아 끼우며 `val by = …` 를 지웠더니, 이 검사가
+ * **`Fonts.kt` 의 `by lazy`** 를 "지운 걸 아직 쓴다"고 짚었다. `by` 는 코틀린이
+ * 위임에 쓰는 **낱말**이라 어디에나 있다 — 같은 글자일 뿐 남남이다.
+ * 헛불이 잦으면 사람이 검사를 안 믿게 되고, 그러면 검사가 있으나 마나다.
+ */
+const KEYWORDS = new Set([
+    "by", "it", "to", "in", "is", "as", "if", "do", "or", "and", "not",
+    "get", "set", "run", "let", "also", "with", "this", "that", "value",
+]);
+
 // 사라진 줄에서 **선언**만 골라낸다. (private) val/var/fun 이름
 const gone = new Set();
 for (const line of diff.split("\n")) {
     if (!line.startsWith("-") || line.startsWith("---")) continue;
     const m = /^-\s*(?:private\s+|internal\s+)?(?:val|var|fun)\s+(\w+)/.exec(line);
-    if (m) gone.add(m[1]);
+    if (m && !KEYWORDS.has(m[1])) gone.add(m[1]);
 }
 
 // 지금도 살아 있는 선언은 뺀다 (자리를 옮긴 것뿐일 수 있다)

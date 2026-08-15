@@ -130,8 +130,9 @@ data class Memo(
     /**
      * ⭐ **스티커** (2026-08-15). 메모 왼쪽에 붙는 작은 그림.
      *
-     * 🚨 전부 우리가 [android.graphics.Path] 로 직접 그린다 ([Stickers]) —
-     * 남의 이모티콘을 가져오면 저작권 문제가 된다.
+     * 처음에는 [android.graphics.Path] 로 직접 그렸는데, 사용자가 *"촌스러"* 라고 해서
+     * **말랑한 3D 그림 파일로 바꿨다** (`res/drawable-nodpi/st_*.webp` · [Stickers]).
+     * ⚠️ 그림의 **저작권 출처는 사용자가 확인해 주어야 한다** — [Stickers] 설명 참고.
      */
     var sticker: Int = STICKER_NONE,
 
@@ -255,6 +256,10 @@ data class Memo(
          *
          * 6번부터는 2026-08-15 에 늘린 것이다 (사용자: *"하트나 고양이 발자국, 별
          * 이런 거. 여자들이 좋아할 만한"*).
+         *
+         * ⚠️ 갈래를 늘리면 **그림 파일도 같이 넣어야 한다** — [Stickers.drawableOf] 와
+         *    `res/drawable-nodpi/st_*.webp`. 안 넣으면 화면에서 조용히 사라진다.
+         *    일관성 검사가 이 짝을 지킨다.
          */
         const val STICKER_NONE = 0
         const val STICKER_HEART = 1
@@ -268,6 +273,7 @@ data class Memo(
         const val STICKER_CROWN = 9     // 👑 왕관
         const val STICKER_BUTTERFLY = 10 // 🦋 나비
         const val STICKER_SPARKLE = 11  // ✨ 반짝 — 요즘 스티커의 얼굴 격인 네 갈래 별
+        const val STICKER_HEART_SPARKLE = 12 // 💖 반짝이는 하트 (받은 그림에 딸려 있었다)
 
         /*
          * ── 📋 고를 수 있는 것들의 **유일한 목록** ──────────────────
@@ -305,7 +311,8 @@ data class Memo(
             STICKER_FLOWER to "sticker_flower", STICKER_RIBBON to "sticker_ribbon",
             STICKER_PAW to "sticker_paw", STICKER_CLOVER to "sticker_clover",
             STICKER_MOON to "sticker_moon", STICKER_CROWN to "sticker_crown",
-            STICKER_BUTTERFLY to "sticker_butterfly"
+            STICKER_BUTTERFLY to "sticker_butterfly",
+            STICKER_HEART_SPARKLE to "sticker_heart_sparkle"
         )
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
