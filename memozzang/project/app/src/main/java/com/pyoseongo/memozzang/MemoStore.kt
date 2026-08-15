@@ -91,6 +91,18 @@ data class Memo(
     var move: Int = MOVE_NONE,
 
     /**
+     * ✒️ **글자 효과** (2026-08-14). 꾸미기 두 번째 갈래다.
+     *
+     * [FX_NONE] 없음 · [FX_SHADOW] 그림자 · [FX_NEON] 네온 · [FX_GRADIENT] 그라데이션
+     *
+     * 🚨 **테두리를 잡아먹지 않게 만들었다.** TextView 의 그림자 층은 한 겹뿐인데
+     * 이 앱은 그 한 겹을 **테두리**(읽히느냐의 문제)에 쓰고 있었다.
+     * 효과가 그 자리를 뺏으면 흰 배경 위 노란 글씨가 사라진다 —
+     * 그래서 테두리는 획으로 따로 그린다([MemoTextView]).
+     */
+    var fx: Int = FX_NONE,
+
+    /**
      * ⏰ **알람 예고 깜박임** — 알람이 울리기 몇 분 **전부터** 깜박여 미리 알린다.
      * (2026-08-10 사용자: "깜박이는 알람 울리기 10분전 20분전 이런식")
      *
@@ -149,6 +161,12 @@ data class Memo(
         const val MOVE_SWAY = 1      // 살랑살랑 좌우로
         const val MOVE_BREATH = 2    // 커졌다 작아졌다
         const val MOVE_TWINKLE = 3   // 밝기가 톡톡
+
+        /** ✒️ 글자 효과 갈래. 저장되는 숫자라 **순서를 바꾸지 말 것**. */
+        const val FX_NONE = 0
+        const val FX_SHADOW = 1      // 오른쪽 아래로 드리운 그림자
+        const val FX_NEON = 2        // 글자색으로 번지는 빛
+        const val FX_GRADIENT = 3    // 위에서 아래로 색이 흐른다
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */
         // 처음부터 최대치(슬라이더 끝 14)로 — 어떤 배경 위에서도 읽히게
@@ -295,6 +313,7 @@ object MemoStore {
                         o.optInt("driftStep", 0),
                         o.optBoolean("confirmBlink", true),
                         o.optInt("move", Memo.MOVE_NONE),
+                        o.optInt("fx", Memo.FX_NONE),
                         o.optInt("blinkBefore", 0),
                         o.optBoolean("alarmTomorrow", false),
                         o.optLong("alarmTomorrowAt", 0L),
@@ -339,9 +358,10 @@ object MemoStore {
                     put("driftStep", it.driftStep)
                     put("confirmBlink", it.confirmBlink)
                 }
-                // ✨ 움직임은 확인 메모와 무관하다 — 밖에서 적는다.
+                // ✨ 움직임·✒️ 글자 효과는 확인 메모와 무관하다 — 밖에서 적는다.
                 //    안 쓰는 값(0)은 안 적어 저장을 가볍게 둔다.
                 if (it.move != Memo.MOVE_NONE) put("move", it.move)
+                if (it.fx != Memo.FX_NONE) put("fx", it.fx)
                 it.voice?.let { v -> put("voice", v) }
             })
         }

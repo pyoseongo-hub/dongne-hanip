@@ -1,0 +1,97 @@
+package com.pyoseongo.memozzang
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
+import android.widget.TextView
+
+/**
+ * 메모 한 장을 그리는 글자 판.
+ *
+ * ✒️ **글자 효과(그림자·네온·그라데이션)를 넣으려고 만들었다** (2026-08-14).
+ *
+ * 🚨 **왜 그냥 TextView 로 안 되나** —
+ * `setShadowLayer` 는 **한 겹뿐**이다. 그런데 이 앱은 그 한 겹을 이미
+ * **테두리**에 쓰고 있다(치우침 0 인 그림자를 사방에 퍼뜨려 테처럼 보이게 한 것).
+ * 효과에 그 한 겹을 내주면 **테두리가 사라진다.**
+ *
+ * 이 앱에서 테두리는 꾸밈이 아니라 **읽히느냐**의 문제다 — 배경이 투명해서
+ * 메모가 **무슨 화면 위에 놓일지 알 수 없기 때문**이다. 흰 배경 앱 위의 노란 글씨는
+ * 테가 없으면 그냥 안 보인다. 꾸미기 하나 넣자고 앱의 존재 이유를 깎을 수는 없다.
+ *
+ * 그래서 **테두리는 획(STROKE)으로 따로 한 번 더 그리고**, 그림자 층은 효과에 내준다.
+ * 두 겹이 되니 둘 다 산다.
+ *
+ * ⚠️ 색을 바꾸려고 `setTextColor` 를 부르면 안 된다 — 그리는 도중에 `invalidate` 가
+ *    걸려 **끝없이 다시 그린다.** 늘 떠 있는 오버레이라 그대로 배터리가 녹는다.
+ *    그래서 TextView 를 거치지 않고 [android.text.Layout] 을 직접 그린다 —
+ *    Layout 은 넘겨준 물감(paint)을 그대로 쓰므로 색이 되돌려지지 않는다.
+ */
+class MemoTextView(ctx: Context) : TextView(ctx) {
+
+    /** 획으로 두를 테의 굵기(px). 0이면 획을 안 그린다(= 예전처럼 그림자 층이 테를 맡는다). */
+    var strokePx = 0f
+
+    /** 획 색. 밝은 글자엔 검정, 어두운 글자엔 하양 (읽히게 하는 것이 목적). */
+    var strokeColor: Int = Color.BLACK
+
+    /** 위→아래 그라데이션의 **끝 색**. null 이면 안 쓴다. */
+    var gradTo: Int? = null
+
+    // 그라데이션은 글자 판 높이를 알아야 만들 수 있다. 높이·색이 그대로면 다시 안 만든다.
+    private var gradH = 0
+    private var gradFrom = 0
+
+    /** 효과를 모두 걷어 낸다. 메모를 다시 그릴 때마다 먼저 부른다. */
+    fun clearFx() {
+        strokePx = 0f
+        gradTo = null
+        gradH = 0
+        paint.shader = null
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        val to = gradTo
+        if (to != null && height > 0) {
+            if (gradH != height || gradFrom != currentTextColor) {
+                gradH = height
+                gradFrom = currentTextColor
+                paint.shader = LinearGradient(
+                    0f, 0f, 0f, height.toFloat(),
+                    currentTextColor, to, Shader.TileMode.CLAMP
+                )
+            }
+        } else if (paint.shader != null) {
+            paint.shader = null
+        }
+
+        val l = layout
+        if (strokePx > 0f && l != null) {
+            val p = paint
+            // 물감은 TextView 것을 빌려 쓴다. 빌린 것은 그대로 돌려놔야 한다.
+            val oShader = p.shader
+            val oStyle = p.style
+            val oWidth = p.strokeWidth
+            val oJoin = p.strokeJoin
+            val oColor = p.color
+            p.shader = null                       // 테는 한 가지 색이다
+            p.style = Paint.Style.STROKE
+            p.strokeJoin = Paint.Join.ROUND       // 모서리가 뾰족하면 글자가 지저분해진다
+            p.strokeWidth = strokePx
+            p.color = strokeColor
+            canvas.save()
+            canvas.translate(totalPaddingLeft.toFloat(), totalPaddingTop.toFloat())
+            l.draw(canvas)
+            canvas.restore()
+            p.shader = oShader
+            p.style = oStyle
+            p.strokeWidth = oWidth
+            p.strokeJoin = oJoin
+            p.color = oColor
+        }
+        super.onDraw(canvas)
+    }
+}

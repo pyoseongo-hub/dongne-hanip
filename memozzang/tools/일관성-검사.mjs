@@ -132,6 +132,36 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
             shot.includes(act) && OS.includes(`"${ACTION}"`),
             `${act} 손잡이가 한쪽(홍보물-찍기/서비스)에서 사라졌다 - 홍보물이 빈 화면으로 나온다`);
     }
+    // ✒️ 메모 창을 만드는 곳은 **두 군데**(rebuildPassViews · attachMemoView).
+    // 둘 다 MemoTextView 여야 글자 효과·테두리가 두 모드에서 같게 보인다.
+    // 한쪽만 바뀌면 편집 모드에서만 효과가 걸리고, 통과 모드에서 조용히 사라진다.
+    check("짝규칙", [...OS.matchAll(/MemoTextView\(this\)/g)].length >= 2,
+        "메모 창 두 곳(통과·편집) 중 한쪽이 MemoTextView 가 아니다 - 글자 효과가 반쪽만 걸린다");
+    // 🔋 onDraw 안에서 setTextColor 를 부르면 invalidate 가 걸려 끝없이 다시 그린다.
+    //    늘 떠 있는 오버레이라 그대로 배터리가 녹는다 (2026-08-14).
+    //    (주석에서 이 이야기를 하는 것은 괜찮다 — 코드만 본다)
+    const mtv = src["MemoTextView.kt"]
+        .replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    check("짝규칙", !/setTextColor/.test(mtv),
+        "MemoTextView 가 setTextColor 를 쓴다 - 그리는 중 invalidate 로 무한 다시 그리기가 된다");
+
+    // 💾 저장·불러오기 짝 — 한쪽에만 있는 칸은 **조용히 사라진다**.
+    //    앱을 열어 봐도 티가 안 난다: 그 자리만 기본값으로 돌아가 있을 뿐이다.
+    const MS = src["MemoStore.kt"];
+    const saved = new Set([...MS.matchAll(/put\("(\w+)"/g)].map(m => m[1]));
+    const loaded = new Set([...MS.matchAll(/o\.opt\w+\("(\w+)"/g)].map(m => m[1]));
+    for (const k of saved)
+        check("짝규칙", loaded.has(k), `메모 칸 "${k}" 를 저장만 하고 안 읽는다 - 껐다 켜면 사라진다`);
+    for (const k of loaded)
+        check("짝규칙", saved.has(k), `메모 칸 "${k}" 를 읽기만 하고 안 저장한다 - 늘 기본값이 된다`);
+    // 🧨 불러오기는 **자리 순서**로 넣는다. 칸을 늘렸는데 여기를 안 늘리면
+    //    그 뒤 값들이 통째로 한 칸씩 밀린다 (개수라도 세어 둔다).
+    const head = MS.slice(MS.indexOf("data class Memo("), MS.indexOf("\n) {"));
+    const fields = [...head.matchAll(/^\s{4}var \w+/gm)].length;
+    const readIn = [...MS.matchAll(/^\s+o\.opt\w+\(/gm)].length;
+    check("짝규칙", fields === readIn,
+        `Memo 칸 ${fields}개인데 불러오기는 ${readIn}개 - 값이 한 칸씩 밀린다`);
+
     // 손잡이가 생긴 만큼 문은 계속 잠겨 있어야 한다 — adb 만 부를 수 있는 이유가 exported=false 다
     check("짝규칙",
         /android:name="\.OverlayService"[\s\S]{0,120}?android:exported="false"/.test(manifest),

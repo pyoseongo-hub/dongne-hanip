@@ -504,6 +504,54 @@ object Lang {
             PT to "Brilho", VI to "Lấp lánh", TH to "ระยิบระยับ", ID to "Berkelip",
             HI to "टिमटिमाहट", AR to "وميض"
         ),
+        // ✒️ 글자 효과 (2026-08-14) — 꾸미기 두 번째 갈래
+        "fx" to mapOf(
+            KO to "글자 효과", EN to "Text effect", JA to "文字の効果", ZH to "文字效果",
+            ES to "Efecto de texto", FR to "Effet de texte", DE to "Texteffekt",
+            RU to "Эффект текста", PT to "Efeito de texto", VI to "Hiệu ứng chữ",
+            TH to "เอฟเฟกต์ตัวอักษร", ID to "Efek teks", HI to "टेक्स्ट प्रभाव",
+            AR to "تأثير النص"
+        ),
+        "fx_desc" to mapOf(
+            KO to "테두리는 그대로 두고 멋만 더합니다",
+            EN to "Adds flair while keeping the readable outline",
+            JA to "縁取りはそのまま、見た目だけ足します",
+            ZH to "保留描边，只添加质感",
+            ES to "Añade estilo sin quitar el contorno legible",
+            FR to "Ajoute du style en gardant le contour lisible",
+            DE to "Mehr Stil, die lesbare Kontur bleibt",
+            RU to "Добавляет стиль, обводка остаётся",
+            PT to "Dá estilo mantendo o contorno legível",
+            VI to "Thêm nét đẹp mà vẫn giữ viền dễ đọc",
+            TH to "เพิ่มความสวยโดยยังคงเส้นขอบให้อ่านง่าย",
+            ID to "Menambah gaya tanpa menghilangkan garis tepi",
+            HI to "पढ़ने लायक किनारा वैसा ही, बस सजावट",
+            AR to "يضيف لمسة جمالية مع الإبقاء على الحدود"
+        ),
+        "fx_none" to mapOf(
+            KO to "안 씀", EN to "None", JA to "なし", ZH to "无",
+            ES to "Ninguno", FR to "Aucun", DE to "Keiner", RU to "Нет",
+            PT to "Nenhum", VI to "Không", TH to "ไม่ใช้", ID to "Tidak ada",
+            HI to "नहीं", AR to "بدون"
+        ),
+        "fx_shadow" to mapOf(
+            KO to "그림자", EN to "Shadow", JA to "影", ZH to "阴影",
+            ES to "Sombra", FR to "Ombre", DE to "Schatten", RU to "Тень",
+            PT to "Sombra", VI to "Đổ bóng", TH to "เงา", ID to "Bayangan",
+            HI to "छाया", AR to "ظل"
+        ),
+        "fx_neon" to mapOf(
+            KO to "네온", EN to "Neon", JA to "ネオン", ZH to "霓虹",
+            ES to "Neón", FR to "Néon", DE to "Neon", RU to "Неон",
+            PT to "Néon", VI to "Neon", TH to "นีออน", ID to "Neon",
+            HI to "नियॉन", AR to "نيون"
+        ),
+        "fx_gradient" to mapOf(
+            KO to "그라데이션", EN to "Gradient", JA to "グラデーション", ZH to "渐变",
+            ES to "Degradado", FR to "Dégradé", DE to "Verlauf", RU to "Градиент",
+            PT to "Gradiente", VI to "Chuyển màu", TH to "ไล่สี", ID to "Gradasi",
+            HI to "ग्रेडिएंट", AR to "تدرّج لوني"
+        ),
         // 💳 프리미엄 (2026-08-13 사용자: "유료라고 하지 말고 일부 기능 프리미엄
         //    이런 문구로"). 화면에는 '유료'라는 말을 쓰지 않는다 — 값을 먼저 말하면
         //    기능이 안 보이고 값만 보인다. 지금은 두 달 체험이라 잠기지도 않는다.

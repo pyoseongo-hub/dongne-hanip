@@ -175,13 +175,74 @@ class OverlayService : Service() {
         tv.setTextColor(m.textColor)
         tv.typeface = resolveTypeface(m.font)
         tv.background = memoBg(m.bgAlpha)
+        applyFx(tv, m)     // ✒️ 테두리 + 글자 효과
+        applyMove(tv, m)   // ✨ 움직임 — 편집·통과 어느 쪽으로 그려도 여기를 지난다
+    }
+
+    /** 예전 그대로 — 그림자 층 한 겹을 통째로 **테두리**에 쓴다. 효과가 없을 때의 길이다. */
+    private fun outlineByShadow(tv: TextView, m: Memo) {
         if (m.outline > 0) {
             // 치우침 없는(offset 0) 그림자는 사방으로 퍼져 테두리처럼 보인다.
             tv.setShadowLayer(m.outline.toFloat(), 0f, 0f, outlineColorFor(m.textColor))
         } else {
             tv.setShadowLayer(0f, 0f, 0f, Color.TRANSPARENT)
         }
-        applyMove(tv, m)   // ✨ 움직임 — 편집·통과 어느 쪽으로 그려도 여기를 지난다
+    }
+
+    /**
+     * 테두리를 **획 굵기(px)** 로 환산한다.
+     *
+     * 테두리 슬라이더(0~14)는 원래 '흐림 반지름'이라 획으로 그대로 쓰면 터무니없이 굵다.
+     * 글자가 클수록 테도 굵어야 균형이 맞으므로 **글자 크기에 비례**시킨다.
+     * 획은 선 한가운데를 기준으로 그려지니 실제로 밖으로 나가는 건 이 값의 절반이다.
+     */
+    private fun strokePxFor(m: Memo): Float {
+        if (m.outline <= 0) return 0f
+        val d = resources.displayMetrics.density
+        return (m.outline / 14f) * m.textSize * d * 0.10f
+    }
+
+    /** 🌈 그라데이션의 끝 색 — 같은 색 계열에서 조금 돌리고 밝힌다. 튀지 않게. */
+    private fun gradPartner(c: Int): Int {
+        val (h, l) = hueLightOf(c)
+        return hueLightColor((h + 55) % 360, (l + 18).coerceAtMost(96))
+    }
+
+    /**
+     * ✒️ **글자 효과**를 건다 (2026-08-14).
+     *
+     * ⚠️ **테두리를 먼저 지킨다.** 효과가 그림자 층을 쓰는 경우에는 테두리를 획으로
+     * 옮겨 그린다([MemoTextView]) — 배경이 무엇일지 모르는 앱이라 테를 잃으면 안 읽힌다.
+     * 효과가 없거나 그라데이션이면 그림자 층이 비니 예전 길([outlineByShadow])을 그대로 탄다.
+     */
+    private fun applyFx(tv: TextView, m: Memo) {
+        val mv = tv as? MemoTextView
+        mv?.clearFx()
+        when (if (mv == null) Memo.FX_NONE else m.fx) {
+            Memo.FX_SHADOW -> {
+                mv?.strokePx = strokePxFor(m)
+                mv?.strokeColor = outlineColorFor(m.textColor)
+                val off = (m.textSize * 0.055f).coerceAtLeast(2f)
+                tv.setShadowLayer(
+                    (m.textSize * 0.10f).coerceIn(3f, 25f), off, off,
+                    Color.parseColor("#CC000000")
+                )
+            }
+            Memo.FX_NEON -> {
+                mv?.strokePx = strokePxFor(m)
+                mv?.strokeColor = outlineColorFor(m.textColor)
+                // 글자색으로 번지게 한다. 25 는 안드로이드 그림자 흐림의 위 끝이다.
+                tv.setShadowLayer((m.textSize * 0.32f).coerceIn(8f, 25f), 0f, 0f, m.textColor)
+            }
+            Memo.FX_GRADIENT -> {
+                // 그라데이션은 물감의 무늬(shader)만 쓴다 — 그림자 층을 안 건드리니
+                // 테두리는 예전 그대로 살아 있다.
+                mv?.gradTo = gradPartner(m.textColor)
+                outlineByShadow(tv, m)
+            }
+            else -> outlineByShadow(tv, m)
+        }
+        tv.invalidate()
     }
 
     /**
@@ -1268,7 +1329,8 @@ class OverlayService : Service() {
             // 아직 뜰 때가 안 된 예약 메모 — 단, 예고 깜박임 구간이면 미리 나타난다
             if (m.waitingForAlarm() && !inPreAlarmWindow(m)) return@forEach
             if (!m.showOnScreen()) return@forEach     // 확인이 끝나고 시간이 지난 메모
-            val tv = TextView(this).apply {
+            // ✒️ MemoTextView 여야 글자 효과가 걸린다 (편집 쪽과 반드시 같은 종류)
+            val tv = MemoTextView(this).apply {
                 // ⚠️ 편집 모드 쪽(attachMemoView)과 **같은 여백**이어야 두 모드에서
                 //    같은 자리에 보인다. 한쪽만 바꾸면 위치가 어긋난다.
                 setPadding(dp(10), dp(8), dp(10), dp(8))
@@ -1458,7 +1520,8 @@ class OverlayService : Service() {
     }
 
     private fun attachMemoView(m: Memo) {
-        val tv = TextView(this).apply {
+        // ✒️ MemoTextView 여야 글자 효과가 걸린다 (통과 모드 쪽과 반드시 같은 종류)
+        val tv = MemoTextView(this).apply {
             // ⚠️ 활성화 모드 창(rebuildPassViews)과 **같은 여백**이어야 같은 자리에 보인다
             setPadding(dp(10), dp(8), dp(10), dp(8))
         }
@@ -1535,6 +1598,9 @@ class OverlayService : Service() {
         val origFont = m.font
         val origColor = m.textColor
         val origOutline = m.outline
+        // 꾸미기(움직임·글자 효과)도 '취소'로 되돌려야 한다 — 골라 보다 만 것이 남으면 안 된다
+        val origMove = m.move
+        val origFx = m.fx
         val origAlarmMode = m.alarmMode
         val origAlarmHour = m.alarmHour
         val origAlarmMinute = m.alarmMinute
@@ -1815,6 +1881,66 @@ class OverlayService : Service() {
         }
         paintMove(m.move)
         card.addView(HorizontalScrollView(this).apply { addView(moveRow) })
+
+        // ---- ✒️ 글자 효과 (2026-08-14) ----
+        // 꾸미기 두 번째 갈래. 움직임 바로 아래 — 글꼴·움직임·효과가 한자리에 모인다.
+        section()
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "fx") + plusTag()
+            textSize = 16f
+            setPadding(0, dp(16), 0, dp(2))
+        })
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "fx_desc")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, 0, 0, dp(6))
+        })
+        val fxRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val fxBtns = mutableListOf<TextView>()
+        fun paintFx(sel: Int) {
+            fxBtns.forEach { b ->
+                val on = (b.tag as Int) == sel
+                b.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+                }
+                b.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+            }
+        }
+        listOf(
+            Memo.FX_NONE to "fx_none",
+            Memo.FX_SHADOW to "fx_shadow",
+            Memo.FX_NEON to "fx_neon",
+            Memo.FX_GRADIENT to "fx_gradient"
+        ).forEach { (kind, key) ->
+            val b = TextView(this).apply {
+                text = Lang.s(this@OverlayService, key)
+                textSize = 15f
+                tag = kind
+                setPadding(dp(15), dp(9), dp(15), dp(9))
+                setOnClickListener {
+                    if (kind != Memo.FX_NONE &&
+                        !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
+                        Toast.makeText(
+                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+                    m.fx = kind
+                    paintFx(kind)
+                    // 고르는 즉시 화면의 진짜 메모가 그렇게 보인다 — 골라 보고 정한다
+                    refreshMemoView(m)
+                }
+            }
+            fxRow.addView(b, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = dp(8) })
+            fxBtns.add(b)
+        }
+        paintFx(m.fx)
+        card.addView(HorizontalScrollView(this).apply { addView(fxRow) })
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
@@ -2664,6 +2790,7 @@ class OverlayService : Service() {
                 // 녹음은 되돌리지 않는다 — 이 창 밖에서 이미 저장까지 끝난 일이다
                 m.text = origText; m.textSize = origSize; m.bgAlpha = origAlpha; m.font = origFont
                 m.textColor = origColor; m.outline = origOutline
+                m.move = origMove; m.fx = origFx
                 m.alarmMode = origAlarmMode
                 m.alarmHour = origAlarmHour; m.alarmMinute = origAlarmMinute
                 m.alarmDaily = origAlarmDaily; m.alarmShown = origAlarmShown
