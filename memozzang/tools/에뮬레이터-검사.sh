@@ -56,6 +56,22 @@ wait_yellow() {
     N=0; PREV=-99999
     for i in $(seq 1 20); do
         adb exec-out screencap -p > "$1"
+        # 🩺 **빈 캡처를 말없이 넘기지 않는다** (2026-08-15).
+        #    두 번 잇달아 여기서 졌는데, 남은 것이라고는 **0바이트짜리 1-edit.png** 뿐이라
+        #    앱이 죽은 건지 가상 폰이 죽은 건지 알 수가 없었다. 둘은 고치는 곳이 다르다.
+        #    → 캡처가 비면 그 자리에서 누가 죽었는지 적어 두고 빠져나온다.
+        if [ ! -s "$1" ]; then
+            echo "   🚨 캡처가 0바이트다 (${i}번째 시도) — 누가 죽었는지 본다"
+            if ! adb shell true >/dev/null 2>&1; then
+                echo "   → **가상 폰(에뮬레이터)이 죽었다.** adb 가 기기에 못 붙는다."
+            elif ! adb shell pidof "$PKG" >/dev/null 2>&1; then
+                echo "   → **앱이 죽었다.** 아래는 마지막 죽은 자리:"
+                adb logcat -d -b crash -t 80 2>/dev/null | tail -50 || true
+            else
+                echo "   → 둘 다 살아 있다. 캡처만 실패했다(일시적일 수 있다)."
+            fi
+            return 0
+        fi
         N=$(count_yellow "$1")
         DIFF=$((N - PREV)); [ "$DIFF" -lt 0 ] && DIFF=$((-DIFF))
         TOL=$((N / 20 + 50))
