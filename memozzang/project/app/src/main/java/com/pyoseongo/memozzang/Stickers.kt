@@ -81,8 +81,8 @@ object Stickers {
             p.style = Paint.Style.FILL
             p.color = Color.parseColor("#6F4FA8")
             canvas.drawRoundRect(
-                cx - r * 0.09f, cy - r * 0.62f, cx + r * 0.09f, cy + r * 0.62f,
-                r * 0.09f, r * 0.09f, p
+                cx - r * 0.10f, cy - r * 0.68f, cx + r * 0.10f, cy + r * 0.62f,
+                r * 0.10f, r * 0.10f, p
             )
         }
     }
@@ -128,28 +128,40 @@ object Stickers {
      *    덩어리는 굵게, 개수는 적게.
      */
 
-    /** 🐾 고양이 발자국 — 사용자가 콕 집어 말한 것. 발가락 넷 + 발바닥 젤리. */
+    /**
+     * 🐾 고양이 발자국 — 사용자가 콕 집어 말한 것. 발가락 넷 + 발바닥 젤리.
+     *
+     * 👀 **그려 놓고 눈으로 보고 고쳤다** (그림 셈을 파이썬으로 옮겨 먼저 봤다).
+     * 처음 값은 발가락이 서로 붙어 **하나의 울퉁불퉁한 띠**가 되고, 발바닥은
+     * 너무 아래에 떨어져 **딴 덩어리**로 보였다. 둘을 고쳤다 —
+     * 발가락을 양옆으로 벌리고(±0.74), 발바닥을 키워 위로 당겼다.
+     */
     private fun paw(cx: Float, cy: Float, r: Float) {
-        // 발바닥 — 살짝 눌린 타원이라야 젤리로 보인다
+        // 발바닥 — 살짝 눌린 타원이라야 젤리로 보인다. 발가락에 닿을 만큼 위로
         path.addOval(
-            cx - r * 0.58f, cy + r * 0.02f, cx + r * 0.58f, cy + r * 0.92f,
+            cx - r * 0.66f, cy - r * 0.10f, cx + r * 0.66f, cy + r * 0.86f,
             Path.Direction.CW
         )
         // 발가락 넷 — 바깥 둘은 조금 작고 아래로 처져 있다 (진짜 발자국이 그렇다)
         val toes = arrayOf(
-            floatArrayOf(-0.62f, -0.34f, 0.26f),
-            floatArrayOf(-0.22f, -0.66f, 0.29f),
-            floatArrayOf(0.22f, -0.66f, 0.29f),
-            floatArrayOf(0.62f, -0.34f, 0.26f)
+            floatArrayOf(-0.74f, -0.30f, 0.24f),
+            floatArrayOf(-0.26f, -0.66f, 0.27f),
+            floatArrayOf(0.26f, -0.66f, 0.27f),
+            floatArrayOf(0.74f, -0.30f, 0.24f)
         )
         for (t in toes) path.addCircle(cx + r * t[0], cy + r * t[1], r * t[2], Path.Direction.CW)
     }
 
-    /** 🍀 네잎클로버 — 잎 넉 장은 하트 모양이라야 클로버로 읽힌다. */
+    /**
+     * 🍀 네잎클로버 — 잎 넉 장 + 줄기.
+     *
+     * 👀 **잎 사이의 홈이 보여야 넉 장으로 읽힌다.** 처음엔 잎이 서로 깊이 겹쳐
+     * **동그란 덩어리 하나**가 됐다. 밀려난 거리를 키우고(0.42→0.54) 잎을 줄여(0.46→0.40)
+     * 홈을 살렸다. 겹침이 0 이 되면 반대로 가운데가 뚫리므로 이 근처가 딱 좋다.
+     */
     private fun clover(cx: Float, cy: Float, r: Float) {
-        val d = r * 0.42f      // 잎 하나가 중심에서 밀려난 거리
-        val lr = r * 0.46f     // 잎 반지름
-        // 잎은 '모서리 하나가 뾰족한 동그라미' — 뾰족한 쪽을 가운데로 모은다
+        val d = r * 0.54f      // 잎 하나가 중심에서 밀려난 거리
+        val lr = r * 0.40f     // 잎 반지름
         for (i in 0 until 4) {
             val a = Math.toRadians(45.0 + i * 90.0)
             val x = cx + (Math.cos(a) * d).toFloat()
@@ -157,8 +169,8 @@ object Stickers {
             path.addCircle(x, y, lr, Path.Direction.CW)
         }
         // 줄기 — 짧게 아래로. 없으면 꽃과 구분이 안 된다
-        path.moveTo(cx - r * 0.07f, cy + r * 0.30f)
-        path.lineTo(cx + r * 0.07f, cy + r * 0.30f)
+        path.moveTo(cx - r * 0.07f, cy + r * 0.34f)
+        path.lineTo(cx + r * 0.07f, cy + r * 0.34f)
         path.lineTo(cx + r * 0.03f, cy + r * 0.98f)
         path.lineTo(cx - r * 0.11f, cy + r * 0.98f)
         path.close()
@@ -191,16 +203,23 @@ object Stickers {
         path.close()
     }
 
-    /** 🦋 나비 — 날개 넉 장. 몸통은 [draw] 가 한 겹 더 얹는다. */
+    /**
+     * 🦋 나비 — 날개 넉 장. 몸통은 [draw] 가 한 겹 더 얹는다.
+     *
+     * 👀 **위 날개와 아래 날개의 크기 차이가 나비를 만든다.** 처음엔 넉 장이
+     * 거의 같은 크기라 **동그라미 네 개**로 보였다. 위를 키우고 아래를 줄이니
+     * 실루엣이 나비가 됐다.
+     */
     private fun butterfly(cx: Float, cy: Float, r: Float) {
-        // 위 날개 둘 (크다) · 아래 날개 둘 (작다). 타원을 바깥으로 눕혀 놓는다
-        path.addOval(cx - r * 0.98f, cy - r * 0.86f, cx - r * 0.06f, cy + r * 0.06f,
+        // 위 날개 둘 — 크고 바깥으로 넓다
+        path.addOval(cx - r * 1.05f, cy - r * 0.95f, cx - r * 0.08f, cy + r * 0.02f,
             Path.Direction.CW)
-        path.addOval(cx + r * 0.06f, cy - r * 0.86f, cx + r * 0.98f, cy + r * 0.06f,
+        path.addOval(cx + r * 0.08f, cy - r * 0.95f, cx + r * 1.05f, cy + r * 0.02f,
             Path.Direction.CW)
-        path.addOval(cx - r * 0.80f, cy - r * 0.02f, cx - r * 0.06f, cy + r * 0.78f,
+        // 아래 날개 둘 — 눈에 띄게 작다. 이 차이가 없으면 나비로 안 읽힌다
+        path.addOval(cx - r * 0.68f, cy + r * 0.04f, cx - r * 0.08f, cy + r * 0.74f,
             Path.Direction.CW)
-        path.addOval(cx + r * 0.06f, cy - r * 0.02f, cx + r * 0.80f, cy + r * 0.78f,
+        path.addOval(cx + r * 0.08f, cy + r * 0.04f, cx + r * 0.68f, cy + r * 0.74f,
             Path.Direction.CW)
     }
 
