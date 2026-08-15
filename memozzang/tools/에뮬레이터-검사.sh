@@ -107,11 +107,25 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || tru
 echo "②-2 노랑 바닥 재기 — 앱을 깐 뒤·켜기 전. 이 위로 늘어난 것만 메모다"
 # 23차의 범인이 여기 있었다: 런처에 뜬 **노란 앱 아이콘**만으로 1,752 가 나와
 # 못 박아 둔 문턱 1,500 을 넘었다 (메모는 한 장도 없었다).
+# 🚨 **24차의 고침이 25차에서 헛돌았다** (2026-08-15). 바닥이 **0** 으로 나왔다 —
+#    설치·컴파일에 시간이 걸리는 사이 **화면이 꺼져** 새까만 것을 찍었기 때문이다.
+#    바닥 0 이면 문턱이 다시 1,500 으로 돌아가, 고치기 전과 똑같아진다.
+#    (검사를 고쳐 놓고 **고쳐졌는지는 안 본** 셈이다 — CLAUDE.md 의 "수정한 뒤에는
+#     반드시 다시 돌려 숫자가 실제로 바뀌었는지 확인한다"가 여기에도 해당한다.)
+#    → ① 찍기 전에 화면을 깨운다  ② 바닥은 **앱 깔기 전 화면보다 낮을 수 없다** —
+#      앱 아이콘은 더하기만 하지 빼지 않는다. 낮게 나오면 그건 잘못 찍은 것이다.
+adb shell input keyevent KEYCODE_WAKEUP || true
+adb shell wm dismiss-keyguard || true
 adb shell input keyevent KEYCODE_HOME || true
 sleep 5
 adb exec-out screencap -p > "$OUT/0-바닥.png"
 YFLOOR=$(count_yellow "$OUT/0-바닥.png")
-echo "   노랑 바닥 $YFLOOR (런처 + 노란 앱 아이콘)"
+YBASE=$(count_yellow "$OUT/0-baseline.png")
+if [ "${YFLOOR:-0}" -lt "${YBASE:-0}" ]; then
+    echo "   ⚠️ 바닥이 앱 깔기 전($YBASE)보다 낮다($YFLOOR) — 잘못 찍었다. 기준선으로 대신한다"
+    YFLOOR=$YBASE
+fi
+echo "   노랑 바닥 $YFLOOR (런처 + 노란 앱 아이콘 · 앱 깔기 전 $YBASE)"
 
 echo "③ 서비스 시작 (편집 모드로 뜬다)"
 adb shell am start-foreground-service -n $PKG/.OverlayService
