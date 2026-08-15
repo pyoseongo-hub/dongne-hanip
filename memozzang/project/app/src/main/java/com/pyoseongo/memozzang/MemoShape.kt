@@ -205,8 +205,16 @@ class MemoShape(
         // ② 큰 혹·작은 혹을 섞는다. 되풀이되는 티가 덜 나게 다섯 개짜리 차례로
         val mul = floatArrayOf(0.40f, 0.53f, 0.34f, 0.47f, 0.38f)
         val rMax = h * 0.53f
-        // ③ 간격을 가장 큰 혹보다 좁게 잡아 이웃끼리 반드시 겹치게
-        val lobes = maxOf(3, Math.round(w / (rMax * 1.15f)))
+        /*
+         * ③ 간격을 가장 큰 혹보다 좁게 잡아 이웃끼리 반드시 겹치게.
+         *
+         * ⚠️ **위 끝을 못 박아 둔다.** 혹 개수는 `폭 ÷ 높이` 로 정해지는데,
+         *    이 둘은 **바깥에서 오는 값**이다 — 아주 넓고 아주 납작한 메모가 들어오면
+         *    혹이 수백 개가 되고, 혹마다 [Path.op] 를 부르므로 그리기가 통째로 멈춘다.
+         *    늘 떠 있는 오버레이라 한 번 멈추면 폰이 먹통이 된다.
+         *    24개면 어떤 폭에서도 구름으로 보이기에 넉넉하다.
+         */
+        val lobes = Math.round(w / (rMax * 1.15f)).coerceIn(3, 24)
         val step = w / lobes
         val bump = Path()
         for (i in 0 until lobes) {
@@ -220,8 +228,9 @@ class MemoShape(
 
     /** 🌊 가장자리가 물결치는 종이. 위아래를 같은 파장으로 오르내린다. */
     private fun wave(w: Float, h: Float) {
-        val a = 4.5f * d                            // 물결 높이
-        val n = maxOf(2, Math.round(w / (26 * d)))  // 물결 개수
+        val a = 4.5f * d                                     // 물결 높이
+        // 구름과 같은 이유로 위 끝을 둔다 — 개수가 바깥에서 오는 폭을 따라간다
+        val n = Math.round(w / (26 * d)).coerceIn(2, 40)     // 물결 개수
         val s = w / n
         path.moveTo(0f, a)
         for (i in 0 until n) {                      // 위쪽 — 왼쪽에서 오른쪽으로
