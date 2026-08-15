@@ -78,6 +78,12 @@ object Fonts {
 
         // ── 차분한 것 ──────────────────────────────────────────────
         Face("nanum", "Nanum Gothic", "sans-serif-medium", Typeface.BOLD, "나눔고딕", true, Group.PLAIN),
+        // ── 2026-08-15에 열 개를 더 넣었다 (사용자: "사용 가능한 예쁜 폰트 추가할 거 서치").
+        //    전부 `tools/글꼴-license-검사.mjs` 로 **OFL + 한국어 담김**을 확인한 것이다.
+        //    ⚠️ 목록에 있다고 오는 게 아니다 — 가상 폰의 TEST_FONTS 가 진짜 오는지 본다.
+        Face("gowundodum", "Gowun Dodum", "sans-serif-light", Typeface.NORMAL, "고운돋움", true, Group.PLAIN),
+        Face("gowunbatang", "Gowun Batang", "serif", Typeface.NORMAL, "고운바탕", true, Group.PLAIN),
+        Face("hahmlet", "Hahmlet", "serif", Typeface.BOLD, "함렛", true, Group.PLAIN),
         Face("gothica1", "Gothic A1", "sans-serif", Typeface.NORMAL, "고딕 A1", true, Group.PLAIN),
         Face("songmyung", "Song Myung", "serif", Typeface.NORMAL, "송명", true, Group.PLAIN),
         Face("myeongjo", "Nanum Myeongjo", "serif-monospace", Typeface.NORMAL, "나눔명조", true, Group.PLAIN),
@@ -94,18 +100,25 @@ object Fonts {
         Face("singleday", "Single Day", "cursive", Typeface.NORMAL, "싱글데이", true, Group.HAND),
         Face("himelody", "Hi Melody", "cursive", Typeface.BOLD, "하이멜로디", true, Group.HAND),
         Face("dokdo", "East Sea Dokdo", "serif", Typeface.BOLD_ITALIC, "동해독도", true, Group.HAND),
+        Face("dongle", "Dongle", "casual", Typeface.BOLD, "동글", true, Group.HAND),
+        Face("cutefont", "Cute Font", "cursive", Typeface.ITALIC, "귀여운체", true, Group.HAND),
 
         // ── 굵고 큰 것 (멀리서도 보인다) ────────────────────────────
         Face("jua", "Jua", "sans-serif", Typeface.BOLD, "주아", true, Group.BOLD),
         Face("dohyeon", "Do Hyeon", "sans-serif-condensed", Typeface.BOLD, "도현", true, Group.BOLD),
         Face("blackhan", "Black Han Sans", "sans-serif-black", Typeface.BOLD, "검은고딕", true, Group.BOLD),
         Face("yeonsung", "Yeon Sung", "sans-serif-medium", Typeface.NORMAL, "연성", true, Group.BOLD),
+        Face("bagel", "Bagel Fat One", "sans-serif-black", Typeface.NORMAL, "베이글", true, Group.BOLD),
+        Face("gasoek", "Gasoek One", "sans-serif-condensed", Typeface.NORMAL, "가석", true, Group.BOLD),
 
         // ── 개성 ─────────────────────────────────────────────────
         Face("kirang", "Kirang Haerang", "serif", Typeface.BOLD, "키랑해랑", true, Group.QUIRKY),
         Face("gugi", "Gugi", "monospace", Typeface.BOLD, "구기", true, Group.QUIRKY),
         Face("stylish", "Stylish", "sans-serif-light", Typeface.BOLD, "스타일리시", true, Group.QUIRKY),
-        Face("coding", "Nanum Gothic Coding", "monospace", Typeface.NORMAL, "코딩체", true, Group.QUIRKY)
+        Face("coding", "Nanum Gothic Coding", "monospace", Typeface.NORMAL, "코딩체", true, Group.QUIRKY),
+        Face("moirai", "Moirai One", "serif", Typeface.NORMAL, "모이라이", true, Group.QUIRKY),
+        Face("diphylleia", "Diphylleia", "serif-monospace", Typeface.NORMAL, "디필레이아", true, Group.QUIRKY),
+        Face("grandiflora", "Grandiflora One", "serif", Typeface.ITALIC, "그란디플로라", true, Group.QUIRKY)
     )
 
     /**
