@@ -22,7 +22,7 @@
 #    메모 자리·색·크기)만 고치면 워크플로가 안 돈다. 2026-08-13 에 메모 배치를
 #    고쳐 놓고 안 찍혀서 한참 기다렸다.
 #    (앱 소스 전체를 트리거에 넣지는 않는다 — 푸시마다 10분짜리 촬영이 돌아 버린다)
-SHOOT=13
+SHOOT=14
 
 set -u
 
@@ -202,24 +202,6 @@ sleep 7
 adb exec-out screencap -p > "$OUT/6-panel-금줄.png"
 echo "  찍음: 6-panel-금줄.png"
 adb shell input keyevent KEYCODE_BACK; sleep 2
-# ✍️ 음각 서명 — 첫 화면 맨 아래. 일부러 잘 안 보이게 새긴 것이라
-#    캡처로만 확인할 수 있다 (눈으로는 "있나?" 싶은 정도가 맞다).
-home; sleep 2
-adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1 || true
-sleep 4
-# 🩹 **한 번 쓸어서는 맨 아래까지 안 간다** (2026-08-15 첫 촬영에서 확인 —
-#    "메모가 보이는 곳"까지만 나오고 서명이 있는 맨 밑을 못 찍었다).
-#    첫 화면은 길다. 여러 번 쓸어올리고, 다 내려갔는지 **눈으로 셀 수 있게**
-#    마지막에 한 박자 더 준다.
-for _ in 1 2 3 4 5; do
-    adb shell input swipe 540 1900 540 300 250
-    sleep 1
-done
-sleep 3
-adb exec-out screencap -p > "$OUT/7-음각서명.png"
-echo "  찍음: 7-음각서명.png"
-adb shell input keyevent KEYCODE_BACK; sleep 2
-home; sleep 2
 # 영상은 홈 표본으로 다시 돌려놓고 찍는다
 svc TEST_SHOT --es shot home
 sleep 3
@@ -270,6 +252,29 @@ say "⑥ 마무리 — 스스로 검사한다"
 # 🩹 두 번 데였다. 두 조건을 **다** 본다:
 #    ① 1차: 새까만 캡처를 그대로 반출했다 → 그려진 비율을 본다
 #    ② 2차: 설정 앱만 있고 메모가 없는 장면을 **검사가 통과시켰다** → 노란 글씨도 센다.
+# ✍️ 음각 서명 — 첫 화면 맨 아래. **맨 마지막에 찍는다.**
+#
+# 🚨 두 번 헛찍고 알았다 (2026-08-15). 쓸어올려도 화면이 안 내려갔다 —
+#    **편집 모드에서는 메모 층이 터치를 통째로 받는다.** 손가락이 첫 화면까지
+#    닿질 않으니 쓸어도 아무 일이 없다. (알람 자리를 못 찍었던 것과 같은 함정이다.
+#    그때는 앱에게 "굴려 달라"고 시켜 풀었는데, 첫 화면은 우리 손잡이가 없다.)
+#    → **오버레이를 끄고** 찍는다. 그래서 다른 촬영이 다 끝난 뒤로 옮겼다.
+say "⑥ 음각 서명 — 첫 화면 맨 아래 (오버레이를 끄고 찍는다)"
+adb shell am stopservice -n $PKG/.OverlayService >/dev/null 2>&1 || true
+sleep 3
+home; sleep 2
+adb shell am start -n $PKG/.MainActivity >/dev/null 2>&1 || true
+sleep 5
+# 첫 화면은 길다 — 여러 번 쓸어올린다
+for _ in 1 2 3 4 5 6; do
+    adb shell input swipe 540 1900 540 300 250
+    sleep 1
+done
+sleep 3
+adb exec-out screencap -p > "$OUT/7-음각서명.png"
+echo "  찍음: 7-음각서명.png"
+
+
 #       "안 검다"만 보면 남의 앱 화면을 스토어에 올리게 된다. 잣대가 반쪽이면 반쪽만 잡는다.
 python3 - "$OUT" <<'PY'
 import sys, glob, os
