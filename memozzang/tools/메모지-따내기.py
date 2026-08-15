@@ -62,10 +62,24 @@ STD_CUT = 3.5         # 이 위면 체커보드(6.2), 아래면 종이(1~2)
 
 # (원본 파일, [왼위, 오른위, 왼아래, 오른아래]) — 화면에 보이는 차례 그대로
 SHEETS = [
-    ("메모지-원본-1.png", ["wave", "thought", "gold", "banner"]),
+    ("메모지-원본-1.png", ["memo", "talk", "torn", "pill"]),
     ("메모지-원본-2.png", ["tag", "dash", "fold", "bubble"]),
-    ("메모지-원본-3.png", ["memo", "talk", "torn", "pill"]),
+    ("메모지-원본-3.png", ["wave", "thought", "gold", "banner"]),
 ]
+
+# 🚨 **이름이 어긋난 적이 있다** (2026-08-15). 받은 파일 이름의 번호가 올린 차례라고
+#    믿고 1·3 을 뒤바꿔 적었더니, 앱에서 **"알약"을 골랐는데 빨간 배너가 떴다.**
+#    코드도 파일도 다 멀쩡해 보여서 폰 화면을 보고서야 알았다.
+#    → 이제 **색으로 확인한다.** 메모지마다 대표색이 뚜렷이 다르므로,
+#      따낸 그림의 평균색이 아래와 멀면 그 자리에서 멈춘다.
+#      (사람이 눈으로 보기 전에 기계가 잡는다 — 이 프로젝트의 검수 고리 규칙이다.)
+EXPECT = {
+    "memo": (245, 236, 221), "talk": (252, 225, 212), "torn": (253, 230, 173),
+    "pill": (221, 197, 229), "tag": (248, 240, 227), "dash": (247, 247, 247),
+    "fold": (231, 225, 209), "bubble": (246, 246, 246), "wave": (205, 207, 170),
+    "thought": (251, 231, 208), "gold": (247, 234, 211), "banner": (157, 22, 29),
+}
+COLOR_TOL = 42          # 따내며 가장자리가 섞여 조금 달라진다. 이 정도면 갈래는 안 헷갈린다
 
 
 def local_std(gray, win):
@@ -224,6 +238,19 @@ def main():
             line = np.dstack([np.asarray(img)[..., :3], band]).astype(np.uint8)
             fl = os.path.join(RES, f"pp_{name}_line.webp")
             Image.fromarray(line, "RGBA").save(fl, "WEBP", quality=90, method=6)
+
+            # 🎨 색 확인 — 이름이 엉뚱한 그림에 붙지 않았는지 그 자리에서 본다
+            arr2 = np.asarray(img).astype(int)
+            solid = arr2[..., 3] > 200
+            got = tuple(arr2[..., :3][solid].mean(0).round().astype(int)) if solid.any() else (0, 0, 0)
+            want = EXPECT.get(name)
+            if want:
+                dist = sum((a - b) ** 2 for a, b in zip(got, want)) ** 0.5
+                if dist > COLOR_TOL:
+                    raise SystemExit(
+                        f"\n🚨 {name}: 색이 다르다 — 이름이 엉뚱한 그림에 붙었을 수 있다.\n"
+                        f"   바란 색 {want} · 실제 {got} (거리 {dist:.0f} > {COLOR_TOL})\n"
+                        f"   원본 파일의 차례(SHEETS)를 확인할 것. 2026-08-15 에 1·3 이 뒤바뀌어 있었다.")
 
             size = os.path.getsize(f) + os.path.getsize(fl)
             made.append((name, img, Image.fromarray(line, "RGBA")))
