@@ -147,7 +147,7 @@ class MemoShape(
     fun extraLeftDp(): Int = when (kind) {
         Memo.SHAPE_TAG -> 20        // 뾰족한 끝 + 끈 구멍
         Memo.SHAPE_PILL -> 12       // 양옆이 완전히 둥글다
-        Memo.SHAPE_BANNER -> 22     // 접힌 자락 + 제비꼬리
+        Memo.SHAPE_BANNER -> 16     // 제비꼬리 + 접힌 자리
         Memo.SHAPE_TICKET -> 12     // 반달로 파인 자리
         Memo.SHAPE_HEART -> 10
         Memo.SHAPE_WAVE -> 9        // 물결이 안으로 들어온 만큼
@@ -164,7 +164,7 @@ class MemoShape(
      * **좌우가 대칭으로 파인다.** 왼쪽만 물리면 글이 오른쪽으로 밀려 한쪽이 잘린다.
      */
     fun extraRightDp(): Int = when (kind) {
-        Memo.SHAPE_BANNER -> 22
+        Memo.SHAPE_BANNER -> 16
         Memo.SHAPE_TICKET -> 12
         Memo.SHAPE_PILL -> 12
         Memo.SHAPE_HEART -> 10
@@ -614,32 +614,35 @@ class MemoShape(
     }
 
     /**
-     * 🎀 **리본 배너** — 띠만 있으면 그냥 '띠'다. **뒤로 접힌 자락**이 있어야 리본이다.
+     * 🎀 **리본 배너** — 가운데 판 하나에 양쪽으로 **꼬리 두 짝**이 뻗은 모양.
      *
-     * 상장·머리띠에서 보던 그 모양은 ① 가운데 띠 ② 양끝의 제비꼬리
-     * ③ **뒤로 접혀 아래로 늘어진 자락** 셋으로 이뤄진다. 여태 ③이 없었다.
-     * 자락은 띠보다 어둡게 칠한다 — 뒤로 접혔으니 빛이 덜 든다.
+     * 🚨 **한 번 나비넥타이가 됐다** (미리보기가 잡아 줬다). 처음에는 띠의 **안쪽**을
+     *    제비꼬리로 파고, 그 바깥에 접힌 자락을 따로 붙였다. 그러면 파인 곳이
+     *    한가운데로 몰려 **나비넥타이**로 보인다 — 리본이 아니다.
+     *
+     * → 제비꼬리는 **맨 바깥 끝**에만 판다. 그리고 접힌 자리는 조각을 덧붙이는 대신
+     *   **꼬리 쪽을 한 톤 어둡게** 칠하고 접힌 자국을 그어 나타낸다. 가운데가 밝고
+     *   양쪽 꼬리가 어두우면 눈이 저절로 '가운데 판 + 뒤로 넘어간 꼬리'로 읽는다.
+     *   조각을 안 늘리니 글자 자리도 안 먹는다.
      */
     private fun banner(w: Float, h: Float, s: Float) {
-        val fx = minOf((w - 2 * s) * 0.13f, 14f * d)   // 접힌 자락의 폭
         val n = minOf((w - 2 * s) * 0.09f, (h - 2 * s) * 0.34f)   // 제비꼬리 깊이
-        val l = s + fx; val r = w - s - fx
-        if (r <= l) {                                  // 너무 좁은 메모 — 띠만 그린다
-            path.addRoundRect(RectF(s, s, w - s, h - s), 6 * d, 6 * d, Path.Direction.CW)
-            return
-        }
-        val lo = minOf(h * 0.94f, h - s)
-        back.moveTo(l, h * 0.18f); back.lineTo(s, h * 0.40f)
-        back.lineTo(s, lo); back.lineTo(l, h * 0.70f); back.close()
-        back.moveTo(r, h * 0.18f); back.lineTo(w - s, h * 0.40f)
-        back.lineTo(w - s, lo); back.lineTo(r, h * 0.70f); back.close()
-        path.moveTo(l, s)
-        path.lineTo(r, s)
-        path.lineTo(r - n, h / 2f)                     // 오른쪽 제비꼬리
-        path.lineTo(r, h - s)
-        path.lineTo(l, h - s)
-        path.lineTo(l + n, h / 2f)                     // 왼쪽 제비꼬리
+        val fx = minOf((w - 2 * s) * 0.16f, 16f * d)              // 접힌 자리까지의 거리
+        // 띠 — 맨 바깥 끝에만 제비꼬리를 판다
+        path.moveTo(s, s)
+        path.lineTo(w - s, s)
+        path.lineTo(w - s - n, h / 2f)                 // 오른쪽 제비꼬리
+        path.lineTo(w - s, h - s)
+        path.lineTo(s, h - s)
+        path.lineTo(s + n, h / 2f)                     // 왼쪽 제비꼬리
         path.close()
+        val l = s + fx; val r = w - s - fx
+        if (r <= l) return                             // 너무 좁으면 꼬리 구분 없이 띠 하나
+        // 꼬리 쪽 그늘 — [shade] 는 실루엣 위에 얹히므로 제비꼬리 밖으로 안 삐져나간다
+        shade.addRect(RectF(s, s, l, h - s), Path.Direction.CW)
+        shade.addRect(RectF(r, s, w - s, h - s), Path.Direction.CW)
+        deco.moveTo(l, s); deco.lineTo(l, h - s)       // 접힌 자국
+        deco.moveTo(r, s); deco.lineTo(r, h - s)
     }
 
     /**
@@ -648,19 +651,26 @@ class MemoShape(
      * 🔧 2026-08-16: 예전에는 **둥근 네모 위에 혹을 얹었다.** 위만 몽글몽글하고
      * 아래·옆은 반듯해서 '구름 모자를 쓴 알약'이었다. 이제 **타원 둘레를 빙 둘러**
      * 혹을 얹는다 — 어느 쪽에서 봐도 몽글몽글하다.
+     *
+     * 🚨 **혹을 얹었는데 안 보였다** (미리보기가 잡아 줬다). 혹이 판 밖으로 안 나가게
+     *    중심을 반지름만큼 안으로 들였는데, **몸통 타원은 판 끝까지 그려 놨다.**
+     *    그러면 혹이 전부 타원 **안쪽에 딱 닿아** 파묻힌다 — 화면에는 매끈한 타원 하나만
+     *    남는다. 합치기는 멀쩡히 돌아가고 코드도 안 틀렸는데 **아무것도 안 보이는** 부류다.
+     *    → **몸통 타원도 반지름만큼 안으로 들인다.** 그래야 혹이 밖으로 삐져나온다.
      */
     private fun thought(w: Float, h: Float, s: Float) {
         val tail = 15 * d                              // 방울이 앉을 아래 자리
         val bh = h - s - tail                          // 몸통 아랫변
         val out = Path()
-        val r = minOf((bh - s) * 0.26f, (w - 2 * s) * 0.13f)
+        val r = minOf((bh - s) * 0.24f, (w - 2 * s) * 0.12f)
         val ax = (w - 2 * s) / 2f - r
         val ay = (bh - s) / 2f - r
         if (r <= 1f || ax <= r * 0.3f || ay <= r * 0.3f) {   // 너무 작으면 그냥 둥글게
             out.addRoundRect(RectF(s, s, w - s, bh), (bh - s) / 2f, (bh - s) / 2f,
                 Path.Direction.CW)
         } else {
-            out.addOval(RectF(s, s, w - s, bh), Path.Direction.CW)
+            // ⚠️ 판 끝이 아니라 **혹 반지름만큼 들인** 타원이다 (위 🚨 참고)
+            out.addOval(RectF(s + r, s + r, w - s - r, bh - r), Path.Direction.CW)
             val cx = w / 2f; val cy = (s + bh) / 2f
             // 둘레를 따라 혹을 얹는다. 개수는 둘레에 맞추되 **위 끝을 못 박는다**
             val n = Math.round((ax + ay) * 3.1f / (r * 1.7f)).coerceIn(6, 18)
