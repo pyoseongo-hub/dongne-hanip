@@ -204,11 +204,12 @@ if ! adb shell dumpsys activity services $PKG | grep -q "OverlayService"; then
 fi
 
 echo "⑧ 화면 픽셀 검사 — 노란 메모가 세 화면 모두에 보여야 한다"
-python3 - "$OUT" <<'EOF'
-import sys, os
+python3 - "$OUT" "$PKG" <<'EOF'
+import sys, os, re
 from PIL import Image
 
 out = sys.argv[1]
+PKG = sys.argv[2]          # 🫀 터치 통과 검사에서 우리 창을 가려내는 데 쓴다
 
 # 글자는 획이라 픽셀이 성기다. 첫 실행(2026-08-12)에서 4칸 건너뛰기로는 28개밖에
 # 안 잡혔다(테두리 14가 노란 속을 더 깎는다). 2칸으로 촘촘히 센다.
@@ -337,10 +338,50 @@ for L in ["ar", "th", "ru", "de", "ja"]:
     if d > 80 or abs(hE - hP) > 70:
         fails.append(f"{L}: 편집과 통과의 자리가 다르다 (차 {d}px, 높이 {hE}→{hP}) - 줄바뀜 유형")
 
+# 🫀 **터치 통과 — 이 앱의 목숨줄** (2026-08-15에 뒤늦게 넣었다)
+#
+# 🚨 여태 **한 번도 기계가 안 봤다.** 픽셀 검사는 "그려지는가"만 봤고, 터치가
+#    통과하는지는 사람이 폰에서 눌러 보는 것이 전부였다. 타겟 37이 통과 모드를
+#    통째로 지운 사고를 놓쳤던 것과 같은 종류의 구멍이다.
+#    꾸미기(불투명한 메모지)를 넣으면서 이 구멍이 위험해졌다 — 종이를 진하게
+#    칠하면 안드로이드가 "가려진 터치"로 보고 아래 앱을 못 누르게 만들 수 있다.
+#
+# 안드로이드가 통과를 정하는 기준은 창(window)의 두 값뿐이다:
+#   ① FLAG_NOT_TOUCHABLE — 이 창은 터치를 안 받는다
+#   ② 합산 불투명도 0.8 **이하** — 넘으면 아래 앱이 "가려졌다"며 터치를 거부한다
+# 둘 다 dumpsys 덤프에 그대로 찍힌다. 실제 안드로이드가 적어 준 값이라 추측이 아니다.
+dump = os.path.join(out, "창덤프-통과.txt")
+if not os.path.exists(dump):
+    fails.append("통과 모드 창 덤프가 없다 - 터치 통과를 확인할 방법이 없다")
+else:
+    txt = open(dump, encoding="utf-8", errors="ignore").read().split("\n")
+    mine = False          # 지금 보고 있는 창이 우리 것인가
+    touchable = notouch = 0
+    for i, line in enumerate(txt):
+        if "Window{" in line and line.rstrip().endswith(":"):
+            mine = PKG in line
+        if not mine or "mAttrs=" not in line:
+            continue
+        attrs = line + " " + (txt[i + 1] if i + 1 < len(txt) else "")
+        m = re.search(r"alpha=([0-9.]+)", attrs)
+        if m and float(m.group(1)) > 0.80:
+            fails.append(f"통과 창의 불투명도가 {m.group(1)} - 0.8을 넘으면 아래 앱이 안 눌린다")
+        if "NOT_TOUCHABLE" in attrs:
+            notouch += 1
+        else:
+            touchable += 1
+    print(f"🫀 통과 모드 창: 터치 안 받음 {notouch} · 터치 받음 {touchable} (원 하나는 정상)")
+    if notouch < 1:
+        fails.append("통과 모드에 NOT_TOUCHABLE 창이 하나도 없다 - 터치가 통과하지 않는다")
+    # 터치를 받는 창은 **모드 원 하나뿐**이어야 한다.
+    # (확인 대기 메모도 터치를 받지만, 이 검사 표본에는 없다.)
+    if touchable > 1:
+        fails.append(f"통과 모드에 터치를 받는 창이 {touchable}개 - 원 말고는 다 통과해야 한다")
+
 if fails:
     print("❌ " + " / ".join(fails))
     sys.exit(1)
-print("✅ 통과 그리기 · 자리 일치 · 왕복 보존 · 예약 숨김 · 외국어 5종까지 전부 통과")
+print("✅ 통과 그리기 · 자리 일치 · 왕복 보존 · 예약 숨김 · 외국어 5종 · 터치 통과까지 전부 통과")
 EOF
 
 echo "✅ 가상 폰 검사 전부 통과"

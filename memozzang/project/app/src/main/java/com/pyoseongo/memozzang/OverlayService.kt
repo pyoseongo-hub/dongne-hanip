@@ -583,8 +583,19 @@ class OverlayService : Service() {
                 alarmHour = cal.get(java.util.Calendar.HOUR_OF_DAY)
                 alarmMinute = cal.get(java.util.Calendar.MINUTE)
             }
-            memos.add(a); memos.add(b); memos.add(c)
-            attachMemoView(a); attachMemoView(b); attachMemoView(c)
+            // 🗒️⭐ 꾸민 메모 표본 (2026-08-15). 모양·스티커를 넣고 나서 깨달았다 —
+            //    **검사가 심는 메모에는 꾸밈이 하나도 없어서**, 종이가 그려지는지도
+            //    스티커가 글자를 덮지 않는지도 가상 폰이 한 번도 안 봤다.
+            //    ⚠️ 자리는 화면 아래쪽(89%)이다. 예약 띠(58~76%)와 위쪽 상자 비교(52%)를
+            //       건드리지 않는 자리를 골랐다 — 있던 판정을 흔들면 안 된다.
+            val d = Memo("꾸민 메모", dp(40), dp(760)).apply {
+                shape = Memo.SHAPE_POSTIT
+                sticker = Memo.STICKER_HEART
+                move = Memo.MOVE_SWAY
+                fx = Memo.FX_SHADOW
+            }
+            memos.add(a); memos.add(b); memos.add(c); memos.add(d)
+            attachMemoView(a); attachMemoView(b); attachMemoView(c); attachMemoView(d)
             testSeedA = a
             saveMemos()
             refreshVisibility()
