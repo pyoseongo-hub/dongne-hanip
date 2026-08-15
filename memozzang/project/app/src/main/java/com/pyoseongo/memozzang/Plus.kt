@@ -177,4 +177,47 @@ object Plus {
      * (파는 방식 규칙 참고). 작은 글씨로 '플러스'라고만 적는다.
      */
     fun isPlusFeature(f: Feature): Boolean = true
+
+    // ══════════════════════════════════════════════════════════════
+    // 📦 **묶음 하나로만 판다** (2026-08-15 사용자 결정)
+    //
+    // > *"판매는 전부 묶음이야. 사는 걸 망설이지 않게, **사는 게 이익이다**라는
+    // > 감정이 들게."*
+    //
+    // 낱개로 팔면 **살 때마다 고민**하게 된다 — 글꼴만 살까, 알람만 살까,
+    // 이건 3,000원어치 할까. 고민이 생기는 자리마다 안 사는 사람이 생긴다.
+    // 묶음 하나면 고를 것이 **살까 말까** 하나뿐이고, 그 하나는 값이 싸서 쉽다.
+    //
+    // ⚠️ **낱개 상품을 나중에도 만들지 않는다.** 하나라도 만드는 순간
+    //    "묶음이 이득"이라는 셈이 성립하려면 낱개가 비싸야 하고, 그러면
+    //    낱개를 산 사람이 손해를 본 사람이 된다. 처음부터 하나만 판다.
+    // ══════════════════════════════════════════════════════════════
+
+    /** 값. 원. 한 번 사면 끝이고 **다시 받지 않는다**. */
+    const val PRICE_KRW = 3000
+
+    /** 묶음에 든 것 한 줄. [count] 가 0이면 개수를 안 적는다. */
+    class Item(val titleKey: String, val count: Int, val bodyKey: String)
+
+    /**
+     * 묶음에 무엇이 들었나.
+     *
+     * 🚨 **개수를 손으로 안 적는다.** 전부 실제 목록에서 센다 —
+     * 글꼴을 빼거나 한 벌을 늘리면 이 화면의 숫자가 **저절로** 따라온다.
+     * 손으로 적어 두면 언젠가 어긋나고, 그때 이 화면은 **거짓말하는 화면**이 된다.
+     * (문턱 1,500 을 못 박아 뒀다가 검사가 빈 화면을 통과시킨 것과 같은 줄기다.)
+     */
+    fun bundle(): List<Item> = listOf(
+        Item("plus_i_theme", Themes.all.size, "plus_i_theme_b"),
+        Item("plus_i_font", Fonts.faces.count { it.plus }, "plus_i_font_b"),
+        Item("plus_i_shape", 5, "plus_i_shape_b"),       // SHAPE_POSTIT..SHAPE_TAG
+        Item("plus_i_sticker", 5, "plus_i_sticker_b"),   // STICKER_HEART..STICKER_RIBBON
+        Item("plus_i_move", 3, "plus_i_move_b"),         // SWAY·BREATH·TWINKLE
+        Item("plus_i_fx", 3, "plus_i_fx_b"),             // SHADOW·NEON·GRADIENT
+        Item("plus_i_alarm", 0, "plus_i_alarm_b"),
+        Item("plus_i_confirm", 0, "plus_i_confirm_b")
+    )
+
+    /** 묶음에 든 낱개 개수 합계 — "이만큼이 3,000원"을 말할 때 쓴다. */
+    fun bundleCount(): Int = bundle().sumOf { it.count }
 }

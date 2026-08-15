@@ -44,6 +44,11 @@
             android:name=".GuideActivity"
             android:exported="false" />
 
+        <!-- 📦 묶음 한 장: 프리미엄에 무엇이 들었는지. 낱개는 팔지 않는다 -->
+        <activity
+            android:name=".PlusActivity"
+            android:exported="false" />
+
         <!--
           녹음을 붙일 때만 잠깐 떴다 사라지는 투명 화면.
           서비스는 다른 앱의 결과를 받을 수 없어서 이 중간 화면이 필요하다.

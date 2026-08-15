@@ -169,6 +169,37 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     check("짝규칙", fields === readIn,
         `Memo 칸 ${fields}개인데 불러오기는 ${readIn}개 - 값이 한 칸씩 밀린다`);
 
+    // 🧱 **안에서 만든 도우미는 쓰는 자리보다 위에 있어야 한다** (2026-08-15에 당했다).
+    //    편집창(editMemo)은 한 함수 안에서 지역 함수를 줄줄이 만들어 쓴다. 칸 하나를
+    //    위로 옮겼더니 도우미(thickTrack·thickParams)가 아래에 있어 컴파일이 깨졌다.
+    //    거울 검사 셋은 **논리**만 보므로 이런 것을 못 잡는다 — 여기서 값싸게 막는다.
+    //    ⚠️ 주석은 지우고 본다 — 주석에서 도우미 이름을 이야기하는 것은 잘못이 아니다.
+    //       (자리를 그대로 두려고 같은 길이의 공백으로 바꾼다.)
+    const OSC = OS.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, m => m.replace(/[^\n]/g, " "));
+    for (const helper of ["section", "thickTrack", "thickParams", "trackDrawable"]) {
+        const decl = OSC.indexOf(`fun ${helper}(`);
+        const use = OSC.search(new RegExp(`(?<!fun )\\b${helper}\\(`));
+        check("짝규칙", decl >= 0 && (use < 0 || decl < use),
+            `${helper} 를 선언보다 먼저 쓴다 - 컴파일이 깨진다 (칸 순서를 바꿀 때 조심)`);
+    }
+
+    // 📦 **묶음 하나로만 판다** (2026-08-15 사용자 결정: "판매는 전부 묶음이야").
+    //    · 개수를 손으로 적으면 언젠가 어긋나고, 그때 파는 화면이 **거짓말하는 화면**이 된다
+    //    · 그래서 글꼴·한 벌 개수는 반드시 실제 목록에서 센다
+    const PL = src["Plus.kt"];
+    check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL) && /Themes\.all\.size/.test(PL),
+        "묶음 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
+    //    · 금지어(후원·기부·응원·커피 한 잔)는 파는 화면에 못 들어간다 — 한국엔 팁 문화가 없다
+    const sellText = src["Lang.kt"]
+        .split("\n").filter(l => /plus_|theme_|sticker_|shape_/.test(l)).join("\n");
+    for (const w of ["후원", "기부", "커피 한 잔", "응원해"]) {
+        check("짝규칙", !sellText.includes(w),
+            `파는 문구에 금지어 "${w}" 가 들어갔다 - Plus 의 파는 방식 규칙 위반`);
+    }
+    //    · 겁주기("곧 잠깁니다")도 안 쓴다 — 남은 날은 사실만 적는다
+    check("짝규칙", !/곧 잠깁|곧 만료|서둘/.test(sellText),
+        "파는 문구가 겁을 준다 - 남은 날은 사실만 적는다");
+
     // 손잡이가 생긴 만큼 문은 계속 잠겨 있어야 한다 — adb 만 부를 수 있는 이유가 exported=false 다
     check("짝규칙",
         /android:name="\.OverlayService"[\s\S]{0,120}?android:exported="false"/.test(manifest),

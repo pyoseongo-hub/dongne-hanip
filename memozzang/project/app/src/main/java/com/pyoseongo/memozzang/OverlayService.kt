@@ -337,6 +337,26 @@ class OverlayService : Service() {
      * 자기가 못 쓰는 줄 안다.
      * ⚠️ 자물쇠 그림은 쓰지 않는다 — 벽을 그리는 그림이다 (Plus 의 파는 방식 규칙).
      */
+    /**
+     * 📦 **묶음 한 장을 연다** (2026-08-15).
+     *
+     * 예전에는 "프리미엄 기능이에요" 라는 **토스트 하나로 끝**이었다.
+     * 그건 벽만 세우고 문은 안 보여 준 것이다 — 사고 싶어도 살 데가 없었다.
+     * 이제는 무엇이 들었는지 보여 주는 화면([PlusActivity])으로 데려간다.
+     *
+     * ⚠️ 서비스에서 화면을 여는 것이라 NEW_TASK 가 있어야 한다.
+     */
+    private fun openPlus() {
+        runCatching {
+            startActivity(
+                android.content.Intent(this, PlusActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }.onFailure {
+            Toast.makeText(this, Lang.s(this, "plus_only"), Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun plusTag(): String =
         if (Plus.bought(this)) "" else "  · " + Lang.s(this, "premium_tag")
 
@@ -1660,6 +1680,30 @@ class OverlayService : Service() {
             // 손가락으로 잡기가 어렵다
             setPadding(dp(16), dp(10), dp(16), dp(16))
         }
+        /*
+         * 띠(슬라이더) 차림. **section() 바로 옆에 둔다** — 2026-08-15 에 글자 크기 칸을
+         * 위로 옮기면서 여기가 아래에 있어 컴파일이 깨졌다(Unresolved reference).
+         * 어느 카드에서든 쓰는 것이라, 쓰는 자리보다 반드시 위에 있어야 한다.
+         */
+        // 띠 그림: 무지개(색상 0~360)와, 검정→고른 색→하양(밝기 0~100)
+        fun trackDrawable(colors: IntArray) = GradientDrawable(
+            GradientDrawable.Orientation.LEFT_RIGHT, colors
+        ).apply { cornerRadius = dp(8).toFloat() }
+
+        val rainbow = IntArray(13) { Color.HSVToColor(floatArrayOf(it * 30f, 1f, 1f)) }
+
+        // 테두리·크기·배경 조절도 색·밝기처럼 **두꺼운 띠**로 (2026-08-11 사용자:
+        // "글자 크기 밝기 색상처럼 바 형태로"). 가는 줄은 눈에도 손에도 안 잡힌다.
+        fun thickTrack(bar: SeekBar) {
+            bar.progressDrawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
+            bar.background = trackDrawable(
+                intArrayOf(Color.parseColor("#2A2E36"), Color.parseColor("#FFD54F"))
+            )
+        }
+        fun thickParams() = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(30)
+        ).apply { marginEnd = dp(SCROLL_STRIP); topMargin = dp(6) }
+
         // 지금부터 만드는 항목이 들어갈 카드. section() 이 새 카드로 바꿔 끼운다.
         var card: LinearLayout = box
         fun section() {
@@ -1764,6 +1808,37 @@ class OverlayService : Service() {
          *    있다는 것을 말하고, 누르면 그 자리까지 저절로 굴러간다.
          *    큰글씨가 급한 사람에게는 바로 위 '모드' 줄이 여전히 한 번에 해결해 준다.
          */
+        /*
+         * 📦 **묶음 띠** (2026-08-15) — 지금 상태를 사실대로 한 줄로 적고, 누르면
+         * 무엇이 들었는지 보여 준다.
+         *
+         * 체험 중에는 **잠긴 것이 하나도 없어서** 프리미엄이라는 게 있는 줄도 모른 채
+         * 두 달이 지나갈 수 있다. 그러면 잠기는 날이 곧 배신감이 된다.
+         * 첫날부터 "이건 나중에 값을 받는 것이고, 지금은 열려 있다"를 보여 둔다.
+         * ⚠️ 겁주지 않는다 — "곧 잠깁니다" 같은 말을 안 쓴다. 남은 날만 적는다.
+         */
+        card.addView(TextView(this).apply {
+            text = when {
+                Plus.bought(this@OverlayService) -> Lang.s(this@OverlayService, "plus_owned")
+                Plus.inTrial(this@OverlayService) ->
+                    Lang.s(this@OverlayService, "plus_trial_left")
+                        .replace("%d", Plus.daysLeft(this@OverlayService).toString()) +
+                            "  ·  " + Lang.s(this@OverlayService, "plus_see")
+                else -> Lang.s(this@OverlayService, "plus_see")
+            }
+            textSize = 13.5f
+            setTextColor(Color.parseColor("#FFE082"))
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(Color.parseColor("#241F12"))
+                setStroke(dp(1), Color.parseColor("#5C4E20"))
+            }
+            setOnClickListener { openPlus() }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(14) })
+
         var scrollToSize: (() -> Unit)? = null
         card.addView(TextView(this).apply {
             text = Lang.s(this@OverlayService, "goto_size")
@@ -1814,10 +1889,7 @@ class OverlayService : Service() {
                 setPadding(dp(15), dp(9), dp(15), dp(9))
                 setOnClickListener {
                     if (!Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        openPlus()
                         return@setOnClickListener
                     }
                     applyTheme?.invoke(pack)
@@ -1903,10 +1975,7 @@ class OverlayService : Service() {
                     setOnClickListener {
                         // 💳 프리미엄 글꼴. 지금은 두 달 체험이라 늘 통과한다 (Plus 참고).
                         if (face.plus && !Plus.can(this@OverlayService, Plus.Feature.FONTS)) {
-                            Toast.makeText(
-                                this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            openPlus()
                             return@setOnClickListener
                         }
                         // 아직 안 온 글꼴을 고르면 **왜 안 바뀌는지** 알려 준다.
@@ -1976,10 +2045,7 @@ class OverlayService : Service() {
                 setOnClickListener {
                     if (kind != Memo.MOVE_NONE &&
                         !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        openPlus()
                         return@setOnClickListener
                     }
                     m.move = kind
@@ -2077,10 +2143,7 @@ class OverlayService : Service() {
                 setOnClickListener {
                     if (kind != Memo.FX_NONE &&
                         !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        openPlus()
                         return@setOnClickListener
                     }
                     m.fx = kind
@@ -2146,10 +2209,7 @@ class OverlayService : Service() {
                 setOnClickListener {
                     if (kind != Memo.SHAPE_NONE &&
                         !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        openPlus()
                         return@setOnClickListener
                     }
                     m.shape = kind
@@ -2210,10 +2270,7 @@ class OverlayService : Service() {
                 setOnClickListener {
                     if (kind != Memo.STICKER_NONE &&
                         !Plus.can(this@OverlayService, Plus.Feature.DECORATE)) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        openPlus()
                         return@setOnClickListener
                     }
                     m.sticker = kind
@@ -2299,25 +2356,6 @@ class OverlayService : Service() {
             textSize = 14f
             setPadding(0, dp(14), 0, dp(2))
         })
-
-        // 띠 그림: 무지개(색상 0~360)와, 검정→고른 색→하양(밝기 0~100)
-        fun trackDrawable(colors: IntArray) = GradientDrawable(
-            GradientDrawable.Orientation.LEFT_RIGHT, colors
-        ).apply { cornerRadius = dp(8).toFloat() }
-
-        val rainbow = IntArray(13) { Color.HSVToColor(floatArrayOf(it * 30f, 1f, 1f)) }
-
-        // 테두리·크기·배경 조절도 색·밝기처럼 **두꺼운 띠**로 (2026-08-11 사용자:
-        // "글자 크기 밝기 색상처럼 바 형태로"). 가는 줄은 눈에도 손에도 안 잡힌다.
-        fun thickTrack(bar: SeekBar) {
-            bar.progressDrawable = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
-            bar.background = trackDrawable(
-                intArrayOf(Color.parseColor("#2A2E36"), Color.parseColor("#FFD54F"))
-            )
-        }
-        fun thickParams() = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(30)
-        ).apply { marginEnd = dp(SCROLL_STRIP); topMargin = dp(6) }
 
         fun colorSlider(label: String, maxValue: Int, startValue: Int): SeekBar {
             val row = LinearLayout(this).apply {
@@ -2477,10 +2515,7 @@ class OverlayService : Service() {
                     if (mode != Memo.CONFIRM_OFF &&
                         !Plus.can(this@OverlayService, Plus.Feature.CONFIRM)
                     ) {
-                        Toast.makeText(
-                            this@OverlayService, Lang.s(this@OverlayService, "plus_only"),
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        openPlus()
                         return@setOnClickListener
                     }
                     m.confirmMode = mode
