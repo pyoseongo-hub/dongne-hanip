@@ -1192,7 +1192,8 @@ class OverlayService : Service() {
     private fun stopMove() {
         moveHandler.removeCallbacks(moveTick)
         moveViews.clear()
-        movePhase = 0
+        // 위상은 시각(uptimeMillis)에서 바로 구하므로 되돌릴 것이 없다.
+        // (예전에는 여기서 movePhase 를 0으로 되돌렸다 — 그 칸 자체가 없어졌다.)
     }
 
     private fun startBlink(v: View) {
