@@ -220,8 +220,12 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     //    🎀 2026-08-15 에 **한 벌(테마 팩)을 뺐다** (사용자: "한 벌 꾸미기 빼. 모드와
     //       겹치고 헷갈려"). 그래서 이제 **여러 칸을 한꺼번에 바꾸는 자리는 모드뿐**이다.
     {
-        // decorRow(...) 호출의 마지막 인자가 set 람다다: { m.move = it } 꼴이어야 한다
-        const rows = [...OS.matchAll(/Memo\.(\w+_NONE),\s*\{[^}]*\},\s*\{([^}]*)\}\s*\)/g)];
+        // decorRow(...) 의 get·set 람다 짝을 읽는다: { m.move }, { m.move = it }
+        // ⚠️ set 뒤에 다른 인자가 더 올 수 있다 (스티커 줄은 iconOf 를 더 받는다) —
+        //    그래서 **닫는 괄호를 요구하지 않는다.** 예전에는 `\)` 를 붙여 뒀는데,
+        //    2026-08-16 에 스티커 줄에 그림 인자를 더하자 그 줄만 안 읽혀
+        //    "네 줄이 아니라 세 줄"이라며 빨간불이 났다 — 규칙이 아니라 **읽는 법**의 문제였다.
+        const rows = [...OS.matchAll(/Memo\.(\w+_NONE),\s*\{[^}]*\},\s*\{([^}]*)\}/g)];
         check("짝규칙", rows.length === 4,
             `꾸미기 줄이 4개가 아니라 ${rows.length}개로 읽힌다 - 검사가 헛돌 수 있다`);
         for (const [, none, setter] of rows) {

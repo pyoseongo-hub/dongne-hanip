@@ -45,6 +45,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
@@ -2391,13 +2392,21 @@ class OverlayService : Service() {
          * 껐다 켜면 **직전에 고른 것으로 돌아온다** — 껐다고 고른 것까지 잊으면
          * 다시 고르는 수고가 생긴다.
          */
+        /**
+         * @param iconOf 값 → 그림 자원 번호(없으면 0). 주면 칩에 **글씨 대신 그림**을 얹는다.
+         *   2026-08-16 사용자: *"스티커에도 고르려면 글씨보다 이미지 띄워 주는 게 좋겠어."*
+         *   맞는 말이다 — 스티커는 **이름이 아니라 생김새로 고르는 것**인데
+         *   '하트·별·반짝' 이라고 글씨만 적어 두면 고르기 전에는 무엇이 나올지 알 수 없다.
+         *   (모양·움직임·효과는 그림 파일이 없으니 지금처럼 글씨로 둔다)
+         */
         fun decorRow(
             titleKey: String,
             descKey: String,
             options: List<Pair<Int, String>>,   // (값, Lang 키). '안 씀'은 여기 없다
             noneValue: Int,
             get: () -> Int,
-            set: (Int) -> Unit
+            set: (Int) -> Unit,
+            iconOf: ((Int) -> Int)? = null
         ): (Int) -> Unit {
             section(plus = true)
             val head = LinearLayout(this).apply {
@@ -2427,7 +2436,7 @@ class OverlayService : Service() {
             })
 
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            val btns = mutableListOf<TextView>()
+            val btns = mutableListOf<View>()
             // 껐을 때도 기억해 둔다 — 다시 켜면 이걸로 돌아온다
             var last = get().takeIf { it != noneValue } ?: options.first().first
 
@@ -2445,7 +2454,9 @@ class OverlayService : Service() {
                         cornerRadius = dp(20).toFloat()
                         setColor(Color.parseColor(if (picked) "#FFD54F" else "#2A2E36"))
                     }
-                    b.setTextColor(Color.parseColor(if (picked) "#111111" else "#CCCCCC"))
+                    // 그림 칩에는 글자가 없다 — 있을 때만 색을 바꾼다
+                    (b as? TextView)?.setTextColor(
+                        Color.parseColor(if (picked) "#111111" else "#CCCCCC"))
                     // 꺼져 있으면 칩을 흐리게 — 지금 안 쓰고 있다는 것이 보여야 한다
                     b.alpha = if (on) 1f else 0.45f
                 }
@@ -2471,7 +2482,17 @@ class OverlayService : Service() {
             }
 
             options.forEach { (kind, key) ->
-                val b = TextView(this).apply {
+                val res = iconOf?.invoke(kind) ?: 0
+                val b: View = if (res != 0) ImageView(this).apply {
+                    setImageResource(res)
+                    tag = kind
+                    // 이름은 **읽어 주는 기능(TalkBack)** 을 위해 남긴다 —
+                    // 눈으로는 그림으로 고르고, 소리로는 이름으로 고른다
+                    contentDescription = Lang.s(this@OverlayService, key)
+                    setPadding(dp(9), dp(9), dp(9), dp(9))
+                    layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
+                    setOnClickListener { if (gate()) choose(kind) }
+                } else TextView(this).apply {
                     text = Lang.s(this@OverlayService, key)
                     textSize = 15f
                     tag = kind
@@ -2514,7 +2535,8 @@ class OverlayService : Service() {
         // ⭐ 스티커 — 전부 우리가 Path 로 직접 그렸다 (남의 이모티콘은 저작권 문제)
         //    뒤의 다섯은 2026-08-15 에 늘린 것 (사용자: "하트나 고양이 발자국, 별 이런 거")
         decorRow("sticker", "sticker_desc", Memo.STICKERS, Memo.STICKER_NONE,
-            { m.sticker }, { m.sticker = it })
+            { m.sticker }, { m.sticker = it },
+            iconOf = { Stickers.drawableOf(it) })
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.

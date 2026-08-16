@@ -61,7 +61,16 @@ object Stickers {
      * ⚠️ `getIdentifier` 로 이름을 찾지 않는다 — 느리고, 오타가 나도
      *    **빌드가 안 깨지고 화면에서 조용히 사라진다.** 여기 적어 두면 컴파일러가 잡는다.
      */
-    private fun drawableOf(kind: Int): Int = when (kind) {
+    /**
+     * 갈래 → 그림 자원 번호. 0 이면 그림이 없다.
+     *
+     * 🖼️ 2026-08-16 에 **밖에서도 부를 수 있게** 열었다 (사용자:
+     * *"스티커에도 고르려면 글씨보다 이미지 띄워 주는 게 좋겠어"*).
+     * 고르는 칸이 '하트·별·반짝' 같은 **글씨**였는데, 스티커는 이름이 아니라
+     * 생김새로 고르는 것이다 — 편집창이 이 함수를 불러 칩에 그림을 얹는다.
+     * ⚠️ 목록은 **여기 하나뿐**이다. 편집창이 자기 목록을 따로 가지면 언젠가 어긋난다.
+     */
+    fun drawableOf(kind: Int): Int = when (kind) {
         Memo.STICKER_HEART -> R.drawable.st_heart
         Memo.STICKER_STAR -> R.drawable.st_star
         Memo.STICKER_SPARKLE -> R.drawable.st_sparkle
