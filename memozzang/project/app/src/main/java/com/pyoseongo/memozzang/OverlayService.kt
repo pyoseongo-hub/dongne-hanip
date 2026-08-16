@@ -2221,6 +2221,60 @@ class OverlayService : Service() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(4) })
 
+        /*
+         * 💡 **적은 말을 보고 꾸밈을 하나 권한다** (2026-08-16, 카카오 조사에서).
+         *
+         * 까닭과 규칙은 [Hints] 에 적어 뒀다. 여기는 **띄우고 누르면 적용**만 한다.
+         *
+         * ⚠️ **저 혼자 바꾸지 않는다.** 적는 대로 화면이 변하면 고장으로 읽힌다.
+         *    누를 때만 바뀌고, 닫으면 이 메모에서는 다시 안 뜬다.
+         * ⚠️ 스티커·메모지 줄은 **아래에서 만들어진다.** 그래서 여기서는 값만 넣고,
+         *    칩 표시를 다시 칠하는 일은 [hintRepaint] 에 담아 뒀다가 나중에 채운다 —
+         *    안 그러면 권한 대로 바뀌었는데 **칩은 안 골라진 것처럼 보인다.**
+         */
+        var hintRepaint: (() -> Unit)? = null
+        var hintClosed = false
+        val hintView = TextView(this).apply {
+            textSize = 14.5f
+            setTextColor(Color.parseColor("#FFD54F"))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(Color.parseColor("#2A2413"))
+                setStroke(dp(1), Color.parseColor("#7A6420"))
+            }
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            visibility = View.GONE
+        }
+        fun refreshHint() {
+            val h = if (hintClosed) null else Hints.suggest(input.text.toString(), m)
+            if (h == null) { hintView.visibility = View.GONE; return }
+            hintView.visibility = View.VISIBLE
+            hintView.text = "💡 " + Lang.s(this@OverlayService, h.key)
+            hintView.setOnClickListener {
+                if (h.shape != Memo.SHAPE_NONE) m.shape = h.shape
+                if (h.sticker != Memo.STICKER_NONE) m.sticker = h.sticker
+                hintClosed = true                 // 한 번 썼으면 그만 권한다
+                hintView.visibility = View.GONE
+                hintRepaint?.invoke()
+                refreshMemoView(m)
+            }
+        }
+        // 닫는 길 — 길게 누르면 이 메모에서는 다시 안 뜬다.
+        // ⚠️ 'X' 단추를 따로 안 만든다. 배너가 두 줄이 되면 그때부터 방해물이다.
+        hintView.setOnLongClickListener {
+            hintClosed = true; hintView.visibility = View.GONE; true
+        }
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) = refreshHint()
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        card.addView(hintView, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
+        refreshHint()          // 고치는 중인 메모에도 바로 보여 준다
+
         // ---- 모드 (프리셋) ----
         // 아래 조절 칸들보다 **먼저** 놓는다. 대부분은 여기서 끝내고, 더 만지고 싶은 사람만
         // 아래로 내려간다. 실제 적용은 조절 칸들이 다 만들어진 뒤에 채워 넣는다.
@@ -2576,14 +2630,22 @@ class OverlayService : Service() {
          *    알약 · 테만 · 점선 테 · 물결 · 밑줄. 이 중 셋은 **속을 아예 안 칠한다** —
          *    뒤가 100% 다 보이니 이 앱의 '통과'와 가장 잘 맞는 모양이기도 하다.
          */
-        decorRow("shape", "shape_desc", Memo.SHAPES, Memo.SHAPE_NONE,
+        val paintShape = decorRow("shape", "shape_desc", Memo.SHAPES, Memo.SHAPE_NONE,
             { m.shape }, { m.shape = it })
 
         // ⭐ 스티커 — 전부 우리가 Path 로 직접 그렸다 (남의 이모티콘은 저작권 문제)
         //    뒤의 다섯은 2026-08-15 에 늘린 것 (사용자: "하트나 고양이 발자국, 별 이런 거")
-        decorRow("sticker", "sticker_desc", Memo.STICKERS, Memo.STICKER_NONE,
+        val paintSticker = decorRow("sticker", "sticker_desc", Memo.STICKERS, Memo.STICKER_NONE,
             { m.sticker }, { m.sticker = it },
             iconOf = { Stickers.drawableOf(it) })
+
+        /*
+         * 💡 이제야 두 줄이 다 만들어졌다 — 권함 배너가 부를 손을 여기서 채운다.
+         *
+         * ⚠️ 이 줄이 없으면 **권한 대로 바뀌었는데 칩은 안 골라진 것처럼 보인다.**
+         *    값은 맞고 화면만 틀린, 사람이 "고장 났네" 하고 되돌리게 만드는 종류다.
+         */
+        hintRepaint = { paintShape(m.shape); paintSticker(m.sticker) }
 
         // ---- 글자 색 ----
         // 배경이 투명하다는 건 '무엇 위에 놓일지 모른다'는 뜻이다.
@@ -3871,6 +3933,43 @@ class OverlayService : Service() {
         }
     }
 
+    /**
+     * 🎆 알람 순간에 한 번 터뜨린다. 까닭과 맞바꿈은 [BurstView] 에 적어 뒀다.
+     *
+     * ⚠️ **여기서 실패해도 알람은 울려야 한다.** 꾸밈 때문에 알림을 놓치면
+     *    이 앱이 지는 것이다 — 그래서 붙이기를 runCatching 으로 감싸고, 실패하면
+     *    조용히 물러난다. 상황 검사 [안전핀] 이 이 감쌈을 지킨다.
+     */
+    private fun showBurst(m: Memo) {
+        if (!Plus.can(this, Plus.Feature.ALARM)) return
+        val side = (resources.displayMetrics.widthPixels * 0.62f).toInt()
+        val v = BurstView(this, m.textColor)
+        val p = WindowManager.LayoutParams(
+            side, side, overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            // 메모 한가운데에서 터뜨린다. 화면 밖으로 나가면 조각이 잘려 보인다
+            x = (layerOffsetX + m.x - side / 2).coerceIn(
+                0, (resources.displayMetrics.widthPixels - side).coerceAtLeast(0))
+            y = (layerOffsetY + m.y - side / 2).coerceIn(
+                0, (resources.displayMetrics.heightPixels - side).coerceAtLeast(0))
+            alpha = 1f
+        }
+        val added = runCatching { wm.addView(v, p) }
+            .onFailure { android.util.Log.w("memozzang", "터짐 효과 실패(알람은 그대로)", it) }
+            .isSuccess
+        if (!added) return
+        // 원은 늘 맨 위여야 한다 — 방금 붙인 창이 원을 가리면 빠져나갈 길이 안 보인다
+        bringControlToFront()
+        // 스스로 사라진다. 손이 필요한 순간이 하나라도 있으면 언젠가 남는다.
+        watchdogHandler.postDelayed(
+            { runCatching { wm.removeViewImmediate(v) } }, BurstView.MS + 120L)
+    }
+
     private fun onAlarmFired(m: Memo) {
         // '내일'은 그 한 번을 위한 것 — 울렸으니 다음부터는 보통 셈으로 돌아간다
         m.alarmTomorrow = false
@@ -3891,6 +3990,9 @@ class OverlayService : Service() {
         refreshVisibility()
         saveMemos()
         rebuildPassViews()   // 활성화 모드면 방금 나타난 메모의 창을 띄운다
+        // 🎆 **맨 마지막에** 터뜨린다 — 메모 창이 다 붙은 뒤라야 그 위에서 터진다.
+        //    (먼저 띄우면 rebuildPassViews 가 붙이는 창들에 가려진다)
+        showBurst(m)
     }
 
     /**
