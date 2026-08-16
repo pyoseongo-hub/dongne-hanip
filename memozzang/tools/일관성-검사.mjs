@@ -263,7 +263,7 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
                 `통과 선명도 기본값(${def[1]})이 안전선(${safe[1]})을 넘는다 - 처음 켠 사람이 아래 앱을 못 누른다`);
         }
         // 안전선을 넘으면 **묶지 않아야** 화면 폭 전체가 막히는 것을 면한다
-        check("짝규칙", /val tight = alpha > SAFE_ALPHA/.test(OS) && /!tight && j \+ 1/.test(OS),
+        check("짝규칙", /val tight = passA > SAFE_ALPHA/.test(OS) && /!tight && j \+ 1/.test(OS),
             "선명도가 안전선을 넘어도 메모를 묶고 있다 - 화면 폭 전체가 띠로 막힌다");
     }
 
@@ -405,8 +405,59 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
         "build.gradle 의 versionCode 전달 장치(-PversionCode)가 사라졌다 - 스토어 업로드가 거부된다");
 }
 
+/*
+ * 🕶️ **apply 안에서 쓰는 속성 이름을 지역 변수로 쓰지 않았나** (2026-08-16 에 데였다).
+ *
+ * 코틀린은 `X(...).apply { alpha = ... }` 안에서 **지역 변수를 먼저 찾는다.**
+ * 그래서 같은 함수 위쪽에 `val alpha = ...` 가 있으면, 창의 속성이 아니라
+ * 그 val 에 값을 넣는 꼴이 되어 **'val cannot be reassigned' 로 빌드가 깨진다.**
+ *
+ * 🚨 이걸 넣는 까닭: 이 실수로 **커밋 셋이 내리 빨간 채로 지나갔다.**
+ *    검사들은 전부 통과했다 — 여기서는 코틀린을 컴파일할 수 없으니
+ *    "검사 통과 = 빌드 됨"이 아니었다. 컴파일러가 볼 수 있는 것을
+ *    다 흉내 낼 수는 없지만, **이 부류 하나는 글자만 봐도 잡힌다.**
+ *
+ * 보는 법: `.apply {` 부터 짝이 맞는 `}` 까지를 잘라, 그 안에서 `이름 = ` 로
+ * 값을 넣는 이름들을 모은다. 같은 함수(들여쓰기가 더 얕은 `fun` 부터) 안에서
+ * **그 이름을 val 로 먼저 선언했으면** 잡는다. var 는 넣을 수 있으니 놔둔다.
+ */
+{
+    for (const [name, text] of Object.entries(src)) {
+        const lines = text.split("\n");
+        let funAt = -1, funIndent = 0;          // 지금 보고 있는 함수의 시작 줄
+        const valAt = new Map();                // 이름 → 선언된 줄 (지금 함수 안)
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            const indent = line.length - line.trimStart().length;
+            if (/^\s*(private |internal |public )?(inline )?fun /.test(line) &&
+                (funAt < 0 || indent <= funIndent)) {
+                funAt = i; funIndent = indent; valAt.clear();
+            }
+            const dec = /^\s*val ([A-Za-z_]\w*)\s*=/.exec(line);
+            if (dec && funAt >= 0) valAt.set(dec[1], i + 1);
+            if (!/\.apply\s*\{/.test(line) || valAt.size === 0) continue;
+
+            // apply 블록의 끝을 중괄호 세기로 찾는다 (문자열·주석까지는 안 본다 —
+            // 이 소스에는 중괄호가 든 문자열이 없고, 있으면 헛경보가 나므로 그때 손본다)
+            let depth = 0, end = i;
+            for (let j = i; j < lines.length; j++) {
+                for (const c of lines[j]) { if (c === "{") depth++; else if (c === "}") depth--; }
+                if (depth <= 0) { end = j; break; }
+            }
+            for (let j = i + 1; j <= end; j++) {
+                const set = /^\s*([A-Za-z_]\w*)\s*=[^=]/.exec(lines[j]);
+                if (!set || !valAt.has(set[1])) continue;
+                check("그림자", false,
+                    `${name}:${j + 1} apply 안 '${set[1]} =' 가 ` +
+                    `${valAt.get(set[1])}줄의 지역 val 을 가리킨다 - 'val cannot be reassigned' 로 빌드가 깨진다`);
+            }
+        }
+        check("그림자", true, "");   // 파일마다 한 번은 셌다고 남긴다
+    }
+}
+
 // ── 결과 ──
-console.log(`\n일관성 검사(매니페스트·Lang키·중복·14개 언어·짝규칙·버전) — 검사 ${total}개`);
+console.log(`\n일관성 검사(매니페스트·Lang키·중복·14개 언어·짝규칙·버전·그림자) — 검사 ${total}개`);
 if (failed === 0) {
     console.log("✅ 전부 통과");
 } else {

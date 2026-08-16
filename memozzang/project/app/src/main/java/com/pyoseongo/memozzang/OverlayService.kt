@@ -1837,8 +1837,15 @@ class OverlayService : Service() {
          *    묶는 까닭은 '창이 겹치면 불투명도가 합산되니까'인데, 이미 넘긴 뒤에는
          *    그 걱정이 없어지고 묶으면 **화면 폭 전체가 띠로 막힐** 뿐이다.
          */
-        val alpha = passAlpha()
-        val tight = alpha > SAFE_ALPHA
+        /*
+         * ⚠️ 이름을 `alpha` 로 두면 **빌드가 깨진다** (2026-08-16 에 실제로 깨졌다).
+         *    아래 `WindowManager.LayoutParams(...).apply { alpha = ... }` 안에서
+         *    코틀린은 창의 속성보다 **여기 있는 지역 변수를 먼저 찾는다.**
+         *    그러면 val 에 값을 넣는 꼴이 되어 'val cannot be reassigned' 가 난다.
+         *    → apply 안에서 쓰는 속성 이름(alpha·x·y·gravity…)은 지역 변수로 쓰지 않는다.
+         */
+        val passA = passAlpha()
+        val tight = passA > SAFE_ALPHA
         var i = 0
         while (i < pieces.size) {
             var j = i
@@ -1885,7 +1892,7 @@ class OverlayService : Service() {
                 gravity = Gravity.TOP or Gravity.START
                 x = (if (tight) layerOffsetX + group.first().ex else layerOffsetX) - pad
                 y = top - pad
-                alpha = this@OverlayService.passAlpha()
+                alpha = passA
             }
             val added = runCatching { wm.addView(root, p); passViews.add(root) }
                 .onFailure { android.util.Log.e("memozzang", "통과 메모 창 붙이기 실패", it) }

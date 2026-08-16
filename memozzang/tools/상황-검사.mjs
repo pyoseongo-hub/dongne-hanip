@@ -704,7 +704,7 @@ check("겹침고문", 0, /세로로 겹치는 메모들을 창 하나로 합친�
  * 여러 곳에서 각자 정하기 시작하면 어느 창이 얼마인지 알 수 없게 되고,
  * 그게 곧 "겹쳐서 0.8 을 넘었는데 아무도 모르는" 상태다.
  */
-check("겹침고문", 0, (SRC.match(/alpha = this@OverlayService\.passAlpha\(\)/g) || []).length === 1,
+check("겹침고문", 0, (SRC.match(/val passA = passAlpha\(\)/g) || []).length === 1,
     "통과 창 alpha 를 정하는 자리가 하나가 아니다 - 창끼리 겹치면 0.8 을 넘는다");
 /*
  * ⚠️ **안전선 아래에서는 합치기 규칙이 그대로 살아 있어야 한다.**
@@ -712,7 +712,7 @@ check("겹침고문", 0, (SRC.match(/alpha = this@OverlayService\.passAlpha\(\)/
  *    **끄는 조건이 안전선과 묶여 있는지**를 여기서 못 박는다.
  *    조건이 헐거워지면 기본값에서도 창이 겹쳐 터치가 조용히 죽는다.
  */
-check("겹침고문", 0, /val tight = alpha > SAFE_ALPHA/.test(SRC),
+check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
     "합치기를 끄는 조건이 안전선(SAFE_ALPHA)에서 떨어졌다 - 기본값에서도 창이 겹칠 수 있다");
 
 // ═══ 안전핀 — 정리 규칙이 소스에 살아 있는지 ═══════════════════════
