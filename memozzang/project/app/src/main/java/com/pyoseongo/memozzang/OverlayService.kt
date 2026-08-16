@@ -507,6 +507,19 @@ class OverlayService : Service() {
     private val ALPHA_MAX = 200
 
     /**
+     * 🧪 시험지 갈래와 **한 쪽에 올릴 개수**.
+     *
+     * 열 개면 두 칸씩 다섯 줄 = 96~432dp 로, Pixel 5(851dp)에서 넉넉히 안 넘친다.
+     * 갈래를 늘리면 쪽이 늘 뿐 시험지는 안 깨진다 — 모양이 열일곱이 됐을 때
+     * 시험지가 통째로 비어 나온 것이 이 값이 없어서였다.
+     */
+    private val SHEETS = listOf("shapes", "stickers", "fx")
+    private val SHEET_PER_PAGE = 10
+
+    /** 시험지 맨 끝의 '꾸밈 없음' 잣대. 어떤 갈래 값과도 안 겹치는 숫자라야 한다. */
+    private val SHEET_NONE = Int.MIN_VALUE
+
+    /**
      * **편집 모드 전용** 전체 화면 레이어.
      *
      * 활성화 모드에서는 이 창을 아예 쓰지 않는다 — 걷어내고 [rebuildPassViews] 가
@@ -800,33 +813,46 @@ class OverlayService : Service() {
              *    안 나왔다. 130dp 씩 아래로 쌓아 770dp 까지 내려갔던 탓이다 —
              *    Pixel 5 는 851dp 인데 아래쪽은 손잡이·표시줄이 먹는다.
              *    그래서 **두 칸씩 나란히**, 위 520dp 안에서 끝낸다.
+             *
+             * 📄 **그리고 넘치면 쪽을 나눈다** (2026-08-16). 위 규칙을 적어 놓고도
+             *    또 넘겼다 — 모양이 열일곱으로 늘자 아홉 줄, **768dp** 까지 내려갔다.
+             *    찍어 보니 시험지가 **통째로 비어 있었다.**
+             *    ⚠️ 이 사고의 고약한 점: *"모양을 늘렸더니 시험지가 안 나온다"* 는
+             *       **모양이 잘못됐다는 신호처럼 보인다.** 멀쩡한 코드를 뜯을 뻔했다.
+             *    → 쪽마다 [SHEET_PER_PAGE] 개까지만 올린다. `shapes2` 처럼 뒤에 숫자를
+             *      붙이면 다음 쪽이다. **갈래를 늘려도 쪽 수만 늘지 시험지는 안 깨진다.**
              */
-            if (shot == "shapes" || shot == "fx" || shot == "stickers") {
-                val kinds: List<Pair<Int, String>> = when (shot) {
+            if (shot.trimEnd { it.isDigit() } in SHEETS) {
+                val base = shot.trimEnd { it.isDigit() }
+                val page = shot.takeLastWhile { it.isDigit() }.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                val kinds: List<Pair<Int, String>> = when (base) {
                     "shapes" -> Memo.SHAPES
                     "stickers" -> Memo.STICKERS
                     else -> Memo.FXS
                 }
-                val cols = if (shot == "fx") 1 else 2
-                val samples = kinds.mapIndexed { i, (kind, key) ->
-                    val col = i % cols
-                    val rowN = i / cols
-                    Memo(
-                        Lang.s(this, key),
-                        dp(20 + col * 178), dp(96 + rowN * 84),
-                        textSize = if (cols == 1) 32f else 20f
-                    ).apply {
-                        when (shot) {
-                            "shapes" -> shape = kind
-                            // 스티커는 종이 위에 얹어 봐야 글자를 덮는지 보인다
-                            "stickers" -> { sticker = kind; shape = Memo.SHAPE_POSTIT }
-                            else -> fx = kind
+                val cols = if (base == "fx") 1 else 2
+                // 맨 끝의 '꾸밈 없음'은 견줄 잣대다 — 마지막 쪽에 붙는다
+                val none = if (base == "fx") "효과 없음 가나다" else "꾸밈 없음"
+                val all = kinds.map { it.first to Lang.s(this, it.second) } + (SHEET_NONE to none)
+                val perPage = if (cols == 1) SHEET_PER_PAGE / 2 else SHEET_PER_PAGE
+                val samples = all.drop((page - 1) * perPage).take(perPage)
+                    .mapIndexed { i, (kind, label) ->
+                        val col = i % cols
+                        val rowN = i / cols
+                        Memo(
+                            label,
+                            dp(20 + col * 178), dp(96 + rowN * 84),
+                            textSize = if (cols == 1) 32f else 20f
+                        ).apply {
+                            if (kind == SHEET_NONE) return@apply     // 잣대는 맨몸이다
+                            when (base) {
+                                "shapes" -> shape = kind
+                                // 스티커는 종이 위에 얹어 봐야 글자를 덮는지 보인다
+                                "stickers" -> { sticker = kind; shape = Memo.SHAPE_POSTIT }
+                                else -> fx = kind
+                            }
                         }
                     }
-                } + Memo(
-                    if (shot == "fx") "효과 없음 가나다" else "꾸밈 없음",
-                    dp(20), dp(96 + ((kinds.size + cols - 1) / cols) * 84), textSize = 20f
-                )
                 samples.forEach { memos.add(it); attachMemoView(it) }
                 saveMemos()
                 refreshVisibility()

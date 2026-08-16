@@ -257,17 +257,28 @@ say "⑥ 마무리 — 스스로 검사한다"
 #    ⚠️ 홍보물이 아니다. 스토어에 올릴 그림과 갈라 둔다.
 #    ⚠️ 앱이 목록(Memo.SHAPES 등)을 그대로 도니, 여기서 개수를 셀 필요가 없다.
 say "⑤-2 시험판 — 모양·스티커·효과"
-for sheet in shapes stickers fx; do
+# 🚨 **여기만 기다리지 않고 찍고 있었다** (2026-08-16). 다른 장면은 전부
+#    [wait_yellow] 로 "글씨가 실제로 그려질 때까지" 기다리는데, 시험지 셋만
+#    `sleep 6` 뒤에 무조건 찍었다. 그래서 모양 17개짜리 시험지가 **통째로 비어**
+#    나왔고, 스티커는 열둘 중 넷만 찍혔다 — 앱은 멀쩡한데 사진만 이른 것이다.
+#    ⚠️ 이게 고약한 이유: 빈 시험지는 **"모양이 안 그려진다"** 로 읽힌다.
+#       멀쩡한 코드를 뜯으러 갈 뻔했다. 찍는 쪽을 의심할 것.
+#
+# 📄 쪽 나누기: 앱이 한 쪽에 열 개까지만 올린다(SHEET_PER_PAGE). 모양 18개(잣대 포함)
+#    = 두 쪽, 스티커 13개 = 두 쪽, 효과 4개 = 한 쪽.
+for sheet in shapes shapes2 stickers stickers2 fx; do
     home; sleep 2
     svc TEST_SHOT --es shot "$sheet"
-    sleep 6
     case "$sheet" in
-        shapes)   name="시험-모양.png" ;;
-        stickers) name="시험-스티커.png" ;;
-        *)        name="시험-효과.png" ;;
+        shapes)    name="시험-모양.png" ;;
+        shapes2)   name="시험-모양2.png" ;;
+        stickers)  name="시험-스티커.png" ;;
+        stickers2) name="시험-스티커2.png" ;;
+        *)         name="시험-효과.png" ;;
     esac
-    adb exec-out screencap -p > "$OUT/$name"
-    echo "  찍음: $name"
+    # 문턱 120: 메모 넉 장이면 노랑이 300 을 넘는다. 낮게 잡아도 '안정' 조건이
+    # 함께 걸리므로 **더 그릴 게 없을 때까지** 기다린다.
+    wait_yellow "$OUT/$name" 120
     # 🩺 **빈 시험지를 말없이 넘기지 않는다** (2026-08-15).
     #    스티커 시험지가 통째로 비어 나왔는데, 앱이 죽은 건지 안 그려진 건지
     #    **로그가 없어서 알 수가 없었다.** 추측으로 고치면 다음에 또 여기 선다.
