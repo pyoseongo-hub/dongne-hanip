@@ -276,9 +276,18 @@ for sheet in shapes shapes2 stickers stickers2 fx; do
         stickers2) name="시험-스티커2.png" ;;
         *)         name="시험-효과.png" ;;
     esac
+    adb logcat -c >/dev/null 2>&1 || true
     # 문턱 120: 메모 넉 장이면 노랑이 300 을 넘는다. 낮게 잡아도 '안정' 조건이
     # 함께 걸리므로 **더 그릴 게 없을 때까지** 기다린다.
     wait_yellow "$OUT/$name" 120
+    # 🔎 **빈 시험지가 나오면 앱이 뭐라고 했는지 남긴다** (2026-08-16).
+    #    모양 1쪽이 통째로 비어 나왔는데 크래시가 없어서 **원인을 알 길이 없었다.**
+    #    창 붙이기가 조용히 실패하면(runCatching) 앱은 멀쩡하고 화면만 빈다 —
+    #    그 로그가 유일한 단서다. 추측으로 고치면 다음에 또 여기 선다.
+    if [ "$(count_yellow "$OUT/$name")" -lt 400 ]; then
+        echo "  🔎 $name 이 비었다 — 앱 로그를 남긴다"
+        adb logcat -d -s memozzang:* AndroidRuntime:E 2>/dev/null | tail -40 || true
+    fi
     # 🩺 **빈 시험지를 말없이 넘기지 않는다** (2026-08-15).
     #    스티커 시험지가 통째로 비어 나왔는데, 앱이 죽은 건지 안 그려진 건지
     #    **로그가 없어서 알 수가 없었다.** 추측으로 고치면 다음에 또 여기 선다.
