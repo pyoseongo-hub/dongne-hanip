@@ -641,7 +641,13 @@ class OverlayService : Service() {
 
         wm = getSystemService(WINDOW_SERVICE) as WindowManager
 
-        memoLayer = FrameLayout(this)
+        // ✨ 편집 층도 아이를 안 자른다 — 화면 가장자리에 놓인 메모가 흔들릴 때
+        //    (통과 모드에서 잘리던 것과 같은 이유. 여기는 층이 화면 전체라 덜하지만
+        //     가장자리에서는 똑같이 난다)
+        memoLayer = FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
+        }
         attachEditLayer()
         if (!layerAttached) {
             Toast.makeText(this, Lang.s(this, "need_permission"), Toast.LENGTH_LONG).show()
@@ -1436,6 +1442,32 @@ class OverlayService : Service() {
      * 참이 됐다 — 그때마다 시계가 하나씩 더 붙어 **움직임이 점점 빨라졌다.**
      * 걸기 전에 반드시 걷어 낸다.
      */
+    /**
+     * ✨ 이 움직임이 **뷰 밖으로 삐져나가는가.**
+     *
+     * 반짝임(알파)은 안 나간다 — 그리는 자리가 그대로다.
+     * 살랑(회전)·숨쉬기(확대)는 **모양이 창 밖으로 나간다.**
+     */
+    private fun moveNeedsRoom(m: Memo): Boolean =
+        m.move == Memo.MOVE_SWAY || m.move == Memo.MOVE_BREATH
+
+    /**
+     * 🚨 **흔들리면 모서리가 잘리던 것** (2026-08-16 사용자가 폰에서: *"흔들릴때 잘림"*).
+     *
+     * 살랑은 뷰를 **±3° 돌리고**, 숨쉬기는 **4% 키운다.** 그런데 창(window)은
+     * **돌리기 전 크기**로 잡혀 있다 — 돌아간 네 귀퉁이가 그 밖으로 나가면
+     * 안드로이드가 **잘라 버린다.** 금테처럼 테가 또렷한 모양에서 특히 눈에 띈다.
+     *
+     * ⚠️ 이건 그리는 코드가 아무리 맞아도 안 고쳐진다. 잘리는 곳이 **창의 끝**이라
+     *    모양 쪽을 아무리 손봐도 소용이 없다 — 창을 넓혀야 한다.
+     *
+     * 얼마나: 폭 w 짜리를 3° 돌리면 위아래로 `w/2 × sin3° ≈ w × 0.026` 만큼 나간다.
+     * 숨쉬기는 사방으로 `w × 0.02`. 둘 중 큰 쪽에 여유를 붙여 **3.5%** 로 잡는다.
+     * (위 끝을 두는 이유는 늘 같다 — 바깥에서 오는 값이라 무한정 커질 수 있다)
+     */
+    private fun movePadPx(widthPx: Int): Int =
+        (widthPx * 0.035f).toInt().coerceIn(dp(8), dp(40))
+
     private fun applyMove(v: View, m: Memo) {
         moveViews.remove(v)
         v.rotation = 0f; v.scaleX = 1f; v.scaleY = 1f
@@ -1715,6 +1747,20 @@ class OverlayService : Service() {
             if (!m.waitingForAlarm() && m.awaitingConfirm()) {
                 tv.maxWidth = (layerW - ex).coerceAtLeast(dp(48))
                 tv.setOnClickListener { confirmMemo(m) }
+                /*
+                 * ✨ 확인 메모도 흔들린다 — 여기도 창을 넓혀야 안 잘린다 (위 [movePadPx]).
+                 *
+                 * ⚠️ 다만 이 창은 **터치를 받는 창**이다. 넓히면 넓힌 만큼 아래 앱의
+                 *    터치도 막는다. 그래서 **흔들리는 메모에만** 넓힌다 — 안 흔들리면
+                 *    pad 가 0 이고 예전과 한 글자도 안 달라진다.
+                 */
+                val pad = if (moveNeedsRoom(m)) movePadPx(memoNeedPx(tv, m)) else 0
+                val host: View = if (pad == 0) tv else FrameLayout(this).apply {
+                    clipChildren = false
+                    clipToPadding = false
+                    setPadding(pad, pad, pad, pad)
+                    addView(tv)
+                }
                 val p = WindowManager.LayoutParams(
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.WRAP_CONTENT,
@@ -1724,11 +1770,12 @@ class OverlayService : Service() {
                     PixelFormat.TRANSLUCENT
                 ).apply {
                     gravity = Gravity.TOP or Gravity.START
-                    x = layerOffsetX + ex
-                    y = yTop
+                    // 넓힌 만큼 물러난다 — 글자 자리는 그대로여야 한다
+                    x = layerOffsetX + ex - pad
+                    y = yTop - pad
                     alpha = 1f
                 }
-                val added = runCatching { wm.addView(tv, p); passViews.add(tv) }
+                val added = runCatching { wm.addView(host, p); passViews.add(host) }
                     .onFailure { android.util.Log.e("memozzang", "확인 메모 창 붙이기 실패", it) }
                     .isSuccess
                 // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
@@ -1763,7 +1810,16 @@ class OverlayService : Service() {
             }
             val group = pieces.subList(i, j + 1)
             val top = group.first().yTop
-            val root = FrameLayout(this)
+            // ✨ 흔들리는 메모가 하나라도 있으면 창을 그만큼 넓힌다 ([movePadPx] 참고).
+            //    없으면 0 이라 예전과 완전히 같다 — 안 흔들리는 메모는 아무것도 안 바뀐다.
+            val pad = if (group.any { moveNeedsRoom(it.m) }) movePadPx(layerW) else 0
+            val root = FrameLayout(this).apply {
+                // 넓힌 창 안에서도 **틀이 또 자르지 않게** 한다. 둘 다 꺼야 한다 —
+                // 창만 넓히고 이걸 안 끄면 틀 경계에서 똑같이 잘린다.
+                clipChildren = false
+                clipToPadding = false
+                setPadding(pad, pad, pad, pad)
+            }
             group.forEach { piece ->
                 val ex = piece.ex
                 root.addView(piece.tv, FrameLayout.LayoutParams(
@@ -1772,7 +1828,7 @@ class OverlayService : Service() {
                 ).apply { leftMargin = ex; topMargin = piece.yTop - top })
             }
             val p = WindowManager.LayoutParams(
-                layerW,
+                layerW + pad * 2,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 overlayType(),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -1780,10 +1836,13 @@ class OverlayService : Service() {
                         WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                 PixelFormat.TRANSLUCENT
             ).apply {
-                // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다
+                // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다.
+                // ⚠️ 창을 pad 만큼 넓혔으니 **그만큼 왼쪽·위로 물러난다** — 안 그러면
+                //    메모가 통째로 pad 만큼 밀려 편집 모드와 자리가 어긋난다.
+                //    (틀 안쪽 여백이 아이를 다시 pad 만큼 밀어 주므로 셈이 맞는다)
                 gravity = Gravity.TOP or Gravity.START
-                x = layerOffsetX
-                y = top
+                x = layerOffsetX - pad
+                y = top - pad
                 alpha = PASS_ALPHA
             }
             val added = runCatching { wm.addView(root, p); passViews.add(root) }

@@ -243,6 +243,30 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL),
         "묶음의 글꼴 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
     /*
+     * ✨ **흔들리는 메모는 창 밖으로 나간다 — 자를 자리를 다 꺼 뒀나** (2026-08-16).
+     *
+     * 살랑은 뷰를 ±3° 돌리고 숨쉬기는 4% 키우는데, 창은 **돌리기 전 크기**다.
+     * 넘치는 귀퉁이를 안드로이드가 잘라 버린다 (사용자: *"흔들릴때 잘림"*).
+     * 창을 넓히는 것만으로는 부족하다 — 틀(FrameLayout)이 **또 한 번** 자른다.
+     * 셋을 다 해야 안 잘린다: 창 넓히기 · clipChildren=false · clipToPadding=false.
+     *
+     * ⚠️ 그리는 코드를 아무리 봐도 안 보이는 부류다. 잘리는 곳이 **창의 끝**이라
+     *    모양 쪽을 손보면 헛수고한다. 그래서 기계가 지킨다.
+     */
+    {
+        check("짝규칙", /movePadPx\(/.test(OS) && /moveNeedsRoom\(/.test(OS),
+            "흔들림 여유(movePadPx)가 사라졌다 - 흔들리면 메모 귀퉁이가 잘린다");
+        // 자르는 자리가 **셋**이다: 편집 층 · 통과 묶음 틀 · 확인 메모 틀.
+        // 하나만 빠져도 그 경로에서만 잘린다 — 그래서 개수로 못 박는다.
+        check("짝규칙", (OS.match(/clipChildren = false/g) || []).length >= 3,
+            "clipChildren=false 가 모자란다 - 틀이 흔들리는 메모를 자른다 (편집 층·통과 묶음·확인 메모 셋)");
+        check("짝규칙", (OS.match(/clipToPadding = false/g) || []).length >= 3,
+            "clipToPadding=false 가 모자란다 - 넓혀 둔 여백 안에서 또 잘린다");
+        check("짝규칙", /layerW \+ pad \* 2/.test(OS) && /x = layerOffsetX - pad/.test(OS),
+            "창을 넓히고 그만큼 물러나지 않으면 메모가 통째로 밀린다 - 편집과 자리가 어긋난다");
+    }
+
+    /*
      * 🔠 **어떤 모드도 기본 크기보다 작으면 안 된다** (2026-08-16).
      *
      * 셋 다 작았다 — 큰글씨 48 · 형광 26 · 파스텔 21 인데 새 메모 기본은 **50**.
