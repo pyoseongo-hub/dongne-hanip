@@ -1250,6 +1250,47 @@ object Lang {
             PT to "Borboleta", VI to "Con bướm", TH to "ผีเสื้อ", ID to "Kupu-kupu",
             HI to "तितली", AR to "فراشة"
         ),
+        // 🐾 아기 동물 여섯 (2026-08-16 사용자: "스티커추가", "고양이 강아지얼굴포함 6개").
+        //    이름은 **읽어 주는 기능(TalkBack)** 이 쓴다 — 화면에서는 그림으로 고른다.
+        //    ⚠️ 전신과 얼굴이 같은 이름이면 읽어 줄 때 구별이 안 된다 — 얼굴은 그렇게 적는다.
+        "sticker_cat" to mapOf(
+            KO to "고양이", EN to "Kitten", JA to "子猫", ZH to "小猫",
+            ES to "Gatito", FR to "Chaton", DE to "Kätzchen", RU to "Котёнок",
+            PT to "Gatinho", VI to "Mèo con", TH to "ลูกแมว", ID to "Anak kucing",
+            HI to "बिल्ली का बच्चा", AR to "قطة صغيرة"
+        ),
+        "sticker_dog" to mapOf(
+            KO to "강아지", EN to "Puppy", JA to "子犬", ZH to "小狗",
+            ES to "Cachorro", FR to "Chiot", DE to "Welpe", RU to "Щенок",
+            PT to "Cachorrinho", VI to "Cún con", TH to "ลูกหมา", ID to "Anak anjing",
+            HI to "पिल्ला", AR to "جرو"
+        ),
+        "sticker_panda" to mapOf(
+            KO to "판다", EN to "Panda", JA to "パンダ", ZH to "熊猫",
+            ES to "Panda", FR to "Panda", DE to "Panda", RU to "Панда",
+            PT to "Panda", VI to "Gấu trúc", TH to "แพนด้า", ID to "Panda",
+            HI to "पांडा", AR to "باندا"
+        ),
+        "sticker_otter" to mapOf(
+            KO to "수달", EN to "Otter", JA to "カワウソ", ZH to "水獭",
+            ES to "Nutria", FR to "Loutre", DE to "Otter", RU to "Выдра",
+            PT to "Lontra", VI to "Rái cá", TH to "นาก", ID to "Berang-berang",
+            HI to "ऊदबिलाव", AR to "قضاعة"
+        ),
+        "sticker_cat_face" to mapOf(
+            KO to "고양이 얼굴", EN to "Kitten face", JA to "子猫の顔", ZH to "小猫脸",
+            ES to "Cara de gatito", FR to "Tête de chaton", DE to "Kätzchengesicht",
+            RU to "Мордочка котёнка", PT to "Rosto de gatinho", VI to "Mặt mèo con",
+            TH to "หน้าลูกแมว", ID to "Wajah anak kucing",
+            HI to "बिल्ली का चेहरा", AR to "وجه قطة صغيرة"
+        ),
+        "sticker_dog_face" to mapOf(
+            KO to "강아지 얼굴", EN to "Puppy face", JA to "子犬の顔", ZH to "小狗脸",
+            ES to "Cara de cachorro", FR to "Tête de chiot", DE to "Welpengesicht",
+            RU to "Мордочка щенка", PT to "Rosto de cachorrinho", VI to "Mặt cún con",
+            TH to "หน้าลูกหมา", ID to "Wajah anak anjing",
+            HI to "पिल्ले का चेहरा", AR to "وجه جرو"
+        ),
         "sticker_heart_sparkle" to mapOf(
             KO to "반짝 하트", EN to "Sparkling heart", JA to "きらめくハート", ZH to "闪耀爱心",
             ES to "Corazón brillante", FR to "Cœur scintillant", DE to "Funkelndes Herz",
