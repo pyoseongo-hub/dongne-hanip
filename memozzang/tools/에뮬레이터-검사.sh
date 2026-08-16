@@ -218,6 +218,36 @@ sleep 2
 wait_yellow "$OUT/2-pass.png" 1500
 adb shell dumpsys window windows > "$OUT/창덤프-통과.txt" 2>&1 || true
 
+echo "④-2 🎚️ 통과 선명도가 **정말** 화면을 바꾸는가 (30% vs 100%)"
+# 🚨 2026-08-16 사용자: *"선명도 다시 확인. 100에서 눌리고, 진해진 차이가 안 나."*
+#    사람 눈으로는 "덜 진한 것 같기도 하고"가 되어 판정이 안 된다. 그래서 **센다.**
+#    창 알파가 먹으면 30% 에서 노란 점이 뚜렷하게 줄어야 한다 —
+#    안 줄면 슬라이더가 창까지 못 닿는 것이고, 그것이 사용자가 본 그대로다.
+adb logcat -c || true
+for PCT in 30 100; do
+    adb shell am start-foreground-service -n $PKG/.OverlayService \
+        -a com.pyoseongo.memozzang.TEST_PASS_ALPHA --ei pct $PCT
+    sleep 3
+    capture "$OUT/2-pass-alpha$PCT.png" || true
+done
+Y30=$(count_yellow "$OUT/2-pass-alpha30.png")
+Y100=$(count_yellow "$OUT/2-pass-alpha100.png")
+echo "   노란 점: 30%→$Y30 · 100%→$Y100 (바닥 $YFLOOR)"
+adb logcat -d -s memozzang | grep PASSALPHA | tee "$OUT/선명도-로그.txt" || true
+# 아래 앱 터치가 정말 막히는지 — 안드로이드가 직접 로그를 남긴다 (docs-안드로이드12 참고)
+adb shell input tap 540 700 || true
+sleep 1
+adb logcat -d | grep -i "Untrusted touch" | tee "$OUT/터치막힘-로그.txt" || true
+if [ "$Y100" -le "$((Y30 + (Y30 - YFLOOR) / 5))" ]; then
+    echo "   ⚠️ 30% 와 100% 의 차이가 거의 없다 — 창 알파가 안 먹고 있을 수 있다"
+else
+    echo "   ✅ 선명도가 화면에 반영된다"
+fi
+# 원래대로 돌려놓고 이어서 검사한다 (뒤 단계가 기본값을 전제로 한다)
+adb shell am start-foreground-service -n $PKG/.OverlayService \
+    -a com.pyoseongo.memozzang.TEST_PASS_ALPHA --ei pct 78
+sleep 2
+
 echo "⑤ 다시 편집으로 (왕복해도 사는지)"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
 sleep 2

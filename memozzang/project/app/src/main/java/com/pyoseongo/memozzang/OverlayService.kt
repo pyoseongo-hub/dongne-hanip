@@ -580,10 +580,12 @@ class OverlayService : Service() {
      * 2026-08-16 에 사용자가 폰 화면을 보내며 *"너무커 반으로 줄여"* — 그때는
      * 화면 폭의 3분의 1(약 104dp)이었다. 까닭과 고친 자리는 [decorRow] 의 addView 참고.
      *
-     * ⚠️ **글씨 칩보다 너무 크면 줄이 들쭉날쭉해 보인다.** 글씨 칩 높이가
-     *    15sp + 위아래 9dp ≈ 36dp 이므로, 이보다 지나치게 크지 않게 둔다.
+     * 이어서 *"설정에는 잘 보여. 글씨에 비해 작아"* — 그래서 **칸이 아니라 그림을** 키웠다.
+     * 칸은 52 → 60dp 로 조금만 늘리고 **안쪽 여백을 6 → 3dp 로 줄여** 그림이
+     * 40 → 54dp 가 됐다(35% 크다). 칸을 키우는 것보다 여백을 줄이는 쪽이
+     * 줄 높이를 덜 흔든다 — 글씨 칩(약 36dp)과 나란히 놓이기 때문이다.
      */
-    private val STICKER_CHIP get() = dp(52)
+    private val STICKER_CHIP get() = dp(60)
 
     /**
      * **편집 모드 전용** 전체 화면 레이어.
@@ -772,6 +774,21 @@ class OverlayService : Service() {
         // 🧪 에뮬레이터 검사가 모드를 바꿀 때 쓰는 손잡이 (2026-08-12 "오류를 줄이려면").
         //    이 서비스는 exported=false 라 다른 앱은 못 부른다 — adb(검사)만 닿는다.
         if (intent?.action == "com.pyoseongo.memozzang.TEST_TOGGLE" && isRunning) toggleMode()
+        /*
+         * 🧪 **통과 선명도를 밖에서 정하는 손잡이** (2026-08-16).
+         *
+         * 사용자: *"선명도 다시 확인. 100에서 눌리고, 진해진 차이가 안 나."*
+         * 눈으로 코드를 봐서는 원인이 안 잡혀서 **가상 폰에서 재 보려고** 열었다 —
+         * 30% 와 100% 로 각각 찍어 노란 점 수를 세면 **정말 안 바뀌는지**가 숫자로 나온다.
+         * (사람 손으로는 "덜 진한 것 같기도 하고"가 되어 판정이 안 된다)
+         */
+        if (intent?.action == "com.pyoseongo.memozzang.TEST_PASS_ALPHA" && isRunning) {
+            val pct = intent.getIntExtra("pct", (PASS_ALPHA * 100).toInt())
+            getSharedPreferences("settings", MODE_PRIVATE)
+                .edit().putInt("pass_alpha", pct).apply()
+            android.util.Log.i("memozzang", "PASSALPHA set=$pct now=${passAlpha()}")
+            if (!editMode) rebuildPassViews()
+        }
         // 🧪 사용자 폰에서 본 '통과에서만 줄바뀜' 그림(2026-08-12 밤)을 재현하는 표본:
         //    오른쪽 끝에 붙는 메모 + 이모지 메모. 검사가 편집·통과의 메모 자리를 비교한다.
         if (intent?.action == "com.pyoseongo.memozzang.TEST_SEED" && isRunning) {
@@ -2507,7 +2524,7 @@ class OverlayService : Service() {
                     // 이름은 **읽어 주는 기능(TalkBack)** 을 위해 남긴다 —
                     // 눈으로는 그림으로 고르고, 소리로는 이름으로 고른다
                     contentDescription = Lang.s(this@OverlayService, key)
-                    setPadding(dp(6), dp(6), dp(6), dp(6))
+                    setPadding(dp(3), dp(3), dp(3), dp(3))
                     scaleType = ImageView.ScaleType.FIT_CENTER
                     setOnClickListener { if (gate()) choose(kind) }
                 } else TextView(this).apply {
