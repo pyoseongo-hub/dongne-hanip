@@ -36,7 +36,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LEDGER = path.join(__dirname, "..", "data", "actions-spend.json");
 
 const RATE = 0.008;   // $/분
-const WARN_AT = 0.8;  // 한도의 80%를 넘으면 알린다
+const WARN_AT = 0.9;  // 한도의 90%($100 기준 $90)를 넘으면 알린다 (사용자 지시 2026-08-16)
 
 const args = process.argv.slice(2);
 const addFile = args.includes("--add") ? args[args.indexOf("--add") + 1] : null;
