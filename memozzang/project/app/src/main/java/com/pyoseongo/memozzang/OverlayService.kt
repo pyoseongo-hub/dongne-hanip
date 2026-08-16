@@ -517,6 +517,37 @@ class OverlayService : Service() {
     private val PASS_ALPHA = 0.78f
 
     /**
+     * 🎚️ **통과 모드 선명도 — 사람이 직접 정한다** (2026-08-16 사용자:
+     * *"글씨 진하기가 지금 활성화시 흐림인데, 반투명 포기하고 직접 조절하게 만들 수 있나."*).
+     *
+     * 만들 수 있다. 다만 **무엇을 맞바꾸는지 알고 정해야 하는 값**이라 그냥 열지 않고
+     * 경계선을 이름에 적어 뒀다([SAFE_ALPHA]).
+     *
+     * ## 무엇을 맞바꾸나
+     * 안드로이드 12 는 오버레이의 불투명도가 **0.8 을 넘으면 그 아래로 터치를 안 보낸다.**
+     * 그러니 0.8 위로 올리면 **그 창이 덮은 자리에서 아래 앱이 안 눌린다.**
+     * 창이 터치를 가져가는 것도 아니라서 그 자리는 **아무 일도 안 나는 자리**가 된다.
+     *
+     * ## 그래서 손해를 최대한 줄인다
+     * 0.8 아래에서는 겹치는 메모를 **한 창에 묶는다** — 창이 겹치면 불투명도가
+     * 합산돼 0.8 을 넘어 버리기 때문이다. 그런데 0.8 위로 올린 순간 그 이유가
+     * 사라지고, 묶어 두면 **화면 폭 전체가 띠로 막힌다.**
+     * → 그때는 **메모마다 딱 맞는 창**을 하나씩 준다. 그러면 막히는 자리가
+     *   **메모가 실제로 덮은 네모**뿐이고, 나머지 화면은 그대로 눌린다.
+     *   (그래서 이 값을 올리는 것이 '통과를 끄는 것'이 아니라 '메모 자리만 포기'가 된다)
+     */
+    private val SAFE_ALPHA = 0.80f
+
+    /** 사람이 고른 통과 선명도(30~100). 안 골랐으면 [PASS_ALPHA] 그대로. */
+    private fun passAlpha(): Float {
+        val v = getSharedPreferences("settings", MODE_PRIVATE)
+            .getInt("pass_alpha", (PASS_ALPHA * 100).toInt())
+        return v.coerceIn(PASS_ALPHA_MIN, 100) / 100f
+    }
+
+    private val PASS_ALPHA_MIN = 30
+
+    /**
      * 🎚️ 바탕·종이 진하기 슬라이더의 최대값.
      *
      * 사용자가 세 번에 걸쳐 이 값을 밀어 내렸다 —
@@ -1800,11 +1831,18 @@ class OverlayService : Service() {
          * 달라진 것은 **틀 하나에 몇 장이 들어가느냐**뿐이다.
          */
         pieces.sortBy { it.yTop }
+        /*
+         * 🎚️ 선명도가 [SAFE_ALPHA] 를 넘으면 **안 묶는다** (그 이유는 SAFE_ALPHA 설명).
+         *    묶는 까닭은 '창이 겹치면 불투명도가 합산되니까'인데, 이미 넘긴 뒤에는
+         *    그 걱정이 없어지고 묶으면 **화면 폭 전체가 띠로 막힐** 뿐이다.
+         */
+        val alpha = passAlpha()
+        val tight = alpha > SAFE_ALPHA
         var i = 0
         while (i < pieces.size) {
             var j = i
             var bottom = pieces[i].yTop + pieces[i].h
-            while (j + 1 < pieces.size && pieces[j + 1].yTop <= bottom) {
+            while (!tight && j + 1 < pieces.size && pieces[j + 1].yTop <= bottom) {
                 j++
                 bottom = maxOf(bottom, pieces[j].yTop + pieces[j].h)
             }
@@ -1821,14 +1859,17 @@ class OverlayService : Service() {
                 setPadding(pad, pad, pad, pad)
             }
             group.forEach { piece ->
-                val ex = piece.ex
+                // 딱 맞는 창일 때는 왼쪽 여백을 **창 자리로 옮긴다** — 여백을 남기면
+                // 그만큼 창이 넓어져 막히는 자리가 괜히 커진다
+                val ex = if (tight) 0 else piece.ex
+                if (tight) piece.tv.maxWidth = (layerW - piece.ex).coerceAtLeast(dp(48))
                 root.addView(piece.tv, FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.WRAP_CONTENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT
                 ).apply { leftMargin = ex; topMargin = piece.yTop - top })
             }
             val p = WindowManager.LayoutParams(
-                layerW + pad * 2,
+                if (tight) WindowManager.LayoutParams.WRAP_CONTENT else layerW + pad * 2,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 overlayType(),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -1841,9 +1882,9 @@ class OverlayService : Service() {
                 //    메모가 통째로 pad 만큼 밀려 편집 모드와 자리가 어긋난다.
                 //    (틀 안쪽 여백이 아이를 다시 pad 만큼 밀어 주므로 셈이 맞는다)
                 gravity = Gravity.TOP or Gravity.START
-                x = layerOffsetX - pad
+                x = (if (tight) layerOffsetX + group.first().ex else layerOffsetX) - pad
                 y = top - pad
-                alpha = PASS_ALPHA
+                alpha = this@OverlayService.passAlpha()
             }
             val added = runCatching { wm.addView(root, p); passViews.add(root) }
                 .onFailure { android.util.Log.e("memozzang", "통과 메모 창 붙이기 실패", it) }
@@ -2719,11 +2760,47 @@ class OverlayService : Service() {
             })
         }
 
+        // ---- 🎚️ 통과 모드 선명도 (메모 **전체**에 적용) ----
+        // 2026-08-16 사용자: "반투명 포기하고 직접 조절하게 만들 수 있나."
+        // ⚠️ 이 칸만 **메모 하나가 아니라 전체**를 바꾼다. 이름에 그렇게 적어 둔다 —
+        //    안 적으면 이 메모만 바뀌는 줄 알고 다른 메모까지 바뀐 것을 고장으로 읽는다.
+        fun passText(v: Int): String {
+            val base = "${Lang.s(this@OverlayService, "pass_alpha")}: $v%"
+            // 경계선을 **넘은 뒤에** 알려 준다. 미리 겁주면 아무도 안 올린다.
+            return if (v > (SAFE_ALPHA * 100).toInt())
+                "$base\n⚠️ ${Lang.s(this@OverlayService, "pass_alpha_warn")}" else base
+        }
+        val passLabel = TextView(this).apply {
+            text = passText((passAlpha() * 100).toInt())
+            textSize = 16f
+            setPadding(0, dp(14), 0, 0)
+        }
+        val passBar = SeekBar(this).apply {
+            keepDragInScroll()
+            max = 100 - PASS_ALPHA_MIN
+            progress = ((passAlpha() * 100).toInt() - PASS_ALPHA_MIN).coerceIn(0, max)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, u: Boolean) {
+                    val pct = v + PASS_ALPHA_MIN
+                    passLabel.text = passText(pct)
+                    getSharedPreferences("settings", MODE_PRIVATE)
+                        .edit().putInt("pass_alpha", pct).apply()
+                    // 통과 모드 창은 **다시 만들어야** 알파가 먹는다 (창 속성이라서).
+                    // 편집 모드에서는 지금 눈에 안 보이지만, 통과로 넘어가면 바로 적용된다.
+                    if (!editMode) rebuildPassViews()
+                }
+
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        }
+
         section()
-        thickTrack(sizeBar); thickTrack(alphaBar); thickTrack(textAlphaBar)
+        thickTrack(sizeBar); thickTrack(alphaBar); thickTrack(textAlphaBar); thickTrack(passBar)
         card.addView(sizeLabel); card.addView(sizeBar, thickParams())
         card.addView(alphaLabel); card.addView(alphaBar, thickParams())
         card.addView(textAlphaLabel); card.addView(textAlphaBar, thickParams())
+        card.addView(passLabel); card.addView(passBar, thickParams())
 
         // 확인·알람 카드는 녹음 바로 위에 둔다 (2026-08-11 사용자: "알람 확인 위치를 녹음 위로")
         // ---- ✅ 확인 받기 (가스불·문단속) ----

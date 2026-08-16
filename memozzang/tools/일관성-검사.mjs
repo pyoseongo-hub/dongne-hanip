@@ -243,6 +243,27 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     check("짝규칙", /Fonts\.faces\.count \{ it\.plus \}/.test(PL),
         "묶음의 글꼴 개수를 실제 목록에서 안 센다 - 파는 화면의 숫자가 언젠가 거짓말을 한다");
     /*
+     * 🎚️ **통과 선명도의 기본값은 안전선 아래여야 한다** (2026-08-16).
+     *
+     * 사람이 직접 올릴 수 있게 열었지만(사용자: *"반투명 포기하고 직접 조절하게"*),
+     * **기본값은 통과가 살아 있는 값**이어야 한다. 이 앱을 처음 켠 사람은
+     * 아무것도 안 고른 상태이고, 그 상태에서 아래 앱이 안 눌리면 앱이 고장 난 것으로
+     * 보인다 — 무엇을 맞바꾼 건지 알 길이 없기 때문이다.
+     */
+    {
+        const safe = /private val SAFE_ALPHA = ([\d.]+)f/.exec(OS);
+        const def = /private val PASS_ALPHA = ([\d.]+)f/.exec(OS);
+        check("짝규칙", !!safe && !!def, "통과 선명도 기본값/안전선을 못 읽었다 - 검사가 헛돈다");
+        if (safe && def) {
+            check("짝규칙", Number(def[1]) <= Number(safe[1]),
+                `통과 선명도 기본값(${def[1]})이 안전선(${safe[1]})을 넘는다 - 처음 켠 사람이 아래 앱을 못 누른다`);
+        }
+        // 안전선을 넘으면 **묶지 않아야** 화면 폭 전체가 막히는 것을 면한다
+        check("짝규칙", /val tight = alpha > SAFE_ALPHA/.test(OS) && /!tight && j \+ 1/.test(OS),
+            "선명도가 안전선을 넘어도 메모를 묶고 있다 - 화면 폭 전체가 띠로 막힌다");
+    }
+
+    /*
      * ✨ **흔들리는 메모는 창 밖으로 나간다 — 자를 자리를 다 꺼 뒀나** (2026-08-16).
      *
      * 살랑은 뷰를 ±3° 돌리고 숨쉬기는 4% 키우는데, 창은 **돌리기 전 크기**다.
@@ -262,8 +283,12 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
             "clipChildren=false 가 모자란다 - 틀이 흔들리는 메모를 자른다 (편집 층·통과 묶음·확인 메모 셋)");
         check("짝규칙", (OS.match(/clipToPadding = false/g) || []).length >= 3,
             "clipToPadding=false 가 모자란다 - 넓혀 둔 여백 안에서 또 잘린다");
-        check("짝규칙", /layerW \+ pad \* 2/.test(OS) && /x = layerOffsetX - pad/.test(OS),
+        // 넓힌 만큼 **물러나야** 자리가 안 밀린다. 딱 맞는 창(tight)이 생기면서
+        // x 셈이 삼항식으로 바뀌었으므로 "- pad 로 끝나는가"만 본다.
+        check("짝규칙", /layerW \+ pad \* 2/.test(OS) && /x = .*layerOffsetX.*\) - pad/.test(OS),
             "창을 넓히고 그만큼 물러나지 않으면 메모가 통째로 밀린다 - 편집과 자리가 어긋난다");
+        check("짝규칙", /y = top - pad/.test(OS),
+            "세로도 물러나야 한다 - 위쪽 여백만큼 메모가 아래로 밀린다");
     }
 
     /*

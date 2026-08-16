@@ -212,6 +212,35 @@ object Lang {
             TH to "ความเข้มตัวอักษร (100 = เท่าเดิม)", ID to "Kepekatan teks (100 = seperti sekarang)",
             HI to "टेक्स्ट गहराई (100 = अभी जैसा)", AR to "شفافية النص (100 = كما هو)"
         ),
+        // 🎚️ 통과 모드 선명도 (2026-08-16 사용자: "반투명 포기하고 직접 조절하게").
+        //    이름에 **전체**를 박아 둔다 — 이 칸만 메모 하나가 아니라 전부를 바꾼다.
+        "pass_alpha" to mapOf(
+            KO to "활성화 선명도 (전체)", EN to "Pass-mode clarity (all memos)",
+            JA to "通過モードの濃さ (全体)", ZH to "穿透模式清晰度 (全部)",
+            ES to "Nitidez en modo paso (todas)", FR to "Netteté en mode passage (tout)",
+            DE to "Klarheit im Durchlassmodus (alle)", RU to "Чёткость в сквозном режиме (все)",
+            PT to "Nitidez no modo passagem (todas)", VI to "Độ rõ chế độ xuyên (tất cả)",
+            TH to "ความชัดโหมดทะลุ (ทั้งหมด)", ID to "Ketajaman mode tembus (semua)",
+            HI to "पास मोड स्पष्टता (सभी)", AR to "وضوح وضع المرور (الكل)"
+        ),
+        // ⚠️ 80% 를 넘긴 **뒤에** 뜬다. 무엇을 잃는지 정확히 적는다 —
+        //    "주의하세요" 같은 말은 아무 정보도 주지 않는다.
+        "pass_alpha_warn" to mapOf(
+            KO to "메모가 덮은 자리는 아래 앱이 안 눌립니다",
+            EN to "Apps under the memo won't respond to taps",
+            JA to "メモが覆う場所は下のアプリが押せません",
+            ZH to "便签覆盖处无法点击下方应用",
+            ES to "Las apps bajo la nota no responderán",
+            FR to "Les apps sous la note ne répondront plus",
+            DE to "Apps unter der Notiz reagieren nicht mehr",
+            RU to "Приложения под заметкой не будут нажиматься",
+            PT to "Apps sob a nota não responderão ao toque",
+            VI to "Ứng dụng dưới ghi chú sẽ không bấm được",
+            TH to "แอปใต้บันทึกจะกดไม่ได้",
+            ID to "Aplikasi di bawah memo tidak bisa disentuh",
+            HI to "मेमो के नीचे ऐप टैप का जवाब नहीं देंगे",
+            AR to "التطبيقات أسفل الملاحظة لن تستجيب للمس"
+        ),
         "bg_alpha_line" to mapOf(
             KO to "테두리만", EN to "outline only", JA to "枠だけ", ZH to "仅边框",
             ES to "solo contorno", FR to "contour seul", DE to "nur Rahmen", RU to "только контур",
