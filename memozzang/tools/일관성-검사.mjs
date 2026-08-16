@@ -234,6 +234,27 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
                 `꾸미기 줄(${none})이 칸을 ${assigns.length}개 바꾼다 [${assigns}] - ` +
                 `하나만 바꿔야 한다`);
         }
+        /*
+         * 📏 **그림 칩 크기를 정하는 자리는 하나여야 한다** (2026-08-16).
+         *
+         * 사용자가 폰 화면을 보내며 *"너무커 반으로 줄여"*. 칩이 화면 폭의 3분의 1이었다.
+         * 크기를 `ImageView(this).apply { layoutParams = ... }` 로 정해 놨는데
+         * **바로 다음 addView(view, params) 가 그걸 버렸다.** 그래서 WRAP_CONTENT 가 되고,
+         * 그림은 `drawable-nodpi` 라 원본 256px 그대로 펼쳐졌다.
+         *
+         * 눈으로는 안 잡힌다 — 크기를 적어 둔 줄이 멀쩡히 보이기 때문이다.
+         * 그래서 **apply 안에 layoutParams 가 있으면 잡는다.**
+         */
+        const chip = /ImageView\(this\)\.apply \{([\s\S]*?)\n {16}\} else/.exec(OS);
+        check("짝규칙", !!chip, "그림 칩을 만드는 자리를 못 읽었다 - 크기 검사가 헛돈다");
+        if (chip) {
+            check("짝규칙", !/layoutParams\s*=/.test(chip[1]),
+                "그림 칩 apply 안에 layoutParams 가 있다 - 바로 뒤 addView 가 덮어써 " +
+                "원본 크기(256px)로 펼쳐진다. 크기는 addView 쪽에서만 정할 것");
+        }
+        check("짝규칙", /LinearLayout\.LayoutParams\(\s*if \(res != 0\) STICKER_CHIP/.test(OS),
+            "그림 칩 크기(STICKER_CHIP)가 addView 에서 사라졌다 - 칩이 다시 커진다");
+
         // 한 벌은 되살아나면 안 된다 — 뺀 이유(모드와 겹침)가 그대로 살아 있다
         check("짝규칙", !/applyTheme|Themes\./.test(OS),
             "한 벌(테마 팩)이 되살아났다 - 모드와 겹쳐서 뺀 것이다. Plus.kt 표를 먼저 읽을 것");

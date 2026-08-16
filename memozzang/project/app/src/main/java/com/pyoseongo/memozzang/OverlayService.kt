@@ -575,6 +575,17 @@ class OverlayService : Service() {
     private val SHEET_NONE = Int.MIN_VALUE
 
     /**
+     * 🖼️ 그림으로 고르는 칩 한 변 (스티커 줄).
+     *
+     * 2026-08-16 에 사용자가 폰 화면을 보내며 *"너무커 반으로 줄여"* — 그때는
+     * 화면 폭의 3분의 1(약 104dp)이었다. 까닭과 고친 자리는 [decorRow] 의 addView 참고.
+     *
+     * ⚠️ **글씨 칩보다 너무 크면 줄이 들쭉날쭉해 보인다.** 글씨 칩 높이가
+     *    15sp + 위아래 9dp ≈ 36dp 이므로, 이보다 지나치게 크지 않게 둔다.
+     */
+    private val STICKER_CHIP get() = dp(52)
+
+    /**
      * **편집 모드 전용** 전체 화면 레이어.
      *
      * 활성화 모드에서는 이 창을 아예 쓰지 않는다 — 걷어내고 [rebuildPassViews] 가
@@ -2496,8 +2507,8 @@ class OverlayService : Service() {
                     // 이름은 **읽어 주는 기능(TalkBack)** 을 위해 남긴다 —
                     // 눈으로는 그림으로 고르고, 소리로는 이름으로 고른다
                     contentDescription = Lang.s(this@OverlayService, key)
-                    setPadding(dp(9), dp(9), dp(9), dp(9))
-                    layoutParams = LinearLayout.LayoutParams(dp(58), dp(58))
+                    setPadding(dp(6), dp(6), dp(6), dp(6))
+                    scaleType = ImageView.ScaleType.FIT_CENTER
                     setOnClickListener { if (gate()) choose(kind) }
                 } else TextView(this).apply {
                     text = Lang.s(this@OverlayService, key)
@@ -2507,8 +2518,20 @@ class OverlayService : Service() {
                     // 꺼져 있어도 칩을 누르면 켜지면서 그것이 골라진다 — 두 번 안 누르게
                     setOnClickListener { if (gate()) choose(kind) }
                 }
+                /*
+                 * 🚨 **크기는 반드시 여기서 정한다** (2026-08-16 에 사용자: *"너무커 반으로 줄여"*).
+                 *
+                 * 그림 칩이 화면 폭의 3분의 1만큼 커져 있었다. 까닭은 위 apply 안에서
+                 * `layoutParams = ...` 로 크기를 정해 놨는데 **이 addView 가 그걸 덮어썼기**
+                 * 때문이다 — addView(view, params) 는 뷰가 갖고 있던 params 를 버린다.
+                 * 그래서 WRAP_CONTENT 가 되고, 그림은 `drawable-nodpi` 라 화면 밀도와
+                 * 상관없이 **원본 256px 그대로** 펼쳐졌다.
+                 *
+                 * ⚠️ 크기를 정하는 자리를 둘로 나누지 말 것. 하나는 조용히 무시된다.
+                 */
                 row.addView(b, LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                    if (res != 0) STICKER_CHIP else LinearLayout.LayoutParams.WRAP_CONTENT,
+                    if (res != 0) STICKER_CHIP else LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { marginEnd = dp(8) })
                 btns.add(b)
             }
