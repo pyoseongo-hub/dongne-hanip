@@ -128,6 +128,22 @@ dependencies {
      *    querySkuDetailsAsync → queryProductDetailsAsync,
      *    SkuDetails → ProductDetails,
      *    조회 결과가 목록이 아니라 QueryProductDetailsResult 다.
+     *
+     * 🚨 **`-ktx` 를 쓰면 안 된다** (2026-08-16 에 이걸로 빌드가 깨졌다):
+     *      billing-ktx-9.1.0 ... The binary version of its metadata is 2.3.0,
+     *      expected version is 2.0.0
+     *    `-ktx` 는 **Kotlin 2.3 으로 빌드돼 있는데 이 프로젝트는 2.0.21** 이다.
+     *    코틀린 컴파일러는 자기보다 새 메타데이터를 못 읽는다. 딸려 오는
+     *    kotlin-stdlib 2.2.10 도 같은 이유로 걸렸다.
+     *
+     *    고르는 길이 둘이었다:
+     *    ① 코틀린을 2.3 으로 올린다 — 출시 두 주 앞두고 컴파일러를 갈아 끼우는 일이다.
+     *       다른 데가 어디서 깨질지 모른다.
+     *    ② **`-ktx` 를 뺀다** — 이쪽을 골랐다. `-ktx` 가 더해 주는 것은
+     *       코루틴용 확장 함수뿐인데, Billing.kt 는 **콜백으로만 쓰므로 하나도 안 쓴다.**
+     *       잃는 것이 없다.
+     *
+     *    ⚠️ 나중에 코틀린을 올리더라도 굳이 `-ktx` 로 되돌릴 이유는 없다.
      */
-    implementation 'com.android.billingclient:billing-ktx:9.1.0'
+    implementation 'com.android.billingclient:billing:9.1.0'
 }
