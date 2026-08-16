@@ -116,4 +116,18 @@ android {
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
     implementation 'androidx.core:core-ktx:1.13.1'
+    /*
+     * 💳 결제 (2026-08-16). 쓰는 자리는 Billing.kt 하나뿐이다.
+     *
+     * 🚨 **8 미만은 못 올린다.** 2026-08-31 부터 새 앱과 업데이트는 전부
+     *    라이선스 8 이상이어야 한다(구글 공지). 그래서 처음부터 9 로 넣는다 —
+     *    지금 7 로 붙였다가 보름 뒤에 다시 고치는 일을 안 하려는 것이다.
+     *    출시 예정일(8/29~31)이 바로 그 경계라 여유가 없다.
+     *
+     * ⚠️ 9 는 7·8 과 API 가 다르다. 인터넷 예제를 그대로 가져오면 안 붙는다:
+     *    querySkuDetailsAsync → queryProductDetailsAsync,
+     *    SkuDetails → ProductDetails,
+     *    조회 결과가 목록이 아니라 QueryProductDetailsResult 다.
+     */
+    implementation 'com.android.billingclient:billing-ktx:9.1.0'
 }

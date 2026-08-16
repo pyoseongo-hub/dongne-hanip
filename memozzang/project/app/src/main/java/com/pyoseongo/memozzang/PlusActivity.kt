@@ -44,6 +44,8 @@ class PlusActivity : AppCompatActivity() {
             if (strokeColor != 0) setStroke(dp(2), strokeColor)
         }
 
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
+
     private fun text(s: String, size: Float, color: String, bold: Boolean = false): TextView =
         TextView(this).apply {
             text = s
@@ -212,10 +214,21 @@ class PlusActivity : AppCompatActivity() {
             background = roundBg(Color.parseColor("#2A2413"), 18, Color.parseColor("#7A6420"))
             setPadding(dp(20), dp(18), dp(20), dp(20))
         }
-        priceCard.addView(text(
-            Lang.s(this, "plus_price").replace("%d", "%,d".format(Plus.PRICE_KRW)),
-            30f, "#FFD54F", bold = true
-        ))
+        /*
+         * 💳 **값은 플레이가 말하게 한다** (2026-08-16 결제를 붙이며).
+         *
+         * 손으로 적으면 이 앱은 **14개 언어를 쓰는데 일본 손님에게도 "3,000원"** 이라고
+         * 말한다. 그건 광고가 아니라 거짓말이다 (이 화면 5번 규칙).
+         * 플레이가 값을 못 줄 때만(옆으로 설치한 시험판 등) 원화로 물러난다.
+         */
+        val priceView = text("", 30f, "#FFD54F", bold = true)
+        fun paintPrice() {
+            // 플레이가 준 문구는 이미 통화 기호까지 붙어 있다("₩3,000"·"¥300") — 그대로 쓴다.
+            priceView.text = Billing.priceText()
+                ?: Lang.s(this, "plus_price").replace("%d", "%,d".format(Plus.PRICE_KRW))
+        }
+        paintPrice()
+        priceCard.addView(priceView)
         priceCard.addView(text(Lang.s(this, "plus_once"), 14.5f, "#E8DFC4").apply {
             setPadding(0, dp(8), 0, 0)
             setLineSpacing(dp(3).toFloat(), 1f)
@@ -224,23 +237,62 @@ class PlusActivity : AppCompatActivity() {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(14) })
 
-        // ── 살 자리 ──────────────────────────────────────────
-        // ⚠️ 결제는 **아직 없다**. 있는 척하지 않는다 — 눌렀는데 아무 일도 안 나는 것이
-        //    가장 나쁘다. 지금은 "체험 중이라 살 필요가 없다"고 사실대로 말한다.
-        //    결제를 붙이는 날 이 한 곳만 고치면 된다 (Plus.setBought 로 이어진다).
-        root.addView(text(Lang.s(this, "plus_buy"), 18f, "#141414", bold = true).apply {
+        /*
+         * ── 살 자리 ──────────────────────────────────────────
+         * 💳 2026-08-16 에 **진짜 결제로 바꿨다** (사용자: *"1번 진행하고"*).
+         *
+         * ⚠️ 지키는 것: **눌렀는데 아무 일도 안 나는 상태를 만들지 않는다.**
+         *    플레이가 상품을 못 읽는 자리는 반드시 있다 —
+         *    옆으로 설치한 시험판, 상품 등록 전, 플레이가 없는 폰.
+         *    그때는 창을 띄우는 척하지 않고 **사실대로 말한다**([Billing.State] 참고).
+         */
+        val buyView = text(Lang.s(this, "plus_buy"), 18f, "#141414", bold = true).apply {
             gravity = android.view.Gravity.CENTER
             background = roundBg(Color.parseColor("#FFD54F"), 26)
             setPadding(dp(20), dp(16), dp(20), dp(16))
             setOnClickListener {
-                Toast.makeText(
-                    this@PlusActivity, Lang.s(this@PlusActivity, "plus_not_yet"),
-                    Toast.LENGTH_LONG
-                ).show()
+                when {
+                    // 이미 산 사람에게 또 팔지 않는다. 한 번 사면 끝인 상품이다.
+                    Plus.bought(this@PlusActivity) ->
+                        toast(Lang.s(this@PlusActivity, "plus_owned"))
+                    Billing.buy(this@PlusActivity) -> Unit          // 창이 떴다. 결과는 콜백이 받는다
+                    else -> toast(Lang.s(this@PlusActivity, "plus_not_yet"))
+                }
+            }
+        }
+        root.addView(buyView, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+
+        /*
+         * 🔁 **이미 산 것 되살리기.** 기기를 바꾸거나 지웠다 다시 깐 사람의 길이다.
+         *    이 버튼이 없으면 그 사람은 **또 사야 하나** 하고 멈춘다 — 그 자리에서
+         *    별점이 떨어진다. 실제 되살리기는 [Billing.start] 가 자동으로도 하지만,
+         *    **사람이 직접 누를 자리**가 눈에 보여야 안심한다.
+         */
+        root.addView(text(Lang.s(this, "plus_restore"), 14f, "#9AA3B5").apply {
+            gravity = android.view.Gravity.CENTER
+            setPadding(dp(20), dp(14), dp(20), 0)
+            setOnClickListener {
+                Billing.start(this@PlusActivity) {
+                    paintPrice()
+                    if (Plus.bought(this@PlusActivity)) toast(Lang.s(this@PlusActivity, "plus_thanks"))
+                }
             }
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ))
+
+        // 플레이에 물어본다. 답이 오면 값과 단추를 다시 칠한다 (콜백은 메인 스레드다).
+        var wasBought = Plus.bought(this)
+        Billing.start(this) {
+            paintPrice()
+            val nowBought = Plus.bought(this@PlusActivity)
+            if (nowBought && !wasBought) {
+                wasBought = true
+                toast(Lang.s(this@PlusActivity, "plus_thanks"))
+            }
+        }
         root.addView(text(Lang.s(this, "plus_free_note"), 13f, "#7C8598").apply {
             setPadding(0, dp(14), 0, 0)
             setLineSpacing(dp(2).toFloat(), 1f)

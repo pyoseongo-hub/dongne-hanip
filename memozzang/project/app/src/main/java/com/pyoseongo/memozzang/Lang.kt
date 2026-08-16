@@ -989,6 +989,47 @@ object Lang {
             VI to "Premium trọn đời", TH to "พรีเมียมตลอดชีพ", ID to "Premium selamanya",
             HI to "आजीवन प्रीमियम", AR to "بريميوم مدى الحياة"
         ),
+        /*
+         * 💳 결제를 붙이며 더한 말들 (2026-08-16).
+         *
+         * ⚠️ **되살리기(plus_restore) 를 빼지 말 것.** 기기를 바꾸거나 지웠다 다시 깐
+         *    사람이 "또 사야 하나" 하고 멈추는 자리다. 그 자리에서 별점이 떨어진다.
+         */
+        "plus_thanks" to mapOf(
+            KO to "고맙습니다. 프리미엄이 켜졌습니다.",
+            EN to "Thank you. Premium is on.",
+            JA to "ありがとうございます。プレミアムが有効になりました。",
+            ZH to "谢谢。高级版已开启。",
+            ES to "Gracias. Premium está activado.",
+            FR to "Merci. Premium est activé.",
+            DE to "Danke. Premium ist aktiviert.",
+            RU to "Спасибо. Премиум включён.",
+            PT to "Obrigado. O Premium está ativo.",
+            VI to "Cảm ơn bạn. Premium đã bật.",
+            TH to "ขอบคุณครับ เปิดใช้พรีเมียมแล้ว",
+            ID to "Terima kasih. Premium sudah aktif.",
+            HI to "धन्यवाद। प्रीमियम चालू हो गया।",
+            AR to "شكرًا لك. تم تفعيل بريميوم."
+        ),
+        // (plus_owned 는 위 865줄에 이미 있다 — 그것을 쓴다. 검사가 중복을 잡아 줬다)
+        "plus_restore" to mapOf(
+            KO to "이미 사셨나요? 되살리기",
+            EN to "Already bought? Restore",
+            JA to "購入済みですか？ 復元する",
+            ZH to "已购买？恢复购买",
+            ES to "¿Ya lo compraste? Restaurar",
+            FR to "Déjà acheté ? Restaurer",
+            DE to "Schon gekauft? Wiederherstellen",
+            RU to "Уже купили? Восстановить",
+            PT to "Já comprou? Restaurar",
+            VI to "Đã mua rồi? Khôi phục",
+            TH to "ซื้อไปแล้ว? กู้คืน",
+            ID to "Sudah beli? Pulihkan",
+            HI to "पहले खरीदा है? पुनर्स्थापित करें",
+            AR to "اشتريته من قبل؟ استعادة"
+        ),
+        // ⚠️ 이 말은 **아직 쓴다.** 결제를 붙였어도 플레이가 상품을 못 읽는 자리가 있다 —
+        //    옆으로 설치한 시험판, 상품 등록 전, 플레이가 없는 폰. 그때 사실대로 말한다.
         "plus_not_yet" to mapOf(
             KO to "아직 결제를 붙이지 않았습니다. 체험 기간이라 지금은 전부 그냥 쓰실 수 있습니다.",
             EN to "Payment is not wired up yet. It is the trial period, so everything is open anyway.",
