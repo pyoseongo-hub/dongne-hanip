@@ -171305,4 +171305,9 @@ export const SEED_RESTAURANTS = [
     summary: "장기동에 있는 카페 집.",
     summaryEn: "A Cafe spot in Janggi-dong.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
+  { id: 29281, grade: "black", region: "심곡동", category: "food", name: "석모도밴댕이회무침", nameEn: "Seongmodobaendaengihoemuchim", nameJa: "Seongmodobaendaengihoemuchim", nameZh: "Seongmodobaendaengihoemuchim",
+    cuisine: "회", cuisineEn: "Hoe (Korean raw fish)", cuisineJa: "Hoe (Korean raw fish)", cuisineZh: "Hoe (Korean raw fish)", image: "/img/seongmodobaendaengihoemuchim29281?e=🍣",
+    summary: "심곡동에 있는 회 집.",
+    summaryEn: "A Hoe spot in Simgok-dong.",
+    fallback: { blogCount: 0, ytCount: 0, sources: [] } },
 ];
