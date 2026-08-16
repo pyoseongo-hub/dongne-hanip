@@ -65,16 +65,16 @@ PAPER = {
     "메모지": 0xF7EEDC, "포스트잇": 0xF6E9A8, "말풍선": 0xF8F8FA, "생각풍선": 0xFBE3DC,
     "구름": 0xE9F1FB, "찢은 종이": 0xFBEFC4, "꼬리표": 0xF4EBDC, "알약": 0xE7D8F0,
     "물결": 0xDDEFE4, "금테": 0xF9F0DC, "점선": 0xF7F7F7, "배너": 0xE9808A,
-    "하트": 0xF8CBD8, "티켓": 0xDCE8F7,
+    "티켓": 0xDCE8F7,
 }
 RIM = {
     "메모지": 0xB89B70, "포스트잇": 0xC9A94A, "말풍선": 0x7C8394, "생각풍선": 0xCF8F86,
     "구름": 0x8FA9C6, "찢은 종이": 0xC8A85A, "꼬리표": 0xA98E6C, "알약": 0x9A78B0,
     "물결": 0x7BA893, "금테": 0xC9A24B, "점선": 0x9A9A9A, "배너": 0xFFF0DC,
-    "하트": 0xD98BA6, "티켓": 0x8AA6C7,
+    "티켓": 0x8AA6C7, "모서리 하트": 0xE8788F,
 }
 LINE_RIM = 0x6E6E76            # 선 장식(겹테·모서리·밑줄)
-DIECUT = {"하트", "구름", "생각풍선", "배너", "알약", "물결", "티켓", "말풍선"}
+DIECUT = {"구름", "생각풍선", "배너", "알약", "물결", "티켓", "말풍선"}
 
 
 def tint(c, f):
@@ -109,6 +109,7 @@ class Shape:
         self.b = ImageDraw.Draw(self.back)      # 뒤에 깔리는 조각
         self.shade = []                         # 어둡게 칠할 폴리곤
         self.deco = []                          # 가늘게 그을 선
+        self.solid = []                         # 테 색으로 속까지 채울 폴리곤
 
 
 # ══ 모양들 — MemoShape.kt 를 그대로 옮긴 것 ═════════════════════
@@ -229,22 +230,16 @@ def sh_wave(g):
         g.m.ellipse([rr - r, y - r, rr + r, y + r], fill=255)
 
 
-def sh_heart(g):
-    """💗 하트 — **칸에 안 맞춘다.** 제 비율(1:0.92)을 지키고 남는 자리는 비운다."""
-    s, w, h = g.s, g.w, g.h
-    iw, ih = w - 2*s, h - 2*s
-    hw = min(iw, ih / 0.92)
-    hh = hw * 0.92
-    ox, oy = s + (iw - hw)/2, s + (ih - hh)/2
-
-    def X(f): return ox + hw * f
-    def Y(f): return oy + hh * f
+def heart_pts(ox, oy, w, h):
+    """주어진 네모 안의 하트 — 이제 **모서리 장식**만 쓴다 (하트 메모지는 접었다)."""
+    def X(f): return ox + w * f
+    def Y(f): return oy + h * f
     pts = [(X(.50), Y(1.00))]
     cub(pts, pts[-1], (X(.05), Y(.62)), (X(.00), Y(.26)), (X(.25), Y(.13)))
     cub(pts, pts[-1], (X(.40), Y(.05)), (X(.48), Y(.15)), (X(.50), Y(.24)))
     cub(pts, pts[-1], (X(.52), Y(.15)), (X(.60), Y(.05)), (X(.75), Y(.13)))
     cub(pts, pts[-1], (X(1.00), Y(.26)), (X(.95), Y(.62)), (X(.50), Y(1.00)))
-    g.m.polygon(pts, fill=255)
+    return pts
 
 
 def sh_ticket(g):
@@ -319,17 +314,18 @@ def sh_double(g):
 
 
 def sh_corner(g):
+    """💕 네 귀퉁이에 작은 하트. 속을 채운다 — 이만큼 작으면 윤곽선은 뭉개진다."""
     s, w, h = g.s, g.w, g.h
-    a, c = min(w, h) * 0.24, 5 * D
-    l, t, r, b = s, s, w - s, h - s
-    for p in ([(l, t+a), (l, t+c)], [(l+c, t), (l+a, t)],
-              [(r-a, t), (r-c, t)], [(r, t+c), (r, t+a)],
-              [(l, b-a), (l, b-c)], [(l+c, b), (l+a, b)],
-              [(r-a, b), (r-c, b)], [(r, b-c), (r, b-a)]):
-        g.deco.append(p)
-    for p0, c0, p2 in ([(l, t+c), (l, t), (l+c, t)], [(r-c, t), (r, t), (r, t+c)],
-                       [(l, b-c), (l, b), (l+c, b)], [(r-c, b), (r, b), (r, b-c)]):
-        arc = [p0]; quad(arc, p0, c0, p2); g.deco.append(arc)
+    hw = max(9 * D, min(17 * D, min(w, h) * 0.22))
+    hh = hw * 0.92
+    gp = 2 * D
+    l, t = s + gp, s + gp
+    r, b = w - s - gp - hw, h - s - gp - hh
+    if r <= l or b <= t:
+        g.solid.append(heart_pts((w - hw)/2, (h - hh)/2, hw, hh))
+        return
+    for ox, oy in ((l, t), (r, t), (l, b), (r, b)):
+        g.solid.append(heart_pts(ox, oy, hw, hh))
 
 
 def sh_under(g):
@@ -400,7 +396,15 @@ def render(img, ox, oy, fn, w, h, name, outline_only):
         ring = ImageChops_sub(g.mask, g.mask.filter(ImageFilter.MinFilter(odd(rimw))))
         paste(ring, rimc)
 
-    # ⑦ 가는 덧줄 (금테 안쪽 줄 · 접힌 자국) / 선 장식(겹테·모서리·밑줄)
+    # ⑦ 속까지 채우는 장식 (모서리 하트) — 진하기와 무관하게 늘 그린다
+    if g.solid:
+        sm = Image.new("L", (W, H), 0)
+        sd = ImageDraw.Draw(sm)
+        for poly in g.solid:
+            sd.polygon(poly, fill=255)
+        paste(sm, rimc)
+
+    # ⑧ 가는 덧줄 (금테 안쪽 줄 · 접힌 자국) / 선 장식(겹테·모서리·밑줄)
     dr = ImageDraw.Draw(img)
     dw = max(1, int(rimw if outline_only else max(D, rimw * 0.62)))
     for item in g.deco:
@@ -425,7 +429,7 @@ SHAPES = [
     ("메모지", sh_memo, 0, 10, 0, 10, False),
     ("포스트잇", sh_postit, 0, 6, 0, 12, False),
     ("말풍선", sh_bubble, 0, 15, 0, 0, False),
-    ("생각풍선", sh_thought, 10, 17, 0, 0, False),
+    ("생각풍선", sh_thought, 16, 22, 18, 18, False),
     ("구름", sh_cloud, 12, 4, 8, 0, False),
     ("찢은 종이", sh_torn, 0, 9, 0, 0, False),
     ("꼬리표", sh_tag, 0, 0, 20, 0, False),
@@ -434,10 +438,9 @@ SHAPES = [
     ("금테", sh_frame, 7, 7, 8, 8, False),
     ("점선", sh_dash, 0, 0, 0, 0, False),
     ("배너", sh_banner, 0, 0, 22, 22, False),
-    ("하트", sh_heart, 22, 26, 10, 10, False),
     ("티켓", sh_ticket, 0, 0, 12, 12, False),
     ("겹테", sh_double, 9, 9, 10, 10, True),
-    ("모서리만", sh_corner, 0, 0, 0, 0, True),
+    ("모서리 하트", sh_corner, 0, 0, 0, 0, True),
     ("밑줄", sh_under, 0, 9, 0, 0, True),
 ]
 

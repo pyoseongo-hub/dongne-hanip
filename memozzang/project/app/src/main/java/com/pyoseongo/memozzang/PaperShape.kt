@@ -84,6 +84,9 @@ object Paper {
         Memo.SHAPE_BANNER -> 0xFFFFF0DC.toInt()    // 코럴 위의 크림 선
         Memo.SHAPE_HEART -> 0xFFD98BA6.toInt()
         Memo.SHAPE_TICKET -> 0xFF8AA6C7.toInt()
+        // 💕 모서리 하트 — 이 색으로 **하트 속까지 채운다**(MemoShape.solid).
+        //    회색 하트는 하트로 안 보인다. 밝은 화면·어두운 화면 둘 다에서 보이는 진분홍.
+        Memo.SHAPE_CORNER -> 0xFFE8788F.toInt()
         // 선만 두르는 것들은 종이가 없다 → 어떤 화면 위에도 보이게 **중간 회색**
         else -> 0xFF6E6E76.toInt()
     }

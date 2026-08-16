@@ -120,10 +120,10 @@ data class Memo(
      * [SHAPE_NONE] 네모(지금까지) · [SHAPE_POSTIT] 포스트잇 · [SHAPE_BUBBLE] 말풍선 ·
      * [SHAPE_TORN] 찢은 종이 · [SHAPE_CLOUD] 뭉게구름 · [SHAPE_TAG] 꼬리표 ·
      * [SHAPE_PILL] 알약 · [SHAPE_FRAME] 금테 · [SHAPE_DASH] 점선 테 ·
-     * [SHAPE_WAVE] 물결 · [SHAPE_UNDER] 밑줄 · [SHAPE_HEART] 하트 …
+     * [SHAPE_WAVE] 물결 · [SHAPE_UNDER] 밑줄 · [SHAPE_CORNER] 모서리 하트 …
      *
      * 종이 색은 **사람이 안 고른다** — 모양마다 정해져 있다([Paper.colorOf]).
-     * 하트는 분홍, 구름은 하늘빛이라야 그 모양으로 읽히기 때문이다.
+     * 구름은 하늘빛, 배너는 코럴이라야 그 모양으로 읽히기 때문이다.
      * 글자와 부딪히는 것은 **진하기 슬라이더**가 막는다 — 끝까지 내리면 테두리만 남는다.
      */
     var shape: Int = SHAPE_NONE,
@@ -340,8 +340,16 @@ data class Memo(
             SHAPE_TAG to "shape_tag", SHAPE_PILL to "shape_pill",
             SHAPE_WAVE to "shape_wave", SHAPE_FRAME to "shape_frame",
             SHAPE_DASH to "shape_dash", SHAPE_BANNER to "shape_banner",
-            // 💗 하트는 사용자가 콕 집어 말한 것
-            SHAPE_HEART to "shape_heart", SHAPE_TICKET to "shape_ticket",
+            /*
+             * 💔 [SHAPE_HEART] 는 **여기 없다** (2026-08-16). 사용자가 폰에서 써 보고:
+             *    *"하트는 실패. 패스 맞추기 어렵고 의미없다."*
+             *    하트는 글자를 담는 그릇으로는 상극이다 — 위가 파이고 아래가 모이는데
+             *    메모 칸은 글을 따라 가로로 길어진다. 대신 사용자가 준 길을 탔다:
+             *    *"모서리만 변경으로 모서리에 작은 하트로 대신해"* → [SHAPE_CORNER].
+             *    ⚠️ 숫자 11 은 **살려 둔다.** 지우고 뒤를 당기면 저장된 티켓이
+             *       하트 자리로 밀려온다. 읽을 때 '없음'으로 바꾼다.
+             */
+            SHAPE_TICKET to "shape_ticket",
             SHAPE_DOUBLE to "shape_double", SHAPE_CORNER to "shape_corner",
             SHAPE_UNDER to "shape_under"
         )
@@ -511,7 +519,11 @@ object MemoStore {
                         //    그래서 숫자는 두고 **읽을 때** 바꾼다.
                         o.optInt("fx", Memo.FX_NONE)
                             .let { if (it == Memo.FX_SHADOW) Memo.FX_NONE else it },
-                        o.optInt("shape", Memo.SHAPE_NONE),
+                        // 💔 하트로 저장된 메모는 **없음으로 읽는다** (목록에서 뺐다).
+                        //    그림자(FX_SHADOW)를 뺐을 때와 똑같은 길이다 —
+                        //    숫자는 두고 **읽을 때** 바꾼다.
+                        o.optInt("shape", Memo.SHAPE_NONE)
+                            .let { if (it == Memo.SHAPE_HEART) Memo.SHAPE_NONE else it },
                         o.optInt("sticker", Memo.STICKER_NONE),
                         o.optInt("blinkBefore", 0),
                         o.optBoolean("alarmTomorrow", false),

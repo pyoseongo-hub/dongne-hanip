@@ -14,7 +14,7 @@ import android.graphics.Shader
 import android.graphics.drawable.Drawable
 
 /**
- * 🗒️ **메모지 모양** — 17가지를 전부 여기서 **선으로 그린다.**
+ * 🗒️ **메모지 모양** — 열여섯 가지를 전부 여기서 **선으로 그린다.**
  *
  * # 2026-08-16: *"촌스러"* 를 듣고 통째로 다시 그렸다
  *
@@ -30,7 +30,7 @@ import android.graphics.drawable.Drawable
  * | ① **평평한 한 색** | 속을 한 가지 색으로 통째로 칠했다. 색종이를 오려 붙인 것처럼 보인다 | 위가 밝고 아래가 진한 **그러데이션** + 위쪽 **윤기** 한 겹 |
  * | ② **거무튀튀한 테** | 거의 모든 모양이 `#3A3A3A` 한 가지 선이었다. 파스텔에 검은 테 = 90년대 클립아트 | 종이와 **같은 계열의 진한 색** ([Paper.rimOf]) |
  * | ③ **각진 모서리** | 뾰족한 꼭짓점이 그대로 남아 있었다 | [Paint.Join.ROUND] · 꼭짓점마다 곡선 |
- * | ④ **칸에 억지로 맞추기** | 하트를 글자 칸에 꽉 채워 납작해졌다 | 제 비율이 있는 것은 **비율을 지키고 남는 자리를 비운다** |
+ * | ④ **칸에 억지로 맞추기** | 하트를 글자 칸에 꽉 채워 납작해졌다 | 두 번 고쳐 봐도 안 돼서 **하트 메모지는 접었다** — 대신 [corners] 의 장식으로 갔다 |
  *
  * ## 🩹 겸사겸사 고친 성능 문제
  *
@@ -82,7 +82,7 @@ class MemoShape(
      * 종이는 오려 낸 것이 아니라 그냥 종이여야 한다.
      */
     private val dieCut: Boolean = hasFill && when (kind) {
-        Memo.SHAPE_HEART, Memo.SHAPE_CLOUD, Memo.SHAPE_THOUGHT, Memo.SHAPE_BANNER,
+        Memo.SHAPE_CLOUD, Memo.SHAPE_THOUGHT, Memo.SHAPE_BANNER,
         Memo.SHAPE_PILL, Memo.SHAPE_WAVE, Memo.SHAPE_TICKET, Memo.SHAPE_BUBBLE -> true
         else -> false
     }
@@ -112,6 +112,14 @@ class MemoShape(
 
     /** 실루엣 **위**에 가는 선으로 얹는 조각 — 접힌 자국, 금테의 안쪽 줄. */
     private val deco = Path()
+
+    /**
+     * 테 색으로 **속까지 꽉 채워** 그리는 조각 — 지금은 모서리 하트뿐이다.
+     *
+     * 진하기와 무관하게 늘 그린다. 이 조각은 '종이'가 아니라 **장식**이라,
+     * 종이를 0까지 지운 사람도 이건 보여야 모양을 고른 뜻이 산다.
+     */
+    private val solid = Path()
 
     /**
      * 이 모양이 성립하려면 있어야 하는 최소 가로·세로(dp).
@@ -149,7 +157,7 @@ class MemoShape(
         Memo.SHAPE_PILL -> 12       // 양옆이 완전히 둥글다
         Memo.SHAPE_BANNER -> 16     // 제비꼬리 + 접힌 자리
         Memo.SHAPE_TICKET -> 12     // 반달로 파인 자리
-        Memo.SHAPE_HEART -> 10
+        Memo.SHAPE_THOUGHT -> 18    // 타원이라 좌우 끝이 안으로 파인다 (아래 설명)
         Memo.SHAPE_WAVE -> 9        // 물결이 안으로 들어온 만큼
         Memo.SHAPE_CLOUD -> 8
         Memo.SHAPE_FRAME -> 8       // 금테 안쪽 줄
@@ -167,7 +175,7 @@ class MemoShape(
         Memo.SHAPE_BANNER -> 16
         Memo.SHAPE_TICKET -> 12
         Memo.SHAPE_PILL -> 12
-        Memo.SHAPE_HEART -> 10
+        Memo.SHAPE_THOUGHT -> 18
         Memo.SHAPE_WAVE -> 9
         Memo.SHAPE_FRAME -> 8
         Memo.SHAPE_DOUBLE -> 10
@@ -178,8 +186,7 @@ class MemoShape(
 
     fun extraTopDp(): Int = when (kind) {
         Memo.SHAPE_CLOUD -> 12      // 혹이 위로 부푼다
-        Memo.SHAPE_HEART -> 22      // 위 가운데가 파인다
-        Memo.SHAPE_THOUGHT -> 10
+        Memo.SHAPE_THOUGHT -> 16
         Memo.SHAPE_WAVE -> 9
         Memo.SHAPE_FRAME -> 7
         Memo.SHAPE_DOUBLE -> 9
@@ -188,8 +195,7 @@ class MemoShape(
 
     fun extraBottomDp(): Int = when (kind) {
         Memo.SHAPE_BUBBLE -> 15     // 말풍선 꼬리
-        Memo.SHAPE_THOUGHT -> 17    // 방울 셋
-        Memo.SHAPE_HEART -> 26      // 아래가 한 점으로 모인다
+        Memo.SHAPE_THOUGHT -> 22    // 방울 셋 + 아래로도 파인다
         Memo.SHAPE_TORN -> 9        // 찢은 자국
         Memo.SHAPE_CLOUD -> 4
         Memo.SHAPE_WAVE -> 9
@@ -267,7 +273,14 @@ class MemoShape(
         // ⑥ 테
         canvas.drawPath(path, edge)
 
-        // ⑦ 가는 덧줄 — 접힌 자국 · 금테 안쪽 줄
+        // ⑦ 속까지 채우는 장식 (모서리 하트) — 진하기와 무관하게 늘 그린다
+        if (!solid.isEmpty) {
+            fill.shader = null
+            fill.color = Paper.rimOf(kind)
+            canvas.drawPath(solid, fill)
+        }
+
+        // ⑧ 가는 덧줄 — 접힌 자국 · 금테 안쪽 줄
         if (!deco.isEmpty) {
             edge.pathEffect = null
             edge.strokeWidth = (rimW * 0.62f).coerceAtLeast(1f * d)
@@ -285,7 +298,7 @@ class MemoShape(
     private fun build(w: Float, h: Float) {
         builtW = w
         builtH = h
-        path.reset(); back.reset(); shade.reset(); deco.reset()
+        path.reset(); back.reset(); shade.reset(); deco.reset(); solid.reset()
         if (w <= 0f || h <= 0f) return
         val s = rimW / 2f + (if (dieCut) CUT * d / 2f else 0f)
 
@@ -320,7 +333,6 @@ class MemoShape(
                 RectF(s, s, w - s, h - s), (h - 2 * s) / 2f, (h - 2 * s) / 2f, Path.Direction.CW)
             Memo.SHAPE_WAVE -> scallop(w, h, s)
             Memo.SHAPE_UNDER -> underline(w, h)
-            Memo.SHAPE_HEART -> heart(w, h, s)
             Memo.SHAPE_TICKET -> ticket(w, h, s)
             Memo.SHAPE_BANNER -> banner(w, h, s)
             Memo.SHAPE_THOUGHT -> thought(w, h, s)
@@ -552,30 +564,26 @@ class MemoShape(
         path.set(out)
     }
 
-    /**
-     * 💗 **하트 메모지** — 사용자가 콕 집어 요청한 것 (2026-08-15:
-     * *"이 메모장을 하트 하나 만들어 봐"*).
+    /*
+     * 💔 **하트 메모지는 뺐다** (2026-08-16, 사용자가 폰에서 써 보고:
+     *    *"하트는 실패. 패스 맞추기 어렵고 의미없다."*).
      *
-     * ## 🚨 **칸에 억지로 맞추지 않는다**
-     * 2026-08-15 사용자가 폰에서: *"하트가 너무 텍스트 맞추려니 찌그러지네.
-     * 너무 칸에 맞추지 말고."* 메모 칸은 글자를 따라 **가로로 길쭉**하다. 거기에
-     * 하트를 꽉 채우면 옆으로 늘어난 **납작한 하트**가 된다 — 하트로 안 보인다.
-     * → 칸이 아무리 넓어도 하트는 **제 비율(가로:세로 ≒ 1:0.92)을 지키고**,
-     *   남는 자리는 그냥 비워 둔다. 가운데 맞춰 놓으면 글자는 어차피 가운데다.
+     * 맞는 판단이다. 하트는 **글자가 앉을 자리와 상극**이다 —
+     * 위 가운데가 파이고 아래는 한 점으로 모이는데, 메모 칸은 글을 따라 가로로
+     * 길쭉해진다. 비율을 지키게 하면 글자가 하트 밖으로 삐져나오고, 칸에 맞추면
+     * 납작해져 하트로 안 보인다. **어느 쪽으로 가도 진다.** 두 번 고쳐 보고 접었다.
      *
-     * ## 그리고 **속이 비어 있었다** (2026-08-16)
-     * 하트는 [Paper.colorOf] 에 색이 없어서 여태 **테두리만** 떴다. 다른 모양은
-     * 다 종이가 깔리는데 하트만 윤곽선이니 초라해 보일 수밖에 없었다. 분홍을 줬다.
+     * → 대신 사용자가 길을 알려 줬다: *"모서리만 변경으로 모서리에 작은 하트로 대신해."*
+     *   하트를 **글자를 담는 그릇이 아니라 장식**으로 쓰면 그 상극이 아예 없어진다.
+     *   [corners] 로 갔다 — 같은 곡선을 작게 네 귀퉁이에 찍는다.
+     *
+     * ⚠️ [Memo.SHAPE_HEART] 숫자(11)는 **지우지 않는다.** 저장된 값이라 지우고 뒤를
+     *    당기면 남의 모양이 하트 자리로 밀려온다. 목록에서만 빼고, 이미 하트로 저장된
+     *    메모는 [MemoStore] 가 읽으면서 '없음'으로 바꾼다.
      */
-    private fun heart(w: Float, h: Float, s: Float) {
-        val iw = w - 2 * s; val ih = h - 2 * s
-        val hw = minOf(iw, ih / 0.92f)        // 비율을 지킨 하트의 폭
-        val hh = hw * 0.92f
-        heartIn(s + (iw - hw) / 2f, s + (ih - hh) / 2f, hw, hh)
-    }
 
-    /** 주어진 네모 **안에** 비율을 지킨 하트를 그린다. */
-    private fun heartIn(ox: Float, oy: Float, w: Float, h: Float) {
+    /** 주어진 네모 **안에** 비율을 지킨 하트를 그린다. 이제 모서리 장식이 쓴다. */
+    private fun heartIn(out: Path, ox: Float, oy: Float, w: Float, h: Float) {
         /*
          * 👀 **한 번 틀렸다가 그림으로 보고 고쳤다** (2026-08-15).
          *
@@ -589,12 +597,12 @@ class MemoShape(
          */
         fun x(f: Float) = ox + w * f
         fun y(f: Float) = oy + h * f
-        path.moveTo(x(0.50f), y(1.00f))                                   // 아래 뾰족한 끝
-        path.cubicTo(x(0.05f), y(0.62f), x(0.00f), y(0.26f), x(0.25f), y(0.13f))
-        path.cubicTo(x(0.40f), y(0.05f), x(0.48f), y(0.15f), x(0.50f), y(0.24f))
-        path.cubicTo(x(0.52f), y(0.15f), x(0.60f), y(0.05f), x(0.75f), y(0.13f))
-        path.cubicTo(x(1.00f), y(0.26f), x(0.95f), y(0.62f), x(0.50f), y(1.00f))
-        path.close()
+        out.moveTo(x(0.50f), y(1.00f))                                    // 아래 뾰족한 끝
+        out.cubicTo(x(0.05f), y(0.62f), x(0.00f), y(0.26f), x(0.25f), y(0.13f))
+        out.cubicTo(x(0.40f), y(0.05f), x(0.48f), y(0.15f), x(0.50f), y(0.24f))
+        out.cubicTo(x(0.52f), y(0.15f), x(0.60f), y(0.05f), x(0.75f), y(0.13f))
+        out.cubicTo(x(1.00f), y(0.26f), x(0.95f), y(0.62f), x(0.50f), y(1.00f))
+        out.close()
     }
 
     /** 🎟 **티켓** — 양옆이 반달로 파인 표. 파인 곳이 '뜯는 자리'로 읽힌다. */
@@ -657,6 +665,15 @@ class MemoShape(
      *    그러면 혹이 전부 타원 **안쪽에 딱 닿아** 파묻힌다 — 화면에는 매끈한 타원 하나만
      *    남는다. 합치기는 멀쩡히 돌아가고 코드도 안 틀렸는데 **아무것도 안 보이는** 부류다.
      *    → **몸통 타원도 반지름만큼 안으로 들인다.** 그래야 혹이 밖으로 삐져나온다.
+     *
+     * ## 🔎 2026-08-16: *"분홍 말풍선 좀 작고"* (사용자가 폰에서)
+     * 맞는 말인데 **원인이 크기가 아니라 모양**이었다. 몸통이 **타원**이라
+     * 네모난 글자 칸의 **네 귀퉁이가 타원 밖으로 나간다** — 한 줄짜리 긴 글일수록
+     * 심하다. 글 끝이 풍선 밖에 떠 있으니 풍선이 작아 보인 것이다.
+     * → 좌우 여백을 **18dp** 씩(위 16 · 아래 22) 물려 **타원이 글자를 넉넉히 품게**
+     *   했다. 여백을 물리면 메모 칸이 커지고, 모양은 칸을 따라 커진다.
+     * ⚠️ 타원을 네모에 가깝게 만드는 길도 있었지만 그러면 **알약과 구별이 안 된다.**
+     *    타원은 그대로 두고 자리를 내주는 쪽이 맞다.
      */
     private fun thought(w: Float, h: Float, s: Float) {
         val tail = 15 * d                              // 방울이 앉을 아래 자리
@@ -738,23 +755,35 @@ class MemoShape(
     }
 
     /**
-     * ⌜⌝ **모서리만** — 네 귀퉁이에 ㄱ자만 긋는다.
+     * 💕 **모서리 하트** — 네 귀퉁이에 작은 하트만 찍는다.
      *
-     * 글을 가두지 않으면서 '여기가 메모다'만 말해 주는 가장 조용한 모양이다.
-     * 뒤가 거의 다 보이므로 이 앱의 통과와 가장 잘 맞는다.
+     * 2026-08-16 사용자가 폰에서 써 보고 길을 정해 줬다:
+     * *"하트는 실패. 패스 맞추기 어렵고 의미없다. 아니면 모서리만 변경으로
+     * 모서리에 작은 하트로 대신해."*
+     *
+     * ## 왜 이쪽이 맞나
+     * 하트를 **글자 담는 그릇**으로 쓰면 진다 — 위가 파이고 아래가 모이는데
+     * 메모 칸은 글을 따라 가로로 길어지니 늘 어딘가 부딪힌다. 그런데 **장식**으로
+     * 쓰면 그 문제가 통째로 사라진다. 크기도 자리도 우리가 정하면 그만이다.
+     * 게다가 이 모양은 원래 *"가장 조용한 모양"* 이라 글을 안 가둔다 —
+     * 하트 넷이 붙어도 여전히 조용하고, 뒤는 그대로 다 보인다.
+     *
+     * 하트는 **속을 채운다**([solid]). 이만큼 작으면 윤곽선만으로는 뭉개져 보인다.
      */
     private fun corners(w: Float, h: Float, s: Float) {
-        val a = minOf(w, h) * 0.24f           // ㄱ자 한 변의 길이
-        val c = 5 * d                         // 꺾이는 자리를 둥글린다
-        val l = s; val t = s; val r = w - s; val b = h - s
-        path.moveTo(l, t + a); path.lineTo(l, t + c); path.quadTo(l, t, l + c, t)
-        path.lineTo(l + a, t)                                                     // ⌜
-        path.moveTo(r - a, t); path.lineTo(r - c, t); path.quadTo(r, t, r, t + c)
-        path.lineTo(r, t + a)                                                     // ⌝
-        path.moveTo(l, b - a); path.lineTo(l, b - c); path.quadTo(l, b, l + c, b)
-        path.lineTo(l + a, b)                                                     // ⌞
-        path.moveTo(r - a, b); path.lineTo(r - c, b); path.quadTo(r, b, r, b - c)
-        path.lineTo(r, b - a)                                                     // ⌟
+        // 메모가 커도 하트는 커지지 않는다 — 장식이지 그릇이 아니다
+        val hw = (minOf(w, h) * 0.22f).coerceIn(9f * d, 17f * d)
+        val hh = hw * 0.92f
+        val g = 2f * d                        // 귀퉁이에서 살짝 띄운다
+        val l = s + g; val t = s + g; val r = w - s - g - hw; val b = h - s - g - hh
+        if (r <= l || b <= t) {               // 너무 작으면 가운데 하나만
+            heartIn(solid, (w - hw) / 2f, (h - hh) / 2f, hw, hh)
+            return
+        }
+        heartIn(solid, l, t, hw, hh)
+        heartIn(solid, r, t, hw, hh)
+        heartIn(solid, l, b, hw, hh)
+        heartIn(solid, r, b, hw, hh)
     }
 
     /** ✏️ 밑줄 하나. 종이가 아예 없다 — 뒤가 100% 다 보인다. */

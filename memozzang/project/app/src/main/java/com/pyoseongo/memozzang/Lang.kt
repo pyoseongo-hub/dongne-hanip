@@ -1114,11 +1114,16 @@ object Lang {
             PT to "Linha dupla", VI to "Viền đôi", TH to "กรอบสองชั้น", ID to "Garis ganda",
             HI to "दोहरी रेखा", AR to "إطار مزدوج"
         ),
+        // 💕 2026-08-16 에 'ㄱ자 모서리' 에서 **모서리 하트**로 바뀌었다
+        //    (사용자: "모서리만 변경으로 모서리에 작은 하트로 대신해").
+        //    이름도 같이 바꾼다 — 이름이 옛것이면 목록에서 무엇인지 알 수가 없다.
         "shape_corner" to mapOf(
-            KO to "모서리만", EN to "Corners", JA to "角だけ", ZH to "仅四角",
-            ES to "Solo esquinas", FR to "Coins seuls", DE to "Nur Ecken", RU to "Только углы",
-            PT to "Só cantos", VI to "Chỉ góc", TH to "เฉพาะมุม", ID to "Hanya sudut",
-            HI to "सिर्फ़ कोने", AR to "الزوايا فقط"
+            KO to "모서리 하트", EN to "Corner hearts", JA to "角にハート", ZH to "四角爱心",
+            ES to "Corazones en esquinas", FR to "Cœurs aux coins",
+            DE to "Herzen in den Ecken", RU to "Сердечки по углам",
+            PT to "Corações nos cantos", VI to "Trái tim ở góc",
+            TH to "หัวใจที่มุม", ID to "Hati di sudut",
+            HI to "कोनों में दिल", AR to "قلوب في الزوايا"
         ),
         "shape_thought" to mapOf(
             KO to "분홍 말풍선", EN to "Pink bubble", JA to "ピンクの吹き出し", ZH to "粉色对话框",
