@@ -2833,12 +2833,19 @@ class OverlayService : Service() {
         // 2026-08-16 사용자: "반투명 포기하고 직접 조절하게 만들 수 있나."
         // ⚠️ 이 칸만 **메모 하나가 아니라 전체**를 바꾼다. 이름에 그렇게 적어 둔다 —
         //    안 적으면 이 메모만 바뀌는 줄 알고 다른 메모까지 바뀐 것을 고장으로 읽는다.
-        fun passText(v: Int): String {
-            val base = "${Lang.s(this@OverlayService, "pass_alpha")}: $v%"
-            // 경계선을 **넘은 뒤에** 알려 준다. 미리 겁주면 아무도 안 올린다.
-            return if (v > (SAFE_ALPHA * 100).toInt())
-                "$base\n⚠️ ${Lang.s(this@OverlayService, "pass_alpha_warn")}" else base
-        }
+        /*
+         * 🗑️ 80% 를 넘기면 뜨던 경고를 **뺐다** (2026-08-16 사용자:
+         *    *"눌리는 건 문제없어. 선명도 높여서 안 보이는 건 소비자 선택이니
+         *    밑에 문구 '안 눌린다'는 빼."*).
+         *
+         *    막히는 자리는 **메모 글씨가 덮은 네모뿐**이고 나머지 화면은 그대로 눌린다.
+         *    그 정도를 경고로 띄우면 아무도 슬라이더를 못 올린다.
+         *
+         *    ⚠️ [SAFE_ALPHA] 자체는 **그대로 살아 있다** — 80% 를 넘으면 메모마다
+         *       딱 맞는 창을 주어 막히는 자리를 최소로 줄인다. 없어진 것은 문구뿐이다.
+         */
+        fun passText(v: Int): String =
+            "${Lang.s(this@OverlayService, "pass_alpha")}: $v%"
         val passLabel = TextView(this).apply {
             text = passText((passAlpha() * 100).toInt())
             textSize = 16f

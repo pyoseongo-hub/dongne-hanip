@@ -223,24 +223,20 @@ object Lang {
             TH to "ความชัดโหมดทะลุ (ทั้งหมด)", ID to "Ketajaman mode tembus (semua)",
             HI to "पास मोड स्पष्टता (सभी)", AR to "وضوح وضع المرور (الكل)"
         ),
-        // ⚠️ 80% 를 넘긴 **뒤에** 뜬다. 무엇을 잃는지 정확히 적는다 —
-        //    "주의하세요" 같은 말은 아무 정보도 주지 않는다.
-        "pass_alpha_warn" to mapOf(
-            KO to "메모가 덮은 자리는 아래 앱이 안 눌립니다",
-            EN to "Apps under the memo won't respond to taps",
-            JA to "メモが覆う場所は下のアプリが押せません",
-            ZH to "便签覆盖处无法点击下方应用",
-            ES to "Las apps bajo la nota no responderán",
-            FR to "Les apps sous la note ne répondront plus",
-            DE to "Apps unter der Notiz reagieren nicht mehr",
-            RU to "Приложения под заметкой не будут нажиматься",
-            PT to "Apps sob a nota não responderão ao toque",
-            VI to "Ứng dụng dưới ghi chú sẽ không bấm được",
-            TH to "แอปใต้บันทึกจะกดไม่ได้",
-            ID to "Aplikasi di bawah memo tidak bisa disentuh",
-            HI to "मेमो के नीचे ऐप टैप का जवाब नहीं देंगे",
-            AR to "التطبيقات أسفل الملاحظة لن تستجيب للمس"
-        ),
+        /*
+         * 🗑️ `pass_alpha_warn` 은 **뺐다** (2026-08-16). 80% 를 넘기면
+         *    "메모가 덮은 자리는 아래 앱이 안 눌립니다" 를 띄우고 있었다.
+         *
+         *    사용자: *"눌리는 건 문제없어. 선명도 높여서 안 보이는 건 소비자 선택이니
+         *    밑에 문구 '안 눌린다'는 빼."*
+         *
+         *    맞는 말이다 — 막히는 자리는 **메모 글씨가 덮은 네모뿐**이고 나머지 화면은
+         *    그대로 눌린다. 그 정도를 경고로 띄우면 **아무도 슬라이더를 못 올린다.**
+         *    선명하게 볼지 말지는 쓰는 사람이 정할 일이다.
+         *
+         *    ⚠️ 되살리고 싶어지면: 겁주는 문구가 아니라 **무엇이 어디까지 막히는지**를
+         *       적을 것. 지금 문구는 화면 전체가 막히는 것처럼 읽힌다.
+         */
         "bg_alpha_line" to mapOf(
             KO to "테두리만", EN to "outline only", JA to "枠だけ", ZH to "仅边框",
             ES to "solo contorno", FR to "contour seul", DE to "nur Rahmen", RU to "только контур",
