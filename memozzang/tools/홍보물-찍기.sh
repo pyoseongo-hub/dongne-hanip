@@ -266,7 +266,7 @@ say "⑤-2 시험판 — 모양·스티커·효과"
 #
 # 📄 쪽 나누기: 앱이 한 쪽에 열 개까지만 올린다(SHEET_PER_PAGE). 모양 18개(잣대 포함)
 #    = 두 쪽, 스티커 13개 = 두 쪽, 효과 4개 = 한 쪽.
-for sheet in shapes shapes2 stickers stickers2 fx; do
+for sheet in shapes shapes2 stickers stickers2 fx modes; do
     home; sleep 2
     svc TEST_SHOT --es shot "$sheet"
     case "$sheet" in
@@ -274,6 +274,7 @@ for sheet in shapes shapes2 stickers stickers2 fx; do
         shapes2)   name="시험-모양2.png" ;;
         stickers)  name="시험-스티커.png" ;;
         stickers2) name="시험-스티커2.png" ;;
+        modes)     name="시험-모드.png" ;;
         *)         name="시험-효과.png" ;;
     esac
     adb logcat -c >/dev/null 2>&1 || true
