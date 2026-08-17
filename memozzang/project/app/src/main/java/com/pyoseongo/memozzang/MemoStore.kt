@@ -322,6 +322,19 @@ data class Memo(
         const val STICKER_OTTER = 16    // 🦦 아기 수달
         const val STICKER_CAT_FACE = 17 // 🐱 아기 고양이 얼굴
         const val STICKER_DOG_FACE = 18 // 🐶 아기 강아지 얼굴
+        /*
+         * 🐾 2026-08-17 에 얼굴 여섯을 더했다 (사용자: *"추가 스티커"*).
+         *
+         * 앞의 넷과 **같은 갈래를 더 채운 것**이다 — 종이 다르면 고르는 재미가 생긴다.
+         * 고양이·강아지가 각각 셋이 된 까닭: 사람마다 키우는 놈이 다르다.
+         * ⚠️ 숫자는 **끝에만 붙인다.** 중간에 끼우면 이미 저장된 스티커가 딴것이 된다.
+         */
+        const val STICKER_OTTER_FACE = 19 // 🦦 수달 얼굴
+        const val STICKER_PANDA_FACE = 20 // 🐼 판다 얼굴
+        const val STICKER_CAT_SIAM = 21   // 🐱 샴 고양이
+        const val STICKER_CAT_BLACK = 22  // 🐱 검은 고양이
+        const val STICKER_DOG_GOLDEN = 23 // 🐶 골든 리트리버
+        const val STICKER_DOG_WHITE = 24  // 🐶 흰 강아지
 
         /*
          * ── 📋 고를 수 있는 것들의 **유일한 목록** ──────────────────
@@ -383,7 +396,11 @@ data class Memo(
             // 🐾 동물은 맨 뒤에 몰아 둔다 — 기호와 갈래가 달라 섞으면 고르기 어렵다
             STICKER_CAT to "sticker_cat", STICKER_DOG to "sticker_dog",
             STICKER_PANDA to "sticker_panda", STICKER_OTTER to "sticker_otter",
-            STICKER_CAT_FACE to "sticker_cat_face", STICKER_DOG_FACE to "sticker_dog_face"
+            STICKER_CAT_FACE to "sticker_cat_face", STICKER_DOG_FACE to "sticker_dog_face",
+            STICKER_OTTER_FACE to "sticker_otter_face",
+            STICKER_PANDA_FACE to "sticker_panda_face",
+            STICKER_CAT_SIAM to "sticker_cat_siam", STICKER_CAT_BLACK to "sticker_cat_black",
+            STICKER_DOG_GOLDEN to "sticker_dog_golden", STICKER_DOG_WHITE to "sticker_dog_white"
         )
 
         /** 새 메모는 테를 두른 채로 시작한다 — 안 보이는 것보다 낫다. */

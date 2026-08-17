@@ -89,6 +89,12 @@ object Stickers {
         Memo.STICKER_OTTER -> R.drawable.st_otter
         Memo.STICKER_CAT_FACE -> R.drawable.st_cat_face
         Memo.STICKER_DOG_FACE -> R.drawable.st_dog_face
+        Memo.STICKER_OTTER_FACE -> R.drawable.st_otter_face
+        Memo.STICKER_PANDA_FACE -> R.drawable.st_panda_face
+        Memo.STICKER_CAT_SIAM -> R.drawable.st_cat_siam
+        Memo.STICKER_CAT_BLACK -> R.drawable.st_cat_black
+        Memo.STICKER_DOG_GOLDEN -> R.drawable.st_dog_golden
+        Memo.STICKER_DOG_WHITE -> R.drawable.st_dog_white
         else -> 0
     }
 
