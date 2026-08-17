@@ -55,6 +55,10 @@ on:
         description: "작업할 브랜치"
         required: false
         default: "claude/uijeongbu-work-fzz6qa"
+      engine:
+        description: "검색 엔진 (naver | kakao). kakao면 격자 검색만 카카오 — 블로그 언급 수는 항상 네이버"
+        required: false
+        default: "naver"
 
 jobs:
   discover:
@@ -77,6 +81,8 @@ jobs:
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
+          ENGINE: ${{ github.event.inputs.engine }}
           CITY: ${{ github.event.inputs.city }}
           SIDO: ${{ github.event.inputs.sido }}
           MENUS: ${{ github.event.inputs.menus }}
@@ -91,6 +97,7 @@ jobs:
           if [ -n "$DONGS" ]; then ARGS="$ARGS --dongs $DONGS"; fi
           if [ -n "$MAX_MINUTES" ]; then ARGS="$ARGS --max-minutes $MAX_MINUTES"; fi
           if [ "$WITH_BLOG" = "true" ]; then ARGS="$ARGS --blog"; fi
+          if [ -n "$ENGINE" ]; then ARGS="$ARGS --engine $ENGINE"; fi
           echo "실행: node scripts/discover-local.mjs $ARGS"
           node scripts/discover-local.mjs $ARGS | tee discover.txt
 

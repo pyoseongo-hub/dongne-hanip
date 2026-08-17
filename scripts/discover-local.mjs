@@ -37,6 +37,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchLocal, searchBlog, naverConfigured } from "../server/naver.js";
+import { searchLocalKakao, kakaoConfigured } from "../server/kakao.js";
 import { cityDongs, guProvinces, VALID_REGIONS, genresOf } from "./lib/app-consts.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +46,19 @@ const args = process.argv.slice(2);
 const val = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
 const CITY = val("--city");
 const WITH_BLOG = args.includes("--blog");
+
+// 🟡 **검색 엔진 고르기** (2026-08-17 신설. 사용자 결정: "카카오 병행 아주 좋은데").
+//   발굴의 병목이 네이버 한도(25,000/일)라, 격자 '검색'만 카카오 로컬(무료 10만/일)로
+//   옮길 수 있게 했다. **블로그 언급 수(등급 근거)는 엔진과 무관하게 계속 네이버다.**
+//   · --engine kakao  — 격자 검색을 카카오로 돈다 (KAKAO_REST_API_KEY 필요)
+//   · --engine naver  — 기본값. 지금까지와 같다
+//   ⚠️ 전면 전환 전에 표본 구 하나를 양쪽으로 돌려 커버리지를 비교할 것 —
+//     두 지도의 수록 가게가 100% 같지 않다.
+const ENGINE = val("--engine") || "naver";
+if (!["naver", "kakao"].includes(ENGINE)) {
+  console.error(`❌ --engine 은 naver 또는 kakao 입니다 (받은 값: ${ENGINE})`);
+  process.exit(1);
+}
 
 // 🌏 **어느 시·도의 그 구인가** (2026-08-10 신설. 서울을 끝내고 부산으로 넘어가며 필요해졌다).
 //
@@ -107,8 +121,14 @@ if (SIDO_KEY && !owners.includes(SIDO_KEY)) {
 }
 
 if (!naverConfigured()) {
+  // 카카오 엔진이어도 네이버 키는 필요하다 — 블로그 언급 수(--blog)는 항상 네이버다.
   console.error("❌ NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 이 없습니다.");
   console.error("   GitHub Actions에서는 Secrets에 들어 있습니다 — 'Discover local' 워크플로를 쓰세요.");
+  process.exit(1);
+}
+if (ENGINE === "kakao" && !kakaoConfigured()) {
+  console.error("❌ --engine kakao 인데 KAKAO_REST_API_KEY 가 없습니다.");
+  console.error("   저장소 Secrets에 KAKAO_REST_API_KEY 를 등록하세요 (developers.kakao.com 앱의 REST API 키).");
   process.exit(1);
 }
 
@@ -232,17 +252,35 @@ let queries = 0, errors = 0;
 //    정확도순(random)과 리뷰순(comment)이 서로 다른 5곳을 돌려주기 때문이다.
 //    큰 도시일수록 이 차이가 크다 — 한 낱말에 가게가 수백 곳이라 5곳은 표면일 뿐이다.
 const SORTS = ["random", "comment"];
+// 🟡 카카오는 정렬 대신 **페이지**로 넓힌다 — 15곳 × 3페이지 = 검색어당 최대 45곳.
+//    is_end면 다음 페이지를 부르지 않아, 시골 동은 검색어당 1회로 끝난다.
+const KAKAO_PAGES = 3;
 
-console.log(`\n🔎 ${SIDO ? SIDO.q + " " : ""}${CITY} 후보 발굴 — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 × 정렬 ${SORTS.length}가지 = ${dongs.length * MENUS.length * SORTS.length}번 검색\n`);
-
-let stoppedAt = null; // 예산을 넘겨 멈춘 동네 (요약에 적어 다음 회차가 이어받게 한다)
-for (const chip of dongs) {
-  if (overBudget()) { stoppedAt = chip; break; }
-  const dongName = searchDong(chip);
-  let newHere = 0;
-  for (const menu of MENUS) {
-    const q = `${SIDO ? SIDO.q + " " : ""}${CITY} ${dongName} ${menu}`;
-    const items = [];
+/** 한 검색어를 엔진에 맞게 훑어 items 배열로 돌려준다. 실패는 위 재시도 규칙과 같다. */
+async function runQuery(q) {
+  const items = [];
+  if (ENGINE === "kakao") {
+    for (let page = 1; page <= KAKAO_PAGES; page++) {
+      queries++;
+      let isEnd = true;
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const r = await searchLocalKakao(q, 15, page);
+          items.push(...r.items);
+          isEnd = r.isEnd;
+          break;
+        } catch (e) {
+          if (attempt === 2) {
+            errors++;
+            if (errors <= 5) console.error(`   ⚠️ 검색 실패: ${q} (p${page}) — ${e.message.slice(0, 80)}`);
+          } else {
+            await sleep(1500);
+          }
+        }
+      }
+      if (isEnd) break;
+    }
+  } else {
     for (const sort of SORTS) {
       queries++;
       // 🔁 429(속도 제한)처럼 '잠깐 뒤면 되는' 실패는 한 번 쉬었다 다시 부른다.
@@ -263,6 +301,21 @@ for (const chip of dongs) {
         }
       }
     }
+  }
+  return items;
+}
+
+const perQuery = ENGINE === "kakao" ? `페이지 ≤${KAKAO_PAGES}` : `정렬 ${SORTS.length}가지`;
+console.log(`\n🔎 ${SIDO ? SIDO.q + " " : ""}${CITY} 후보 발굴 [엔진: ${ENGINE}] — 법정동 ${dongs.length}개 × 메뉴 ${MENUS.length}개 × ${perQuery}\n`);
+
+let stoppedAt = null; // 예산을 넘겨 멈춘 동네 (요약에 적어 다음 회차가 이어받게 한다)
+for (const chip of dongs) {
+  if (overBudget()) { stoppedAt = chip; break; }
+  const dongName = searchDong(chip);
+  let newHere = 0;
+  for (const menu of MENUS) {
+    const q = `${SIDO ? SIDO.q + " " : ""}${CITY} ${dongName} ${menu}`;
+    const items = await runQuery(q);
     for (const it of items) {
       // 이 도시 밖의 결과는 버린다 (같은 상호가 다른 도시에 있는 경우를 막는다)
       if (!it.address.includes(CITY)) continue;
