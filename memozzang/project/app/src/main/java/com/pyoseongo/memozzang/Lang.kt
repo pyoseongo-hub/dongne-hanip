@@ -690,21 +690,27 @@ object Lang {
             HI to "सभी प्रीमियम सुविधाएँ %d दिन तक। कुछ भी लॉक नहीं।",
             AR to "كل مزايا بريميوم لمدة %d يومًا. لا شيء مقفل."
         ),
+        /*
+         * 📣 여기서도 **"광고 없이"를 뺐다** (2026-08-17 사용자: *"광고 언급을 빼."*).
+         *    'plus_f_noads' 와 같은 이유다 — 지금 빼면 값이 0, 나중에 빼면 약속을 깨는 일.
+         *    ⚠️ **"평생 무료"는 그대로 둔다.** 이건 바꿀 생각이 없는 약속이고,
+         *       광고를 넣더라도 기본 기능에 값을 받는다는 뜻이 아니라서 깨지지 않는다.
+         */
         "plus_forever" to mapOf(
-            KO to "기본 기능은 광고 없이 평생 무료입니다.",
-            EN to "The basic features stay free forever, with no ads.",
-            JA to "基本機能は広告なしでずっと無料です。",
-            ZH to "基础功能永久免费，且没有广告。",
-            ES to "Las funciones básicas son gratis para siempre, sin anuncios.",
-            FR to "Les fonctions de base restent gratuites à vie, sans publicité.",
-            DE to "Die Grundfunktionen bleiben für immer gratis — ohne Werbung.",
-            RU to "Базовые функции навсегда бесплатны и без рекламы.",
-            PT to "Os recursos básicos são grátis para sempre, sem anúncios.",
-            VI to "Tính năng cơ bản miễn phí trọn đời, không quảng cáo.",
-            TH to "ฟีเจอร์พื้นฐานฟรีตลอดชีพ ไม่มีโฆษณา",
-            ID to "Fitur dasar gratis selamanya, tanpa iklan.",
-            HI to "बुनियादी सुविधाएँ हमेशा मुफ़्त, बिना विज्ञापन।",
-            AR to "المزايا الأساسية مجانية للأبد وبلا إعلانات."
+            KO to "기본 기능은 평생 무료입니다.",
+            EN to "The basic features stay free forever.",
+            JA to "基本機能はずっと無料です。",
+            ZH to "基础功能永久免费。",
+            ES to "Las funciones básicas son gratis para siempre.",
+            FR to "Les fonctions de base restent gratuites à vie.",
+            DE to "Die Grundfunktionen bleiben für immer gratis.",
+            RU to "Базовые функции навсегда бесплатны.",
+            PT to "Os recursos básicos são grátis para sempre.",
+            VI to "Tính năng cơ bản miễn phí trọn đời.",
+            TH to "ฟีเจอร์พื้นฐานฟรีตลอดชีพ",
+            ID to "Fitur dasar gratis selamanya.",
+            HI to "बुनियादी सुविधाएँ हमेशा मुफ़्त।",
+            AR to "المزايا الأساسية مجانية للأبد."
         ),
         // 🔢 세는 숫자 + 무료/프리미엄 두 카드 (2026-08-15 사용자:
         //    "첫 사용 시 60일간 프리미엄 사용, 숫자 카운팅. 후 무료 버전 전환."
@@ -857,21 +863,34 @@ object Lang {
             HI to "आपातकालीन बंद — फँस जाने पर बाहर निकलने का रास्ता",
             AR to "إيقاف طارئ — مخرجك إن علقت"
         ),
+        /*
+         * 📣 **"광고 없음"을 뺐다** (2026-08-17 사용자: *"광고 언급을 빼. 그럼 문제없어."*).
+         *
+         * 전환이 안 되면 배너까지 갈 수도 있다고 보고 **미리 약속을 거둔 것**이다.
+         * 지금 빼면 값이 0이다 — 아직 쓰는 사람이 없다. 만 명이 *"광고 없음"* 을 보고
+         * 깐 뒤에 빼면 그건 **"원래 없던 걸 넣었다"** 가 되어 별점으로 돌아온다.
+         * 이 앱이 가장 무서워하는 그 실수(이 파일 맨 위 [Plus] 참고)와 같은 줄기다.
+         *
+         * ⚠️ 열쇠 이름(`plus_f_noads`)은 **그대로 둔다.** 이미 화면·검사가 쓰고 있고,
+         *    이름을 바꾸면 얻는 것 없이 고칠 자리만 늘어난다. 뜻은 아래 글이 정한다.
+         * ⚠️ 남은 둘(인터넷 권한·수집)도 **광고를 넣는 날 같이 깨진다.** 그때 함께 뺄 것 —
+         *    무엇을 어디서 고쳐야 하는지는 [Ads] 에 적어 뒀다.
+         */
         "plus_f_noads" to mapOf(
-            KO to "광고 없음 · 인터넷 권한 없음",
-            EN to "No ads, and no internet permission",
-            JA to "広告なし・インターネット権限なし",
-            ZH to "无广告，也没有联网权限",
-            ES to "Sin anuncios y sin permiso de internet",
-            FR to "Sans publicité et sans permission internet",
-            DE to "Keine Werbung, keine Internetberechtigung",
-            RU to "Без рекламы и без доступа в интернет",
-            PT to "Sem anúncios e sem permissão de internet",
-            VI to "Không quảng cáo, không quyền internet",
-            TH to "ไม่มีโฆษณา และไม่มีสิทธิ์อินเทอร์เน็ต",
-            ID to "Tanpa iklan dan tanpa izin internet",
-            HI to "कोई विज्ञापन नहीं, इंटरनेट अनुमति भी नहीं",
-            AR to "بلا إعلانات وبلا إذن إنترنت"
+            KO to "인터넷 권한 없음 · 수집하는 데이터 없음",
+            EN to "No internet permission, nothing collected",
+            JA to "インターネット権限なし・収集なし",
+            ZH to "没有联网权限，不收集数据",
+            ES to "Sin permiso de internet y sin recopilar datos",
+            FR to "Sans permission internet, aucune donnée collectée",
+            DE to "Keine Internet-Berechtigung, keine Datenerfassung",
+            RU to "Без доступа к интернету, ничего не собирается",
+            PT to "Sem permissão de internet e sem coleta de dados",
+            VI to "Không quyền internet, không thu thập dữ liệu",
+            TH to "ไม่ขอสิทธิ์อินเทอร์เน็ต ไม่เก็บข้อมูล",
+            ID to "Tanpa izin internet, tanpa pengumpulan data",
+            HI to "इंटरनेट अनुमति नहीं, कोई डेटा संग्रह नहीं",
+            AR to "بدون إذن إنترنت ولا جمع بيانات"
         ),
         "plus_f_lang" to mapOf(
             KO to "14개 언어", EN to "14 languages", JA to "14言語", ZH to "14 种语言",
