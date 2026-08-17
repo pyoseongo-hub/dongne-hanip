@@ -4536,24 +4536,36 @@ const FIRST_PAGE = 60;
 
 // 식당이 아닌 '가게' 카테고리 — 여기 있는 key는 등급 문구를 안 붙이고 아이콘도 따로 쓴다.
 const SHOP_ICONS = { oliveyoung: "💄", daiso: "🛍️" };
-// 등급 없는(리뷰 수집 중) 매장용 컴팩트 줄 카드 — 사진 없이 이름·종류만.
-// 동네에 매장이 1~2곳뿐이라 허술해 보이는 문제를 밀도로 해결한다 (시안 D).
+// 🧱 사진 없는 매장용 컴팩트 카드 — **반 칸짜리 세로형** (2026-08-18 사용자 지시:
+//   "사진 없는 매장은 카드를 조금 작게 사용해서 촘촘히 배치 — 가게명 기본정보만").
+//   전국 발굴이 카카오로 넓어지며 사진 없는 새 매장이 대량으로 들어왔는데, 이들을
+//   사진 카드로 그리면 시커먼 빈 사진 자리가 화면을 다 먹는다. 그래서:
+//   · 사진 자리 없음 — 이름 줄 + 종류·동네 줄, 두 줄이면 끝 (키가 사진 카드의 ¼)
+//   · 2열 격자의 **반 칸**에 들어간다 (예전에는 가로로 긴 한 줄이라 두 칸을 다 썼다)
+//   · 등급 색은 남긴다 — 테두리와 점. 언급 수도 한 줄에 얹는다(둘 다 사용자 유지 지시가
+//     있던 것들이고, 키를 키우지 않는다)
 function CompactCard({ r, onOpen, showRegion, lang }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
+  const gc = GRADE_COLORS[r.grade];
+  const mentions = r.blogOrganic != null ? r.blogOrganic : r.blogCount;
   return (
-    <button onClick={() => onOpen(r)} className="w-full text-left flex items-center" style={{ gap: 10, marginBottom: 8, borderRadius: 13, padding: "11px 13px", background: COLORS.paper, border: `1px solid ${COLORS.border}` }}>
-      {/* 식당이 아닌 가게(올리브영·다이소 등)는 접시 아이콘도 '리뷰 수집 중'도 맞지 않는다.
-          등급은 블로그·유튜브 언급으로 매기는 건데 프랜차이즈 매장엔 의미가 없기 때문 (2026-07-26). */}
-      <span className="flex items-center justify-center shrink-0" style={{ width: 36, height: 36, borderRadius: 10, background: COLORS.soft, fontSize: 17 }}>{SHOP_ICONS[r.category] || "🍽️"}</span>
-      <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontWeight: 800, fontSize: 13.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{displayName}</span>
-        <span style={{ display: "block", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {displayCuisine}{showRegion ? " · " + regionLabel(r.region, lang) : ""}
-          {!SHOP_ICONS[r.category] && " · " + gradeLabel(null, lang)}
-        </span>
+    <button onClick={() => onOpen(r)} className="w-full text-left" style={{ borderRadius: 13, padding: "9px 10px 10px", background: COLORS.paper, border: `1.5px solid ${gc || COLORS.border}`, minWidth: 0 }}>
+      <span className="flex items-center" style={{ gap: 5, minWidth: 0 }}>
+        {/* 등급 점 — 사진 카드의 등급 줄과 같은 문법. 식당이 아닌 가게(다이소 등)는 아이콘으로 대신한다 */}
+        {gc ? <span style={{ width: 6, height: 6, borderRadius: 999, background: gc === GRADE_COLORS.black ? "var(--ink)" : gc, display: "inline-block", flexShrink: 0 }} />
+            : SHOP_ICONS[r.category] ? <span style={{ fontSize: 11, flexShrink: 0 }}>{SHOP_ICONS[r.category]}</span> : null}
+        <span style={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 12.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{displayName}</span>
+        {mentions > 0 && (
+          <span className="shrink-0 flex items-center" style={{ gap: 2 }}>
+            <span style={{ fontSize: 9.5 }}>💬</span>
+            <span style={{ fontSize: 10, color: COLORS.gray, fontFamily: "'IBM Plex Mono', monospace" }}>{mentions >= 1000 ? (mentions / 1000).toFixed(mentions >= 10000 ? 0 : 1) + "k" : mentions}</span>
+          </span>
+        )}
       </span>
-      <span className="shrink-0" style={{ color: COLORS.gray, fontSize: 13 }}>›</span>
+      <span style={{ display: "block", marginTop: 3, fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        {displayCuisine}{showRegion && r.region ? " · " + regionLabel(r.region, lang) : ""}
+      </span>
     </button>
   );
 }
@@ -5997,13 +6009,16 @@ function App() {
                 {/* 🧱 **가게 카드 2열** (2026-08-01 사용자 결정 "2번적용". 배달앱 화면을 참고했지만
                     똑같이 베끼지는 않았다 — 별점·배달비·쿠폰·순위 배지는 안 가져왔다).
                     한 화면에 2곳 보이던 것이 4곳 보인다.
-                    · 등급 없는 곳(CompactCard)은 가로로 긴 줄이라 반 칸에 안 맞는다 → 두 칸을 다 쓴다.
+                    · 🧱 **사진이 있느냐로 가른다** (2026-08-18 사용자 지시. 전에는 등급으로 갈랐다):
+                      사진 있음 → 사진 카드(반 칸) · 사진 없음 → 컴팩트 카드(반 칸, 두 줄).
+                      사진 없는 새 매장이 카카오 발굴로 대량 유입되면서, 빈 사진 자리가
+                      화면을 차지하는 것보다 작게 촘촘히 놓는 쪽을 사용자가 골랐다.
                     · alignItems를 start로 둔다. stretch면 짧은 카드가 옆 카드 키에 맞춰 늘어나
                       아래가 텅 빈다. */}
                 <div className="card-grid" style={{ marginBottom: 12 }}>
-                  {list.map((r) => GRADE_COLORS[r.grade]
+                  {list.map((r) => r.image
                     ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} narrow />
-                    : <div key={r.id} style={{ gridColumn: "1 / -1" }}><CompactCard r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} /></div>)}
+                    : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)}
                 </div>
                 {/* 📖 다음 장은 스크롤이 바닥 근처에 오면 **자동으로** 받는다 (2026-08-03
                     사용자 지시 — "더 보기" 단추 없앰). 남은 게 있으면 받는 동안 작은 ⟳만.
