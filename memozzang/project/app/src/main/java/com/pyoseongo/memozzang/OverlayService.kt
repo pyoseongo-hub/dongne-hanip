@@ -1772,6 +1772,28 @@ class OverlayService : Service() {
         return y.coerceIn(top, (layerH - dp(56)).coerceAtLeast(top))
     }
 
+    /**
+     * 🧯 같은 조임이지만 **편집 레이어 안의 좌표**로 셈한다.
+     *
+     * 🚨 **상태바를 두 번 빼고 있었다** (2026-08-17 사용자가 화면에 화살표를 그려
+     *    *"이 끝선까지는 올릴 수 있으면 좋겠어"*, 이어서 *"위 시계 자리는 충돌이라
+     *    빼고 그 밑까지"*).
+     *
+     *    [clampMemoY] 는 **화면 좌표** 기준이라 최소값이 상태바 높이다.
+     *    그런데 편집 모드는 그 값을 **레이어 안 좌표**([m.y])에 그대로 썼다.
+     *    레이어 자체가 이미 상태바만큼 내려와 있으므로([layerOffsetY]),
+     *    화면에서는 **상태바 두 개만큼** 내려간 자리가 최소가 됐다 —
+     *    그래서 첫 아이콘 줄 아래까지밖에 못 올라갔다.
+     *
+     *    같은 값을 두 좌표계에서 쓴 것이 원인이라, **좌표계를 이름에 박아 둔다.**
+     *    ⚠️ 레이어 안 좌표를 조일 때는 반드시 이쪽을 쓸 것.
+     *
+     * (레이어가 아직 안 재어져 [layerOffsetY] 가 0이면 셈이 [clampMemoY] 와 같아진다 —
+     *  그때는 레이어가 화면 맨 위에서 시작한다는 뜻이라 그것도 맞는 답이다.)
+     */
+    private fun clampMemoYInLayer(y: Int, screenH: Int): Int =
+        clampMemoY(layerOffsetY + y, screenH) - layerOffsetY
+
     /** 통과 메모 한 장의 그리기 재료 (합칠 조각). */
     private class PassPiece(
         val m: Memo, val tv: TextView, val ex: Int, val yTop: Int, val h: Int
@@ -2047,7 +2069,8 @@ class OverlayService : Service() {
             FrameLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             leftMargin = clampMemoX(m.x, screenW, memoNeedPx(tv, m))
-            topMargin = clampMemoY(m.y, screenH)
+            // ⚠️ 레이어 안 좌표다 — 화면 좌표용 clampMemoY 를 쓰면 상태바가 두 번 빠진다
+            topMargin = clampMemoYInLayer(m.y, screenH)
         }
         memoLayer.addView(tv, lp)
 
@@ -2084,7 +2107,8 @@ class OverlayService : Service() {
                     m.x = clampMemoX(lp.leftMargin, memoLayer.width
                         .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels,
                         memoNeedPx(tv, m))
-                    m.y = clampMemoY(lp.topMargin, resources.displayMetrics.heightPixels)
+                    // topMargin 도 레이어 안 좌표다 (위 addView 와 같은 자리)
+                    m.y = clampMemoYInLayer(lp.topMargin, resources.displayMetrics.heightPixels)
                     lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     // 옮긴 위치는 바로 저장한다.
                     // v1 은 모드를 전환할 때만 저장해서, 옮기다 앱이 죽으면 위치가 되돌아갔다.
