@@ -237,6 +237,36 @@ object Lang {
          *    ⚠️ 되살리고 싶어지면: 겁주는 문구가 아니라 **무엇이 어디까지 막히는지**를
          *       적을 것. 지금 문구는 화면 전체가 막히는 것처럼 읽힌다.
          */
+        /*
+         * 🔒 **왜 더 올릴 수 없는지 한 줄로 알려 준다** (2026-08-17 사용자:
+         *    *"선명도는 더 이상 우리가 할 게 없네. 안내 문구 정도만,
+         *    선명도 아래 만들어 짧게, 안드로이드 규정상 안 된다 이런 식."*).
+         *
+         * ⚠️ **하루 전에 뺀 `pass_alpha_warn` 과 다른 것이다.** 헷갈리지 말 것 —
+         *    · 뺀 것: 80%를 **넘긴 뒤에** 뜨는 ⚠️ 경고. 화면 전체가 막히는 것처럼 읽혀
+         *      아무도 슬라이더를 못 올리게 만들었다.
+         *    · 이것: **늘 떠 있는 설명**. 겁주는 말이 아니라 **까닭**이다 —
+         *      "우리가 안 해 준 것"이 아니라 "안드로이드가 정한 것"임을 알려 준다.
+         *      그리고 막히는 자리가 **메모가 덮은 네모뿐**이라는 것도 함께 적는다.
+         *
+         * 📄 규정의 출처와 전말은 `docs-안드로이드12-터치통과.md` 에 있다.
+         */
+        "pass_alpha_note" to mapOf(
+            KO to "안드로이드 규정상 80%를 넘기면 메모가 덮은 자리만 터치가 막힙니다",
+            EN to "Android's rule: above 80%, only the area the memo covers stops taking taps",
+            JA to "Android の規定により 80% を超えるとメモが覆う部分だけタップが効きません",
+            ZH to "受 Android 规定限制，超过 80% 后仅便签覆盖处无法点击",
+            ES to "Regla de Android: por encima del 80%, solo el área de la nota deja de recibir toques",
+            FR to "Règle Android : au-delà de 80 %, seule la zone de la note ne reçoit plus les appuis",
+            DE to "Android-Regel: über 80% nimmt nur der Bereich der Notiz keine Tipps mehr an",
+            RU to "Правило Android: выше 80% нажатия не проходят только под самой заметкой",
+            PT to "Regra do Android: acima de 80%, só a área da nota deixa de receber toques",
+            VI to "Quy định của Android: trên 80%, chỉ vùng ghi chú che sẽ không nhận chạm",
+            TH to "ตามข้อกำหนดของ Android เกิน 80% เฉพาะบริเวณที่บันทึกทับจะกดไม่ได้",
+            ID to "Aturan Android: di atas 80%, hanya area yang ditutupi memo tidak menerima sentuhan",
+            HI to "Android नियम: 80% से ऊपर केवल मेमो से ढका हिस्सा टैप नहीं लेता",
+            AR to "قاعدة أندرويد: فوق 80% تتوقف منطقة الملاحظة وحدها عن استقبال اللمس"
+        ),
         "bg_alpha_line" to mapOf(
             KO to "테두리만", EN to "outline only", JA to "枠だけ", ZH to "仅边框",
             ES to "solo contorno", FR to "contour seul", DE to "nur Rahmen", RU to "только контур",

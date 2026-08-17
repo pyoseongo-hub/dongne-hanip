@@ -2953,6 +2953,22 @@ class OverlayService : Service() {
         card.addView(alphaLabel); card.addView(alphaBar, thickParams())
         card.addView(textAlphaLabel); card.addView(textAlphaBar, thickParams())
         card.addView(passLabel); card.addView(passBar, thickParams())
+        /*
+         * 🔒 선명도 슬라이더 **아래**에 까닭을 한 줄 (2026-08-17).
+         *
+         * 이 값은 더 손볼 것이 없다 — 0.8 은 안드로이드가 정한 선이고 우리가 못 넘는다.
+         * 그러면 남는 일은 **왜 그런지 알려 주는 것**뿐이다. 모르면 "왜 더 안 진해지지,
+         * 앱이 부실하네"가 된다. 알면 그냥 사실이 된다.
+         *
+         * ⚠️ 늘 떠 있게 둔다. 넘긴 뒤에 뜨면 그건 경고가 되고, 경고는 하루 전에 뺐다.
+         */
+        card.addView(TextView(this).apply {
+            text = Lang.s(this@OverlayService, "pass_alpha_note")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#7C8598"))
+            setPadding(0, dp(6), 0, 0)
+            setLineSpacing(dp(2).toFloat(), 1f)
+        })
 
         // 확인·알람 카드는 녹음 바로 위에 둔다 (2026-08-11 사용자: "알람 확인 위치를 녹음 위로")
         // ---- ✅ 확인 받기 (가스불·문단속) ----
