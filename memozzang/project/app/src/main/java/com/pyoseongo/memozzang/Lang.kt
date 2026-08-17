@@ -247,25 +247,34 @@ object Lang {
          *      아무도 슬라이더를 못 올리게 만들었다.
          *    · 이것: **늘 떠 있는 설명**. 겁주는 말이 아니라 **까닭**이다 —
          *      "우리가 안 해 준 것"이 아니라 "안드로이드가 정한 것"임을 알려 준다.
-         *      그리고 막히는 자리가 **메모가 덮은 네모뿐**이라는 것도 함께 적는다.
+         *
+         * 📏 **2026-08-17 실측으로 문장을 고쳤다.** 사용자 폰 화면 두 장을 픽셀로 쟀더니
+         *    편집 모드 글자는 255,235,60 (= 앱의 노랑 그대로, 즉 100%) 인데
+         *    통과 모드는 235,211,62 로 **실제로 걸린 값이 약 0.8** 이었다.
+         *    100% 를 달라고 했는데 **폰이 0.8 로 깎아서 그린 것**이다 —
+         *    그 0.8 은 터치 통과의 바로 그 0.8 이다.
+         *    같은 날 사용자가 *"눌리는 건 문제없어"* 라고 한 것이 증거를 하나 더 준다:
+         *    진짜 1.0 이었다면 그 자리는 안 눌렸어야 한다.
+         *    → 기기가 규정을 **터치를 막는 대신 창을 흐리게 만드는 방식**으로 지킨다.
+         *    ⚠️ 그래서 "80% 넘으면 터치가 막힌다"는 **기기에 따라 다르다.** 그렇게 적는다.
          *
          * 📄 규정의 출처와 전말은 `docs-안드로이드12-터치통과.md` 에 있다.
          */
         "pass_alpha_note" to mapOf(
-            KO to "안드로이드 규정상 80%를 넘기면 메모가 덮은 자리만 터치가 막힙니다",
-            EN to "Android's rule: above 80%, only the area the memo covers stops taking taps",
-            JA to "Android の規定により 80% を超えるとメモが覆う部分だけタップが効きません",
-            ZH to "受 Android 规定限制，超过 80% 后仅便签覆盖处无法点击",
-            ES to "Regla de Android: por encima del 80%, solo el área de la nota deja de recibir toques",
-            FR to "Règle Android : au-delà de 80 %, seule la zone de la note ne reçoit plus les appuis",
-            DE to "Android-Regel: über 80% nimmt nur der Bereich der Notiz keine Tipps mehr an",
-            RU to "Правило Android: выше 80% нажатия не проходят только под самой заметкой",
-            PT to "Regra do Android: acima de 80%, só a área da nota deixa de receber toques",
-            VI to "Quy định của Android: trên 80%, chỉ vùng ghi chú che sẽ không nhận chạm",
-            TH to "ตามข้อกำหนดของ Android เกิน 80% เฉพาะบริเวณที่บันทึกทับจะกดไม่ได้",
-            ID to "Aturan Android: di atas 80%, hanya area yang ditutupi memo tidak menerima sentuhan",
-            HI to "Android नियम: 80% से ऊपर केवल मेमो से ढका हिस्सा टैप नहीं लेता",
-            AR to "قاعدة أندرويد: فوق 80% تتوقف منطقة الملاحظة وحدها عن استقبال اللمس"
+            KO to "안드로이드가 통과 창을 80%로 묶습니다 — 그 위는 기기에 따라 더 안 진해지거나 메모 자리 터치가 막힙니다",
+            EN to "Android caps a pass-through overlay at 80%. Above that, some phones simply won't get darker; others stop taps on the memo",
+            JA to "Android は通過ウィンドウを 80% までに制限します。それ以上は端末により、濃くならないかメモ部分のタップが効きません",
+            ZH to "Android 将穿透窗口限制在 80%。超过后，有些手机不会更深，有些则便签处无法点击",
+            ES to "Android limita la superposición al 80%. Por encima, algunos móviles no se oscurecen y otros bloquean los toques en la nota",
+            FR to "Android limite la fenêtre traversante à 80 %. Au-delà, certains téléphones ne s'assombrissent pas, d'autres bloquent les appuis sur la note",
+            DE to "Android begrenzt das Durchlassfenster auf 80%. Darüber wird es je nach Gerät nicht dunkler oder Tipps auf der Notiz gehen verloren",
+            RU to "Android ограничивает сквозное окно 80%. Выше — на одних телефонах ярче не станет, на других не проходят нажатия по заметке",
+            PT to "O Android limita a janela de passagem a 80%. Acima disso, alguns aparelhos não escurecem e outros bloqueiam toques na nota",
+            VI to "Android giới hạn cửa sổ xuyên ở 80%. Trên mức đó, tùy máy sẽ không đậm hơn hoặc chặn chạm vùng ghi chú",
+            TH to "Android จำกัดหน้าต่างทะลุไว้ที่ 80% เกินกว่านั้นบางเครื่องจะไม่เข้มขึ้น บางเครื่องจะกดบริเวณบันทึกไม่ได้",
+            ID to "Android membatasi jendela tembus di 80%. Di atas itu, sebagian ponsel tidak makin pekat, sebagian memblokir sentuhan pada memo",
+            HI to "Android पास-थ्रू विंडो को 80% तक सीमित करता है। इससे ऊपर कुछ फ़ोन गहरे नहीं होते, कुछ में मेमो पर टैप रुक जाता है",
+            AR to "يحد أندرويد نافذة المرور عند 80%. فوق ذلك لا تزداد العتامة في بعض الأجهزة، وتتوقف اللمسات على الملاحظة في أخرى"
         ),
         "bg_alpha_line" to mapOf(
             KO to "테두리만", EN to "outline only", JA to "枠だけ", ZH to "仅边框",
