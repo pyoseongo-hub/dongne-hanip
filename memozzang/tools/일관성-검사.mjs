@@ -571,6 +571,40 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     }
 }
 
+/*
+ * ⏳ **체험 기간이 코드와 스토어에서 갈리지 않게** (2026-08-17).
+ *
+ * 그날 [Plus.TRIAL_DAYS] 를 60 → 30 으로 줄였다(값을 3,000 → 1,000원으로 내리면서).
+ * 앱 화면은 `%d` 라 저절로 따라오는데 **스토어 글은 사람이 손으로 적는다** —
+ * 네 자리에 "60일"이 박혀 있었다.
+ *
+ * 🚨 이게 갈리면 **스토어가 60일이라 해 놓고 앱이 30일에 잠근다.** 환불과 별점 1개다.
+ *    게다가 눈으로는 절대 안 잡힌다 — 코드를 고친 사람은 스토어 글을 안 열어 본다.
+ *
+ * ⚠️ 인용(`>` 로 시작하는 줄)은 뺀다. 2026-08-15 에 사용자가 한 말이 그대로 적혀
+ *    있는데, 그건 **그때의 기록**이라 고치면 기록이 거짓이 된다.
+ */
+{
+    const plusSrc = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/Plus.kt", import.meta.url), "utf8");
+    const store = readFileSync(new URL(
+        "../store_assets/스토어_등록정보.md", import.meta.url), "utf8");
+
+    const m = plusSrc.match(/const val TRIAL_DAYS\s*=\s*(\d+)/);
+    check("체험", m, "Plus.kt 에서 TRIAL_DAYS 를 못 찾았다 - 검사가 헛돌고 있다");
+    if (m) {
+        const days = m[1];
+        // 스토어 글에 적힌 "○○일" 가운데 체험을 말하는 것만 고른다.
+        const wrong = store.split("\n")
+            .filter((l) => !/^\s*>/.test(l))               // 인용(기록)은 뺀다
+            .filter((l) => /(\d+)일(간|\s*무료|\s*뒤부터)/.test(l))
+            .filter((l) => !new RegExp(`${days}일`).test(l));
+        check("체험", wrong.length === 0,
+            `스토어 설명의 체험 기간이 코드(TRIAL_DAYS=${days}일)와 다르다: ` +
+            wrong.map((l) => `"${l.trim().slice(0, 50)}"`).join(" / "));
+    }
+}
+
 // ── 결과 ──
 console.log(`\n일관성 검사(매니페스트·Lang키·중복·14개 언어·짝규칙·버전·그림자) — 검사 ${total}개`);
 if (failed === 0) {
