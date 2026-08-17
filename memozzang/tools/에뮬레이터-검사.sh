@@ -10,6 +10,16 @@
 # 한계(정직하게): 순정 안드로이드다. 삼성 특유의 동작(경고창 등)은 여전히 폰에서만 보인다.
 set -euo pipefail
 
+# ⏱️ **어느 단계가 시간을 먹는지 찍는다** (2026-08-17).
+#
+# 🚨 이 검사가 **네 번 내리 시간 초과로 잘렸다.** 한도를 35→55분으로 올렸는데
+#    그 55분짜리도 **51분을 돌다** 또 잘렸다. 즉 한도가 문제가 아니라
+#    **어딘가 훨씬 오래 걸리는 자리가 있다.**
+#    그런데 로그에는 시각이 없어서 **어디인지 알 수가 없었다** — 짐작으로 두 번 고쳤고
+#    두 번 다 틀렸다. 그래서 재게 만든다. 다음 실행 한 번이면 범인이 나온다.
+T0=$(date +%s)
+step() { echo "[$(( $(date +%s) - T0 ))초] $*"; }
+
 # 🔁 **주기 실행용 셈** (2026-08-15). 이 워크플로는 `memozzang/project/**` 와
 #    이 파일이 바뀔 때만 돈다. 코드가 안 바뀐 날에도 한 번 돌리고 싶으면
 #    이 숫자만 올려 커밋하면 된다 — 하는 일은 하나도 안 바뀌고 검사만 다시 돈다.
@@ -94,7 +104,7 @@ wait_yellow() {
     # 첫 장만 나온 시점에도 문턱을 넘는다. 그래서 두 조건을 다 본다:
     # ① 문턱 이상 ② 직전 캡처와 셈이 거의 같음(= 더 그릴 게 없음, 안정).
     N=0; PREV=-99999
-    for i in $(seq 1 20); do
+    for i in $(seq 1 12); do
         # 🩺 캡처가 잘리거나 비면 [capture] 가 **누가 죽었는지 적고** 실패를 준다.
         #    (예전에는 그 판단이 여기 있었는데, 화면 찍는 자리가 다섯 군데라
         #     한 곳만 고치면 나머지는 그대로 뚫려 있었다 — 그래서 찍는 쪽으로 옮겼다.)
@@ -109,11 +119,13 @@ wait_yellow() {
         PREV=$N
         sleep 2
     done
+    # ⚠️ 12번(약 40초)이면 못 그리는 것이다. 예전 20번은 **못 그리는 화면을 붙들고
+    #    80초씩** 버렸다 — 그런 자리가 셋이라 그것만 4분이다.
     echo "   ⚠️ 안정 못 함(마지막 $N · 필요 $NEED) — 마지막 캡처로 진행 (판정은 픽셀 검사가 한다)"
     return 0
 }
 
-echo "⓪ 준비 — adb 루트·화면 깨우기"
+step "⓪ 준비 — adb 루트·화면 깨우기"
 # OverlayService 는 exported=false 다 (다른 앱이 못 부르게 일부러 잠갔다).
 # adb 가 대신 부르려면 루트가 필요하다 — 에뮬레이터(userdebug)라서 가능하다.
 adb root >/dev/null 2>&1 || true
@@ -128,7 +140,7 @@ adb shell wm dismiss-keyguard || true
 adb shell settings put global hide_error_dialogs 1 || true
 adb shell input keyevent KEYCODE_BACK || true
 
-echo "⓪-2 기준선 캡처 — 앱을 켜기 전의 화면"
+step "⓪-2 기준선 캡처 — 앱을 켜기 전의 화면"
 # 3차 실행(2026-08-12)에서 배운 것: 바탕화면(런처)에도 노란 픽셀이 있다.
 # 그걸 메모로 잘못 세면 검사가 헛돈다. 켜기 전을 찍어 두고 **늘어난 만큼만** 앱 것으로 센다.
 # ⚠️ 5차 실행의 교훈: 막 깨어난 화면은 벽지·아이콘이 아직 안 그려져 새까맣다.
@@ -140,7 +152,7 @@ capture "$OUT/0-baseline.png" || true
 adb shell wm size || true
 adb shell wm density || true
 
-echo "① 설치"
+step "① 설치"
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 # 🐌 7차 실행의 원인: 에뮬레이터가 앱 클래스를 초당 수백 바이트코드로 검증하느라
 #    (Memo.equals 하나에 257ms) 시작이 수십 초 걸렸고, 검사는 그리기 전만 찍었다.
@@ -149,11 +161,11 @@ adb shell cmd package compile -m speed -f $PKG || true
 # 이 검사 이전의 크래시 기록이 섞이지 않게 비운다
 adb logcat -c || true
 
-echo "② 오버레이 권한 허용 (사람이 설정에서 켜는 것을 adb 로 대신한다)"
+step "② 오버레이 권한 허용 (사람이 설정에서 켜는 것을 adb 로 대신한다)"
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || true
 
-echo "②-2 노랑 바닥 재기 — 앱을 깐 뒤·켜기 전. 이 위로 늘어난 것만 메모다"
+step "②-2 노랑 바닥 재기 — 앱을 깐 뒤·켜기 전. 이 위로 늘어난 것만 메모다"
 # 23차의 범인이 여기 있었다: 런처에 뜬 **노란 앱 아이콘**만으로 1,752 가 나와
 # 못 박아 둔 문턱 1,500 을 넘었다 (메모는 한 장도 없었다).
 # 🚨 **24차의 고침이 25차에서 헛돌았다** (2026-08-15). 바닥이 **0** 으로 나왔다 —
@@ -176,7 +188,7 @@ if [ "${YFLOOR:-0}" -lt "${YBASE:-0}" ]; then
 fi
 echo "   노랑 바닥 $YFLOOR (런처 + 노란 앱 아이콘 · 앱 깔기 전 $YBASE)"
 
-echo "③ 서비스 시작 (편집 모드로 뜬다)"
+step "③ 서비스 시작 (편집 모드로 뜬다)"
 adb shell am start-foreground-service -n $PKG/.OverlayService
 # ⏳ 시간을 추측하지 않는다 — **창이 실제로 그려질 때까지**(mHasSurface=true) 기다린다.
 #    7차까지는 6초 뒤에 무조건 찍었는데, 에뮬레이터에서는 그때까지 첫 프레임이
@@ -190,7 +202,7 @@ for i in $(seq 1 30); do
 done
 sleep 3   # 표면이 생긴 뒤 한 박자 — 글자까지 그려질 시간
 
-echo "③-2 표본 메모 심기 — 사용자 폰의 '통과에서만 줄바뀜' 그림(2026-08-12 밤) 재현"
+step "③-2 표본 메모 심기 — 사용자 폰의 '통과에서만 줄바뀜' 그림(2026-08-12 밤) 재현"
 # 오른쪽 끝에 붙는 "새 메모" + 이모지 메모. 편집·통과에서 자리가 같아야 정상이다.
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_SEED
 # 표본(노랑 대량)이 실제로 그려질 때까지. 숫자는 **바닥 위로 얼마나** 늘었는지다 —
@@ -212,7 +224,7 @@ wait_yellow "$OUT/1-edit.png" 1500
 adb shell dumpsys window windows > "$OUT/창덤프-편집.txt" 2>&1 || true
 adb shell dumpsys SurfaceFlinger > "$OUT/표면-편집.txt" 2>&1 || true
 
-echo "③-3 글꼴이 진짜로 오는가 (보고만 한다 — 빨간불은 안 낸다)"
+step "③-3 글꼴이 진짜로 오는가 (보고만 한다 — 빨간불은 안 낸다)"
 # 🔤 구글 폰트 이름을 한 글자라도 틀리면 그 글꼴은 **영영 안 온다.** 그런데 화면은
 #    조용히 시스템 글꼴로 대체돼서 **틀린 줄도 모른다** (2026-08-10 "글꼴도 안 보이는데").
 #    가상 폰에는 플레이 서비스가 있으니 여기서 전부 받아 보고 결과를 적어 둔다.
@@ -233,13 +245,13 @@ FAILED=$(grep -c "FONTCHECK FAIL" "$OUT/글꼴-확인.txt" 2>/dev/null || echo 0
 GOT=$(grep -c "FONTCHECK ok" "$OUT/글꼴-확인.txt" 2>/dev/null || echo 0)
 echo "   받은 글꼴: $GOT 개 · 못 받은 글꼴: $FAILED 개 (자세한 것은 글꼴-확인.txt)"
 
-echo "④ 통과(초록) 모드로 전환"
+step "④ 통과(초록) 모드로 전환"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
 sleep 2
 wait_yellow "$OUT/2-pass.png" 1500
 adb shell dumpsys window windows > "$OUT/창덤프-통과.txt" 2>&1 || true
 
-echo "④-2 🎚️ 통과 선명도가 **정말** 화면을 바꾸는가 (30% vs 100%)"
+step "④-2 🎚️ 통과 선명도가 **정말** 화면을 바꾸는가 (30% vs 100%)"
 # 🚨 2026-08-16 사용자: *"선명도 다시 확인. 100에서 눌리고, 진해진 차이가 안 나."*
 #    사람 눈으로는 "덜 진한 것 같기도 하고"가 되어 판정이 안 된다. 그래서 **센다.**
 #    창 알파가 먹으면 30% 에서 노란 점이 뚜렷하게 줄어야 한다 —
@@ -269,27 +281,27 @@ adb shell am start-foreground-service -n $PKG/.OverlayService \
     -a com.pyoseongo.memozzang.TEST_PASS_ALPHA --ei pct 78
 sleep 2
 
-echo "⑤ 다시 편집으로 (왕복해도 사는지)"
+step "⑤ 다시 편집으로 (왕복해도 사는지)"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
 sleep 2
 wait_yellow "$OUT/3-edit-again.png" 1500
 
-echo "⑤-2 외국어 표본 — 오른쪽 끝 메모의 줄바뀜이 언어마다 두 모드에서 같은가"
+step "⑤-2 외국어 표본 — 오른쪽 끝 메모의 줄바뀜이 언어마다 두 모드에서 같은가"
 # 아랍어(오른쪽→왼쪽)·태국어(조합 문자)·러시아어·독일어·일본어. 문장은 앱 안에 있다.
 for L in ar th ru de ja; do
     adb shell am start-foreground-service -n $PKG/.OverlayService \
         -a com.pyoseongo.memozzang.TEST_LANG --es lang $L
-    # ⏳ 2초로는 이전 언어가 화면에 남은 채 찍혔다 (15차 태국어 오탐)
-    sleep 5
+    # ⏳ 2초로는 이전 언어가 화면에 남은 채 찍혔다 (15차 태국어 오탐). 3초면 된다.
+    sleep 3
     capture "$OUT/lang-$L-edit.png" || true
     adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
-    sleep 4
+    sleep 3
     capture "$OUT/lang-$L-pass.png" || true
     adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
-    sleep 4
+    sleep 3
 done
 
-echo "⑥ 크래시 검사"
+step "⑥ 크래시 검사"
 # FATAL EXCEPTION 줄에는 패키지 이름이 없다 — 바로 다음 "Process: ..." 줄에 있다.
 # 그래서 -A 3 으로 묶어서 본다.
 if adb logcat -d | grep -A 3 "FATAL EXCEPTION" | grep -q "$PKG"; then
@@ -298,13 +310,13 @@ if adb logcat -d | grep -A 3 "FATAL EXCEPTION" | grep -q "$PKG"; then
     exit 1
 fi
 
-echo "⑦ 서비스 생존 검사"
+step "⑦ 서비스 생존 검사"
 if ! adb shell dumpsys activity services $PKG | grep -q "OverlayService"; then
     echo "❌ 서비스가 내려가 있다"
     exit 1
 fi
 
-echo "⑧ 화면 픽셀 검사 — 노란 메모가 세 화면 모두에 보여야 한다"
+step "⑧ 화면 픽셀 검사 — 노란 메모가 세 화면 모두에 보여야 한다"
 python3 - "$OUT" "$PKG" <<'EOF'
 import sys, os, re
 from PIL import Image
