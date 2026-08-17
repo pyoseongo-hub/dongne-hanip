@@ -222,10 +222,13 @@ class PlusActivity : AppCompatActivity() {
          * 플레이가 값을 못 줄 때만(옆으로 설치한 시험판 등) 원화로 물러난다.
          */
         val priceView = text("", 30f, "#FFD54F", bold = true)
+        // 단추와 그 아래 안내는 아래에서 만들어진다 — 값이 정해지면 함께 다시 칠한다.
+        var paintBuy: (() -> Unit)? = null
         fun paintPrice() {
             // 플레이가 준 문구는 이미 통화 기호까지 붙어 있다("₩3,000"·"¥300") — 그대로 쓴다.
             priceView.text = Billing.priceText()
                 ?: Lang.s(this, "plus_price").replace("%d", "%,d".format(Plus.PRICE_KRW))
+            paintBuy?.invoke()
         }
         paintPrice()
         priceCard.addView(priceView)
@@ -246,7 +249,7 @@ class PlusActivity : AppCompatActivity() {
          *    옆으로 설치한 시험판, 상품 등록 전, 플레이가 없는 폰.
          *    그때는 창을 띄우는 척하지 않고 **사실대로 말한다**([Billing.State] 참고).
          */
-        val buyView = text(Lang.s(this, "plus_buy"), 18f, "#141414", bold = true).apply {
+        val buyView = text("", 18f, "#141414", bold = true).apply {
             gravity = android.view.Gravity.CENTER
             background = roundBg(Color.parseColor("#FFD54F"), 26)
             setPadding(dp(20), dp(16), dp(20), dp(16))
@@ -263,6 +266,36 @@ class PlusActivity : AppCompatActivity() {
         root.addView(buyView, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ))
+
+        /*
+         * 🖱️ **누르면 어디로 가는지 단추 바로 아래에 적는다** (2026-08-17 사용자:
+         *    *"결제도 정확히 어디인지 써서 어디를 터치하는지 알려줄 수 있게"*).
+         *
+         * 단추 이름만으로는 **누르면 무슨 일이 나는지** 알 수 없다. 값을 내는 자리라
+         * 더 그렇다 — 모르면 안 누른다.
+         *
+         * ⚠️ **상태에 따라 말이 달라진다.** 못 사는 자리에 "결제창이 열립니다"라고
+         *    적으면 거짓말이 된다. 살 수 있을 때만 그렇게 적고, 아직이면 왜인지 적는다.
+         */
+        val whereView = text("", 13f, "#9AA3B5").apply {
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, dp(10), 0, 0)
+            setLineSpacing(dp(2).toFloat(), 1f)
+        }
+        root.addView(whereView, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        paintBuy = {
+            val price = priceView.text.toString()
+            // 값을 **단추 위에** 얹는다 — 값이 위 카드에만 있으면 "이걸 누르면 얼마가
+            // 빠지지?"를 다시 확인하러 올라가야 한다. 그 한 번이 안 사는 이유가 된다.
+            buyView.text = Lang.s(this, "plus_buy") + if (price.isNotBlank()) "  ·  $price" else ""
+            whereView.text = Lang.s(
+                this,
+                if (Billing.state == Billing.State.READY) "plus_buy_where" else "plus_buy_soon"
+            )
+        }
+        paintBuy?.invoke()
 
         /*
          * 🔁 **이미 산 것 되살리기.** 기기를 바꾸거나 지웠다 다시 깐 사람의 길이다.

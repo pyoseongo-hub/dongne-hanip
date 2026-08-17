@@ -910,11 +910,15 @@ object Lang {
             HI to "ट्रायल अवधि समाप्त हो गई",
             AR to "انتهت الفترة التجريبية"
         ),
+        // 🖱️ 2026-08-17 에 **'값·결제'를 이름에 넣었다** (사용자: *"결제도 정확히
+        //    어디인지 써서 어디를 터치하는지 알려줄 수 있게"*).
+        //    예전 말("무엇이 들어 있는지 보기")로는 **여기가 사는 자리인 줄 모른다** —
+        //    사고 싶어진 사람이 어디를 눌러야 할지 앱 안을 헤매게 된다.
         "plus_see" to mapOf(
-            KO to "무엇이 들어 있는지 보기 →",
-            EN to "See what's inside →",
-            JA to "中身を見る →",
-            ZH to "看看里面有什么 →",
+            KO to "무엇이 들어 있는지 · 값 보기 →",
+            EN to "See what's inside and the price →",
+            JA to "中身と価格を見る →",
+            ZH to "查看内容和价格 →",
             ES to "Ver qué incluye →",
             FR to "Voir ce qu'il contient →",
             DE to "Inhalt ansehen →",
@@ -982,11 +986,16 @@ object Lang {
         // 🚫 "한 묶음 사기" 는 안 쓴다 (2026-08-15 사용자: "이런 표현은 안 써").
         //    '묶음'은 파는 사람의 말이지 쓰는 사람의 말이 아니다.
         //    손님이 얻는 것을 적는다 — **평생 쓴다**는 것.
+        // 🖱️ **'무엇인가'가 아니라 '무엇을 하는가'로 적는다** (2026-08-17 사용자:
+        //    *"결제도 정확히 어디인지 써서 어디를 터치하는지 알려줄 수 있게"*).
+        //    "평생 프리미엄"은 **이름**이라 단추로 안 읽힌다 — 누르면 무슨 일이
+        //    일어나는지 알 수 없다. 값까지 단추에 얹는 것은 PlusActivity 가 한다.
         "plus_buy" to mapOf(
-            KO to "평생 프리미엄", EN to "Premium for life", JA to "ずっとプレミアム",
-            ZH to "终身高级版", ES to "Premium de por vida", FR to "Premium à vie",
-            DE to "Premium für immer", RU to "Премиум навсегда", PT to "Premium para sempre",
-            VI to "Premium trọn đời", TH to "พรีเมียมตลอดชีพ", ID to "Premium selamanya",
+            KO to "평생 프리미엄 구매", EN to "Buy premium for life", JA to "ずっとプレミアムを購入",
+            ZH to "购买终身高级版", ES to "Comprar premium de por vida", FR to "Acheter Premium à vie",
+            DE to "Premium für immer kaufen", RU to "Купить премиум навсегда",
+            PT to "Comprar premium para sempre",
+            VI to "Mua Premium trọn đời", TH to "ซื้อพรีเมียมตลอดชีพ", ID to "Beli premium selamanya",
             HI to "आजीवन प्रीमियम", AR to "بريميوم مدى الحياة"
         ),
         /*
@@ -1177,6 +1186,49 @@ object Lang {
             ID to "Catatan penuh sayang — tambah hati kecil di sudut?",
             HI to "दिल की बात — कोनों में छोटे दिल जोड़ें?",
             AR to "ملاحظة من القلب — نضيف قلوبًا صغيرة في الزوايا؟"
+        ),
+        /*
+         * 💳 **결제가 어디인지 말해 주는 두 줄** (2026-08-17).
+         *
+         * 사용자: *"결제도 정확히 어디인지 써서 어디를 터치하는지 알려줄 수 있게."*
+         * 단추 아래에 **상태에 따라 하나만** 뜬다 —
+         * · 살 수 있으면 [plus_buy_where] : 누르면 어디로 가는지
+         * · 아직이면 [plus_buy_soon] : 왜 안 되는지
+         *
+         * ⚠️ 둘을 한꺼번에 띄우지 않는다. 못 사는 자리에 "결제창이 열립니다"라고
+         *    적으면 그건 거짓말이 된다 — 눌렀는데 안 열리는 것이 가장 나쁘다.
+         */
+        "plus_buy_where" to mapOf(
+            KO to "↑ 누르면 구글 플레이 결제창이 열립니다",
+            EN to "↑ Tap to open the Google Play payment sheet",
+            JA to "↑ 押すと Google Play の購入画面が開きます",
+            ZH to "↑ 点击后打开 Google Play 付款页面",
+            ES to "↑ Ábrelo para pagar en Google Play",
+            FR to "↑ Ouvre le paiement Google Play",
+            DE to "↑ Öffnet die Google-Play-Bezahlung",
+            RU to "↑ Откроется оплата в Google Play",
+            PT to "↑ Abre o pagamento no Google Play",
+            VI to "↑ Mở màn hình thanh toán Google Play",
+            TH to "↑ กดเพื่อเปิดหน้าชำระเงิน Google Play",
+            ID to "↑ Membuka pembayaran Google Play",
+            HI to "↑ दबाने पर Google Play भुगतान खुलेगा",
+            AR to "↑ يفتح صفحة الدفع في Google Play"
+        ),
+        "plus_buy_soon" to mapOf(
+            KO to "지금은 결제를 준비 중입니다 — 스토어에 상품이 올라가면 여기서 살 수 있습니다",
+            EN to "Payment is being set up — you'll be able to buy here once the store listing is live",
+            JA to "現在、決済を準備中です — ストアに商品が並べばここで購入できます",
+            ZH to "支付正在准备中 — 商品上架后即可在此购买",
+            ES to "Estamos preparando el pago: podrás comprar aquí cuando esté publicado",
+            FR to "Le paiement est en préparation : l'achat sera possible ici",
+            DE to "Die Bezahlung wird eingerichtet – dann kaufen Sie hier",
+            RU to "Оплата настраивается — купить можно будет здесь",
+            PT to "O pagamento está sendo preparado — a compra será aqui",
+            VI to "Đang thiết lập thanh toán — bạn sẽ mua được ở đây",
+            TH to "กำลังเตรียมระบบชำระเงิน — จะซื้อได้ที่นี่",
+            ID to "Pembayaran sedang disiapkan — nanti bisa beli di sini",
+            HI to "भुगतान तैयार हो रहा है — खरीद यहीं होगी",
+            AR to "يجري تجهيز الدفع — سيكون الشراء من هنا"
         ),
         "plus_thanks" to mapOf(
             KO to "고맙습니다. 프리미엄이 켜졌습니다.",
