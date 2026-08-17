@@ -1795,9 +1795,48 @@ class OverlayService : Service() {
         clampMemoY(layerOffsetY + y, screenH) - layerOffsetY
 
     /** 통과 메모 한 장의 그리기 재료 (합칠 조각). */
+    /**
+     * @param h 미리 잰 높이. @param w 미리 잰 **폭** — 창 크기를 숫자로 박는 데 쓴다.
+     *          왜 폭까지 들고 다니는지는 [WRAP_CONTENT_창_함정] 참고.
+     */
     private class PassPiece(
-        val m: Memo, val tv: TextView, val ex: Int, val yTop: Int, val h: Int
+        val m: Memo, val tv: TextView, val ex: Int, val yTop: Int, val h: Int, val w: Int
     )
+
+    /**
+     * 🚨 **창 폭을 `WRAP_CONTENT` 로 두면 320dp 에서 줄이 갈린다** (2026-08-17).
+     *
+     * 사용자 폰: 편집 모드는 *"고양이 간식사기 퇴근중"* 이 한 줄인데,
+     * 통과 모드에서만 *"고양이 간식사기 / 퇴근중"* 두 줄로 갈렸다. **선명도 82%.**
+     *
+     * ## 원인은 우리 셈이 아니라 안드로이드의 창 측정 규칙이다
+     *
+     * `ViewRootImpl.measureHierarchy()` 는 **폭이 `WRAP_CONTENT` 인 창**을 만나면
+     * 화면 폭으로 재지 않는다. 먼저 **`config_prefDialogWidth`(폰에서 보통 320dp)**
+     * 로 재 본다 — *"큰 화면에서 대화상자가 한 줄 글씨 때문에 화면 전체로 늘어나는
+     * 것을 막으려고"* 안드로이드가 일부러 넣어 둔 규칙이다.
+     *
+     * 그 좁은 폭에서 아이가 **`MEASURED_STATE_TOO_SMALL` 을 신고하면** 다시 넓게 재는데,
+     * **TextView 는 그 신고를 하지 않는다.** 좁으면 그냥 **줄을 바꿔 버린다.**
+     * → 측정이 320dp 에서 끝나고, 창도 글자도 거기 맞춰 굳는다.
+     *
+     * ## 그래서 [android.widget.TextView.setMaxWidth] 로는 절대 안 고쳐진다
+     *
+     * `maxWidth` 는 **위 한도**일 뿐이다. 창이 이미 320dp 로 잡힌 뒤라 아무 힘이 없다.
+     * (2026-08-10·08-12 에 줄바뀜을 두 번 잡았는데 그때는 둘 다 **묶음 창**(폭을 숫자로
+     *  지정)이라 이 함정에 안 걸렸다. 선명도 80 초과에서 창을 하나씩 띄우기 시작하면서
+     *  비로소 드러났다 — 그래서 "고쳤는데 또 났다"로 보인 것이다.)
+     *
+     * ## 고치는 법은 하나뿐 — **폭을 숫자로 박는다**
+     *
+     * 미리 [android.view.View.measure] 로 재 둔 `measuredWidth` 를 창 폭으로 넘긴다.
+     * `WRAP_CONTENT` 를 안 쓰면 위 규칙 자체가 안 돈다.
+     *
+     * ⚠️ **이 파일에서 메모를 담는 창은 폭에 `WRAP_CONTENT` 를 쓰지 않는다.**
+     *    통과 창·확인 창 둘 다다. `tools/상황-검사.mjs` 가 이 규칙을 지킨다.
+     *    (높이는 `WRAP_CONTENT` 여도 된다 — 위 규칙은 **폭에만** 걸린다)
+     */
+    private object WRAP_CONTENT_창_함정
 
     /*
      * 🚨 **"특정 앱에서 안 눌림"의 정체** (2026-08-12 사용자, 갤러리에서 재현).
@@ -1857,8 +1896,18 @@ class OverlayService : Service() {
                     setPadding(pad, pad, pad, pad)
                     addView(tv)
                 }
+                /*
+                 * 📏 폭을 **숫자로 박는다.** `WRAP_CONTENT` 를 쓰면 320dp 에서 줄이 갈린다
+                 *    ([WRAP_CONTENT_창_함정]). 편집 레이어와 **같은 한도**로 재서 그 값을 쓴다.
+                 */
+                tv.measure(
+                    View.MeasureSpec.makeMeasureSpec(
+                        (layerW - ex).coerceAtLeast(dp(48)), View.MeasureSpec.AT_MOST
+                    ),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                )
                 val p = WindowManager.LayoutParams(
-                    WindowManager.LayoutParams.WRAP_CONTENT,
+                    tv.measuredWidth + pad * 2,
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     overlayType(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -1886,7 +1935,7 @@ class OverlayService : Service() {
                     ),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
                 )
-                pieces.add(PassPiece(m, tv, ex, yTop, tv.measuredHeight))
+                pieces.add(PassPiece(m, tv, ex, yTop, tv.measuredHeight, tv.measuredWidth))
             }
         }
 
@@ -1940,8 +1989,13 @@ class OverlayService : Service() {
                     FrameLayout.LayoutParams.WRAP_CONTENT
                 ).apply { leftMargin = ex; topMargin = piece.yTop - top })
             }
+            /*
+             * 📏 딱 맞는 창일 때도 폭을 **숫자로 박는다** — `WRAP_CONTENT` 를 쓰면
+             *    안드로이드가 320dp 로 재서 줄이 갈린다 ([WRAP_CONTENT_창_함정]).
+             *    `tight` 면 묶지 않으므로 group 은 늘 한 장이고, 그 장의 잰 폭을 쓴다.
+             */
             val p = WindowManager.LayoutParams(
-                if (tight) WindowManager.LayoutParams.WRAP_CONTENT else layerW + pad * 2,
+                if (tight) group.first().w + pad * 2 else layerW + pad * 2,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 overlayType(),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or

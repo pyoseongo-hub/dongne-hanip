@@ -370,6 +370,51 @@ check("줄바뀜", 0,
     (SRC.match(/MemoTextView\(this\)[\s\S]{0,200}?setPadding/g) || []).length === 0,
     "메모 창을 만드는 자리가 여백을 직접 정한다 - 여백은 applyPaper 한 곳에서만");
 
+/*
+ * 🚨 **창 폭에 WRAP_CONTENT 를 쓰면 320dp 에서 줄이 갈린다** (2026-08-17 사용자 폰).
+ *
+ * 편집은 "고양이 간식사기 퇴근중"이 한 줄인데 통과에서만 두 줄로 갈렸다. 선명도 82%.
+ *
+ * 원인은 우리 셈이 아니라 **안드로이드의 창 측정 규칙**이었다 —
+ * `ViewRootImpl.measureHierarchy()` 는 폭이 `WRAP_CONTENT` 인 창을 화면 폭이 아니라
+ * **`config_prefDialogWidth`(폰에서 보통 320dp)** 로 먼저 잰다. 좁으면 아이가
+ * `MEASURED_STATE_TOO_SMALL` 을 신고해야 다시 넓게 재는데, **TextView 는 그 신고를
+ * 안 하고 그냥 줄을 바꾼다.** 그래서 320dp 에서 측정이 끝나 버린다.
+ *
+ * ⚠️ **위 '두 모드가 같은 폭을 쓰는가' 검사들로는 절대 안 잡힌다.** 우리 계산식은
+ *    양쪽이 똑같았다. 틀어진 곳은 계산식이 아니라 **창을 만드는 방식**이었다.
+ *    `tv.maxWidth` 를 아무리 맞춰도 소용없다 — 창이 이미 좁게 잡힌 뒤라서다.
+ *
+ * → 그래서 **계산식이 아니라 '창을 만드는 문장'을 본다.** 통과 창을 만드는 함수
+ *   (rebuildPassViews) 안에서는 폭 자리에 WRAP_CONTENT 가 있으면 안 된다.
+ *   (높이는 WRAP_CONTENT 여도 된다 — 저 규칙은 **폭에만** 걸린다)
+ */
+{
+    // rebuildPassViews 본문만 떼어 낸다 (다음 `private fun` 앞까지)
+    const body = SRC.split(/private fun rebuildPassViews\(\)/)[1]
+        ?.split(/\n    private fun /)[0] ?? "";
+    check("줄바뀜", 0, body.length > 0,
+        "rebuildPassViews 를 못 찾았다 - 검사가 헛돌고 있다");
+    /*
+     * 첫 번째 인자(= 폭)만 떼어 본다. 줄을 바꿔 적든 한 줄로 적든 걸리게
+     * **첫 쉼표까지**를 잘라서 본다 — 처음엔 "다음 줄"만 봤는데, 한 줄로 적으면
+     * 빠져나가는 것을 되돌리기 시험에서 확인하고 고쳤다.
+     */
+    const 폭들 = [...body.matchAll(/WindowManager\.LayoutParams\(([^,]*),/g)]
+        .map((m) => m[1]);
+    const 폭이랩 = 폭들.some((w) => /WRAP_CONTENT/.test(w));
+    check("줄바뀜", 0, !폭이랩,
+        "통과/확인 창의 **폭**이 WRAP_CONTENT 다 - 안드로이드가 320dp 로 재서 줄이 갈린다. " +
+        "미리 잰 measuredWidth 를 숫자로 넘길 것");
+    // 고친 방식 자체가 사라지지 않게 — 잰 폭을 실제로 쓰는지 본다
+    check("줄바뀜", 0, /group\.first\(\)\.w \+ pad \* 2/.test(body),
+        "딱 맞는 통과 창이 미리 잰 폭(w)을 안 쓴다");
+    check("줄바뀜", 0, /tv\.measuredWidth \+ pad \* 2/.test(body),
+        "확인 메모 창이 미리 잰 폭(measuredWidth)을 안 쓴다");
+    check("줄바뀜", 0, /val w: Int/.test(SRC),
+        "PassPiece 에 잰 폭(w) 칸이 없다 - 창 폭을 숫자로 못 박는다");
+}
+
 // ═══ 상황 6 — 예정 알람에서 색·모양 유지 (사용자: "예정 알람시 색설정 변화없는지") ═══
 // 알람이 울리고, 확인을 누르고, 재시작을 해도 — 모양(색·크기·글꼴·테두리·자리)은
 // 단 한 칸도 변하면 안 된다. 상태 전이 함수들이 모양 칸을 만지는지 본다.
