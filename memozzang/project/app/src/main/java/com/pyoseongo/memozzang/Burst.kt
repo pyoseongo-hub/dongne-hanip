@@ -37,6 +37,8 @@ import kotlin.math.sin
  * · 알람이 울리는 순간은 어차피 사람을 멈춰 세우는 순간이다
  *
  * ⚠️ **상시로 바꾸지 말 것.** 늘 떠 있는 이펙트 창은 이 앱의 통과를 통째로 죽인다.
+ *    알람이 울릴 때 [MS] 동안만이다. 그 사이에도 창은 [WINDOW_ALPHA] 라 넓은 자리는
+ *    그대로 눌린다 — 그 숫자를 올리는 순간 이 균형이 깨진다.
  *
  * ## 그리는 법
  * 조각 [N] 개가 가운데서 밖으로 날아가며 작아지고 옅어진다. 그림 파일이 없다 —
@@ -45,11 +47,44 @@ import kotlin.math.sin
 class BurstView(ctx: Context, private val color: Int) : View(ctx) {
 
     companion object {
-        /** 터지는 시간. 2초를 넘기면 통과가 막히는 시간이 눈에 띄기 시작한다. */
-        const val MS = 1800L
+        /**
+         * 한 번 터지는 데 걸리는 시간.
+         *
+         * ⚠️ 이건 **한 번**이고, 전체 길이는 [MS] 다. 헷갈리지 말 것.
+         */
+        const val ONCE_MS = 1800L
+
+        /**
+         * 🔔 **전체 길이 — 30초.**
+         *
+         * 2026-08-17 사용자가 폰에서 써 보고: *"알람 터지는 기능도 한 번이라
+         * 집중해서 봐야 알 수 있으니, 알림이니 삼십초 정도는 효과를 줘야 할 거 같은데."*
+         *
+         * 맞는 말이다. 한 번만 터지면 **그 순간 화면을 보고 있어야** 보인다 —
+         * 알림은 정확히 **안 보고 있을 때** 알려 주는 것이 일이라 앞뒤가 안 맞았다.
+         * 그래서 30초 동안 [ONCE_MS] 마다 **다시 터진다** (약 16번).
+         */
+        const val MS = 30_000L
 
         /** 조각 수. 늘릴수록 화려하지만 느린 폰에서 끊긴다 — 열넷이 눈에 차면서 가볍다. */
         private const val N = 14
+
+        /**
+         * 🚨 **창 자체의 불투명도 — 0.8 을 넘기지 않는다.**
+         *
+         * 안드로이드 12 는 겹친 오버레이의 불투명도가 0.8 을 넘으면 그 아래로
+         * 터치를 안 보낸다. 1.8초일 때는 감수할 만했지만 **30초는 아니다** —
+         * 화면 한복판이 30초 동안 안 눌리면 그건 고장이다.
+         *
+         * 그래서 창을 0.8 **아래**로 둔다. 그러면 조각이 날아다니는 넓은 자리는
+         * **그대로 눌린다.** (메모 창과 겹치는 네모만 합산으로 넘는데, 그 자리는
+         * 원래도 메모가 차지한 자리다.)
+         *
+         * ⚠️ 눈에는 거의 차이가 없다 — 이 창은 **조각 말고는 전부 투명**이라
+         *    창 알파를 조금 낮춰도 조각이 조금 옅어질 뿐이다.
+         *    **화려함을 위해 이 값을 0.8 위로 올리지 말 것.** 그 순간 통과가 죽는다.
+         */
+        const val WINDOW_ALPHA = 0.75f
     }
 
     private val start = SystemClock.uptimeMillis()
@@ -65,7 +100,10 @@ class BurstView(ctx: Context, private val color: Int) : View(ctx) {
     val done: Boolean get() = SystemClock.uptimeMillis() - start >= MS
 
     override fun onDraw(canvas: Canvas) {
-        val t = ((SystemClock.uptimeMillis() - start).toFloat() / MS).coerceIn(0f, 1f)
+        val lived = SystemClock.uptimeMillis() - start
+        // 🔁 **한 번 터지고 처음으로 돌아간다.** 30초 동안 이 걸 되풀이한다 —
+        //    나머지 연산 하나로 끝난다(타이머를 따로 두면 창과 어긋날 수 있다).
+        val t = ((lived % ONCE_MS).toFloat() / ONCE_MS).coerceIn(0f, 1f)
         val cx = width / 2f
         val cy = height / 2f
         val far = minOf(width, height) / 2f

@@ -283,7 +283,21 @@ class OverlayService : Service() {
         mv?.sticker = m.sticker
         mv?.stickerPx = 0f
         if (mv != null && m.sticker != Memo.STICKER_NONE) {
-            mv.stickerPx = m.textSize * resources.displayMetrics.density * 0.72f
+            /*
+             * ⭐ 스티커 크기 = 글자 크기 × 이 값.
+             *
+             * 2026-08-17 사용자가 폰 화면을 보내며 *"스티커 사이즈는 맥스 아니면
+             * 조금 더 키워주면 좋고"* → 0.72 → **1.15**. 이제 **글자보다 크다.**
+             *
+             * 왜 글자보다 커도 되나: 스티커는 글자 옆에 **따로 앉는다**(왼쪽 여백을
+             * 그만큼 넓혀 둔다). 글자를 덮지 않으므로 키워도 읽기가 안 나빠진다.
+             * 오히려 곁눈질로 볼 때 **먼저 눈에 들어오는 것이 스티커**라 이 편이 맞다.
+             *
+             * ⚠️ 더 키우려면 이 숫자만 올리면 된다 — 자리(padL)는 아래에서 저절로 따라간다.
+             *    다만 너무 키우면 메모 한 장이 화면 폭을 다 먹는다. 1.15 는 글자 50pt 에서
+             *    스티커가 약 58pt 로, 한 줄짜리 메모가 폭을 넘지 않는 선이다.
+             */
+            mv.stickerPx = m.textSize * resources.displayMetrics.density * 1.15f
             // 스티커가 앉을 자리를 왼쪽에 낸다. 안 내면 첫 글자를 덮는다.
             padL += (mv.stickerPx / resources.displayMetrics.density).toInt() + 4
         }
@@ -3957,17 +3971,38 @@ class OverlayService : Service() {
                 0, (resources.displayMetrics.widthPixels - side).coerceAtLeast(0))
             y = (layerOffsetY + m.y - side / 2).coerceIn(
                 0, (resources.displayMetrics.heightPixels - side).coerceAtLeast(0))
-            alpha = 1f
+            // 🚨 0.8 을 넘기지 않는다 — 30초 동안 화면 한복판이 안 눌리면 그건 고장이다.
+            //    까닭은 [BurstView.WINDOW_ALPHA] 에 적어 뒀다.
+            alpha = BurstView.WINDOW_ALPHA
         }
+        // 앞엣것이 남아 있으면 먼저 거둔다 — 알람 둘이 잇달아 울리면 창이 쌓인다
+        // (창이 겹치면 불투명도가 합산돼 결국 통과가 죽는다).
+        stopBurst()
         val added = runCatching { wm.addView(v, p) }
             .onFailure { android.util.Log.w("memozzang", "터짐 효과 실패(알람은 그대로)", it) }
             .isSuccess
         if (!added) return
+        burstView = v
         // 원은 늘 맨 위여야 한다 — 방금 붙인 창이 원을 가리면 빠져나갈 길이 안 보인다
         bringControlToFront()
         // 스스로 사라진다. 손이 필요한 순간이 하나라도 있으면 언젠가 남는다.
-        watchdogHandler.postDelayed(
-            { runCatching { wm.removeViewImmediate(v) } }, BurstView.MS + 120L)
+        watchdogHandler.postDelayed({ stopBurst() }, BurstView.MS + 120L)
+    }
+
+    /** 지금 떠 있는 터짐 창. 30초를 다 채우기 전에 거둘 일이 있어 들고 있는다. */
+    private var burstView: View? = null
+
+    /**
+     * 터짐을 지금 멈춘다.
+     *
+     * 🔔 **알람을 끄면 같이 꺼져야 한다** (2026-08-17). 30초로 늘리면서 생긴 일이다 —
+     * 사용자가 알람을 껐는데 조각이 계속 날아다니면 **끈 것이 안 꺼진 것처럼** 보인다.
+     * 그래서 [stopAlarmRing] 이 이 함수를 함께 부른다.
+     */
+    private fun stopBurst() {
+        val v = burstView ?: return
+        burstView = null
+        runCatching { wm.removeViewImmediate(v) }
     }
 
     private fun onAlarmFired(m: Memo) {
@@ -4072,6 +4107,9 @@ class OverlayService : Service() {
         alarmSoundHandler.removeCallbacks(alarmSoundCap)
         alarmPlayer?.let { p -> runCatching { p.stop() }; runCatching { p.release() } }
         alarmPlayer = null
+        // 🎆 터짐도 같이 끈다 (2026-08-17, 30초로 늘리면서 생긴 일).
+        //    알람을 껐는데 조각이 계속 날아다니면 **끈 것이 안 꺼진 것처럼** 보인다.
+        stopBurst()
     }
 
     /** 소리 나는 알림. 잠깐 떴다 사라지므로 상시 알림 하나 원칙과 부딪히지 않는다. */
