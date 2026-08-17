@@ -212,6 +212,27 @@ wait_yellow "$OUT/1-edit.png" 1500
 adb shell dumpsys window windows > "$OUT/창덤프-편집.txt" 2>&1 || true
 adb shell dumpsys SurfaceFlinger > "$OUT/표면-편집.txt" 2>&1 || true
 
+echo "③-3 글꼴이 진짜로 오는가 (보고만 한다 — 빨간불은 안 낸다)"
+# 🔤 구글 폰트 이름을 한 글자라도 틀리면 그 글꼴은 **영영 안 온다.** 그런데 화면은
+#    조용히 시스템 글꼴로 대체돼서 **틀린 줄도 모른다** (2026-08-10 "글꼴도 안 보이는데").
+#    가상 폰에는 플레이 서비스가 있으니 여기서 전부 받아 보고 결과를 적어 둔다.
+#    ⚠️ **실패해도 검사를 죽이지 않는다** — CI 네트워크가 흔들리면 헛 빨간불이 된다.
+#    사람이 목록을 보고 판단한다.
+#
+# 🚨 **앞으로 옮겼다** (2026-08-17). 원래 ⑤-3, 즉 맨 뒤였는데 그 자리까지 못 갔다 —
+#    에뮬레이터 단계가 35분 한도에 걸려 끊기면서 **세 번 내리 글꼴 답을 못 받았다.**
+#    (끊긴 자리가 "취소"로 적혀서 누가 취소한 줄 알고 한참 헤맸다.)
+#    글꼴은 **파는 물건**이라 다른 어떤 검사보다 답이 먼저 나와야 한다.
+#    ⚠️ 뒤에 있는 ④-2 가 `adb logcat -c` 로 로그를 지우지만,
+#       여기서 이미 파일로 받아 두므로 상관없다. **순서를 되돌리지 말 것.**
+adb shell am start-foreground-service -n $PKG/.OverlayService \
+    -a com.pyoseongo.memozzang.TEST_FONTS >/dev/null 2>&1 || true
+sleep 32
+adb logcat -d -s memozzang | grep FONTCHECK | tee "$OUT/글꼴-확인.txt" || true
+FAILED=$(grep -c "FONTCHECK FAIL" "$OUT/글꼴-확인.txt" 2>/dev/null || echo 0)
+GOT=$(grep -c "FONTCHECK ok" "$OUT/글꼴-확인.txt" 2>/dev/null || echo 0)
+echo "   받은 글꼴: $GOT 개 · 못 받은 글꼴: $FAILED 개 (자세한 것은 글꼴-확인.txt)"
+
 echo "④ 통과(초록) 모드로 전환"
 adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
 sleep 2
@@ -267,19 +288,6 @@ for L in ar th ru de ja; do
     adb shell am start-foreground-service -n $PKG/.OverlayService -a com.pyoseongo.memozzang.TEST_TOGGLE
     sleep 4
 done
-
-echo "⑤-3 글꼴이 진짜로 오는가 (보고만 한다 — 빨간불은 안 낸다)"
-# 🔤 구글 폰트 이름을 한 글자라도 틀리면 그 글꼴은 **영영 안 온다.** 그런데 화면은
-#    조용히 시스템 글꼴로 대체돼서 **틀린 줄도 모른다** (2026-08-10 "글꼴도 안 보이는데").
-#    가상 폰에는 플레이 서비스가 있으니 여기서 전부 받아 보고 결과를 적어 둔다.
-#    ⚠️ **실패해도 검사를 죽이지 않는다** — CI 네트워크가 흔들리면 헛 빨간불이 된다.
-#    사람이 목록을 보고 판단한다.
-adb shell am start-foreground-service -n $PKG/.OverlayService \
-    -a com.pyoseongo.memozzang.TEST_FONTS >/dev/null 2>&1 || true
-sleep 32
-adb logcat -d -s memozzang | grep FONTCHECK | tee "$OUT/글꼴-확인.txt" || true
-FAILED=$(grep -c "FONTCHECK FAIL" "$OUT/글꼴-확인.txt" 2>/dev/null || echo 0)
-echo "   못 받은 글꼴: $FAILED 개 (자세한 것은 글꼴-확인.txt)"
 
 echo "⑥ 크래시 검사"
 # FATAL EXCEPTION 줄에는 패키지 이름이 없다 — 바로 다음 "Process: ..." 줄에 있다.
