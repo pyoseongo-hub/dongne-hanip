@@ -517,14 +517,6 @@ object Lang {
             HI to "फ़ॉन्ट आ रहा है — जल्द बदल जाएगा",
             AR to "جارٍ تنزيل الخط — سيتغير قريبًا"
         ),
-        // 🚶 자리 옮김 (2026-08-15 사용자: "자리 옮김도 있지 않나")
-        "drift" to mapOf(
-            KO to "자리 옮김", EN to "Drift", JA to "位置ずらし", ZH to "位置微移",
-            ES to "Desplazamiento", FR to "Déplacement", DE to "Versetzen",
-            RU to "Смещение", PT to "Deslocamento", VI to "Dời chỗ",
-            TH to "ขยับตำแหน่ง", ID to "Geser posisi", HI to "जगह बदलना",
-            AR to "تغيير الموضع"
-        ),
         // 🔀 켬/끔 스위치 (2026-08-15 사용자: "기능 중 '안 씀' 있으면 온 오프").
         //    '안 씀'은 다른 것들과 층이 다르다 — 살랑·숨쉬기·반짝은 "무엇을"이고,
         //    안 씀은 "쓰냐 마냐"다. 갈라 두면 끄는 길이 언제나 같은 자리에 있다.
@@ -1010,13 +1002,6 @@ object Lang {
             RU to "Заметки с подтверждением", PT to "Notas de confirmação",
             VI to "Ghi chú xác nhận", TH to "โน้ตยืนยัน", ID to "Memo konfirmasi",
             HI to "पुष्टि मेमो", AR to "مذكرات التأكيد"
-        ),
-        "plus_i_drift" to mapOf(
-            KO to "자리 옮김", EN to "Drift", JA to "位置ずらし", ZH to "位置微移",
-            ES to "Desplazamiento", FR to "Déplacement", DE to "Versetzen",
-            RU to "Смещение", PT to "Deslocamento", VI to "Dời chỗ",
-            TH to "ขยับตำแหน่ง", ID to "Geser posisi", HI to "जगह बदलना",
-            AR to "تغيير الموضع"
         ),
         // 🚫 "한 묶음 사기" 는 안 쓴다 (2026-08-15 사용자: "이런 표현은 안 써").
         //    '묶음'은 파는 사람의 말이지 쓰는 사람의 말이 아니다.
@@ -1764,20 +1749,20 @@ object Lang {
             HI to "झपकना", AR to "وميض"
         ),
         "confirm_hint" to mapOf(
-            KO to "확인할 때까지 깜박이며 자리를 옮깁니다. 누르면 시각이 남습니다",
-            EN to "It blinks and shifts until you tap it. Tapping stamps the time",
-            JA to "確認するまで点滅し位置が動きます。タップすると時刻が残ります",
-            ZH to "确认前会闪烁并移动位置。点击后会留下时间",
-            ES to "Parpadea y se mueve hasta que lo tocas. Al tocarlo queda la hora",
-            FR to "Il clignote et bouge jusqu'à ce que vous le touchiez. L'heure est enregistrée",
-            DE to "Blinkt und wandert, bis du tippst. Der Zeitpunkt bleibt stehen",
-            RU to "Мигает и смещается, пока не нажмёте. Время сохранится",
-            PT to "Pisca e se move até você tocar. O horário fica registrado",
-            VI to "Nhấp nháy và dịch chuyển đến khi bạn chạm. Thời gian sẽ được ghi",
-            TH to "จะกะพริบและขยับจนกว่าคุณจะแตะ แตะแล้วจะบันทึกเวลา",
-            ID to "Berkedip dan bergeser sampai kamu ketuk. Waktunya akan tercatat",
-            HI to "दबाने तक झपकता और खिसकता रहेगा। दबाने पर समय दर्ज होगा",
-            AR to "يومض ويتحرك حتى تضغط عليه. الضغط يسجّل الوقت"
+            KO to "확인할 때까지 깜박입니다. 누르면 시각이 남습니다",
+            EN to "It blinks until you tap it. Tapping stamps the time",
+            JA to "確認するまで点滅します。タップすると時刻が残ります",
+            ZH to "确认前会闪烁。点击后会留下时间",
+            ES to "Parpadea hasta que lo tocas. Al tocarlo queda la hora",
+            FR to "Il clignote jusqu'à ce que vous le touchiez. L'heure est enregistrée",
+            DE to "Blinkt, bis du tippst. Der Zeitpunkt bleibt stehen",
+            RU to "Мигает, пока не нажмёте. Время сохранится",
+            PT to "Pisca até você tocar. O horário fica registrado",
+            VI to "Nhấp nháy đến khi bạn chạm. Thời gian sẽ được ghi",
+            TH to "จะกะพริบจนกว่าคุณจะแตะ แตะแล้วจะบันทึกเวลา",
+            ID to "Berkedip sampai kamu ketuk. Waktunya akan tercatat",
+            HI to "दबाने तक झपकता रहेगा। दबाने पर समय दर्ज होगा",
+            AR to "يومض حتى تضغط عليه. الضغط يسجّل الوقت"
         ),
         "confirm_done" to mapOf(
             KO to "확인함", EN to "done", JA to "確認済み", ZH to "已确认",

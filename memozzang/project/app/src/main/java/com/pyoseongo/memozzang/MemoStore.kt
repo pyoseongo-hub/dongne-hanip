@@ -64,20 +64,18 @@ data class Memo(
     /** 확인을 누른 시각(밀리초). 0이면 아직 안 눌렀다. */
     var confirmedAt: Long = 0L,
 
-    /** 안 보이게 되는 걸 막으려고 자리를 옮긴 횟수. 짝수/홀수로 방향을 정한다. */
-    var driftStep: Int = 0,
-
-    /**
-     * 🚶 **자리 옮김** (2026-08-15에 켬/끔을 붙였다).
+    /*
+     * 🗑️ **자리 옮김(drift)은 2026-08-18에 뺐다** — 사용자 판단:
+     *    *"10분에 한 칸. 이 기능 삭제. 움직임 아무 쓸모 없다는 게 판단."*
      *
-     * 확인을 안 한 채 시간이 흐르면 10분마다 18dp 씩 위아래로 조금씩 옮긴다.
-     * 사람 눈은 **안 움직이는 것을 지워 버리기** 때문이다 — 같은 자리에 같은 모습으로
-     * 며칠 있으면 보고도 안 보게 된다.
+     *    있던 것: 확인을 안 한 메모가 10분마다 18dp 씩 위아래로 옮겨 다녔다.
+     *    "사람 눈은 안 움직이는 것을 지워 버린다"는 이유였는데,
+     *    실제로는 **10분을 기다려야 한 칸이고 네 번 중 두 번은 제자리로 돌아와서**
+     *    쓰는 사람이 움직임을 느낄 수가 없었다. 값은 못 하면서 칸·검사·문구만 차지했다.
      *
-     * 사용자 지적(2026-08-15): *"자리 옮김도 있지 않나."* 맞다 — 움직임·효과처럼
-     * **끌 수 있어야 하는 기능**인데 여태 손잡이가 없었다. 기본은 켜짐(예전 그대로).
+     *    ⚠️ 저장 칸(`drift`·`driftStep`)도 함께 뺐다. 옛 메모에 그 값이 남아 있어도
+     *       읽지 않으니 그냥 무시된다 — 다시 넣지 말 것.
      */
-    var drift: Boolean = true,
 
     /**
      * 확인을 기다리는 동안 **깜박일지**. (사용자 요청 2026-08-09: "깜박임도 선택하게")
@@ -446,7 +444,6 @@ data class Memo(
      * 기다리는 동안 이 메모는 —
      * · 터치를 **받는** 창이 된다 (눌러야 확인이 되니까)
      * · 또렷하게 보이고 **깜박인다**
-     * · 오래 두면 **자리를 조금씩 옮긴다** — 사람 눈은 안 움직이는 것을 지워 버린다
      */
     fun awaitingConfirm(now: Long = System.currentTimeMillis()): Boolean = when (confirmMode) {
         CONFIRM_OFF -> false
@@ -565,8 +562,6 @@ object MemoStore {
                         o.optBoolean("alarmShown", false),
                         o.optInt("confirmMode", Memo.CONFIRM_OFF),
                         o.optLong("confirmedAt", 0L),
-                        o.optInt("driftStep", 0),
-                        o.optBoolean("drift", true),
                         o.optBoolean("confirmBlink", true),
                         o.optInt("move", Memo.MOVE_NONE),
                         // ❌ 그림자로 저장돼 있던 메모는 **'효과 없음'으로 읽는다.**
@@ -624,9 +619,6 @@ object MemoStore {
                 if (it.confirmMode != Memo.CONFIRM_OFF) {
                     put("confirmMode", it.confirmMode)
                     put("confirmedAt", it.confirmedAt)
-                    put("driftStep", it.driftStep)
-                    // 기본이 켜짐이라 **꺼진 것만** 적는다 (저장을 가볍게)
-                    if (!it.drift) put("drift", false)
                     put("confirmBlink", it.confirmBlink)
                 }
                 // ✨ 움직임·✒️ 글자 효과는 확인 메모와 무관하다 — 밖에서 적는다.

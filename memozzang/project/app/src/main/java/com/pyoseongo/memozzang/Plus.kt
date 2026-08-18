@@ -356,8 +356,7 @@ object Plus {
         Item("plus_i_move", Memo.MOVES.size),
         Item("plus_i_fx", Memo.FXS.size),
         Item("plus_i_alarm", 0),
-        Item("plus_i_confirm", 0),
-        Item("plus_i_drift", 0)
+        Item("plus_i_confirm", 0)
     )
 
 }

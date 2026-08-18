@@ -1489,7 +1489,6 @@ class OverlayService : Service() {
             enforceLayerState()
             noticeScreenChange()    // 접었다 폈나 — 알림이 안 와도 스스로 안다
             refreshConfirmState()   // 날이 바뀌면 '매일' 메모가 다시 깨어난다
-            driftIfDue()            // 눈에 익어 안 보이게 되는 걸 막는다
             if (isRunning) watchdogHandler.postDelayed(this, 3000)
         }
     }
@@ -1533,39 +1532,18 @@ class OverlayService : Service() {
     /** 활성화 모드의 메모들을 다시 띄운다. 메모가 바뀌었을 때도 이걸 부른다. */
     // ---------- ✅ 확인 메모 ----------
 
-    /**
-     * **안 보이게 되는 걸 막는 자리 옮기기.**
+    /*
+     * 🗑️ **자리 옮김은 뺐다** (2026-08-18 사용자 판단: *"10분에 한 칸. 이 기능 삭제.
+     *    움직임 아무 쓸모 없다는 게 판단."*).
      *
-     * 사람 눈은 **안 움직이는 것을 지워 버린다.** 같은 자리에 같은 모습으로 며칠 있으면
-     * 보고도 안 보게 된다 — **각인을 파는 앱만이 가진 숙제**다.
-     * 그래서 확인을 안 한 채 시간이 흐르면 조금씩 자리를 옮긴다.
+     *    확인 안 한 메모를 10분마다 18dp 씩 위아래로 옮기던 것이다. 뜻은 좋았는데
+     *    **쓰는 사람이 못 느꼈다** — 한 칸을 보려면 10분을 기다려야 하고,
+     *    네 칸 중 두 칸은 제자리로 돌아온다. 즉 20분 뒤에 봐도 그 자리다.
+     *    각인은 **터짐**(알람 순간 30초)이 맡는다. 그쪽은 폰에서 확인됐다.
      *
-     * 크게 옮기면 "메모가 지 맘대로 움직인다"가 되므로 **한 칸이 18dp**, 위아래로만.
+     *    ⚠️ 되살리자는 말이 나오면 이 줄을 먼저 볼 것. 값을 못 하면서
+     *       설정 칸·저장 칸·검사·문구를 넷 다 차지하던 기능이다.
      */
-    private fun driftOffset(m: Memo): Int {
-        if (!m.drift || !m.awaitingConfirm()) return 0   // 끈 메모는 제자리에 둔다
-        // 0,1,2,3 → 0, +18, 0, -18 … 제자리 근처를 오간다
-        return when (m.driftStep % 4) {
-            1 -> dp(18)
-            3 -> -dp(18)
-            else -> 0
-        }
-    }
-
-    /** 10분마다 한 칸씩. 파수꾼([watchdog])이 불러 준다. */
-    private var lastDriftAt = 0L
-
-    private fun driftIfDue() {
-        val now = System.currentTimeMillis()
-        if (lastDriftAt == 0L) { lastDriftAt = now; return }
-        if (now - lastDriftAt < 10 * 60 * 1000L) return
-        lastDriftAt = now
-        val moved = memos.filter { it.drift && it.awaitingConfirm() }
-        if (moved.isEmpty()) return
-        moved.forEach { it.driftStep++ }
-        saveMemos()
-        rebuildPassViews()
-    }
 
     /**
      * 깜박임. **소리 없이 눈으로만 말하는** 것이 이 앱이 알람 앱과 갈리는 지점이다.
@@ -1788,7 +1766,6 @@ class OverlayService : Service() {
     private fun confirmMemo(m: Memo) {
         stopAlarmRing()                 // 알람이 울리는 중이었으면 이 터치로 조용해진다
         m.confirmedAt = System.currentTimeMillis()
-        m.driftStep = 0
         vibrate()
         saveMemos()
         rebuildPassViews()
@@ -2054,7 +2031,7 @@ class OverlayService : Service() {
             // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
             // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
             val ex = clampMemoX(m.x, layerW, memoNeedPx(tv, m))
-            val yTop = clampMemoY(layerOffsetY + m.y + driftOffset(m), layerH)
+            val yTop = clampMemoY(layerOffsetY + m.y, layerH)
 
             /*
              * ✅ **확인을 기다리는 메모만 터치를 받는다.** 이 메모 자리만 아래 앱을 막고,
@@ -2371,7 +2348,7 @@ class OverlayService : Service() {
                      * 밖을 향해 있었으면 **화면 밖 좌표가 메모에 박힌다.**
                      *
                      * 여기서는 저장을 안 하니 당장은 티가 안 난다. 그런데 잠시 뒤
-                     * **엉뚱한 곳이 저장을 부른다** — 자리 옮김(driftIfDue)·확인 누름·
+                     * **엉뚱한 곳이 저장을 부른다** — 확인 누름·
                      * 알람 울림은 전부 [saveMemos] 로 목록 전체를 적는다.
                      * 그 순간 화면 밖 좌표가 **영구히 굳는다.** 이게 예전에 사용자가
                      * 본 "오류난 메모가 계속 나오는데"의 한 갈래다.
@@ -3362,7 +3339,7 @@ class OverlayService : Service() {
                     }
                     m.confirmMode = mode
                     // 켤 때는 '아직 확인 안 함'에서 시작해야 바로 눈에 띈다
-                    if (mode != Memo.CONFIRM_OFF) { m.confirmedAt = 0L; m.driftStep = 0 }
+                    if (mode != Memo.CONFIRM_OFF) m.confirmedAt = 0L
                     repaintConfirm?.invoke()
                 }
             }
@@ -3393,46 +3370,16 @@ class OverlayService : Service() {
         }
         blinkChip.setOnClickListener { m.confirmBlink = !m.confirmBlink; paintBlink() }
 
-        /*
-         * 🚶 **자리 옮김 켬/끔** (2026-08-15 사용자: *"자리 옮김도 있지 않나."*).
-         *
-         * 맞는 지적이다. 확인을 안 한 메모는 10분마다 18dp 씩 자리를 옮긴다 —
-         * 사람 눈이 **안 움직이는 것을 지워 버리기** 때문에 넣은 장치인데,
-         * 여태 **끄는 길이 없었다.** 움직임·효과처럼 손잡이가 있어야 한다.
-         * (조용히 있어야 할 자리도 있고, 움직이는 것을 싫어하는 사람도 있다.)
-         *
-         * ⚠️ 깜박임과 **따로** 둔다. 깜박임을 꺼도 자리는 옮기던 것이 예전 동작이고,
-         *    둘은 서로 다른 감각(빛 / 위치)이라 한쪽만 쓰고 싶을 수 있다.
-         */
-        val driftChip = TextView(this).apply {
-            textSize = 15f
-            setPadding(dp(15), dp(9), dp(15), dp(9))
-        }
-        fun paintDrift() {
-            driftChip.text = Lang.s(this@OverlayService, "drift") +
-                "  " + Lang.s(this@OverlayService, if (m.drift) "on" else "off")
-            driftChip.background = GradientDrawable().apply {
-                cornerRadius = dp(20).toFloat()
-                setColor(Color.parseColor(if (m.drift) "#FFCB4D" else "#2A2E36"))
-            }
-            driftChip.setTextColor(Color.parseColor(if (m.drift) "#111111" else "#CCCCCC"))
-            driftChip.visibility =
-                if (m.confirmMode == Memo.CONFIRM_OFF) View.GONE else View.VISIBLE
-        }
-        // 끄는 것은 언제나 무료다 — 켜 놓은 걸 못 끄면 갇힌다
-        driftChip.setOnClickListener { m.drift = !m.drift; paintDrift() }
+        // 🗑️ 여기 있던 **자리 옮김 켬/끔 칩은 2026-08-18에 뺐다** (기능 자체를 뺐다).
+        //    까닭은 '확인 메모' 절 맨 위(🗑️ 자리 옮김은 뺐다)에 적어 뒀다.
 
         // 칩들의 손잡이(setOnClickListener)는 그대로 두고, **다시 그리는 일만 덧붙인다.**
         // 손잡이를 다시 달면 위에 써 둔 플러스 검사가 두 벌이 되어 나중에 한쪽만 고치게 된다.
         val basePaint = repaintConfirm
-        repaintConfirm = { basePaint?.invoke(); paintBlink(); paintDrift() }
+        repaintConfirm = { basePaint?.invoke(); paintBlink() }
         repaintConfirm?.invoke()
         card.addView(HorizontalScrollView(this).apply { addView(confirmRow) })
         card.addView(blinkChip, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(8) })
-        card.addView(driftChip, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })
@@ -3700,7 +3647,7 @@ class OverlayService : Service() {
                     m.alarmShown = false          // 시각이 바뀌었으니 다시 기다린다
                     // 시각을 바꿨으면 옛 확인 기록도 새로 시작한다 (위 알람 칩과 같은 이유)
                     if (m.confirmMode != Memo.CONFIRM_OFF) {
-                        m.confirmedAt = 0L; m.driftStep = 0
+                        m.confirmedAt = 0L
                     }
                     timeBtn.text = timeText()
                     paintAmPm()               // 고른 오전/오후가 칩에도 그대로 보인다
@@ -3751,7 +3698,7 @@ class OverlayService : Service() {
                 m.alarmShown = false          // 시각이 바뀌었으니 다시 기다린다
                 // 시각을 바꿨으면 옛 확인 기록도 새로 시작한다 (시각 단추와 같은 이유)
                 if (m.confirmMode != Memo.CONFIRM_OFF) {
-                    m.confirmedAt = 0L; m.driftStep = 0
+                    m.confirmedAt = 0L
                 }
                 timeBtn.text = timeText()
                 paintAmPm()
@@ -3774,7 +3721,7 @@ class OverlayService : Service() {
             m.alarmShown = false          // 날이 바뀌었으니 다시 기다린다
             // 날을 바꿨으면 옛 확인 기록도 새로 시작한다 (위 알람 칩과 같은 이유)
             if (m.confirmMode != Memo.CONFIRM_OFF) {
-                m.confirmedAt = 0L; m.driftStep = 0
+                m.confirmedAt = 0L
             }
             paintDay()
         }
@@ -3850,7 +3797,7 @@ class OverlayService : Service() {
             if (m.alarmMode == Memo.ALARM_SHOW) m.alarmShown = false
             // 알람을 다시 맞추면 옛 확인 기록은 새로 — '45분 알람에 35분 확인함' 모순 방지
             if (m.alarmMode != Memo.ALARM_OFF && m.confirmMode != Memo.CONFIRM_OFF) {
-                m.confirmedAt = 0L; m.driftStep = 0
+                m.confirmedAt = 0L
             }
             paintAlarm()
             refreshMemoView(m)

@@ -36,7 +36,7 @@ function memo(over = {}) {
         color: ri(0, 0xffffff), bgAlpha: ri(0, 200), font: "sans-serif", outline: ri(0, 20),
         alarmMode: ALARM_OFF, alarmHour: 8, alarmMinute: 0,
         alarmDaily: true, alarmShown: false,
-        confirmMode: CONFIRM_OFF, confirmedAt: 0, driftStep: 0, drift: true, confirmBlink: true,
+        confirmMode: CONFIRM_OFF, confirmedAt: 0, confirmBlink: true,
         blinkBefore: 0, alarmTomorrow: false, alarmTomorrowAt: 0, soundUri: "",
         alarmVibrate: false,
         ...over,
@@ -115,9 +115,7 @@ function saveLoad(m) {
     }
     if (m.confirmMode !== CONFIRM_OFF) {
         o.confirmMode = m.confirmMode; o.confirmedAt = m.confirmedAt;
-        o.driftStep = m.driftStep; o.confirmBlink = m.confirmBlink;
-        // 🚶 자리 옮김은 기본이 켜짐이라 **꺼진 것만** 적는다 (Kotlin 쪽과 같은 규칙)
-        if (!m.drift) o.drift = false;
+        o.confirmBlink = m.confirmBlink;
     }
     const j = JSON.parse(JSON.stringify(o));   // 디스크 왕복
     return {
@@ -127,7 +125,7 @@ function saveLoad(m) {
         alarmMinute: j.alarmMinute ?? 0, alarmDaily: j.alarmDaily ?? true,
         alarmShown: j.alarmShown ?? false,
         confirmMode: j.confirmMode ?? CONFIRM_OFF, confirmedAt: j.confirmedAt ?? 0,
-        driftStep: j.driftStep ?? 0, drift: j.drift ?? true, confirmBlink: j.confirmBlink ?? true,
+        confirmBlink: j.confirmBlink ?? true,
         blinkBefore: j.blinkBefore ?? 0, alarmTomorrow: j.alarmTomorrow ?? false,
         alarmTomorrowAt: j.alarmTomorrowAt ?? 0, soundUri: j.soundUri ?? "",
         alarmVibrate: j.alarmVibrate ?? false,
@@ -923,7 +921,7 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
     }
 
     // ② 끌기가 끊겼을 때(ACTION_CANCEL)도 **손 뗄 때와 같은 조임**을 써야 한다.
-    //    안 조이면 화면 밖 좌표가 메모에 박히고, 나중에 엉뚱한 곳(자리 옮김·확인·알람)이
+    //    안 조이면 화면 밖 좌표가 메모에 박히고, 나중에 엉뚱한 곳(확인 누름·알람)이
     //    부르는 saveMemos 가 그걸 **영구히 굳힌다**.
     {
         // 메모를 끄는 자리(attachMemoView) 안의 ACTION_CANCEL 만 본다 —
