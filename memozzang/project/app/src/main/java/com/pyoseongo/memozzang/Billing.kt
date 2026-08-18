@@ -109,7 +109,15 @@ object Billing {
      */
     fun start(ctx: Context, onChanged: (() -> Unit)? = null) {
         appCtx = ctx.applicationContext
-        onChange = onChanged
+        /*
+         * ⚠️ **null 로 부르면 살아 있는 콜백을 지우지 않는다** (2026-08-17).
+         *
+         * 서비스가 켜질 때 되살리기용으로 `start(this)` 를 콜백 없이 부른다.
+         * 예전처럼 무조건 덮으면, **파는 화면이 열려 있는 동안 서비스가 다시 뜨는**
+         * 순간 그 화면의 콜백이 지워져 **값과 단추가 영영 안 칠해진다.**
+         * 화면 쪽은 늘 콜백을 넘기므로, 넘어온 것이 있을 때만 바꾸면 둘 다 산다.
+         */
+        if (onChanged != null) onChange = onChanged
         when (state) {
             State.READY, State.NO_PRODUCT, State.UNAVAILABLE -> {
                 // 이미 한 번 답을 받았다. 그래도 산 기록은 다시 훑는다 —
@@ -160,6 +168,18 @@ object Billing {
             state = State.UNAVAILABLE
             announce()
         }
+    }
+
+    /**
+     * 화면이 닫힐 때 콜백을 거둔다.
+     *
+     * 안 거두면 이 `object` 가 **죽은 화면을 계속 붙들고**(메모리 누수),
+     * 결제 상태가 바뀔 때마다 사라진 뷰를 칠하려 든다.
+     * ⚠️ 붙어 있는 연결([client])은 **안 끊는다.** 서비스가 켜질 때 부른 되살리기가
+     *    아직 돌고 있을 수 있고, 다시 붙는 값이 끊는 값보다 크다.
+     */
+    fun stopWatching() {
+        onChange = null
     }
 
     /** 결제창이 끝나면 플레이가 여기로 알려 준다. 취소도 여기로 온다(그때는 아무 일도 안 한다). */

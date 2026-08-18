@@ -65,6 +65,12 @@ class PlusActivity : AppCompatActivity() {
      */
     override fun onDestroy() {
         super.onDestroy()
+        /*
+         * 💳 콜백을 거둔다. 안 거두면 [Billing] 이 **죽은 화면을 계속 붙들고**,
+         *    결제 상태가 바뀔 때마다 사라진 뷰를 칠하려 든다.
+         *    (2026-08-17 에 서비스도 [Billing.start] 를 부르게 되면서 눈에 띄었다)
+         */
+        Billing.stopWatching()
         if (OverlayService.isRunning) runCatching {
             startService(
                 android.content.Intent(this, OverlayService::class.java)
