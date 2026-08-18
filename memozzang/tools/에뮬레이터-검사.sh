@@ -18,7 +18,42 @@ set -euo pipefail
 #    그런데 로그에는 시각이 없어서 **어디인지 알 수가 없었다** — 짐작으로 두 번 고쳤고
 #    두 번 다 틀렸다. 그래서 재게 만든다. 다음 실행 한 번이면 범인이 나온다.
 T0=$(date +%s)
-step() { echo "[$(( $(date +%s) - T0 ))초] $*"; }
+
+# 🚨 **죽은 폰을 기다리다 45분을 버렸다** (2026-08-18, run 32150447058).
+#
+#    그날 자취는 이랬다 — 표본 메모까지 잘 그려 놓고([84초] 노란 표본 3197 안정),
+#    바로 다음 진단 덤프에서 `adb: device offline` 이 세 줄 찍히더니
+#    `adb logcat` 이 **"- waiting for device -"** 를 뱉고 **멈춰 섰다.**
+#    14:57:23 부터 15:42:15 까지 **45분**을 그 한 줄에서 보내고 작업 한도에 잘렸다.
+#
+#    잃은 것이 시간만이 아니다. **글꼴 검사(③-3)가 그 뒤에 있어서 답을 또 못 받았고**,
+#    목록에는 결과가 `cancelled` 로 남아 *누가 취소한 것처럼* 보였다.
+#    (이 앱에서 이 오해로 헤맨 것이 벌써 세 번째다.)
+#
+#    그래서 두 가지를 못 박는다:
+#    ① **모든 adb 호출에 시간 한도**를 씌운다. 멈춰 서는 adb 는 없다
+#    ② **단계마다 폰이 살아 있는지 본다.** 죽었으면 그 자리에서 멈추고 알린다 —
+#       죽은 폰에 대고 남은 검사를 다 돌려 봐야 나오는 건 거짓 결과뿐이다
+#
+#    ⚠️ `|| true` 는 이 사고를 못 막는다. 멈춰 선 명령은 실패한 적이 없기 때문이다.
+ADB_BIN="$(command -v adb)"
+ADB_TIMEOUT=${ADB_TIMEOUT:-60}
+adb() { timeout -k 5 "$ADB_TIMEOUT" "$ADB_BIN" "$@"; }
+
+# 폰이 살아 있나. `adb get-state` 는 죽은 폰에도 곧바로 답한다(offline/not found).
+alive() { [ "$(timeout 20 "$ADB_BIN" get-state 2>/dev/null)" = "device" ]; }
+
+step() {
+    if ! alive; then
+        echo ""
+        echo "🚨 에뮬레이터가 죽었다 — [$(( $(date +%s) - T0 ))초]에 확인. 다음 단계로 못 간다:"
+        echo "   $*"
+        echo "   여기까지 찍은 캡처는 남아 있다($OUT). 죽은 폰에 대고 더 재 봐야 거짓 결과다."
+        timeout 20 "$ADB_BIN" devices || true
+        exit 1
+    fi
+    echo "[$(( $(date +%s) - T0 ))초] $*"
+}
 
 # 🚨 **이 파일을 고쳐도 검사는 안 돈다** (2026-08-18에 바로잡음).
 #    2026-08-15에 `RUN=1` 이라는 셈을 두고 "숫자만 올려 커밋하면 검사가 다시 돈다"고
@@ -131,7 +166,7 @@ step "⓪ 준비 — adb 루트·화면 깨우기"
 # OverlayService 는 exported=false 다 (다른 앱이 못 부르게 일부러 잠갔다).
 # adb 가 대신 부르려면 루트가 필요하다 — 에뮬레이터(userdebug)라서 가능하다.
 adb root >/dev/null 2>&1 || true
-adb wait-for-device
+ADB_TIMEOUT=120 adb wait-for-device   # adb root 로 흔들린 직후다. 여기만 넉넉히
 # 잠금 화면이 덮고 있으면 캡처가 까맣게 나온다
 adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard || true
