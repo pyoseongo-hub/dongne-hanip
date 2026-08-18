@@ -843,6 +843,22 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
         "onDestroy 가 파수꾼을 안 멈춘다");
     check("안전핀", 0, /stopBlink\(\)/.test(destroy) && /cancelAlarms\(\)/.test(destroy),
         "onDestroy 가 깜박임/알람을 안 멈춘다");
+    /*
+     * 🚨 **끄는 표시(isRunning=false)가 saveMemos 보다 먼저여야 한다** (2026-08-18).
+     *
+     * saveMemos 는 scheduleAlarms 를 함께 부르고, scheduleAlarms 는 isRunning 이
+     * 참이면 알람을 **도로 건다**. 순서가 뒤집히면 방금 cancelAlarms 로 거둔 것이
+     * 그 자리에서 되살아나, **끈 뒤에도 알람이 울리고 끌 화면이 없다.**
+     */
+    // ⚠️ **주석이 아니라 진짜 문장**을 찾아야 한다. 위 설명글에도 `isRunning = false` 라는
+    //    글자가 들어 있어서, 그냥 indexOf 로 재면 **제 주석을 보고 통과한다.**
+    //    (처음 쓴 검사가 그랬다 — 되돌려 보고서야 알았다.) 줄 통째로 맞춰 잰다.
+    {
+        const iFlag = destroy.search(/\n {8}isRunning = false\n/);
+        const iSave = destroy.search(/\n {12}saveMemos\(\)\n/);
+        check("교차", 0, iFlag >= 0 && iSave >= 0 && iFlag < iSave,
+            "onDestroy 가 saveMemos 뒤에 isRunning 을 내린다 - 거둔 알람이 도로 걸린다");
+    }
     // 오버레이 창 붙이기는 시스템 사정(권한 회수 등)으로 실패할 수 있다 —
     // **실제 호출 전부**가 runCatching 안이어야 한다. 이 검사를 처음 돌리자마자
     // 감싸지 않은 호출 하나(모드 원 처음 붙이기)를 잡아서 고쳤다 (2026-08-11).

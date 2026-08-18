@@ -4617,13 +4617,29 @@ class OverlayService : Service() {
         stopVoice()
         stopAlarmRing()
         cancelAlarms()
-        if (isRunning) {
+        /*
+         * 🚨 **끄는 표시를 먼저 세운다** (2026-08-18 마무리 점검).
+         *
+         * 예전에는 `isRunning = false` 가 아래 블록 **뒤**에 있었다. 그런데 그 블록의
+         * [saveMemos] 는 [scheduleAlarms] 를 함께 부르고, [scheduleAlarms] 는
+         * `if (!isRunning) return` 으로 스스로를 막는다 — 그 시점에 아직 참이었다.
+         *
+         * 그래서 **방금 [cancelAlarms] 로 거둔 알람이 그 자리에서 도로 걸렸다.**
+         * 메모짱을 껐는데 알람이 살아남아, 오버레이가 없는 상태에서 소리가 난다.
+         * 그때는 [stopAlarmRing] 을 부를 화면이 없어서 **끌 방법이 없다.**
+         * 문서에는 *"메모짱을 끄면 알람도 안 울린다"* 고 적혀 있었는데 코드가 달랐다.
+         *
+         * 표시를 먼저 내리면 [scheduleAlarms] 가 첫 줄에서 돌아간다.
+         * (저장 자체는 그대로 된다 — [MemoStore.save] 는 이 표시를 안 본다)
+         */
+        val wasRunning = isRunning
+        isRunning = false
+        if (wasRunning) {
             saveMemos()
             clearPassViews()
             detachEditLayer()                          // 활성화 모드였으면 이미 없다
             runCatching { wm.removeView(ctrlButton) }
         }
-        isRunning = false
         // 오버레이가 내려가면 '실행 중' 알림도 함께 사라진다.
         // '알림에 고정'이 켜져 있었다면 여기서 단독 알림으로 되살린다 —
         // 안 그러면 메모가 통째로 안 보이게 된다.
