@@ -481,6 +481,34 @@ class OverlayService : Service() {
      * 아직 답하기 전이다. [PlusActivity] 의 값 칸과 **같은 규칙**을 쓴다.
      * (두 자리가 다른 값을 보여 주면 그게 더 나쁘다)
      */
+    /**
+     * 📦 묶음 띠에 적을 글. **결제하고 돌아왔을 때 다시 칠하려고** 따로 뺐다
+     * (2026-08-18 마무리 점검).
+     *
+     * 예전에는 이 글을 띠를 만드는 자리에서 곧바로 지었다. 그러면 파는 화면에서
+     * **결제를 끝내고 돌아와도 띠가 그대로** — 방금 산 사람에게 "전 기능 평생
+     * ₩1,000" 을 계속 들이민다. 설정을 닫았다 열어야 바뀌는데 그걸 알 리가 없다.
+     */
+    private fun plusBannerText(): CharSequence {
+        if (Plus.bought(this)) return Lang.s(this, "plus_owned")
+        val head =
+            if (Plus.inTrial(this))
+                Lang.s(this, "plus_trial_short").replace("%d", Plus.daysLeft(this).toString()) +
+                        "  ·  " + Lang.s(this, "plus_free_basic")
+            // 체험이 끝난 뒤 — 남은 날이 없으니 첫 줄은 '무료'만 남는다
+            else Lang.s(this, "plus_free_basic")
+        val buy = plusPriceLine()
+        return SpannableStringBuilder("$head\n$buy").apply {
+            setSpan(RelativeSizeSpan(1.3f), head.length + 1, length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(StyleSpan(Typeface.BOLD), head.length + 1, length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+    }
+
+    /** 지금 떠 있는 묶음 띠. 설정 카드가 닫히면 없어지므로 약하게만 들고 있는다. */
+    private var plusBanner: TextView? = null
+
     private fun plusPriceLine(): String {
         val price = Billing.priceText()
             ?: Lang.s(this, "plus_price").replace("%d", "%,d".format(Plus.PRICE_KRW))
@@ -818,6 +846,9 @@ class OverlayService : Service() {
                 plusHidDialog = false
                 runCatching { editDialog?.show() }
             }
+            // 💳 그 사이에 샀을 수 있다. 띠를 다시 칠한다 —
+            //    안 그러면 방금 산 사람에게 값을 계속 들이민다.
+            runCatching { plusBanner?.text = plusBannerText() }
         }
         // 🧪 에뮬레이터 검사가 모드를 바꿀 때 쓰는 손잡이 (2026-08-12 "오류를 줄이려면").
         //    이 서비스는 exported=false 라 다른 앱은 못 부른다 — adb(검사)만 닿는다.
@@ -2516,6 +2547,7 @@ class OverlayService : Service() {
          * ⚠️ 겁주지 않는다 — "곧 잠깁니다" 같은 말을 안 쓴다. 남은 날만 적는다.
          */
         card.addView(TextView(this).apply {
+            plusBanner = this
             /*
              * 📏 **한 줄에 들어가야 한다** (2026-08-18 사용자: *"길어"*).
              *    그전에는 네 토막이라 두 줄로 넘어갔다. 이제 두 토막이다:
@@ -2549,24 +2581,7 @@ class OverlayService : Service() {
              * 사용자가 *"소비자가 알기 어렵게 해 놨어"* 라고 한 것과 같은 문제다.
              * 값이 적힌 줄이 커야 눈이 거기서 멈춘다.
              */
-            text = if (Plus.bought(this@OverlayService)) {
-                Lang.s(this@OverlayService, "plus_owned")
-            } else {
-                val head =
-                    if (Plus.inTrial(this@OverlayService))
-                        Lang.s(this@OverlayService, "plus_trial_short")
-                            .replace("%d", Plus.daysLeft(this@OverlayService).toString()) +
-                                "  ·  " + Lang.s(this@OverlayService, "plus_free_basic")
-                    // 체험이 끝난 뒤 — 남은 날이 없으니 첫 줄은 '무료'만 남는다
-                    else Lang.s(this@OverlayService, "plus_free_basic")
-                val buy = plusPriceLine()
-                SpannableStringBuilder("$head\n$buy").apply {
-                    setSpan(RelativeSizeSpan(1.3f), head.length + 1, length,
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    setSpan(StyleSpan(Typeface.BOLD), head.length + 1, length,
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-            }
+            text = plusBannerText()
             textSize = 14f
             setTextColor(Color.parseColor("#FFE082"))
             setPadding(dp(16), dp(13), dp(16), dp(13))
@@ -3893,7 +3908,10 @@ class OverlayService : Service() {
             .create()
         dialogRef = dialog
         editDialog = dialog              // 밖(openPlus)에서도 이 창을 잡아야 한다
-        dialog.setOnDismissListener { if (editDialog === dialog) editDialog = null }
+        dialog.setOnDismissListener {
+            if (editDialog === dialog) editDialog = null
+            plusBanner = null            // 창과 함께 사라진 뷰를 계속 붙들지 않는다
+        }
         dialog.window?.setType(overlayType())
         dialog.show()
         // 📸 촬영이 "금줄 자리를 찍겠다"고 했으면 꾸미기 칸으로 굴려 놓는다
@@ -3978,6 +3996,7 @@ class OverlayService : Service() {
                 // ⚠️ 닫힘 리스너는 **하나뿐**이다. 여기서 다시 달면 위에서 단 것이
                 //    사라진다 — 그래서 위에서 하던 일(편집창 놓기)을 여기서도 해 준다.
                 if (editDialog === dialog) editDialog = null
+                plusBanner = null        // 위 리스너에서 하던 것 — 여기서도 해 준다
                 // 저장을 눌렀으면 이미 원 펄스가 시작됐다 - 그건 살려 둔다
                 if (guidePulse === input || guidePulse === saveBtn) guidePulseStop()
             }
