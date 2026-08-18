@@ -3,16 +3,34 @@
 (없다 — 에뮬레이터 자체가 사라졌다)
 --- 메모리 ---
                total        used        free      shared  buff/cache   available
-Mem:            7938        1197        5775          29        1305        6740
-Swap:           3071        2192         879
+Mem:            7938        1135        5969          26        1169        6803
+Swap:           3071        2207         864
 --- 디스크 ---
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/root        72G   62G   10G  87% /
-/dev/root        72G   62G   10G  87% /
+/dev/root        72G   62G   11G  87% /
+/dev/root        72G   62G   11G  87% /
 --- 커널이 무엇을 죽였나 (OOM) ---
---- 에뮬레이터 crash 기록 ---
-total 24
-drwxr--r--  4 runner runner  4096 Aug 18 23:36 .
-drwxrwxrwt 15 root   root   12288 Aug 18 23:40 ..
-drwx------  6 runner runner  4096 Aug 18 23:36 emu-crash-37.1.11.db
-drwxr-xr-x  2 runner runner  4096 Aug 18 23:40 netsimd
+(dmesg 는 읽었다. OOM 줄은 없다 — 커널이 죽인 게 아니다)
+--- dmesg 마지막 15줄 (OOM 말고 다른 것이 보일 수 있다) ---
+[    6.565860] hv_netvsc 7ced8dc8-ad42-7ced-8dc8-ad427ced8dc8 eth0: Data path switched to VF: enP45424s1
+[    6.566047] mlx5_core b170:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[   11.432104] kauditd_printk_skb: 112 callbacks suppressed
+[   11.432109] audit: type=1400 audit(1787096508.460:123): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=874 comm="apparmor_parser"
+[   11.632188] loop0: detected capacity change from 0 to 8
+[   11.962559] systemd-journald[139]: /var/log/journal/38a35873af9e43faab2d4f7835879139/user-1001.journal: Journal file uses a different sequence number ID, rotating.
+[   12.120291] audit: type=1400 audit(1787096509.151:124): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1090 comm="apparmor_parser"
+[   12.127816] Adding 3145724k swap on /swapfile.  Priority:-2 extents:104 across:42377212k 
+[   12.177111] evm: overlay not supported
+[   12.462887] audit: type=1400 audit(1787096509.493:125): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1078 comm="apparmor_parser"
+[   12.549852] Initializing XFRM netlink socket
+[   13.141615] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   49.052469] hv_balloon: Max. dynamic memory size: 8192 MB
+[  314.866087] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  512.869346] kvm: kvm [2811]: vcpu0, guest rIP: 0xffffffffb8603a51 Unhandled WRMSR(0xc0010007) = 0xffff
+--- 에뮬레이터가 스스로 터졌나 (crashpad 기록) ---
+/tmp/android-runner/netsimd/netsim_stderr.log
+/tmp/android-runner/netsimd/netsim_artifacts_2026-08-18-23-53-16.zip
+/tmp/android-runner/netsimd/netsim_stdout.log
+/tmp/android-runner/netsimd/netsim_session_stats.json
+/tmp/android-runner/emu-crash-37.1.11.db/settings.dat
+--- 보고서 크기 ---
