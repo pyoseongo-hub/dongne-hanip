@@ -920,21 +920,22 @@ object Lang {
             HI to "एक ही बार भुगतान। मासिक सदस्यता नहीं।",
             AR to "الدفع مرة واحدة. ليس اشتراكًا شهريًا."
         ),
+        /*
+         * ✂️ **"가지고 계십니다 — 전부 열려 있습니다" 에서 줄였다**
+         *    (2026-08-18 사용자: *"프리미엄 이용 중 으로"*).
+         *
+         * 옛 문구는 **번역투**였다. 산 사람에게 필요한 것은 "지금 프리미엄이다"
+         * 한 마디뿐인데, 설명을 덧붙이니 오히려 무슨 말인지 흐려졌다.
+         * 다른 언어도 같은 길이로 맞춘다 — 한국어만 줄이면 화면이 언어마다 달라진다.
+         */
         "plus_owned" to mapOf(
-            KO to "✓ 가지고 계십니다 — 전부 열려 있습니다",
-            EN to "✓ You have it — everything is open",
-            JA to "✓ ご購入済み — すべて使えます",
-            ZH to "✓ 已拥有 — 全部功能开放",
-            ES to "✓ Ya lo tienes: todo está abierto",
-            FR to "✓ Vous l'avez : tout est ouvert",
-            DE to "✓ Du hast es — alles ist offen",
-            RU to "✓ У вас уже есть — всё открыто",
-            PT to "✓ Você já tem: tudo liberado",
-            VI to "✓ Bạn đã có — mọi thứ đều mở",
-            TH to "✓ คุณมีแล้ว — เปิดใช้ได้ทั้งหมด",
-            ID to "✓ Sudah dimiliki — semua terbuka",
-            HI to "✓ आपके पास है — सब कुछ खुला है",
-            AR to "✓ لديك بالفعل — كل شيء مفتوح"
+            KO to "✓ 프리미엄 이용 중", EN to "✓ Premium active",
+            JA to "✓ プレミアム利用中", ZH to "✓ 高级版使用中",
+            ES to "✓ Premium activo", FR to "✓ Premium actif",
+            DE to "✓ Premium aktiv", RU to "✓ Premium активен",
+            PT to "✓ Premium ativo", VI to "✓ Đang dùng Premium",
+            TH to "✓ ใช้งาน Premium อยู่", ID to "✓ Premium aktif",
+            HI to "✓ प्रीमियम चालू", AR to "✓ بريميوم مُفعّل"
         ),
         "plus_trial_over" to mapOf(
             KO to "체험 기간이 끝났습니다",

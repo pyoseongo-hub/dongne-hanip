@@ -35,6 +35,7 @@ import android.service.quicksettings.TileService
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -2483,16 +2484,34 @@ class OverlayService : Service() {
              * 💰 값은 **플레이가 준 것**을 쓴다 — 손으로 적으면 14개 언어를 쓰는 앱이
              *    일본 손님에게도 원화를 보여 준다([plusPriceLine]).
              */
-            text = when {
-                Plus.bought(this@OverlayService) -> Lang.s(this@OverlayService, "plus_owned")
-                Plus.inTrial(this@OverlayService) ->
-                    Lang.s(this@OverlayService, "plus_trial_short")
-                        .replace("%d", Plus.daysLeft(this@OverlayService).toString()) +
-                            "  ·  " + Lang.s(this@OverlayService, "plus_free_basic") +
-                            "\n" + plusPriceLine()
-                // 체험이 끝난 뒤 — 남은 날이 없으니 첫 줄은 '무료'만 남는다
-                else -> Lang.s(this@OverlayService, "plus_free_basic") +
-                        "\n" + plusPriceLine()
+            /*
+             * 🔠 **둘째 줄만 키운다** (2026-08-18 사용자: *"결제라는 문구만 키워"*).
+             *
+             * 두 줄은 하는 일이 다르다:
+             *   첫 줄 `체험 30일 남음 · 기본 기능 무료` — **알리는 줄**
+             *   둘째 줄 `전 기능 평생 ₩1,000`          — **누르게 하는 줄**
+             *
+             * 같은 크기로 두면 둘 다 안내문으로 읽혀 지나친다. 2026-08-15 에
+             * 사용자가 *"소비자가 알기 어렵게 해 놨어"* 라고 한 것과 같은 문제다.
+             * 값이 적힌 줄이 커야 눈이 거기서 멈춘다.
+             */
+            text = if (Plus.bought(this@OverlayService)) {
+                Lang.s(this@OverlayService, "plus_owned")
+            } else {
+                val head =
+                    if (Plus.inTrial(this@OverlayService))
+                        Lang.s(this@OverlayService, "plus_trial_short")
+                            .replace("%d", Plus.daysLeft(this@OverlayService).toString()) +
+                                "  ·  " + Lang.s(this@OverlayService, "plus_free_basic")
+                    // 체험이 끝난 뒤 — 남은 날이 없으니 첫 줄은 '무료'만 남는다
+                    else Lang.s(this@OverlayService, "plus_free_basic")
+                val buy = plusPriceLine()
+                SpannableStringBuilder("$head\n$buy").apply {
+                    setSpan(RelativeSizeSpan(1.3f), head.length + 1, length,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(StyleSpan(Typeface.BOLD), head.length + 1, length,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
             }
             textSize = 14f
             setTextColor(Color.parseColor("#FFE082"))
