@@ -50,6 +50,30 @@ step() {
         echo "   $*"
         echo "   여기까지 찍은 캡처는 남아 있다($OUT). 죽은 폰에 대고 더 재 봐야 거짓 결과다."
         timeout 20 "$ADB_BIN" devices || true
+
+        # 🔍 **왜 죽었는지는 폰 밖에서만 알 수 있다** (2026-08-18).
+        #    폰이 죽은 뒤라 adb 로는 아무것도 못 묻는다. 그래서 **러너 쪽**을 적는다.
+        #    두 번 다 같은 자리(표본 메모를 그린 직후 창·표면 덤프)에서 죽었는데,
+        #    짐작이 셋이라 자료 없이는 못 고른다 —
+        #      ① 러너가 메모리가 모자라 에뮬레이터를 죽였다 (OOM)  → dmesg·free 가 답한다
+        #      ② 에뮬레이터가 스스로 터졌다 (SwiftShader/gfxstream) → 프로세스 유무·crash db
+        #      ③ adb 만 끊겼고 폰은 살아 있다                      → qemu 가 그대로 떠 있다
+        #    ⚠️ 이 자료를 안 남기면 다음 회차에도 똑같이 "죽었다"까지만 알게 된다.
+        {
+            echo "===== 죽은 뒤 러너 상태 ====="
+            echo "--- 에뮬레이터(qemu) 프로세스가 아직 있나 ---"
+            # ⚠️ 이름이 15자를 넘어 `pgrep -a` 로는 못 찾는다 — 명령줄 전체로(-f) 찾는다
+            pgrep -af "qemu-system" || echo "(없다 — 에뮬레이터 자체가 사라졌다)"
+            echo "--- 메모리 ---"
+            free -m || true
+            echo "--- 디스크 ---"
+            df -h / /home/runner 2>/dev/null || true
+            echo "--- 커널이 무엇을 죽였나 (OOM) ---"
+            (sudo dmesg 2>/dev/null || dmesg 2>/dev/null || echo "(dmesg 못 읽음)") \
+                | grep -iE "oom|killed process|out of memory" | tail -20
+            echo "--- 에뮬레이터 crash 기록 ---"
+            ls -la /tmp/android-runner/ 2>/dev/null || echo "(없다)"
+        } 2>&1 | tee "$OUT/죽은뒤-러너상태.txt" || true
         exit 1
     fi
     echo "[$(( $(date +%s) - T0 ))초] $*"
