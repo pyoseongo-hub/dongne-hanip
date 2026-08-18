@@ -585,6 +585,27 @@ object Lang {
             HI to "हल्की सी हलचल ताकि फिर नज़र आए",
             AR to "حركة خفيفة لتلفت الانتباه من جديد"
         ),
+        /*
+         * 🌫️ 움직이면 글자가 조금 흐려 보이는 것에 대한 안내 (2026-08-18 사용자 요청).
+         *    돌리고 키워서 그리기 때문이고 우리가 못 고친다 — 그래서 미리 말한다.
+         *    ⚠️ 겁주지 않는다. "고장" 이 아니라 "이렇게 보인다"로 적는다.
+         */
+        "move_note" to mapOf(
+            KO to "움직이는 동안 글자가 아주 조금 흐려 보일 수 있습니다 — 기울이고 키워서 그리기 때문입니다",
+            EN to "Text can look slightly softer while moving — it is drawn tilted and scaled",
+            JA to "動いている間、文字がほんの少しにじんで見えることがあります — 傾けて拡大して描くためです",
+            ZH to "移动时文字可能略显模糊 — 因为是倾斜并放大绘制的",
+            ES to "El texto puede verse un poco más suave al moverse: se dibuja inclinado y ampliado",
+            FR to "Le texte peut paraître un peu plus flou en mouvement : il est dessiné incliné et agrandi",
+            DE to "Beim Bewegen kann die Schrift etwas weicher wirken — sie wird gekippt und skaliert gezeichnet",
+            RU to "При движении текст может выглядеть чуть мягче — он рисуется наклонённым и увеличенным",
+            PT to "O texto pode parecer um pouco mais suave em movimento — é desenhado inclinado e ampliado",
+            VI to "Khi chuyển động, chữ có thể hơi mềm hơn — vì được vẽ nghiêng và phóng to",
+            TH to "ขณะเคลื่อนไหว ตัวอักษรอาจดูนุ่มขึ้นเล็กน้อย เพราะวาดแบบเอียงและขยาย",
+            ID to "Saat bergerak, teks bisa terlihat sedikit lebih lembut — digambar miring dan diperbesar",
+            HI to "हिलते समय अक्षर थोड़े धुँधले लग सकते हैं — इन्हें तिरछा और बड़ा करके बनाया जाता है",
+            AR to "قد يبدو النص أنعم قليلًا أثناء الحركة — لأنه يُرسم مائلًا ومُكبَّرًا"
+        ),
         "move_sway" to mapOf(
             KO to "살랑", EN to "Sway", JA to "ゆらゆら", ZH to "轻摆",
             ES to "Balanceo", FR to "Balancement", DE to "Wiegen", RU to "Покачивание",
