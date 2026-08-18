@@ -105,6 +105,33 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleDebug --stacktrace
 
+      # 🧠 **빌드가 쓴 메모리를 에뮬레이터에 넘겨준다** (2026-08-18).
+      #
+      # 2026-08-15~18에 이 검사가 **한 번도 끝까지 안 돌았다.** 오늘 5초마다 메모리를
+      # 적어 보고서야 까닭을 알았다 (run 32198479347, `메모리-흐름.txt`):
+      #
+      #     23:51:14  mem_used=6533  mem_free=205   swap=0     ← 시작부터 남는 게 200MB
+      #     23:52:24  swap=333   → 23:52:50  swap=2045 → 23:53:00  swap=2716
+      #     23:53:05  mem_used=3880                            ← 에뮬레이터가 사라진 자리
+      #
+      # 러너는 **8GB**인데 에뮬레이터가 2,560MB 를 잡는다. 그런데 바로 앞 단계에서
+      # 돌린 **Gradle·Kotlin 데몬(java 둘)이 빌드가 끝난 뒤에도 계속 떠 있다** —
+      # 매 회차 마무리 로그의 `Terminate orphan process: (java) (java)` 가 그것이다.
+      # 그래서 화면을 찍기 시작하면 스왑으로 밀리다 에뮬레이터가 죽었다.
+      #
+      # ⚠️ 커널 OOM 도 아니고(dmesg 에 OOM 줄 없음) 에뮬레이터가 터진 것도 아니다
+      #    (crashpad 에 보고서 없음). **메모리에 밀려 죽은 것**이다 — 그래서 여기서 비운다.
+      #    빌드는 이미 끝났으니 데몬은 이 작업에서 더 쓸 일이 없다.
+      - name: 빌드 데몬 정리 (에뮬레이터에 메모리를 넘긴다)
+        working-directory: memozzang/project
+        run: |
+          echo "--- 정리 전 ---"; free -m
+          ./gradlew --stop || true
+          pkill -f KotlinCompileDaemon || true
+          pkill -f GradleDaemon || true
+          sleep 3
+          echo "--- 정리 뒤 ---"; free -m
+
       - name: 픽셀 검사 도구(PIL) 준비
         run: pip3 install --quiet pillow
 
