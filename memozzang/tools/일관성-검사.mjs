@@ -605,6 +605,40 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     }
 }
 
+/*
+ * 🧹 **아무도 안 부르는 Lang 키를 잡는다** (2026-08-18 마무리 점검).
+ *
+ * 훑어보니 **13개가 죽어 있었다** — 예전에 뺀 모드(preset_hand·preset_sharp),
+ * 뺀 모양(shape_heart), 갈아치운 문구(plus_60_title·plus_forever·plus_trial_over)…
+ * 하나가 14개 언어를 달고 있으니 **182줄이 유령으로 남아 있었다.**
+ *
+ * 죽은 문구가 왜 나쁜가: 오늘 실제로 **plus_forever 를 고치느라 시간을 썼다.**
+ * 화면에 안 뜨는 줄인 줄 모르고 14개 언어를 손봤다. 있으면 손대게 된다.
+ *
+ * ⚠️ **키를 이어 붙여 부르는 자리가 있다** — `Lang.s(ctx, "font_group_" + …)`.
+ *    그런 것은 통째로 검색해도 안 잡히므로 **앞머리를 적어 둔다.**
+ *    새로 그런 자리를 만들면 여기에 앞머리를 한 줄 더할 것.
+ */
+{
+    const dyn = ["font_group_"];   // 이어 붙여 부르는 키의 앞머리
+    const langSrc2 = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/Lang.kt", import.meta.url), "utf8");
+    const keys = [...langSrc2.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) => m[1]);
+    let others = "";
+    for (const f of readdirSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/", import.meta.url))) {
+        if (f.endsWith(".kt") && f !== "Lang.kt") {
+            others += readFileSync(new URL(
+                `../project/app/src/main/java/com/pyoseongo/memozzang/${f}`, import.meta.url), "utf8");
+        }
+    }
+    const dead = keys.filter((k) =>
+        !others.includes(`"${k}"`) && !dyn.some((d) => k.startsWith(d)));
+    check("죽은문구", dead.length === 0,
+        `아무도 안 부르는 Lang 키 ${dead.length}개: ${dead.join(", ")} ` +
+        `(정말 쓰는데 걸렸다면 이어 붙여 부르는 것이다 - 위 dyn 에 앞머리를 더할 것)`);
+}
+
 // ── 결과 ──
 console.log(`\n일관성 검사(매니페스트·Lang키·중복·14개 언어·짝규칙·버전·그림자) — 검사 ${total}개`);
 if (failed === 0) {

@@ -34,6 +34,7 @@ const src = (f) => readFileSync(
 
 const FONTS = src("Fonts.kt");
 const MEMO = src("MemoStore.kt");
+const OVL = src("OverlayService.kt");
 const DOC = readFileSync(here("../store_assets/스토어_등록정보.md"), "utf8");
 
 /** listOf(...) 한 덩이 안에서 `... to "키"` 짝을 센다 — 앱이 세는 것과 같은 방식이다. */
@@ -49,6 +50,20 @@ const real = {
     "스티커": countList("STICKERS"),
     "움직임": countList("MOVES"),
     "글자 효과": countList("FXS"),
+    /*
+     * 🚨 **모드는 여기 없었다** (2026-08-18 마무리 점검에서 찾았다).
+     *
+     * 앱에는 모드가 **3개**(큰글씨·형광·파스텔)인데 스토어 설명은 두 자리에서
+     * **"5가지 — 큰글씨·손글씨·형광·또렷·파스텔"** 이라고 말하고 있었다.
+     * 손글씨·또렷은 예전에 뺀 것이다. **없는 기능을 광고하고 있었던 셈**이다.
+     *
+     * 다른 숫자(글꼴·모양·스티커·움직임·효과)는 이 검사가 지키고 있었는데
+     * 모드만 빠져 있어서 아무도 못 봤다. 목록 하나가 빠지면 그 줄은
+     * **영원히 안 보인다** — 그래서 여기에 더한다.
+     *
+     * ⚠️ 모드 목록은 MemoStore 가 아니라 OverlayService 의 `presets` 에 있다.
+     */
+    "모드": (OVL.match(/Preset\("preset_/g) || []).length,
 };
 
 let bad = 0, checked = 0;

@@ -22,22 +22,6 @@ object Lang {
             RU to "MemoZzang", PT to "MemoZzang", VI to "MemoZzang",
             TH to "MemoZzang", ID to "MemoZzang", HI to "MemoZzang", AR to "MemoZzang"
         ),
-        "desc" to mapOf(
-            KO to "화면 전체에 투명 메모를 띄웁니다.\n\n• 통과 모드: 메모가 보여도 앱 아이콘 터치 가능\n• 편집 모드: 구석 ✏️ 버튼 → 메모 이동/수정\n• 종료: 구석 버튼 길게 누르기",
-            EN to "Shows transparent memos over the whole screen.\n\n• Pass mode: touch apps through the memo\n• Edit mode: tap corner ✏️ to move/edit\n• Exit: long-press the corner button",
-            JA to "画面全体に透明メモを表示します。\n\n• 通過モード: メモ越しにアプリをタッチ可能\n• 編集モード: 隅の✏️ボタン → 移動/編集\n• 終了: 隅のボタンを長押し",
-            ZH to "在整个屏幕上显示透明便签。\n\n• 穿透模式: 便签下方的应用可正常点击\n• 编辑模式: 点角落✏️按钮移动/编辑\n• 退出: 长按角落按钮",
-            ES to "Muestra notas transparentes en toda la pantalla.\n\n• Modo paso: toca las apps a través de la nota\n• Modo edición: toca ✏️ en la esquina\n• Salir: mantén pulsado el botón",
-            FR to "Affiche des mémos transparents sur tout l'écran.\n\n• Mode passage : touchez les apps à travers le mémo\n• Mode édition : touchez ✏️ dans le coin\n• Quitter : appui long sur le bouton",
-            DE to "Zeigt transparente Notizen über den ganzen Bildschirm.\n\n• Durchlassmodus: Apps durch die Notiz berühren\n• Bearbeitungsmodus: ✏️ in der Ecke tippen\n• Beenden: Knopf lange drücken",
-            RU to "Показывает прозрачные заметки на весь экран.\n\n• Режим пропуска: касайтесь приложений сквозь заметку\n• Режим правки: нажмите ✏️ в углу\n• Выход: долгое нажатие кнопки",
-            PT to "Mostra notas transparentes em toda a tela.\n\n• Modo passagem: toque nos apps através da nota\n• Modo edição: toque ✏️ no canto\n• Sair: pressione e segure o botão",
-            VI to "Hiển thị ghi chú trong suốt trên toàn màn hình.\n\n• Chế độ xuyên: chạm ứng dụng qua ghi chú\n• Chế độ sửa: chạm ✏️ ở góc\n• Thoát: nhấn giữ nút góc",
-            TH to "แสดงบันทึกโปร่งใสทั่วทั้งหน้าจอ\n\n• โหมดทะลุ: แตะแอปผ่านบันทึกได้\n• โหมดแก้ไข: แตะ ✏️ ที่มุม\n• ออก: กดปุ่มมุมค้างไว้",
-            ID to "Menampilkan catatan transparan di seluruh layar.\n\n• Mode tembus: sentuh aplikasi melalui catatan\n• Mode edit: ketuk ✏️ di sudut\n• Keluar: tekan lama tombol sudut",
-            HI to "पूरी स्क्रीन पर पारदर्शी मेमो दिखाता है।\n\n• पास मोड: मेमो के आर-पार ऐप छुएं\n• एडिट मोड: कोने का ✏️ दबाएं\n• बंद करें: बटन देर तक दबाएं",
-            AR to "يعرض مذكرات شفافة على كامل الشاشة.\n\n• وضع المرور: المس التطبيقات عبر المذكرة\n• وضع التحرير: اضغط ✏️ في الزاوية\n• الخروج: اضغط مطولاً على الزر"
-        ),
         "desc_main" to mapOf(
             KO to "화면 전체, 원하는 위치에\n메모를 생성합니다",
             EN to "Create memos anywhere\non your whole screen",
@@ -108,12 +92,6 @@ object Lang {
             ES to "Detener", FR to "Arrêter", DE to "Stoppen", RU to "Выключить",
             PT to "Parar", VI to "Tắt ghi chú", TH to "ปิดบันทึก", ID to "Berhenti",
             HI to "मेमो बंद करें", AR to "إيقاف المذكرة"
-        ),
-        "language" to mapOf(
-            KO to "언어 / Language", EN to "Language", JA to "言語", ZH to "语言",
-            ES to "Idioma", FR to "Langue", DE to "Sprache", RU to "Язык",
-            PT to "Idioma", VI to "Ngôn ngữ", TH to "ภาษา", ID to "Bahasa",
-            HI to "भाषा", AR to "اللغة"
         ),
         "need_permission" to mapOf(
             KO to "'다른 앱 위에 표시' 권한을 허용해 주세요",
@@ -698,51 +676,12 @@ object Lang {
         // 🎁 파는 방식 전체가 이 세 줄이다 (2026-08-15 사용자):
         //    "60일 무료 · 기본 기능도 광고 없이 평생 무료 · 사용해 봐야 값어치를 알고 아낌없이 결제"
         //    그래서 화면 맨 위는 값이 아니라 **무료**다. 값은 목록을 다 본 뒤에 나온다.
-        "plus_60_title" to mapOf(
-            KO to "%d일 무료", EN to "%d days free", JA to "%d日間 無料", ZH to "%d 天免费",
-            ES to "%d días gratis", FR to "%d jours gratuits", DE to "%d Tage gratis",
-            RU to "%d дней бесплатно", PT to "%d dias grátis", VI to "Miễn phí %d ngày",
-            TH to "ฟรี %d วัน", ID to "Gratis %d hari", HI to "%d दिन मुफ़्त",
-            AR to "%d يومًا مجانًا"
-        ),
-        "plus_60_body" to mapOf(
-            KO to "프리미엄 기능을 %d일 동안 그대로 쓸 수 있습니다. 잠기는 것이 하나도 없습니다.",
-            EN to "Every premium feature is yours for %d days. Nothing is locked.",
-            JA to "プレミアム機能を%d日間そのまま使えます。ロックされるものは一つもありません。",
-            ZH to "所有高级功能可免费使用 %d 天，不锁定任何内容。",
-            ES to "Todas las funciones premium durante %d días. Nada está bloqueado.",
-            FR to "Toutes les fonctions premium pendant %d jours. Rien n'est bloqué.",
-            DE to "Alle Premium-Funktionen für %d Tage. Nichts ist gesperrt.",
-            RU to "Все премиум-функции на %d дней. Ничего не заблокировано.",
-            PT to "Todos os recursos premium por %d dias. Nada fica bloqueado.",
-            VI to "Dùng trọn tính năng cao cấp trong %d ngày. Không có gì bị khoá.",
-            TH to "ใช้ฟีเจอร์พรีเมียมได้ครบ %d วัน ไม่มีอะไรถูกล็อก",
-            ID to "Semua fitur premium selama %d hari. Tidak ada yang dikunci.",
-            HI to "सभी प्रीमियम सुविधाएँ %d दिन तक। कुछ भी लॉक नहीं।",
-            AR to "كل مزايا بريميوم لمدة %d يومًا. لا شيء مقفل."
-        ),
         /*
          * 📣 여기서도 **"광고 없이"를 뺐다** (2026-08-17 사용자: *"광고 언급을 빼."*).
          *    'plus_f_noads' 와 같은 이유다 — 지금 빼면 값이 0, 나중에 빼면 약속을 깨는 일.
          *    ⚠️ **"평생 무료"는 그대로 둔다.** 이건 바꿀 생각이 없는 약속이고,
          *       광고를 넣더라도 기본 기능에 값을 받는다는 뜻이 아니라서 깨지지 않는다.
          */
-        "plus_forever" to mapOf(
-            KO to "기본 기능은 평생 무료입니다.",
-            EN to "The basic features stay free forever.",
-            JA to "基本機能はずっと無料です。",
-            ZH to "基础功能永久免费。",
-            ES to "Las funciones básicas son gratis para siempre.",
-            FR to "Les fonctions de base restent gratuites à vie.",
-            DE to "Die Grundfunktionen bleiben für immer gratis.",
-            RU to "Базовые функции навсегда бесплатны.",
-            PT to "Os recursos básicos são grátis para sempre.",
-            VI to "Tính năng cơ bản miễn phí trọn đời.",
-            TH to "ฟีเจอร์พื้นฐานฟรีตลอดชีพ",
-            ID to "Fitur dasar gratis selamanya.",
-            HI to "बुनियादी सुविधाएँ हमेशा मुफ़्त।",
-            AR to "المزايا الأساسية مجانية للأبد."
-        ),
         // 🔢 세는 숫자 + 무료/프리미엄 두 카드 (2026-08-15 사용자:
         //    "첫 사용 시 60일간 프리미엄 사용, 숫자 카운팅. 후 무료 버전 전환."
         //     "카드 위 무료 버전, 아래 프리미엄 버전")
@@ -967,22 +906,6 @@ object Lang {
             PT to "✓ Premium ativo", VI to "✓ Đang dùng Premium",
             TH to "✓ ใช้งาน Premium อยู่", ID to "✓ Premium aktif",
             HI to "✓ प्रीमियम चालू", AR to "✓ بريميوم مُفعّل"
-        ),
-        "plus_trial_over" to mapOf(
-            KO to "체험 기간이 끝났습니다",
-            EN to "The trial has ended",
-            JA to "お試し期間は終了しました",
-            ZH to "体验期已结束",
-            ES to "La prueba ha terminado",
-            FR to "L'essai est terminé",
-            DE to "Die Testphase ist beendet",
-            RU to "Пробный период закончился",
-            PT to "O período de teste terminou",
-            VI to "Thời gian dùng thử đã kết thúc",
-            TH to "ช่วงทดลองใช้สิ้นสุดแล้ว",
-            ID to "Masa uji coba telah berakhir",
-            HI to "ट्रायल अवधि समाप्त हो गई",
-            AR to "انتهت الفترة التجريبية"
         ),
         // 🖱️ 2026-08-17 에 **'값·결제'를 이름에 넣었다** (사용자: *"결제도 정확히
         //    어디인지 써서 어디를 터치하는지 알려줄 수 있게"*).
@@ -1514,12 +1437,6 @@ object Lang {
         ),
         // 💗 2026-08-15 에 여섯을 더 넣었다 (사용자: "이 메모장을 하트 하나 만들어 봐",
         //    "메모지 모양도 다른 거 추가해 봐"). 네모가 아예 아닌 것 + 문구점 느낌
-        "shape_heart" to mapOf(
-            KO to "하트", EN to "Heart", JA to "ハート", ZH to "爱心",
-            ES to "Corazón", FR to "Cœur", DE to "Herz", RU to "Сердце",
-            PT to "Coração", VI to "Trái tim", TH to "หัวใจ", ID to "Hati",
-            HI to "दिल", AR to "قلب"
-        ),
         "shape_ticket" to mapOf(
             KO to "티켓", EN to "Ticket", JA to "チケット", ZH to "票券",
             ES to "Entrada", FR to "Ticket", DE to "Ticket", RU to "Билет",
@@ -1905,12 +1822,6 @@ object Lang {
             TH to "สีตัวอักษร", ID to "Warna teks", HI to "अक्षर का रंग",
             AR to "لون النص"
         ),
-        "lang_auto" to mapOf(
-            KO to "자동", EN to "Automatic", JA to "自動", ZH to "自动",
-            ES to "Automático", FR to "Automatique", DE to "Automatisch",
-            RU to "Автоматически", PT to "Automático", VI to "Tự động",
-            TH to "อัตโนมัติ", ID to "Otomatis", HI to "स्वचालित", AR to "تلقائي"
-        ),
 
         // ---------- 시간 알람 ----------
         // 사용자가 정한 두 가지 (2026-08-08): "그때 띄우기" 와 "계속 띄우고 소리".
@@ -1980,20 +1891,6 @@ object Lang {
             VI to "Không dùng", TH to "ไม่ใช้", ID to "Tidak dipakai",
             HI to "बंद", AR to "غير مستخدم"
         ),
-        "alarm_show" to mapOf(
-            KO to "그 시각에 나타나기", EN to "Appear at the time", JA to "その時刻に現れる",
-            ZH to "到点出现", ES to "Aparecer a esa hora", FR to "Apparaître à l'heure",
-            DE to "Zur Zeit erscheinen", RU to "Появиться в это время", PT to "Aparecer na hora",
-            VI to "Hiện đúng giờ", TH to "ปรากฏตามเวลา", ID to "Muncul pada waktunya",
-            HI to "उस समय दिखे", AR to "الظهور في الوقت"
-        ),
-        "alarm_sound" to mapOf(
-            KO to "소리로 알리기", EN to "Ring a sound", JA to "音で知らせる",
-            ZH to "响铃提醒", ES to "Avisar con sonido", FR to "Alerter par un son",
-            DE to "Mit Ton melden", RU to "Звуковой сигнал", PT to "Avisar com som",
-            VI to "Báo bằng âm thanh", TH to "เตือนด้วยเสียง", ID to "Beri bunyi",
-            HI to "आवाज़ से बताएं", AR to "تنبيه بالصوت"
-        ),
         "alarm_daily" to mapOf(
             KO to "매일", EN to "Daily", JA to "毎日", ZH to "每天",
             ES to "Diario", FR to "Chaque jour", DE to "Täglich", RU to "Каждый день",
@@ -2060,23 +1957,11 @@ object Lang {
             RU to "Крупный текст", PT to "Texto grande", VI to "Chữ lớn",
             TH to "ตัวใหญ่", ID to "Teks besar", HI to "बड़े अक्षर", AR to "خط كبير"
         ),
-        "preset_hand" to mapOf(
-            KO to "손글씨", EN to "Handwritten", JA to "手書き", ZH to "手写",
-            ES to "Manuscrito", FR to "Manuscrit", DE to "Handschrift",
-            RU to "От руки", PT to "Manuscrito", VI to "Viết tay",
-            TH to "ลายมือ", ID to "Tulisan tangan", HI to "हस्तलेख", AR to "خط اليد"
-        ),
         "preset_neon" to mapOf(
             KO to "형광", EN to "Highlighter", JA to "蛍光", ZH to "荧光",
             ES to "Fluorescente", FR to "Surligneur", DE to "Leuchtstift",
             RU to "Маркер", PT to "Marca-texto", VI to "Dạ quang",
             TH to "ไฮไลต์", ID to "Stabilo", HI to "हाइलाइटर", AR to "فسفوري"
-        ),
-        "preset_sharp" to mapOf(
-            KO to "또렷", EN to "Crisp", JA to "くっきり", ZH to "清晰",
-            ES to "Nítido", FR to "Net", DE to "Klar", RU to "Чёткий",
-            PT to "Nítido", VI to "Sắc nét", TH to "คมชัด", ID to "Tajam",
-            HI to "स्पष्ट", AR to "واضح"
         ),
         "preset_pastel" to mapOf(
             KO to "파스텔", EN to "Pastel", JA to "パステル", ZH to "柔彩",
@@ -2534,12 +2419,6 @@ object Lang {
         ),
         // 📳 청각 장애용 센 진동 (2026-08-11 사용자: "진동모드 청각 장애용")
         // '그 시각에 나타나기' 알람에 소리를 얹는 선택 (2026-08-13 사용자 요청)
-        "show_sound" to mapOf(
-            KO to "소리도 울리기", EN to "Also ring", JA to "音も鳴らす", ZH to "同时响铃",
-            ES to "También sonar", FR to "Sonner aussi", DE to "Auch klingeln", RU to "И со звуком",
-            PT to "Também tocar", VI to "Kèm chuông", TH to "มีเสียงด้วย", ID to "Juga berbunyi",
-            HI to "आवाज़ भी", AR to "مع صوت"
-        ),
         // 녹음 표시는 그림 대신 글자로 (2026-08-13 사용자: "그림 빼자, 텍스트로 전달")
         "voice_mark" to mapOf(
             KO to "[녹음]", EN to "[Voice]", JA to "[録音]", ZH to "[录音]",
