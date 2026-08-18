@@ -1,0 +1,18 @@
+===== 죽은 뒤 러너 상태 =====
+--- 에뮬레이터(qemu) 프로세스가 아직 있나 ---
+(없다 — 에뮬레이터 자체가 사라졌다)
+--- 메모리 ---
+               total        used        free      shared  buff/cache   available
+Mem:            7938        1197        5775          29        1305        6740
+Swap:           3071        2192         879
+--- 디스크 ---
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        72G   62G   10G  87% /
+/dev/root        72G   62G   10G  87% /
+--- 커널이 무엇을 죽였나 (OOM) ---
+--- 에뮬레이터 crash 기록 ---
+total 24
+drwxr--r--  4 runner runner  4096 Aug 18 23:36 .
+drwxrwxrwt 15 root   root   12288 Aug 18 23:40 ..
+drwx------  6 runner runner  4096 Aug 18 23:36 emu-crash-37.1.11.db
+drwxr-xr-x  2 runner runner  4096 Aug 18 23:40 netsimd
