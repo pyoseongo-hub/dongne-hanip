@@ -1346,21 +1346,32 @@ object Lang {
         ),
         // ⚠️ 이 말은 **아직 쓴다.** 결제를 붙였어도 플레이가 상품을 못 읽는 자리가 있다 —
         //    옆으로 설치한 시험판, 상품 등록 전, 플레이가 없는 폰. 그때 사실대로 말한다.
+        /*
+         * 🔁 **다시 썼다** (2026-08-18). 옛 문구는 *"아직 결제를 붙이지 않았습니다.
+         *    체험 기간이라 지금은 전부 그냥 쓰실 수 있습니다."* 였다.
+         *
+         * **이제 결제가 붙어 있다.** 그런데 이 문구는 사는 단추를 눌렀는데
+         * [Billing.buy] 가 창을 못 띄웠을 때 뜬다 — 옆으로 설치한 시험판이거나,
+         * 플레이가 점검 중이거나, 상품을 아직 못 읽었을 때다.
+         * 그 상황에서 *"결제를 안 붙였다"* 고 말하면 **사실이 아니고**,
+         * 손님은 "그럼 언제 붙이나" 하고 기다리게 된다.
+         * → **지금 안 되는 이유가 아니라 다음에 할 일**을 말한다.
+         */
         "plus_not_yet" to mapOf(
-            KO to "아직 결제를 붙이지 않았습니다. 체험 기간이라 지금은 전부 그냥 쓰실 수 있습니다.",
-            EN to "Payment is not wired up yet. It is the trial period, so everything is open anyway.",
-            JA to "決済はまだ用意できていません。お試し期間なので、今はすべてお使いいただけます。",
-            ZH to "支付功能尚未接入。现在是体验期，所有功能都可直接使用。",
-            ES to "El pago aún no está implementado. Es el periodo de prueba: todo está abierto igual.",
-            FR to "Le paiement n'est pas encore en place. C'est la période d'essai : tout est ouvert.",
-            DE to "Die Bezahlung ist noch nicht eingebaut. Es ist Testphase — alles ist ohnehin offen.",
-            RU to "Оплата ещё не подключена. Идёт пробный период — всё и так открыто.",
-            PT to "O pagamento ainda não foi integrado. É o período de teste: tudo já está liberado.",
-            VI to "Chưa gắn thanh toán. Đang trong thời gian dùng thử nên mọi thứ vẫn mở.",
-            TH to "ยังไม่ได้เชื่อมระบบชำระเงิน ตอนนี้เป็นช่วงทดลองใช้ ทุกอย่างเปิดอยู่แล้ว",
-            ID to "Pembayaran belum dipasang. Ini masa uji coba, jadi semuanya sudah terbuka.",
-            HI to "भुगतान अभी जोड़ा नहीं गया है। यह ट्रायल अवधि है, सब कुछ वैसे भी खुला है।",
-            AR to "لم تُضف وسيلة الدفع بعد. نحن في الفترة التجريبية، وكل شيء مفتوح أصلًا."
+            KO to "지금은 결제창을 열 수 없습니다. 잠시 뒤 다시 눌러 주세요.",
+            EN to "Can't open checkout right now. Please try again in a moment.",
+            JA to "今は購入画面を開けません。少し経ってからもう一度お試しください。",
+            ZH to "暂时无法打开付款页面，请稍后再试。",
+            ES to "Ahora no se puede abrir el pago. Inténtalo de nuevo en un momento.",
+            FR to "Impossible d'ouvrir le paiement pour l'instant. Réessayez dans un instant.",
+            DE to "Bezahlvorgang lässt sich gerade nicht öffnen. Bitte gleich noch einmal versuchen.",
+            RU to "Сейчас не удаётся открыть оплату. Попробуйте ещё раз чуть позже.",
+            PT to "Não é possível abrir o pagamento agora. Tente novamente em instantes.",
+            VI to "Hiện chưa mở được thanh toán. Vui lòng thử lại sau giây lát.",
+            TH to "ยังเปิดหน้าชำระเงินไม่ได้ตอนนี้ กรุณาลองอีกครั้งในอีกสักครู่",
+            ID to "Belum bisa membuka pembayaran. Coba lagi sebentar lagi.",
+            HI to "अभी भुगतान नहीं खुल पा रहा। कृपया थोड़ी देर बाद फिर आज़माएँ।",
+            AR to "تعذّر فتح الدفع الآن. حاول مرة أخرى بعد قليل."
         ),
         "plus_free_note" to mapOf(
             KO to "체험 기간에는 아무것도 잠기지 않습니다. 먼저 써 보시고 정하세요.",
@@ -1770,22 +1781,6 @@ object Lang {
         ),
         // 체험 중에 **미리** 알려 주는 줄. 두 달 뒤에 처음 알면 배신감이지만,
         // 첫날부터 알고 있으면 그냥 정보다. 자물쇠 그림은 쓰지 않는다.
-        "trial_note" to mapOf(
-            KO to "프리미엄 기능도 두 달간 그냥 쓰실 수 있어요",
-            EN to "Premium features are free for two months",
-            JA to "プレミアム機能も2か月は自由に使えます",
-            ZH to "高级功能两个月内免费使用",
-            ES to "Las funciones premium son gratis por dos meses",
-            FR to "Les fonctions premium sont gratuites pendant deux mois",
-            DE to "Premium-Funktionen sind zwei Monate lang kostenlos",
-            RU to "Премиум-функции бесплатны два месяца",
-            PT to "Os recursos premium são gratuitos por dois meses",
-            VI to "Tính năng premium miễn phí trong hai tháng",
-            TH to "ใช้ฟีเจอร์พรีเมียมฟรีสองเดือน",
-            ID to "Fitur premium gratis selama dua bulan",
-            HI to "प्रीमियम सुविधाएं दो महीने तक मुफ़्त",
-            AR to "ميزات مميزة مجانية لمدة شهرين"
-        ),
         // ✅ 확인 메모
         "confirm" to mapOf(
             KO to "확인 받기 (가스불·문단속처럼)", EN to "Ask me to confirm",
