@@ -382,6 +382,28 @@ function nearestRegion(lat, lng) {
 // 지역 이름 다국어 표기 (일본어·중국어는 한자 표기가 더 익숙함)
 const REGION_LABELS = {
   en: {
+    // ── 제주특별자치도 법정동 (2026-08-18, scripts/add-city-dongs.mjs) ──
+    "일도일동": "Ildoil-dong", "일도이동": "Ildoi-dong", "이도일동": "Idoil-dong", "이도이동": "Idoi-dong",
+    "삼도일동": "Samdoil-dong", "삼도이동": "Samdoi-dong", "건입동": "Geonip-dong", "용담일동": "Yongdamil-dong",
+    "용담이동": "Yongdami-dong", "용담삼동": "Yongdamsam-dong", "화북일동": "Hwabugil-dong",
+    "화북이동": "Hwabugi-dong", "삼양일동": "Samyangil-dong", "삼양이동": "Samyangi-dong",
+    "삼양삼동": "Samyangsam-dong", "봉개동": "Bonggae-dong", "아라일동": "Arail-dong", "아라이동": "Arai-dong",
+    "오라일동": "Orail-dong", "오라이동": "Orai-dong", "오라삼동": "Orasam-dong", "노형동": "Nohyeong-dong",
+    "외도일동": "Oedoil-dong", "외도이동": "Oedoi-dong", "이호일동": "Ihoil-dong", "이호이동": "Ihoi-dong",
+    "도두일동": "Doduil-dong", "도두이동": "Dodui-dong", "도남동": "Donam-dong", "도련일동": "Doryeonil-dong",
+    "도련이동": "Doryeoni-dong", "용강동(제주도)": "Yonggang-dong (Jejudo)", "회천동": "Hoecheon-dong",
+    "오등동": "Odeung-dong", "월평동(제주)": "Wolpyeong-dong (Jeju)", "영평동": "Yeongpyeong-dong",
+    "연동": "Yeon-dong", "도평동": "Dopyeong-dong", "해안동": "Haean-dong", "내도동": "Naedo-dong",
+    "한림읍": "Hallim-eup", "애월읍": "Aewol-eup", "구좌읍": "Gujwa-eup", "조천읍": "Jocheon-eup",
+    "한경면": "Hangyeong-myeon", "추자면": "Chuja-myeon", "우도면": "Udo-myeon", "서귀동": "Seogwi-dong",
+    "법환동": "Beophwan-dong", "서호동": "Seoho-dong", "호근동": "Hogeun-dong", "동홍동": "Donghong-dong",
+    "서홍동": "Seohong-dong", "상효동": "Sanghyo-dong", "하효동": "Hahyo-dong", "신효동": "Sinhyo-dong",
+    "보목동": "Bomok-dong", "토평동": "Topyeong-dong", "중문동": "Jungmun-dong", "회수동": "Hoesu-dong",
+    "대포동": "Daepo-dong", "월평동(서귀포)": "Wolpyeong-dong (Seogwipo)", "강정동": "Gangjeong-dong",
+    "도순동": "Dosun-dong", "하원동": "Hawon-dong", "색달동": "Saekdal-dong", "상예동": "Sangye-dong",
+    "하예동": "Haye-dong", "영남동": "Yeongnam-dong", "대정읍": "Daejeong-eup", "성산읍": "Seongsan-eup",
+    "안덕면": "Andeok-myeon", "표선면": "Pyoseon-myeon",
+   
     // ── 인천광역시 법정동 (2026-08-14, scripts/add-city-dongs.mjs) ──
     "중앙동1가(인천)": "Jungang-dong 1-ga (Incheon)", "중앙동2가(인천)": "Jungang-dong 2-ga (Incheon)",
     "중앙동3가(인천)": "Jungang-dong 3-ga (Incheon)", "중앙동4가(인천)": "Jungang-dong 4-ga (Incheon)",
@@ -1807,8 +1829,17 @@ const REGION_TREE = [
     ] },
   { key: "jeju", name: "제주도", nameEn: "Jeju", nameJa: "済州島", nameZh: "济州岛",
     districts: [
-      { name: "제주시", nameEn: "Jeju-si", nameJa: "済州市", nameZh: "济州市", nameZhTW: "濟州市", dongs: ["제주시", "애월", "협재", "함덕", "구좌", "우도"] },
-      { name: "서귀포시", nameEn: "Seogwipo-si", nameJa: "西帰浦市", nameZh: "西归浦市", nameZhTW: "西歸浦市", dongs: ["성산", "서귀포", "중문", "표선", "남원읍", "산방산", "모슬포"] },
+      { name: "제주시", nameEn: "Jeju-si", nameJa: "済州市", nameZh: "济州市", nameZhTW: "濟州市", dongs: [
+        "제주시", "애월", "협재", "함덕", "구좌", "우도", "일도일동", "일도이동", "이도일동", "이도이동", "삼도일동", "삼도이동", "건입동", "용담일동",
+        "용담이동", "용담삼동", "화북일동", "화북이동", "삼양일동", "삼양이동", "삼양삼동", "봉개동", "아라일동", "아라이동", "오라일동", "오라이동", "오라삼동",
+        "노형동", "외도일동", "외도이동", "이호일동", "이호이동", "도두일동", "도두이동", "도남동", "도련일동", "도련이동", "용강동(제주도)", "회천동", "오등동",
+        "월평동(제주)", "영평동", "연동", "도평동", "해안동", "내도동", "한림읍", "애월읍", "구좌읍", "조천읍", "한경면", "추자면", "우도면"
+      ] },
+      { name: "서귀포시", nameEn: "Seogwipo-si", nameJa: "西帰浦市", nameZh: "西归浦市", nameZhTW: "西歸浦市", dongs: [
+        "성산", "서귀포", "중문", "표선", "남원읍", "산방산", "모슬포", "서귀동", "법환동", "서호동", "호근동", "동홍동", "서홍동", "상효동", "하효동",
+        "신효동", "보목동", "토평동", "중문동", "회수동", "대포동", "월평동(서귀포)", "강정동", "도순동", "하원동", "색달동", "상예동", "하예동", "영남동",
+        "대정읍", "성산읍", "안덕면", "표선면"
+      ] },
     ] },
 ];
 // 활성화된 모든 동 목록 (내위치 감지 등에 사용) — 트리에서 자동 생성
