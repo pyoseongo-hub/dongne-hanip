@@ -444,8 +444,8 @@ class OverlayService : Service() {
      * 💳 제목 뒤에 붙이는 작은 **프리미엄** 꼬리표.
      *
      * 사용자 지시(2026-08-13): *"유료가 어떤 건지 확실히 선을 그어서 보여 주고,
-     * 나중에 필요시 결제."* — 두 달 체험 중에도 **어디까지가 프리미엄인지 보여 준다.**
-     * 두 달 뒤에 처음 알면 배신감이지만, 첫날부터 알고 있으면 그냥 정보다.
+     * 나중에 필요시 결제."* — 체험 기간에도 **어디까지가 프리미엄인지 보여 준다.**
+     * 체험이 끝난 뒤에 처음 알면 배신감이지만, 첫날부터 알고 있으면 그냥 정보다.
      *
      * ⚠️ **이미 산 사람에게는 안 보인다.** 산 뒤에도 '프리미엄'이라고 계속 적혀 있으면
      * 자기가 못 쓰는 줄 안다.
@@ -646,13 +646,6 @@ class OverlayService : Service() {
      * **언제나 여기를 잡고 넘길 수 있게** 한다.
      */
     private val SCROLL_STRIP = 56
-
-    /** 슬라이더를 넣을 때 쓰는 자리 설정 — 오른쪽 띠를 비워 둔다. */
-    private fun sliderParams(): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { marginEnd = dp(SCROLL_STRIP) }
 
     /**
      * 슬라이더와 스크롤이 **서로 뺏지 않게** 가른다.
@@ -1612,16 +1605,6 @@ class OverlayService : Service() {
         }
     }
 
-    /** 하나만 골라 멈춘다 (안내 점멸용). 마지막이면 시계도 세운다. */
-    private fun stopBlinkOne(v: View) {
-        blinkViews.remove(v)
-        v.alpha = 1f
-        if (blinkViews.isEmpty()) {
-            blinkHandler.removeCallbacks(blinkTick)
-            blinkDim = false
-        }
-    }
-
     private fun stopBlink() {
         blinkHandler.removeCallbacks(blinkTick)
         blinkViews.clear()
@@ -1744,6 +1727,18 @@ class OverlayService : Service() {
         layerOffsetX = 0
         layerOffsetY = 0
         if (layerAttached) memoLayer.post { measureLayerOffset() }
+        /*
+         * 🚨 **편집 모드에서 돌리면 [rebuildPassViews] 가 그냥 돌아간다** (2026-08-18).
+         *
+         * 그 함수는 첫 줄에서 `if (editMode …) return` 한다 — 통과 창을 만드는 자리라
+         * 맞는 동작이다. 그런데 그러면 **편집 모드로 돌렸을 때만 아무도 안 조인다.**
+         * 가로에서 오른쪽에 있던 메모가 세로로 돌아오면 화면 밖에 남고,
+         * 편집 모드에서 화면 밖 메모는 **잡을 수도 지울 수도 없다.**
+         *
+         * [refreshMemoView] 가 편집 쪽 조임(leftMargin)을 다시 재 준다.
+         * 모드를 껐다 켜면 저절로 풀리는 종류지만, 그걸 사용자가 알 리 없다.
+         */
+        if (editMode) memos.forEach { refreshMemoView(it) }
         rebuildPassViews()
         bringControlToFront()
     }
@@ -2256,8 +2251,26 @@ class OverlayService : Service() {
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
-                    m.x = lp.leftMargin
-                    m.y = lp.topMargin
+                    /*
+                     * 🚨 **여기도 조여야 한다** (2026-08-18 마무리 점검).
+                     *
+                     * 예전에는 `lp` 값을 **그대로** 옮겨 적었다. 끌기가 중간에 끊기는 일
+                     * (다른 창이 끼어들기·시스템 제스처)이 있는데, 그때 손가락이 화면
+                     * 밖을 향해 있었으면 **화면 밖 좌표가 메모에 박힌다.**
+                     *
+                     * 여기서는 저장을 안 하니 당장은 티가 안 난다. 그런데 잠시 뒤
+                     * **엉뚱한 곳이 저장을 부른다** — 자리 옮김(driftIfDue)·확인 누름·
+                     * 알람 울림은 전부 [saveMemos] 로 목록 전체를 적는다.
+                     * 그 순간 화면 밖 좌표가 **영구히 굳는다.** 이게 예전에 사용자가
+                     * 본 "오류난 메모가 계속 나오는데"의 한 갈래다.
+                     *
+                     * 손 뗄 때([MotionEvent.ACTION_UP])와 **같은 조임**을 쓴다.
+                     */
+                    m.x = clampMemoX(lp.leftMargin, memoLayer.width
+                        .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels,
+                        memoNeedPx(tv, m))
+                    m.y = clampMemoYInLayer(lp.topMargin, resources.displayMetrics.heightPixels)
+                    lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     true
                 }
                 else -> false
@@ -2338,7 +2351,7 @@ class OverlayService : Service() {
          *
          * 글씨로 '프리미엄'이라고 적어 두는 것만으로는 **읽어야 알 수 있다.**
          * 테두리 색은 읽지 않아도 눈에 들어온다 — 쓰다 보면 저절로
-         * "금줄 = 나중에 값을 받는 것"이 몸에 익는다. 두 달 뒤에 잠겨도 놀랄 일이 없다.
+         * "금줄 = 나중에 값을 받는 것"이 몸에 익는다. 체험이 끝나 잠겨도 놀랄 일이 없다.
          *
          * ⚠️ **자물쇠가 아니다.** 금줄은 벽이 아니라 **표시**다 —
          *    체험 중에는 다 열려 있고, 금줄이 둘린 칸도 그냥 쓰인다
@@ -2592,7 +2605,7 @@ class OverlayService : Service() {
         // ---- 폰트 선택 줄 ----
         val fontLabel = TextView(this).apply {
             // 💳 **프리미엄이라고 미리 적어 둔다** (2026-08-13 사용자: "유료가 어떤 건지
-            //    확실히 선을 그어서 보여 주고"). 두 달 뒤에 처음 알면 그게 배신감이지만,
+            //    확실히 선을 그어서 보여 주고"). 체험이 끝난 뒤에 처음 알면 그게 배신감이지만,
             //    첫날부터 알고 있으면 그냥 정보다.
             //    ⚠️ 자물쇠는 안 쓴다 — 자물쇠는 벽을 그리는 그림이다 (Plus 의 파는 방식 규칙).
             text = Lang.s(this@OverlayService, "font") + plusTag()
@@ -2660,7 +2673,7 @@ class OverlayService : Service() {
                     setLineSpacing(0f, 0.95f)
                     setPadding(dp(16), dp(10), dp(16), dp(10))
                     setOnClickListener {
-                        // 💳 프리미엄 글꼴. 지금은 두 달 체험이라 늘 통과한다 (Plus 참고).
+                        // 💳 프리미엄 글꼴. 체험 기간에는 늘 통과한다 (Plus 참고).
                         if (face.plus && !Plus.can(this@OverlayService, Plus.Feature.FONTS)) {
                             openPlus()
                             return@setOnClickListener
@@ -3981,6 +3994,9 @@ class OverlayService : Service() {
                 lp.leftMargin = clampMemoX(
                     m.x, resources.displayMetrics.widthPixels, memoNeedPx(it, m)
                 )
+                // 세로 조임도 같이 — 가로로 돌리면 화면 높이가 크게 준다.
+                // (붙일 때[attachMemoView]와 같은 셈이라야 두 자리가 안 어긋난다)
+                lp.topMargin = clampMemoYInLayer(m.y, resources.displayMetrics.heightPixels)
                 it.layoutParams = lp
             }
         }
@@ -4073,6 +4089,19 @@ class OverlayService : Service() {
      * 오버레이 밖(녹음 붙이기)에서 메모가 바뀌었을 때 화면을 다시 만든다.
      *
      * 편집 바는 나중에 붙은 것이 위로 오므로, 메모를 다시 붙인 뒤 맨 위로 올려 준다.
+     *
+     * 🚨 **알람도 반드시 다시 잡는다** (2026-08-18 마무리 점검).
+     *
+     * [scheduleAlarms] 가 `AlarmManager` 에 넘기는 것은 `OnAlarmListener` 이고,
+     * 그 안에 **[Memo] 객체 자체가 들어 있다**(`{ onAlarmFired(m) }`).
+     * 그런데 여기서 목록을 통째로 갈아 끼우면 그 객체들은 **버려진 것**이 된다.
+     * 다시 안 잡으면 이런 일이 벌어진다 —
+     *
+     *   ① 알람이 울린다 → [onAlarmFired] 가 **버려진 메모**에 `alarmShown = true` 를 적는다
+     *   ② 곧이어 [saveMemos] 가 **새 목록**을 저장한다 → 방금 적은 것이 사라진다
+     *   ③ '그때 띄우기' 메모는 **영영 안 나타나고**, 알람은 **내일 또 운다**
+     *
+     * 문법도 안 깨지고 로그도 안 남는 종류라, 다시 잡는 줄 하나로 막는다.
      */
     private fun reloadMemos() {
         memos.forEach { m -> m.view?.let { v -> runCatching { memoLayer.removeView(v) } } }
@@ -4081,6 +4110,7 @@ class OverlayService : Service() {
         memos.forEach { attachMemoView(it) }
         refreshVisibility()
         rebuildPassViews()
+        scheduleAlarms()
         if (editMode) {
             hideEditBar()
             showEditBar()
@@ -4232,11 +4262,28 @@ class OverlayService : Service() {
         // 원은 늘 맨 위여야 한다 — 방금 붙인 창이 원을 가리면 빠져나갈 길이 안 보인다
         bringControlToFront()
         // 스스로 사라진다. 손이 필요한 순간이 하나라도 있으면 언젠가 남는다.
-        watchdogHandler.postDelayed({ stopBurst() }, BurstView.MS + 120L)
+        watchdogHandler.removeCallbacks(burstCap)
+        watchdogHandler.postDelayed(burstCap, BurstView.MS + 120L)
     }
 
     /** 지금 떠 있는 터짐 창. 30초를 다 채우기 전에 거둘 일이 있어 들고 있는다. */
     private var burstView: View? = null
+
+    /**
+     * 🚨 **터짐을 거두는 시계는 반드시 이름이 있어야 한다** (2026-08-18).
+     *
+     * 예전에는 `postDelayed({ stopBurst() }, …)` 처럼 **이름 없는 것**을 걸었다.
+     * 이름이 없으면 [Handler.removeCallbacks] 로 **걷을 수가 없다.** 그러면
+     * 알람이 잇달아 울릴 때 **앞엣것의 시계가 뒤엣것의 터짐을 죽인다** —
+     *
+     *   8시 00분 00초 알람 A → 터짐 A, 시계 A 는 8시 00분 30초에 울린다
+     *   8시 00분 29초 알람 B → 터짐 B (A 는 [stopBurst] 로 이미 걷혔다)
+     *   8시 00분 30초 → **시계 A 가 살아 있어 터짐 B 를 1초 만에 걷는다**
+     *
+     * 30초를 채우기로 한 것이 **1초로 줄어든다.** 화면만 봐서는 "가끔 짧다"로
+     * 보여 원인을 잡기 어렵다. 이름을 붙여 새로 걸 때마다 앞엣것을 걷는다.
+     */
+    private val burstCap = Runnable { stopBurst() }
 
     /**
      * 터짐을 지금 멈춘다.
@@ -4246,6 +4293,7 @@ class OverlayService : Service() {
      * 그래서 [stopAlarmRing] 이 이 함수를 함께 부른다.
      */
     private fun stopBurst() {
+        watchdogHandler.removeCallbacks(burstCap)
         val v = burstView ?: return
         burstView = null
         runCatching { wm.removeViewImmediate(v) }

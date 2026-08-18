@@ -90,7 +90,4 @@ object Paper {
         // 선만 두르는 것들은 종이가 없다 → 어떤 화면 위에도 보이게 **중간 회색**
         else -> 0xFF6E6E76.toInt()
     }
-
-    /** ❌ 이제 그림을 안 쓴다 — 늘 null 이다. [MemoShape] 가 전부 그린다. */
-    fun nameOf(kind: Int): String? = null
 }

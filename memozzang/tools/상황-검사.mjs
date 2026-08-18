@@ -756,8 +756,10 @@ for (let run = 1; run <= 100; run++) {
 // 소스 못박기 — 다섯 조각(횟수 저장·5회 한도·한 개 멈춤·시작 훅·저장 훅)이 다 있어야 한다
 check("온보딩", 0, /guide_runs/.test(SRC) && /GUIDE_MAX_RUNS = 5/.test(SRC),
     "5회 한도 장치(guide_runs/GUIDE_MAX_RUNS)가 사라졌다");
-check("온보딩", 0, /fun stopBlinkOne/.test(SRC) && /fun startGuideIfNeeded/.test(SRC),
-    "점멸 안내의 골격(stopBlinkOne/startGuideIfNeeded)이 사라졌다");
+// 2026-08-18: stopBlinkOne 은 안내 전용 펄스(guidePulseStop)로 대체돼 지웠다.
+// 골격을 지키는 뜻은 그대로 두되, 지금 진짜 쓰는 이름으로 잰다.
+check("온보딩", 0, /fun guidePulseStop/.test(SRC) && /fun startGuideIfNeeded/.test(SRC),
+    "점멸 안내의 골격(guidePulseStop/startGuideIfNeeded)이 사라졌다");
 check("온보딩", 0, /guideStep == 2\) \{ guideStep = 3; guideBlink\(\) \}/.test(SRC),
     "저장 → 원 점멸로 넘어가는 훅이 사라졌다");
 check("온보딩", 0, /guideStep == 3\) \{ guideStep = 9; guideQuiet\(\) \}/.test(SRC),
@@ -884,6 +886,71 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
     // 모드(프리셋)는 글꼴을 건드리면 안 된다 (2026-08-11 "모드 선택하면 글꼴이 꺼지네")
     check("안전핀", 0, !/applyPreset = \{[\s\S]{0,400}m\.font =/.test(SRC),
         "프리셋이 다시 글꼴을 덮어쓴다 - 모드와 글꼴이 또 겹친다");
+}
+
+// ═══ 교차 — 두 갈래가 같은 것을 건드리는 자리 (2026-08-18 마무리 점검) ══════
+//
+// 여기 넷은 전부 **문법도 안 깨지고 로그도 안 남는** 종류다. 화면을 봐도 티가 안 나고,
+// 조건이 겹쳐야만 드러난다. 그래서 소스에 못을 박아 둔다.
+{
+    // ① 터짐을 거두는 시계는 **이름이 있어야** 걷을 수 있다.
+    //    이름 없는 람다면 알람이 잇달아 울릴 때 앞엣것이 뒤엣것을 죽인다
+    //    (30초짜리가 1초로 줄어든다). 자세한 셈은 OverlayService 의 burstCap 주석.
+    check("교차", 0, /private val burstCap = Runnable \{ stopBurst\(\) \}/.test(SRC),
+        "터짐 거두기가 이름 없는 시계로 돌아갔다 - 알람이 잇달으면 30초가 잘린다");
+    check("교차", 0, !/watchdogHandler\.postDelayed\(\{ stopBurst\(\) \}/.test(SRC),
+        "이름 없는 stopBurst 시계가 다시 걸렸다 - removeCallbacks 로 못 걷는다");
+    {
+        const b = SRC.slice(SRC.indexOf("private fun stopBurst"));
+        check("교차", 0, /removeCallbacks\(burstCap\)/.test(b.slice(0, 300)),
+            "stopBurst 가 제 시계를 안 걷는다 - 다음 터짐이 일찍 죽는다");
+    }
+
+    // ② 끌기가 끊겼을 때(ACTION_CANCEL)도 **손 뗄 때와 같은 조임**을 써야 한다.
+    //    안 조이면 화면 밖 좌표가 메모에 박히고, 나중에 엉뚱한 곳(자리 옮김·확인·알람)이
+    //    부르는 saveMemos 가 그걸 **영구히 굳힌다**.
+    {
+        // 메모를 끄는 자리(attachMemoView) 안의 ACTION_CANCEL 만 본다 —
+        // 같은 이름이 슬라이더 쪽에도 있어서, 파일 처음부터 찾으면 엉뚱한 것을 잰다.
+        const a = SRC.indexOf("private fun attachMemoView");
+        const i = a < 0 ? -1 : SRC.indexOf("MotionEvent.ACTION_CANCEL", a);
+        const cancel = i < 0 ? "" : SRC.slice(i, i + 1600);
+        check("교차", 0, /clampMemoX\(/.test(cancel) && /clampMemoYInLayer\(/.test(cancel),
+            "끌기가 끊길 때 조임이 빠졌다 - 화면 밖 좌표가 저장으로 새어 나간다");
+    }
+
+    // ③ 목록을 통째로 갈아 끼우면(reloadMemos) **알람도 다시 잡아야 한다.**
+    //    OnAlarmListener 안에 Memo 객체가 들어 있어서, 안 잡으면 버려진 객체에
+    //    alarmShown 을 적고 곧바로 새 목록이 그 위를 덮는다 → 알람이 매일 또 운다.
+    {
+        // ⚠️ 자리를 넉넉히 잘라 보면 안 된다 — 바로 아래 saveMemos 안에도
+        //    scheduleAlarms() 가 있어서, 700자쯤 자르면 **옆 함수 것을 보고 통과**한다.
+        //    (실제로 처음 쓴 검사가 그랬다. 되돌려 보고서야 알았다.)
+        const i = SRC.indexOf("private fun reloadMemos");
+        const end = SRC.indexOf("private fun saveMemos");
+        const r = i < 0 || end < i ? "" : SRC.slice(i, end);
+        check("교차", 0, /scheduleAlarms\(\)/.test(r),
+            "reloadMemos 가 알람을 다시 안 잡는다 - 버려진 메모에 대고 울린다");
+    }
+
+    // ④ 회전은 **편집 모드에서도** 자리를 조여야 한다.
+    //    rebuildPassViews 는 편집 모드면 첫 줄에서 돌아가므로(맞는 동작), 여기서
+    //    따로 조이지 않으면 화면 밖 메모를 잡지도 지우지도 못한다.
+    {
+        const i = SRC.indexOf("override fun onConfigurationChanged");
+        const c = i < 0 ? "" : SRC.slice(i, i + 1200);
+        check("교차", 0, /if \(editMode\) memos\.forEach \{ refreshMemoView\(it\) \}/.test(c),
+            "회전할 때 편집 모드 메모를 다시 안 조인다 - 가로→세로에서 화면 밖에 남는다");
+    }
+
+    // ⑤ 체험 날수는 **Plus.TRIAL_DAYS 한 곳**에만 산다.
+    //    60일 → 30일로 줄인 뒤에도 백업 규칙 주석에 60일이 남아 있었다 (2026-08-18에 찾음).
+    {
+        const rules = ["backup_rules", "data_extraction_rules"].map((n) => readFileSync(
+            new URL(`../project/app/src/main/res/xml/${n}.xml`, import.meta.url), "utf8"));
+        check("교차", 0, rules.every((x) => !/\d+\s*일/.test(x)),
+            "백업 규칙에 체험 날수가 박혀 있다 - 날수를 바꾸면 여기가 거짓말이 된다");
+    }
 }
 
 // ── 결과 ──

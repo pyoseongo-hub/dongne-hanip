@@ -351,10 +351,15 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     //    되물렸다 — 래스터 가장자리는 다듬어도 자국이 남고, 늘이면 같이 늘어난다.
     //    (사용자: "테두리를 깔끔히 따든 새로 그리든 해야지" / "전부 다")
     //    ⚠️ 다시 그림으로 가고 싶어지면 **이 줄을 먼저 읽을 것.** 되돌린 이유가 있다.
+    //    (2026-08-18: 예전에는 늘 null 을 돌려주는 `nameOf` 가 남아 있는지로 쟀는데,
+    //     아무도 안 부르는 죽은 함수라 지웠다. 이제 **진짜 조건**을 잰다 —
+    //     메모지 쪽이 그림 자원을 아예 안 쓰고, 그리기는 MemoShape 가 맡는가.)
     {
         const PS = src["PaperShape.kt"];
-        check("짝규칙", /fun nameOf\(kind: Int\): String\? = null/.test(PS),
+        check("짝규칙", !/R\.drawable|BitmapFactory|setImageResource/.test(PS),
             "메모지가 다시 그림 파일을 쓴다 - 래스터 자국 때문에 되물린 것이다");
+        check("짝규칙", /MemoShape\(/.test(src["OverlayService.kt"]),
+            "메모지를 MemoShape 로 안 그린다 - 그림 파일로 되돌아간 것이다");
         // 모양마다 색이 있어야 한다 — 없으면 화면에서 종이가 통째로 안 보인다
         const kinds = [...src["MemoStore.kt"].matchAll(/(SHAPE_\w+) to "shape_/g)].map(m => m[1]);
         const colored = new Set([...PS.matchAll(/Memo\.(SHAPE_\w+) ->/g)].map(m => m[1]));
