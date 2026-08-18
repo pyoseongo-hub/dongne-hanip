@@ -979,14 +979,36 @@ object Lang {
          *    나라마다 통화가 다르므로 여기에 "1,000원"을 박으면 안 된다 —
          *    일본 손님에게 원화를 보여 주는 꼴이 된다.
          */
+        /*
+         * 🆓 **"기본 기능 무료"를 값과 나란히 둔다** (2026-08-18 사용자가 문구를
+         *    직접 적어 줬다: *"체험 30일 남음 · 기본 기능 무료 / 전 기능 평생 ₩1,000"*).
+         *
+         * 값만 보이면 *"안 사면 못 쓰나"* 로 읽힌다. 이 앱은 **안 사도 멀쩡하다** —
+         * 그 사실이 값과 **같은 자리에** 있어야 겁먹지 않는다.
+         */
+        "plus_free_basic" to mapOf(
+            KO to "기본 기능 무료", EN to "Basics stay free",
+            JA to "基本機能は無料", ZH to "基础功能免费",
+            ES to "Lo básico es gratis", FR to "La base reste gratuite",
+            DE to "Basis bleibt gratis", RU to "База — бесплатно",
+            PT to "O básico é grátis", VI to "Tính năng cơ bản miễn phí",
+            TH to "ฟีเจอร์พื้นฐานฟรี", ID to "Fitur dasar gratis",
+            HI to "बेसिक हमेशा मुफ़्त", AR to "الأساسيات مجانية"
+        ),
+        /*
+         * 💰 **"평생"이 빠지면 안 된다.** 값만 적으면 손님이 월정액으로 읽는다 —
+         *    요즘 앱이 대개 구독이라 그렇게 보인다. 그 오해 하나가 결제를 막는다.
+         * ⚠️ `%s` 는 **플레이가 준 값 문구**가 들어갈 자리다([Billing.priceText]).
+         *    여기에 "₩1,000"을 박으면 일본 손님에게 원화를 보여 주는 꼴이 된다.
+         */
         "plus_all_for" to mapOf(
-            KO to "모든 기능 %s →", EN to "Everything for %s →",
-            JA to "全機能 %s →", ZH to "全部功能 %s →",
-            ES to "Todo por %s →", FR to "Tout pour %s →",
-            DE to "Alles für %s →", RU to "Всё за %s →",
-            PT to "Tudo por %s →", VI to "Trọn bộ %s →",
-            TH to "ทุกฟีเจอร์ %s →", ID to "Semua fitur %s →",
-            HI to "सब कुछ %s →", AR to "كل المزايا %s →"
+            KO to "전 기능 평생 %s", EN to "All features, forever · %s",
+            JA to "全機能 買い切り %s", ZH to "全部功能 永久 %s",
+            ES to "Todo, para siempre · %s", FR to "Tout, à vie · %s",
+            DE to "Alles, für immer · %s", RU to "Всё навсегда · %s",
+            PT to "Tudo, para sempre · %s", VI to "Trọn bộ, trọn đời · %s",
+            TH to "ทุกฟีเจอร์ ตลอดชีพ %s", ID to "Semua fitur, selamanya · %s",
+            HI to "सब कुछ, हमेशा के लिए · %s", AR to "كل المزايا للأبد · %s"
         ),
         "plus_i_font" to mapOf(
             KO to "글꼴", EN to "Fonts", JA to "書体", ZH to "字体",

@@ -2469,13 +2469,30 @@ class OverlayService : Service() {
              * 💰 값은 **플레이가 준 것**을 쓴다 — 손으로 적으면 14개 언어를 쓰는 앱이
              *    일본 손님에게도 원화를 보여 준다([Billing.priceText] · [PlusActivity] 와 같은 규칙).
              */
+            /*
+             * 📏 **줄바꿈을 우리가 정한다** (2026-08-18 사용자: *"길어"*).
+             *
+             * 그전에는 네 토막을 한 줄에 이어 붙여 놓고 안드로이드가 알아서 접게
+             * 뒀다. 그러면 **문장 한가운데가 갈려** 깨져 보인다("… 값 / 보기 →").
+             * 이제 `\n` 을 우리가 넣어 **두 줄을 짜 둔다** — 어디서 갈릴지 우리가 안다.
+             *
+             * 문구는 사용자가 직접 적어 준 그대로다:
+             *   `체험 30일 남음 · 기본 기능 무료`
+             *   `전 기능 평생 ₩1,000`
+             *
+             * 💰 값은 **플레이가 준 것**을 쓴다 — 손으로 적으면 14개 언어를 쓰는 앱이
+             *    일본 손님에게도 원화를 보여 준다([plusPriceLine]).
+             */
             text = when {
                 Plus.bought(this@OverlayService) -> Lang.s(this@OverlayService, "plus_owned")
                 Plus.inTrial(this@OverlayService) ->
                     Lang.s(this@OverlayService, "plus_trial_short")
                         .replace("%d", Plus.daysLeft(this@OverlayService).toString()) +
-                            "  ·  " + plusPriceLine()
-                else -> plusPriceLine()
+                            "  ·  " + Lang.s(this@OverlayService, "plus_free_basic") +
+                            "\n" + plusPriceLine()
+                // 체험이 끝난 뒤 — 남은 날이 없으니 첫 줄은 '무료'만 남는다
+                else -> Lang.s(this@OverlayService, "plus_free_basic") +
+                        "\n" + plusPriceLine()
             }
             textSize = 14f
             setTextColor(Color.parseColor("#FFE082"))
