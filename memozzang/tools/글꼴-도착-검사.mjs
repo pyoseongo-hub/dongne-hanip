@@ -25,6 +25,10 @@
  *   이 앱에서 가장 나쁜 경우다. 빼거나, 오게 만들거나 둘 중 하나다
  * · ❌ **없음** — 목록에는 있는데 답에 이름조차 없다. **한 번도 안 재 본 글꼴**이다.
  *   → 가상 폰 검사를 돌려서(`memozzang-emulator.yml` workflow_dispatch) 답을 받는다
+ * · 📱 **진짜 폰에서 본 것은 `글꼴-폰확인.txt` 에 적는다** (2026-08-18에 붙였다).
+ *   가상 폰이 "안 온다"고 했던 **베이글**이 사장님 폰에서는 왔다 — 가상 폰의
+ *   플레이 서비스가 오래된 것이다. **진짜 폰이 더 높은 근거**이므로 여기 적힌
+ *   글꼴은 '안 재 봤다'로 세지 않는다. 대신 어느 것이 폰 근거인지 화면에 밝힌다
  * · ⚠️ 답에는 있는데 목록에 없는 것 — 뺀 글꼴이다. 알려만 주고 빨간불은 안 낸다
  *
  * ## ⚠️ 이 검사의 한계 (정직하게)
@@ -40,6 +44,7 @@ import { readFileSync } from "node:fs";
 
 const KT = new URL("../project/app/src/main/java/com/pyoseongo/memozzang/Fonts.kt", import.meta.url);
 const LOG = new URL("../가상폰-캡처/글꼴-확인.txt", import.meta.url);
+const PHONE = new URL("../글꼴-폰확인.txt", import.meta.url);
 
 const SRC = readFileSync(KT, "utf8");
 
@@ -75,19 +80,43 @@ if (answer.size === 0) {
 
 console.log(`\n글꼴 도착 검사 — 목록 ${faces.length}개 ↔ 가상 폰 답 ${answer.size}개\n`);
 
+// 📱 진짜 폰에서 눈으로 확인한 글꼴 (없으면 빈 집합 — 파일이 없어도 검사는 돈다)
+let phone = new Set();
+try {
+    phone = new Set(
+        readFileSync(PHONE, "utf8")
+            .split("\n")
+            .map((l) => l.replace(/#.*$/, "").trim())
+            .filter(Boolean)
+    );
+} catch { /* 없으면 없는 대로 */ }
+
 const failed = [];   // 재 봤는데 안 온 것
 const never = [];    // 한 번도 안 재 본 것
 const named = [];    // 이름이 어긋난 것 (목록을 고쳤는데 답은 옛 이름)
+const byPhone = [];  // 가상 폰은 모르지만 **진짜 폰에서 봤다**
+const disagree = []; // 가상 폰은 '안 온다', 진짜 폰은 '온다' — 갈린 것
 
 for (const f of faces) {
     const a = answer.get(f.key);
-    if (!a) { never.push(f); continue; }
-    if (a.state === "FAIL") { failed.push(f); continue; }
+    if (!a) {
+        if (phone.has(f.key)) byPhone.push(f); else never.push(f);
+        continue;
+    }
+    if (a.state === "FAIL") {
+        // 📱 진짜 폰에서 본 글꼴을 가상 폰이 "안 온다"고 하면 **가상 폰을 의심한다.**
+        //    베이글이 정확히 그 경우였다 (가상 폰 ❌ · 사장님 폰 ⭕).
+        //    빨간불은 안 내되, 두 답이 갈린다는 것은 반드시 화면에 적는다.
+        if (phone.has(f.key)) disagree.push(f); else failed.push(f);
+        continue;
+    }
     if (a.google !== f.google) named.push({ ...f, was: a.google });
 }
 
 const extra = [...answer.keys()].filter((k) => !faces.some((f) => f.key === k));
 
+for (const f of byPhone) console.log(`📱 폰에서 봤다    ${f.key} (${f.google}) — 가상 폰 답에는 없다`);
+for (const f of disagree) console.log(`⚠️  답이 갈린다    ${f.key} (${f.google}) — 가상 폰은 '안 온다', 폰에서는 봤다`);
 for (const f of failed) console.log(`❌ 안 온다        ${f.key} (${f.google}) — 재 봤는데 못 받았다`);
 for (const f of never) console.log(`❌ 안 재 봤다     ${f.key} (${f.google}) — 답에 이름조차 없다`);
 for (const f of named) console.log(`❌ 이름이 다르다  ${f.key}: 답은 "${f.was}", 목록은 "${f.google}" — 답이 옛 목록 것이다`);
@@ -96,7 +125,8 @@ if (extra.length) console.log(`⚠️  답에만 있는 것: ${extra.join(", ")}
 const bad = failed.length + never.length + named.length;
 
 if (bad === 0) {
-    console.log(`✅ 목록의 글꼴 ${faces.length}개가 전부 가상 폰에서 내려왔다`);
+    const byPhoneNote = byPhone.length ? ` (그중 ${byPhone.length}개는 진짜 폰 근거)` : "";
+    console.log(`✅ 목록의 글꼴 ${faces.length}개가 전부 내려온다${byPhoneNote}`);
     process.exit(0);
 }
 
@@ -104,4 +134,5 @@ console.log(`\n❌ ${bad}개가 걸렸다.`);
 console.log("   · '안 재 봤다' 는 가상 폰 검사를 돌리면 답이 나온다");
 console.log("     (memozzang-emulator.yml 을 ref=claude/new-notepad-app-qfpi64 로 workflow_dispatch)");
 console.log("   · '안 온다' 는 목록에서 빼거나 오게 만들어야 한다 — 안 오는 글꼴은 팔 수 없다");
+console.log("   · 폰에서 눈으로 확인했으면 글꼴-폰확인.txt 에 적는다 (규칙은 그 파일 맨 위)");
 process.exit(1);
