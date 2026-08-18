@@ -953,13 +953,48 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
     //    rebuildPassViews 는 편집 모드면 첫 줄에서 돌아가므로(맞는 동작), 여기서
     //    따로 조이지 않으면 화면 밖 메모를 잡지도 지우지도 못한다.
     {
-        const i = SRC.indexOf("override fun onConfigurationChanged");
-        const c = i < 0 ? "" : SRC.slice(i, i + 1200);
+        // 2026-08-18: 회전과 접기가 같은 함수(onScreenGeometryChanged)로 모였다.
+        const i = SRC.indexOf("private fun onScreenGeometryChanged");
+        const c = i < 0 ? "" : SRC.slice(i, i + 1600);
         check("교차", 0, /if \(editMode\) memos\.forEach \{ refreshMemoView\(it\) \}/.test(c),
             "회전할 때 편집 모드 메모를 다시 안 조인다 - 가로→세로에서 화면 밖에 남는다");
     }
 
-    // ⑤ 체험 날수는 **Plus.TRIAL_DAYS 한 곳**에만 산다.
+    /*
+     * ⑤ 📱 **접었다 펴는 폰** (2026-08-18 사용자: *"접은 모드에서 펼친모드 이동후
+     *    버튼 클릭하면 텍스트가 위로 붙는다"*).
+     *
+     *    · 기준점을 잴 때 **0을 '못 쟀다'로 보면 안 된다.** 이 창은 원래 (0,0) 인
+     *      폰이 많아서, 한 번 엉뚱한 값이 들어가면 0으로 돌아올 길이 막힌다.
+     *    · 재고 나서 **다시 잡아야** 한다. 붙이는 순간엔 옛 값으로 여백을 잡아 뒀다.
+     *    · 회전 알림만 믿으면 안 된다 — 서비스에는 접기 알림이 안 올 수 있다.
+     *      파수꾼이 화면 크기를 견줘 스스로 알아챈다.
+     */
+    // ⚠️ 설명글에도 옛 코드가 **인용**돼 있다. 그냥 찾으면 제 주석을 보고 걸린다 —
+    //    앞의 두 검사가 같은 함정에 빠졌던 자리다. 들여쓰기까지 맞춰 **진짜 문장**만 잰다.
+    check("교차", 0, !/\n {8}if \(loc\[0\] != 0/.test(SRC),
+        "기준점이 다시 '0이면 옛 값 지키기'로 돌아갔다 - 폴더블에서 글자가 위로 붙는다");
+    {
+        const i = SRC.indexOf("private fun measureLayerOffset");
+        const m = i < 0 ? "" : SRC.slice(i, i + 700);
+        check("교차", 0, /memoLayer\.width <= 0/.test(m),
+            "기준점 재기가 '그려졌는가'를 안 본다 - 안 그려진 창의 0을 진짜로 믿는다");
+    }
+    check("교차", 0, /private fun remeasureAndRelayout/.test(SRC) &&
+        (SRC.match(/remeasureAndRelayout\(\)/g) || []).length >= 3,
+        "재고 나서 다시 잡는 자리가 사라졌다 - 옛 값으로 잡힌 여백이 화면에 남는다");
+    check("교차", 0, /private fun noticeScreenChange/.test(SRC) &&
+        /noticeScreenChange\(\)/.test(SRC.slice(SRC.indexOf("private val watchdog"),
+                                               SRC.indexOf("private val watchdog") + 500)),
+        "파수꾼이 화면 크기 바뀜을 안 본다 - 접기 알림이 안 오는 폰에서 자리가 어긋난다");
+    {
+        const i = SRC.indexOf("override fun onConfigurationChanged");
+        const c = i < 0 ? "" : SRC.slice(i, i + 300);
+        check("교차", 0, /onScreenGeometryChanged\(\)/.test(c),
+            "회전과 접기가 서로 다른 일을 한다 - 한쪽에서만 나는 사고가 생긴다");
+    }
+
+    // ⑥ 체험 날수는 **Plus.TRIAL_DAYS 한 곳**에만 산다.
     //    60일 → 30일로 줄인 뒤에도 백업 규칙 주석에 60일이 남아 있었다 (2026-08-18에 찾음).
     {
         const rules = ["backup_rules", "data_extraction_rules"].map((n) => readFileSync(

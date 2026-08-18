@@ -1396,11 +1396,50 @@ class OverlayService : Service() {
     private var layerOffsetX = 0
     private var layerOffsetY = 0
 
+    /**
+     * 🚨 **0을 "못 쟀다"로 보면 안 된다** (2026-08-18 폴더블에서 사용자가 잡음:
+     * *"접은 모드에서 펼친모드 이동후 버튼 클릭하면 텍스트가 위로 붙는다"*).
+     *
+     * 예전에는 `if (loc[0] != 0 || loc[1] != 0)` 이었다 — **0이 나오면 옛 값을 지켰다.**
+     * 그런데 이 창은 `FLAG_LAYOUT_IN_SCREEN` 이라 **제자리가 원래 (0,0)** 인 폰이 많다.
+     * 그러면 한 번이라도 엉뚱한 값이 들어가면 **영영 못 지운다** — 0으로 되돌아올 길이
+     * 막혀 있기 때문이다. 접었다 펴는 순간이 바로 그 엉뚱한 값이 들어오는 자리다.
+     *
+     * ## 그 값 하나가 왜 글자를 위로 붙이나
+     *
+     * 편집 모드의 자리는 `clampMemoY(layerOffsetY + m.y, H) - layerOffsetY` 다.
+     * 이 값이 상태바 높이(100이라 치자)로 굳어 있으면 —
+     *
+     *   · 통과 모드: `clampMemoY(100 + 0) = 100` → 화면 100 → **상태바 아래. 맞다**
+     *   · 편집 모드: `100 - 100 = 0`            → 화면 0   → **상태바에 올라탄다**
+     *
+     * 그래서 초록(통과)일 때는 멀쩡하다가 **원을 눌러 편집으로 바꾸는 순간 위로 붙는다.**
+     * 사용자가 보낸 사진 셋이 정확히 그 순서였다.
+     *
+     * ## 고침 — "0인가"가 아니라 **"그려졌는가"** 를 본다
+     *
+     * 폭·높이가 잡혔으면 그때 읽은 값은 0이든 아니든 **진짜 값**이다. 그대로 쓴다.
+     */
     private fun measureLayerOffset() {
+        if (!layerAttached) return
+        // 아직 자리가 안 잡힌 창은 (0,0) 을 돌려준다 — 그건 진짜 0이 아니라 '모름'이다.
+        // 폭·높이로 가른다: 그려진 창은 반드시 크기를 갖는다.
+        if (memoLayer.width <= 0 || memoLayer.height <= 0) return
         val loc = IntArray(2)
         runCatching { memoLayer.getLocationOnScreen(loc) }
-        // 레이어가 아직 안 그려졌으면 (0,0) 이 나온다 — 그때는 예전 값을 지킨다
-        if (loc[0] != 0 || loc[1] != 0) { layerOffsetX = loc[0]; layerOffsetY = loc[1] }
+            .onSuccess { layerOffsetX = loc[0]; layerOffsetY = loc[1] }
+    }
+
+    /**
+     * 기준점을 다시 재고, **잰 값으로 메모 자리를 다시 잡는다.**
+     *
+     * ⚠️ 재기만 하면 반쪽이다. 창을 붙이는 순간의 [attachMemoView] 는 **아직 옛 값**으로
+     *    여백을 잡아 놓았고, 새로 잰 값은 한 프레임 뒤에야 온다. 다시 안 잡으면
+     *    그 옛 값이 화면에 그대로 남는다.
+     */
+    private fun remeasureAndRelayout() {
+        measureLayerOffset()
+        if (editMode) memos.forEach { refreshMemoView(it) } else rebuildPassViews()
     }
 
     private fun attachEditLayer() {
@@ -1411,8 +1450,9 @@ class OverlayService : Service() {
                 .onFailure { android.util.Log.e("memozzang", "편집층 붙이기 실패", it) }
                 .isSuccess) {
             layerAttached = true
-            // 붙자마자는 아직 자리가 안 잡혀 있다. 한 프레임 뒤에 잰다.
-            memoLayer.post { measureLayerOffset() }
+            // 붙자마자는 아직 자리가 안 잡혀 있다. 한 프레임 뒤에 재고 **다시 잡는다** —
+            // 재기만 하면 방금 옛 값으로 붙인 메모가 그대로 남는다(폴더블 사고의 반쪽).
+            memoLayer.post { remeasureAndRelayout() }
             // 🚨 방금 붙인 전체 화면 창이 **원 위에 올라앉았다.** 원을 다시 맨 위로.
             //    이걸 빼면 두 번째 편집 모드부터 원을 누를 수 없다 (= 먹통).
             bringControlToFront()
@@ -1447,10 +1487,37 @@ class OverlayService : Service() {
     private val watchdog = object : Runnable {
         override fun run() {
             enforceLayerState()
+            noticeScreenChange()    // 접었다 폈나 — 알림이 안 와도 스스로 안다
             refreshConfirmState()   // 날이 바뀌면 '매일' 메모가 다시 깨어난다
             driftIfDue()            // 눈에 익어 안 보이게 되는 걸 막는다
             if (isRunning) watchdogHandler.postDelayed(this, 3000)
         }
+    }
+
+    /** 마지막으로 본 화면 크기. 0이면 아직 안 봤다. */
+    private var seenScreenW = 0
+    private var seenScreenH = 0
+
+    /**
+     * 📱 **화면이 바뀐 걸 스스로 알아챈다** (2026-08-18 폴더블 사고에서 붙였다).
+     *
+     * [onConfigurationChanged] 만 믿을 수가 없다. 이건 **서비스**라, 접었다 펴는
+     * 화면 갈아타기가 어떤 폰에서 어떻게 오는지 우리가 못 정한다 —
+     * 안 오면 창은 **접힌 화면 크기 그대로** 남고, 아무도 다시 잡아 주지 않는다.
+     *
+     * 파수꾼이 3초마다 도는 김에 폭·높이를 견줘 본다. **정수 비교 둘**이라
+     * 비용은 없는 것과 같고, 안 바뀐 날은 아무 일도 안 한다.
+     * (첫 바퀴는 값을 적어 두기만 한다 — 그때 다시 그리면 켤 때마다 헛일을 한다)
+     */
+    private fun noticeScreenChange() {
+        val w = resources.displayMetrics.widthPixels
+        val h = resources.displayMetrics.heightPixels
+        if (w <= 0 || h <= 0) return
+        if (seenScreenW == 0) { seenScreenW = w; seenScreenH = h; return }
+        if (w == seenScreenW && h == seenScreenH) return
+        seenScreenW = w; seenScreenH = h
+        android.util.Log.i("memozzang", "화면이 바뀌었다 ${w}x$h — 자리를 다시 잡는다")
+        onScreenGeometryChanged()
     }
 
     private fun clearPassViews() {
@@ -1755,19 +1822,33 @@ class OverlayService : Service() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (!isRunning) return
+        onScreenGeometryChanged()
+    }
+
+    /**
+     * 화면의 크기·방향이 바뀌었을 때 할 일 한 벌.
+     *
+     * 회전([onConfigurationChanged])과 접었다 펴기([noticeScreenChange])가 **같은 일**을
+     * 해야 한다 — 둘이 갈라지면 한쪽에서만 나는 사고가 생긴다(폴더블이 그랬다).
+     */
+    private fun onScreenGeometryChanged() {
+        seenScreenW = resources.displayMetrics.widthPixels
+        seenScreenH = resources.displayMetrics.heightPixels
+        /*
+         * ⚠️ 기준점을 **0으로 되돌려 놓고** 다시 잰다. 옛 화면에서 잰 값을 들고 있으면
+         *    새 화면에서 메모 자리가 그만큼 어긋난다 — 그게 폴더블에서 글자가 위로
+         *    붙던 일이다([measureLayerOffset] 설명 참고).
+         */
         layerOffsetX = 0
         layerOffsetY = 0
-        if (layerAttached) memoLayer.post { measureLayerOffset() }
+        if (layerAttached) memoLayer.post { remeasureAndRelayout() }
         /*
-         * 🚨 **편집 모드에서 돌리면 [rebuildPassViews] 가 그냥 돌아간다** (2026-08-18).
+         * 🚨 **편집 모드에서는 [rebuildPassViews] 가 그냥 돌아간다** (2026-08-18).
          *
          * 그 함수는 첫 줄에서 `if (editMode …) return` 한다 — 통과 창을 만드는 자리라
          * 맞는 동작이다. 그런데 그러면 **편집 모드로 돌렸을 때만 아무도 안 조인다.**
          * 가로에서 오른쪽에 있던 메모가 세로로 돌아오면 화면 밖에 남고,
          * 편집 모드에서 화면 밖 메모는 **잡을 수도 지울 수도 없다.**
-         *
-         * [refreshMemoView] 가 편집 쪽 조임(leftMargin)을 다시 재 준다.
-         * 모드를 껐다 켜면 저절로 풀리는 종류지만, 그걸 사용자가 알 리 없다.
          */
         if (editMode) memos.forEach { refreshMemoView(it) }
         rebuildPassViews()
@@ -3435,7 +3516,7 @@ class OverlayService : Service() {
             setPadding(0, dp(6), 0, 0)
         }
 
-        fun timeText() = String.format("%02d:%02d", m.alarmHour, m.alarmMinute)
+        fun timeText() = clockText(m.alarmHour, m.alarmMinute)
 
         val timeBtn = TextView(this).apply {
             text = timeText()
@@ -3461,6 +3542,44 @@ class OverlayService : Service() {
             dayBtn.background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
                 setColor(Color.parseColor(if (m.alarmTomorrow) "#FFD54F" else "#2A2E36"))
+            }
+        }
+
+        /*
+         * 🕐 **오전·오후를 두 칸으로 벌려 놓는다** (2026-08-18 사용자:
+         * *"알람시계 오전 오후 있지만 터치시 구분이 안됨 … 터치시 알수있게 수정"*).
+         *
+         * 값은 처음부터 맞았다([clockText] 참고) — 안 보였을 뿐이다.
+         * 시스템 시각 고르기 창의 오전/오후는 **고르는 순간에만** 보이고, 창을 닫고
+         * 나면 어디에도 안 남는다. 그래서 편집창에 아예 붙박이로 둔다.
+         *
+         * ⚠️ **한 칸짜리 토글로 안 만든다.** 이 카드의 오늘/내일·매일/한 번은 한 칸이
+         *    번갈아 바뀌는데, 오전/오후는 그러면 안 된다 —
+         *    *"지금 오후인가, 누르면 오후가 되는 건가"* 를 알 수 없다. 그게 바로
+         *    사용자가 짚은 "구분이 안 됨"이다. **둘 다 보이고 켜진 쪽만 노랗다.**
+         *
+         * ⚠️ 폰이 24시간제면 아예 안 보인다 — `14:00` 은 이미 안 헷갈리고,
+         *    거기에 오전/오후를 더하면 그게 새 혼란이 된다.
+         */
+        val use12h = !android.text.format.DateFormat.is24HourFormat(this)
+        val amBtn = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "am")
+            textSize = 15f
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+        }
+        val pmBtn = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "pm")
+            textSize = 15f
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+        }
+        fun paintAmPm() {
+            val pm = m.alarmHour >= 12
+            listOf(amBtn to !pm, pmBtn to pm).forEach { (v, on) ->
+                v.setTextColor(Color.parseColor(if (on) "#111111" else "#CCCCCC"))
+                v.background = GradientDrawable().apply {
+                    cornerRadius = dp(20).toFloat()
+                    setColor(Color.parseColor(if (on) "#FFD54F" else "#2A2E36"))
+                }
             }
         }
 
@@ -3584,8 +3703,13 @@ class OverlayService : Service() {
                         m.confirmedAt = 0L; m.driftStep = 0
                     }
                     timeBtn.text = timeText()
+                    paintAmPm()               // 고른 오전/오후가 칩에도 그대로 보인다
                 },
-                m.alarmHour, m.alarmMinute, false
+                // 🕐 **폰 설정을 따른다** (2026-08-18). 예전에는 `false` 를 못 박아
+                //    24시간제로 쓰는 사람에게도 12시간 창을 띄웠다 — 폰 어디서나
+                //    14:00 으로 보던 사람이 여기서만 "오후 2시"를 만난다.
+                m.alarmHour, m.alarmMinute,
+                android.text.format.DateFormat.is24HourFormat(this)
             )
             // 서비스에서 띄우는 창이라 오버레이 종류로 바꿔 줘야 뜬다
             picker.window?.setType(overlayType())
@@ -3603,6 +3727,39 @@ class OverlayService : Service() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { marginEnd = dp(10) }
         )
+        if (use12h) {
+            // 시각 바로 오른쪽에 붙인다 — 떨어뜨려 두면 무엇의 오전/오후인지 모른다
+            alarmDetail.addView(
+                amBtn,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(4) }
+            )
+            alarmDetail.addView(
+                pmBtn,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(10) }
+            )
+            // 누르면 12시간을 옮긴다. 분은 그대로 — 사람이 바꾸려는 건 오전/오후뿐이다.
+            fun setPm(pm: Boolean) {
+                val now = m.alarmHour >= 12
+                if (now == pm) return
+                m.alarmHour = if (pm) m.alarmHour + 12 else m.alarmHour - 12
+                m.alarmShown = false          // 시각이 바뀌었으니 다시 기다린다
+                // 시각을 바꿨으면 옛 확인 기록도 새로 시작한다 (시각 단추와 같은 이유)
+                if (m.confirmMode != Memo.CONFIRM_OFF) {
+                    m.confirmedAt = 0L; m.driftStep = 0
+                }
+                timeBtn.text = timeText()
+                paintAmPm()
+                refreshMemoView(m)            // 메모에 적힌 시각도 같이 바뀐다
+            }
+            amBtn.setOnClickListener { setPm(false) }
+            pmBtn.setOnClickListener { setPm(true) }
+        }
         alarmDetail.addView(
             dayBtn,
             LinearLayout.LayoutParams(
@@ -3677,7 +3834,7 @@ class OverlayService : Service() {
                 // 오늘/내일은 '한 번' 알람에만 뜻이 있다
                 setAlive(dayBtn, !m.alarmDaily)
             }
-            paintSound(); paintVib(); paintRepeat(); paintDay()
+            paintSound(); paintVib(); paintRepeat(); paintDay(); paintAmPm()
         }
         // 아래를 다 끄면 알람도 꺼진다 — 채널 없는 알람은 없다.
         // 총 스위치를 켜면 소리부터 켜 준다 — 보통 기대하는 알람이 그것이다.
@@ -4021,6 +4178,25 @@ class OverlayService : Service() {
         }
     }
 
+    /**
+     * 🕐 **시각을 사람이 읽는 대로 적는다** (2026-08-18 사용자: *"알람시계 오전 오후
+     * 있지만 터치시 구분이 안됨"*).
+     *
+     * 값 자체는 처음부터 맞았다 — [TimePickerDialog] 는 12시간 모드로 띄워도
+     * 되돌려 주는 시각이 **0~23시**고, 알람도 `Calendar.HOUR_OF_DAY` 로 잡는다.
+     * 틀린 것은 **보여 주는 쪽**이었다: 고를 때는 "오후 2시" 라고 골라 놓고
+     * 단추에는 `14:00` 이 찍혔다. 같은 것을 두 가지 말로 하고 있었다.
+     *
+     * 폰이 12시간제면 `오후 2:00`, 24시간제면 `14:00`.
+     * **폰 설정을 따른다** — 이 앱만 다르게 적으면 그게 또 헷갈림이 된다.
+     */
+    private fun clockText(h: Int, min: Int): String {
+        if (android.text.format.DateFormat.is24HourFormat(this))
+            return String.format("%02d:%02d", h, min)
+        val h12 = when { h == 0 -> 12; h > 12 -> h - 12; else -> h }
+        return Lang.s(this, if (h < 12) "am" else "pm") + " " + String.format("%d:%02d", h12, min)
+    }
+
     /** 녹음·예약이 붙은 메모는 화면에서도 티가 나야 한다. */
     private fun memoLabel(m: Memo): CharSequence {
         val mark = StringBuilder()
@@ -4031,7 +4207,7 @@ class OverlayService : Service() {
         // 사용자가 예약 메모를 오류로 오해). 설명문 대신 숫자 하나만 붙인다.
         if (m.waitingForAlarm()) {
             // 시계 그림 없이 숫자만 (2026-08-13 사용자: "이 시계 그림도 빼")
-            mark.append(String.format("%02d:%02d ", m.alarmHour, m.alarmMinute))
+            mark.append(clockText(m.alarmHour, m.alarmMinute) + " ")
         }
         // ⚠️ 확인 대기에 👆 를 붙였다가 뺐다 (2026-08-09 사용자: "이모티 손가락 빼. 촌스러").
         //    맞는 말이다 — **깜박임과 자리 옮김만으로 이미 충분히 눈에 띈다.**

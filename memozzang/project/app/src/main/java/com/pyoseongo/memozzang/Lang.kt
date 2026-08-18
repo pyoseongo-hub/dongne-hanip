@@ -1903,6 +1903,30 @@ object Lang {
             PT to "Uma vez", VI to "Một lần", TH to "ครั้งเดียว", ID to "Sekali",
             HI to "एक बार", AR to "مرة واحدة"
         ),
+        /*
+         * 🕐 **오전/오후** (2026-08-18 사용자: *"알람시계 오전 오후 있지만 터치시
+         * 구분이 안됨"*).
+         *
+         * 폰이 12시간제일 때만 쓴다 — 24시간제 폰에서는 "14:00" 이 이미 안 헷갈린다.
+         *
+         * ⚠️ **아는 것만 제 나라 말로 적었다.** 한국어·일본어·중국어·아랍어는
+         *    표준 표기가 확실해서 그대로 쓰고, 나머지는 **AM/PM** 으로 뒀다 —
+         *    프랑스·독일·러시아처럼 24시간제가 기본인 곳은 제 나라말 오전/오후를
+         *    화면에서 잘 안 쓰고, AM/PM 은 어디서나 읽힌다.
+         *    ("확인 못 한 것은 넣지 않는다" — 지어내느니 AM/PM 이 낫다)
+         */
+        "am" to mapOf(
+            KO to "오전", EN to "AM", JA to "午前", ZH to "上午",
+            ES to "AM", FR to "AM", DE to "AM", RU to "AM",
+            PT to "AM", VI to "AM", TH to "AM", ID to "AM",
+            HI to "AM", AR to "ص"
+        ),
+        "pm" to mapOf(
+            KO to "오후", EN to "PM", JA to "午後", ZH to "下午",
+            ES to "PM", FR to "PM", DE to "PM", RU to "PM",
+            PT to "PM", VI to "PM", TH to "PM", ID to "PM",
+            HI to "PM", AR to "م"
+        ),
         "alarm_hint" to mapOf(
             KO to "메모짱이 켜져 있을 때만 울립니다",
             EN to "Only rings while MemoZzang is on",
