@@ -936,22 +936,6 @@ object Lang {
             HI to "✓ आपके पास है — सब कुछ खुला है",
             AR to "✓ لديك بالفعل — كل شيء مفتوح"
         ),
-        "plus_trial_left" to mapOf(
-            KO to "지금은 전 기능 체험 중 · %d일 남음",
-            EN to "Full trial in progress · %d days left",
-            JA to "全機能お試し中 · 残り%d日",
-            ZH to "全功能体验中 · 还剩 %d 天",
-            ES to "Prueba completa en curso · quedan %d días",
-            FR to "Essai complet en cours · %d jours restants",
-            DE to "Vollversion im Test · noch %d Tage",
-            RU to "Полный пробный период · осталось %d дн.",
-            PT to "Teste completo em andamento · faltam %d dias",
-            VI to "Đang dùng thử đầy đủ · còn %d ngày",
-            TH to "กำลังทดลองใช้เต็มรูปแบบ · เหลือ %d วัน",
-            ID to "Uji coba penuh berjalan · %d hari lagi",
-            HI to "पूरा ट्रायल चल रहा है · %d दिन बाकी",
-            AR to "تجربة كاملة جارية · بقي %d يومًا"
-        ),
         "plus_trial_over" to mapOf(
             KO to "체험 기간이 끝났습니다",
             EN to "The trial has ended",
@@ -972,21 +956,37 @@ object Lang {
         //    어디인지 써서 어디를 터치하는지 알려줄 수 있게"*).
         //    예전 말("무엇이 들어 있는지 보기")로는 **여기가 사는 자리인 줄 모른다** —
         //    사고 싶어진 사람이 어디를 눌러야 할지 앱 안을 헤매게 된다.
-        "plus_see" to mapOf(
-            KO to "무엇이 들어 있는지 · 값 보기 →",
-            EN to "See what's inside and the price →",
-            JA to "中身と価格を見る →",
-            ZH to "查看内容和价格 →",
-            ES to "Ver qué incluye →",
-            FR to "Voir ce qu'il contient →",
-            DE to "Inhalt ansehen →",
-            RU to "Посмотреть, что внутри →",
-            PT to "Ver o que vem dentro →",
-            VI to "Xem có những gì →",
-            TH to "ดูว่ามีอะไรบ้าง →",
-            ID to "Lihat isinya →",
-            HI to "देखें इसमें क्या है →",
-            AR to "اطّلع على المحتويات →"
+        /*
+         * 📏 **띠를 짧게** (2026-08-18 사용자가 화면에 밑줄을 그으며: *"길어.
+         *    결제 모든 기능 1000원"*).
+         *
+         * 그전 띠는 네 토막이라 두 줄로 넘어갔다 —
+         * *"지금은 전 기능 체험 중"* + *"30일 남음"* + *"무엇이 들어 있는지"* + *"값 보기"*.
+         * 두 토막으로 줄이고, 대신 **값을 그 자리에 넣는다.**
+         * 누르기 전에 얼마인지 알면 "눌러도 되나" 하는 망설임이 사라진다.
+         */
+        "plus_trial_short" to mapOf(
+            KO to "체험 %d일 남음", EN to "Trial · %d days left",
+            JA to "お試し 残り%d日", ZH to "体验剩余 %d 天",
+            ES to "Prueba · %d días", FR to "Essai · %d jours",
+            DE to "Test · noch %d Tage", RU to "Пробный · %d дн.",
+            PT to "Teste · %d dias", VI to "Dùng thử · còn %d ngày",
+            TH to "ทดลอง · เหลือ %d วัน", ID to "Uji coba · %d hari",
+            HI to "ट्रायल · %d दिन", AR to "تجربة · %d يومًا"
+        ),
+        /*
+         * ⚠️ `%s` 는 **플레이가 준 값 문구**가 들어갈 자리다([Billing.priceText]).
+         *    나라마다 통화가 다르므로 여기에 "1,000원"을 박으면 안 된다 —
+         *    일본 손님에게 원화를 보여 주는 꼴이 된다.
+         */
+        "plus_all_for" to mapOf(
+            KO to "모든 기능 %s →", EN to "Everything for %s →",
+            JA to "全機能 %s →", ZH to "全部功能 %s →",
+            ES to "Todo por %s →", FR to "Tout pour %s →",
+            DE to "Alles für %s →", RU to "Всё за %s →",
+            PT to "Tudo por %s →", VI to "Trọn bộ %s →",
+            TH to "ทุกฟีเจอร์ %s →", ID to "Semua fitur %s →",
+            HI to "सब कुछ %s →", AR to "كل المزايا %s →"
         ),
         "plus_i_font" to mapOf(
             KO to "글꼴", EN to "Fonts", JA to "書体", ZH to "字体",

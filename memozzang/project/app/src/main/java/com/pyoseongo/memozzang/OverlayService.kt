@@ -473,6 +473,19 @@ class OverlayService : Service() {
     /** 프리미엄 화면을 열면서 **우리가** 편집창을 감췄는가. 되돌릴 때만 쓴다. */
     private var plusHidDialog = false
 
+    /**
+     * 💰 `모든 기능 ₩1,000 →` 한 줄. 값은 **플레이가 준 문구**를 쓴다.
+     *
+     * 못 읽었을 때만 [Plus.PRICE_KRW] 로 물러난다 — 통신이 끊겼거나 플레이가
+     * 아직 답하기 전이다. [PlusActivity] 의 값 칸과 **같은 규칙**을 쓴다.
+     * (두 자리가 다른 값을 보여 주면 그게 더 나쁘다)
+     */
+    private fun plusPriceLine(): String {
+        val price = Billing.priceText()
+            ?: Lang.s(this, "plus_price").replace("%d", "%,d".format(Plus.PRICE_KRW))
+        return Lang.s(this, "plus_all_for").replace("%s", price)
+    }
+
     private fun openPlus() {
         // 🚨 **편집창을 먼저 감춘다.** 오버레이 창은 앱 화면보다 위라, 안 감추면
         //    프리미엄 화면이 **뒤에서 열려 안 보인다** — 누른 사람은 "아무 일도 안 났네"
@@ -2448,13 +2461,21 @@ class OverlayService : Service() {
          * ⚠️ 겁주지 않는다 — "곧 잠깁니다" 같은 말을 안 쓴다. 남은 날만 적는다.
          */
         card.addView(TextView(this).apply {
+            /*
+             * 📏 **한 줄에 들어가야 한다** (2026-08-18 사용자: *"길어"*).
+             *    그전에는 네 토막이라 두 줄로 넘어갔다. 이제 두 토막이다:
+             *    `체험 30일 남음 · 모든 기능 ₩1,000 →`
+             *
+             * 💰 값은 **플레이가 준 것**을 쓴다 — 손으로 적으면 14개 언어를 쓰는 앱이
+             *    일본 손님에게도 원화를 보여 준다([Billing.priceText] · [PlusActivity] 와 같은 규칙).
+             */
             text = when {
                 Plus.bought(this@OverlayService) -> Lang.s(this@OverlayService, "plus_owned")
                 Plus.inTrial(this@OverlayService) ->
-                    Lang.s(this@OverlayService, "plus_trial_left")
+                    Lang.s(this@OverlayService, "plus_trial_short")
                         .replace("%d", Plus.daysLeft(this@OverlayService).toString()) +
-                            "  ·  " + Lang.s(this@OverlayService, "plus_see")
-                else -> Lang.s(this@OverlayService, "plus_see")
+                            "  ·  " + plusPriceLine()
+                else -> plusPriceLine()
             }
             textSize = 14f
             setTextColor(Color.parseColor("#FFE082"))
