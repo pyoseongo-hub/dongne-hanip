@@ -4346,15 +4346,37 @@ class OverlayService : Service() {
 
     private var alarmPlayer: MediaPlayer? = null
     private val alarmSoundHandler = Handler(Looper.getMainLooper())
-    private val alarmSoundCap = Runnable { stopAlarmRing() }
+    private val alarmSoundCap = Runnable { releaseAlarmSound() }
 
-    /** 울리고 있는 알람 소리를 끈다. 안 울리고 있으면 아무 일도 없다. */
-    private fun stopAlarmRing() {
+    /*
+     * 🚨 **소리가 저 혼자 끝난 것**과 **사람이 알람을 끈 것**은 다른 일이다
+     *    (2026-08-18 사용자: *"30초 터지기로 한 거 아닌가. 두 번인가 터지고 마는데"*).
+     *
+     * 그전에는 둘을 한 함수로 묶어 놨었다. 그래서 [MediaPlayer] 의 재생이 끝나면
+     * `setOnCompletionListener` 가 [stopAlarmRing] 을 부르고, 거기서 터짐까지 같이
+     * 껐다. **기본 알림음은 2~4초**라 터짐이 두 번쯤 하고 멎었다 —
+     * 30초로 늘려 놓은 것이 소리 길이에 묶여 있었던 셈이다.
+     *
+     * 소리와 터짐은 **길이가 다른 별개의 일**이다. 그래서 함수를 둘로 가른다:
+     *  · [releaseAlarmSound] — 소리만 거둔다. 재생이 끝났을 때·안전망이 부른다
+     *  · [stopAlarmRing]     — **사람이 껐을 때.** 소리도 터짐도 함께 멈춘다
+     */
+
+    /** 소리만 거둔다. **터짐은 건드리지 않는다.** */
+    private fun releaseAlarmSound() {
         alarmSoundHandler.removeCallbacks(alarmSoundCap)
         alarmPlayer?.let { p -> runCatching { p.stop() }; runCatching { p.release() } }
         alarmPlayer = null
-        // 🎆 터짐도 같이 끈다 (2026-08-17, 30초로 늘리면서 생긴 일).
-        //    알람을 껐는데 조각이 계속 날아다니면 **끈 것이 안 꺼진 것처럼** 보인다.
+    }
+
+    /**
+     * 사람이 알람을 껐다 — 소리도 터짐도 멈춘다.
+     *
+     * 🎆 터짐을 같이 끄는 까닭 (2026-08-17): 알람을 껐는데 조각이 계속 날아다니면
+     *    **끈 것이 안 꺼진 것처럼** 보인다.
+     */
+    private fun stopAlarmRing() {
+        releaseAlarmSound()
         stopBurst()
     }
 
@@ -4382,7 +4404,8 @@ class OverlayService : Service() {
         // 두 겹이어도 겹쳐 느껴질 뿐, 안 오는 것보다 낫다.
         if (m.alarmVibrate) alarmBuzz()
         // 소리는 직접 낸다. 고른 게 없으면 폰의 기본 알림음.
-        stopAlarmRing()
+        // ⚠️ 앞선 **소리만** 거둔다 — 여기서 stopAlarmRing 을 부르면 곧 띄울 터짐까지 죽인다.
+        releaseAlarmSound()
         runCatching {
             val soundUri = if (uriStr.isNotEmpty()) Uri.parse(uriStr)
                 else RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
@@ -4395,13 +4418,16 @@ class OverlayService : Service() {
                         .build()
                 )
                 isLooping = false
-                setOnCompletionListener { stopAlarmRing() }
+                // 소리가 끝나도 **터짐은 계속 간다** (위 설명). 소리만 거둔다.
+                setOnCompletionListener { releaseAlarmSound() }
                 prepare()
                 start()
             }
             // 파일이 아무리 길어도 이 시간이 지나면 스스로 멈춘다 — 안전망.
             alarmSoundHandler.postDelayed(alarmSoundCap, 30_000L)
-        }.onFailure { stopAlarmRing() }
+            // ⚠️ 소리를 못 내도 **터짐은 살려 둔다.** 소리가 안 나는 상황일수록
+            //    눈으로 알리는 것이 더 중요하다.
+        }.onFailure { releaseAlarmSound() }
         val body = m.text.trim().ifEmpty { Lang.s(this, "no_memo") }
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java),

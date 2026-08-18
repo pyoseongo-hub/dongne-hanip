@@ -364,6 +364,30 @@ check("줄바뀜", 0, /onConfigurationChanged/.test(SRC),
     "회전 감지(onConfigurationChanged)가 사라졌다 - 회전하면 메모가 화면 밖으로 나간다");
 // 세로 글자 방지(2026-08-11): 조임 헬퍼가 있고, 통과(ex)·편집(leftMargin)·끌기 저장까지
 // **세 군데 모두** 같은 헬퍼를 쓰는지 본다. 한 군데라도 빠지면 반쪽 적용이다.
+/*
+ * 🎆 **터짐이 소리 길이에 묶이면 안 된다** (2026-08-18 사용자:
+ *    *"30초 터지기로 한 거 아닌가. 두 번인가 터지고 마는데"*).
+ *
+ * setOnCompletionListener 가 stopAlarmRing 을 부르고 있었다. 그 함수는 터짐도
+ * 같이 끄므로, **기본 알림음 2~4초에 맞춰 터짐이 멎었다.** 30초로 늘려 둔 것이
+ * 소리 길이에 묶여 있었던 셈이다.
+ *
+ * 소리와 터짐은 길이가 다른 별개의 일이다:
+ *  · 소리가 저 혼자 끝남 · 안전망 · 재생 실패 → releaseAlarmSound (소리만)
+ *  · 사람이 껐다                              → stopAlarmRing (소리 + 터짐)
+ *
+ * ⚠️ 눈으로는 절대 안 잡힌다 — 두 함수 이름이 비슷하고, 30초를 기다려 봐야
+ *    알 수 있다. 그래서 소스에 못을 박는다.
+ */
+check("알람", 0, /private fun releaseAlarmSound\(\)/.test(SRC),
+    "releaseAlarmSound 가 없다 - 소리와 터짐을 가르는 함수다");
+check("알람", 0, !/setOnCompletionListener\s*\{\s*stopAlarmRing/.test(SRC),
+    "소리가 끝날 때 stopAlarmRing 을 부른다 - 터짐이 소리 길이(2~4초)에 묶인다");
+check("알람", 0, /setOnCompletionListener\s*\{\s*releaseAlarmSound/.test(SRC),
+    "소리가 끝날 때 소리만 거두지 않는다");
+check("알람", 0, /onFailure\s*\{\s*releaseAlarmSound/.test(SRC),
+    "소리를 못 냈을 때 터짐까지 끈다 - 소리가 안 나는 상황일수록 눈으로 알려야 한다");
+
 check("줄바뀜", 0, /fun clampMemoX/.test(SRC),
     "clampMemoX 헬퍼가 사라졌다 - 오른쪽 끝 메모가 세로 글자로 깨진다");
 check("줄바뀜", 0, (SRC.match(/clampMemoX\(/g) || []).length >= 4,
