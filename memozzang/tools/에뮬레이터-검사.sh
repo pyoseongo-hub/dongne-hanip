@@ -69,10 +69,24 @@ step() {
             echo "--- 디스크 ---"
             df -h / /home/runner 2>/dev/null || true
             echo "--- 커널이 무엇을 죽였나 (OOM) ---"
-            (sudo dmesg 2>/dev/null || dmesg 2>/dev/null || echo "(dmesg 못 읽음)") \
-                | grep -iE "oom|killed process|out of memory" | tail -20
-            echo "--- 에뮬레이터 crash 기록 ---"
-            ls -la /tmp/android-runner/ 2>/dev/null || echo "(없다)"
+            # ⚠️ 빈 칸이 두 가지 뜻이면 못 읽는 자료다 (2026-08-18 1차에서 겪었다) —
+            #    "OOM 이 없다" 와 "dmesg 를 못 읽었다" 를 갈라 적는다.
+            if sudo dmesg >/tmp/dmesg.txt 2>/dev/null || dmesg >/tmp/dmesg.txt 2>/dev/null; then
+                if grep -iE "oom|killed process|out of memory" /tmp/dmesg.txt | tail -20; then :
+                else echo "(dmesg 는 읽었다. OOM 줄은 없다 — 커널이 죽인 게 아니다)"; fi
+                echo "--- dmesg 마지막 15줄 (OOM 말고 다른 것이 보일 수 있다) ---"
+                tail -15 /tmp/dmesg.txt
+            else
+                echo "(dmesg 를 못 읽었다 — 이 자리는 판단 근거가 못 된다)"
+            fi
+            echo "--- 에뮬레이터가 스스로 터졌나 (crashpad 기록) ---"
+            # 🎯 여기가 지금 남은 단 하나의 짐작을 가른다.
+            #    보고서 파일이 있으면 **에뮬레이터가 제 손으로 죽은 것**이고,
+            #    비어 있으면 밖에서 죽은 것이다(그런데 OOM 은 아니라고 위에서 갈렸다).
+            find /tmp/android-runner -type f 2>/dev/null | head -30 || true
+            echo "--- 보고서 크기 ---"
+            find /tmp/android-runner -type f -name "*.dmp" -o -type f -name "*.meta" 2>/dev/null \
+                | xargs -r ls -la 2>/dev/null | head -20 || echo "(보고서 파일 없음)"
         } 2>&1 | tee "$OUT/죽은뒤-러너상태.txt" || true
         exit 1
     fi
@@ -90,6 +104,18 @@ step() {
 PKG=com.pyoseongo.memozzang
 OUT=${1:-emulator-out}
 mkdir -p "$OUT"
+
+# 📈 **메모리를 5초마다 적어 둔다** (2026-08-18).
+#    죽은 뒤에 `free` 를 재 봐야 늦다 — 그때는 에뮬레이터가 이미 사라져서
+#    메모리가 도로 넉넉해 보인다(1차에서 "5.7GB 남음"으로 찍혔다).
+#    죽기 **직전**의 압력을 보려면 흐름을 재야 한다. 5초에 한 줄, 비용은 없는 것과 같다.
+( while :; do
+      printf "%s " "$(date +%H:%M:%S)"
+      free -m | awk '/^Mem:/{printf "mem_used=%s mem_free=%s ", $3, $4} /^Swap:/{print "swap_used=" $3}'
+      sleep 5
+  done ) > "$OUT/메모리-흐름.txt" 2>&1 &
+MEM_LOGGER=$!
+trap 'kill $MEM_LOGGER 2>/dev/null || true' EXIT
 
 # 📸 **화면을 찍는다 — 온전한 그림이 나올 때까지.**
 #
