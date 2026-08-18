@@ -26,7 +26,7 @@ const pick = (arr) => arr[ri(0, arr.length - 1)];
 // ── 상수 (MemoStore.kt companion object 와 같아야 한다) ──
 const ALARM_OFF = 0, ALARM_SHOW = 1, ALARM_SOUND = 2;
 const CONFIRM_OFF = 0, CONFIRM_ONCE = 1, CONFIRM_DAILY = 2;
-const CONFIRM_KEEP_MS = 60 * 60 * 1000;
+const CONFIRM_KEEP_MS = 10 * 60 * 1000;   // 2026-08-17: 한 시간 → 10분 (사용자)
 const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
 // ── Memo (MemoStore.kt data class 의 검사에 필요한 부분) ──
@@ -145,7 +145,8 @@ function check(scn, run, cond, why) {
 
 // ═══ 상황 1 — 퇴근길 장보기 ═══════════════════════════════════
 // "퇴근길에 우유 사기"를 낮에 적고 확인 받기(한 번)를 켠다.
-// 저녁에 장을 보고 확인을 누른다 → ✓가 1시간 보이다가 사라져야 한다.
+// 저녁에 장을 보고 확인을 누른다 → ✓가 CONFIRM_KEEP_MS 만큼 보이다가 사라져야 한다.
+// ⚠️ '몇 분'을 손으로 적지 않는다 — 상수가 바뀌면 검사가 조용히 딴 값을 재게 된다.
 for (let run = 1; run <= 100; run++) {
     const day = ri(100, 200);
     const m = memo({ confirmMode: CONFIRM_ONCE, confirmBlink: rand() < 0.8 });
@@ -162,15 +163,15 @@ for (let run = 1; run <= 100; run++) {
     m.confirmedAt = confirmedAt;
     check("장보기", run, !awaitingConfirm(m, confirmedAt + 1), "확인을 눌렀는데 계속 기다린다");
 
-    // 확인 후 1시간 안: ✓와 함께 보이되 더는 깜박이지 않는다
-    t = confirmedAt + ri(1, 59) * MIN;
+    // 확인 후 남겨 두는 시간 **안**: ✓와 함께 보이되 더는 깜박이지 않는다
+    t = confirmedAt + ri(1, CONFIRM_KEEP_MS / MIN - 1) * MIN;
     check("장보기", run, visibleInPass(m, t), "확인 직후인데 ✓가 안 보인다");
     check("장보기", run, !blinking(m, t), "확인이 끝났는데 깜박인다");
     check("장보기", run, !touchable(m, t), "확인이 끝났는데 아직 눌린다");
 
-    // 1시간 뒤: 사라진다 (사용자: "확인창도 지우거나 사라지게")
+    // 그 시간이 지나면: 사라진다 (사용자: "확인창도 지우거나 사라지게")
     t = confirmedAt + CONFIRM_KEEP_MS + ri(1, 120) * MIN;
-    check("장보기", run, !visibleInPass(m, t), "확인 1시간이 지났는데 남아 있다");
+    check("장보기", run, !visibleInPass(m, t), "확인 뒤 남겨 두는 시간이 지났는데 남아 있다");
 
     // 저장했다 다시 켜도 그대로
     const r = saveLoad(m);
@@ -291,6 +292,36 @@ import { readFileSync } from "node:fs";
 const SRC = readFileSync(new URL(
     "../project/app/src/main/java/com/pyoseongo/memozzang/OverlayService.kt", import.meta.url
 ), "utf8");
+
+/*
+ * 🚨 **거울 상수가 원본과 어긋나면 여기서 잡는다** (2026-08-17).
+ *
+ * 이 파일 맨 위 상수들은 MemoStore.kt 를 **손으로 옮겨 적은 것**이다.
+ * 원본만 고치고 여기를 안 고치면 **검사는 초록불인데 재는 값이 딴것**이 된다 —
+ * 45만 개가 통과해도 아무 뜻이 없는, 가장 나쁜 종류의 통과다.
+ *
+ * 오늘 CONFIRM_KEEP_MS 를 한 시간 → 10분으로 바꾸면서 실제로 그럴 뻔했다.
+ * 손으로 옮겨 적는 값이 늘어나면 아래 표에 한 줄씩 더한다.
+ */
+{
+    const MS = readFileSync(new URL(
+        "../project/app/src/main/java/com/pyoseongo/memozzang/MemoStore.kt", import.meta.url
+    ), "utf8");
+    const 거울 = [
+        ["CONFIRM_KEEP_MS", CONFIRM_KEEP_MS],
+        ["CONFIRM_OFF", CONFIRM_OFF], ["CONFIRM_ONCE", CONFIRM_ONCE],
+        ["CONFIRM_DAILY", CONFIRM_DAILY],
+        ["ALARM_OFF", ALARM_OFF], ["ALARM_SHOW", ALARM_SHOW], ["ALARM_SOUND", ALARM_SOUND],
+    ];
+    for (const [이름, 여기값] of 거울) {
+        const g = MS.match(new RegExp(`const val ${이름}\\s*=\\s*([0-9*\\s]+)`));
+        if (!g) { check("거울", 0, false, `${이름} 을 MemoStore.kt 에서 못 찾았다`); continue; }
+        // "10 * 60 * 1000" 처럼 곱셈으로 적힌 것도 그대로 셈한다
+        const 원본값 = g[1].trim().split("*").map(Number).reduce((a, b) => a * b, 1);
+        check("거울", 0, 원본값 === 여기값,
+            `${이름} 이 원본과 다르다 - MemoStore.kt 는 ${원본값}, 이 검사는 ${여기값}`);
+    }
+}
 // OverlayService.clampMemoX 거울 — 그 메모의 **글 폭만큼** 남긴다.
 // 1판(56dp)은 세로 글자를, 2판(고정 220dp)은 오른쪽 배치를 막았다
 // (2026-08-11 사용자: "오른쪽 텍스트 밀림"). Kotlin 을 고치면 여기도 고칠 것.
