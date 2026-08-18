@@ -211,8 +211,12 @@ if (ONLY_SIDO) {
   //    → 15:05 UTC 예약(한국 자정)은 우연히 가장 좋은 자리에 있다. 옮기지 말 것.
   //    ⚠️ 병렬로 둘을 돌려도 **값은 둘 다 낸다.** 그래서 여기 쓰는 값은 '벽시계'가 아니라
   //       **러너가 청구한 분**이다: (29.7 + 40.7) ÷ 35동 = 2.0분.
-  const MIN_PER_DONG = 2;          // 러너 청구 분 (부산 실측, 한국 자정 시간대)
-  const CALLS_PER_DONG = 304;      // 네이버 (검색 262 + 발굴 블로그 20 + regrade 22)
+  // 🟡 **카카오 전환(2026-08-17) 뒤의 계산식** — 검색이 카카오(무료 10만/일)로 옮겨 가
+  //    네이버는 블로그 측정(비프랜차이즈 후보 × 2회)만 쓴다. 인천 하루 실측(2026-08-18):
+  //    68동에 블로그 약 16,000회 = **동당 약 235회**(도심 기준. 군 지역은 훨씬 적다).
+  //    러너 분은 카카오가 페이지를 3배 훑어 동당 약 4분으로 늘었다(인천 실측 평균).
+  const MIN_PER_DONG = 4;          // 러너 청구 분 (인천 카카오 실측)
+  const CALLS_PER_DONG = 180;      // 네이버 블로그 (도심 235 · 군 ~80의 가중 평균 어림)
   const DAILY_CALLS = 21000;
   const RATE = 0.008;              // GitHub Actions $/분
 
@@ -222,10 +226,10 @@ if (ONLY_SIDO) {
   const done = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
   console.log(`\n⏳ 남은 일 — 동 ${leftDongs.toLocaleString()}개`);
-  console.log(`   네이버 한도가 병목이다: 동당 약 ${CALLS_PER_DONG}회 × ${leftDongs.toLocaleString()}동 ÷ 하루 ${DAILY_CALLS.toLocaleString()}회`);
+  console.log(`   병목은 네이버 블로그 측정이다(발굴 검색은 카카오 무료): 동당 약 ${CALLS_PER_DONG}회 × ${leftDongs.toLocaleString()}동 ÷ 하루 ${DAILY_CALLS.toLocaleString()}회`);
   console.log(`   → **약 ${days}일** (쉬는 날 없이 매일 한도를 다 쓸 때. ${done}쯤)`);
   console.log(`   → Actions 값 **약 $${cost.toFixed(0)}** (동당 ${MIN_PER_DONG}분 × $${RATE})`);
-  console.log(`   ⚠️ 부산에서 잰 값이다. 도 지역은 동네가 성기어 달라질 수 있다 — 시·도가 바뀌면 다시 잰다.`);
+  console.log(`   ⚠️ 인천(2026-08-18 카카오 첫날)에서 잰 값이다. 시·도가 바뀌면 다시 잰다.`);
 
   const untouched = sidos.filter((s) => !sidoDone[s]);
   if (untouched.length) {
