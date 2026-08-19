@@ -221,6 +221,19 @@ step "⓪ 준비 — adb 루트·화면 깨우기"
 # adb 가 대신 부르려면 루트가 필요하다 — 에뮬레이터(userdebug)라서 가능하다.
 adb root >/dev/null 2>&1 || true
 ADB_TIMEOUT=120 adb wait-for-device   # adb root 로 흔들린 직후다. 여기만 넉넉히
+
+# 🗣️ **가상 폰의 말을 처음부터 받아 적는다** (2026-08-19).
+#
+#    네 번을 죽였는데 우리는 늘 **죽은 뒤에** 물어봤다 — 그때는 대답할 폰이 없다.
+#    러너 쪽은 이제 다 봤다(메모리 · OOM · crashpad · 커널). 넷 다 아니었다.
+#    안 본 곳은 하나, **폰 자신의 로그**다. 게스트가 스스로 꺼졌거나(안드로이드 재시동),
+#    메모리에 밀려 뭔가를 죽였다면 그 말이 여기 남는다.
+#
+#    ⚠️ 흘려 받는 logcat 에는 **시간 한도를 씌우면 안 된다** — 60초에 끊긴다.
+#       그래서 감싼 adb 가 아니라 **원래 adb** 를 직접 부른다.
+"$ADB_BIN" logcat -v time > "$OUT/가상폰-로그.txt" 2>&1 &
+PHONE_LOG=$!
+trap 'kill $MEM_LOGGER $PHONE_LOG 2>/dev/null || true' EXIT
 # 잠금 화면이 덮고 있으면 캡처가 까맣게 나온다
 adb shell input keyevent KEYCODE_WAKEUP || true
 adb shell wm dismiss-keyguard || true
