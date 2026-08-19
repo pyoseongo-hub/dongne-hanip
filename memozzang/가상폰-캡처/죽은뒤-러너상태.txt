@@ -1,38 +1,38 @@
 ===== 죽은 뒤 러너 상태 =====
 --- 시각 맞추기 ---
-지금: 00:21:33  ·  러너가 켜진 때: 2026-08-19 00:10:42
+지금: 00:35:04  ·  러너가 켜진 때: 2026-08-19 00:24:28
 --- 에뮬레이터(qemu) 프로세스가 아직 있나 ---
 (없다 — 에뮬레이터 자체가 사라졌다)
 --- 메모리 ---
                total        used        free      shared  buff/cache   available
-Mem:            7938         988        5645          49        1666        6950
+Mem:            7938         971        5616          49        1711        6966
 Swap:           3071           0        3071
 --- 디스크 ---
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/root        72G   62G  9.9G  87% /
-/dev/root        72G   62G  9.9G  87% /
+/dev/root        72G   62G   10G  87% /
+/dev/root        72G   62G   10G  87% /
 --- 커널이 무엇을 죽였나 (OOM) ---
 (dmesg 는 읽었다. OOM 줄은 없다 — 커널이 죽인 게 아니다)
 --- dmesg 마지막 15줄 (OOM 말고 다른 것이 보일 수 있다) ---
-[   11.385861] kauditd_printk_skb: 112 callbacks suppressed
-[   11.385865] audit: type=1400 audit(1787098254.080:123): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=876 comm="apparmor_parser"
-[   11.548013] loop0: detected capacity change from 0 to 8
-[   11.812926] Adding 3145724k swap on /swapfile.  Priority:-2 extents:156 across:66781180k 
-[   12.179773] audit: type=1400 audit(1787098254.859:124): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1144 comm="apparmor_parser"
-[   12.269420] audit: type=1400 audit(1787098254.963:125): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1081 comm="apparmor_parser"
-[   12.320113] evm: overlay not supported
-[   12.669267] Initializing XFRM netlink socket
-[   12.956504] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
-[   49.090591] hv_balloon: Max. dynamic memory size: 8192 MB
-[  144.424549] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
-[  336.040164] kvm: Running KVM with ignore_msrs=1 and report_ignored_msrs=0 is not a
-               a supported configuration.  Lying to the guest about the existence of MSRs
-               may cause the guest operating system to hang or produce errors.  If a guest
-               does not run without ignore_msrs=1, please report it to kvm@vger.kernel.org.
+[    8.798818] hv_netvsc 000d3af7-66cb-000d-3af7-66cb000d3af7 eth0: Data path switched to VF: enP61533s1
+[    8.799750] mlx5_core f05d:00:02.0 mlx5_0: Port: 1 Link ACTIVE
+[   12.548894] kauditd_printk_skb: 112 callbacks suppressed
+[   12.548898] audit: type=1400 audit(1787099080.555:123): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=819 comm="apparmor_parser"
+[   12.829063] loop0: detected capacity change from 0 to 8
+[   13.691766] systemd-journald[138]: /var/log/journal/38a35873af9e43faab2d4f7835879139/user-1001.journal: Journal file uses a different sequence number ID, rotating.
+[   13.733956] audit: type=1400 audit(1787099081.740:124): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=966 comm="apparmor_parser"
+[   13.829055] audit: type=1400 audit(1787099081.835:125): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1104 comm="apparmor_parser"
+[   13.925896] evm: overlay not supported
+[   14.356227] Initializing XFRM netlink socket
+[   14.401551] Adding 3145724k swap on /swapfile.  Priority:-2 extents:104 across:42377212k 
+[   14.745301] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   49.217014] hv_balloon: Max. dynamic memory size: 8192 MB
+[  137.190011] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  328.034711] kvm: kvm [2732]: vcpu0, guest rIP: 0xffffffff99a03a51 Unhandled WRMSR(0xc0010007) = 0xffff
 --- 에뮬레이터가 스스로 터졌나 (crashpad 기록) ---
+/tmp/android-runner/netsimd/netsim_artifacts_2026-08-19-00-34-00.zip
 /tmp/android-runner/netsimd/netsim_stderr.log
 /tmp/android-runner/netsimd/netsim_stdout.log
-/tmp/android-runner/netsimd/netsim_artifacts_2026-08-19-00-20-27.zip
 /tmp/android-runner/netsimd/netsim_session_stats.json
 /tmp/android-runner/emu-crash-37.1.11.db/settings.dat
 --- 보고서 크기 ---
