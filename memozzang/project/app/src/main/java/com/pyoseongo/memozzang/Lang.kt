@@ -845,25 +845,31 @@ object Lang {
          * `INTERNET` · `ACCESS_NETWORK_STATE`. **결제 라이브러리(Play Billing)** 가 얹은 것이다.
          * 우리 매니페스트에는 없지만, 플레이가 손님에게 보여 주는 목록에는 그대로 뜬다.
          *
-         * ⚠️ **'수집하는 데이터 없음'은 여전히 사실이다** — 우리 서버가 없고 앱이 어디로도
-         *    보내지 않는다. 어긋난 것은 인터넷 권한 한 줄뿐이라 그 줄만 바꿨다.
+         * ⚠️ **'수집하는 데이터 없음'은 여전히 사실이다** — 우리 서버가 없고, 앱 코드에
+         *    네트워크를 쓰는 줄이 **한 줄도 없다**(HttpURLConnection·OkHttp·Socket 전무).
+         *    통신은 둘 다 남이 대신 한다 — **결제는 구글 결제 라이브러리**,
+         *    **글꼴은 구글 플레이 서비스**(FontsContractCompat).
+         *
+         * 🗣️ **그래서 감추지 않고 밝히기로 했다** (2026-08-19 사용자: *"솔직한 그게 좋겠어.
+         *    알려주고 자세한 설명"*). 없다고 우기는 대신 **어디에 쓰는지**를 적는다.
+         *    자세한 설명은 스토어 글의 '권한을 왜 쓰나'에 아홉 개를 다 적어 뒀다.
          * ⚠️ 다시 적지 못하게 일관성 검사에 못을 박았다("인터넷 권한 없음" 자체를 막는다).
          */
         "plus_f_noads" to mapOf(
-            KO to "우리 서버가 없습니다 · 수집하는 데이터 없음",
-            EN to "No servers of ours, nothing collected",
-            JA to "私たちのサーバーはありません・収集なし",
-            ZH to "我们没有服务器，不收集数据",
-            ES to "No tenemos servidores, no recopilamos datos",
-            FR to "Aucun serveur chez nous, aucune donnée collectée",
-            DE to "Keine eigenen Server, keine Datenerfassung",
-            RU to "У нас нет серверов, ничего не собирается",
-            PT to "Não temos servidores, sem coleta de dados",
-            VI to "Chúng tôi không có máy chủ, không thu thập dữ liệu",
-            TH to "เราไม่มีเซิร์ฟเวอร์ ไม่เก็บข้อมูล",
-            ID to "Kami tanpa server, tanpa pengumpulan data",
-            HI to "हमारा कोई सर्वर नहीं, कोई डेटा संग्रह नहीं",
-            AR to "لا خوادم لدينا ولا جمع بيانات"
+            KO to "수집하는 데이터 없음 · 인터넷은 결제·글꼴에만",
+            EN to "Nothing collected — network only for purchases and fonts",
+            JA to "収集なし・通信は購入とフォントのみ",
+            ZH to "不收集数据 · 联网仅用于购买和字体",
+            ES to "Sin recopilar datos: red solo para compras y fuentes",
+            FR to "Aucune donnée collectée — réseau pour achats et polices",
+            DE to "Keine Datenerfassung – Netz nur für Kauf und Schriften",
+            RU to "Ничего не собирается — сеть только для покупки и шрифтов",
+            PT to "Sem coleta de dados — rede só para compras e fontes",
+            VI to "Không thu thập — mạng chỉ để mua và tải phông",
+            TH to "ไม่เก็บข้อมูล — ใช้เน็ตแค่ตอนซื้อและโหลดฟอนต์",
+            ID to "Tanpa pengumpulan data — internet hanya untuk beli dan font",
+            HI to "कोई डेटा संग्रह नहीं — नेट सिर्फ़ खरीद और फ़ॉन्ट के लिए",
+            AR to "لا جمع بيانات — الشبكة للشراء والخطوط فقط"
         ),
         "plus_f_lang" to mapOf(
             KO to "14개 언어", EN to "14 languages", JA to "14言語", ZH to "14 种语言",
