@@ -121,10 +121,30 @@ jobs:
       # 그래서 **만들어진 APK 를 직접 열어** 권한을 센다. 소스가 아니라 결과물을 본다.
       - name: 약속 확인 — 만들어진 APK 에 인터넷 권한이 없는가
         run: |
-          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
           APK=app/build/outputs/apk/debug/app-debug.apk
-          echo "aapt2: $AAPT"
-          PERMS=$("$AAPT" dump permissions "$APK" | grep -oE "android.permission.[A-Z_]+|com.android.vending.BILLING" | sort -u)
+          [ -f "$APK" ] || { echo "::error::APK 가 없다: $APK"; exit 1; }
+
+          # 🔎 aapt2 는 러너마다 자리가 다르다. 세 곳을 다 뒤진다.
+          #    ⚠️ 2026-08-19 첫 시도가 여기서 0초 만에 죽었다 —
+          #       $ANDROID_HOME 만 보고 못 찾자 빈 문자열로 실행하려 했다.
+          AAPT=""
+          for base in "$ANDROID_HOME" "$ANDROID_SDK_ROOT" /usr/local/lib/android/sdk; do
+            [ -n "$base" ] || continue
+            found=$(ls "$base"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+            [ -n "$found" ] && { AAPT="$found"; break; }
+          done
+
+          if [ -n "$AAPT" ]; then
+            echo "aapt2: $AAPT"
+            PERMS=$("$AAPT" dump permissions "$APK" | grep -oE "[a-z.]+permission\.[A-Z_]+|com\.android\.vending\.BILLING" | sort -u)
+          else
+            # 🩹 aapt2 를 못 찾아도 **그냥 넘어가지 않는다.** 검사가 조용히 통과하는 것이
+            #    이 저장소에서 가장 비싼 실수다. APK 속 매니페스트에서 글자를 직접 훑는다.
+            echo "⚠️ aapt2 를 못 찾았다 — APK 안 매니페스트를 직접 훑는다"
+            PERMS=$(unzip -p "$APK" AndroidManifest.xml | strings | grep -oE "[a-z.]+permission\.[A-Z_]+|com\.android\.vending\.BILLING" | sort -u)
+            [ -n "$PERMS" ] || { echo "::error::권한을 하나도 못 읽었다 — 검사가 헛돌고 있다"; exit 1; }
+          fi
+
           echo "── 합쳐진 APK 의 권한 ──"; echo "$PERMS"
           if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
             echo "::error::APK 에 INTERNET 권한이 들어 있다 — 스토어 글과 앱 화면의 '인터넷 권한 없음'이 거짓이 된다"
