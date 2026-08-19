@@ -168,6 +168,40 @@ jobs:
       #    아직 사실인지 확인하고, 아니면 문구를 먼저 고칠 것.
       # ⚠️ 자리가 맨 뒤인 이유: 앞에 두었더니 이 검사가 걸릴 때 APK 올리는 단계까지
       #    건너뛰어 폰으로 받을 것이 없어졌다.
+      # 🎯 **가상 폰 검사를 세운 자리를 이걸로 메운다** (2026-08-19).
+      #
+      # 가상 폰 검사는 러너에 그래픽 카드가 없어 굳는다 — 세웠다(docs-이어가기 3-0).
+      # 그런데 그 검사를 만들게 한 **바로 그 사고**는 화면이 아니라 **숫자**였다:
+      # 2026-08-12에 targetSdk 가 37로 올라가 **통과 모드 메모가 통째로 사라졌다.**
+      # 그건 화면을 안 봐도 잡을 수 있다 — **만들어진 APK 의 targetSdk 를 읽으면 된다.**
+      #
+      # 소스(build.gradle)를 보는 것으로는 모자라다. 진짜로 들어간 값은 빌드가 정한다.
+      - name: 뼈대 확인 — targetSdk 36 · minSdk 26 이 그대로인가
+        if: always()
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          [ -f "$APK" ] || { echo "::error::APK 가 없다: $APK"; exit 1; }
+          AAPT=""
+          for base in "$ANDROID_HOME" "$ANDROID_SDK_ROOT" /usr/local/lib/android/sdk; do
+            [ -n "$base" ] || continue
+            found=$(ls "$base"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+            [ -n "$found" ] && { AAPT="$found"; break; }
+          done
+          [ -n "$AAPT" ] || { echo "::error::aapt2 를 못 찾았다 — 이 검사는 헛돌면 안 된다"; exit 1; }
+
+          DUMP=$("$AAPT" dump badging "$APK")
+          echo "$DUMP" | grep -E "^package:|SdkVersion|application-label:" || true
+          TARGET=$(echo "$DUMP" | grep -oE "targetSdkVersion:'[0-9]+'" | grep -oE "[0-9]+")
+          MIN=$(echo "$DUMP" | grep -oE "sdkVersion:'[0-9]+'" | head -1 | grep -oE "[0-9]+")
+          PKG=$(echo "$DUMP" | grep -oE "name='[^']+'" | head -1 | cut -d"'" -f2)
+
+          FAIL=0
+          [ "$TARGET" = "36" ] || { echo "::error::targetSdk 가 $TARGET 이다. **36 이어야 한다** — 37 은 통과 모드 오버레이를 죽인다(2026-08-12에 겪었다)"; FAIL=1; }
+          [ "$MIN" = "26" ]    || { echo "::error::minSdk 가 $MIN 이다. 26(안드로이드 8.0)이어야 한다"; FAIL=1; }
+          [ "$PKG" = "com.pyoseongo.memozzang" ] || { echo "::error::패키지명이 $PKG 다. 첫 업로드 뒤에는 영원히 못 바꾸는 값이다"; FAIL=1; }
+          [ "$FAIL" = "0" ] || exit 1
+          echo "✅ targetSdk 36 · minSdk 26 · $PKG"
+
       - name: 권한 확인 — 모르는 권한이 끼어들지 않았는가
         if: always()
         run: |
