@@ -838,21 +838,32 @@ object Lang {
          * ⚠️ 남은 둘(인터넷 권한·수집)도 **광고를 넣는 날 같이 깨진다.** 그때 함께 뺄 것 —
          *    무엇을 어디서 고쳐야 하는지는 [Ads] 에 적어 뒀다.
          */
+        /*
+         * 🚨 **"인터넷 권한 없음"은 2026-08-19에 뺐다 — 사실이 아니게 됐다.**
+         *
+         * 만들어진 APK 를 aapt2 로 열어 보니 우리가 안 쓴 권한 둘이 들어 있었다:
+         * `INTERNET` · `ACCESS_NETWORK_STATE`. **결제 라이브러리(Play Billing)** 가 얹은 것이다.
+         * 우리 매니페스트에는 없지만, 플레이가 손님에게 보여 주는 목록에는 그대로 뜬다.
+         *
+         * ⚠️ **'수집하는 데이터 없음'은 여전히 사실이다** — 우리 서버가 없고 앱이 어디로도
+         *    보내지 않는다. 어긋난 것은 인터넷 권한 한 줄뿐이라 그 줄만 바꿨다.
+         * ⚠️ 다시 적지 못하게 일관성 검사에 못을 박았다("인터넷 권한 없음" 자체를 막는다).
+         */
         "plus_f_noads" to mapOf(
-            KO to "인터넷 권한 없음 · 수집하는 데이터 없음",
-            EN to "No internet permission, nothing collected",
-            JA to "インターネット権限なし・収集なし",
-            ZH to "没有联网权限，不收集数据",
-            ES to "Sin permiso de internet y sin recopilar datos",
-            FR to "Sans permission internet, aucune donnée collectée",
-            DE to "Keine Internet-Berechtigung, keine Datenerfassung",
-            RU to "Без доступа к интернету, ничего не собирается",
-            PT to "Sem permissão de internet e sem coleta de dados",
-            VI to "Không quyền internet, không thu thập dữ liệu",
-            TH to "ไม่ขอสิทธิ์อินเทอร์เน็ต ไม่เก็บข้อมูล",
-            ID to "Tanpa izin internet, tanpa pengumpulan data",
-            HI to "इंटरनेट अनुमति नहीं, कोई डेटा संग्रह नहीं",
-            AR to "بدون إذن إنترنت ولا جمع بيانات"
+            KO to "우리 서버가 없습니다 · 수집하는 데이터 없음",
+            EN to "No servers of ours, nothing collected",
+            JA to "私たちのサーバーはありません・収集なし",
+            ZH to "我们没有服务器，不收集数据",
+            ES to "No tenemos servidores, no recopilamos datos",
+            FR to "Aucun serveur chez nous, aucune donnée collectée",
+            DE to "Keine eigenen Server, keine Datenerfassung",
+            RU to "У нас нет серверов, ничего не собирается",
+            PT to "Não temos servidores, sem coleta de dados",
+            VI to "Chúng tôi không có máy chủ, không thu thập dữ liệu",
+            TH to "เราไม่มีเซิร์ฟเวอร์ ไม่เก็บข้อมูล",
+            ID to "Kami tanpa server, tanpa pengumpulan data",
+            HI to "हमारा कोई सर्वर नहीं, कोई डेटा संग्रह नहीं",
+            AR to "لا خوادم لدينا ولا جمع بيانات"
         ),
         "plus_f_lang" to mapOf(
             KO to "14개 언어", EN to "14 languages", JA to "14言語", ZH to "14 种语言",

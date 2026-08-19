@@ -154,22 +154,26 @@ jobs:
           if-no-files-found: error
 
       # 빌드가 깨졌을 때 로그만으로도 원인을 알 수 있게 남긴다
-      # 🔒 **"인터넷 권한 없음"이 진짜인지 빌드 결과물에서 확인한다** (2026-08-19).
+      # 🔒 **권한 목록을 결과물에서 센다** (2026-08-19).
       #
-      # 이 약속은 스토어 글과 **앱 화면**(Lang 의 plus_free) 두 곳에 적혀 있다.
-      # 거울 검사는 **우리가 쓴 매니페스트**만 본다 — 진짜 권한은 **라이브러리 것까지
-      # 합쳐진 뒤** 정해진다. 그래서 만들어진 APK 를 직접 열어 센다.
+      # 8/16에 결제를 붙인 뒤 사흘 동안, 우리가 안 쓴 권한 둘(`INTERNET`·`ACCESS_NETWORK_STATE`)이
+      # **결제 라이브러리를 타고** APK 에 들어와 있었다. 우리 매니페스트에는 없으니
+      # **소스만 보는 검사로는 영영 못 잡는다.** 그 사이 앱 화면은 "인터넷 권한 없음"이라고
+      # 말하고 있었고, 플레이는 합쳐진 목록을 손님에게 그대로 보여 준다.
       #
-      # ⚠️ **자리를 맨 뒤로 옮겼다** (같은 날). 앞에 두었더니 이 검사가 걸릴 때
-      #    APK 올리는 단계까지 건너뛰어 **폰으로 받을 것이 없어졌다.**
-      #    빨간불은 빨간불대로 내되, 만들어진 APK 는 손에 들어와야 한다.
-      - name: 약속 확인 — 만들어진 APK 에 인터넷 권한이 없는가
+      # 그래서 **아는 권한 목록**을 적어 두고, 그 밖의 것이 끼어들면 빨간불을 낸다.
+      # (INTERNET 을 무조건 막지 않는다 — 결제를 쓰는 한 그건 정상이다. 막을 것은 **모르는 것**이다.)
+      #
+      # ⚠️ 새 권한이 걸리면 **문구부터 본다.** "수집하는 데이터 없음" 같은 약속이
+      #    아직 사실인지 확인하고, 아니면 문구를 먼저 고칠 것.
+      # ⚠️ 자리가 맨 뒤인 이유: 앞에 두었더니 이 검사가 걸릴 때 APK 올리는 단계까지
+      #    건너뛰어 폰으로 받을 것이 없어졌다.
+      - name: 권한 확인 — 모르는 권한이 끼어들지 않았는가
         if: always()
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
           [ -f "$APK" ] || { echo "::error::APK 가 없다: $APK"; exit 1; }
 
-          # 🔎 aapt2 는 러너마다 자리가 다르다. 세 곳을 다 뒤진다.
           AAPT=""
           for base in "$ANDROID_HOME" "$ANDROID_SDK_ROOT" /usr/local/lib/android/sdk; do
             [ -n "$base" ] || continue
@@ -178,7 +182,6 @@ jobs:
           done
 
           if [ -n "$AAPT" ]; then
-            echo "aapt2: $AAPT"
             PERMS=$("$AAPT" dump permissions "$APK" | grep -oE "[a-z.]+permission\.[A-Z_]+|com\.android\.vending\.BILLING" | sort -u)
           else
             echo "⚠️ aapt2 를 못 찾았다 — APK 안 매니페스트를 직접 훑는다"
@@ -188,21 +191,29 @@ jobs:
 
           echo "── 합쳐진 APK 의 권한 ──"; echo "$PERMS"
 
-          # 🕵️ **누가 얹었는지까지 적는다.** "들어 있다"만으로는 고칠 수가 없다 —
-          #    AGP 가 남기는 병합 보고서에 어느 라이브러리가 넣었는지 그대로 적혀 있다.
-          REPORT=$(ls app/build/outputs/logs/manifest-merger-*-report.txt 2>/dev/null | head -1)
-          if [ -n "$REPORT" ]; then
-            echo "── 누가 얹었나 (매니페스트 병합 보고서) ──"
-            grep -A 4 -E "uses-permission#android.permission.(INTERNET|ACCESS_NETWORK_STATE)" "$REPORT" | head -40 || true
-          else
-            echo "(병합 보고서를 못 찾았다)"
-          fi
+          # 아는 것: 우리가 쓴 여섯 + 결제 라이브러리가 얹는 셋
+          KNOWN="android.permission.SYSTEM_ALERT_WINDOW
+          android.permission.FOREGROUND_SERVICE
+          android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+          android.permission.POST_NOTIFICATIONS
+          android.permission.VIBRATE
+          android.permission.RECEIVE_BOOT_COMPLETED
+          android.permission.INTERNET
+          android.permission.ACCESS_NETWORK_STATE
+          com.android.vending.BILLING"
+          UNKNOWN=$(echo "$PERMS" | while read -r perm; do
+            [ -n "$perm" ] || continue
+            echo "$KNOWN" | tr -d " " | grep -qx "$perm" || echo "$perm"
+          done)
 
-          if echo "$PERMS" | grep -q "android.permission.INTERNET"; then
-            echo "::error::APK 에 INTERNET 권한이 들어 있다 — 스토어 글과 앱 화면의 '인터넷 권한 없음'이 거짓이 된다"
+          if [ -n "$UNKNOWN" ]; then
+            echo "── 모르는 권한 ──"; echo "$UNKNOWN"
+            echo "::error::처음 보는 권한이 APK 에 들어왔다. 어느 라이브러리가 얹었는지 확인하고, 화면·스토어 문구가 아직 사실인지부터 볼 것"
+            REPORT=$(ls app/build/outputs/logs/manifest-merger-*-report.txt 2>/dev/null | head -1)
+            [ -n "$REPORT" ] && grep -B2 -A4 "uses-permission" "$REPORT" | head -60 || true
             exit 1
           fi
-          echo "✅ 인터넷 권한 없음 — 약속이 지켜졌다"
+          echo "✅ 아는 권한뿐이다 (아홉 개)"
 
       - name: 실패하면 리포트 올리기
         if: failure()
