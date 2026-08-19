@@ -1,38 +1,38 @@
 ===== 죽은 뒤 러너 상태 =====
 --- 시각 맞추기 ---
-지금: 00:49:16  ·  러너가 켜진 때: 2026-08-19 00:29:55
+지금: 01:04:54  ·  러너가 켜진 때: 2026-08-19 00:52:40
 --- 에뮬레이터(qemu) 프로세스가 아직 있나 ---
 (없다 — 에뮬레이터 자체가 사라졌다)
 --- 메모리 ---
                total        used        free      shared  buff/cache   available
-Mem:            7938         880        6010          41        1388        7058
-Swap:           3071          80        2991
+Mem:            7938         969        5591          49        1739        6968
+Swap:           3071           0        3071
 --- 디스크 ---
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/root        72G   62G  9.8G  87% /
-/dev/root        72G   62G  9.8G  87% /
+/dev/root        72G   62G  9.7G  87% /
+/dev/root        72G   62G  9.7G  87% /
 --- 커널이 무엇을 죽였나 (OOM) ---
 (dmesg 는 읽었다. OOM 줄은 없다 — 커널이 죽인 게 아니다)
 --- dmesg 마지막 15줄 (OOM 말고 다른 것이 보일 수 있다) ---
-[    9.751844] block nvme0n1: No UUID available providing old NGUID
-[   10.356180] kauditd_printk_skb: 112 callbacks suppressed
-[   10.356184] audit: type=1400 audit(1787099406.182:123): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=767 comm="apparmor_parser"
-[   10.712731] loop0: detected capacity change from 0 to 8
-[   11.010951] audit: type=1400 audit(1787099406.837:124): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=914 comm="apparmor_parser"
-[   11.112847] systemd-journald[138]: /var/log/journal/38a35873af9e43faab2d4f7835879139/user-1001.journal: Journal file uses a different sequence number ID, rotating.
-[   11.486409] Adding 3145724k swap on /swapfile.  Priority:-2 extents:45 across:43917308k SS
-[   11.577974] audit: type=1400 audit(1787099407.399:125): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1067 comm="apparmor_parser"
-[   11.897888] evm: overlay not supported
-[   12.278129] Initializing XFRM netlink socket
-[   12.445346] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
-[   49.023166] hv_balloon: Max. dynamic memory size: 8192 MB
-[  597.784428] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
-[  802.084387] kvm: kvm [2850]: vcpu0, guest rIP: 0xffffffff8d003a51 Unhandled WRMSR(0xc0010007) = 0xffff
-[  866.142710] hrtimer: interrupt took 7882 ns
+[   13.485042] mlx5_core 85cb:00:02.0: enabling device (0000 -> 0002)
+[   13.491624] mlx5_core 85cb:00:02.0: firmware version: 14.30.5026
+[   13.672280] mlx5_core 85cb:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
+[   13.725564] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[   13.777235] hv_netvsc 6045bdc1-173b-6045-bdc1-173b6045bdc1 eth0: VF registering: eth1
+[   13.777284] mlx5_core 85cb:00:02.0 eth1: joined to eth0
+[   13.777761] mlx5_core 85cb:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   13.966955] mlx5_core 85cb:00:02.0 eth1: Link up
+[   13.994037] hv_netvsc 6045bdc1-173b-6045-bdc1-173b6045bdc1 eth0: Data path switched to VF: eth1
+[   14.009206] mlx5_core 85cb:00:02.0 enP34251s1: renamed from eth1 (while UP)
+[   14.108333] MACsec IEEE 802.1AE
+[   49.206097] hv_balloon: Max. dynamic memory size: 8192 MB
+[  137.390291] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  344.002046] kvm: kvm [2887]: vcpu0, guest rIP: 0xffffffffbc803a51 Unhandled WRMSR(0xc0010007) = 0xffff
+[  450.877023] hrtimer: interrupt took 6362 ns
 --- 에뮬레이터가 스스로 터졌나 (crashpad 기록) ---
-/tmp/android-runner/netsimd/netsim_artifacts_2026-08-19-00-47-22.zip
 /tmp/android-runner/netsimd/netsim_stderr.log
 /tmp/android-runner/netsimd/netsim_stdout.log
 /tmp/android-runner/netsimd/netsim_session_stats.json
+/tmp/android-runner/netsimd/netsim_artifacts_2026-08-19-01-03-48.zip
 /tmp/android-runner/emu-crash-37.1.11.db/settings.dat
 --- 보고서 크기 ---
