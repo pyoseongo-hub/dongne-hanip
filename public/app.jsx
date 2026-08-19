@@ -383,6 +383,10 @@ function nearestRegion(lat, lng) {
 const REGION_LABELS = {
   en: {
     // ── 대구광역시 법정동 (2026-08-19, scripts/add-city-dongs.mjs) ──
+    "군위읍": "Gunwi-eup", "소보면": "Sobo-myeon", "효령면": "Hyoryeong-myeon", "부계면": "Bugye-myeon",
+    "우보면": "Ubo-myeon", "의흥면": "Uiheung-myeon", "산성면": "Sanseong-myeon", "삼국유사면": "Samgugyusa-myeon",
+   
+    // ── 대구광역시 법정동 (2026-08-19, scripts/add-city-dongs.mjs) ──
     "동인동1가": "Dongin-dong 1-ga", "동인동2가": "Dongin-dong 2-ga", "동인동3가": "Dongin-dong 3-ga",
     "동인동4가": "Dongin-dong 4-ga", "삼덕동1가": "Samdeok-dong 1-ga", "삼덕동2가": "Samdeok-dong 2-ga",
     "삼덕동3가": "Samdeok-dong 3-ga", "봉산동(대구)": "Bongsan-dong (Daegu)", "장관동": "Janggwan-dong",
@@ -1738,6 +1742,8 @@ const REGION_TREE = [
       ] },
       { name: "서구", nameEn: "Seo-gu", nameJa: "西区", nameZh: "西区", nameZhTW: "西區", dongs: ["내당동", "비산동", "평리동(대구)", "상리동", "중리동(대구)", "이현동", "원대동1가", "원대동2가", "원대동3가"] },
       { name: "달성군", nameEn: "Dalseong-gun", nameJa: "達城郡", nameZh: "达城郡", nameZhTW: "達城郡", dongs: ["하빈", "다사", "현풍", "논공읍", "화원읍", "다사읍", "유가읍", "옥포읍", "현풍읍", "가창면", "하빈면", "구지면"] },
+      // 🏛️ 군위군 — 2023-07-01 경북에서 대구로 편입. add-city-dongs가 채우도록 빈 구를 먼저 만든다.
+      { name: "군위군", nameEn: "Gunwi-gun", nameJa: "軍威郡", nameZh: "军威郡", nameZhTW: "軍威郡", dongs: ["군위읍", "소보면", "효령면", "부계면", "우보면", "의흥면", "산성면", "삼국유사면"] },
       { name: "달서구", nameEn: "Dalseo-gu", nameJa: "達西区", nameZh: "达西区", nameZhTW: "達西區", dongs: [
         "상인동", "용산동", "성당동", "두류동", "파호동", "호림동", "갈산동(대구)", "신당동(대구)", "이곡동", "장동", "장기동(대구)", "죽전동", "감삼동",
         "본리동", "도원동(달서)", "진천동", "유천동", "대천동", "월성동", "월암동", "송현동(대구)", "대곡동(대구)", "본동(대구)", "호산동"
