@@ -382,6 +382,27 @@ function nearestRegion(lat, lng) {
 // 지역 이름 다국어 표기 (일본어·중국어는 한자 표기가 더 익숙함)
 const REGION_LABELS = {
   en: {
+    // ── 울산광역시 법정동 (2026-08-19, scripts/add-city-dongs.mjs) ──
+    "학성동": "Hakseong-dong", "학산동": "Haksan-dong", "복산동": "Boksan-dong", "북정동": "Bukjeong-dong",
+    "옥교동": "Okgyo-dong", "교동(울산)": "Gyo-dong (Ulsan)", "우정동": "Ujeong-dong", "유곡동": "Yugok-dong",
+    "다운동": "Daun-dong", "동동": "Dong-dong", "서동(울산)": "Seo-dong (Ulsan)", "남외동": "Namoe-dong",
+    "장현동": "Janghyeon-dong", "약사동": "Yaksa-dong", "반구동": "Bangu-dong", "옥동": "Ok-dong",
+    "두왕동": "Duwang-dong", "여천동": "Yeocheon-dong", "야음동": "Yaeum-dong", "선암동": "Seonam-dong",
+    "상개동": "Sanggae-dong", "부곡동(울산)": "Bugok-dong (Ulsan)", "고사동": "Gosa-dong", "성암동": "Seongam-dong",
+    "황성동": "Hwangseong-dong", "용연동": "Yongyeon-dong", "남화동": "Namhwa-dong", "용잠동": "Yongjam-dong",
+    "장생포동": "Jangsaengpo-dong", "매암동": "Maeam-dong", "방어동": "Bangeo-dong", "화정동": "Hwajeong-dong",
+    "미포동": "Mipo-dong", "주전동": "Jujeon-dong", "동부동": "Dongbu-dong", "서부동": "Seobu-dong",
+    "창평동": "Changpyeong-dong", "호계동": "Hogye-dong", "매곡동": "Maegok-dong", "가대동": "Gadae-dong",
+    "신천동(울산)": "Sincheon-dong (Ulsan)", "중산동(울산)": "Jungsan-dong (Ulsan)", "상안동": "Sangan-dong",
+    "천곡동": "Cheongok-dong", "달천동": "Dalcheon-dong", "시례동": "Sirye-dong", "무룡동": "Muryong-dong",
+    "구유동": "Guyu-dong", "신명동": "Sinmyeong-dong", "대안동": "Daean-dong", "당사동": "Dangsa-dong",
+    "신현동(울산)": "Sinhyeon-dong (Ulsan)", "산하동": "Sanha-dong", "어물동": "Eomul-dong",
+    "명촌동": "Myeongchon-dong", "진장동": "Jinjang-dong", "연암동": "Yeonam-dong", "효문동": "Hyomun-dong",
+    "양정동(울산)": "Yangjeong-dong (Ulsan)", "화봉동": "Hwabong-dong", "송정동(울산)": "Songjeong-dong (Ulsan)",
+    "염포동": "Yeompo-dong", "온산읍": "Onsan-eup", "온양읍": "Onyang-eup", "범서읍": "Beomseo-eup",
+    "청량읍": "Cheongnyang-eup", "삼남읍": "Samnam-eup", "서생면": "Seosaeng-myeon", "웅촌면": "Ungchon-myeon",
+    "두동면": "Dudong-myeon", "두서면": "Duseo-myeon", "상북면": "Sangbuk-myeon", "삼동면": "Samdong-myeon",
+   
     // ── 제주특별자치도 법정동 (2026-08-18, scripts/add-city-dongs.mjs) ──
     "일도일동": "Ildoil-dong", "일도이동": "Ildoi-dong", "이도일동": "Idoil-dong", "이도이동": "Idoi-dong",
     "삼도일동": "Samdoil-dong", "삼도이동": "Samdoi-dong", "건입동": "Geonip-dong", "용담일동": "Yongdamil-dong",
@@ -1658,11 +1679,24 @@ const REGION_TREE = [
     ] },
   { key: "ulsan", name: "울산", nameEn: "Ulsan", nameJa: "蔚山", nameZh: "蔚山",
     districts: [
-      { name: "울주군", nameEn: "Ulju-gun", nameJa: "蔚州郡", nameZh: "蔚州郡", nameZhTW: "蔚州郡", dongs: ["언양", "봉계", "간절곶", "남창", "언양읍"] },
-      { name: "남구", nameEn: "Nam-gu", nameJa: "南区", nameZh: "南区", nameZhTW: "南區", dongs: ["신정동", "달동", "무거동", "삼산동", "장생포"] },
-      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["태화동", "성남동", "병영", "성안동"] },
-      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["전하동", "주전", "남목", "일산동"] },
-      { name: "북구", nameEn: "Buk-gu", nameJa: "北区", nameZh: "北区", nameZhTW: "北區", dongs: ["정자동"] },
+      { name: "울주군", nameEn: "Ulju-gun", nameJa: "蔚州郡", nameZh: "蔚州郡", nameZhTW: "蔚州郡", dongs: [
+        "언양", "봉계", "간절곶", "남창", "언양읍", "온산읍", "온양읍", "범서읍", "청량읍", "삼남읍", "서생면", "웅촌면", "두동면", "두서면", "상북면",
+        "삼동면"
+      ] },
+      { name: "남구", nameEn: "Nam-gu", nameJa: "南区", nameZh: "南区", nameZhTW: "南區", dongs: [
+        "신정동", "달동", "무거동", "삼산동", "장생포", "옥동", "두왕동", "여천동", "야음동", "선암동", "상개동", "부곡동(울산)", "고사동", "성암동",
+        "황성동", "용연동", "남화동", "용잠동", "장생포동", "매암동"
+      ] },
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: [
+        "태화동", "성남동", "병영", "성안동", "학성동", "학산동", "복산동", "북정동", "옥교동", "교동(울산)", "우정동", "유곡동", "다운동", "동동",
+        "서동(울산)", "남외동", "장현동", "약사동", "반구동"
+      ] },
+      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["전하동", "주전", "남목", "일산동", "방어동", "화정동", "미포동", "주전동", "동부동", "서부동"] },
+      { name: "북구", nameEn: "Buk-gu", nameJa: "北区", nameZh: "北区", nameZhTW: "北區", dongs: [
+        "정자동", "창평동", "호계동", "매곡동", "가대동", "신천동(울산)", "중산동(울산)", "상안동", "천곡동", "달천동", "시례동", "무룡동", "구유동",
+        "신명동", "대안동", "당사동", "신현동(울산)", "산하동", "어물동", "명촌동", "진장동", "연암동", "효문동", "양정동(울산)", "화봉동", "송정동(울산)",
+        "염포동"
+      ] },
     ] },
   { key: "sejong", name: "세종", nameEn: "Sejong", nameJa: "世宗", nameZh: "世宗",
     districts: [
