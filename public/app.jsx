@@ -1555,6 +1555,12 @@ function detectLang() {
     const saved = localStorage.getItem("kfood-lang");
     if (saved && STRINGS[saved]) return saved; // 직접 고른 언어가 언제나 최우선
   } catch (e) {}
+  // 🔗 공유 링크의 ?hl=ja 는 받은 사람의 첫 화면 언어가 된다 (직접 고른 적이 없을 때만).
+  //    일본인 친구에게 보낸 링크가 한국어로 열리면 공유가 거기서 끊긴다.
+  try {
+    const hl = new URLSearchParams(location.search).get("hl");
+    if (hl && STRINGS[hl]) return hl;
+  } catch (e) {}
   const nav = (navigator.language || "en").toLowerCase();
   if (nav.startsWith("ja")) return "ja";
   if (nav.startsWith("zh"))
@@ -1563,6 +1569,17 @@ function detectLang() {
   if (STRINGS[two]) return two;
   return "en"; // 지원 언어가 아니면 영어
 }
+
+// 🔗 딥링크 (2026-08-21, 홍보 조언 반영 — "콘텐츠에서 앱 첫 화면이 아니라 그 화면으로 바로").
+//    주소의 물음표 뒤를 한 번만 읽어 둔다: ?region=명동&cat=food&q=냉면&sort=youtube&place=123&hl=ja
+//    화면 상태가 바뀌면 아래 App의 동기화 효과가 주소를 같은 모양으로 고쳐 적는다(replaceState) —
+//    지금 보는 화면이 곧 공유 가능한 주소가 된다.
+const DEEP_LINK = (() => {
+  try {
+    const p = new URLSearchParams(location.search);
+    return { region: p.get("region"), cat: p.get("cat"), q: p.get("q"), sort: p.get("sort"), place: p.get("place") };
+  } catch (e) { return {}; }
+})();
 
 // 전국 지역 트리: 시·도 → 구 → 동 (언어 시트와 같은 큰 버튼 시트로 고른다).
 // districts가 비어 있는 시·도는 아직 맛집 데이터가 없어 "준비 중"으로 표시되고,
@@ -5063,6 +5080,19 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
 function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) {
   // 🌐 블로그 번역 안내(전체화면) 열림 상태 — 도착 안내와 같은 급의 화면이라 상세 위에 덮는다.
   const [translateGuideOpen, setTranslateGuideOpen] = React.useState(false);
+  // 🔗 공유 — 이 가게로 바로 열리는 딥링크(?place=id&hl=언어)를 네이티브 공유창으로,
+  //    안 되는 브라우저(PC 등)에서는 클립보드로. 성공하면 아이콘이 잠깐 ✓로 바뀐다.
+  const [shareDone, setShareDone] = React.useState(false);
+  const sharePlace = () => {
+    const url = `${location.origin}/?place=${r.id}&hl=${lang}`;
+    const flash = () => { setShareDone(true); setTimeout(() => setShareDone(false), 1600); };
+    if (navigator.share) { navigator.share({ title: loc(r, "name", lang), url }).catch(() => {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(flash).catch(() => {}); return; }
+    const ta = document.createElement("textarea");
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); flash(); } catch (e) {}
+    document.body.removeChild(ta);
+  };
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
@@ -5106,6 +5136,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
         {/* 찜 버튼 — 쿠팡이츠처럼 사진 우상단 (사용자 요청) */}
         <button onClick={() => onToggleFav(r.id)} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 16, width: 34, height: 34, background: fav ? COLORS.pink : "var(--float)", color: fav ? "#fff" : COLORS.ink, border: "none", fontSize: 15 }}>{fav ? "♥" : "♡"}</button>
+        {/* 🔗 공유 버튼 — 찜 왼쪽. 이 가게로 바로 열리는 링크를 준다 (2026-08-21 딥링크) */}
+        <button onClick={sharePlace} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 58, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none", fontSize: 14 }}>{shareDone ? "✓" : "🔗"}</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
           {/* 🪪 **목록 카드와 같은 순서로 적는다** (2026-08-01 사용자 지시: "상세 화면도 카드에 맞춰 정리").
               카드는 등급 → 상호 → 메뉴 · 도시 순인데, 상세는 **등급도 도시도 없었다.**
@@ -5618,7 +5650,7 @@ function ReviewSection({ r, lang }) {
 
 function App() {
   // 기본은 "전국 전체" — 비건처럼 지역이 몇 곳뿐인 테마도 바로 보이도록 (사용자 결정)
-  const [region, setRegion] = useState("all");
+  const [region, setRegion] = useState(DEEP_LINK.region || "all");
   const [locatedRegion, setLocatedRegion] = useState(null); // 내위치 버튼으로 찾은 동네
   // 📍 **사람이 직접 고른 지역인지**를 기억한다 (2026-08-06).
   //   앱을 열면 현위치를 스스로 잡는데(아래 useEffect), 손님이 전에 다른 동네를 골라 뒀다면
@@ -5629,9 +5661,9 @@ function App() {
     try { localStorage.setItem("kfood-region-picked", "1"); } catch (e) { /* 사파리 비공개 모드 */ }
     setRegion(rg);
   };
-  const [category, setCategory] = useState("all"); // 전체 / 음식 / 디저트·카페 / 테마
+  const [category, setCategory] = useState(DEEP_LINK.cat || "all"); // 전체 / 음식 / 디저트·카페 / 테마
   const [brandSheet, setBrandSheet] = useState(null); // 치킨 브랜드 시트 (CHICKEN_BRANDS 항목)
-  const [sortBy, setSortBy] = useState("blog"); // 인기순 정렬 기준: 블로그 / 유튜브
+  const [sortBy, setSortBy] = useState(DEEP_LINK.sort === "youtube" ? "youtube" : "blog"); // 인기순 정렬 기준: 블로그 / 유튜브
   // 찜(즐겨찾기): 휴대폰(localStorage)에 저장돼 앱을 껐다 켜도 유지 — 쿠팡이츠식 (사용자 요청)
   const [favorites, setFavorites] = useState(() => {
     try { return JSON.parse(localStorage.getItem("kfood-favorites") || "[]"); } catch (e) { return []; }
@@ -5675,7 +5707,7 @@ function App() {
       })
       .catch(() => { /* 상세를 못 받아도 목록에 있던 내용은 그대로 보인다 */ });
   };
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(DEEP_LINK.q || "");
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
   const [mentionInfo, setMentionInfo] = useState(false); // 언급 수 설명 시트 (ⓘ)
   const [guideOpen, setGuideOpen] = useState(false); // ✈️ 공항 도착 가이드 열림 여부
@@ -5856,6 +5888,7 @@ function App() {
   useEffect(() => {
     if (autoLocated.current) return;
     autoLocated.current = true;
+    if (DEEP_LINK.region) return; // 🔗 링크가 지역을 정해 왔으면 현위치로 덮어쓰지 않는다
     if (!navigator.geolocation) return;
     try { if (localStorage.getItem("kfood-region-picked")) return; } catch (e) { /* 비공개 모드 */ }
     const run = () => locate({ auto: true });
@@ -5870,6 +5903,30 @@ function App() {
   // 📖 지역·분류·정렬·언어·♡만보기가 바뀌면 **서버에서 첫 장부터 다시** 받는다.
   //    예전에는 전국을 통째로 들고 브라우저가 걸렀다. 이제 조건이 곧 요청이다.
   useEffect(() => { loadRestaurants(); }, [region, category, sortBy, lang, favOnly]);
+
+  // 🔗 ?place=123 으로 들어오면 그 가게 상세를 곧장 연다 (딥링크 — 콘텐츠·공유에서 바로 도착).
+  useEffect(() => {
+    if (!DEEP_LINK.place) return;
+    fetch(`/api/restaurants/${DEEP_LINK.place}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((d) => { if (d && d.id) setSelected({ ...d, __full: true }); })
+      .catch(() => { /* 없는 id면 목록만 보인다 — 그걸로 충분하다 */ });
+  }, []);
+
+  // 🔗 화면 상태 → 주소 동기화. 지금 보는 화면이 곧 공유 가능한 주소가 된다.
+  //    replaceState라 히스토리가 쌓이지 않고(뒤로 가기 오염 없음), 기본값은 주소에서 뺀다.
+  useEffect(() => {
+    try {
+      const p = new URLSearchParams();
+      if (region && region !== "all") p.set("region", region);
+      if (category && category !== "all") p.set("cat", category);
+      if (query.trim()) p.set("q", query.trim());
+      if (sortBy !== "blog") p.set("sort", sortBy);
+      if (selected) p.set("place", String(selected.id));
+      const qs = p.toString();
+      history.replaceState(null, "", qs ? "?" + qs : location.pathname);
+    } catch (e) { /* 주소를 못 고쳐도 앱은 그대로 돈다 */ }
+  }, [region, category, query, sortBy, selected]);
 
   // 🔎 검색어는 **타이핑이 멎은 뒤** 보낸다(300ms). 한 글자마다 보내면 요청이 쏟아진다.
   const firstQuery = React.useRef(true);
