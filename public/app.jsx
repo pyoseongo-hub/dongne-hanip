@@ -4861,6 +4861,85 @@ function gradeLabel(grade, lang) {
   const g = GRADE_LABELS[grade] || GRADE_LABELS.none;
   return g[lang] || g.en;
 }
+
+// 🏅 등급이 어떻게 정해지는지 — ⓘ 시트에서 공개한다 (2026-08-21 홍보 조언 반영:
+//    "등급 산정 기준을 공개하고 과장 표현 금지". 기준을 숨기면 등급은 그냥 색깔이다).
+//    ⚠️ 문구 원칙: 식당 무과금(초심 1)을 반드시 담고, "광고가 전혀 없다"는 쓰지 않는다.
+const GRADE_INFO = {
+  ko: { title: "등급은 어떻게 정해지나요?",
+    gold: "재검증한 언급 1만 건 이상에 유튜브·공인 배지 근거까지 갖춘, 전국에서 찾아오는 곳",
+    red: "상호·동네가 확인된 유튜브 영상과 블로그 언급이 많은 곳, 또는 미쉐린·블루리본·백년가게",
+    green: "동네에서 꾸준히 언급되는 곳 (협찬 제외 블로그 기준)",
+    black: "실존 확인만 된 곳 — 데이터가 쌓이면 등급이 올라가요",
+    promise: "식당은 돈으로 등급·순위를 살 수 없습니다. 협찬 글은 세지 않아요." },
+  en: { title: "How are grades decided?",
+    gold: "Nationally famous: 10,000+ re-verified mentions plus YouTube or official-award evidence",
+    red: "Many name-and-neighborhood-verified YouTube videos & blog mentions, or Michelin / Blue Ribbon / century-old-shop awards",
+    green: "Consistently mentioned locally (sponsored posts excluded)",
+    black: "Verified to exist — grades rise as data accumulates",
+    promise: "Restaurants can never pay for a grade or ranking. Sponsored posts are not counted." },
+  ja: { title: "等級はどう決まる?",
+    gold: "再検証した言及1万件以上に加え、YouTube・公認バッジの根拠もある全国区の店",
+    red: "店名と地名が確認できたYouTube動画とブログ言及が多い店、またはミシュラン等の公認バッジ",
+    green: "地元で継続的に言及されている店 (スポンサー記事は除外)",
+    black: "実在確認のみ — データが集まると等級が上がります",
+    promise: "店がお金で等級や順位を買うことはできません。広告記事はカウントしません。" },
+  zh: { title: "等级如何评定?",
+    gold: "复核提及超1万条, 且有YouTube或官方奖项佐证的全国闻名店",
+    red: "经核实店名与位置的YouTube视频和博客提及多, 或获米其林等官方认证",
+    green: "在当地被持续提及 (不含赞助文)",
+    black: "仅确认真实存在 — 数据积累后等级会上升",
+    promise: "餐厅无法花钱购买等级或排名。赞助文章不计入。" },
+  zhTW: { title: "等級如何評定?",
+    gold: "複核提及超1萬條, 且有YouTube或官方獎項佐證的全國聞名店",
+    red: "經核實店名與位置的YouTube影片和部落格提及多, 或獲米其林等官方認證",
+    green: "在當地被持續提及 (不含贊助文)",
+    black: "僅確認真實存在 — 資料累積後等級會上升",
+    promise: "餐廳無法花錢購買等級或排名。贊助文章不計入。" },
+  es: { title: "¿Cómo se deciden los grados?",
+    gold: "Fama nacional: más de 10.000 menciones verificadas más evidencia de YouTube o premios oficiales",
+    red: "Muchos vídeos de YouTube y menciones de blog verificados, o premios como Michelin",
+    green: "Mencionado constantemente en su zona (sin posts patrocinados)",
+    black: "Existencia verificada — el grado sube al acumular datos",
+    promise: "Ningún restaurante puede pagar por su grado o posición. No contamos posts patrocinados." },
+  fr: { title: "Comment les grades sont-ils décidés ?",
+    gold: "Renommée nationale : plus de 10 000 mentions re-vérifiées plus des preuves YouTube ou prix officiels",
+    red: "Nombreuses vidéos YouTube et mentions de blog vérifiées, ou prix comme Michelin",
+    green: "Mentionné régulièrement dans son quartier (posts sponsorisés exclus)",
+    black: "Existence vérifiée — le grade monte avec les données",
+    promise: "Aucun restaurant ne peut acheter son grade ou son rang. Les posts sponsorisés ne comptent pas." },
+  de: { title: "Wie werden die Stufen vergeben?",
+    gold: "Landesweit bekannt: über 10.000 nachgeprüfte Erwähnungen plus YouTube- oder offizielle Auszeichnungs-Belege",
+    red: "Viele verifizierte YouTube-Videos und Blog-Erwähnungen, oder Auszeichnungen wie Michelin",
+    green: "Vor Ort beständig erwähnt (ohne gesponserte Beiträge)",
+    black: "Existenz bestätigt — die Stufe steigt mit den Daten",
+    promise: "Kein Restaurant kann sich Stufe oder Platzierung erkaufen. Gesponserte Beiträge zählen nicht." },
+  vi: { title: "Xếp hạng được quyết định thế nào?",
+    gold: "Nổi tiếng toàn quốc: hơn 10.000 lượt nhắc đã kiểm chứng lại, kèm bằng chứng YouTube hoặc giải thưởng chính thức",
+    red: "Nhiều video YouTube và bài blog đã xác minh tên quán & khu vực, hoặc giải thưởng như Michelin",
+    green: "Được nhắc đến đều đặn tại địa phương (loại bài tài trợ)",
+    black: "Chỉ mới xác nhận tồn tại — hạng sẽ tăng khi có thêm dữ liệu",
+    promise: "Nhà hàng không thể trả tiền để mua hạng hay thứ tự. Bài tài trợ không được tính." },
+  th: { title: "จัดอันดับอย่างไร?",
+    gold: "ดังทั่วประเทศ: ถูกกล่าวถึงที่ยืนยันซ้ำแล้วกว่า 10,000 ครั้ง พร้อมหลักฐาน YouTube หรือรางวัลทางการ",
+    red: "มีวิดีโอ YouTube และบล็อกที่ยืนยันชื่อร้านกับย่านจำนวนมาก หรือได้รางวัลอย่างมิชลิน",
+    green: "ถูกกล่าวถึงสม่ำเสมอในท้องถิ่น (ไม่นับโพสต์สปอนเซอร์)",
+    black: "ยืนยันว่ามีอยู่จริงเท่านั้น — อันดับจะสูงขึ้นเมื่อมีข้อมูลมากขึ้น",
+    promise: "ร้านอาหารไม่สามารถจ่ายเงินซื้ออันดับได้ โพสต์สปอนเซอร์ไม่ถูกนับ" },
+  ru: { title: "Как определяются уровни?",
+    gold: "Известно по всей стране: более 10 000 перепроверенных упоминаний плюс подтверждение YouTube или официальных наград",
+    red: "Много проверенных видео YouTube и упоминаний в блогах, либо награды вроде Michelin",
+    green: "Постоянно упоминается в своём районе (без спонсорских постов)",
+    black: "Подтверждено только существование — уровень растёт с данными",
+    promise: "Ресторан не может купить уровень или место в списке. Спонсорские посты не учитываются." },
+  id: { title: "Bagaimana peringkat ditentukan?",
+    gold: "Terkenal se-Korea: 10.000+ sebutan terverifikasi ulang plus bukti YouTube atau penghargaan resmi",
+    red: "Banyak video YouTube dan sebutan blog terverifikasi, atau penghargaan seperti Michelin",
+    green: "Terus disebut di daerahnya (tanpa post sponsor)",
+    black: "Baru terverifikasi ada — peringkat naik seiring data bertambah",
+    promise: "Restoran tidak bisa membayar untuk peringkat. Post sponsor tidak dihitung." },
+};
+function gradeInfoText(lang) { return GRADE_INFO[lang] || GRADE_INFO.en; }
 // 등급 정렬 가중치: 골드 > 레드 > 그린 > 블랙 > 수집 중 (같은 등급 안에서는 언급 수 순)
 // ⚠️ server/catalog.js에도 같은 값이 있다 — 한쪽만 고치면 목록 차례가 화면과 어긋난다.
 const GRADE_WEIGHT = { gold: 4, red: 3, green: 2, black: 1 };
@@ -6389,11 +6468,12 @@ function App() {
             {/* 등급 범례 — 색 테두리가 무슨 뜻인지 한 줄로 (가로 스크롤, 12개 언어) */}
             {!isSearching && list.length > 0 && (
               <ScrollRow gap={6} rowClassName="flex items-center" style={{ marginBottom: 12 }} rowStyle={{ paddingBottom: 2 }}>
+                {/* 칩을 누르면 ⓘ 시트가 열려 등급 산정 기준을 보여준다 (2026-08-21) */}
                 {["gold", "red", "green", "black"].map((g) => (
-                  <span key={g} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 11.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
+                  <button key={g} onClick={() => setMentionInfo(true)} className="shrink-0 flex items-center" style={{ gap: 5, borderRadius: 999, padding: "4px 10px", fontSize: 11.5, fontWeight: 700, background: COLORS.soft, color: COLORS.ink, border: "none", fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap" }}>
                     <span style={{ width: 8, height: 8, borderRadius: 999, background: GRADE_COLORS[g], display: "inline-block" }} />
                     {gradeLabel(g, lang)}
-                  </span>
+                  </button>
                 ))}
               </ScrollRow>
             )}
@@ -6677,9 +6757,24 @@ function App() {
               <p style={{ fontWeight: 800, fontSize: 13, color: "#FF0000", margin: "0 0 5px", fontFamily: "'Noto Sans KR', sans-serif" }}>▶ {sortText("youtube", lang)}</p>
               <p style={{ fontSize: 12.5, color: COLORS.ink, lineHeight: 1.6, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>{mentionInfoText(lang).youtube}</p>
             </div>
-            <div className="flex" style={{ gap: 8, borderRadius: 14, padding: "12px 14px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
+            <div className="flex" style={{ gap: 8, borderRadius: 14, padding: "12px 14px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}`, marginBottom: 16 }}>
               <span style={{ fontSize: 13, flexShrink: 0 }}>💡</span>
               <p style={{ fontSize: 11.5, color: COLORS.ink, lineHeight: 1.6, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>{mentionInfoText(lang).note}</p>
+            </div>
+            {/* 🏅 등급 산정 기준 공개 (2026-08-21 홍보 조언 반영 — 기준을 밝혀야 등급이 신뢰가 된다) */}
+            <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 10px", fontFamily: "'Noto Sans KR', sans-serif" }}>🏅 {gradeInfoText(lang).title}</p>
+            {["gold", "red", "green", "black"].map((g) => (
+              <div key={g} style={{ borderRadius: 14, padding: "11px 14px", background: COLORS.soft, marginBottom: 8 }}>
+                <p className="flex items-center" style={{ gap: 6, fontWeight: 800, fontSize: 12.5, margin: "0 0 4px", fontFamily: "'Noto Sans KR', sans-serif", color: g === "black" ? COLORS.ink : GRADE_COLORS[g] }}>
+                  <span style={{ width: 8, height: 8, borderRadius: 999, background: GRADE_COLORS[g], display: "inline-block", flexShrink: 0 }} />
+                  {gradeLabel(g, lang)}
+                </p>
+                <p style={{ fontSize: 12, color: COLORS.ink, lineHeight: 1.55, margin: 0, fontFamily: "'Noto Sans KR', sans-serif" }}>{gradeInfoText(lang)[g]}</p>
+              </div>
+            ))}
+            <div className="flex" style={{ gap: 8, borderRadius: 14, padding: "12px 14px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}`, marginTop: 12 }}>
+              <span style={{ fontSize: 13, flexShrink: 0 }}>🚫</span>
+              <p style={{ fontSize: 11.5, color: COLORS.ink, lineHeight: 1.6, margin: 0, fontWeight: 700, fontFamily: "'Noto Sans KR', sans-serif" }}>{gradeInfoText(lang).promise}</p>
             </div>
           </div>
         </div>
