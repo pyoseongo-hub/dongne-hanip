@@ -4213,6 +4213,176 @@ function ArrivalGuideScreen({ lang, onClose }) {
 
 // ℹ️ 이 앱 소개 화면. 도착 가이드(ArrivalGuideScreen)와 같은 전체화면 구조를 따른다.
 // 접었다 펴는 대신 **처음부터 다 펼쳐 둔다** — 투명성을 말하는 화면인데 내용을 숨기면 앞뒤가 안 맞는다.
+// 🎫 **트래블 패스 — 내 일정(My Trip) 플래너** (2026-08-20 사용자 결정 "프리미엄 기능 만들기").
+//
+//   수익화 계획(docs/수익화-옵션.md)의 2순위 "단발성 트래블 패스"의 알맹이다:
+//     · 찜(♥)한 곳을 Day 1·2·3…에 배정해 일정을 짠다
+//     · 날짜별로 순서를 바꾸고, 각 곳에서 바로 네이버 길찾기를 연다
+//     · 하루치/전체를 글로 복사해 동행에게 공유한다
+//     · 오프라인 저장은 sw.js(서비스 워커)가 맡는다 — 한 번 본 목록은 인터넷 없이도 열린다
+//   💰 잠금은 아직 안 건다 — **런칭 기간 무료**(PASS_MODE). 결제가 붙으면 이 상수만 바꾼다.
+//     기본 기능(목록·등급·검색)은 어떤 경우에도 잠그지 않는다 (초심 1·수익화 문서의 절대선).
+const PASS_MODE = "launchFree"; // launchFree → 전부 공개 | paid → 패스 확인 (결제 붙일 때)
+const hasPass = () => PASS_MODE === "launchFree" || (() => {
+  try { return Number(localStorage.getItem("kfood-pass-until") || 0) > Date.now(); } catch (e) { return false; }
+})();
+
+// 짧은 라벨이라 12개 언어를 직접 적는다 (STRINGS와 같은 방식 — 기계 번역이 아니라 상용구)
+const TRIP_STRINGS = {
+  ko: { title: "내 일정", day: "Day", addDay: "+ 날", empty: "아래 찜 목록에서 이 날에 넣을 곳을 고르세요", addFrom: "찜한 곳에서 추가", noFav: "찜한 곳이 없어요 — 카드의 ♥를 먼저 눌러 주세요", copyDay: "이 날 복사", copyAll: "전체 복사", copied: "복사됐어요!", passFree: "트래블 패스 · 런칭 기간 무료", offline: "한 번 연 목록은 인터넷 없이도 열려요", delDay: "이 날 삭제" },
+  en: { title: "My Trip", day: "Day", addDay: "+ Day", empty: "Pick places from your favorites below", addFrom: "Add from favorites", noFav: "No favorites yet — tap ♥ on places first", copyDay: "Copy this day", copyAll: "Copy all", copied: "Copied!", passFree: "Travel Pass · free during launch", offline: "Lists you've opened work offline too", delDay: "Delete this day" },
+  ja: { title: "マイ日程", day: "Day", addDay: "+ 日", empty: "下のお気に入りからこの日に入れる店を選んでください", addFrom: "お気に入りから追加", noFav: "お気に入りがありません — まずカードの♥を押してください", copyDay: "この日をコピー", copyAll: "全部コピー", copied: "コピーしました!", passFree: "トラベルパス · 公開記念で無料", offline: "一度開いたリストはオフラインでも見られます", delDay: "この日を削除" },
+  zh: { title: "我的行程", day: "Day", addDay: "+ 天", empty: "从下方收藏中选择要加入这一天的店铺", addFrom: "从收藏添加", noFav: "还没有收藏 — 请先点击卡片上的♥", copyDay: "复制这一天", copyAll: "复制全部", copied: "已复制!", passFree: "旅行通票 · 上线期间免费", offline: "打开过的列表离线也能查看", delDay: "删除这一天" },
+  zhTW: { title: "我的行程", day: "Day", addDay: "+ 天", empty: "從下方收藏中選擇要加入這一天的店家", addFrom: "從收藏加入", noFav: "還沒有收藏 — 請先點擊卡片上的♥", copyDay: "複製這一天", copyAll: "複製全部", copied: "已複製!", passFree: "旅行通票 · 上線期間免費", offline: "打開過的清單離線也能查看", delDay: "刪除這一天" },
+  es: { title: "Mi itinerario", day: "Día", addDay: "+ Día", empty: "Elige lugares de tus favoritos abajo", addFrom: "Añadir de favoritos", noFav: "Sin favoritos — toca ♥ en los lugares primero", copyDay: "Copiar este día", copyAll: "Copiar todo", copied: "¡Copiado!", passFree: "Travel Pass · gratis en el lanzamiento", offline: "Las listas abiertas funcionan sin internet", delDay: "Eliminar este día" },
+  fr: { title: "Mon itinéraire", day: "Jour", addDay: "+ Jour", empty: "Choisissez des lieux dans vos favoris ci-dessous", addFrom: "Ajouter des favoris", noFav: "Aucun favori — appuyez d'abord sur ♥", copyDay: "Copier ce jour", copyAll: "Tout copier", copied: "Copié !", passFree: "Travel Pass · gratuit au lancement", offline: "Les listes ouvertes marchent hors ligne", delDay: "Supprimer ce jour" },
+  de: { title: "Meine Reise", day: "Tag", addDay: "+ Tag", empty: "Wähle unten Orte aus deinen Favoriten", addFrom: "Aus Favoriten hinzufügen", noFav: "Noch keine Favoriten — tippe zuerst auf ♥", copyDay: "Diesen Tag kopieren", copyAll: "Alles kopieren", copied: "Kopiert!", passFree: "Travel Pass · zum Start gratis", offline: "Geöffnete Listen funktionieren auch offline", delDay: "Diesen Tag löschen" },
+  vi: { title: "Lịch trình của tôi", day: "Ngày", addDay: "+ Ngày", empty: "Chọn địa điểm từ mục yêu thích bên dưới", addFrom: "Thêm từ yêu thích", noFav: "Chưa có yêu thích — hãy bấm ♥ trước", copyDay: "Sao chép ngày này", copyAll: "Sao chép tất cả", copied: "Đã sao chép!", passFree: "Travel Pass · miễn phí dịp ra mắt", offline: "Danh sách đã mở xem được cả khi offline", delDay: "Xoá ngày này" },
+  th: { title: "ทริปของฉัน", day: "วันที่", addDay: "+ วัน", empty: "เลือกร้านจากรายการโปรดด้านล่าง", addFrom: "เพิ่มจากรายการโปรด", noFav: "ยังไม่มีรายการโปรด — กด ♥ ที่ร้านก่อน", copyDay: "คัดลอกวันนี้", copyAll: "คัดลอกทั้งหมด", copied: "คัดลอกแล้ว!", passFree: "Travel Pass · ฟรีช่วงเปิดตัว", offline: "รายการที่เคยเปิดดูออฟไลน์ได้", delDay: "ลบวันนี้" },
+  ru: { title: "Мой маршрут", day: "День", addDay: "+ День", empty: "Выберите места из избранного ниже", addFrom: "Добавить из избранного", noFav: "Нет избранного — сначала нажмите ♥", copyDay: "Копировать этот день", copyAll: "Копировать всё", copied: "Скопировано!", passFree: "Travel Pass · бесплатно на старте", offline: "Открытые списки работают офлайн", delDay: "Удалить этот день" },
+  id: { title: "Rencana Saya", day: "Hari", addDay: "+ Hari", empty: "Pilih tempat dari favorit di bawah", addFrom: "Tambah dari favorit", noFav: "Belum ada favorit — tekan ♥ dulu", copyDay: "Salin hari ini", copyAll: "Salin semua", copied: "Tersalin!", passFree: "Travel Pass · gratis saat peluncuran", offline: "Daftar yang pernah dibuka bisa diakses offline", delDay: "Hapus hari ini" },
+};
+const tripT = (lang) => TRIP_STRINGS[lang] || TRIP_STRINGS.en;
+
+function TripScreen({ lang, onClose, favorites }) {
+  const t = tripT(lang);
+  const [days, setDays] = useState(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem("kfood-trip") || "[[]]");
+      return Array.isArray(d) && d.length ? d.map((x) => (Array.isArray(x) ? x : [])) : [[]];
+    } catch (e) { return [[]]; }
+  });
+  const [cur, setCur] = useState(0);
+  const [places, setPlaces] = useState({}); // id → 가게
+  const [toast, setToast] = useState("");
+  const save = (next) => { setDays(next); try { localStorage.setItem("kfood-trip", JSON.stringify(next)); } catch (e) {} };
+
+  // 찜 + 일정에 든 곳의 정보를 한 번에 받는다 (오프라인이면 sw.js 저장본이 응답한다)
+  useEffect(() => {
+    const ids = [...new Set([...favorites, ...days.flat()])];
+    if (!ids.length) return;
+    fetch(`/api/restaurants?ids=${ids.join(",")}&limit=${ids.length}&lang=${lang}&sort=blog`)
+      .then((r) => r.json())
+      .then((d) => { const m = {}; for (const r of d.restaurants || []) m[r.id] = r; setPlaces(m); })
+      .catch(() => {});
+  }, [favorites.join(","), days.flat().join(","), lang]);
+
+  const assigned = new Set(days.flat());
+  const unassigned = favorites.filter((id) => !assigned.has(id));
+  const move = (i, dir) => {
+    const list = [...days[cur]];
+    const j = i + dir;
+    if (j < 0 || j >= list.length) return;
+    [list[i], list[j]] = [list[j], list[i]];
+    save(days.map((d, k) => (k === cur ? list : d)));
+  };
+  const dayText = (k) => {
+    const lines = days[k].map((id, i) => {
+      const r = places[id];
+      if (!r) return null;
+      const name = loc(r, "name", lang);
+      const link = r.lat && r.lng
+        ? `https://map.naver.com/p/directions/-/${r.lng},${r.lat},${encodeURIComponent(name)}/-/transit`
+        : `https://map.naver.com/v5/search/${encodeURIComponent(r.name + " " + r.region)}`;
+      return `${i + 1}. ${name} (${regionLabel(r.region, lang)}) ${link}`;
+    }).filter(Boolean);
+    return `${t.day} ${k + 1}\n${lines.join("\n")}`;
+  };
+  const copy = (text) => {
+    const done = () => { setToast(t.copied); setTimeout(() => setToast(""), 1600); };
+    try { navigator.clipboard.writeText(text).then(done); } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e2) {}
+      document.body.removeChild(ta);
+    }
+  };
+
+  const rowBtn = { width: 26, height: 26, borderRadius: 8, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontSize: 12, padding: 0 };
+  return (
+    <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 50 }}>
+      <div className="flex items-center" style={{ gap: 10, padding: "14px 16px 8px", position: "sticky", top: 0, background: COLORS.paper, zIndex: 2 }}>
+        <button onClick={onClose} style={{ width: 34, height: 34, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontSize: 16 }}>←</button>
+        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink }}>🧳 {t.title}</span>
+        <div style={{ flex: 1 }} />
+        <span style={{ fontSize: 10.5, borderRadius: 999, padding: "3px 9px", background: COLORS.pinkSoft, color: COLORS.pink, fontWeight: 800, fontFamily: "'Noto Sans KR', sans-serif" }}>🎫 {t.passFree}</span>
+      </div>
+      {/* Day 탭 */}
+      <ScrollRow gap={6} style={{ padding: "4px 16px 10px" }}>
+        {days.map((_, k) => (
+          <button key={k} onClick={() => setCur(k)} className="shrink-0" style={{ borderRadius: 999, padding: "7px 14px", fontSize: 12.5, fontWeight: 800, fontFamily: "'Noto Sans KR', sans-serif", background: cur === k ? COLORS.pink : COLORS.soft, color: cur === k ? "#fff" : COLORS.ink, border: `1px solid ${cur === k ? COLORS.pink : COLORS.border}` }}>
+            {t.day} {k + 1}{days[k].length ? ` · ${days[k].length}` : ""}
+          </button>
+        ))}
+        {days.length < 14 && (
+          <button onClick={() => { save([...days, []]); setCur(days.length); }} className="shrink-0" style={{ borderRadius: 999, padding: "7px 14px", fontSize: 12.5, fontWeight: 800, background: COLORS.soft, color: COLORS.gray, border: `1px dashed ${COLORS.border}` }}>{t.addDay}</button>
+        )}
+      </ScrollRow>
+      {/* 이 날의 일정 */}
+      <div style={{ padding: "0 16px" }}>
+        {days[cur].length === 0 ? (
+          <p style={{ fontSize: 12.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", padding: "18px 4px", lineHeight: 1.6 }}>{t.empty}</p>
+        ) : (
+          days[cur].map((id, i) => {
+            const r = places[id];
+            return (
+              <div key={id} className="flex items-center" style={{ gap: 8, borderRadius: 13, padding: "10px 11px", marginBottom: 8, background: COLORS.paper, border: `1px solid ${COLORS.border}` }}>
+                <span style={{ width: 20, textAlign: "center", fontWeight: 900, fontSize: 13, color: COLORS.pink, flexShrink: 0 }}>{i + 1}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontWeight: 800, fontSize: 13.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r ? loc(r, "name", lang) : "…"}</span>
+                  <span style={{ display: "block", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r ? `${loc(r, "cuisine", lang)} · ${regionLabel(r.region, lang)}` : ""}</span>
+                </span>
+                {r && (
+                  <button onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))} style={{ ...rowBtn, color: "#03C75A", fontWeight: 900 }} title="Naver">🧭</button>
+                )}
+                <button onClick={() => move(i, -1)} style={rowBtn}>▲</button>
+                <button onClick={() => move(i, 1)} style={rowBtn}>▼</button>
+                <button onClick={() => save(days.map((d, k) => (k === cur ? d.filter((x) => x !== id) : d)))} style={{ ...rowBtn, color: COLORS.pink }}>✕</button>
+              </div>
+            );
+          })
+        )}
+        {/* 복사·삭제 */}
+        <div className="flex" style={{ gap: 8, margin: "4px 0 18px", flexWrap: "wrap" }}>
+          {days[cur].length > 0 && (
+            <button onClick={() => copy(dayText(cur))} style={{ borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 800, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>📋 {t.copyDay}</button>
+          )}
+          {days.flat().length > 0 && (
+            <button onClick={() => copy(days.map((_, k) => dayText(k)).join("\n\n"))} style={{ borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 800, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>📋 {t.copyAll}</button>
+          )}
+          {days.length > 1 && (
+            <button onClick={() => { const next = days.filter((_, k) => k !== cur); save(next); setCur(Math.max(0, cur - 1)); }} style={{ borderRadius: 999, padding: "8px 14px", fontSize: 12, fontWeight: 700, background: "transparent", border: `1px solid ${COLORS.border}`, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{t.delDay}</button>
+          )}
+        </div>
+        {/* 찜에서 추가 */}
+        <p style={{ fontWeight: 800, fontSize: 13, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", margin: "0 0 8px" }}>♥ {t.addFrom}</p>
+        {unassigned.length === 0 ? (
+          <p style={{ fontSize: 12, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", lineHeight: 1.6, paddingBottom: 24 }}>{favorites.length === 0 ? t.noFav : "—"}</p>
+        ) : (
+          <div style={{ paddingBottom: 24 }}>
+            {unassigned.map((id) => {
+              const r = places[id];
+              return (
+                <button key={id} onClick={() => save(days.map((d, k) => (k === cur ? [...d, id] : d)))} className="w-full text-left flex items-center" style={{ gap: 8, borderRadius: 13, padding: "10px 11px", marginBottom: 6, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+                  <span style={{ flex: 1, minWidth: 0 }}>
+                    <span style={{ display: "block", fontWeight: 800, fontSize: 13, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r ? loc(r, "name", lang) : "…"}</span>
+                    <span style={{ display: "block", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{r ? `${loc(r, "cuisine", lang)} · ${regionLabel(r.region, lang)}` : ""}</span>
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 900, color: COLORS.pink, flexShrink: 0 }}>＋ {t.day} {cur + 1}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+        <p style={{ fontSize: 10.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", paddingBottom: 28 }}>📶 {t.offline}</p>
+      </div>
+      {toast && (
+        <div className="absolute" style={{ left: "50%", bottom: 30, transform: "translateX(-50%)", borderRadius: 999, padding: "9px 18px", background: "var(--overlay)", color: "#fff", fontSize: 12.5, fontWeight: 800, fontFamily: "'Noto Sans KR', sans-serif", zIndex: 60 }}>{toast}</div>
+      )}
+    </div>
+  );
+}
+
 function AboutScreen({ lang, onClose }) {
   const a = aboutText(lang);
   return (
@@ -5467,6 +5637,13 @@ function App() {
     try { return JSON.parse(localStorage.getItem("kfood-favorites") || "[]"); } catch (e) { return []; }
   });
   const [favOnly, setFavOnly] = useState(false); // ♥ 버튼: 찜한 곳만 모아보기
+  const [tripOpen, setTripOpen] = useState(false); // 🧳 내 일정(트래블 패스) 화면
+  // 📶 오프라인 저장 — 서비스 워커 등록 (한 번 본 목록은 인터넷 없이도 열린다)
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      try { navigator.serviceWorker.register("/sw.js"); } catch (e) {}
+    }
+  }, []);
   const toggleFavorite = (id) => {
     setFavorites((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
@@ -6042,6 +6219,15 @@ function App() {
             </React.Fragment>
           )}
           <div style={{ flex: 1, minWidth: 8 }} />
+          {/* 🧳 내 일정(트래블 패스) — 찜한 곳으로 Day별 일정을 짠다 (2026-08-20) */}
+          <button
+            onClick={() => setTripOpen(true)}
+            title="My Trip"
+            className="shrink-0 flex items-center justify-center"
+            style={{ width: 30, height: 30, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, fontSize: 14, padding: 0 }}
+          >
+            🧳
+          </button>
           {/* ♥ 찜 모아보기 — 누르면 찜한 곳만 목록에 표시 (쿠팡이츠식) */}
           <button
             onClick={() => setFavOnly(!favOnly)}
@@ -6189,6 +6375,7 @@ function App() {
       </div>
       </div>
       {selected && <DetailScreen r={selected} onBack={() => setSelected(null)} lang={lang} fav={favorites.includes(selected.id)} onToggleFav={toggleFavorite} onShowMentionInfo={() => setMentionInfo(true)} />}
+      {tripOpen && <TripScreen lang={lang} onClose={() => setTripOpen(false)} favorites={favorites} />}
       {guideOpen && <ArrivalGuideScreen lang={lang} onClose={() => setGuideOpen(false)} />}
       {aboutOpen && <AboutScreen lang={lang} onClose={() => setAboutOpen(false)} />}
       {regionOpen && (
