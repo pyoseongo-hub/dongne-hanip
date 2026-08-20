@@ -383,8 +383,12 @@ export function decideGrade({ blogOrganic, blogTotal, yt, redExempt, ytVerified,
     return blogTotal >= th.greenBlogTotal ? "green" : blogTotal >= th.blackBlogTotal ? "black" : undefined;
   }
 
-  // 🥇 골드 — 다시 세어 확인한 언급이 아주 많은 곳. **확인한 수치로만** 준다.
-  if (exact !== null && exact >= th.goldBlogExact) return "gold";
+  // 🥇 골드 — 다시 세어 확인한 언급 10,000+ 에 **유튜브·수상이라는 별도 근거까지** 있는 전국구만.
+  //    정확검색 숫자 '하나만'으로는 골드에 못 오른다 (2026-08-20 사용자 지시로 비율 확정하며 조임).
+  //    상호에 지명이 든 가게(공덕집·수영식당류)는 지역+상호 검색이 수십만 건으로 부풀어서,
+  //    숫자 단독 경로를 열어 두면 그 노이즈가 최상위 등급까지 그대로 올라온다.
+  if (exact !== null && exact >= th.goldBlogExact
+      && ((yt && yt.passesRed) || hasRedFloorAward(awards))) return "gold";
   // 🔴 레드 세 갈래 (하나만 맞아도 된다)
   //   ① 유튜브 근거 (예전 규칙 그대로)
   if (yt && yt.passesRed && organic >= th.redBlogOrganic) return "red";
