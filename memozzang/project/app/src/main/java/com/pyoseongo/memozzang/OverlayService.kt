@@ -1903,6 +1903,44 @@ class OverlayService : Service() {
         return (longest.toInt() + pad + dp(4)).coerceAtLeast(dp(56))
     }
 
+    /**
+     * 🧭 **편집 레이어가 화면의 어디에서 시작하나 — 지금 잰다.**
+     *
+     * ## 이 값이 곧 사흘 동안 어긋나던 양이다
+     *
+     * 사용자 폰이 준 숫자(2026-08-21):
+     * ```
+     * 편집(3,1184)  통과(3,1074)  Δ(0,110)  저장(3,1074)  상태바110
+     * ```
+     * **Δ가 상태바 높이와 똑같다.** 같은 값 `clampMemoY(m.y)` 를 두 모드가
+     * **다른 좌표계로** 쓰고 있었기 때문이다:
+     * · 통과 — 창을 **화면** 좌표에 놓는다 → 1074
+     * · 편집 — 메모를 **레이어 안** 여백으로 놓는다 → 화면에서는 `레이어top + 1074` = 1184
+     *
+     * ⚠️ 사용자가 짚어 준 결정적인 것: *"끝에서만 안 움직인 것. 가운데서는 차이나게 움직임."*
+     *    화면 끝에서는 조임이 걸려 두 모드가 **우연히 같은 값**으로 눌렸을 뿐이다.
+     *    가운데에서는 늘 110 씩 어긋나 있었다. **끝만 보고 고쳐졌다고 하면 안 된다.**
+     *
+     * `FLAG_LAYOUT_NO_LIMITS` 와 `fitInsetsTypes = 0` 을 줬는데도 이 폰의 레이어는
+     * **여전히 상태바만큼 내려가 있다.** "0일 것이다"라고 믿으면 안 된다.
+     *
+     * ## 그래서 믿지 않고 **잰다**
+     *
+     * ⚠️ 예전에 재서 실패한 것과 **다른 점 둘**:
+     * ① **쓰는 그 순간에 잰다.** 값을 들고 다니지 않는다 — 굳을 틈이 없다.
+     * ② **편집 모드에서만 쓴다.** 그 모드에서는 레이어가 늘 붙어 있어 잴 수 있다.
+     *    (통과 모드는 레이어를 떼므로 못 쟀고, 그래서 옛 값이 굳어 더 나빠졌다.)
+     *
+     * ✅ **레이어가 정말 (0,0) 이면 0을 돌려주므로 아무 일도 안 일어난다** —
+     *    맞는 폰(폴드 펼친 화면)은 저절로 그대로다. 폰마다 손댈 필요가 없다.
+     */
+    private fun layerOriginOnScreen(): IntArray {
+        val loc = IntArray(2)
+        if (!layerAttached || memoLayer.width <= 0 || memoLayer.height <= 0) return loc
+        runCatching { memoLayer.getLocationOnScreen(loc) }
+        return loc
+    }
+
     private fun clampMemoX(x: Int, layerW: Int, needPx: Int): Int {
         // 화면의 9할보다 긴 글은 어차피 줄바꿈이 자연스럽다 — 그만큼만 남긴다
         val keep = needPx.coerceAtMost(layerW * 9 / 10).coerceAtLeast(dp(56))
@@ -2332,9 +2370,14 @@ class OverlayService : Service() {
             FrameLayout.LayoutParams.WRAP_CONTENT,
             FrameLayout.LayoutParams.WRAP_CONTENT
         ).apply {
-            leftMargin = clampMemoX(m.x, screenW, memoNeedPx(tv, m))
-            // ⚠️ 레이어 안 좌표다 — 화면 좌표용 clampMemoY 를 쓰면 상태바가 두 번 빠진다
-            topMargin = clampMemoY(m.y, screenH)
+            /*
+             * 🧭 **[Memo.x]·[Memo.y] 는 화면 좌표다** (통과 모드가 그대로 쓰는 값).
+             *    편집은 **레이어 안 여백**으로 놓으므로 **레이어가 시작하는 자리를 뺀다.**
+             *    이 한 뺄셈이 사용자 숫자의 Δ(0,110) 을 없앤다 ([layerOriginOnScreen]).
+             */
+            val org = layerOriginOnScreen()
+            leftMargin = clampMemoX(m.x, screenW, memoNeedPx(tv, m)) - org[0]
+            topMargin = clampMemoY(m.y, screenH) - org[1]
         }
         memoLayer.addView(tv, lp)
         // 📏 진단([Diag]) — 붙은 뒤 한 프레임 뒤에 **안드로이드에게 직접** 자리를 묻는다.
@@ -2375,12 +2418,15 @@ class OverlayService : Service() {
                 MotionEvent.ACTION_UP -> {
                     // 저장할 때도 조인다 — 화면 밖에 세워 둔 좌표가 다시는 저장되지 않게.
                     // 한 번 끌기만 해도 '오류난 메모'의 좌표가 영구히 고쳐진다.
-                    m.x = clampMemoX(lp.leftMargin, memoLayer.width
+                    // 🧭 여백은 **레이어 안** 좌표, 저장은 **화면** 좌표 — 그래서 더한다.
+                    val org = layerOriginOnScreen()
+                    m.x = clampMemoX(lp.leftMargin + org[0], memoLayer.width
                         .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels,
                         memoNeedPx(tv, m))
                     // topMargin 도 레이어 안 좌표다 (위 addView 와 같은 자리)
-                    m.y = clampMemoY(lp.topMargin, resources.displayMetrics.heightPixels)
-                    lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
+                    m.y = clampMemoY(lp.topMargin + org[1], resources.displayMetrics.heightPixels)
+                    // 🧭 되돌릴 때는 다시 **뺀다** — 여백은 레이어 안 좌표라야 한다
+                    lp.leftMargin = m.x - org[0]; lp.topMargin = m.y - org[1]; v.layoutParams = lp
                     // 옮긴 위치는 바로 저장한다.
                     // v1 은 모드를 전환할 때만 저장해서, 옮기다 앱이 죽으면 위치가 되돌아갔다.
                     if (moved) saveMemos() else editMemo(m)
@@ -2402,11 +2448,14 @@ class OverlayService : Service() {
                      *
                      * 손 뗄 때([MotionEvent.ACTION_UP])와 **같은 조임**을 쓴다.
                      */
-                    m.x = clampMemoX(lp.leftMargin, memoLayer.width
+                    // 🧭 여백은 **레이어 안** 좌표, 저장은 **화면** 좌표 — 그래서 더한다.
+                    val org = layerOriginOnScreen()
+                    m.x = clampMemoX(lp.leftMargin + org[0], memoLayer.width
                         .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels,
                         memoNeedPx(tv, m))
-                    m.y = clampMemoY(lp.topMargin, resources.displayMetrics.heightPixels)
-                    lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
+                    m.y = clampMemoY(lp.topMargin + org[1], resources.displayMetrics.heightPixels)
+                    // 🧭 되돌릴 때는 다시 **뺀다** — 여백은 레이어 안 좌표라야 한다
+                    lp.leftMargin = m.x - org[0]; lp.topMargin = m.y - org[1]; v.layoutParams = lp
                     true
                 }
                 else -> false
@@ -4231,12 +4280,13 @@ class OverlayService : Service() {
             // 접두(🎙·⏰)가 붙거나 떨어지면 글 폭이 변한다 — 편집 쪽 조임(leftMargin)도
             // 같이 다시 재야 통과 모드와 같은 자리·같은 줄바뀜이 유지된다.
             (it.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                val org = layerOriginOnScreen()   // 🧭 붙일 때와 **같은 셈**
                 lp.leftMargin = clampMemoX(
                     m.x, resources.displayMetrics.widthPixels, memoNeedPx(it, m)
-                )
+                ) - org[0]
                 // 세로 조임도 같이 — 가로로 돌리면 화면 높이가 크게 준다.
                 // (붙일 때[attachMemoView]와 같은 셈이라야 두 자리가 안 어긋난다)
-                lp.topMargin = clampMemoY(m.y, resources.displayMetrics.heightPixels)
+                lp.topMargin = clampMemoY(m.y, resources.displayMetrics.heightPixels) - org[1]
                 it.layoutParams = lp
             }
         }
