@@ -855,21 +855,42 @@ object Lang {
          *    자세한 설명은 스토어 글의 '권한을 왜 쓰나'에 아홉 개를 다 적어 뒀다.
          * ⚠️ 다시 적지 못하게 일관성 검사에 못을 박았다("인터넷 권한 없음" 자체를 막는다).
          */
+        /*
+         * 🚨 **"수집하는 데이터 없음"도 2026-08-21에 뺐다 — 광고 없음과 같은 줄기다.**
+         *
+         * 사용자: *"광고없는 은 빼. 수익을 내야 하니 귀퉁이 배너 정도는 필요.
+         *          회원 확보 후이긴 하지만 **중간에 말 바꿀 수 없으니**."*
+         *
+         * 광고 없음은 8/17에 뺐는데 **이 줄이 남아 있었다.** 그런데 배너를 넣는 날
+         * 광고 SDK 가 **광고 ID** 를 가져가므로 이 문장도 그날 같이 거짓이 된다.
+         * 즉 8/17에 문을 열어 놓고 **바로 옆에 자물쇠를 하나 더 채워 둔 셈**이었다.
+         *
+         * 지금 빼면 값이 0이다(쓰는 사람 0명). 만 명이 이 줄을 보고 깐 뒤에 빼면
+         * **"원래 없던 걸 넣었다"** 가 되어 별점으로 돌아온다.
+         *
+         * ✅ 대신 **광고가 들어와도 여전히 참인 것**을 적는다 —
+         *    **메모 내용은 폰 밖으로 안 나간다.** 우리 서버가 없어서 보낼 데가 없다.
+         *    광고 SDK 가 가져가는 것은 광고 ID·기기 정보지 **메모 글자가 아니다.**
+         *    이 구분은 진짜다. 그래서 배너를 넣어도 이 줄은 안 고쳐도 된다.
+         *
+         * ⚠️ 여기에 *"광고 없음"·"수집 없음"* 을 다시 적지 말 것.
+         *    일관성 검사가 막는다(`tools/일관성-검사.mjs` 의 adPromise).
+         */
         "plus_f_noads" to mapOf(
-            KO to "수집하는 데이터 없음 · 인터넷은 결제·글꼴에만",
-            EN to "Nothing collected — network only for purchases and fonts",
-            JA to "収集なし・通信は購入とフォントのみ",
-            ZH to "不收集数据 · 联网仅用于购买和字体",
-            ES to "Sin recopilar datos: red solo para compras y fuentes",
-            FR to "Aucune donnée collectée — réseau pour achats et polices",
-            DE to "Keine Datenerfassung – Netz nur für Kauf und Schriften",
-            RU to "Ничего не собирается — сеть только для покупки и шрифтов",
-            PT to "Sem coleta de dados — rede só para compras e fontes",
-            VI to "Không thu thập — mạng chỉ để mua và tải phông",
-            TH to "ไม่เก็บข้อมูล — ใช้เน็ตแค่ตอนซื้อและโหลดฟอนต์",
-            ID to "Tanpa pengumpulan data — internet hanya untuk beli dan font",
-            HI to "कोई डेटा संग्रह नहीं — नेट सिर्फ़ खरीद और फ़ॉन्ट के लिए",
-            AR to "لا جمع بيانات — الشبكة للشراء والخطوط فقط"
+            KO to "메모는 폰 안에만 — 저희 서버로 안 보냅니다",
+            EN to "Memos stay on your phone — never sent to our servers",
+            JA to "メモは端末内だけ — 当社サーバーには送りません",
+            ZH to "备忘仅存于手机 — 不会发送到我们的服务器",
+            ES to "Las notas se quedan en tu teléfono, nunca en nuestros servidores",
+            FR to "Vos notes restent sur le téléphone, jamais sur nos serveurs",
+            DE to "Notizen bleiben auf dem Gerät – nie auf unseren Servern",
+            RU to "Заметки остаются на телефоне — не уходят на наши серверы",
+            PT to "As notas ficam no telefone — nunca vão para nossos servidores",
+            VI to "Ghi chú chỉ ở trong máy — không gửi lên máy chủ của chúng tôi",
+            TH to "บันทึกอยู่ในเครื่องเท่านั้น — ไม่ส่งไปเซิร์ฟเวอร์ของเรา",
+            ID to "Catatan tetap di ponsel — tidak dikirim ke server kami",
+            HI to "मेमो फ़ोन में ही रहते हैं — हमारे सर्वर पर नहीं जाते",
+            AR to "الملاحظات تبقى على هاتفك — لا تُرسل إلى خوادمنا"
         ),
         "plus_f_lang" to mapOf(
             KO to "14개 언어", EN to "14 languages", JA to "14言語", ZH to "14 种语言",
