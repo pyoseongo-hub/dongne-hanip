@@ -124,7 +124,8 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     // 🧪 에뮬레이터 검사 손잡이 (2026-08-12 "오류를 줄이려면 해야겠지") —
     // 검사 스크립트가 부르는 action 문자열과 서비스가 받는 문자열이 같아야 한다.
     // 한쪽만 바뀌면 가상 폰 검사가 "통과 모드"를 못 켜 본 채 통과 도장을 찍는다.
-    const sh = readFileSync(new URL("에뮬레이터-검사.sh", import.meta.url), "utf8");
+    // ⚠️ 파일 이름이 2026-08-21에 바뀌었다(에뮬레이터-검사 → 가상폰-검사). 새로 지은 판이다.
+    const sh = readFileSync(new URL("가상폰-검사.sh", import.meta.url), "utf8");
     for (const act of ["TEST_TOGGLE", "TEST_SEED", "TEST_LANG"]) {
         const ACTION = `com.pyoseongo.memozzang.${act}`;
         check("짝규칙", sh.includes(ACTION) && OS.includes(`"${ACTION}"`),
