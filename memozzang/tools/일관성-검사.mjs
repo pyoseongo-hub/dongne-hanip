@@ -143,6 +143,27 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     // ✒️ 메모 창을 만드는 곳은 **두 군데**(rebuildPassViews · attachMemoView).
     // 둘 다 MemoTextView 여야 글자 효과·테두리가 두 모드에서 같게 보인다.
     // 한쪽만 바뀌면 편집 모드에서만 효과가 걸리고, 통과 모드에서 조용히 사라진다.
+    /*
+     * 🚧 **진단용 자([Diag])가 켜진 채로 나가면 안 된다** (2026-08-21).
+     *
+     *    사용자: *"원점으로 돌아가서 한 개씩 해봐."* 그래서 고치기 전에 **재기로** 했다 —
+     *    메모가 화면 어디에 그려졌는지를 **알림줄에 숫자로** 적는 자를 넣었다.
+     *    (폰이 없고, 가상 폰은 못 쓰고, logcat 은 사용자가 못 본다. 알림줄이 유일한 창이다.)
+     *
+     *    ⚠️ 손님에게는 뜻 모를 숫자다. **AAB 를 뽑기 전에 반드시 끈다.**
+     *       여기서는 "켜져 있다"를 빨간불이 아니라 **눈에 띄게** 알리는 것이 목적이라,
+     *       파일이 아예 없거나 꺼져 있으면 조용하고, 켜져 있으면 아래 줄이 뜬다.
+     */
+    {
+        const diag = readFileSync(new URL(
+            "../project/app/src/main/java/com/pyoseongo/memozzang/Diag.kt",
+            import.meta.url), "utf8");
+        if (/const val ENABLED = true/.test(diag)) {
+            console.log("   🚧 진단용 자(Diag)가 **켜져 있다** — 알림줄에 좌표가 뜬다. " +
+                        "출시용 AAB 를 뽑기 전에 Diag.ENABLED 를 false 로 되돌릴 것");
+        }
+    }
+
     check("짝규칙", [...OS.matchAll(/MemoTextView\(this\)/g)].length >= 2,
         "메모 창 두 곳(통과·편집) 중 한쪽이 MemoTextView 가 아니다 - 글자 효과가 반쪽만 걸린다");
     // 🔋 onDraw 안에서 setTextColor 를 부르면 invalidate 가 걸려 끝없이 다시 그린다.

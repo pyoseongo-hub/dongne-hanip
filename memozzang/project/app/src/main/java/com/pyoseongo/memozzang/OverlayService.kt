@@ -2087,6 +2087,12 @@ class OverlayService : Service() {
                 val added = runCatching { wm.addView(host, p); passViews.add(host) }
                     .onFailure { android.util.Log.e("memozzang", "확인 메모 창 붙이기 실패", it) }
                     .isSuccess
+                // 📏 진단([Diag]) — 확인 메모 갈래도 같은 자로 (위 묶음 창과 같은 뜻)
+                if (added && Diag.ENABLED && memos.firstOrNull() === m) tv.post {
+                    val loc = IntArray(2)
+                    runCatching { tv.getLocationOnScreen(loc) }
+                        .onSuccess { diagMeasure("P통과", loc[0], loc[1]) }
+                }
                 // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
                 if (added && (m.confirmBlink || inPreAlarmWindow(m))) startBlink(tv)
                 if (added) bringControlToFront()
@@ -2185,6 +2191,16 @@ class OverlayService : Service() {
             val added = runCatching { wm.addView(root, p); passViews.add(root) }
                 .onFailure { android.util.Log.e("memozzang", "통과 메모 창 붙이기 실패", it) }
                 .isSuccess
+            // 📏 진단([Diag]) — 편집 쪽과 **같은 자**로 잰다: 창이 아니라 **글자 뷰**가
+            //    화면 어디에 놓였는지를 묻는다. 창 좌표를 적으면 여백(pad)만큼 어긋나
+            //    두 모드를 곧바로 견줄 수 없다.
+            if (added && Diag.ENABLED) group.firstOrNull { it.m === memos.firstOrNull() }?.let { g ->
+                g.tv.post {
+                    val loc = IntArray(2)
+                    runCatching { g.tv.getLocationOnScreen(loc) }
+                        .onSuccess { diagMeasure("P통과", loc[0], loc[1]) }
+                }
+            }
             if (added) group.forEach { g -> if (inPreAlarmWindow(g.m)) startBlink(g.tv) }
             i = j + 1
         }
@@ -2297,6 +2313,13 @@ class OverlayService : Service() {
             topMargin = clampMemoYInLayer(m.y, screenH)
         }
         memoLayer.addView(tv, lp)
+        // 📏 진단([Diag]) — 붙은 뒤 한 프레임 뒤에 **안드로이드에게 직접** 자리를 묻는다.
+        //    ⚠️ 셈을 다시 하지 않는다. 다시 하면 '그 셈이 맞는지'를 재는 꼴이 된다.
+        if (Diag.ENABLED && memos.firstOrNull() === m) tv.post {
+            val loc = IntArray(2)
+            runCatching { tv.getLocationOnScreen(loc) }
+                .onSuccess { diagMeasure("E편집", loc[0], loc[1]) }
+        }
 
         var downRawX = 0f
         var downRawY = 0f
@@ -4685,6 +4708,27 @@ class OverlayService : Service() {
      * ⚠️ 안드로이드는 **이미 만들어진 채널의 중요도를 코드로 바꾸지 못하게** 한다.
      *    그래서 하나를 고쳐 쓰는 대신 **채널 둘을 두고 갈아 끼운다.**
      */
+
+    /**
+     * 📏 **메모가 화면 어디에 그려졌는지 잰다** (2026-08-21, 진단용 · [Diag]).
+     *
+     * ⚠️ **셈을 다시 하지 않는다.** 셈을 다시 하면 그 셈이 맞는지를 재는 꼴이 된다 —
+     *    오늘 두 번 그렇게 틀렸다. **안드로이드에게 직접 묻는다**:
+     *    · 편집 — 붙어 있는 메모 뷰의 `getLocationOnScreen`
+     *    · 통과 — 그 메모를 담은 **창의 실제 params.x/y**
+     *    둘 다 "화면의 어디"라 **같은 자로 잰 값**이고, 그래서 바로 견줄 수 있다.
+     */
+    private fun diagMeasure(mode: String, sx: Int, sy: Int) {
+        if (!Diag.ENABLED) return
+        val m = memos.firstOrNull() ?: return
+        Diag.set(
+            mode, sx, sy, m.x, m.y, layerOffsetX, layerOffsetY,
+            resources.displayMetrics.widthPixels,
+            resources.displayMetrics.heightPixels, statusBarPx()
+        )
+        runCatching { refreshNotification?.invoke() }
+    }
+
     private fun buildNotification(): Notification {
         val pinned = MemoPin.isOn(this)
 
@@ -4720,7 +4764,11 @@ class OverlayService : Service() {
 
         if (pinned) MemoPin.decorate(this, b)
         else b.setContentTitle(Lang.s(this, "app_title"))
-            .setContentText(Lang.s(this, "overlay_running"))
+            // 📏 [Diag] 가 켜져 있으면 잰 좌표가 뒤에 붙는다 (2026-08-21, 진단용).
+            //    꺼져 있으면 빈 문자열이라 원래 문구 그대로다.
+            .setContentText(Lang.s(this, "overlay_running") + Diag.suffix())
+            .setStyle(Notification.BigTextStyle().bigText(
+                Lang.s(this, "overlay_running") + Diag.suffix()))
 
         // 🆘 비상 탈출구 — 오버레이가 화면 터치를 막아 버려도 알림창은 언제나 열린다.
         //    이 단추 한 번이면 서비스가 내려가고 모든 창이 걷힌다.
