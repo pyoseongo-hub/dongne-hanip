@@ -399,9 +399,21 @@ check("줄바뀜", 0, /fun clampMemoX/.test(SRC),
     "clampMemoX 헬퍼가 사라졌다 - 오른쪽 끝 메모가 세로 글자로 깨진다");
 check("줄바뀜", 0, (SRC.match(/clampMemoX\(/g) || []).length >= 4,
     "clampMemoX 를 쓰는 곳이 넷(정의+통과+편집+끌기저장)보다 적다 - 반쪽 적용");
-// y 조임(상태바 보호)도 같은 세 곳이 써야 한다 (2026-08-11 시계·배터리 겹침)
-check("줄바뀜", 0, /fun clampMemoY/.test(SRC) && /statusBarPx/.test(SRC),
-    "clampMemoY/statusBarPx 가 사라졌다 - 메모가 상태바를 덮는다");
+/*
+ * y 조임은 세 곳(통과·편집·끌기저장)이 같이 써야 한다.
+ * 🗑️ **"상태바를 덮지 마라"는 2026-08-21에 뺐다** (사용자: *"위 막아논거 삭제해"*).
+ *    그 막이가 걸리는 자리에서만 두 모드가 갈렸기 때문이다. 그래서 이제
+ *    `clampMemoY` 안에 `statusBarPx` 가 **없어야** 맞다 — 있으면 되살아난 것이다.
+ */
+check("줄바뀜", 0, /fun clampMemoY/.test(SRC),
+    "clampMemoY 가 사라졌다 - 아무도 메모를 화면 안으로 안 끌어들인다");
+{
+  const i = SRC.indexOf("private fun clampMemoY(");
+  const body = i < 0 ? "" : SRC.slice(i, i + 160);
+  check("줄바뀜", 0, !/statusBarPx/.test(body),
+      "clampMemoY 안에 statusBarPx 가 되살아났다 - 위 막이가 돌아왔다. " +
+      "되살리려면 두 좌표계 문제(편집=레이어 안 / 통과=화면)를 먼저 풀 것");
+}
 /*
  * 🧭 **좌표계가 둘이라 조임도 둘이다** (2026-08-17).
  *
@@ -562,16 +574,28 @@ for (let run = 1; run <= 200; run++) {
     const healed = clampMemoX(mx, w, need);
     check("회전고문", run, healed >= 0 && healed <= w - KEEP(w, need),
         "끌기 치유를 거쳤는데도 화면 밖이다");
-    // y 도 같다 — 위로는 상태바 아래까지만, 아래로는 56 이 남게 (2026-08-11
-    // 사용자: "시계·배터리 자리는 메모가 가면 안 돼, 겹쳐서 터치가 잘 안됨")
-    const STATUS = 84;                          // statusBarPx 거울 (대표값)
+    /*
+     * y 조임. 아래로는 56 이 남게, **위로는 화면 맨 위(0)까지.**
+     *
+     * 🗑️ 예전엔 위로 상태바(84) 아래까지만 올라가게 막았다(2026-08-11).
+     *    2026-08-21에 그 막이를 뺐다 — 사용자 지시이자, **그 막이가 두 모드를
+     *    갈라놓던 자리**였기 때문이다(자세한 까닭은 `clampMemoY` 설명).
+     *
+     * 🚨 **이 거울을 같이 안 고치면 검사가 헛돈다.** 실제로 오늘 그랬다 —
+     *    코틀린에서 막이를 뺐는데 이 모형이 옛 셈을 그대로 들고 있어서
+     *    **여덟 검사가 전부 초록불**이었다. 모형은 코드를 안 읽는다.
+     *    (§4 "검사가 헛도는 것을 조심하라"가 여기에도 그대로 해당한다.)
+     */
     const clampMemoY = (y, layerH) =>
-        Math.min(Math.max(y, STATUS), Math.max(layerH - 56, STATUS));
+        Math.min(Math.max(y, 0), Math.max(layerH - 56, 0));
     const my = ri(-5000, 6000);
     const h = pick([800, 1600, 2400, 3200]);
     const ey = clampMemoY(my, h);
-    check("회전고문", run, ey >= STATUS && ey <= Math.max(h - 56, STATUS),
-        `y 조임이 틀렸다 (y=${my}, 높이=${h}, ey=${ey}) - 상태바를 덮거나 화면 밖이다`);
+    check("회전고문", run, ey >= 0 && ey <= Math.max(h - 56, 0),
+        `y 조임이 틀렸다 (y=${my}, 높이=${h}, ey=${ey}) - 화면 밖이다`);
+    // 위로 끝까지 올라가는가 — 막이를 되살리면 여기서 걸린다
+    check("회전고문", run, clampMemoY(0, h) === 0,
+        "y=0 이 0 으로 안 나온다 - 위 막이가 되살아났다(두 모드가 다시 갈린다)");
 }
 
 // ═══ 상황 9 — 저장 고문 (괴상한 글·극단값) ═══════════════════════
