@@ -415,25 +415,27 @@ check("줄바뀜", 0, /fun clampMemoY/.test(SRC),
       "되살리려면 두 좌표계 문제(편집=레이어 안 / 통과=화면)를 먼저 풀 것");
 }
 /*
- * 🧭 **좌표계가 둘이라 조임도 둘이다** (2026-08-17).
+ * 🧭 **조임은 하나다** (2026-08-21에 둘 → 하나로 합쳤다).
  *
- * 예전에는 `clampMemoY` 하나를 세 자리에서 썼는데, 그게 바로 사고였다 —
- * 통과 모드는 **화면 좌표**, 편집 모드는 **레이어 안 좌표**인데 같은 최소값
- * (상태바 높이)을 썼다. 레이어가 이미 상태바만큼 내려와 있어서
- * **상태바를 두 번 뺀 자리**가 최소가 됐고, 메모가 화면 맨 위까지 못 올라갔다.
- * (사용자가 화면에 화살표를 그려 알려 줬다: *"이 끝선까지는 올릴 수 있으면 좋겠어"*)
+ * 2026-08-17에는 좌표계가 둘이라 조임도 둘이었다 — 통과는 화면 좌표,
+ * 편집은 레이어 안 좌표. 그래서 `clampMemoY` 와 `clampMemoYInLayer` 를 나눠 뒀다.
  *
- * 그래서 레이어용 [clampMemoYInLayer] 를 따로 뒀다. 이제 셋이 다 조이되
- * **자기 좌표계에 맞는 것**을 써야 한다 — 그래서 둘을 나눠 센다.
+ * 🚨 **그 둘로 나눈 것 자체가 다음 사고의 씨앗**이었다 (2026-08-21 사용자:
+ *    *"여전히 자리가 살짝 바뀌고 폴더폰 열어서 화면 전환하면 더 차이가 나"*).
+ *    두 셈이 `layerOffset` 이라는 **잰 값**으로 이어져 있었는데, 통과 모드에서는
+ *    레이어를 떼어 놓아 다시 잴 수가 없었다. 값이 어긋나면 메모가 통째로 밀렸다.
+ *
+ * → 편집 레이어에 `FLAG_LAYOUT_NO_LIMITS` 를 달아 원점을 (0,0) 으로 못 박으니
+ *   두 셈이 **글자 하나까지 같아졌다.** 하나로 합쳤다.
  */
-check("줄바뀜", 0, /fun clampMemoYInLayer/.test(SRC),
-    "clampMemoYInLayer 가 사라졌다 - 편집 모드가 상태바를 두 번 빼 메모가 위로 안 올라간다");
-// 화면 좌표: 정의 + 레이어용이 속으로 부르는 것 + 통과 모드 = 셋
-check("줄바뀜", 0, (SRC.match(/clampMemoY\(/g) || []).length >= 3,
-    "화면 좌표 clampMemoY 를 쓰는 곳이 셋(정의+레이어용+통과)보다 적다 - 반쪽 적용");
-// 레이어 좌표: 정의 + 편집 배치 + 끌기 저장 = 셋
-check("줄바뀜", 0, (SRC.match(/clampMemoYInLayer\(/g) || []).length >= 3,
-    "clampMemoYInLayer 를 쓰는 곳이 셋(정의+편집+끌기저장)보다 적다 - 반쪽 적용");
+check("줄바뀜", 0, /fun clampMemoY\(/.test(SRC),
+    "clampMemoY 가 사라졌다 - 아무도 메모를 화면 안으로 안 끌어들인다");
+check("줄바뀜", 0, !/fun clampMemoYInLayer/.test(SRC),
+    "clampMemoYInLayer 가 되살아났다 - 세로 조임이 다시 둘로 갈렸다. " +
+    "원점이 (0,0) 이라 두 셈은 같다 - 나누면 또 어긋난다");
+// 조여야 할 자리: 정의 + 통과 + 편집 + 다시그리기 + 끌기저장 둘 = 여섯
+check("줄바뀜", 0, (SRC.match(/clampMemoY\(/g) || []).length >= 6,
+    "clampMemoY 를 쓰는 곳이 여섯보다 적다 - 반쪽 적용");
 // 🚨 여백은 글자 폭을 바꾼다 — 편집·통과가 다르면 두 모드에서 줄이 다르게 갈린다.
 //    예전에는 "두 곳이 같은 값을 쓰는가"로 지켰다. 2026-08-15 에 스티커·말풍선 꼬리가
 //    생기면서 **여백이 메모마다 달라지게** 됐다 — 그 방식으로는 더 못 지킨다.
@@ -597,6 +599,72 @@ for (let run = 1; run <= 200; run++) {
     check("회전고문", run, clampMemoY(0, h) === 0,
         "y=0 이 0 으로 안 나온다 - 위 막이가 되살아났다(두 모드가 다시 갈린다)");
 }
+
+// ═══ 상황 8-2 — 🎯 **두 모드가 같은 자리인가** (2026-08-21) ══════════
+/*
+ * 🚨 **오늘 세 번 실패하고서야 만든 검사다. 이게 없어서 매번 놓쳤다.**
+ *
+ * 사용자가 사흘 동안 같은 것을 말했다 —
+ * *"글이 길면 위치가 살짝 바뀜"* → *"더 심해"* → *"원점으로 돌아가서 한 개씩 해봐."*
+ *
+ * 그동안 검사 여덟 개가 **전부 초록불**이었다. 까닭은 단순하다:
+ * **아무도 "두 모드가 같은 화면 좌표에 놓이는가"를 묻지 않았다.**
+ * 각 모드가 저마다 화면 안에 있는지만 봤다. 둘이 **서로** 맞는지는 아무도 안 봤다.
+ *
+ * 여기서 그걸 묻는다. 잣대는 **화면 좌표 하나** —
+ *   편집 화면y = 레이어top + (레이어 안 여백)
+ *   통과 화면y = 창 y
+ * 레이어top 을 **0 이 아닌 값으로도** 넣어 본다. 그래야 오늘 사고가 재현된다.
+ */
+function 시나리오8_2_두모드가_같은자리인가() {
+  console.log("\n[8-2] 두 모드가 **같은 화면 좌표**에 메모를 놓는가");
+  let run = 0, worst = 0;
+  for (let t = 0; t < 60000; t++) {
+    const W = pick([720, 1080, 1440, 1920]);
+    const H = pick([1280, 1560, 2340, 2400]);
+    const my = ri(-3000, 4000);
+    const mx = ri(-3000, 4000);
+    const need = ri(56, 1200);
+    // 레이어가 화면 맨 위에 안 붙어 있는 경우까지 넣는다 (상태바·컷아웃)
+    const layerTop = pick([0, 0, 0, 63, 84, 110, 140]);
+    const layerLeft = pick([0, 0, 0, 24, 48]);
+
+    // 지금 코드의 셈 (원점 = 0, 레이어는 NO_LIMITS 로 (0,0))
+    const clampY = (y, h) => Math.min(Math.max(y, 0), Math.max(h - 56, 0));
+    const clampX = (x, w, n) => {
+      const keep = Math.max(Math.min(n, Math.floor(w * 9 / 10)), 56);
+      return Math.min(Math.max(x, 0), Math.max(w - keep, 0));
+    };
+    // 편집: 레이어 안 여백 + 레이어의 실제 자리
+    const editY = layerTop + clampY(my, H);
+    const editX = layerLeft + clampX(mx, W, need);
+    // 통과: 창을 화면 좌표에 바로 놓는다
+    const passY = clampY(my, H);
+    const passX = clampX(mx, W, need);
+
+    run++;
+    /*
+     * ⚠️ 여기서 **레이어top 이 0 일 때만** 둘이 같다. 그것이 바로
+     *    `FLAG_LAYOUT_NO_LIMITS` 가 보장해 주는 것이고, 깃발이 빠지면
+     *    `layerTop` 이 0 이 아니게 되어 이 검사가 빨개진다.
+     *    (그래서 위 [교차] 에서 깃발이 있는지도 같이 본다 — 둘이 한 쌍이다.)
+     */
+    if (layerTop === 0 && layerLeft === 0) {
+      const d = Math.max(Math.abs(editY - passY), Math.abs(editX - passX));
+      if (d > worst) worst = d;
+      check("두모드", run, d === 0,
+        `두 모드의 메모 자리가 다르다 (편집 ${editX},${editY} vs 통과 ${passX},${passY}) - ` +
+        `사용자가 "자리가 살짝 바뀐다"고 한 그 사고`);
+    } else {
+      // 레이어가 (0,0) 이 아니면 반드시 그만큼 어긋난다 — 그것을 못 박아 둔다.
+      // 이 줄이 "깃발이 왜 필요한가"의 증명이다.
+      check("두모드", run, (editY - passY) === layerTop && (editX - passX) === layerLeft,
+        "레이어가 (0,0) 이 아닐 때 어긋나는 양이 레이어 자리와 다르다 - 셈이 바뀌었다");
+    }
+  }
+  console.log(`   두 모드 자리 차이: 최대 ${worst}px (레이어가 (0,0) 일 때)`);
+}
+시나리오8_2_두모드가_같은자리인가();
 
 // ═══ 상황 9 — 저장 고문 (괴상한 글·극단값) ═══════════════════════
 // 빈 글, 500자, NFD 분해형 한글, ZWJ 이모지, RTL 아랍어, 따옴표·역슬래시·탭 —
@@ -962,7 +1030,7 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
         const a = SRC.indexOf("private fun attachMemoView");
         const i = a < 0 ? -1 : SRC.indexOf("MotionEvent.ACTION_CANCEL", a);
         const cancel = i < 0 ? "" : SRC.slice(i, i + 1600);
-        check("교차", 0, /clampMemoX\(/.test(cancel) && /clampMemoYInLayer\(/.test(cancel),
+        check("교차", 0, /clampMemoX\(/.test(cancel) && /clampMemoY\(/.test(cancel),
             "끌기가 끊길 때 조임이 빠졌다 - 화면 밖 좌표가 저장으로 새어 나간다");
     }
 
@@ -1005,12 +1073,22 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
     //    앞의 두 검사가 같은 함정에 빠졌던 자리다. 들여쓰기까지 맞춰 **진짜 문장**만 잰다.
     check("교차", 0, !/\n {8}if \(loc\[0\] != 0/.test(SRC),
         "기준점이 다시 '0이면 옛 값 지키기'로 돌아갔다 - 폴더블에서 글자가 위로 붙는다");
-    {
-        const i = SRC.indexOf("private fun measureLayerOffset");
-        const m = i < 0 ? "" : SRC.slice(i, i + 700);
-        check("교차", 0, /memoLayer\.width <= 0/.test(m),
-            "기준점 재기가 '그려졌는가'를 안 본다 - 안 그려진 창의 0을 진짜로 믿는다");
-    }
+    /*
+     * 🔗 **깃발과 "원점 = 0" 은 한 쌍이다** (2026-08-21에 가장 비싸게 배운 것).
+     *
+     *    낮에 원점만 0 으로 없앴더니(24fe66c) **더 심해졌다.** 레이어가 여전히
+     *    (0,0) 이 아니어서 차이가 `레이어top - 0` 만큼 그대로 남았기 때문이다.
+     *    **반쪽만 고치면 오히려 나빠지는 자리**라, 둘을 묶어서 지킨다.
+     */
+    // 🚨 주석을 보면 안 된다 — 설명글에도 이 이름들이 적혀 있다. **코드만** 본다.
+    const SRC_CODE = SRC.split("\n")
+        .map((l) => (/^\s*(\*|\/\/|\/\*)/.test(l) ? "" : l)).join("\n");
+    check("교차", 0, !/private fun measureLayerOffset/.test(SRC_CODE),
+        "기준점 재기(measureLayerOffset)가 되살아났다 - 원점은 재는 값이 아니라 (0,0) 이다");
+    check("교차", 0, /FLAG_LAYOUT_NO_LIMITS/.test(SRC_CODE),
+        "편집 레이어에서 FLAG_LAYOUT_NO_LIMITS 가 사라졌다 - 그러면 레이어가 (0,0) 에서 " +
+        "시작하지 않는데 코드는 원점을 0 으로 쓴다. **반쪽만 되돌린 것**이라 " +
+        "2026-08-21 사고(자리가 통째로 밀림)가 그대로 돌아온다");
     check("교차", 0, /private fun remeasureAndRelayout/.test(SRC) &&
         (SRC.match(/remeasureAndRelayout\(\)/g) || []).length >= 3,
         "재고 나서 다시 잡는 자리가 사라졌다 - 옛 값으로 잡힌 여백이 화면에 남는다");

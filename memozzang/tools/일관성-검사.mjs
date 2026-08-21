@@ -164,6 +164,23 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
         }
     }
 
+    /** 주석을 지운 소스. **글자가 아니라 코드**를 보려면 늘 이것을 쓸 것. */
+    const OS_CODE = OS.split("\n")
+        .map((l) => (/^\s*(\*|\/\/|\/\*)/.test(l) ? "" : l)).join("\n");
+
+    /*
+     * 🔗 **NO_LIMITS 깃발과 "원점 = 0" 은 한 쌍** (2026-08-21에 가장 비싸게 배웠다).
+     *    낮에 원점만 0 으로 없앴더니 **더 심해졌다** — 레이어가 (0,0) 이 아닌데
+     *    코드만 0 으로 믿었기 때문이다. **반쪽만 되돌리면 오히려 나빠지는 자리다.**
+     */
+    // 🚨 **주석을 보면 안 된다.** 첫 판이 그랬다 — 깃발을 실제로 뺐는데도
+    //    바로 위 **설명글에 적힌 `FLAG_LAYOUT_NO_LIMITS` 라는 글자**를 보고 통과했다.
+    //    (이 앱에서 네 번째다. §4 "검사가 헛도는 것을 조심하라".) 코드만 본다.
+    check("짝규칙", /FLAG_LAYOUT_NO_LIMITS/.test(OS_CODE) && !/\blayerOffset[XY]\b/.test(OS_CODE),
+        "편집 레이어의 NO_LIMITS 깃발과 '원점 = 0' 중 한쪽만 남았다 - 둘은 한 쌍이다. " +
+        "깃발이 없으면 레이어가 (0,0) 에서 시작하지 않으므로 원점을 다시 재야 하고, " +
+        "원점을 재면 통과 모드(레이어가 떼어져 있다)에서 값이 굳는다");
+
     check("짝규칙", [...OS.matchAll(/MemoTextView\(this\)/g)].length >= 2,
         "메모 창 두 곳(통과·편집) 중 한쪽이 MemoTextView 가 아니다 - 글자 효과가 반쪽만 걸린다");
     // 🔋 onDraw 안에서 setTextColor 를 부르면 invalidate 가 걸려 끝없이 다시 그린다.
@@ -332,7 +349,9 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
             "clipToPadding=false 가 모자란다 - 넓혀 둔 여백 안에서 또 잘린다");
         // 넓힌 만큼 **물러나야** 자리가 안 밀린다. 딱 맞는 창(tight)이 생기면서
         // x 셈이 삼항식으로 바뀌었으므로 "- pad 로 끝나는가"만 본다.
-        check("짝규칙", /layerW \+ pad \* 2/.test(OS) && /x = .*layerOffsetX.*\) - pad/.test(OS),
+        // ⚠️ 2026-08-21에 `layerOffsetX` 를 지우면서 이 그물이 빨간불을 냈다 — **잘 문 것이다.**
+        //    그 항이 사라진 것이지 "물러나기"가 사라진 게 아니므로 이름만 뺀다.
+        check("짝규칙", /layerW \+ pad \* 2/.test(OS) && /x = .*\) - pad/.test(OS),
             "창을 넓히고 그만큼 물러나지 않으면 메모가 통째로 밀린다 - 편집과 자리가 어긋난다");
         check("짝규칙", /y = top - pad/.test(OS),
             "세로도 물러나야 한다 - 위쪽 여백만큼 메모가 아래로 밀린다");
