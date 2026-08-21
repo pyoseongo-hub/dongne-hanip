@@ -189,11 +189,40 @@ jobs:
           done
           [ -n "$AAPT" ] || { echo "::error::aapt2 를 못 찾았다 — 이 검사는 헛돌면 안 된다"; exit 1; }
 
-          DUMP=$("$AAPT" dump badging "$APK")
-          echo "$DUMP" | grep -E "^package:|SdkVersion|application-label:" || true
-          TARGET=$(echo "$DUMP" | grep -oE "targetSdkVersion:'[0-9]+'" | grep -oE "[0-9]+")
-          MIN=$(echo "$DUMP" | grep -oE "sdkVersion:'[0-9]+'" | head -1 | grep -oE "[0-9]+")
-          PKG=$(echo "$DUMP" | grep -oE "name='[^']+'" | head -1 | cut -d"'" -f2)
+          # 🚨 **2026-08-21: 이 단계는 넣은 날(8/19 `7ab0560`)부터 한 번도 통과한 적이 없다.**
+          #    그런데 로그에 까닭이 한 줄도 안 남아서, 이틀 동안 "왜 빨간지"를 몰랐다.
+          #    범인은 `set -e` 다 — `DUMP=$(... dump badging ...)` 가 실패하면 셸이
+          #    **그 자리에서 말없이 죽는다.** 실패한 명령의 출력도, 종료 코드도 안 남는다.
+          #    (옆 '권한 확인'은 `dump permissions` 라 잘 돌았다 — aapt2 자체는 멀쩡하다.
+          #     즉 `dump badging` 하나만 안 되는 것인데, 그걸 알 길이 없었다.)
+          #
+          #    ⚠️ **검사가 실패할 때 아무 말도 안 하면 그건 검사가 아니다.**
+          #       무엇을 보고 그렇게 판단했는지 반드시 남긴다.
+          echo "── aapt2: $AAPT"
+          set +e
+          DUMP=$("$AAPT" dump badging "$APK" 2>&1); RC=$?
+          set -e
+          echo "── dump badging 종료 코드: $RC"
+          echo "$DUMP" | head -5
+          if [ "$RC" != "0" ]; then
+            # badging 이 안 되면 매니페스트를 직접 읽는다 (권한 확인 쪽과 같은 수법)
+            echo "⚠️ dump badging 이 실패했다 — xmltree 로 다시 읽는다"
+            DUMP=$("$AAPT" dump xmltree --file AndroidManifest.xml "$APK" 2>&1 || true)
+            TARGET=$(echo "$DUMP" | grep -A1 -i "targetSdkVersion" | grep -oE "=\(type 0x10\)0x[0-9a-f]+" | head -1 | sed 's/.*0x//' | tr -d '\n')
+            [ -n "$TARGET" ] && TARGET=$((16#$TARGET))
+            MIN=$(echo "$DUMP" | grep -A1 -i "minSdkVersion" | grep -oE "=\(type 0x10\)0x[0-9a-f]+" | head -1 | sed 's/.*0x//' | tr -d '\n')
+            [ -n "$MIN" ] && MIN=$((16#$MIN))
+            PKG=$(echo "$DUMP" | grep -oE 'package="[^"]+"' | head -1 | cut -d'"' -f2)
+          else
+            echo "$DUMP" | grep -E "^package:|SdkVersion|application-label:" || true
+            TARGET=$(echo "$DUMP" | grep -oE "targetSdkVersion:'[0-9]+'" | grep -oE "[0-9]+")
+            MIN=$(echo "$DUMP" | grep -oE "sdkVersion:'[0-9]+'" | head -1 | grep -oE "[0-9]+")
+            PKG=$(echo "$DUMP" | grep -oE "name='[^']+'" | head -1 | cut -d"'" -f2)
+          fi
+          echo "── 읽어 낸 값: targetSdk=[$TARGET] minSdk=[$MIN] package=[$PKG]"
+          # 하나라도 못 읽었으면 **헛도는 것**이다. 통과시키지 않는다.
+          [ -n "$TARGET" ] && [ -n "$MIN" ] && [ -n "$PKG" ] || {
+            echo "::error::뼈대 값을 못 읽었다 — 이 검사는 헛돌면 안 된다 (위 종료 코드와 출력을 볼 것)"; exit 1; }
 
           FAIL=0
           [ "$TARGET" = "36" ] || { echo "::error::targetSdk 가 $TARGET 이다. **36 이어야 한다** — 37 은 통과 모드 오버레이를 죽인다(2026-08-12에 겪었다)"; FAIL=1; }
