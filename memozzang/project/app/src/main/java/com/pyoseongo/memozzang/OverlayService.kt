@@ -678,6 +678,34 @@ class OverlayService : Service() {
      * ⚠️ 이 창이 **상태바 자리까지 덮는다.** 알림창을 못 내릴 수 있다 —
      *    빠져나오는 길은 **원을 길게 누르기**가 여전히 있다(그 창은 늘 맨 위다).
      */
+    /**
+     * 🕐 **창을 상태바 자리까지 쓰게 한다** (2026-08-21 사용자: *"시계칸 못 가. 없애라고 했잖아."*).
+     *
+     * ## 우리 코드를 다 고쳐도 못 올라가던 진짜 까닭
+     *
+     * 8/21에 `clampMemoY` 의 상태바 막이를 뺐다. 그런데도 메모가 시계 자리로
+     * **여전히 못 올라갔다.** 우리가 막고 있던 게 아니었다 —
+     * **안드로이드 11(API 30)부터 창이 기본으로 시스템 바를 피해 앉는다.**
+     * `WindowManager.LayoutParams.fitInsetsTypes` 의 기본값이 "상태바·내비바를 다 피하라"다.
+     *
+     * 즉 창 자체가 상태바 아래로 밀려 있으니, 그 **안에서** 메모를 아무리 위로 올려 봐야
+     * 상태바 밑이 천장이었다. 조임을 빼도 티가 안 난 게 그래서다.
+     *
+     * ## 두 모드가 어긋나던 것과도 같은 뿌리다
+     *
+     * 편집 레이어는 밀려 있고([layerOffset] 이 잡으려던 그 값), 통과 창은 저마다
+     * 따로 밀린다. **밀리는 양이 다르면 그만큼 자리가 갈린다.**
+     * 여기서 둘 다 `0` 으로 두면 **둘 다 화면 (0,0) 기준**이 되어 갈릴 구석이 없어진다.
+     *
+     * ⚠️ API 30 미만은 이 값이 없다. 그때는 `FLAG_LAYOUT_IN_SCREEN` 이 같은 일을 한다.
+     * ⚠️ **메모를 담는 창은 전부 이걸 거쳐야 한다.** 한 곳만 빠지면 그 창만 밀려
+     *    다시 어긋난다 — 일관성 검사가 개수를 센다.
+     */
+    private fun WindowManager.LayoutParams.useFullScreenArea(): WindowManager.LayoutParams {
+        if (Build.VERSION.SDK_INT >= 30) runCatching { fitInsetsTypes = 0 }
+        return this
+    }
+
     private fun editLayerParams(): WindowManager.LayoutParams =
         WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -687,7 +715,7 @@ class OverlayService : Service() {
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
-        )
+        ).useFullScreenArea()
 
     private fun overlayType(): Int = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
@@ -2088,7 +2116,7 @@ class OverlayService : Service() {
                     x = ex - pad
                     y = yTop - padTop
                     alpha = 1f
-                }
+                }.useFullScreenArea()   // 🕐 편집 레이어와 **같은 기준**(화면 0,0)
                 val added = runCatching { wm.addView(host, p); passViews.add(host) }
                     .onFailure { android.util.Log.e("memozzang", "확인 메모 창 붙이기 실패", it) }
                     .isSuccess
@@ -2192,7 +2220,7 @@ class OverlayService : Service() {
                 x = (if (tight) group.first().ex else 0) - pad
                 y = top - padTop
                 alpha = passA
-            }
+            }.useFullScreenArea()   // 🕐 편집 레이어와 **같은 기준**(화면 0,0)
             val added = runCatching { wm.addView(root, p); passViews.add(root) }
                 .onFailure { android.util.Log.e("memozzang", "통과 메모 창 붙이기 실패", it) }
                 .isSuccess
@@ -2218,14 +2246,14 @@ class OverlayService : Service() {
             attachEditLayer()
             refreshVisibility()
             showEditBar()
-            Toast.makeText(this, Lang.s(this, "edit_hint"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.s(this, "edit_hint") + Diag.suffix(), Diag.toastLen()).show()
         } else {
             hideEditBar()
             saveMemos()
             // 🚨 전체 화면 창을 **통째로 걷어낸다.** 이게 이 모드의 핵심이다.
             detachEditLayer()
             rebuildPassViews()
-            Toast.makeText(this, Lang.s(this, "pass_hint"), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Lang.s(this, "pass_hint") + Diag.suffix(), Diag.toastLen()).show()
         }
         // 붙이기·떼기가 조용히 실패했을 수 있다. 여기서 한 번 못을 박는다.
         enforceLayerState()
@@ -4735,6 +4763,16 @@ class OverlayService : Service() {
             resources.displayMetrics.heightPixels, statusBarPx()
         )
         runCatching { refreshNotification?.invoke() }
+        /*
+         * 🚨 **알림에 적는 것만으로는 안 보였다** (2026-08-21, 사흘째).
+         *    사용자는 알림창을 내려서 찍는 대신 **화면을 그냥 찍는다.** 당연한 일이다 —
+         *    사고가 보이는 곳이 화면이니까. 그래서 **화면 한가운데 뜨는 안내 띠**에 적는다.
+         *    모드를 바꿀 때마다 저절로 뜨므로 **사용자가 따로 할 일이 없다.**
+         * ⚠️ 잰 값은 창이 붙고 **한 프레임 뒤**에 온다. 그래서 띠를 여기서 한 번 더 띄운다.
+         */
+        if (Diag.ENABLED) runCatching {
+            Toast.makeText(this, Diag.line(), Diag.toastLen()).show()
+        }
     }
 
     /**

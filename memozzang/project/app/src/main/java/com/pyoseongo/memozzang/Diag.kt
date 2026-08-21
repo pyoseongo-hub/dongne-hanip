@@ -73,6 +73,9 @@ object Diag {
         return "$e $p$d $info"
     }
 
-    /** 알림 문구 뒤에 붙일 것. 꺼져 있거나 아직 못 쟀으면 빈 문자열. */
+    /** 안내 띠를 얼마나 오래 띄울까 — 진단 중에는 길게(찍을 시간을 준다). */
+    fun toastLen(): Int = if (ENABLED) android.widget.Toast.LENGTH_LONG else android.widget.Toast.LENGTH_SHORT
+
+    /** 알림·안내 띠 뒤에 붙일 것. 꺼져 있거나 아직 못 쟀으면 빈 문자열. */
     fun suffix(): String = if (ENABLED && (eX != Int.MIN_VALUE || pX != Int.MIN_VALUE)) "\n${line()}" else ""
 }
