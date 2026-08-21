@@ -57,7 +57,7 @@ object Diag {
     ) {
         if (!ENABLED) return
         if (mode.startsWith("E")) { eX = sx; eY = sy } else { pX = sx; pY = sy }
-        info = "저장(${mx},${my}) 원점(${offX},${offY}) 상태바$sb ${w}x$h"
+        info = "저장(${mx},${my}) 레이어(${offX},${offY}) 상태바$sb ${w}x$h"
     }
 
     /**

@@ -4718,7 +4718,19 @@ class OverlayService : Service() {
         if (!Diag.ENABLED) return
         val m = memos.firstOrNull() ?: return
         Diag.set(
-            mode, sx, sy, m.x, m.y, 0, 0,   // 원점은 이제 늘 (0,0) 이다
+            /*
+             * 📐 **레이어가 진짜 (0,0) 에서 시작하는지 눈으로 확인할 값.**
+             *
+             * 셈에는 **안 쓴다** — 셈은 원점을 0 으로 못 박았다([editLayerParams]).
+             * 여기서는 오직 **보고용**으로 재서 알림줄에 적는다. 그러면 아침에
+             * 화면 한 장으로 판가름이 난다:
+             *   · 레이어(0,0)  → `FLAG_LAYOUT_NO_LIMITS` 가 먹었다. 셈이 맞다
+             *   · 레이어(0,63) → 안 먹었다. 그 63 이 곧 어긋나는 양이다
+             *
+             * ⚠️ 재서 **쓰지 않고 적기만** 하는 것이 핵심이다. 재서 쓰기 시작하면
+             *    통과 모드에서 값이 굳는 8/21 사고로 되돌아간다.
+             */
+            mode, sx, sy, m.x, m.y, layerTopLeftForReport()[0], layerTopLeftForReport()[1],
             resources.displayMetrics.widthPixels,
             resources.displayMetrics.heightPixels, statusBarPx()
         )
@@ -4742,6 +4754,17 @@ class OverlayService : Service() {
             runCatching { g.tv.getLocationOnScreen(loc) }
                 .onSuccess { diagMeasure("P통과", loc[0], loc[1]) }
         }
+    }
+
+    /**
+     * 📐 편집 레이어가 화면 어디에서 시작하는지 — **보고용으로만** 잰다 ([Diag]).
+     * 셈에는 절대 쓰지 않는다(위 [diagMeasure] 설명). 못 재면 (-1,-1) 로 적어
+     * "못 쟀다"와 "0 이다"를 갈라 준다 — 빈 칸이 두 뜻이면 못 읽는 자료다.
+     */
+    private fun layerTopLeftForReport(): IntArray {
+        if (!layerAttached || memoLayer.width <= 0) return intArrayOf(-1, -1)
+        val loc = IntArray(2)
+        return runCatching { memoLayer.getLocationOnScreen(loc); loc }.getOrDefault(intArrayOf(-1, -1))
     }
 
     private fun buildNotification(): Notification {
