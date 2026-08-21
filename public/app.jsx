@@ -2846,7 +2846,12 @@ const GUIDE_OFFICIAL_LINKS = [
     { icon: "🚉", urls: { en: "https://www.youtube.com/watch?v=6LaMrRYxmfA", ja: "https://www.youtube.com/watch?v=UX9bpU0m2cU", zh: "https://www.youtube.com/watch?v=wDA2IHyc3iQ", zhTW: "https://www.youtube.com/watch?v=wDA2IHyc3iQ" },
       label: { ko: "서울역 환승 영상 (AREX 공식)", en: "Seoul Stn. transfer (AREX video)", ja: "ソウル駅乗り換え(AREX公式動画)", zh: "首尔站换乘(AREX官方视频)", zhTW: "首爾站轉乘(AREX官方影片)" } },
   ],
-  // 1 교통카드 (T-money)
+  // 1 인터넷 (유심·eSIM·와이파이)
+  [
+    { icon: "📱", url: "https://roaming.kt.com/m/rental/eng/product/presim.asp", // KT 로밍 공식 영문 — 선불 유심
+      label: { ko: "유심 안내 (KT 공식)", en: "Prepaid SIM (KT official)", ja: "プリペイドSIM(KT公式)", zh: "预付SIM卡(KT官方)", zhTW: "預付SIM卡(KT官方)" } },
+  ],
+  // 2 교통카드 (T-money)
   [
     { icon: "💳", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663", // 한국관광공사 영문 — 교통카드 총정리
       label: { ko: "교통카드 안내 (관광공사)", en: "Transportation cards (KTO official)", ja: "交通カード案内(観光公社)", zh: "交通卡指南(官方)", zhTW: "交通卡指南(官方)" } },
@@ -2858,21 +2863,10 @@ const GUIDE_OFFICIAL_LINKS = [
     { icon: "💳", url: "https://english.seoul.go.kr/seoul-implements-open-loop-payments-for-international-tourists/", // 서울시 영문 공식 — 해외카드 발권기
       label: { ko: "해외카드 승차권 안내 (서울시 공식)", en: "Foreign-card tickets (Seoul official)", ja: "海外カード乗車券案内(ソウル市公式)", zh: "海外卡车票指南(首尔市官方)", zhTW: "海外卡車票指南(首爾市官方)" } },
   ],
-  // 2 인터넷 (유심·eSIM·와이파이)
+  // 3 지하철·버스
   [
-    { icon: "📱", url: "https://roaming.kt.com/m/rental/eng/product/presim.asp", // KT 로밍 공식 영문 — 선불 유심
-      label: { ko: "유심 안내 (KT 공식)", en: "Prepaid SIM (KT official)", ja: "プリペイドSIM(KT公式)", zh: "预付SIM卡(KT官方)", zhTW: "預付SIM卡(KT官方)" } },
-  ],
-  // 3 배달 음식 (2026-08-21 신설) — ⚠️ 이 배열은 **섹션 순서와 번호로 짝지어진다.**
-  //    섹션을 끼우면 여기도 같은 자리에 끼워야 한다. 오늘 그걸 안 해서
-  //    필수 앱 카드가 지하철 섹션에 붙어 보였다 (사용자가 화면으로 짚음).
-  [
-    { icon: "🛺", url: "https://www.shuttledelivery.co.kr", // Shuttle(외국인용 배달) 공식 — 영어 화면
-      label: { ko: "Shuttle 배달 (공식)", en: "Shuttle delivery (official)", ja: "Shuttle配達(公式)", zh: "Shuttle外卖(官方)", zhTW: "Shuttle外送(官方)" } },
-    { icon: "📖", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=226767", // 한국관광공사 영문 — Shuttle 소개
-      label: { ko: "외국인 배달 안내 (관광공사)", en: "Delivery for foreigners (KTO)", ja: "外国人向け出前案内(観光公社)", zh: "外国人外卖指南(官方)", zhTW: "外國人外送指南(官方)" } },
-    { icon: "🛵", url: "https://www.coupangeats.com", // 쿠팡이츠 공식
-      label: { ko: "쿠팡이츠 (공식)", en: "Coupang Eats (official)", ja: "Coupang Eats(公式)", zh: "Coupang Eats(官方)", zhTW: "Coupang Eats(官方)" } },
+    { icon: "🚇", url: "https://english.visitseoul.net/transportation", // 서울관광재단 공식 영문 — 교통 총정리
+      label: { ko: "서울 교통 안내 (공식)", en: "Seoul transport (official)", ja: "ソウル交通案内(公式)", zh: "首尔交通指南(官方)", zhTW: "首爾交通指南(官方)" } },
   ],
   // 4 택시 (2026-08-21 신설)
   [
@@ -2888,15 +2882,21 @@ const GUIDE_OFFICIAL_LINKS = [
     { icon: "💱", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=195350", // 한국관광공사 영문 — 환전·공항 은행
       label: { ko: "환전·은행 안내 (관광공사)", en: "Currency exchange (KTO official)", ja: "両替・銀行案内(観光公社)", zh: "换钱·银行指南(官方)", zhTW: "換錢·銀行指南(官方)" } },
   ],
-  // 6 지하철·버스
-  [
-    { icon: "🚇", url: "https://english.visitseoul.net/transportation", // 서울관광재단 공식 영문 — 교통 총정리
-      label: { ko: "서울 교통 안내 (공식)", en: "Seoul transport (official)", ja: "ソウル交通案内(公式)", zh: "首尔交通指南(官方)", zhTW: "首爾交通指南(官方)" } },
-  ],
-  // 7 식당 예약·웨이팅 (2026-08-21 신설)
+  // 6 식당 예약·웨이팅 (2026-08-21 신설)
   [
     { icon: "📞", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=205615", // 한국관광공사 영문 — 캐치테이블 글로벌 소개
       label: { ko: "예약 앱 안내 (관광공사)", en: "CatchTable Global (KTO official)", ja: "予約アプリ案内(観光公社)", zh: "预订App指南(官方)", zhTW: "預訂App指南(官方)" } },
+  ],
+  // 7 배달 음식 (2026-08-21 신설) — ⚠️ 이 배열은 **섹션 순서와 번호로 짝지어진다.**
+  //    섹션을 끼우면 여기도 같은 자리에 끼워야 한다. 오늘 그걸 안 해서
+  //    필수 앱 카드가 지하철 섹션에 붙어 보였다 (사용자가 화면으로 짚음).
+  [
+    { icon: "🛺", url: "https://www.shuttledelivery.co.kr", // Shuttle(외국인용 배달) 공식 — 영어 화면
+      label: { ko: "Shuttle 배달 (공식)", en: "Shuttle delivery (official)", ja: "Shuttle配達(公式)", zh: "Shuttle外卖(官方)", zhTW: "Shuttle外送(官方)" } },
+    { icon: "📖", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=226767", // 한국관광공사 영문 — Shuttle 소개
+      label: { ko: "외국인 배달 안내 (관광공사)", en: "Delivery for foreigners (KTO)", ja: "外国人向け出前案内(観光公社)", zh: "外国人外卖指南(官方)", zhTW: "外國人外送指南(官方)" } },
+    { icon: "🛵", url: "https://www.coupangeats.com", // 쿠팡이츠 공식
+      label: { ko: "쿠팡이츠 (공식)", en: "Coupang Eats (official)", ja: "Coupang Eats(公式)", zh: "Coupang Eats(官方)", zhTW: "Coupang Eats(官方)" } },
   ],
   // 8 필수 앱 — **앱마다 공식 페이지 카드** (2026-08-03 사용자 요청 "필수 어플도 전부 링크").
   //    앱스토어/플레이스토어 링크는 기기마다 갈라져서, 둘 다로 이어지는 공식 페이지를 건다.
@@ -3002,6 +3002,12 @@ const ARRIVAL_GUIDE = {
         "일반열차는 지하철처럼 중간역에 서고 환승 가능, 직통열차는 서울역까지 논스톱",
         "짐이 많거나 밤늦게 도착하면 공항 리무진 버스나 택시(카카오 T)도 편해요",
       ] },
+      { icon: "📱", title: "인터넷 (유심·eSIM·와이파이)", summary: "공항에서 유심이나 eSIM을 바로 개통", videoQuery: "한국 여행 유심 eSIM 추천 개통", details: [
+        "공항 도착층 통신사 부스(SKT·KT·LG U+)에서 여행용 유심(SIM) 구입·개통 — 여권 필요",
+        "최신 폰이면 eSIM을 도착 전 온라인으로 미리 사두면 줄 안 서서 편해요",
+        "요금은 기간·데이터량에 따라 달라요(예: 5일 무제한). 부스에서 비교해 고르세요",
+        "공항·지하철·카페엔 무료 와이파이가 많지만, 지도·번역·택시 앱을 쓰려면 데이터가 있는 게 좋아요",
+      ] },
       { icon: "💳", title: "교통카드 구입·충전 (T-money)", summary: "카드 한 장으로 지하철·버스·편의점까지", videoQuery: "티머니 카드 사용법 충전 방법", details: [
         "구입 장소: 공항·지하철역 자판기 또는 편의점(GS25·CU·세븐일레븐·이마트24). 카드값 약 2,500~4,000원",
         "충전 장소: 편의점 계산대에서 '충전(charge)'이라고 말하거나, 지하철역의 파란 충전 기계 이용",
@@ -3010,18 +3016,12 @@ const ARRIVAL_GUIDE = {
         "떠날 때 남은 잔액은 편의점에서 환불 가능(수수료 약 500원)",
         "2026년 3월부터 서울 지하철 1~8호선의 새 발권기에서 해외 카드(Visa·MC)로 1회권과 단기 패스(1~7일)를 살 수 있어요. 개찰구에 해외 카드를 바로 대는 건 아직 안 됩니다",
       ] },
-      { icon: "📱", title: "인터넷 (유심·eSIM·와이파이)", summary: "공항에서 유심이나 eSIM을 바로 개통", videoQuery: "한국 여행 유심 eSIM 추천 개통", details: [
-        "공항 도착층 통신사 부스(SKT·KT·LG U+)에서 여행용 유심(SIM) 구입·개통 — 여권 필요",
-        "최신 폰이면 eSIM을 도착 전 온라인으로 미리 사두면 줄 안 서서 편해요",
-        "요금은 기간·데이터량에 따라 달라요(예: 5일 무제한). 부스에서 비교해 고르세요",
-        "공항·지하철·카페엔 무료 와이파이가 많지만, 지도·번역·택시 앱을 쓰려면 데이터가 있는 게 좋아요",
-      ] },
-      { icon: "🍜", title: "배달 음식 시키기", summary: "배민이 영어·해외카드를 지원해요 — 한국 번호가 없어도 방법이 있어요", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "배달의민족(배민) — 한국 1등 배달 앱. 2026년부터 영어·일본어·중국어를 지원하고 해외 카드와 애플페이(해외 발급 Visa·MC·JCB·Amex)로 결제할 수 있어요",
-        "가입은 구글·애플 계정(소셜 로그인)으로 되는 경우가 많아요. 안 되면 문자(SMS)를 받을 수 있는 010 선불 유심·eSIM이 필요합니다",
-        "Shuttle — 처음부터 영어로 만든 외국인 전용 배달 앱. 해외 카드·PayPal, 영어 상담. 서울 주요 지역과 부산·대구 일부에서 돼요",
-        "쿠팡이츠·요기요는 한국 본인인증(한국 번호 명의)이 필요해 관광객은 쓰기 어렵습니다",
-        "숙소 주소로 시키고 '문 앞에 놓아주세요'가 기본이에요. ⚠️ 가입 요건은 자주 바뀌니 최신 상태는 앱에서 확인하세요",
+      { icon: "🚇", title: "지하철·버스 타기", summary: "지도 앱 하나면 환승·도착 시각까지 다 나와요", videoQuery: "서울 지하철 버스 타는 법 외국인", details: [
+        "교통 앱을 따로 더 깔 필요는 없어요 — 아래 지도 앱(네이버 지도·카카오맵)의 '길찾기'가 지하철·버스 환승과 실시간 도착 시각까지 알려 줍니다",
+        "지하철: 몇 번 출구로 나가야 하는지, 어느 칸이 환승에 가까운지까지 나와요. 역 이름·노선 번호는 역 안에도 영어로 적혀 있습니다",
+        "버스: 정류장 안내가 한국어로만 나올 수 있어요. 앱 지도에서 내 위치를 보며 내리는 게 확실합니다",
+        "⚠️ 버스는 내릴 때도 카드를 대세요 — 안 대면 환승 할인이 안 되고 다음 요금이 더 나옵니다",
+        "지하철 막차는 자정 무렵입니다. 늦게 다닐 계획이면 앱에서 막차 시각을 미리 확인하세요",
       ] },
       { icon: "🚕", title: "택시 타기 (앱·카드)", summary: "팁 없음 · 외국인은 k.ride나 우버가 제일 쉬워요", videoQuery: "korea taxi app kride uber kakao tourist", details: [
         "한국 택시는 안전하고 비교적 저렴해요. 팁은 없습니다 — 미터기 요금만 내면 돼요",
@@ -3037,19 +3037,19 @@ const ARRIVAL_GUIDE = {
         "전통시장·노점·작은 가게에서는 현금이 필요할 수 있어요",
         "'Global ATM' 표시가 있는 기계(편의점·은행)에서 해외 카드로 원화를 뽑을 수 있어요",
       ] },
-      { icon: "🚇", title: "지하철·버스 타기", summary: "지도 앱 하나면 환승·도착 시각까지 다 나와요", videoQuery: "서울 지하철 버스 타는 법 외국인", details: [
-        "교통 앱을 따로 더 깔 필요는 없어요 — 아래 지도 앱(네이버 지도·카카오맵)의 '길찾기'가 지하철·버스 환승과 실시간 도착 시각까지 알려 줍니다",
-        "지하철: 몇 번 출구로 나가야 하는지, 어느 칸이 환승에 가까운지까지 나와요. 역 이름·노선 번호는 역 안에도 영어로 적혀 있습니다",
-        "버스: 정류장 안내가 한국어로만 나올 수 있어요. 앱 지도에서 내 위치를 보며 내리는 게 확실합니다",
-        "⚠️ 버스는 내릴 때도 카드를 대세요 — 안 대면 환승 할인이 안 되고 다음 요금이 더 나옵니다",
-        "지하철 막차는 자정 무렵입니다. 늦게 다닐 계획이면 앱에서 막차 시각을 미리 확인하세요",
-      ] },
       { icon: "📞", title: "식당 예약·웨이팅 (전화번호 문제)", summary: "한국 번호가 없어도 캐치테이블 글로벌이면 돼요", videoQuery: "catchtable global korea restaurant reservation", details: [
         "유명 맛집이 아니면 예약 없이 그냥 가는 게 한국 기본이에요. 줄 서는 집은 오픈 30분 전에 가는 '오픈런'이 요령",
         "캐치테이블 글로벌 — 외국인용 예약 앱. 구글·애플 계정으로 가입(한국 번호 불필요), 보증금은 해외 카드로. 영어·일본어·중국어(간·번) 지원, 예약과 원격 줄서기 둘 다 돼요 (줄서기는 보증금 없음)",
         "테이블링 등 한국인용 앱은 010 본인인증이 필요해 관광객은 어렵습니다",
         "입구의 대기 태블릿은 한국 전화번호를 요구하는 곳이 많아요 — 없으면 직원에게 직접 말하는 게 확실합니다",
         "많은 식당이 오후 3~5시 '브레이크 타임'에 문을 닫아요. 가기 전에 영업시간을 확인하세요",
+      ] },
+      { icon: "🍜", title: "배달 음식 시키기", summary: "배민이 영어·해외카드를 지원해요 — 한국 번호가 없어도 방법이 있어요", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "배달의민족(배민) — 한국 1등 배달 앱. 2026년부터 영어·일본어·중국어를 지원하고 해외 카드와 애플페이(해외 발급 Visa·MC·JCB·Amex)로 결제할 수 있어요",
+        "가입은 구글·애플 계정(소셜 로그인)으로 되는 경우가 많아요. 안 되면 문자(SMS)를 받을 수 있는 010 선불 유심·eSIM이 필요합니다",
+        "Shuttle — 처음부터 영어로 만든 외국인 전용 배달 앱. 해외 카드·PayPal, 영어 상담. 서울 주요 지역과 부산·대구 일부에서 돼요",
+        "쿠팡이츠·요기요는 한국 본인인증(한국 번호 명의)이 필요해 관광객은 쓰기 어렵습니다",
+        "숙소 주소로 시키고 '문 앞에 놓아주세요'가 기본이에요. ⚠️ 가입 요건은 자주 바뀌니 최신 상태는 앱에서 확인하세요",
       ] },
       { icon: "🗺️", title: "꼭 깔아야 할 앱 (로그인 안내 포함)", summary: "지도·번역·택시 3가지면 충분해요", videoQuery: "카카오택시 외국인 사용법 가입", details: [
         "🗺️ 네이버 지도 / 카카오맵 — 한국은 구글 지도가 부정확해요. 이 앱들이 정확합니다. 네이버 지도는 로그인 없이 검색·길찾기를 바로 쓸 수 있어요",
@@ -3073,6 +3073,12 @@ const ARRIVAL_GUIDE = {
         "The all-stop train works like a subway (stops en route, transfers OK); the express runs non-stop to Seoul Station",
         "With lots of luggage or a late arrival, an airport limousine bus or taxi (Kakao T) is also easy",
       ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activate a SIM or eSIM right at the airport", videoQuery: "Korea travel SIM card eSIM airport guide", details: [
+        "Buy and activate a travel SIM at a carrier booth (SKT·KT·LG U+) on the arrivals floor — bring your passport",
+        "On a recent phone, buying an eSIM online before you land saves you the queue",
+        "Prices depend on days and data (e.g., 5-day unlimited). Compare options at the booth",
+        "Airports, subways and cafés have lots of free Wi-Fi, but mobile data helps for map, translation and taxi apps",
+      ] },
       { icon: "💳", title: "Buy & top up a transit card (T-money)", summary: "One card for subway, bus, even convenience stores", videoQuery: "Korea T-money card how to use and charge", details: [
         "Where to buy: vending machines at the airport/stations, or convenience stores (GS25·CU·7-Eleven·emart24). Card costs about ₩2,500–4,000",
         "Where to top up: say 'charge' at a convenience-store counter, or use the blue top-up machines in subway stations",
@@ -3081,18 +3087,12 @@ const ARRIVAL_GUIDE = {
         "When you leave, refund the remaining balance at a convenience store (about ₩500 fee)",
         "Since March 2026, new ticket machines on Seoul subway lines 1–8 accept foreign cards (Visa/MC) for single-ride tickets and short-term passes (1–7 days). Tapping a foreign card directly at the gate doesn't work yet",
       ] },
-      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activate a SIM or eSIM right at the airport", videoQuery: "Korea travel SIM card eSIM airport guide", details: [
-        "Buy and activate a travel SIM at a carrier booth (SKT·KT·LG U+) on the arrivals floor — bring your passport",
-        "On a recent phone, buying an eSIM online before you land saves you the queue",
-        "Prices depend on days and data (e.g., 5-day unlimited). Compare options at the booth",
-        "Airports, subways and cafés have lots of free Wi-Fi, but mobile data helps for map, translation and taxi apps",
-      ] },
-      { icon: "🍜", title: "Ordering food delivery", summary: "Baemin now works in English with foreign cards — no Korean number needed in most cases", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — Korea's #1 delivery app. Since 2026 it supports English, Japanese and Chinese, and takes foreign cards plus Apple Pay with overseas-issued Visa/MC/JCB/Amex",
-        "Signup often works with a Google/Apple (social) login. If not, you'll need a prepaid SIM/eSIM with an 010 number that can receive SMS",
-        "Shuttle — a delivery app built for foreigners, fully in English. Foreign cards & PayPal, English support. Covers central Seoul plus parts of Busan and Daegu",
-        "Coupang Eats and Yogiyo require Korean identity verification (a Korean number in your name) — hard for tourists",
-        "Order to your accommodation and choose 'leave at the door'. ⚠️ Requirements change often — check the app for the latest",
+      { icon: "🚇", title: "Riding the subway & bus", summary: "One map app shows transfers and live arrival times", videoQuery: "Seoul subway and bus guide for foreigners", details: [
+        "You don't need an extra transit app — the 'directions' feature in the map apps below (Naver Map, KakaoMap) covers subway/bus transfers and live arrival times",
+        "Subway: it even tells you which exit to take and which car is closest to your transfer. Station names and line numbers are written in English inside stations too",
+        "Bus: stop announcements may be in Korean only. Watching your position on the app map is the sure way to know when to get off",
+        "⚠️ On buses, tap your card again when getting OFF — if you don't, you lose the transfer discount and pay more next ride",
+        "The last subway runs around midnight. If you'll be out late, check the last-train time in the app first",
       ] },
       { icon: "🚕", title: "Taking taxis (apps & cards)", summary: "No tipping · k.ride or Uber is easiest for visitors", videoQuery: "korea taxi app kride uber kakao tourist", details: [
         "Korean taxis are safe and relatively cheap. No tipping — just pay the meter",
@@ -3108,19 +3108,19 @@ const ARRIVAL_GUIDE = {
         "Traditional markets, street stalls and small shops may need cash",
         "Withdraw Korean won with a foreign card at machines marked 'Global ATM' (in stores & banks)",
       ] },
-      { icon: "🚇", title: "Riding the subway & bus", summary: "One map app shows transfers and live arrival times", videoQuery: "Seoul subway and bus guide for foreigners", details: [
-        "You don't need an extra transit app — the 'directions' feature in the map apps below (Naver Map, KakaoMap) covers subway/bus transfers and live arrival times",
-        "Subway: it even tells you which exit to take and which car is closest to your transfer. Station names and line numbers are written in English inside stations too",
-        "Bus: stop announcements may be in Korean only. Watching your position on the app map is the sure way to know when to get off",
-        "⚠️ On buses, tap your card again when getting OFF — if you don't, you lose the transfer discount and pay more next ride",
-        "The last subway runs around midnight. If you'll be out late, check the last-train time in the app first",
-      ] },
       { icon: "📞", title: "Reservations & waitlists (the phone-number problem)", summary: "No Korean number? CatchTable Global has you covered", videoQuery: "catchtable global korea restaurant reservation", details: [
         "Unless it's a famous spot, Koreans mostly just walk in. For places with lines, arriving 30 min before opening ('open run') is the trick",
         "CatchTable Global — the reservation app for foreigners. Sign up with Google/Apple (no Korean number), deposits by foreign card. EN/JA/ZH support, and it does both reservations and remote waitlisting (waitlists need no deposit)",
         "Korean-market apps like Tabling require 010 identity verification — hard for tourists",
         "The waitlist tablets at entrances often demand a Korean phone number — if you don't have one, just tell the staff directly",
         "Many restaurants close for a 3–5pm 'break time'. Check hours before you go",
+      ] },
+      { icon: "🍜", title: "Ordering food delivery", summary: "Baemin now works in English with foreign cards — no Korean number needed in most cases", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — Korea's #1 delivery app. Since 2026 it supports English, Japanese and Chinese, and takes foreign cards plus Apple Pay with overseas-issued Visa/MC/JCB/Amex",
+        "Signup often works with a Google/Apple (social) login. If not, you'll need a prepaid SIM/eSIM with an 010 number that can receive SMS",
+        "Shuttle — a delivery app built for foreigners, fully in English. Foreign cards & PayPal, English support. Covers central Seoul plus parts of Busan and Daegu",
+        "Coupang Eats and Yogiyo require Korean identity verification (a Korean number in your name) — hard for tourists",
+        "Order to your accommodation and choose 'leave at the door'. ⚠️ Requirements change often — check the app for the latest",
       ] },
       { icon: "🗺️", title: "Apps to install (with login tips)", summary: "Maps, translation and taxi — three is enough", videoQuery: "Kakao T taxi app for foreigners how to sign up", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps is inaccurate in Korea; these are the accurate ones. Naver Map works for search & directions without any login",
@@ -3144,6 +3144,12 @@ const ARRIVAL_GUIDE = {
         "一般列車は地下鉄のように途中駅に停まり乗換可、直通列車はソウル駅までノンストップ",
         "荷物が多い・深夜到着なら空港リムジンバスやタクシー(Kakao T)も便利",
       ] },
+      { icon: "📱", title: "ネット(SIM・eSIM・Wi-Fi)", summary: "空港でSIMやeSIMをすぐ開通", videoQuery: "韓国 旅行 SIM eSIM 開通", details: [
+        "空港到着階の通信会社ブース(SKT・KT・LG U+)で旅行用SIMを購入・開通 — パスポート必要",
+        "最新のスマホならeSIMを到着前にオンライン購入すると行列を回避できます",
+        "料金は日数・データ量で変わります(例:5日間無制限)。ブースで比較を",
+        "空港・地下鉄・カフェは無料Wi-Fiが多いですが、地図・翻訳・タクシーアプリにはデータがあると安心",
+      ] },
       { icon: "💳", title: "交通カードの購入・チャージ(T-money)", summary: "1枚で地下鉄・バス・コンビニまで", videoQuery: "韓国 T-money カード 使い方 チャージ", details: [
         "購入場所:空港・駅の自販機、またはコンビニ(GS25・CU・セブン・emart24)。カード代 約2,500~4,000ウォン",
         "チャージ場所:コンビニのレジで「チャージ(charge)」と伝える、または駅の青いチャージ機を利用",
@@ -3152,18 +3158,12 @@ const ARRIVAL_GUIDE = {
         "帰国時、残額はコンビニで払い戻し可(手数料 約500ウォン)",
         "2026年3月から、ソウル地下鉄1~8号線の新しい券売機で海外カード(Visa/MC)で1回券や短期パス(1~7日)が買えます。改札に海外カードを直接タッチするのはまだできません",
       ] },
-      { icon: "📱", title: "ネット(SIM・eSIM・Wi-Fi)", summary: "空港でSIMやeSIMをすぐ開通", videoQuery: "韓国 旅行 SIM eSIM 開通", details: [
-        "空港到着階の通信会社ブース(SKT・KT・LG U+)で旅行用SIMを購入・開通 — パスポート必要",
-        "最新のスマホならeSIMを到着前にオンライン購入すると行列を回避できます",
-        "料金は日数・データ量で変わります(例:5日間無制限)。ブースで比較を",
-        "空港・地下鉄・カフェは無料Wi-Fiが多いですが、地図・翻訳・タクシーアプリにはデータがあると安心",
-      ] },
-      { icon: "🍜", title: "出前(デリバリー)を頼む", summary: "配達民族(ペミン)が英語・海外カード対応に — 韓国番号がなくても方法があります", videoQuery: "韓国 デリバリー アプリ ペミン 使い方", details: [
-        "配達の民族(ペミン) — 韓国最大手。2026年から英語・日本語・中国語に対応し、海外カードとApple Pay(海外発行のVisa/MC/JCB/Amex)で決済できます",
-        "登録はGoogle・Appleアカウント(ソーシャルログイン)でできる場合が多いです。だめならSMSを受信できる010プリペイドSIM・eSIMが必要です",
-        "Shuttle — 外国人向けに作られた英語のデリバリーアプリ。海外カード・PayPal、英語サポート。ソウル中心部と釜山・大邱の一部で使えます",
-        "クーパンイーツ・ヨギヨは韓国の本人認証(本人名義の韓国番号)が必要で、観光客には難しいです",
-        "宿の住所に頼んで「ドアの前に置いてください」が基本。⚠️ 条件はよく変わるので最新はアプリで確認を",
+      { icon: "🚇", title: "地下鉄・バスの乗り方", summary: "地図アプリ一つで乗り換えも到着時刻も分かります", videoQuery: "ソウル 地下鉄 バス 乗り方 外国人", details: [
+        "交通アプリを別に入れる必要はありません — 下の地図アプリ(NAVER地図・カカオマップ)の「経路検索」で地下鉄・バスの乗り換えとリアルタイム到着時刻まで分かります",
+        "地下鉄: 何番出口か、どの車両が乗り換えに近いかまで出ます。駅名と路線番号は駅構内にも英語で書かれています",
+        "バス: 停留所の案内が韓国語だけの場合があります。アプリの地図で自分の位置を見ながら降りるのが確実です",
+        "⚠️ バスは降りるときもカードをタッチしてください — しないと乗り換え割引が効かず、次の運賃が高くなります",
+        "地下鉄の終電は0時前後です。遅くなる予定なら、アプリで終電時刻を先に確認しておきましょう",
       ] },
       { icon: "🚕", title: "タクシーの乗り方(アプリ・カード)", summary: "チップ不要 · 外国人はk.rideかUberが一番簡単", videoQuery: "韓国 タクシー アプリ kride uber", details: [
         "韓国のタクシーは安全で比較的安いです。チップは不要 — メーター料金だけ払えばOK",
@@ -3179,19 +3179,19 @@ const ARRIVAL_GUIDE = {
         "伝統市場・屋台・小さな店では現金が必要な場合があります",
         "「Global ATM」表示の機械(コンビニ・銀行)で海外カードからウォンを引き出せます",
       ] },
-      { icon: "🚇", title: "地下鉄・バスの乗り方", summary: "地図アプリ一つで乗り換えも到着時刻も分かります", videoQuery: "ソウル 地下鉄 バス 乗り方 外国人", details: [
-        "交通アプリを別に入れる必要はありません — 下の地図アプリ(NAVER地図・カカオマップ)の「経路検索」で地下鉄・バスの乗り換えとリアルタイム到着時刻まで分かります",
-        "地下鉄: 何番出口か、どの車両が乗り換えに近いかまで出ます。駅名と路線番号は駅構内にも英語で書かれています",
-        "バス: 停留所の案内が韓国語だけの場合があります。アプリの地図で自分の位置を見ながら降りるのが確実です",
-        "⚠️ バスは降りるときもカードをタッチしてください — しないと乗り換え割引が効かず、次の運賃が高くなります",
-        "地下鉄の終電は0時前後です。遅くなる予定なら、アプリで終電時刻を先に確認しておきましょう",
-      ] },
       { icon: "📞", title: "予約・順番待ち(電話番号問題)", summary: "韓国番号がなくてもCatchTable Globalで解決", videoQuery: "catchtable global korea restaurant reservation", details: [
         "有名店でなければ予約なしで行くのが韓国流。行列店は開店30分前に行く「オープンラン」がコツ",
         "CatchTable Global — 外国人向け予約アプリ。Google/Appleアカウントで登録(韓国番号不要)、デポジットは海外カードで。英・日・中対応、予約もリモート順番待ちも可能(順番待ちはデポジット不要)",
         "Tablingなど韓国人向けアプリは010本人認証が必要で、観光客には難しいです",
         "入口の順番待ちタブレットは韓国の電話番号を求める店が多い — なければ店員に直接伝えるのが確実",
         "多くの食堂は15~17時ごろ「ブレイクタイム」で閉まります。行く前に営業時間を確認しましょう",
+      ] },
+      { icon: "🍜", title: "出前(デリバリー)を頼む", summary: "配達民族(ペミン)が英語・海外カード対応に — 韓国番号がなくても方法があります", videoQuery: "韓国 デリバリー アプリ ペミン 使い方", details: [
+        "配達の民族(ペミン) — 韓国最大手。2026年から英語・日本語・中国語に対応し、海外カードとApple Pay(海外発行のVisa/MC/JCB/Amex)で決済できます",
+        "登録はGoogle・Appleアカウント(ソーシャルログイン)でできる場合が多いです。だめならSMSを受信できる010プリペイドSIM・eSIMが必要です",
+        "Shuttle — 外国人向けに作られた英語のデリバリーアプリ。海外カード・PayPal、英語サポート。ソウル中心部と釜山・大邱の一部で使えます",
+        "クーパンイーツ・ヨギヨは韓国の本人認証(本人名義の韓国番号)が必要で、観光客には難しいです",
+        "宿の住所に頼んで「ドアの前に置いてください」が基本。⚠️ 条件はよく変わるので最新はアプリで確認を",
       ] },
       { icon: "🗺️", title: "入れておくアプリ(ログイン案内あり)", summary: "地図・翻訳・タクシーの3つで十分", videoQuery: "カカオタクシー 外国人 使い方 登録", details: [
         "🗺️ NAVERマップ / カカオマップ — 韓国ではGoogleマップは不正確。この2つが正確です。NAVERマップはログインなしで検索・経路検索が可能",
@@ -3215,6 +3215,12 @@ const ARRIVAL_GUIDE = {
         "普通列车像地铁一样中途停靠、可换乘;直通列车直达首尔站不停站",
         "行李多或深夜到达,机场大巴或出租车(Kakao T)也很方便",
       ] },
+      { icon: "📱", title: "上网(SIM·eSIM·WiFi)", summary: "在机场即可开通SIM或eSIM", videoQuery: "韩国 旅行 SIM eSIM 开通", details: [
+        "在机场到达层的运营商柜台(SKT·KT·LG U+)购买并开通旅行SIM卡 — 需要护照",
+        "较新的手机可在到达前网上先买好eSIM,免排队",
+        "价格按天数·流量不同(如5天无限量)。可在柜台比较后选择",
+        "机场·地铁·咖啡店有很多免费WiFi,但用地图·翻译·打车App最好有流量",
+      ] },
       { icon: "💳", title: "购买·充值交通卡(T-money)", summary: "一张卡搞定地铁·公交·便利店", videoQuery: "韩国 T-money 交通卡 充值 使用", details: [
         "购买地点:机场·地铁站自助机,或便利店(GS25·CU·7-Eleven·emart24)。卡费约2,500~4,000韩元",
         "充值地点:在便利店收银台说「充值(charge)」,或使用地铁站蓝色充值机",
@@ -3223,18 +3229,12 @@ const ARRIVAL_GUIDE = {
         "离开时余额可在便利店退款(手续费约500韩元)",
         "2026年3月起,首尔地铁1~8号线的新售票机可用海外卡(Visa/MC)购买单程票和短期通票(1~7日)。海外卡直接刷闸机还不行",
       ] },
-      { icon: "📱", title: "上网(SIM·eSIM·WiFi)", summary: "在机场即可开通SIM或eSIM", videoQuery: "韩国 旅行 SIM eSIM 开通", details: [
-        "在机场到达层的运营商柜台(SKT·KT·LG U+)购买并开通旅行SIM卡 — 需要护照",
-        "较新的手机可在到达前网上先买好eSIM,免排队",
-        "价格按天数·流量不同(如5天无限量)。可在柜台比较后选择",
-        "机场·地铁·咖啡店有很多免费WiFi,但用地图·翻译·打车App最好有流量",
-      ] },
-      { icon: "🍜", title: "点外卖", summary: "配达民族(Baemin)已支持英文和海外卡 — 没有韩国号码也有办法", videoQuery: "韩国 外卖 app baemin 教程", details: [
-        "配达民族(Baemin) — 韩国第一外卖平台。2026年起支持英文·日文·中文,可用海外卡及Apple Pay(海外发行的Visa/MC/JCB/Amex)付款",
-        "注册多数情况可用Google·Apple账号(社交登录)。不行的话需要一张能收短信的010预付SIM/eSIM",
-        "Shuttle — 专为外国人打造的全英文外卖App。支持海外卡·PayPal,英文客服。覆盖首尔市中心及釜山·大邱部分地区",
-        "Coupang Eats和Yogiyo需要韩国实名认证(本人名下的韩国号码),游客较难使用",
-        "送到住处并选'放在门口'即可。⚠️ 注册条件常变,以App内最新说明为准",
+      { icon: "🚇", title: "地铁·公交乘坐方法", summary: "一个地图App就能查换乘和实时到站", videoQuery: "首尔 地铁 公交 乘坐方法 外国人", details: [
+        "不用另外装交通App — 下面地图App(NAVER地图·KakaoMap)的「路线」功能就能查地铁·公交换乘和实时到站时间",
+        "地铁: 连从几号出口出、哪节车厢离换乘最近都会显示。站名和线路号在站内也有英文标识",
+        "公交: 报站可能只有韩语。在App地图上看着自己的位置下车最稳妥",
+        "⚠️ 坐公交下车时也要刷卡 — 不刷就享受不到换乘优惠，下一程会多付钱",
+        "地铁末班车在午夜前后。如果要玩到很晚，先在App里确认末班车时间",
       ] },
       { icon: "🚕", title: "打车(App·银行卡)", summary: "无需小费 · 外国人用k.ride或Uber最简单", videoQuery: "韩国 打车 app kride uber", details: [
         "韩国出租车安全且相对便宜。不用给小费 — 按计价器付款即可",
@@ -3250,19 +3250,19 @@ const ARRIVAL_GUIDE = {
         "传统市场·路边摊·小店可能需要现金",
         "在标有「Global ATM」的机器(便利店·银行)可用境外卡取韩元",
       ] },
-      { icon: "🚇", title: "地铁·公交乘坐方法", summary: "一个地图App就能查换乘和实时到站", videoQuery: "首尔 地铁 公交 乘坐方法 外国人", details: [
-        "不用另外装交通App — 下面地图App(NAVER地图·KakaoMap)的「路线」功能就能查地铁·公交换乘和实时到站时间",
-        "地铁: 连从几号出口出、哪节车厢离换乘最近都会显示。站名和线路号在站内也有英文标识",
-        "公交: 报站可能只有韩语。在App地图上看着自己的位置下车最稳妥",
-        "⚠️ 坐公交下车时也要刷卡 — 不刷就享受不到换乘优惠，下一程会多付钱",
-        "地铁末班车在午夜前后。如果要玩到很晚，先在App里确认末班车时间",
-      ] },
       { icon: "📞", title: "餐厅预订·排队(电话号码问题)", summary: "没有韩国号码也能用CatchTable Global解决", videoQuery: "catchtable global korea restaurant reservation", details: [
         "不是名店的话,韩国人一般直接走进去。排队名店的诀窍是开门前30分钟到场('open run')",
         "CatchTable Global — 面向外国人的预订App。用Google/Apple账号注册(不需要韩国号码),订金用海外卡支付。支持英·日·中(简繁),预订和远程排队都可以(排队无需订金)",
         "Tabling等韩国本地App需要010实名认证,游客很难使用",
         "门口的排队平板很多要求输入韩国电话号码 — 没有的话直接跟店员说最稳妥",
         "很多餐厅下午3~5点有'休息时间'不营业。去之前先确认营业时间",
+      ] },
+      { icon: "🍜", title: "点外卖", summary: "配达民族(Baemin)已支持英文和海外卡 — 没有韩国号码也有办法", videoQuery: "韩国 外卖 app baemin 教程", details: [
+        "配达民族(Baemin) — 韩国第一外卖平台。2026年起支持英文·日文·中文,可用海外卡及Apple Pay(海外发行的Visa/MC/JCB/Amex)付款",
+        "注册多数情况可用Google·Apple账号(社交登录)。不行的话需要一张能收短信的010预付SIM/eSIM",
+        "Shuttle — 专为外国人打造的全英文外卖App。支持海外卡·PayPal,英文客服。覆盖首尔市中心及釜山·大邱部分地区",
+        "Coupang Eats和Yogiyo需要韩国实名认证(本人名下的韩国号码),游客较难使用",
+        "送到住处并选'放在门口'即可。⚠️ 注册条件常变,以App内最新说明为准",
       ] },
       { icon: "🗺️", title: "必装的App(含登录说明)", summary: "地图·翻译·打车三个就够", videoQuery: "Kakao T 打车 外国人 注册 使用", details: [
         "🗺️ Naver地图 / KakaoMap — 韩国的谷歌地图不准,这两个才准确。Naver地图无需登录即可搜索·导航",
@@ -3286,6 +3286,12 @@ const ARRIVAL_GUIDE = {
         "普通列車像地鐵一樣中途停靠、可轉乘;直達列車直達首爾站不停站",
         "行李多或深夜抵達,機場巴士或計程車(Kakao T)也很方便",
       ] },
+      { icon: "📱", title: "上網(SIM·eSIM·WiFi)", summary: "在機場即可開通SIM或eSIM", videoQuery: "韓國 旅遊 SIM eSIM 開通", details: [
+        "在機場入境層的電信商櫃台(SKT·KT·LG U+)購買並開通旅遊SIM卡 — 需要護照",
+        "較新的手機可在抵達前先在網路買好eSIM,免排隊",
+        "價格依天數·流量而不同(如5天無限量)。可在櫃台比較後選擇",
+        "機場·地鐵·咖啡廳有很多免費WiFi,但用地圖·翻譯·叫車App最好有行動網路",
+      ] },
       { icon: "💳", title: "購買·儲值交通卡(T-money)", summary: "一張卡搞定地鐵·公車·便利商店", videoQuery: "韓國 T-money 交通卡 儲值 使用", details: [
         "購買地點:機場·地鐵站自助機,或便利商店(GS25·CU·7-Eleven·emart24)。卡費約2,500~4,000韓元",
         "儲值地點:在便利商店收銀台說「charge」,或使用地鐵站藍色儲值機",
@@ -3294,18 +3300,12 @@ const ARRIVAL_GUIDE = {
         "離開時餘額可在便利商店退款(手續費約500韓元)",
         "2026年3月起,首爾地鐵1~8號線的新售票機可用海外卡(Visa/MC)購買單程票和短期通票(1~7日)。海外卡直接刷閘門還不行",
       ] },
-      { icon: "📱", title: "上網(SIM·eSIM·WiFi)", summary: "在機場即可開通SIM或eSIM", videoQuery: "韓國 旅遊 SIM eSIM 開通", details: [
-        "在機場入境層的電信商櫃台(SKT·KT·LG U+)購買並開通旅遊SIM卡 — 需要護照",
-        "較新的手機可在抵達前先在網路買好eSIM,免排隊",
-        "價格依天數·流量而不同(如5天無限量)。可在櫃台比較後選擇",
-        "機場·地鐵·咖啡廳有很多免費WiFi,但用地圖·翻譯·叫車App最好有行動網路",
-      ] },
-      { icon: "🍜", title: "點外送", summary: "配達民族(Baemin)已支援英文和海外卡 — 沒有韓國號碼也有辦法", videoQuery: "韓國 外送 app baemin 教學", details: [
-        "配達民族(Baemin) — 韓國第一外送平台。2026年起支援英文·日文·中文,可用海外卡及Apple Pay(海外發行的Visa/MC/JCB/Amex)付款",
-        "註冊多數情況可用Google·Apple帳號(社群登入)。不行的話需要一張能收簡訊的010預付SIM/eSIM",
-        "Shuttle — 專為外國人打造的全英文外送App。支援海外卡·PayPal,英文客服。涵蓋首爾市中心及釜山·大邱部分地區",
-        "Coupang Eats和Yogiyo需要韓國實名認證(本人名下的韓國號碼),遊客較難使用",
-        "送到住處並選'放在門口'即可。⚠️ 註冊條件常變,以App內最新說明為準",
+      { icon: "🚇", title: "地鐵·公車搭乘方法", summary: "一個地圖App就能查轉乘和即時到站", videoQuery: "首爾 地鐵 公車 搭乘方法 外國人", details: [
+        "不用另外裝交通App — 下面地圖App(NAVER地圖·KakaoMap)的「路線」功能就能查地鐵·公車轉乘和即時到站時間",
+        "地鐵: 連從幾號出口出、哪節車廂離轉乘最近都會顯示。站名和路線號在站內也有英文標示",
+        "公車: 報站可能只有韓語。在App地圖上看著自己的位置下車最穩妥",
+        "⚠️ 搭公車下車時也要刷卡 — 不刷就享受不到轉乘優惠，下一程會多付錢",
+        "地鐵末班車在午夜前後。如果要玩到很晚，先在App裡確認末班車時間",
       ] },
       { icon: "🚕", title: "搭計程車(App·信用卡)", summary: "無需小費 · 外國人用k.ride或Uber最簡單", videoQuery: "韓國 計程車 app kride uber", details: [
         "韓國計程車安全且相對便宜。不用給小費 — 按跳表付款即可",
@@ -3321,19 +3321,19 @@ const ARRIVAL_GUIDE = {
         "傳統市場·路邊攤·小店可能需要現金",
         "在標有「Global ATM」的機器(便利商店·銀行)可用海外卡提領韓元",
       ] },
-      { icon: "🚇", title: "地鐵·公車搭乘方法", summary: "一個地圖App就能查轉乘和即時到站", videoQuery: "首爾 地鐵 公車 搭乘方法 外國人", details: [
-        "不用另外裝交通App — 下面地圖App(NAVER地圖·KakaoMap)的「路線」功能就能查地鐵·公車轉乘和即時到站時間",
-        "地鐵: 連從幾號出口出、哪節車廂離轉乘最近都會顯示。站名和路線號在站內也有英文標示",
-        "公車: 報站可能只有韓語。在App地圖上看著自己的位置下車最穩妥",
-        "⚠️ 搭公車下車時也要刷卡 — 不刷就享受不到轉乘優惠，下一程會多付錢",
-        "地鐵末班車在午夜前後。如果要玩到很晚，先在App裡確認末班車時間",
-      ] },
       { icon: "📞", title: "餐廳預訂·排隊(電話號碼問題)", summary: "沒有韓國號碼也能用CatchTable Global解決", videoQuery: "catchtable global korea restaurant reservation", details: [
         "不是名店的話,韓國人一般直接走進去。排隊名店的訣竅是開門前30分鐘到場('open run')",
         "CatchTable Global — 面向外國人的預訂App。用Google/Apple帳號註冊(不需要韓國號碼),訂金用海外卡支付。支援英·日·中(簡繁),預訂和遠端排隊都可以(排隊無需訂金)",
         "Tabling等韓國本地App需要010實名認證,遊客很難使用",
         "門口的排隊平板很多要求輸入韓國電話號碼 — 沒有的話直接跟店員說最穩妥",
         "很多餐廳下午3~5點有'休息時間'不營業。去之前先確認營業時間",
+      ] },
+      { icon: "🍜", title: "點外送", summary: "配達民族(Baemin)已支援英文和海外卡 — 沒有韓國號碼也有辦法", videoQuery: "韓國 外送 app baemin 教學", details: [
+        "配達民族(Baemin) — 韓國第一外送平台。2026年起支援英文·日文·中文,可用海外卡及Apple Pay(海外發行的Visa/MC/JCB/Amex)付款",
+        "註冊多數情況可用Google·Apple帳號(社群登入)。不行的話需要一張能收簡訊的010預付SIM/eSIM",
+        "Shuttle — 專為外國人打造的全英文外送App。支援海外卡·PayPal,英文客服。涵蓋首爾市中心及釜山·大邱部分地區",
+        "Coupang Eats和Yogiyo需要韓國實名認證(本人名下的韓國號碼),遊客較難使用",
+        "送到住處並選'放在門口'即可。⚠️ 註冊條件常變,以App內最新說明為準",
       ] },
       { icon: "🗺️", title: "必裝的App(含登入說明)", summary: "地圖·翻譯·叫車三個就夠", videoQuery: "Kakao T 叫車 外國人 註冊 使用", details: [
         "🗺️ Naver地圖 / KakaoMap — 韓國的Google地圖不準,這兩個才準確。Naver地圖免登入即可搜尋·導航",
@@ -3357,6 +3357,12 @@ const ARRIVAL_GUIDE = {
         "El tren con paradas funciona como el metro (para en el trayecto, permite transbordos); el exprés va directo a la Estación de Seúl",
         "Con mucho equipaje o si llegas de noche, el autobús limusina del aeropuerto o un taxi (Kakao T) también son cómodos",
       ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activa una SIM o eSIM en el propio aeropuerto", videoQuery: "Corea viaje SIM eSIM aeropuerto guía", details: [
+        "Compra y activa una SIM de viaje en un puesto de operador (SKT·KT·LG U+) en la planta de llegadas — lleva tu pasaporte",
+        "En un móvil reciente, comprar una eSIM online antes de aterrizar te ahorra la cola",
+        "El precio depende de los días y los datos (p. ej., 5 días ilimitado). Compara opciones en el puesto",
+        "Aeropuertos, metro y cafeterías tienen mucho Wi-Fi gratis, pero los datos ayudan con los mapas, la traducción y el taxi",
+      ] },
       { icon: "💳", title: "Compra y recarga una tarjeta de transporte (T-money)", summary: "Una tarjeta para metro, bus e incluso tiendas", videoQuery: "Corea tarjeta T-money cómo usar y recargar", details: [
         "Dónde comprar: máquinas en el aeropuerto/estaciones o tiendas 24h (GS25·CU·7-Eleven·emart24). Cuesta unos ₩2.500–4.000",
         "Dónde recargar: di 'charge' en el mostrador de una tienda, o usa las máquinas azules de recarga del metro",
@@ -3365,18 +3371,12 @@ const ARRIVAL_GUIDE = {
         "Al marcharte, puedes reembolsar el saldo restante en una tienda (comisión de unos ₩500)",
         "Desde marzo de 2026, las nuevas máquinas del metro de Seúl (líneas 1–8) aceptan tarjetas extranjeras (Visa/MC) para billetes sencillos y pases cortos (1–7 días). Pasar la tarjeta extranjera directamente por el torno aún no funciona",
       ] },
-      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activa una SIM o eSIM en el propio aeropuerto", videoQuery: "Corea viaje SIM eSIM aeropuerto guía", details: [
-        "Compra y activa una SIM de viaje en un puesto de operador (SKT·KT·LG U+) en la planta de llegadas — lleva tu pasaporte",
-        "En un móvil reciente, comprar una eSIM online antes de aterrizar te ahorra la cola",
-        "El precio depende de los días y los datos (p. ej., 5 días ilimitado). Compara opciones en el puesto",
-        "Aeropuertos, metro y cafeterías tienen mucho Wi-Fi gratis, pero los datos ayudan con los mapas, la traducción y el taxi",
-      ] },
-      { icon: "🍜", title: "Pedir comida a domicilio", summary: "Baemin ya funciona en inglés con tarjetas extranjeras", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — la app de reparto n.º 1 de Corea. Desde 2026 tiene inglés, japonés y chino, y acepta tarjetas extranjeras y Apple Pay (Visa/MC/JCB/Amex emitidas fuera)",
-        "El registro suele funcionar con cuenta de Google/Apple. Si no, necesitarás una SIM/eSIM prepago con número 010 que reciba SMS",
-        "Shuttle — app de reparto hecha para extranjeros, todo en inglés. Tarjetas extranjeras y PayPal. Cubre el centro de Seúl y partes de Busan y Daegu",
-        "Coupang Eats y Yogiyo exigen verificación de identidad coreana — difícil para turistas",
-        "Pide a tu alojamiento y elige 'dejar en la puerta'. ⚠️ Los requisitos cambian a menudo — confirma en la app",
+      { icon: "🚇", title: "Cómo usar metro y autobús", summary: "Una app de mapas ya muestra transbordos y llegadas en vivo", videoQuery: "Seúl metro autobús guía extranjeros", details: [
+        "No necesitas otra app de transporte: la función de rutas de las apps de mapas de abajo (Naver Map, KakaoMap) incluye transbordos de metro/bus y horarios de llegada en tiempo real",
+        "Metro: te indica incluso por qué salida salir y qué vagón queda más cerca del transbordo. Los nombres de estación y números de línea también están en inglés dentro de las estaciones",
+        "Autobús: los avisos de parada pueden ser solo en coreano. Mirar tu posición en el mapa de la app es la forma segura de saber cuándo bajar",
+        "⚠️ En el autobús, pasa la tarjeta también AL BAJAR: si no, pierdes el descuento por transbordo y pagas más en el siguiente viaje",
+        "El último metro pasa alrededor de medianoche. Si vas a salir tarde, consulta antes la hora del último tren en la app",
       ] },
       { icon: "🚕", title: "Tomar taxi (apps y tarjetas)", summary: "Sin propinas · k.ride o Uber es lo más fácil", videoQuery: "korea taxi app kride uber tourist", details: [
         "Los taxis coreanos son seguros y relativamente baratos. Sin propinas — solo paga el taxímetro",
@@ -3392,19 +3392,19 @@ const ARRIVAL_GUIDE = {
         "En mercados tradicionales, puestos callejeros y tiendas pequeñas puede hacer falta efectivo",
         "Saca wones con una tarjeta extranjera en cajeros marcados como 'Global ATM' (en tiendas y bancos)",
       ] },
-      { icon: "🚇", title: "Cómo usar metro y autobús", summary: "Una app de mapas ya muestra transbordos y llegadas en vivo", videoQuery: "Seúl metro autobús guía extranjeros", details: [
-        "No necesitas otra app de transporte: la función de rutas de las apps de mapas de abajo (Naver Map, KakaoMap) incluye transbordos de metro/bus y horarios de llegada en tiempo real",
-        "Metro: te indica incluso por qué salida salir y qué vagón queda más cerca del transbordo. Los nombres de estación y números de línea también están en inglés dentro de las estaciones",
-        "Autobús: los avisos de parada pueden ser solo en coreano. Mirar tu posición en el mapa de la app es la forma segura de saber cuándo bajar",
-        "⚠️ En el autobús, pasa la tarjeta también AL BAJAR: si no, pierdes el descuento por transbordo y pagas más en el siguiente viaje",
-        "El último metro pasa alrededor de medianoche. Si vas a salir tarde, consulta antes la hora del último tren en la app",
-      ] },
       { icon: "📞", title: "Reservas y listas de espera (el problema del número)", summary: "¿Sin número coreano? CatchTable Global lo resuelve", videoQuery: "catchtable global korea restaurant reservation", details: [
         "Salvo en sitios famosos, en Corea se entra sin reserva. En los de cola, llegar 30 min antes de abrir es el truco",
         "CatchTable Global — la app de reservas para extranjeros. Registro con Google/Apple (sin número coreano), depósitos con tarjeta extranjera. EN/JA/ZH; sirve para reservar y para la cola remota (la cola no pide depósito)",
         "Apps locales como Tabling exigen verificación 010 — difícil para turistas",
         "Las tablets de espera en la entrada suelen pedir número coreano — si no tienes, díselo al personal directamente",
         "Muchos restaurantes cierran de 15 a 17 h ('break time'). Comprueba el horario antes de ir",
+      ] },
+      { icon: "🍜", title: "Pedir comida a domicilio", summary: "Baemin ya funciona en inglés con tarjetas extranjeras", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — la app de reparto n.º 1 de Corea. Desde 2026 tiene inglés, japonés y chino, y acepta tarjetas extranjeras y Apple Pay (Visa/MC/JCB/Amex emitidas fuera)",
+        "El registro suele funcionar con cuenta de Google/Apple. Si no, necesitarás una SIM/eSIM prepago con número 010 que reciba SMS",
+        "Shuttle — app de reparto hecha para extranjeros, todo en inglés. Tarjetas extranjeras y PayPal. Cubre el centro de Seúl y partes de Busan y Daegu",
+        "Coupang Eats y Yogiyo exigen verificación de identidad coreana — difícil para turistas",
+        "Pide a tu alojamiento y elige 'dejar en la puerta'. ⚠️ Los requisitos cambian a menudo — confirma en la app",
       ] },
       { icon: "🗺️", title: "Apps para instalar (con consejos de registro)", summary: "Mapas, traducción y taxi: con tres basta", videoQuery: "Kakao T taxi extranjeros cómo registrarse", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps es impreciso en Corea; estas son las precisas. Naver Map permite buscar y navegar sin iniciar sesión",
@@ -3428,6 +3428,12 @@ const ARRIVAL_GUIDE = {
         "L'omnibus fonctionne comme le métro (arrêts en route, correspondances possibles) ; l'express va sans arrêt jusqu'à la gare de Séoul",
         "Avec beaucoup de bagages ou une arrivée tardive, le bus limousine de l'aéroport ou un taxi (Kakao T) sont aussi pratiques",
       ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activez une SIM ou une eSIM directement à l'aéroport", videoQuery: "Corée voyage SIM eSIM aéroport guide", details: [
+        "Achetez et activez une SIM de voyage à un stand d'opérateur (SKT·KT·LG U+) au niveau des arrivées — munissez-vous de votre passeport",
+        "Sur un téléphone récent, acheter une eSIM en ligne avant d'atterrir évite la file d'attente",
+        "Le prix dépend de la durée et des données (ex. : 5 jours illimité). Comparez au stand",
+        "Aéroports, métro et cafés offrent beaucoup de Wi-Fi gratuit, mais les données aident pour les cartes, la traduction et le taxi",
+      ] },
       { icon: "💳", title: "Acheter et recharger une carte de transport (T-money)", summary: "Une carte pour le métro, le bus et même les supérettes", videoQuery: "Corée carte T-money utilisation recharge", details: [
         "Où l'acheter : distributeurs à l'aéroport/en gare, ou supérettes (GS25·CU·7-Eleven·emart24). Environ ₩2 500–4 000",
         "Où la recharger : dites 'charge' à la caisse d'une supérette, ou utilisez les bornes bleues de recharge dans le métro",
@@ -3436,18 +3442,12 @@ const ARRIVAL_GUIDE = {
         "En partant, vous pouvez vous faire rembourser le solde restant dans une supérette (frais d'environ ₩500)",
         "Depuis mars 2026, les nouvelles bornes du métro de Séoul (lignes 1–8) acceptent les cartes étrangères (Visa/MC) pour les tickets à l'unité et les pass courts (1–7 jours). Passer sa carte étrangère directement au portique ne marche pas encore",
       ] },
-      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Activez une SIM ou une eSIM directement à l'aéroport", videoQuery: "Corée voyage SIM eSIM aéroport guide", details: [
-        "Achetez et activez une SIM de voyage à un stand d'opérateur (SKT·KT·LG U+) au niveau des arrivées — munissez-vous de votre passeport",
-        "Sur un téléphone récent, acheter une eSIM en ligne avant d'atterrir évite la file d'attente",
-        "Le prix dépend de la durée et des données (ex. : 5 jours illimité). Comparez au stand",
-        "Aéroports, métro et cafés offrent beaucoup de Wi-Fi gratuit, mais les données aident pour les cartes, la traduction et le taxi",
-      ] },
-      { icon: "🍜", title: "Commander en livraison", summary: "Baemin fonctionne désormais en anglais avec les cartes étrangères", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — l'app de livraison n°1 en Corée. Depuis 2026 : anglais, japonais, chinois, cartes étrangères et Apple Pay (Visa/MC/JCB/Amex émises à l'étranger)",
-        "L'inscription passe souvent par un compte Google/Apple. Sinon, il faut une SIM/eSIM prépayée avec un numéro 010 recevant les SMS",
-        "Shuttle — app de livraison conçue pour les étrangers, entièrement en anglais. Cartes étrangères et PayPal. Centre de Séoul + parties de Busan et Daegu",
-        "Coupang Eats et Yogiyo exigent une vérification d'identité coréenne — difficile pour les touristes",
-        "Faites livrer à votre logement et choisissez « laisser devant la porte ». ⚠️ Les conditions changent souvent — vérifiez dans l'app",
+      { icon: "🚇", title: "Prendre le métro et le bus", summary: "Une appli de cartes suffit : correspondances et arrivées en direct", videoQuery: "Séoul métro bus guide étrangers", details: [
+        "Pas besoin d'une appli de transport en plus : l'itinéraire des applis de cartes ci-dessous (Naver Map, KakaoMap) couvre les correspondances métro/bus et les horaires en temps réel",
+        "Métro : elle indique même quelle sortie prendre et quelle voiture est la plus proche de la correspondance. Les noms de station et numéros de ligne sont aussi en anglais dans les stations",
+        "Bus : les annonces d'arrêt peuvent être uniquement en coréen. Suivre sa position sur la carte de l'appli est le moyen sûr de savoir quand descendre",
+        "⚠️ Dans le bus, repassez votre carte EN DESCENDANT : sinon vous perdez la réduction de correspondance et payez plus au trajet suivant",
+        "Le dernier métro passe vers minuit. Si vous sortez tard, vérifiez d'abord l'heure du dernier train dans l'appli",
       ] },
       { icon: "🚕", title: "Prendre le taxi (applis et cartes)", summary: "Pas de pourboire · k.ride ou Uber, le plus simple", videoQuery: "korea taxi app kride uber tourist", details: [
         "Les taxis coréens sont sûrs et plutôt bon marché. Pas de pourboire — payez le compteur",
@@ -3463,19 +3463,19 @@ const ARRIVAL_GUIDE = {
         "Marchés traditionnels, stands de rue et petites boutiques peuvent exiger des espèces",
         "Retirez des wons avec une carte étrangère aux distributeurs marqués 'Global ATM' (en boutique et en banque)",
       ] },
-      { icon: "🚇", title: "Prendre le métro et le bus", summary: "Une appli de cartes suffit : correspondances et arrivées en direct", videoQuery: "Séoul métro bus guide étrangers", details: [
-        "Pas besoin d'une appli de transport en plus : l'itinéraire des applis de cartes ci-dessous (Naver Map, KakaoMap) couvre les correspondances métro/bus et les horaires en temps réel",
-        "Métro : elle indique même quelle sortie prendre et quelle voiture est la plus proche de la correspondance. Les noms de station et numéros de ligne sont aussi en anglais dans les stations",
-        "Bus : les annonces d'arrêt peuvent être uniquement en coréen. Suivre sa position sur la carte de l'appli est le moyen sûr de savoir quand descendre",
-        "⚠️ Dans le bus, repassez votre carte EN DESCENDANT : sinon vous perdez la réduction de correspondance et payez plus au trajet suivant",
-        "Le dernier métro passe vers minuit. Si vous sortez tard, vérifiez d'abord l'heure du dernier train dans l'appli",
-      ] },
       { icon: "📞", title: "Réservations et files d'attente (le problème du numéro)", summary: "Pas de numéro coréen ? CatchTable Global s'en charge", videoQuery: "catchtable global korea restaurant reservation", details: [
         "Hors adresses célèbres, en Corée on entre sans réserver. Pour les files, arriver 30 min avant l'ouverture est l'astuce",
         "CatchTable Global — l'appli de réservation pour étrangers. Inscription Google/Apple (pas de numéro coréen), acompte par carte étrangère. EN/JA/ZH ; réservations et file d'attente à distance (sans acompte)",
         "Les applis locales comme Tabling exigent la vérification 010 — difficile pour les touristes",
         "Les tablettes d'attente à l'entrée demandent souvent un numéro coréen — sinon, adressez-vous directement au personnel",
         "Beaucoup de restaurants ferment de 15 h à 17 h (« break time »). Vérifiez les horaires avant d'y aller",
+      ] },
+      { icon: "🍜", title: "Commander en livraison", summary: "Baemin fonctionne désormais en anglais avec les cartes étrangères", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — l'app de livraison n°1 en Corée. Depuis 2026 : anglais, japonais, chinois, cartes étrangères et Apple Pay (Visa/MC/JCB/Amex émises à l'étranger)",
+        "L'inscription passe souvent par un compte Google/Apple. Sinon, il faut une SIM/eSIM prépayée avec un numéro 010 recevant les SMS",
+        "Shuttle — app de livraison conçue pour les étrangers, entièrement en anglais. Cartes étrangères et PayPal. Centre de Séoul + parties de Busan et Daegu",
+        "Coupang Eats et Yogiyo exigent une vérification d'identité coréenne — difficile pour les touristes",
+        "Faites livrer à votre logement et choisissez « laisser devant la porte ». ⚠️ Les conditions changent souvent — vérifiez dans l'app",
       ] },
       { icon: "🗺️", title: "Applis à installer (avec conseils de connexion)", summary: "Cartes, traduction et taxi — trois suffisent", videoQuery: "Kakao T taxi étrangers comment s'inscrire", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps est imprécis en Corée ; ce sont ces applis qui sont fiables. Naver Map permet la recherche et l'itinéraire sans connexion",
@@ -3499,6 +3499,12 @@ const ARRIVAL_GUIDE = {
         "Der Bummelzug fährt wie die U-Bahn (Zwischenhalte, Umstieg möglich); der Express fährt ohne Halt bis zum Bahnhof Seoul",
         "Bei viel Gepäck oder später Ankunft sind auch der Flughafen-Limousinenbus oder ein Taxi (Kakao T) praktisch",
       ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · WLAN)", summary: "SIM oder eSIM direkt am Flughafen aktivieren", videoQuery: "Korea Reise SIM eSIM Flughafen Anleitung", details: [
+        "Reise-SIM an einem Anbieterstand (SKT·KT·LG U+) in der Ankunftsebene kaufen und aktivieren — Reisepass mitnehmen",
+        "Bei einem neueren Handy spart eine online vorab gekaufte eSIM die Warteschlange",
+        "Der Preis hängt von Tagen und Datenvolumen ab (z. B. 5 Tage unbegrenzt). Am Stand vergleichen",
+        "Flughäfen, U-Bahnen und Cafés haben viel kostenloses WLAN, aber mobile Daten helfen bei Karten-, Übersetzungs- und Taxi-Apps",
+      ] },
       { icon: "💳", title: "Verkehrskarte kaufen & aufladen (T-money)", summary: "Eine Karte für U-Bahn, Bus und sogar Kioske", videoQuery: "Korea T-money Karte benutzen aufladen", details: [
         "Wo kaufen: Automaten am Flughafen/in Stationen oder Convenience-Stores (GS25·CU·7-Eleven·emart24). Karte ca. ₩2.500–4.000",
         "Wo aufladen: an der Kasse im Store 'charge' sagen oder die blauen Aufladeautomaten in U-Bahn-Stationen nutzen",
@@ -3507,18 +3513,12 @@ const ARRIVAL_GUIDE = {
         "Beim Abreisen kannst du das Restguthaben im Store zurückerstatten lassen (ca. ₩500 Gebühr)",
         "Seit März 2026 nehmen die neuen Automaten der Seouler U-Bahn (Linien 1–8) ausländische Karten (Visa/MC) für Einzeltickets und Kurzpässe (1–7 Tage). Die ausländische Karte direkt ans Drehkreuz halten geht noch nicht",
       ] },
-      { icon: "📱", title: "Internet (SIM · eSIM · WLAN)", summary: "SIM oder eSIM direkt am Flughafen aktivieren", videoQuery: "Korea Reise SIM eSIM Flughafen Anleitung", details: [
-        "Reise-SIM an einem Anbieterstand (SKT·KT·LG U+) in der Ankunftsebene kaufen und aktivieren — Reisepass mitnehmen",
-        "Bei einem neueren Handy spart eine online vorab gekaufte eSIM die Warteschlange",
-        "Der Preis hängt von Tagen und Datenvolumen ab (z. B. 5 Tage unbegrenzt). Am Stand vergleichen",
-        "Flughäfen, U-Bahnen und Cafés haben viel kostenloses WLAN, aber mobile Daten helfen bei Karten-, Übersetzungs- und Taxi-Apps",
-      ] },
-      { icon: "🍜", title: "Essen liefern lassen", summary: "Baemin funktioniert jetzt auf Englisch mit ausländischen Karten", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — Koreas Liefer-App Nr. 1. Seit 2026 mit Englisch, Japanisch, Chinesisch, ausländischen Karten und Apple Pay (im Ausland ausgestellte Visa/MC/JCB/Amex)",
-        "Die Anmeldung klappt oft per Google-/Apple-Konto. Sonst braucht es eine Prepaid-SIM/eSIM mit 010-Nummer, die SMS empfängt",
-        "Shuttle — eine Liefer-App für Ausländer, komplett auf Englisch. Ausländische Karten & PayPal. Zentrales Seoul plus Teile von Busan und Daegu",
-        "Coupang Eats und Yogiyo verlangen koreanische Identitätsprüfung — für Touristen schwierig",
-        "An die Unterkunft liefern lassen und 'vor der Tür abstellen' wählen. ⚠️ Bedingungen ändern sich oft — in der App prüfen",
+      { icon: "🚇", title: "U-Bahn & Bus fahren", summary: "Eine Karten-App zeigt Umstiege und Live-Ankunftszeiten", videoQuery: "Seoul U-Bahn Bus Anleitung Ausländer", details: [
+        "Sie brauchen keine zusätzliche Verkehrs-App — die Routenfunktion der Karten-Apps unten (Naver Map, KakaoMap) deckt U-Bahn-/Bus-Umstiege und Live-Ankunftszeiten ab",
+        "U-Bahn: Sie sehen sogar, welchen Ausgang Sie nehmen und welcher Wagen dem Umstieg am nächsten ist. Stationsnamen und Liniennummern stehen auch auf Englisch in den Stationen",
+        "Bus: Haltestellenansagen kommen eventuell nur auf Koreanisch. Am sichersten verfolgen Sie Ihre Position auf der Karte in der App",
+        "⚠️ Im Bus die Karte auch BEIM AUSSTEIGEN auflegen — sonst verfällt der Umstiegsrabatt und die nächste Fahrt kostet mehr",
+        "Die letzte U-Bahn fährt gegen Mitternacht. Wenn Sie spät unterwegs sind, prüfen Sie die Zeit vorher in der App",
       ] },
       { icon: "🚕", title: "Taxi fahren (Apps & Karten)", summary: "Kein Trinkgeld · k.ride oder Uber ist am einfachsten", videoQuery: "korea taxi app kride uber tourist", details: [
         "Koreanische Taxis sind sicher und relativ günstig. Kein Trinkgeld — einfach den Taxameter zahlen",
@@ -3534,19 +3534,19 @@ const ARRIVAL_GUIDE = {
         "Auf traditionellen Märkten, an Straßenständen und in kleinen Läden kann Bargeld nötig sein",
         "Won mit einer ausländischen Karte an Automaten mit 'Global ATM' (in Läden & Banken) abheben",
       ] },
-      { icon: "🚇", title: "U-Bahn & Bus fahren", summary: "Eine Karten-App zeigt Umstiege und Live-Ankunftszeiten", videoQuery: "Seoul U-Bahn Bus Anleitung Ausländer", details: [
-        "Sie brauchen keine zusätzliche Verkehrs-App — die Routenfunktion der Karten-Apps unten (Naver Map, KakaoMap) deckt U-Bahn-/Bus-Umstiege und Live-Ankunftszeiten ab",
-        "U-Bahn: Sie sehen sogar, welchen Ausgang Sie nehmen und welcher Wagen dem Umstieg am nächsten ist. Stationsnamen und Liniennummern stehen auch auf Englisch in den Stationen",
-        "Bus: Haltestellenansagen kommen eventuell nur auf Koreanisch. Am sichersten verfolgen Sie Ihre Position auf der Karte in der App",
-        "⚠️ Im Bus die Karte auch BEIM AUSSTEIGEN auflegen — sonst verfällt der Umstiegsrabatt und die nächste Fahrt kostet mehr",
-        "Die letzte U-Bahn fährt gegen Mitternacht. Wenn Sie spät unterwegs sind, prüfen Sie die Zeit vorher in der App",
-      ] },
       { icon: "📞", title: "Reservieren & Warteliste (das Nummern-Problem)", summary: "Keine koreanische Nummer? CatchTable Global hilft", videoQuery: "catchtable global korea restaurant reservation", details: [
         "Außer bei berühmten Läden geht man in Korea einfach rein. Bei Schlangen: 30 Min. vor Öffnung da sein ('open run')",
         "CatchTable Global — die Reservierungs-App für Ausländer. Anmeldung mit Google/Apple (keine koreanische Nummer), Anzahlung per ausländischer Karte. EN/JA/ZH; Reservierung und Fern-Warteliste (Warteliste ohne Anzahlung)",
         "Lokale Apps wie Tabling verlangen 010-Verifizierung — für Touristen schwierig",
         "Die Warte-Tablets am Eingang wollen oft eine koreanische Nummer — sonst einfach direkt beim Personal melden",
         "Viele Restaurants machen 15–17 Uhr 'Break Time'. Öffnungszeiten vorher prüfen",
+      ] },
+      { icon: "🍜", title: "Essen liefern lassen", summary: "Baemin funktioniert jetzt auf Englisch mit ausländischen Karten", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — Koreas Liefer-App Nr. 1. Seit 2026 mit Englisch, Japanisch, Chinesisch, ausländischen Karten und Apple Pay (im Ausland ausgestellte Visa/MC/JCB/Amex)",
+        "Die Anmeldung klappt oft per Google-/Apple-Konto. Sonst braucht es eine Prepaid-SIM/eSIM mit 010-Nummer, die SMS empfängt",
+        "Shuttle — eine Liefer-App für Ausländer, komplett auf Englisch. Ausländische Karten & PayPal. Zentrales Seoul plus Teile von Busan und Daegu",
+        "Coupang Eats und Yogiyo verlangen koreanische Identitätsprüfung — für Touristen schwierig",
+        "An die Unterkunft liefern lassen und 'vor der Tür abstellen' wählen. ⚠️ Bedingungen ändern sich oft — in der App prüfen",
       ] },
       { icon: "🗺️", title: "Apps zum Installieren (mit Login-Tipps)", summary: "Karten, Übersetzung und Taxi — drei reichen", videoQuery: "Kakao T Taxi Ausländer Anmeldung", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps ist in Korea ungenau; diese sind die genauen. Naver Map funktioniert für Suche & Route ohne Login",
@@ -3570,6 +3570,12 @@ const ARRIVAL_GUIDE = {
         "Tàu thường chạy như tàu điện ngầm (dừng dọc đường, đổi tuyến được); tàu tốc hành chạy thẳng tới Ga Seoul",
         "Nếu nhiều hành lý hoặc đến muộn, xe buýt limousine sân bay hay taxi (Kakao T) cũng tiện",
       ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Kích hoạt SIM hoặc eSIM ngay tại sân bay", videoQuery: "Hàn Quốc du lịch SIM eSIM sân bay", details: [
+        "Mua và kích hoạt SIM du lịch tại quầy nhà mạng (SKT·KT·LG U+) ở tầng đến — mang theo hộ chiếu",
+        "Nếu dùng điện thoại đời mới, mua eSIM online trước khi hạ cánh sẽ khỏi xếp hàng",
+        "Giá tùy theo số ngày và dung lượng data (ví dụ: 5 ngày không giới hạn). So sánh tại quầy",
+        "Sân bay, tàu điện và quán cà phê có nhiều Wi-Fi miễn phí, nhưng có data sẽ tiện cho app bản đồ, dịch và taxi",
+      ] },
       { icon: "💳", title: "Mua & nạp thẻ giao thông (T-money)", summary: "Một thẻ dùng cho tàu điện, xe buýt, cả cửa hàng tiện lợi", videoQuery: "Hàn Quốc thẻ T-money cách dùng nạp tiền", details: [
         "Mua ở đâu: máy bán tự động tại sân bay/nhà ga, hoặc cửa hàng tiện lợi (GS25·CU·7-Eleven·emart24). Giá thẻ khoảng ₩2.500–4.000",
         "Nạp ở đâu: nói 'charge' tại quầy cửa hàng tiện lợi, hoặc dùng máy nạp màu xanh trong ga tàu điện",
@@ -3578,18 +3584,12 @@ const ARRIVAL_GUIDE = {
         "Khi rời đi, có thể hoàn lại số dư còn lại tại cửa hàng tiện lợi (phí khoảng ₩500)",
         "Từ tháng 3/2026, máy bán vé mới ở tàu điện Seoul (tuyến 1–8) nhận thẻ nước ngoài (Visa/MC) để mua vé lượt và vé ngắn hạn (1–7 ngày). Chạm thẻ nước ngoài trực tiếp vào cổng soát vé thì chưa được",
       ] },
-      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Kích hoạt SIM hoặc eSIM ngay tại sân bay", videoQuery: "Hàn Quốc du lịch SIM eSIM sân bay", details: [
-        "Mua và kích hoạt SIM du lịch tại quầy nhà mạng (SKT·KT·LG U+) ở tầng đến — mang theo hộ chiếu",
-        "Nếu dùng điện thoại đời mới, mua eSIM online trước khi hạ cánh sẽ khỏi xếp hàng",
-        "Giá tùy theo số ngày và dung lượng data (ví dụ: 5 ngày không giới hạn). So sánh tại quầy",
-        "Sân bay, tàu điện và quán cà phê có nhiều Wi-Fi miễn phí, nhưng có data sẽ tiện cho app bản đồ, dịch và taxi",
-      ] },
-      { icon: "🍜", title: "Đặt đồ ăn giao tận nơi", summary: "Baemin đã hỗ trợ tiếng Anh và thẻ nước ngoài", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — app giao đồ ăn số 1 Hàn Quốc. Từ 2026 hỗ trợ tiếng Anh·Nhật·Trung, nhận thẻ nước ngoài và Apple Pay (Visa/MC/JCB/Amex phát hành ở nước ngoài)",
-        "Đăng ký thường được bằng tài khoản Google/Apple. Nếu không, cần SIM/eSIM trả trước có số 010 nhận được SMS",
-        "Shuttle — app giao đồ ăn dành riêng cho người nước ngoài, toàn tiếng Anh. Thẻ nước ngoài & PayPal. Phủ trung tâm Seoul và một phần Busan, Daegu",
-        "Coupang Eats và Yogiyo yêu cầu xác thực danh tính Hàn Quốc — khó cho khách du lịch",
-        "Đặt về chỗ ở và chọn 'để trước cửa'. ⚠️ Điều kiện hay thay đổi — kiểm tra trong app",
+      { icon: "🚇", title: "Đi tàu điện ngầm & xe buýt", summary: "Chỉ một app bản đồ là có cả chuyển tuyến và giờ đến", videoQuery: "Seoul tàu điện ngầm xe buýt hướng dẫn người nước ngoài", details: [
+        "Bạn không cần cài thêm app giao thông — tính năng chỉ đường của các app bản đồ bên dưới (Naver Map, KakaoMap) đã có chuyển tuyến tàu/buýt và giờ đến theo thời gian thực",
+        "Tàu điện ngầm: app còn cho biết ra cửa số mấy và toa nào gần chỗ chuyển tuyến nhất. Tên ga và số tuyến trong ga cũng có tiếng Anh",
+        "Xe buýt: thông báo điểm dừng có thể chỉ bằng tiếng Hàn. Nhìn vị trí của mình trên bản đồ app là cách chắc chắn nhất để biết khi nào xuống",
+        "⚠️ Với xe buýt, hãy quẹt thẻ cả KHI XUỐNG — không quẹt thì mất ưu đãi chuyển tuyến và chuyến sau sẽ đắt hơn",
+        "Chuyến tàu điện ngầm cuối khoảng nửa đêm. Nếu định đi chơi khuya, hãy xem giờ tàu cuối trong app trước",
       ] },
       { icon: "🚕", title: "Đi taxi (app & thẻ)", summary: "Không tiền tip · k.ride hoặc Uber dễ nhất cho khách nước ngoài", videoQuery: "korea taxi app kride uber tourist", details: [
         "Taxi Hàn Quốc an toàn và khá rẻ. Không có văn hóa tip — trả đúng đồng hồ là xong",
@@ -3605,19 +3605,19 @@ const ARRIVAL_GUIDE = {
         "Chợ truyền thống, hàng rong và cửa hàng nhỏ có thể cần tiền mặt",
         "Rút tiền won bằng thẻ nước ngoài tại máy có ghi 'Global ATM' (ở cửa hàng & ngân hàng)",
       ] },
-      { icon: "🚇", title: "Đi tàu điện ngầm & xe buýt", summary: "Chỉ một app bản đồ là có cả chuyển tuyến và giờ đến", videoQuery: "Seoul tàu điện ngầm xe buýt hướng dẫn người nước ngoài", details: [
-        "Bạn không cần cài thêm app giao thông — tính năng chỉ đường của các app bản đồ bên dưới (Naver Map, KakaoMap) đã có chuyển tuyến tàu/buýt và giờ đến theo thời gian thực",
-        "Tàu điện ngầm: app còn cho biết ra cửa số mấy và toa nào gần chỗ chuyển tuyến nhất. Tên ga và số tuyến trong ga cũng có tiếng Anh",
-        "Xe buýt: thông báo điểm dừng có thể chỉ bằng tiếng Hàn. Nhìn vị trí của mình trên bản đồ app là cách chắc chắn nhất để biết khi nào xuống",
-        "⚠️ Với xe buýt, hãy quẹt thẻ cả KHI XUỐNG — không quẹt thì mất ưu đãi chuyển tuyến và chuyến sau sẽ đắt hơn",
-        "Chuyến tàu điện ngầm cuối khoảng nửa đêm. Nếu định đi chơi khuya, hãy xem giờ tàu cuối trong app trước",
-      ] },
       { icon: "📞", title: "Đặt bàn & xếp hàng (vấn đề số điện thoại)", summary: "Không có số Hàn? CatchTable Global lo được", videoQuery: "catchtable global korea restaurant reservation", details: [
         "Trừ quán nổi tiếng, ở Hàn thường cứ đến thẳng. Quán xếp hàng thì mẹo là đến trước giờ mở cửa 30 phút ('open run')",
         "CatchTable Global — app đặt bàn cho người nước ngoài. Đăng ký bằng Google/Apple (không cần số Hàn), đặt cọc bằng thẻ nước ngoài. Hỗ trợ EN/JA/ZH; vừa đặt bàn vừa xếp hàng từ xa (xếp hàng không cần cọc)",
         "App nội địa như Tabling cần xác thực 010 — khó cho khách du lịch",
         "Máy tính bảng xếp hàng ở cửa thường đòi số Hàn — không có thì nói trực tiếp với nhân viên là chắc nhất",
         "Nhiều quán nghỉ 'break time' 15–17h. Kiểm tra giờ mở cửa trước khi đi",
+      ] },
+      { icon: "🍜", title: "Đặt đồ ăn giao tận nơi", summary: "Baemin đã hỗ trợ tiếng Anh và thẻ nước ngoài", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — app giao đồ ăn số 1 Hàn Quốc. Từ 2026 hỗ trợ tiếng Anh·Nhật·Trung, nhận thẻ nước ngoài và Apple Pay (Visa/MC/JCB/Amex phát hành ở nước ngoài)",
+        "Đăng ký thường được bằng tài khoản Google/Apple. Nếu không, cần SIM/eSIM trả trước có số 010 nhận được SMS",
+        "Shuttle — app giao đồ ăn dành riêng cho người nước ngoài, toàn tiếng Anh. Thẻ nước ngoài & PayPal. Phủ trung tâm Seoul và một phần Busan, Daegu",
+        "Coupang Eats và Yogiyo yêu cầu xác thực danh tính Hàn Quốc — khó cho khách du lịch",
+        "Đặt về chỗ ở và chọn 'để trước cửa'. ⚠️ Điều kiện hay thay đổi — kiểm tra trong app",
       ] },
       { icon: "🗺️", title: "App nên cài (kèm hướng dẫn đăng nhập)", summary: "Bản đồ, dịch và taxi — ba app là đủ", videoQuery: "Kakao T taxi người nước ngoài cách đăng ký", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps không chính xác ở Hàn Quốc; hai app này mới chuẩn. Naver Map tìm kiếm & chỉ đường được mà không cần đăng nhập",
@@ -3641,6 +3641,12 @@ const ARRIVAL_GUIDE = {
         "รถไฟแบบจอดทุกสถานีเหมือนรถไฟใต้ดิน (จอดระหว่างทาง เปลี่ยนสายได้) ส่วนแบบด่วนวิ่งตรงถึงสถานีโซล",
         "ถ้าสัมภาระเยอะหรือมาถึงดึก รถบัสลีมูซีนสนามบินหรือแท็กซี่ (แอป Kakao T) ก็สะดวก",
       ] },
+      { icon: "📱", title: "อินเทอร์เน็ต (ซิม · eSIM · Wi-Fi)", summary: "เปิดใช้ซิมหรือ eSIM ได้ทันทีที่สนามบิน", videoQuery: "เกาหลี เที่ยว ซิม eSIM สนามบิน", details: [
+        "ซื้อและเปิดใช้ซิมสำหรับนักท่องเที่ยวที่บูธค่ายมือถือ (SKT·KT·LG U+) ที่ชั้นผู้โดยสารขาเข้า — เตรียมพาสปอร์ต",
+        "ถ้าเป็นมือถือรุ่นใหม่ ซื้อ eSIM ออนไลน์ก่อนถึงจะได้ไม่ต้องต่อคิว",
+        "ราคาขึ้นกับจำนวนวันและปริมาณเน็ต (เช่น 5 วันไม่จำกัด) เปรียบเทียบที่บูธได้",
+        "สนามบิน รถไฟใต้ดิน และคาเฟ่มี Wi-Fi ฟรีเยอะ แต่ถ้ามีเน็ตมือถือจะสะดวกสำหรับแอปแผนที่ แปลภาษา และแท็กซี่",
+      ] },
       { icon: "💳", title: "ซื้อและเติมบัตรโดยสาร (T-money)", summary: "บัตรใบเดียวใช้ได้ทั้งรถไฟใต้ดิน รถเมล์ ร้านสะดวกซื้อ", videoQuery: "เกาหลี บัตร T-money วิธีใช้ เติมเงิน", details: [
         "ซื้อที่ไหน: ตู้จำหน่ายที่สนามบิน/สถานี หรือร้านสะดวกซื้อ (GS25·CU·7-Eleven·emart24) ราคาบัตรประมาณ ₩2,500–4,000",
         "เติมที่ไหน: บอกว่า 'charge' ที่เคาน์เตอร์ร้านสะดวกซื้อ หรือใช้ตู้เติมเงินสีน้ำเงินในสถานีรถไฟใต้ดิน",
@@ -3649,18 +3655,12 @@ const ARRIVAL_GUIDE = {
         "ตอนกลับ สามารถขอคืนยอดคงเหลือที่ร้านสะดวกซื้อได้ (ค่าธรรมเนียมประมาณ ₩500)",
         "ตั้งแต่มีนาคม 2026 เครื่องขายตั๋วรุ่นใหม่ของรถไฟใต้ดินโซล (สาย 1–8) รับบัตรต่างชาติ (Visa/MC) สำหรับตั๋วเที่ยวเดียวและบัตรระยะสั้น (1–7 วัน) แต่แตะบัตรต่างชาติที่ประตูโดยตรงยังไม่ได้",
       ] },
-      { icon: "📱", title: "อินเทอร์เน็ต (ซิม · eSIM · Wi-Fi)", summary: "เปิดใช้ซิมหรือ eSIM ได้ทันทีที่สนามบิน", videoQuery: "เกาหลี เที่ยว ซิม eSIM สนามบิน", details: [
-        "ซื้อและเปิดใช้ซิมสำหรับนักท่องเที่ยวที่บูธค่ายมือถือ (SKT·KT·LG U+) ที่ชั้นผู้โดยสารขาเข้า — เตรียมพาสปอร์ต",
-        "ถ้าเป็นมือถือรุ่นใหม่ ซื้อ eSIM ออนไลน์ก่อนถึงจะได้ไม่ต้องต่อคิว",
-        "ราคาขึ้นกับจำนวนวันและปริมาณเน็ต (เช่น 5 วันไม่จำกัด) เปรียบเทียบที่บูธได้",
-        "สนามบิน รถไฟใต้ดิน และคาเฟ่มี Wi-Fi ฟรีเยอะ แต่ถ้ามีเน็ตมือถือจะสะดวกสำหรับแอปแผนที่ แปลภาษา และแท็กซี่",
-      ] },
-      { icon: "🍜", title: "สั่งเดลิเวอรี", summary: "Baemin ใช้ภาษาอังกฤษและบัตรต่างชาติได้แล้ว", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — แอปเดลิเวอรีอันดับ 1 ของเกาหลี ตั้งแต่ปี 2026 รองรับอังกฤษ·ญี่ปุ่น·จีน รับบัตรต่างชาติและ Apple Pay (Visa/MC/JCB/Amex ที่ออกในต่างประเทศ)",
-        "สมัครด้วยบัญชี Google/Apple ได้ในหลายกรณี ถ้าไม่ได้ต้องมีซิม/eSIM เติมเงินเบอร์ 010 ที่รับ SMS ได้",
-        "Shuttle — แอปเดลิเวอรีสำหรับชาวต่างชาติ เป็นภาษาอังกฤษทั้งหมด รับบัตรต่างชาติ·PayPal ครอบคลุมใจกลางโซลและบางส่วนของปูซาน·แทกู",
-        "Coupang Eats และ Yogiyo ต้องยืนยันตัวตนแบบเกาหลี — ยากสำหรับนักท่องเที่ยว",
-        "สั่งไปที่ที่พักแล้วเลือก 'วางไว้หน้าประตู' ⚠️ เงื่อนไขเปลี่ยนบ่อย ตรวจสอบในแอปอีกครั้ง",
+      { icon: "🚇", title: "วิธีขึ้นรถไฟใต้ดินและรถเมล์", summary: "แอปแผนที่ตัวเดียวก็ดูการต่อรถและเวลามาถึงได้", videoQuery: "โซล รถไฟใต้ดิน รถเมล์ วิธีขึ้น ชาวต่างชาติ", details: [
+        "ไม่ต้องลงแอปขนส่งเพิ่ม — ฟังก์ชันนำทางของแอปแผนที่ด้านล่าง (Naver Map, KakaoMap) มีทั้งการต่อรถไฟใต้ดิน/รถเมล์และเวลามาถึงแบบเรียลไทม์",
+        "รถไฟใต้ดิน: บอกได้ถึงว่าต้องออกทางออกหมายเลขอะไร และตู้ไหนใกล้จุดต่อรถที่สุด ชื่อสถานีและหมายเลขสายในสถานีก็มีภาษาอังกฤษ",
+        "รถเมล์: ประกาศป้ายอาจมีแค่ภาษาเกาหลี ดูตำแหน่งตัวเองบนแผนที่ในแอปคือวิธีที่ชัวร์ที่สุด",
+        "⚠️ ขึ้นรถเมล์ต้องแตะบัตรตอนลงด้วย — ถ้าไม่แตะจะไม่ได้ส่วนลดต่อรถ และเที่ยวถัดไปจะแพงขึ้น",
+        "รถไฟใต้ดินเที่ยวสุดท้ายประมาณเที่ยงคืน ถ้าจะเที่ยวดึก ให้เช็กเวลารถเที่ยวสุดท้ายในแอปก่อน",
       ] },
       { icon: "🚕", title: "นั่งแท็กซี่ (แอป·บัตร)", summary: "ไม่ต้องทิป · ชาวต่างชาติใช้ k.ride หรือ Uber ง่ายสุด", videoQuery: "korea taxi app kride uber tourist", details: [
         "แท็กซี่เกาหลีปลอดภัยและราคาไม่แพง ไม่มีวัฒนธรรมทิป — จ่ายตามมิเตอร์",
@@ -3676,19 +3676,19 @@ const ARRIVAL_GUIDE = {
         "ตลาดดั้งเดิม แผงลอย และร้านเล็ก ๆ อาจต้องใช้เงินสด",
         "ถอนเงินวอนด้วยบัตรต่างประเทศได้ที่ตู้ที่มีป้าย 'Global ATM' (ในร้านสะดวกซื้อและธนาคาร)",
       ] },
-      { icon: "🚇", title: "วิธีขึ้นรถไฟใต้ดินและรถเมล์", summary: "แอปแผนที่ตัวเดียวก็ดูการต่อรถและเวลามาถึงได้", videoQuery: "โซล รถไฟใต้ดิน รถเมล์ วิธีขึ้น ชาวต่างชาติ", details: [
-        "ไม่ต้องลงแอปขนส่งเพิ่ม — ฟังก์ชันนำทางของแอปแผนที่ด้านล่าง (Naver Map, KakaoMap) มีทั้งการต่อรถไฟใต้ดิน/รถเมล์และเวลามาถึงแบบเรียลไทม์",
-        "รถไฟใต้ดิน: บอกได้ถึงว่าต้องออกทางออกหมายเลขอะไร และตู้ไหนใกล้จุดต่อรถที่สุด ชื่อสถานีและหมายเลขสายในสถานีก็มีภาษาอังกฤษ",
-        "รถเมล์: ประกาศป้ายอาจมีแค่ภาษาเกาหลี ดูตำแหน่งตัวเองบนแผนที่ในแอปคือวิธีที่ชัวร์ที่สุด",
-        "⚠️ ขึ้นรถเมล์ต้องแตะบัตรตอนลงด้วย — ถ้าไม่แตะจะไม่ได้ส่วนลดต่อรถ และเที่ยวถัดไปจะแพงขึ้น",
-        "รถไฟใต้ดินเที่ยวสุดท้ายประมาณเที่ยงคืน ถ้าจะเที่ยวดึก ให้เช็กเวลารถเที่ยวสุดท้ายในแอปก่อน",
-      ] },
       { icon: "📞", title: "จองร้าน·ต่อคิว (ปัญหาเบอร์โทร)", summary: "ไม่มีเบอร์เกาหลีก็ใช้ CatchTable Global ได้", videoQuery: "catchtable global korea restaurant reservation", details: [
         "ถ้าไม่ใช่ร้านดัง คนเกาหลีมักเดินเข้าไปเลย ร้านคิวยาวให้ไปก่อนเปิด 30 นาที ('open run')",
         "CatchTable Global — แอปจองร้านสำหรับชาวต่างชาติ สมัครด้วย Google/Apple (ไม่ต้องมีเบอร์เกาหลี) มัดจำจ่ายด้วยบัตรต่างชาติ รองรับ EN/JA/ZH ทั้งจองและต่อคิวทางไกล (ต่อคิวไม่ต้องมัดจำ)",
         "แอปท้องถิ่นอย่าง Tabling ต้องยืนยันตัวตนด้วยเบอร์ 010 — ยากสำหรับนักท่องเที่ยว",
         "แท็บเล็ตต่อคิวหน้าร้านมักขอเบอร์เกาหลี — ถ้าไม่มีให้บอกพนักงานโดยตรง",
         "หลายร้านปิดพัก 15.00–17.00 น. ('break time') เช็กเวลาเปิดก่อนไป",
+      ] },
+      { icon: "🍜", title: "สั่งเดลิเวอรี", summary: "Baemin ใช้ภาษาอังกฤษและบัตรต่างชาติได้แล้ว", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — แอปเดลิเวอรีอันดับ 1 ของเกาหลี ตั้งแต่ปี 2026 รองรับอังกฤษ·ญี่ปุ่น·จีน รับบัตรต่างชาติและ Apple Pay (Visa/MC/JCB/Amex ที่ออกในต่างประเทศ)",
+        "สมัครด้วยบัญชี Google/Apple ได้ในหลายกรณี ถ้าไม่ได้ต้องมีซิม/eSIM เติมเงินเบอร์ 010 ที่รับ SMS ได้",
+        "Shuttle — แอปเดลิเวอรีสำหรับชาวต่างชาติ เป็นภาษาอังกฤษทั้งหมด รับบัตรต่างชาติ·PayPal ครอบคลุมใจกลางโซลและบางส่วนของปูซาน·แทกู",
+        "Coupang Eats และ Yogiyo ต้องยืนยันตัวตนแบบเกาหลี — ยากสำหรับนักท่องเที่ยว",
+        "สั่งไปที่ที่พักแล้วเลือก 'วางไว้หน้าประตู' ⚠️ เงื่อนไขเปลี่ยนบ่อย ตรวจสอบในแอปอีกครั้ง",
       ] },
       { icon: "🗺️", title: "แอปที่ควรติดตั้ง (พร้อมวิธีล็อกอิน)", summary: "แผนที่ แปลภาษา แท็กซี่ — สามแอปก็พอ", videoQuery: "Kakao T แท็กซี่ ชาวต่างชาติ วิธีสมัคร", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps ไม่แม่นในเกาหลี สองแอปนี้แม่นกว่า Naver Map ค้นหาและนำทางได้โดยไม่ต้องล็อกอิน",
@@ -3712,6 +3712,12 @@ const ARRIVAL_GUIDE = {
         "Поезд со всеми остановками ходит как метро (остановки в пути, пересадки возможны); экспресс идёт без остановок до станции Сеул",
         "С большим багажом или при позднем прилёте удобны также автобус-лимузин или такси (Kakao T)",
       ] },
+      { icon: "📱", title: "Интернет (SIM · eSIM · Wi-Fi)", summary: "Активируйте SIM или eSIM прямо в аэропорту", videoQuery: "Корея путешествие SIM eSIM аэропорт", details: [
+        "Купите и активируйте туристическую SIM на стойке оператора (SKT·KT·LG U+) в зоне прилёта — нужен паспорт",
+        "На современном телефоне удобнее купить eSIM онлайн до посадки — не придётся стоять в очереди",
+        "Цена зависит от числа дней и объёма данных (напр., 5 дней безлимит). Сравните на стойке",
+        "В аэропортах, метро и кафе много бесплатного Wi-Fi, но мобильные данные пригодятся для карт, перевода и такси",
+      ] },
       { icon: "💳", title: "Купить и пополнить транспортную карту (T-money)", summary: "Одна карта для метро, автобуса и даже магазинов", videoQuery: "Корея карта T-money как пользоваться пополнить", details: [
         "Где купить: автоматы в аэропорту/на станциях или магазины у дома (GS25·CU·7-Eleven·emart24). Карта стоит около ₩2 500–4 000",
         "Где пополнить: скажите 'charge' на кассе магазина или используйте синие автоматы пополнения в метро",
@@ -3720,18 +3726,12 @@ const ARRIVAL_GUIDE = {
         "При отъезде остаток можно вернуть в магазине (комиссия около ₩500)",
         "С марта 2026 новые автоматы в метро Сеула (линии 1–8) принимают зарубежные карты (Visa/MC) для разовых билетов и краткосрочных проездных (1–7 дней). Прикладывать зарубежную карту прямо к турникету пока нельзя",
       ] },
-      { icon: "📱", title: "Интернет (SIM · eSIM · Wi-Fi)", summary: "Активируйте SIM или eSIM прямо в аэропорту", videoQuery: "Корея путешествие SIM eSIM аэропорт", details: [
-        "Купите и активируйте туристическую SIM на стойке оператора (SKT·KT·LG U+) в зоне прилёта — нужен паспорт",
-        "На современном телефоне удобнее купить eSIM онлайн до посадки — не придётся стоять в очереди",
-        "Цена зависит от числа дней и объёма данных (напр., 5 дней безлимит). Сравните на стойке",
-        "В аэропортах, метро и кафе много бесплатного Wi-Fi, но мобильные данные пригодятся для карт, перевода и такси",
-      ] },
-      { icon: "🍜", title: "Заказ еды с доставкой", summary: "Baemin теперь работает на английском и принимает зарубежные карты", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — приложение доставки №1 в Корее. С 2026 года: английский, японский, китайский, зарубежные карты и Apple Pay (Visa/MC/JCB/Amex, выпущенные за рубежом)",
-        "Регистрация часто проходит через аккаунт Google/Apple. Иначе нужна предоплаченная SIM/eSIM с номером 010, принимающим SMS",
-        "Shuttle — приложение доставки для иностранцев, полностью на английском. Зарубежные карты и PayPal. Центр Сеула и части Пусана и Тэгу",
-        "Coupang Eats и Yogiyo требуют корейскую верификацию личности — туристам сложно",
-        "Заказывайте на адрес жилья и выбирайте «оставить у двери». ⚠️ Условия часто меняются — проверяйте в приложении",
+      { icon: "🚇", title: "Метро и автобусы", summary: "Одного картографического приложения хватает: пересадки и прибытие", videoQuery: "Сеул метро автобус инструкция для иностранцев", details: [
+        "Отдельное транспортное приложение не нужно — построение маршрута в картах ниже (Naver Map, KakaoMap) уже включает пересадки в метро и на автобусах и время прибытия в реальном времени",
+        "Метро: приложение подскажет даже нужный выход и вагон, ближайший к пересадке. Названия станций и номера линий внутри станций продублированы на английском",
+        "Автобус: объявления остановок могут быть только на корейском. Надёжнее следить за своим положением на карте в приложении",
+        "⚠️ В автобусе прикладывайте карту и ПРИ ВЫХОДЕ — иначе пропадёт скидка на пересадку и следующая поездка обойдётся дороже",
+        "Последний поезд метро — около полуночи. Если задержитесь допоздна, заранее проверьте время в приложении",
       ] },
       { icon: "🚕", title: "Такси (приложения и карты)", summary: "Без чаевых · иностранцам проще всего k.ride или Uber", videoQuery: "korea taxi app kride uber tourist", details: [
         "Корейские такси безопасны и относительно недороги. Чаевых нет — платите по счётчику",
@@ -3747,19 +3747,19 @@ const ARRIVAL_GUIDE = {
         "На традиционных рынках, у уличных лотков и в маленьких лавках могут понадобиться наличные",
         "Снять воны иностранной картой можно в банкоматах с надписью 'Global ATM' (в магазинах и банках)",
       ] },
-      { icon: "🚇", title: "Метро и автобусы", summary: "Одного картографического приложения хватает: пересадки и прибытие", videoQuery: "Сеул метро автобус инструкция для иностранцев", details: [
-        "Отдельное транспортное приложение не нужно — построение маршрута в картах ниже (Naver Map, KakaoMap) уже включает пересадки в метро и на автобусах и время прибытия в реальном времени",
-        "Метро: приложение подскажет даже нужный выход и вагон, ближайший к пересадке. Названия станций и номера линий внутри станций продублированы на английском",
-        "Автобус: объявления остановок могут быть только на корейском. Надёжнее следить за своим положением на карте в приложении",
-        "⚠️ В автобусе прикладывайте карту и ПРИ ВЫХОДЕ — иначе пропадёт скидка на пересадку и следующая поездка обойдётся дороже",
-        "Последний поезд метро — около полуночи. Если задержитесь допоздна, заранее проверьте время в приложении",
-      ] },
       { icon: "📞", title: "Брони и очереди (проблема номера телефона)", summary: "Нет корейского номера? Выручит CatchTable Global", videoQuery: "catchtable global korea restaurant reservation", details: [
         "Кроме знаменитых мест, в Корее обычно просто заходят. Для очередей приём такой: прийти за 30 минут до открытия ('open run')",
         "CatchTable Global — приложение бронирования для иностранцев. Регистрация через Google/Apple (без корейского номера), депозит зарубежной картой. EN/JA/ZH; и брони, и удалённая очередь (очередь без депозита)",
         "Местные приложения вроде Tabling требуют верификацию 010 — туристам сложно",
         "Планшеты очереди у входа часто просят корейский номер — если его нет, просто обратитесь к персоналу",
         "Многие рестораны закрываются на 'break time' с 15 до 17. Проверяйте часы работы заранее",
+      ] },
+      { icon: "🍜", title: "Заказ еды с доставкой", summary: "Baemin теперь работает на английском и принимает зарубежные карты", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — приложение доставки №1 в Корее. С 2026 года: английский, японский, китайский, зарубежные карты и Apple Pay (Visa/MC/JCB/Amex, выпущенные за рубежом)",
+        "Регистрация часто проходит через аккаунт Google/Apple. Иначе нужна предоплаченная SIM/eSIM с номером 010, принимающим SMS",
+        "Shuttle — приложение доставки для иностранцев, полностью на английском. Зарубежные карты и PayPal. Центр Сеула и части Пусана и Тэгу",
+        "Coupang Eats и Yogiyo требуют корейскую верификацию личности — туристам сложно",
+        "Заказывайте на адрес жилья и выбирайте «оставить у двери». ⚠️ Условия часто меняются — проверяйте в приложении",
       ] },
       { icon: "🗺️", title: "Приложения для установки (с советами по входу)", summary: "Карты, перевод и такси — трёх достаточно", videoQuery: "Kakao T такси иностранцы как зарегистрироваться", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps в Корее неточен; эти приложения точные. Naver Map ищет и строит маршруты без входа в аккаунт",
@@ -3783,6 +3783,12 @@ const ARRIVAL_GUIDE = {
         "Kereta biasa seperti kereta bawah tanah (berhenti di tiap stasiun, bisa transit); ekspres langsung tanpa henti ke Stasiun Seoul",
         "Jika bagasi banyak atau tiba larut malam, bus limosin bandara atau taksi (aplikasi Kakao T) juga praktis",
       ] },
+      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Aktifkan SIM atau eSIM langsung di bandara", videoQuery: "Korea wisata SIM eSIM bandara panduan", details: [
+        "Beli dan aktifkan SIM wisata di gerai operator (SKT·KT·LG U+) di lantai kedatangan — bawa paspor",
+        "Untuk ponsel terbaru, membeli eSIM online sebelum mendarat menghindari antrean",
+        "Harga tergantung jumlah hari dan kuota (mis. 5 hari unlimited). Bandingkan di gerai",
+        "Bandara, kereta, dan kafe banyak Wi-Fi gratis, tapi data seluler membantu untuk aplikasi peta, terjemahan, dan taksi",
+      ] },
       { icon: "💳", title: "Beli & isi kartu transportasi (T-money)", summary: "Satu kartu untuk kereta, bus, bahkan minimarket", videoQuery: "Korea kartu T-money cara pakai isi ulang", details: [
         "Beli di mana: mesin otomatis di bandara/stasiun, atau minimarket (GS25·CU·7-Eleven·emart24). Harga kartu sekitar ₩2.500–4.000",
         "Isi ulang di mana: bilang 'charge' di kasir minimarket, atau pakai mesin isi ulang biru di stasiun kereta",
@@ -3791,18 +3797,12 @@ const ARRIVAL_GUIDE = {
         "Saat pulang, sisa saldo bisa dikembalikan di minimarket (biaya sekitar ₩500)",
         "Sejak Maret 2026, mesin tiket baru di subway Seoul (jalur 1–8) menerima kartu asing (Visa/MC) untuk tiket sekali jalan dan pass singkat (1–7 hari). Menempelkan kartu asing langsung di gerbang belum bisa",
       ] },
-      { icon: "📱", title: "Internet (SIM · eSIM · Wi-Fi)", summary: "Aktifkan SIM atau eSIM langsung di bandara", videoQuery: "Korea wisata SIM eSIM bandara panduan", details: [
-        "Beli dan aktifkan SIM wisata di gerai operator (SKT·KT·LG U+) di lantai kedatangan — bawa paspor",
-        "Untuk ponsel terbaru, membeli eSIM online sebelum mendarat menghindari antrean",
-        "Harga tergantung jumlah hari dan kuota (mis. 5 hari unlimited). Bandingkan di gerai",
-        "Bandara, kereta, dan kafe banyak Wi-Fi gratis, tapi data seluler membantu untuk aplikasi peta, terjemahan, dan taksi",
-      ] },
-      { icon: "🍜", title: "Pesan antar makanan", summary: "Baemin kini mendukung bahasa Inggris dan kartu asing", videoQuery: "korea food delivery app baemin english tourist", details: [
-        "Baemin — app antar makanan No. 1 Korea. Sejak 2026 mendukung Inggris·Jepang·Mandarin, menerima kartu asing dan Apple Pay (Visa/MC/JCB/Amex terbitan luar negeri)",
-        "Pendaftaran sering bisa lewat akun Google/Apple. Jika tidak, perlu SIM/eSIM prabayar bernomor 010 yang bisa menerima SMS",
-        "Shuttle — app antar makanan khusus orang asing, sepenuhnya bahasa Inggris. Kartu asing & PayPal. Meliputi pusat Seoul serta sebagian Busan dan Daegu",
-        "Coupang Eats dan Yogiyo memerlukan verifikasi identitas Korea — sulit untuk turis",
-        "Pesan ke penginapan dan pilih 'taruh di depan pintu'. ⚠️ Syarat sering berubah — cek di aplikasinya",
+      { icon: "🚇", title: "Naik subway & bus", summary: "Satu aplikasi peta sudah menampilkan transit dan waktu kedatangan", videoQuery: "Seoul subway bus panduan orang asing", details: [
+        "Anda tidak perlu aplikasi transportasi tambahan — fitur rute pada aplikasi peta di bawah (Naver Map, KakaoMap) sudah mencakup transit subway/bus dan waktu kedatangan real-time",
+        "Subway: aplikasi bahkan memberi tahu pintu keluar nomor berapa dan gerbong mana yang paling dekat ke titik transit. Nama stasiun dan nomor jalur juga tertulis dalam bahasa Inggris di dalam stasiun",
+        "Bus: pengumuman halte bisa jadi hanya bahasa Korea. Memantau posisi Anda di peta aplikasi adalah cara paling pasti untuk tahu kapan turun",
+        "⚠️ Di bus, tempelkan kartu lagi SAAT TURUN — kalau tidak, diskon transit hangus dan perjalanan berikutnya jadi lebih mahal",
+        "Subway terakhir sekitar tengah malam. Kalau berencana pulang larut, cek dulu jam kereta terakhir di aplikasi",
       ] },
       { icon: "🚕", title: "Naik taksi (app & kartu)", summary: "Tanpa tip · k.ride atau Uber paling mudah untuk turis", videoQuery: "korea taxi app kride uber tourist", details: [
         "Taksi Korea aman dan relatif murah. Tidak ada budaya tip — bayar sesuai argo saja",
@@ -3818,19 +3818,19 @@ const ARRIVAL_GUIDE = {
         "Pasar tradisional, pedagang kaki lima, dan toko kecil mungkin butuh tunai",
         "Tarik won dengan kartu asing di mesin bertanda 'Global ATM' (di toko & bank)",
       ] },
-      { icon: "🚇", title: "Naik subway & bus", summary: "Satu aplikasi peta sudah menampilkan transit dan waktu kedatangan", videoQuery: "Seoul subway bus panduan orang asing", details: [
-        "Anda tidak perlu aplikasi transportasi tambahan — fitur rute pada aplikasi peta di bawah (Naver Map, KakaoMap) sudah mencakup transit subway/bus dan waktu kedatangan real-time",
-        "Subway: aplikasi bahkan memberi tahu pintu keluar nomor berapa dan gerbong mana yang paling dekat ke titik transit. Nama stasiun dan nomor jalur juga tertulis dalam bahasa Inggris di dalam stasiun",
-        "Bus: pengumuman halte bisa jadi hanya bahasa Korea. Memantau posisi Anda di peta aplikasi adalah cara paling pasti untuk tahu kapan turun",
-        "⚠️ Di bus, tempelkan kartu lagi SAAT TURUN — kalau tidak, diskon transit hangus dan perjalanan berikutnya jadi lebih mahal",
-        "Subway terakhir sekitar tengah malam. Kalau berencana pulang larut, cek dulu jam kereta terakhir di aplikasi",
-      ] },
       { icon: "📞", title: "Reservasi & antre (masalah nomor telepon)", summary: "Tak punya nomor Korea? CatchTable Global solusinya", videoQuery: "catchtable global korea restaurant reservation", details: [
         "Kecuali tempat terkenal, di Korea biasanya langsung masuk saja. Untuk yang antre, triknya datang 30 menit sebelum buka ('open run')",
         "CatchTable Global — app reservasi untuk orang asing. Daftar dengan Google/Apple (tanpa nomor Korea), deposit pakai kartu asing. Mendukung EN/JA/ZH; bisa reservasi dan antre jarak jauh (antre tanpa deposit)",
         "App lokal seperti Tabling butuh verifikasi 010 — sulit untuk turis",
         "Tablet antrean di pintu masuk sering minta nomor Korea — kalau tidak punya, bilang langsung ke staf",
         "Banyak restoran tutup 'break time' pukul 15–17. Cek jam buka sebelum pergi",
+      ] },
+      { icon: "🍜", title: "Pesan antar makanan", summary: "Baemin kini mendukung bahasa Inggris dan kartu asing", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — app antar makanan No. 1 Korea. Sejak 2026 mendukung Inggris·Jepang·Mandarin, menerima kartu asing dan Apple Pay (Visa/MC/JCB/Amex terbitan luar negeri)",
+        "Pendaftaran sering bisa lewat akun Google/Apple. Jika tidak, perlu SIM/eSIM prabayar bernomor 010 yang bisa menerima SMS",
+        "Shuttle — app antar makanan khusus orang asing, sepenuhnya bahasa Inggris. Kartu asing & PayPal. Meliputi pusat Seoul serta sebagian Busan dan Daegu",
+        "Coupang Eats dan Yogiyo memerlukan verifikasi identitas Korea — sulit untuk turis",
+        "Pesan ke penginapan dan pilih 'taruh di depan pintu'. ⚠️ Syarat sering berubah — cek di aplikasinya",
       ] },
       { icon: "🗺️", title: "Aplikasi yang perlu diinstal (dengan tips login)", summary: "Peta, terjemahan, dan taksi — tiga sudah cukup", videoQuery: "Kakao T taksi orang asing cara daftar", details: [
         "🗺️ Naver Map / KakaoMap — Google Maps tidak akurat di Korea; dua ini yang akurat. Naver Map bisa mencari & menunjukkan rute tanpa login",
@@ -3848,7 +3848,7 @@ const ARRIVAL_GUIDE = {
 function arrivalGuide(lang) { return ARRIVAL_GUIDE[lang] || ARRIVAL_GUIDE.en; }
 // 🔗 가이드 딥링크 열쇠 — 섹션 순서와 짝이다(레딧 글에서 ?guide=taxi 처럼 쓴다).
 //    ⚠️ 섹션을 끼우면 여기와 GUIDE_OFFICIAL_LINKS 둘 다 같은 자리에 끼울 것.
-const GUIDE_KEYS = ["airport", "tmoney", "sim", "delivery", "taxi", "money", "transit", "reserve", "apps"];
+const GUIDE_KEYS = ["airport", "sim", "tmoney", "transit", "taxi", "money", "reserve", "delivery", "apps"];
 
 // ═════ ℹ️ 이 앱 소개 (2026-07-26 사용자 요청) ═════
 // "머릿말·인사말, 이 앱의 용도, 투명화 정보를 줄 페이지"
