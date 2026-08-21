@@ -1,38 +1,67 @@
 ===== 죽은 뒤 러너 상태 =====
---- 시각 맞추기 ---
-지금: 01:04:54  ·  러너가 켜진 때: 2026-08-19 00:52:40
---- 에뮬레이터(qemu) 프로세스가 아직 있나 ---
+--- 시각 맞추기 (dmesg 는 '부팅 뒤 몇 초'라 벽시계와 맞춰야 읽힌다) ---
+지금: 04:37:42  ·  러너가 켜진 때: 2026-08-21 04:28:09
+--- 에뮬레이터(qemu) 가 아직 있나 ---
 (없다 — 에뮬레이터 자체가 사라졌다)
 --- 메모리 ---
                total        used        free      shared  buff/cache   available
-Mem:            7938         969        5591          49        1739        6968
+Mem:            7938         945        5761          49        1593        6992
 Swap:           3071           0        3071
 --- 디스크 ---
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/root        72G   62G  9.7G  87% /
-/dev/root        72G   62G  9.7G  87% /
---- 커널이 무엇을 죽였나 (OOM) ---
+/dev/root        72G   59G   13G  83% /
+--- 커널이 죽였나 (OOM) ---
 (dmesg 는 읽었다. OOM 줄은 없다 — 커널이 죽인 게 아니다)
---- dmesg 마지막 15줄 (OOM 말고 다른 것이 보일 수 있다) ---
-[   13.485042] mlx5_core 85cb:00:02.0: enabling device (0000 -> 0002)
-[   13.491624] mlx5_core 85cb:00:02.0: firmware version: 14.30.5026
-[   13.672280] mlx5_core 85cb:00:02.0: Flow counters bulk query buffer size increased, bulk_query_len(8)
-[   13.725564] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
-[   13.777235] hv_netvsc 6045bdc1-173b-6045-bdc1-173b6045bdc1 eth0: VF registering: eth1
-[   13.777284] mlx5_core 85cb:00:02.0 eth1: joined to eth0
-[   13.777761] mlx5_core 85cb:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
-[   13.966955] mlx5_core 85cb:00:02.0 eth1: Link up
-[   13.994037] hv_netvsc 6045bdc1-173b-6045-bdc1-173b6045bdc1 eth0: Data path switched to VF: eth1
-[   14.009206] mlx5_core 85cb:00:02.0 enP34251s1: renamed from eth1 (while UP)
-[   14.108333] MACsec IEEE 802.1AE
-[   49.206097] hv_balloon: Max. dynamic memory size: 8192 MB
-[  137.390291] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
-[  344.002046] kvm: kvm [2887]: vcpu0, guest rIP: 0xffffffffbc803a51 Unhandled WRMSR(0xc0010007) = 0xffff
-[  450.877023] hrtimer: interrupt took 6362 ns
---- 에뮬레이터가 스스로 터졌나 (crashpad 기록) ---
-/tmp/android-runner/netsimd/netsim_stderr.log
-/tmp/android-runner/netsimd/netsim_stdout.log
-/tmp/android-runner/netsimd/netsim_session_stats.json
-/tmp/android-runner/netsimd/netsim_artifacts_2026-08-19-01-03-48.zip
-/tmp/android-runner/emu-crash-37.1.11.db/settings.dat
---- 보고서 크기 ---
+--- dmesg 마지막 10줄 ---
+[   20.270235] hv_netvsc 7ced8d3c-1cd2-7ced-8d3c-1cd27ced8d3c eth0: VF registering: eth1
+[   20.270285] mlx5_core 7e6a:00:02.0 eth1: joined to eth0
+[   20.270825] mlx5_core 7e6a:00:02.0: MLX5E: StrdRq(0) RqSz(1024) StrdSz(256) RxCqeCmprss(0 basic)
+[   20.308236] mlx5_core 7e6a:00:02.0 enP32362s1: renamed from eth1
+[   20.369279] MACsec IEEE 802.1AE
+[   20.421304] mlx5_core 7e6a:00:02.0 enP32362s1: Link up
+[   20.444975] hv_netvsc 7ced8d3c-1cd2-7ced-8d3c-1cd27ced8d3c eth0: Data path switched to VF: enP32362s1
+[   49.253984] hv_balloon: Max. dynamic memory size: 8192 MB
+[  146.031062] /proc/cgroups lists only v1 controllers, use cgroup.controllers of root cgroup for v2 info
+[  324.881232] kvm: kvm [2742]: vcpu0, guest rIP: 0xffffffff98e03a51 Unhandled WRMSR(0xc0010007) = 0xffff
+--- 스스로 터졌나 (crashpad) ---
+/tmp/android-runner/emu-crash-37.1.11.db
+--- 게스트가 마지막으로 한 말 ---
+08-21 04:35:41.091 I/ndroid.systemui(  883): Background young concurrent copying GC freed 164114(9396KB) AllocSpace objects, 21(484KB) LOS objects, 32% free, 18MB/27MB, paused 3.660ms,34us total 448.727ms
+08-21 04:35:41.138 D/LocalImageResolver(  883): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+08-21 04:35:41.199 D/LocalImageResolver(  883): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+08-21 04:35:42.024 D/CoreBackPreview(  543): Window{ece6864 u0 com.pyoseongo.memozzang}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bdfcc8e, mPriority=0, mIsAnimationCallback=false}
+08-21 04:35:42.036 I/OpenGLRenderer( 2760): Davey! duration=3114ms; Flags=1, FrameTimelineVsyncId=4518, IntendedVsync=125533612223, Vsync=126016945537, InputEventId=0, HandleInputStart=126027079175, AnimationStart=126027087020, PerformTraversalsStart=126027232552, DrawStart=127110714631, FrameDeadline=125550278889, FrameInterval=126026361434, FrameStartTime=16666666, SyncQueued=127150290601, SyncStart=127155460035, IssueDrawCommandsStart=127167734241, SwapBuffers=128465032695, FrameCompleted=128652799657, DequeueBufferDuration=2836, QueueBufferDuration=318154, GpuCompleted=128652799657, SwapBuffersCompleted=128642554532, DisplayPresentTime=0, CommandSubmissionCompleted=128465032695, 
+08-21 04:35:42.189 I/keystore2(  178): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+08-21 04:35:42.294 I/Choreographer( 2760): Skipped 172 frames!  The application may be doing too much work on its main thread.
+08-21 04:35:42.342 I/OpenGLRenderer( 2760): Davey! duration=3376ms; Flags=1, FrameTimelineVsyncId=4518, IntendedVsync=125533612223, Vsync=126016945537, InputEventId=0, HandleInputStart=126027079175, AnimationStart=126027087020, PerformTraversalsStart=126027232552, DrawStart=128673881644, FrameDeadline=125550278889, FrameInterval=126026361434, FrameStartTime=16666666, SyncQueued=128674248930, SyncStart=128676118303, IssueDrawCommandsStart=128676157576, SwapBuffers=128790939851, FrameCompleted=128911700953, DequeueBufferDuration=2955, QueueBufferDuration=581256, GpuCompleted=128911652122, SwapBuffersCompleted=128911700953, DisplayPresentTime=0, CommandSubmissionCompleted=128790939851, 
+08-21 04:35:42.480 D/StatusBarIconController(  883): ignoring old pipeline callback because the new wifi icon is enabled
+08-21 04:35:42.583 D/EGL_emulation(  883): app_time_stats: avg=339.03ms min=31.24ms max=1100.56ms count=6
+08-21 04:35:42.589 D/LocalImageResolver(  883): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+08-21 04:35:42.591 D/LocalImageResolver(  883): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+08-21 04:35:42.878 I/OpenGLRenderer( 2760): Davey! duration=2914ms; Flags=0, FrameTimelineVsyncId=4621, IntendedVsync=126050278869, Vsync=128916945421, InputEventId=0, HandleInputStart=128918081601, AnimationStart=128918084316, PerformTraversalsStart=128920548658, DrawStart=128921197571, FrameDeadline=128683612097, FrameInterval=128917650956, FrameStartTime=16666666, SyncQueued=128921959734, SyncStart=128928529765, IssueDrawCommandsStart=128928582624, SwapBuffers=128930967348, FrameCompleted=128971484344, DequeueBufferDuration=2395, QueueBufferDuration=140292, GpuCompleted=128971484344, SwapBuffersCompleted=128954437144, DisplayPresentTime=0, CommandSubmissionCompleted=128930967348, 
+08-21 04:35:42.998 W/NotificationService(  543): Toast already killed. pkg=com.pyoseongo.memozzang token=android.os.BinderProxy@91d78ec
+08-21 04:35:43.114 I/OpenGLRenderer( 2760): Davey! duration=759ms; Flags=0, FrameTimelineVsyncId=4827, IntendedVsync=128933612087, Vsync=128950278753, InputEventId=0, HandleInputStart=128961911314, AnimationStart=128961915642, PerformTraversalsStart=128961922344, DrawStart=128962041337, FrameDeadline=129000278751, FrameInterval=128961888572, FrameStartTime=16666666, SyncQueued=128962071283, SyncStart=128962088345, IssueDrawCommandsStart=128962156753, SwapBuffers=129501962006, FrameCompleted=129693035144, DequeueBufferDuration=1683, QueueBufferDuration=8662549, GpuCompleted=129692982625, SwapBuffersCompleted=129693035144, DisplayPresentTime=72057628414509145, CommandSubmissionCompleted=129501962006, 
+08-21 04:35:43.475 D/EGL_emulation( 2760): app_time_stats: avg=287.93ms min=28.84ms max=738.59ms count=5
+08-21 04:35:44.051 D/OomAdjuster(  543): Not killing cached processes
+08-21 04:35:44.116 D/CompatibilityChangeReporter(  543): Compat change id reported: 171306433; UID 10141; state: ENABLED
+08-21 04:35:44.223 W/BpBinder( 2805): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+08-21 04:35:44.225 W/ProcessState( 2805): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+08-21 04:35:44.256 I/hwservicemanager(  154): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+08-21 04:35:44.256 I/Gralloc4( 2805): mapper 4.x is not supported
+08-21 04:35:44.426 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+08-21 04:35:44.679 D/EGL_emulation(  883): app_time_stats: avg=1045.08ms min=254.81ms max=1835.34ms count=2
+08-21 04:35:44.752 D/LocalImageResolver(  883): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+08-21 04:35:44.785 D/LocalImageResolver(  883): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+08-21 04:35:45.459 I/wpa_supplicant(  869): wlan0: CTRL-EVENT-BEACON-LOSS 
+08-21 04:35:45.517 D/StatusBarIconController(  883): ignoring old pipeline callback because the new wifi icon is enabled
+08-21 04:35:45.652 D/WifiNl80211Manager(  543): Scan result ready event
+08-21 04:35:45.652 D/WifiNative(  543): Scan result ready event
+--- 한 장 그리는 데 걸린 시간 (1초 넘는 것) ---
+app_time_stats: avg=5578.53
+app_time_stats: avg=4880.08
+app_time_stats: avg=1196.13
+app_time_stats: avg=13600.77
+app_time_stats: avg=19327.49
+app_time_stats: avg=21525.81
+app_time_stats: avg=21193.73
+app_time_stats: avg=1045.08
