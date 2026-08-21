@@ -2989,6 +2989,13 @@ const ARRIVAL_GUIDE = {
         "요금은 기간·데이터량에 따라 달라요(예: 5일 무제한). 부스에서 비교해 고르세요",
         "공항·지하철·카페엔 무료 와이파이가 많지만, 지도·번역·택시 앱을 쓰려면 데이터가 있는 게 좋아요",
       ] },
+      { icon: "🍜", title: "배달 음식 시키기", summary: "배민이 영어·해외카드를 지원해요 — 한국 번호가 없어도 방법이 있어요", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "배달의민족(배민) — 한국 1등 배달 앱. 2026년부터 영어·일본어·중국어를 지원하고 해외 카드와 애플페이(해외 발급 Visa·MC·JCB·Amex)로 결제할 수 있어요",
+        "가입은 구글·애플 계정(소셜 로그인)으로 되는 경우가 많아요. 안 되면 문자(SMS)를 받을 수 있는 010 선불 유심·eSIM이 필요합니다",
+        "Shuttle — 처음부터 영어로 만든 외국인 전용 배달 앱. 해외 카드·PayPal, 영어 상담. 서울 주요 지역과 부산·대구 일부에서 돼요",
+        "쿠팡이츠·요기요는 한국 본인인증(한국 번호 명의)이 필요해 관광객은 쓰기 어렵습니다",
+        "숙소 주소로 시키고 '문 앞에 놓아주세요'가 기본이에요. ⚠️ 가입 요건은 자주 바뀌니 최신 상태는 앱에서 확인하세요",
+      ] },
       { icon: "💵", title: "돈 (환전·카드·ATM)", summary: "카드가 잘 되지만 약간의 현금도 유용", videoQuery: "한국 여행 환전 방법 카드 ATM", details: [
         "대부분의 식당·상점·택시에서 해외 카드(Visa·Mastercard)가 잘 됩니다",
         "환전은 공항보다 시내(명동 등) 사설 환전소가 환율이 더 좋은 편이에요",
@@ -3036,6 +3043,13 @@ const ARRIVAL_GUIDE = {
         "On a recent phone, buying an eSIM online before you land saves you the queue",
         "Prices depend on days and data (e.g., 5-day unlimited). Compare options at the booth",
         "Airports, subways and cafés have lots of free Wi-Fi, but mobile data helps for map, translation and taxi apps",
+      ] },
+      { icon: "🍜", title: "Ordering food delivery", summary: "Baemin now works in English with foreign cards — no Korean number needed in most cases", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — Korea's #1 delivery app. Since 2026 it supports English, Japanese and Chinese, and takes foreign cards plus Apple Pay with overseas-issued Visa/MC/JCB/Amex",
+        "Signup often works with a Google/Apple (social) login. If not, you'll need a prepaid SIM/eSIM with an 010 number that can receive SMS",
+        "Shuttle — a delivery app built for foreigners, fully in English. Foreign cards & PayPal, English support. Covers central Seoul plus parts of Busan and Daegu",
+        "Coupang Eats and Yogiyo require Korean identity verification (a Korean number in your name) — hard for tourists",
+        "Order to your accommodation and choose 'leave at the door'. ⚠️ Requirements change often — check the app for the latest",
       ] },
       { icon: "💵", title: "Money (exchange · cards · ATM)", summary: "Cards work well, but a little cash is handy", videoQuery: "Korea travel money exchange card ATM guide", details: [
         "Most restaurants, shops and taxis accept foreign cards (Visa·Mastercard)",
@@ -3085,6 +3099,13 @@ const ARRIVAL_GUIDE = {
         "料金は日数・データ量で変わります(例:5日間無制限)。ブースで比較を",
         "空港・地下鉄・カフェは無料Wi-Fiが多いですが、地図・翻訳・タクシーアプリにはデータがあると安心",
       ] },
+      { icon: "🍜", title: "出前(デリバリー)を頼む", summary: "配達民族(ペミン)が英語・海外カード対応に — 韓国番号がなくても方法があります", videoQuery: "韓国 デリバリー アプリ ペミン 使い方", details: [
+        "配達の民族(ペミン) — 韓国最大手。2026年から英語・日本語・中国語に対応し、海外カードとApple Pay(海外発行のVisa/MC/JCB/Amex)で決済できます",
+        "登録はGoogle・Appleアカウント(ソーシャルログイン)でできる場合が多いです。だめならSMSを受信できる010プリペイドSIM・eSIMが必要です",
+        "Shuttle — 外国人向けに作られた英語のデリバリーアプリ。海外カード・PayPal、英語サポート。ソウル中心部と釜山・大邱の一部で使えます",
+        "クーパンイーツ・ヨギヨは韓国の本人認証(本人名義の韓国番号)が必要で、観光客には難しいです",
+        "宿の住所に頼んで「ドアの前に置いてください」が基本。⚠️ 条件はよく変わるので最新はアプリで確認を",
+      ] },
       { icon: "💵", title: "お金(両替・カード・ATM)", summary: "カードがよく使えますが現金も少し便利", videoQuery: "韓国 旅行 両替 カード ATM", details: [
         "ほとんどの飲食店・店・タクシーで海外カード(Visa・Mastercard)が使えます",
         "両替は空港より市内(明洞など)の両替所の方がレートが良い傾向",
@@ -3132,6 +3153,13 @@ const ARRIVAL_GUIDE = {
         "较新的手机可在到达前网上先买好eSIM,免排队",
         "价格按天数·流量不同(如5天无限量)。可在柜台比较后选择",
         "机场·地铁·咖啡店有很多免费WiFi,但用地图·翻译·打车App最好有流量",
+      ] },
+      { icon: "🍜", title: "点外卖", summary: "配达民族(Baemin)已支持英文和海外卡 — 没有韩国号码也有办法", videoQuery: "韩国 外卖 app baemin 教程", details: [
+        "配达民族(Baemin) — 韩国第一外卖平台。2026年起支持英文·日文·中文,可用海外卡及Apple Pay(海外发行的Visa/MC/JCB/Amex)付款",
+        "注册多数情况可用Google·Apple账号(社交登录)。不行的话需要一张能收短信的010预付SIM/eSIM",
+        "Shuttle — 专为外国人打造的全英文外卖App。支持海外卡·PayPal,英文客服。覆盖首尔市中心及釜山·大邱部分地区",
+        "Coupang Eats和Yogiyo需要韩国实名认证(本人名下的韩国号码),游客较难使用",
+        "送到住处并选'放在门口'即可。⚠️ 注册条件常变,以App内最新说明为准",
       ] },
       { icon: "💵", title: "钱(换汇·刷卡·ATM)", summary: "刷卡很方便,备点现金也有用", videoQuery: "韩国 旅行 换钱 换汇 ATM", details: [
         "大多数餐厅·商店·出租车都能刷境外卡(Visa·Mastercard)",
@@ -3181,6 +3209,13 @@ const ARRIVAL_GUIDE = {
         "價格依天數·流量而不同(如5天無限量)。可在櫃台比較後選擇",
         "機場·地鐵·咖啡廳有很多免費WiFi,但用地圖·翻譯·叫車App最好有行動網路",
       ] },
+      { icon: "🍜", title: "點外送", summary: "配達民族(Baemin)已支援英文和海外卡 — 沒有韓國號碼也有辦法", videoQuery: "韓國 外送 app baemin 教學", details: [
+        "配達民族(Baemin) — 韓國第一外送平台。2026年起支援英文·日文·中文,可用海外卡及Apple Pay(海外發行的Visa/MC/JCB/Amex)付款",
+        "註冊多數情況可用Google·Apple帳號(社群登入)。不行的話需要一張能收簡訊的010預付SIM/eSIM",
+        "Shuttle — 專為外國人打造的全英文外送App。支援海外卡·PayPal,英文客服。涵蓋首爾市中心及釜山·大邱部分地區",
+        "Coupang Eats和Yogiyo需要韓國實名認證(本人名下的韓國號碼),遊客較難使用",
+        "送到住處並選'放在門口'即可。⚠️ 註冊條件常變,以App內最新說明為準",
+      ] },
       { icon: "💵", title: "錢(換匯·刷卡·ATM)", summary: "刷卡很方便,備點現金也有用", videoQuery: "韓國 旅遊 換錢 換匯 ATM", details: [
         "大多數餐廳·商店·計程車都能刷海外卡(Visa·Mastercard)",
         "市區(如明洞)的私人換錢所通常比機場匯率更好",
@@ -3228,6 +3263,13 @@ const ARRIVAL_GUIDE = {
         "En un móvil reciente, comprar una eSIM online antes de aterrizar te ahorra la cola",
         "El precio depende de los días y los datos (p. ej., 5 días ilimitado). Compara opciones en el puesto",
         "Aeropuertos, metro y cafeterías tienen mucho Wi-Fi gratis, pero los datos ayudan con los mapas, la traducción y el taxi",
+      ] },
+      { icon: "🍜", title: "Pedir comida a domicilio", summary: "Baemin ya funciona en inglés con tarjetas extranjeras", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — la app de reparto n.º 1 de Corea. Desde 2026 tiene inglés, japonés y chino, y acepta tarjetas extranjeras y Apple Pay (Visa/MC/JCB/Amex emitidas fuera)",
+        "El registro suele funcionar con cuenta de Google/Apple. Si no, necesitarás una SIM/eSIM prepago con número 010 que reciba SMS",
+        "Shuttle — app de reparto hecha para extranjeros, todo en inglés. Tarjetas extranjeras y PayPal. Cubre el centro de Seúl y partes de Busan y Daegu",
+        "Coupang Eats y Yogiyo exigen verificación de identidad coreana — difícil para turistas",
+        "Pide a tu alojamiento y elige 'dejar en la puerta'. ⚠️ Los requisitos cambian a menudo — confirma en la app",
       ] },
       { icon: "💵", title: "Dinero (cambio · tarjetas · cajeros)", summary: "Las tarjetas funcionan bien, pero algo de efectivo viene bien", videoQuery: "Corea viaje cambio de dinero tarjeta ATM", details: [
         "La mayoría de restaurantes, tiendas y taxis aceptan tarjetas extranjeras (Visa·Mastercard)",
@@ -3277,6 +3319,13 @@ const ARRIVAL_GUIDE = {
         "Le prix dépend de la durée et des données (ex. : 5 jours illimité). Comparez au stand",
         "Aéroports, métro et cafés offrent beaucoup de Wi-Fi gratuit, mais les données aident pour les cartes, la traduction et le taxi",
       ] },
+      { icon: "🍜", title: "Commander en livraison", summary: "Baemin fonctionne désormais en anglais avec les cartes étrangères", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — l'app de livraison n°1 en Corée. Depuis 2026 : anglais, japonais, chinois, cartes étrangères et Apple Pay (Visa/MC/JCB/Amex émises à l'étranger)",
+        "L'inscription passe souvent par un compte Google/Apple. Sinon, il faut une SIM/eSIM prépayée avec un numéro 010 recevant les SMS",
+        "Shuttle — app de livraison conçue pour les étrangers, entièrement en anglais. Cartes étrangères et PayPal. Centre de Séoul + parties de Busan et Daegu",
+        "Coupang Eats et Yogiyo exigent une vérification d'identité coréenne — difficile pour les touristes",
+        "Faites livrer à votre logement et choisissez « laisser devant la porte ». ⚠️ Les conditions changent souvent — vérifiez dans l'app",
+      ] },
       { icon: "💵", title: "Argent (change · cartes · DAB)", summary: "Les cartes marchent bien, mais un peu d'espèces est utile", videoQuery: "Corée voyage change argent carte ATM", details: [
         "La plupart des restaurants, boutiques et taxis acceptent les cartes étrangères (Visa·Mastercard)",
         "Les bureaux de change du centre-ville (ex. : Myeongdong) offrent souvent un meilleur taux que l'aéroport",
@@ -3324,6 +3373,13 @@ const ARRIVAL_GUIDE = {
         "Bei einem neueren Handy spart eine online vorab gekaufte eSIM die Warteschlange",
         "Der Preis hängt von Tagen und Datenvolumen ab (z. B. 5 Tage unbegrenzt). Am Stand vergleichen",
         "Flughäfen, U-Bahnen und Cafés haben viel kostenloses WLAN, aber mobile Daten helfen bei Karten-, Übersetzungs- und Taxi-Apps",
+      ] },
+      { icon: "🍜", title: "Essen liefern lassen", summary: "Baemin funktioniert jetzt auf Englisch mit ausländischen Karten", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — Koreas Liefer-App Nr. 1. Seit 2026 mit Englisch, Japanisch, Chinesisch, ausländischen Karten und Apple Pay (im Ausland ausgestellte Visa/MC/JCB/Amex)",
+        "Die Anmeldung klappt oft per Google-/Apple-Konto. Sonst braucht es eine Prepaid-SIM/eSIM mit 010-Nummer, die SMS empfängt",
+        "Shuttle — eine Liefer-App für Ausländer, komplett auf Englisch. Ausländische Karten & PayPal. Zentrales Seoul plus Teile von Busan und Daegu",
+        "Coupang Eats und Yogiyo verlangen koreanische Identitätsprüfung — für Touristen schwierig",
+        "An die Unterkunft liefern lassen und 'vor der Tür abstellen' wählen. ⚠️ Bedingungen ändern sich oft — in der App prüfen",
       ] },
       { icon: "💵", title: "Geld (Wechsel · Karten · Geldautomat)", summary: "Karten funktionieren gut, etwas Bargeld ist aber nützlich", videoQuery: "Korea Reise Geld wechseln Karte ATM", details: [
         "Die meisten Restaurants, Geschäfte und Taxis akzeptieren ausländische Karten (Visa·Mastercard)",
@@ -3373,6 +3429,13 @@ const ARRIVAL_GUIDE = {
         "Giá tùy theo số ngày và dung lượng data (ví dụ: 5 ngày không giới hạn). So sánh tại quầy",
         "Sân bay, tàu điện và quán cà phê có nhiều Wi-Fi miễn phí, nhưng có data sẽ tiện cho app bản đồ, dịch và taxi",
       ] },
+      { icon: "🍜", title: "Đặt đồ ăn giao tận nơi", summary: "Baemin đã hỗ trợ tiếng Anh và thẻ nước ngoài", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — app giao đồ ăn số 1 Hàn Quốc. Từ 2026 hỗ trợ tiếng Anh·Nhật·Trung, nhận thẻ nước ngoài và Apple Pay (Visa/MC/JCB/Amex phát hành ở nước ngoài)",
+        "Đăng ký thường được bằng tài khoản Google/Apple. Nếu không, cần SIM/eSIM trả trước có số 010 nhận được SMS",
+        "Shuttle — app giao đồ ăn dành riêng cho người nước ngoài, toàn tiếng Anh. Thẻ nước ngoài & PayPal. Phủ trung tâm Seoul và một phần Busan, Daegu",
+        "Coupang Eats và Yogiyo yêu cầu xác thực danh tính Hàn Quốc — khó cho khách du lịch",
+        "Đặt về chỗ ở và chọn 'để trước cửa'. ⚠️ Điều kiện hay thay đổi — kiểm tra trong app",
+      ] },
       { icon: "💵", title: "Tiền (đổi tiền · thẻ · ATM)", summary: "Thẻ dùng tốt, nhưng có ít tiền mặt vẫn tiện", videoQuery: "Hàn Quốc du lịch đổi tiền thẻ ATM", details: [
         "Đa số nhà hàng, cửa hàng và taxi chấp nhận thẻ nước ngoài (Visa·Mastercard)",
         "Tiệm đổi tiền trong trung tâm (ví dụ: Myeongdong) thường có tỷ giá tốt hơn sân bay",
@@ -3420,6 +3483,13 @@ const ARRIVAL_GUIDE = {
         "ถ้าเป็นมือถือรุ่นใหม่ ซื้อ eSIM ออนไลน์ก่อนถึงจะได้ไม่ต้องต่อคิว",
         "ราคาขึ้นกับจำนวนวันและปริมาณเน็ต (เช่น 5 วันไม่จำกัด) เปรียบเทียบที่บูธได้",
         "สนามบิน รถไฟใต้ดิน และคาเฟ่มี Wi-Fi ฟรีเยอะ แต่ถ้ามีเน็ตมือถือจะสะดวกสำหรับแอปแผนที่ แปลภาษา และแท็กซี่",
+      ] },
+      { icon: "🍜", title: "สั่งเดลิเวอรี", summary: "Baemin ใช้ภาษาอังกฤษและบัตรต่างชาติได้แล้ว", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — แอปเดลิเวอรีอันดับ 1 ของเกาหลี ตั้งแต่ปี 2026 รองรับอังกฤษ·ญี่ปุ่น·จีน รับบัตรต่างชาติและ Apple Pay (Visa/MC/JCB/Amex ที่ออกในต่างประเทศ)",
+        "สมัครด้วยบัญชี Google/Apple ได้ในหลายกรณี ถ้าไม่ได้ต้องมีซิม/eSIM เติมเงินเบอร์ 010 ที่รับ SMS ได้",
+        "Shuttle — แอปเดลิเวอรีสำหรับชาวต่างชาติ เป็นภาษาอังกฤษทั้งหมด รับบัตรต่างชาติ·PayPal ครอบคลุมใจกลางโซลและบางส่วนของปูซาน·แทกู",
+        "Coupang Eats และ Yogiyo ต้องยืนยันตัวตนแบบเกาหลี — ยากสำหรับนักท่องเที่ยว",
+        "สั่งไปที่ที่พักแล้วเลือก 'วางไว้หน้าประตู' ⚠️ เงื่อนไขเปลี่ยนบ่อย ตรวจสอบในแอปอีกครั้ง",
       ] },
       { icon: "💵", title: "เงิน (แลกเงิน · บัตร · ATM)", summary: "บัตรใช้ได้ดี แต่มีเงินสดติดตัวไว้บ้างก็ดี", videoQuery: "เกาหลี เที่ยว แลกเงิน บัตร ATM", details: [
         "ร้านอาหาร ร้านค้า และแท็กซี่ส่วนใหญ่รับบัตรต่างประเทศ (Visa·Mastercard)",
@@ -3469,6 +3539,13 @@ const ARRIVAL_GUIDE = {
         "Цена зависит от числа дней и объёма данных (напр., 5 дней безлимит). Сравните на стойке",
         "В аэропортах, метро и кафе много бесплатного Wi-Fi, но мобильные данные пригодятся для карт, перевода и такси",
       ] },
+      { icon: "🍜", title: "Заказ еды с доставкой", summary: "Baemin теперь работает на английском и принимает зарубежные карты", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — приложение доставки №1 в Корее. С 2026 года: английский, японский, китайский, зарубежные карты и Apple Pay (Visa/MC/JCB/Amex, выпущенные за рубежом)",
+        "Регистрация часто проходит через аккаунт Google/Apple. Иначе нужна предоплаченная SIM/eSIM с номером 010, принимающим SMS",
+        "Shuttle — приложение доставки для иностранцев, полностью на английском. Зарубежные карты и PayPal. Центр Сеула и части Пусана и Тэгу",
+        "Coupang Eats и Yogiyo требуют корейскую верификацию личности — туристам сложно",
+        "Заказывайте на адрес жилья и выбирайте «оставить у двери». ⚠️ Условия часто меняются — проверяйте в приложении",
+      ] },
       { icon: "💵", title: "Деньги (обмен · карты · банкоматы)", summary: "Карты работают хорошо, но немного наличных не помешает", videoQuery: "Корея путешествие обмен валюты карта ATM", details: [
         "Большинство ресторанов, магазинов и такси принимают иностранные карты (Visa·Mastercard)",
         "Обменники в центре (напр., Мёндон) обычно дают курс лучше, чем в аэропорту",
@@ -3516,6 +3593,13 @@ const ARRIVAL_GUIDE = {
         "Untuk ponsel terbaru, membeli eSIM online sebelum mendarat menghindari antrean",
         "Harga tergantung jumlah hari dan kuota (mis. 5 hari unlimited). Bandingkan di gerai",
         "Bandara, kereta, dan kafe banyak Wi-Fi gratis, tapi data seluler membantu untuk aplikasi peta, terjemahan, dan taksi",
+      ] },
+      { icon: "🍜", title: "Pesan antar makanan", summary: "Baemin kini mendukung bahasa Inggris dan kartu asing", videoQuery: "korea food delivery app baemin english tourist", details: [
+        "Baemin — app antar makanan No. 1 Korea. Sejak 2026 mendukung Inggris·Jepang·Mandarin, menerima kartu asing dan Apple Pay (Visa/MC/JCB/Amex terbitan luar negeri)",
+        "Pendaftaran sering bisa lewat akun Google/Apple. Jika tidak, perlu SIM/eSIM prabayar bernomor 010 yang bisa menerima SMS",
+        "Shuttle — app antar makanan khusus orang asing, sepenuhnya bahasa Inggris. Kartu asing & PayPal. Meliputi pusat Seoul serta sebagian Busan dan Daegu",
+        "Coupang Eats dan Yogiyo memerlukan verifikasi identitas Korea — sulit untuk turis",
+        "Pesan ke penginapan dan pilih 'taruh di depan pintu'. ⚠️ Syarat sering berubah — cek di aplikasinya",
       ] },
       { icon: "💵", title: "Uang (tukar · kartu · ATM)", summary: "Kartu berfungsi baik, tapi sedikit tunai tetap berguna", videoQuery: "Korea wisata tukar uang kartu ATM", details: [
         "Sebagian besar restoran, toko, dan taksi menerima kartu asing (Visa·Mastercard)",
