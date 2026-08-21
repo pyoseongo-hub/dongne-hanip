@@ -388,7 +388,7 @@ export const SEED_RESTAURANTS = [
   },
   {
     // 🔴 ytVerified (2026-07-28): 제목에 지역이 없어 자동 판별에서 빠진다. 근거 — 야미데이 Yummyday(13만) "원조 빈대떡 순희네빈대떡"
-    id: 13, grade: "red", ytVerified: true, region: "종로", category: "food", solo: true, themes: ["film"],
+    id: 13, grade: "gold", ytVerified: true, region: "종로", category: "food", solo: true, themes: ["film"],
     naverPlaceId: "11619260",
     name: "순희네빈대떡", nameEn: "Sunhee-ne Bindaetteok",
     nameJa: "スニネ・ピンデトク", nameZh: "顺熙家绿豆煎饼",
@@ -532,7 +532,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 18, grade: "red", region: "남산동", category: "food", solo: true,
+    id: 18, grade: "green", region: "남산동", category: "food", solo: true,
     name: "미성당 납작만두 본점", nameEn: "Miseongdang Napjak Mandu",
     nameJa: "美誠堂ナプチャクマンドゥ本店", nameZh: "美诚堂扁饺子总店",
     cuisine: "납작만두", cuisineEn: "Napjak mandu (flat dumplings)", cuisineJa: "納作餃子(平たい餃子)", cuisineZh: "扁饺子", rating: 4.2,
@@ -972,7 +972,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 42, grade: "red", region: "신포동", category: "food",
+    id: 42, grade: "green", region: "신포동", category: "food",
     name: "경인면옥", nameEn: "Gyeongin Myeonok",
     nameJa: "京仁麺屋", nameZh: "京仁面屋",
     cuisine: "평양냉면", cuisineEn: "Pyongyang naengmyeon (Pyongyang cold noodles)", cuisineJa: "平壌冷麺", cuisineZh: "平壤冷面", rating: 4.2,
@@ -1028,7 +1028,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 45, grade: "red", region: "동인동", category: "food", spice: 3,
+    id: 45, grade: "green", region: "동인동", category: "food", spice: 3,
     name: "벙글벙글찜갈비", nameEn: "Bunggle Bunggle Jjim-galbi",
     nameJa: "ポングルポングルチムカルビ", nameZh: "笑呵呵炖牛排骨",
     cuisine: "동인동찜갈비", cuisineEn: "Dongin-dong jjim-galbi", cuisineJa: "東仁洞チムカルビ", cuisineZh: "东仁洞炖排骨", rating: 4.3,
@@ -1567,7 +1567,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 72, grade: "red", region: "종로", category: "vegan", solo: true,
+    id: 72, grade: "green", region: "종로", category: "vegan", solo: true,
     name: "오세계향", nameEn: "Osegyehyang",
     nameJa: "五世界香(オセゲヒャン)", nameZh: "五世界香",
     cuisine: "비건 중식", cuisineEn: "Vegan Chinese", cuisineJa: "ビーガン中華", cuisineZh: "素食中餐", rating: 4.2,
@@ -1624,7 +1624,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 74, grade: "red", region: "인사동", category: "dessert", themes: ["tea"],
+    id: 74, grade: "green", region: "인사동", category: "dessert", themes: ["tea"],
     name: "신옛찻집", nameEn: "Sin Yet Chatjip",
     nameJa: "シンイェッチャッチプ(昔ながらの茶屋)", nameZh: "新老茶馆",
     cuisine: "전통찻집", cuisineEn: "Traditional tea house", cuisineJa: "伝統茶屋", cuisineZh: "传统茶馆", rating: 4.3,
@@ -1809,7 +1809,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 81, grade: "red", region: "남포동", category: "market",
+    id: 81, grade: "gold", region: "남포동", category: "market",
     name: "부평깡통시장", nameEn: "Bupyeong Kkangtong Market",
     nameJa: "富平カントン市場", nameZh: "富平罐头夜市",
     cuisine: "전통시장", cuisineEn: "Traditional market", cuisineJa: "伝統市場", cuisineZh: "传统市场", rating: 4.3,
@@ -1859,7 +1859,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 83, grade: "red", region: "동성로", category: "market",
+    id: 83, grade: "gold", region: "동성로", category: "market",
     naverPlaceId: "12764360",
     name: "서문시장", nameEn: "Seomun Market",
     nameJa: "西門市場", nameZh: "西门市场",
@@ -2296,7 +2296,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 97, grade: "red", region: "인사동", category: "dessert", themes: ["tea"],
+    id: 97, grade: "green", region: "인사동", category: "dessert", themes: ["tea"],
     name: "경인미술관 전통다원", nameEn: "Gyeongin Museum Traditional Tea Garden",
     nameJa: "京仁美術館 伝統茶園", nameZh: "京仁美术馆传统茶园",
     cuisine: "전통찻집", cuisineEn: "Traditional tea house", cuisineJa: "伝統茶房", cuisineZh: "传统茶馆", rating: 4.5,
@@ -2366,7 +2366,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 99, grade: "red", region: "군산", category: "food", themes: ["film"], awards: ["heritage"],
+    id: 99, grade: "gold", region: "군산", category: "food", themes: ["film"], awards: ["heritage"],
     name: "빈해원", nameEn: "Binhaewon",
     nameJa: "ピネウォン", nameZh: "宾海园",
     cuisine: "중화요리", cuisineEn: "Chinese cuisine", cuisineJa: "中華料理", cuisineZh: "中华料理", rating: 4.2,
@@ -2779,7 +2779,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 112, grade: "red", region: "남포동", category: "dessert", solo: true,
+    id: 112, grade: "green", region: "남포동", category: "dessert", solo: true,
     name: "BIFF광장 씨앗호떡", nameEn: "BIFF Square Seed Hotteok",
     nameJa: "BIFF広場 種ホットク", nameZh: "BIFF广场坚果糖饼",
     cuisine: "씨앗호떡", cuisineEn: "Seed hotteok (street sweet)", cuisineJa: "種ホットク", cuisineZh: "坚果糖饼", rating: 4.3,
@@ -3194,7 +3194,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 124, grade: "red", region: "마산", category: "food", spice: 3,
+    id: 124, grade: "green", region: "마산", category: "food", spice: 3,
     name: "마산오동동할매아구찜", nameEn: "Masan Odongdong Halmae Agujjim",
     nameJa: "馬山梧東洞ハルメアグチム", nameZh: "马山梧东洞奶奶鮟鱇火锅",
     cuisine: "마산 아구찜", cuisineEn: "Masan agujjim (spicy monkfish)", cuisineJa: "馬山アグチム", cuisineZh: "马山辣炖鮟鱇", rating: 4.3,
@@ -3573,7 +3573,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 135, grade: "red", region: "담양", category: "food", solo: true, spice: 1,
+    id: 135, grade: "gold", region: "담양", category: "food", solo: true, spice: 1,
     name: "담양 국수거리", nameEn: "Damyang Guksu (Noodle) Street",
     nameJa: "潭陽麺通り", nameZh: "潭阳面条街",
     cuisine: "담양 국수", cuisineEn: "Damyang noodles", cuisineJa: "潭陽ククス", cuisineZh: "潭阳面条", rating: 4.2,
@@ -3994,7 +3994,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 147, grade: "red", region: "신포동", category: "food", spice: 1,
+    id: 147, grade: "green", region: "신포동", category: "food", spice: 1,
     name: "신포시장 닭강정", nameEn: "Sinpo Market Dakgangjeong",
     nameJa: "新浦市場タッカンジョン", nameZh: "新浦市场炸鸡块",
     cuisine: "닭강정", cuisineEn: "Dakgangjeong (crispy glazed chicken)", cuisineJa: "タッカンジョン", cuisineZh: "炸鸡块", rating: 4.3,
@@ -4099,7 +4099,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 150, grade: "red", region: "을지로", category: "food", solo: true, awards: ["michelin_bib"],
+    id: 150, grade: "gold", region: "을지로", category: "food", solo: true, awards: ["michelin_bib"],
     naverPlaceId: "11679381",
     bigThree: [{ title: "서울 3대 평양냉면", titleEn: "Seoul's Big 3 Pyongyang Naengmyeon" }],
     name: "우래옥", nameEn: "Woo Lae Oak",
@@ -4380,7 +4380,7 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 테마 보강: 촬영지 ─────────
   {
-    id: 159, grade: "red", region: "남산", category: "dessert", themes: ["film"],
+    id: 159, grade: "gold", region: "남산", category: "dessert", themes: ["film"],
     name: "목멱산방", nameEn: "Mokmyeoksanbang",
     nameJa: "モンミョクサンバン", nameZh: "木觅山房",
     cuisine: "한옥 카페·한식", cuisineEn: "Hanok cafe & Korean food", cuisineJa: "韓屋カフェ・韓食", cuisineZh: "韩屋咖啡·韩食", rating: 4.3,
@@ -4439,7 +4439,7 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 테마 보강: 전통차 ─────────
   {
-    id: 161, grade: "red", region: "경주", category: "dessert", themes: ["tea"],
+    id: 161, grade: "green", region: "경주", category: "dessert", themes: ["tea"],
     name: "능포다원", nameEn: "Neungpodawon",
     nameJa: "ヌンポダウォン", nameZh: "陵浦茶苑",
     cuisine: "전통찻집", cuisineEn: "Traditional tea house", cuisineJa: "伝統茶屋", cuisineZh: "传统茶馆", rating: 4.4,
@@ -4694,7 +4694,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 25, ytCount: 6, sources: [{ type: "blog", title: "강경 100년 노포 황산옥", url: "https://blog.example.com/ganggyeong-hwangsanok" }] },
   },
   {
-    id: 170, grade: "red", region: "대천", category: "food", solo: true,
+    id: 170, grade: "green", region: "대천", category: "food", solo: true,
     name: "황해원", nameEn: "Hwanghaewon",
     nameJa: "ファンヘウォン", nameZh: "黄海园",
     cuisine: "짬뽕", cuisineEn: "Jjamppong (spicy seafood noodle soup)", cuisineJa: "チャンポン", cuisineZh: "什锦海鲜辣汤面", rating: 4.5,
@@ -4753,7 +4753,7 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 전라북도·전라남도·제주 ─────────
   {
-    id: 172, grade: "red", region: "익산", category: "food", solo: true,
+    id: 172, grade: "green", region: "익산", category: "food", solo: true,
     name: "화심순두부 본점", nameEn: "Hwasim Sundubu",
     nameJa: "ファシムスンドゥブ本店", nameZh: "花心嫩豆腐总店",
     cuisine: "손두부·순두부", cuisineEn: "Hand-made tofu & soft tofu stew", cuisineJa: "手作り豆腐・スンドゥブ", cuisineZh: "手工豆腐·嫩豆腐汤", rating: 4.5,
@@ -5042,7 +5042,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 5, sources: [{ type: "blog", title: "창원 40년 노포 마산집", url: "https://blog.example.com/changwon-masanjip" }] },
   },
   {
-    id: 182, grade: "red", region: "가포동", category: "food",
+    id: 182, grade: "green", region: "가포동", category: "food",
     name: "가포 옛날영도집", nameEn: "Gapo Yennal-Yeongdo-jip",
     nameJa: "カポ・イェンナルヨンドチプ", nameZh: "加浦老永岛家",
     cuisine: "장어구이", cuisineEn: "Jangeo-gui (grilled eel)", cuisineJa: "ウナギ焼き", cuisineZh: "烤鳗鱼", rating: 4.4,
@@ -5158,7 +5158,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 29, ytCount: 8, sources: [{ type: "blog", title: "백년맛집 서면 개미집", url: "https://blog.example.com/seomyeon-gaemijip" }] },
   },
   {
-    id: 186, grade: "red", region: "전포동", category: "food",
+    id: 186, grade: "green", region: "전포동", category: "food",
     name: "박성환돈까스", nameEn: "Park Seong-hwan Donkas",
     nameJa: "パクソンファン豚カツ", nameZh: "朴成焕炸猪排",
     cuisine: "돈가스", cuisineEn: "Pork cutlet (donkas)", cuisineJa: "豚カツ", cuisineZh: "炸猪排", rating: 4.3,
@@ -5220,7 +5220,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 31, ytCount: 9, sources: [{ type: "blog", title: "72년 전통 삼진어묵", url: "https://blog.example.com/yeongdo-samjin" }] },
   },
   {
-    id: 188, grade: "red", region: "광안", category: "food", solo: true,
+    id: 188, grade: "black", region: "광안", category: "food", solo: true,
     name: "장산밀면 광안직영점", nameEn: "Jangsan Milmyeon Gwangan",
     nameJa: "チャンサン ミルミョン 広安直営店", nameZh: "獐山面 广安直营店",
     cuisine: "밀면", cuisineEn: "Milmyeon (wheat cold noodles)", cuisineJa: "ミルミョン", cuisineZh: "小麦冷面", rating: 4.4,
@@ -5278,7 +5278,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 6, sources: [{ type: "blog", title: "울산큰애기맛집 유쾌한낙지", url: "https://blog.example.com/ulsan-yukwaehan" }] },
   },
   {
-    id: 190, grade: "red", region: "태화동", category: "food",
+    id: 190, grade: "green", region: "태화동", category: "food",
     name: "태화강숯불장어구이", nameEn: "Taehwagang Charcoal Grilled Eel",
     nameJa: "テファガン炭火ウナギ焼き", nameZh: "太和江炭火烤鳗鱼",
     cuisine: "장어구이", cuisineEn: "Jangeo-gui (grilled eel)", cuisineJa: "ウナギ焼き", cuisineZh: "烤鳗鱼", rating: 4.3,
@@ -5393,7 +5393,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 6, sources: [{ type: "blog", title: "광주 상무 연화식당", url: "https://blog.example.com/gwangju-yeonhwa" }] },
   },
   {
-    id: 194, grade: "red", region: "환여동", category: "food",
+    id: 194, grade: "green", region: "환여동", category: "food",
     name: "환여횟집", nameEn: "Hwanyeo Hoetjip",
     nameJa: "ファニョ刺身の店", nameZh: "环汝生鱼片店",
     cuisine: "물회", cuisineEn: "Mulhoe (raw fish in cold broth)", cuisineJa: "ムルフェ(冷たい刺身スープ)", cuisineZh: "凉拌生鱼汤", rating: 4.4,
@@ -5623,7 +5623,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 5, sources: [{ type: "blog", title: "영등포시장 60년 호박집", url: "https://blog.example.com/yeongdeungpo-hobakjip" }] },
   },
   {
-    id: 202, grade: "red", region: "제기동", category: "food", solo: true,
+    id: 202, grade: "green", region: "제기동", category: "food", solo: true,
     name: "안동집 손칼국시", nameEn: "Andong-jip Sonkalguksi",
     nameJa: "アンドンチプ 手打ちカルグクス", nameZh: "安东家 手工刀切面",
     cuisine: "손칼국수", cuisineEn: "Kalguksu (knife-cut noodle soup)", cuisineJa: "手打ちカルグクス", cuisineZh: "手工刀切面", rating: 4.3,
@@ -5711,7 +5711,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 5, sources: [{ type: "blog", title: "인천 60년 노포 신신옥", url: "https://blog.example.com/sinpodong-sinsinok" }] },
   },
   {
-    id: 205, grade: "red", region: "차이나타운", category: "food",
+    id: 205, grade: "gold", region: "차이나타운", category: "food",
     name: "신승반점", nameEn: "Sinseung Banjeom",
     nameJa: "シンスン飯店", nameZh: "新胜饭店",
     cuisine: "중화요리", cuisineEn: "Chinese cuisine", cuisineJa: "中華料理", cuisineZh: "中华料理", rating: 4.4,
@@ -5769,7 +5769,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 24, ytCount: 7, sources: [{ type: "blog", title: "3대천왕 대구 왕거미식당", url: "https://blog.example.com/daegu-wanggeomi" }] },
   },
   {
-    id: 207, grade: "red", region: "삼성동", category: "food",
+    id: 207, grade: "green", region: "삼성동", category: "food",
     name: "현암뚝방구이", nameEn: "Hyeonam Ttukbang-gui",
     nameJa: "ヒョナムトゥッパングイ", nameZh: "玄岩堤坝烤肉",
     cuisine: "연탄초벌 돼지고추장구이", cuisineEn: "Charcoal-grilled gochujang pork", cuisineJa: "練炭下焼き豚コチュジャン焼き", cuisineZh: "煤炭初烤辣酱猪肉", rating: 4.3,
@@ -5881,7 +5881,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 4, sources: [{ type: "blog", title: "춘천 50년 화교 노포", url: "https://blog.example.com/chuncheon-hoeyeongru" }] },
   },
   {
-    id: 211, grade: "red", region: "춘천", category: "food",
+    id: 211, grade: "green", region: "춘천", category: "food",
     name: "진아하우스", nameEn: "Jina House",
     nameJa: "ジナハウス", nameZh: "真雅之家",
     cuisine: "수제버거·분식", cuisineEn: "Handmade burgers & snacks", cuisineJa: "手作りバーガー・粉食", cuisineZh: "手工汉堡·小吃", rating: 4.2,
@@ -5937,7 +5937,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 5, sources: [{ type: "blog", title: "원주 소고기골목 원조 일호집", url: "https://blog.example.com/wonju-ilhojip" }] },
   },
   {
-    id: 213, grade: "red", region: "군산", category: "food", solo: true,
+    id: 213, grade: "gold", region: "군산", category: "food", solo: true,
     bigThree: [{ title: "전국 5대 짬뽕", titleEn: "Korea's Big 5 Jjamppong" }],
     name: "복성루", nameEn: "Bokseongru",
     nameJa: "ポクソンル", nameZh: "福星楼",
@@ -6688,7 +6688,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 5, sources: [{ type: "blog", title: "대전 원조 사리원", url: "https://blog.example.com/dunsan-sariwon" }] },
   },
   {
-    id: 239, grade: "red", region: "둔산동", category: "food",
+    id: 239, grade: "green", region: "둔산동", category: "food",
     name: "미세노센세", nameEn: "Misenosense",
     nameJa: "ミセノセンセ", nameZh: "御膳先生",
     cuisine: "일본식 카레·돈까스", cuisineEn: "Japanese curry rice & pork cutlet", cuisineJa: "日本式カレー・トンカツ", cuisineZh: "日式咖喱·炸猪排", rating: 4.3,
@@ -6804,7 +6804,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 6, sources: [{ type: "blog", title: "대구10미 중화반점", url: "https://blog.example.com/dongseongno-junghwabanjeom" }] },
   },
   {
-    id: 243, grade: "red", region: "수성못", category: "food",
+    id: 243, grade: "green", region: "수성못", category: "food",
     name: "미성복어불고기", nameEn: "Miseong Bokeo Bulgogi",
     nameJa: "ミソンボゴプルコギ", nameZh: "美盛河豚烤肉",
     cuisine: "복어불고기", cuisineEn: "Stir-fried pufferfish", cuisineJa: "フグ プルコギ", cuisineZh: "河豚烤肉", rating: 4.4,
@@ -6919,7 +6919,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 26, ytCount: 8, sources: [{ type: "blog", title: "전국구 삼송1957 수성못점", url: "https://blog.example.com/suseongmot-samsong" }] },
   },
   {
-    id: 247, grade: "red", region: "안지랑", category: "food", spice: 2,
+    id: 247, grade: "green", region: "안지랑", category: "food", spice: 2,
     name: "돈박사곱창막창", nameEn: "Don Doctor Gopchang Makchang",
     nameJa: "トンパクサ ゴプチャンマクチャン", nameZh: "猪博士牛肠烤肠",
     cuisine: "곱창·막창", cuisineEn: "Grilled beef tripe & pork intestine", cuisineJa: "ホルモン・マクチャン", cuisineZh: "烤牛肠·猪大肠", rating: 4.3,
@@ -6949,7 +6949,7 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 대도시 세밀 보강 4차: 전주 (2026-07-21, 4차) ─────────
   {
-    id: 248, grade: "red", region: "전주", category: "food", solo: true,
+    id: 248, grade: "gold", region: "전주", category: "food", solo: true,
     bigThree: [{ title: "전주 3대 콩나물국밥", titleEn: "Jeonju's Big 3 Bean-sprout Soup" }],
     name: "삼백집", nameEn: "Sambaekjip",
     nameJa: "サムベクチプ", nameZh: "三百家",
@@ -7154,7 +7154,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 27, ytCount: 7, sources: [{ type: "blog", title: "전주 3대 풍년제과", url: "https://blog.example.com/jeonju-pnb" }] },
   },
   {
-    id: 255, grade: "red", region: "전주", category: "food", spice: 1,
+    id: 255, grade: "gold", region: "전주", category: "food", spice: 1,
     name: "조점례남문피순대", nameEn: "Jojeomnye Nammun Pisundae",
     nameJa: "チョジョムニェ南門ピスンデ", nameZh: "赵点礼南门血肠",
     cuisine: "피순대·순대국밥", cuisineEn: "Blood sausage & sundae gukbap", cuisineJa: "血のソーセージ・スンデクッパ", cuisineZh: "血肠·血肠汤饭", rating: 4.4,
@@ -7182,7 +7182,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 24, ytCount: 7, sources: [{ type: "blog", title: "생활의달인 조점례남문피순대", url: "https://blog.example.com/jeonju-jojeomnye" }] },
   },
   {
-    id: 256, grade: "red", region: "전주", category: "food",
+    id: 256, grade: "green", region: "전주", category: "food",
     name: "한벽집", nameEn: "Hanbyeokjip",
     nameJa: "ハンビョクチプ", nameZh: "寒碧家",
     cuisine: "오모가리탕", cuisineEn: "Freshwater fish spicy stew", cuisineJa: "淡水魚辛味鍋", cuisineZh: "淡水鱼辣汤", rating: 4.4,
@@ -7731,7 +7731,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 6, sources: [{ type: "blog", title: "백년가게 서울역 일미장어", url: "https://blog.example.com/seoulstation-ilmi" }] },
   },
   {
-    id: 275, grade: "red", region: "삼청동", category: "food", solo: true,
+    id: 275, grade: "gold", region: "삼청동", category: "food", solo: true,
     name: "삼청동수제비", nameEn: "Samcheongdong Sujebi",
     nameJa: "サムチョンドンスジェビ", nameZh: "三清洞手擀面片",
     cuisine: "수제비", cuisineEn: "Hand-torn dough soup (sujebi)", cuisineJa: "スジェビ", cuisineZh: "手擀面片汤", rating: 4.4,
@@ -7847,7 +7847,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 6, sources: [{ type: "blog", title: "생활의달인 신탄진 칼국수", url: "https://blog.example.com/sintanjin-buchuhaemul" }] },
   },
   {
-    id: 279, grade: "red", region: "가양동", category: "food", spice: 1,
+    id: 279, grade: "green", region: "가양동", category: "food", spice: 1,
     name: "적덕식당", nameEn: "Jeokdeok Sikdang",
     nameJa: "チョクトク食堂", nameZh: "积德食堂",
     cuisine: "두부오징어두루치기", cuisineEn: "Spicy squid-tofu stir-fry", cuisineJa: "豆腐イカトゥルチギ", cuisineZh: "辣炒鱿鱼豆腐", rating: 4.4,
@@ -7875,7 +7875,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 6, sources: [{ type: "blog", title: "대전 50년 노포 적덕식당", url: "https://blog.example.com/gayang-jeokdeok" }] },
   },
   {
-    id: 280, grade: "red", region: "판암동", category: "food",
+    id: 280, grade: "green", region: "판암동", category: "food",
     name: "조대포가든식당", nameEn: "Jodaepo Garden",
     nameJa: "チョデポガーデン食堂", nameZh: "造大浦花园食堂",
     cuisine: "생고기", cuisineEn: "Raw beef", cuisineJa: "生肉", cuisineZh: "生牛肉", rating: 4.3,
@@ -8021,7 +8021,7 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 대도시 세밀 보강 2차: 광주·전주·부산 (2026-07-21, 5차) ─────────
   {
-    id: 285, grade: "red", region: "동명동", category: "food",
+    id: 285, grade: "green", region: "동명동", category: "food",
     name: "아우르", nameEn: "Aure",
     nameJa: "アウル", nameZh: "阿吾勒",
     cuisine: "퓨전 한식", cuisineEn: "Fusion Korean cuisine", cuisineJa: "フュージョン韓食", cuisineZh: "融合韩食", rating: 4.4,
@@ -8050,7 +8050,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 4, sources: [{ type: "blog", title: "광주 동명동 한옥 아우르", url: "https://blog.example.com/dongmyeong-aure" }] },
   },
   {
-    id: 286, grade: "red", region: "첨단동", category: "food",
+    id: 286, grade: "green", region: "첨단동", category: "food",
     name: "목하식당 첨단점", nameEn: "Mokha Sikdang Cheomdan",
     nameJa: "モカ食堂 尖端店", nameZh: "睦夏食堂 尖端店",
     cuisine: "오므라이스·카츠산도", cuisineEn: "Omelette rice & katsu sando", cuisineJa: "オムライス・カツサンド", cuisineZh: "蛋包饭·炸猪排三明治", rating: 4.3,
@@ -8163,7 +8163,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 5, sources: [{ type: "blog", title: "부산 중앙동 50년 노포", url: "https://blog.example.com/busan-jungangsikdang" }] },
   },
   {
-    id: 290, grade: "red", region: "괴정동", category: "food",
+    id: 290, grade: "green", region: "괴정동", category: "food",
     name: "대티물꽁", nameEn: "Daeti Mulkkong",
     nameJa: "テティムルコン", nameZh: "大峙水鮟鱇",
     cuisine: "생아귀찜", cuisineEn: "Braised raw monkfish", cuisineJa: "生アンコウ蒸し", cuisineZh: "生鮟鱇鱼煲", rating: 4.4,
@@ -8192,7 +8192,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 4, sources: [{ type: "blog", title: "사하구 공식 노포 대티물꽁", url: "https://blog.example.com/goejeong-daetimulkkong" }] },
   },
   {
-    id: 291, grade: "red", region: "장림동", category: "food", solo: true,
+    id: 291, grade: "green", region: "장림동", category: "food", solo: true,
     name: "장림연탄갈비", nameEn: "Jangnim Yeontan Galbi",
     nameJa: "チャンニム練炭カルビ", nameZh: "长林煤炭排骨",
     cuisine: "연탄갈비", cuisineEn: "Charcoal briquette-grilled pork ribs", cuisineJa: "練炭カルビ", cuisineZh: "煤炭烤排骨", rating: 4.3,
@@ -8251,7 +8251,7 @@ export const SEED_RESTAURANTS = [
   },
   // ───────── 원래부터 얇던 지역 보강 3차: 수도권·충청·인천 (2026-07-21, 6차) ─────────
   {
-    id: 293, grade: "red", region: "명동", category: "food", solo: true, awards: ["baengnyeon", "michelin_bib"],
+    id: 293, grade: "gold", region: "명동", category: "food", solo: true, awards: ["baengnyeon", "michelin_bib"],
     naverPlaceId: "11679353",
     name: "하동관 명동본점", nameEn: "Hadongkwan Myeongdong",
     nameJa: "河東館 明洞本店", nameZh: "河东馆 明洞本店",
@@ -8281,7 +8281,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 30, ytCount: 8, sources: [{ type: "blog", title: "백년가게 명동 하동관", url: "https://blog.example.com/myeongdong-hadongkwan" }] },
   },
   {
-    id: 294, grade: "red", region: "남천동", category: "food", solo: true,
+    id: 294, grade: "green", region: "남천동", category: "food", solo: true,
     name: "남천가야밀면", nameEn: "Namcheon Gaya Milmyeon",
     nameJa: "ナムチョン伽耶ミルミョン", nameZh: "南川伽倻小麦冷面",
     cuisine: "밀면", cuisineEn: "Milmyeon (wheat cold noodles)", cuisineJa: "ミルミョン", cuisineZh: "小麦冷面", rating: 4.4,
@@ -8484,7 +8484,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 6, sources: [{ type: "blog", title: "청주 원조 고추만두국집", url: "https://blog.example.com/seomun-wonjogochu" }] },
   },
   {
-    id: 301, grade: "red", region: "신포동", category: "food", spice: 2,
+    id: 301, grade: "green", region: "신포동", category: "food", spice: 2,
     name: "신성루", nameEn: "Sinseongru",
     nameJa: "シンソンル", nameZh: "新盛楼",
     cuisine: "삼선고추짬뽕", cuisineEn: "Spicy seafood jjamppong", cuisineJa: "三鮮唐辛子チャンポン", cuisineZh: "三鲜辣椒什锦面", rating: 4.4,
@@ -8571,7 +8571,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 6, sources: [{ type: "blog", title: "백반기행 여수 동서식당", url: "https://blog.example.com/yeosu-dongseo" }] },
   },
   {
-    id: 304, grade: "red", region: "여수", category: "food",
+    id: 304, grade: "green", region: "여수", category: "food",
     name: "당머리첫집", nameEn: "Dangmeori Cheotjip",
     nameJa: "タンモリチョッチプ", nameZh: "堂头头家",
     cuisine: "하모샤브샤브", cuisineEn: "Conger pike eel shabu-shabu", cuisineJa: "ハモしゃぶしゃぶ", cuisineZh: "海鳗涮涮锅", rating: 4.4,
@@ -9021,7 +9021,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 25, ytCount: 6, sources: [{ type: "blog", title: "인천 닭강정 원조 신포시장", url: "https://blog.example.com/incheon-sinpomarket" }] },
   },
   {
-    id: 320, grade: "red", region: "정선", category: "market",
+    id: 320, grade: "gold", region: "정선", category: "market",
     name: "정선 아리랑시장", nameEn: "Jeongseon Arirang Market",
     nameJa: "旌善アリラン市場", nameZh: "旌善阿里郎市场",
     cuisine: "5일장", cuisineEn: "5-day traditional market", cuisineJa: "5日市", cuisineZh: "五日集市", rating: 4.4,
@@ -9107,7 +9107,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 24, ytCount: 7, sources: [{ type: "blog", title: "넷플릭스 정관스님 두수고방", url: "https://blog.example.com/suwon-dusugobang" }] },
   },
   {
-    id: 323, grade: "red", region: "동대신동", category: "vegan",
+    id: 323, grade: "black", region: "동대신동", category: "vegan",
     name: "소반 비건식당", nameEn: "Soban Vegan",
     nameJa: "ソバンビーガン食堂", nameZh: "小盘素食",
     cuisine: "비건 한식", cuisineEn: "Vegan Korean cuisine", cuisineJa: "ビーガン韓食", cuisineZh: "纯素韩食", rating: 4.4,
@@ -9278,7 +9278,7 @@ export const SEED_RESTAURANTS = [
   },
 // ───────── 마지막 보강 (2026-07-21, 8차) ─────────
   {
-    id: 329, grade: "red", region: "태평동", category: "food", solo: true,
+    id: 329, grade: "green", region: "태평동", category: "food", solo: true,
     name: "복수한우날고기", nameEn: "Boksu Hanu Nalgogi",
     nameJa: "ポクス韓牛生肉", nameZh: "福寿韩牛生肉",
     cuisine: "한우생고기·우거지국밥", cuisineEn: "Raw hanwoo beef & dried radish-green soup", cuisineJa: "韓牛生肉・干し大根葉クッパ", cuisineZh: "韩牛生肉·干萝卜叶汤饭", rating: 4.3,
@@ -9391,7 +9391,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 6, sources: [{ type: "blog", title: "3대천왕 나주 홍어1번지", url: "https://blog.example.com/naju-hongeoilbeonji" }] },
   },
   {
-    id: 333, grade: "red", region: "해남", category: "food", solo: true,
+    id: 333, grade: "green", region: "해남", category: "food", solo: true,
     name: "서성식당", nameEn: "Seoseong Sikdang",
     nameJa: "ソソン食堂", nameZh: "西城食堂",
     cuisine: "애호박찌개·수육", cuisineEn: "Zucchini stew & boiled pork", cuisineJa: "ズッキーニ鍋・スユク", cuisineZh: "西葫芦锅·白切肉", rating: 4.3,
@@ -9532,7 +9532,7 @@ export const SEED_RESTAURANTS = [
   },
 // ───────── 세종·충북 보강 (2026-07-21, 9차) ─────────
   {
-    id: 338, grade: "red", region: "조치원", category: "food", solo: true,
+    id: 338, grade: "green", region: "조치원", category: "food", solo: true,
     name: "신흥파닭", nameEn: "Sinheung Padak",
     nameJa: "シンフンパダク", nameZh: "新兴葱鸡",
     cuisine: "파닭", cuisineEn: "Green-onion fried chicken", cuisineJa: "ネギチキン", cuisineZh: "葱鸡", rating: 4.4,
@@ -9869,7 +9869,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 6, sources: [{ type: "blog", title: "3대천왕 울산 북경통닭", url: "https://blog.example.com/jeonha-bukgyeong" }] },
   },
   {
-    id: 350, grade: "red", region: "주전", category: "food",
+    id: 350, grade: "green", region: "주전", category: "food",
     name: "동남횟집", nameEn: "Dongnam Hoetjip",
     nameJa: "トンナム刺身の店", nameZh: "东南生鱼片店",
     cuisine: "물회·회덮밥", cuisineEn: "Cold raw-fish soup & sashimi bibimbap", cuisineJa: "ムルフェ・刺身丼", cuisineZh: "生鱼片冷汤·生鱼拌饭", rating: 4.3,
@@ -9897,7 +9897,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 5, sources: [{ type: "blog", title: "생활의달인 울산 동남횟집", url: "https://blog.example.com/jujeon-dongnam" }] },
   },
   {
-    id: 351, grade: "red", region: "달동", category: "food", spice: 2,
+    id: 351, grade: "green", region: "달동", category: "food", spice: 2,
     name: "복기할매불닭발", nameEn: "Bokgi-halmae Buldakbal",
     nameJa: "ポッキハルメプルタッパル", nameZh: "福基奶奶辣鸡爪",
     cuisine: "불닭발", cuisineEn: "Spicy grilled chicken feet", cuisineJa: "プルタッパル", cuisineZh: "辣烤鸡爪", rating: 4.3,
@@ -9953,7 +9953,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 6, sources: [{ type: "blog", title: "백반기행 아산 신정식당", url: "https://blog.example.com/asan-sinjeong" }] },
   },
   {
-    id: 353, grade: "red", region: "당진", category: "food",
+    id: 353, grade: "green", region: "당진", category: "food",
     name: "우강반점", nameEn: "Ugang Banjeom",
     nameJa: "ウガン飯店", nameZh: "牛江饭店",
     cuisine: "중화요리", cuisineEn: "Chinese cuisine", cuisineJa: "中華料理", cuisineZh: "中华料理", rating: 4.3,
@@ -10009,7 +10009,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 6, sources: [{ type: "blog", title: "3대천왕 홍성 결성칼국수", url: "https://blog.example.com/hongseong-gyeolseong" }] },
   },
   {
-    id: 355, grade: "red", region: "청양", category: "food", solo: true,
+    id: 355, grade: "green", region: "청양", category: "food", solo: true,
     name: "대일식당", nameEn: "Daeil Sikdang",
     nameJa: "テイル食堂", nameZh: "大一食堂",
     cuisine: "순두부찌개", cuisineEn: "Soft tofu stew", cuisineJa: "スンドゥブチゲ", cuisineZh: "嫩豆腐锅", rating: 4.3,
@@ -10206,7 +10206,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 6, sources: [{ type: "blog", title: "송탄 부대찌개 원조 최네집", url: "https://blog.example.com/pyeongtaek-choinaejip" }] },
   },
   {
-    id: 362, grade: "red", region: "곤지암", category: "food", solo: true,
+    id: 362, grade: "green", region: "곤지암", category: "food", solo: true,
     name: "원조 최미자 소머리국밥", nameEn: "Wonjo Choi Mija Someori Gukbap",
     nameJa: "元祖チェミジャ牛頭クッパ", nameZh: "元祖崔美子牛头汤饭",
     cuisine: "소머리국밥", cuisineEn: "Soemeori-gukbap (ox-head rice soup)", cuisineJa: "牛頭クッパ", cuisineZh: "牛头汤饭", rating: 4.4,
@@ -10318,7 +10318,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 17, ytCount: 5, sources: [{ type: "blog", title: "생방송투데이 이천쌀밥집", url: "https://blog.example.com/icheon-ssalbap" }] },
   },
   {
-    id: 366, grade: "red", region: "가평", category: "food",
+    id: 366, grade: "green", region: "가평", category: "food",
     name: "명품잣순두부", nameEn: "Myeongpum Jat Sundubu",
     nameJa: "銘品松の実スンドゥブ", nameZh: "名品松子嫩豆腐",
     cuisine: "잣순두부", cuisineEn: "Pine-nut soft tofu stew", cuisineJa: "松の実スンドゥブ", cuisineZh: "松子嫩豆腐", rating: 4.4,
@@ -10515,7 +10515,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 5, sources: [{ type: "blog", title: "미추홀구 모범음식점 서문삼계탕통닭", url: "https://blog.example.com/juan-seomun" }] },
   },
   {
-    id: 373, grade: "red", region: "옥련동", category: "food", solo: true,
+    id: 373, grade: "green", region: "옥련동", category: "food", solo: true,
     name: "이북할매", nameEn: "Ibuk Halmae",
     nameJa: "イブクハルメ", nameZh: "以北奶奶",
     cuisine: "콩국수·이북김치", cuisineEn: "Cold soybean noodles & northern-style kimchi", cuisineJa: "豆乳麺・北朝鮮式キムチ", cuisineZh: "豆浆面·北朝鲜泡菜", rating: 4.3,
@@ -10627,7 +10627,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 6, sources: [{ type: "blog", title: "백년가게 강화 찬우정", url: "https://blog.example.com/ganghwa-chanwoojeong" }] },
   },
   {
-    id: 377, grade: "red", region: "교동도", category: "food", spice: 1,
+    id: 377, grade: "green", region: "교동도", category: "food", spice: 1,
     name: "풍년식당 (강화도)", nameEn: "Pungnyeon Sikdang (Ganghwa)",
     nameJa: "プンニョン食堂(江華島)", nameZh: "丰年食堂(江华岛)",
     cuisine: "젓국갈비", cuisineEn: "Salted-shrimp seasoned pork ribs", cuisineJa: "塩辛カルビ", cuisineZh: "虾酱排骨", rating: 4.3,
@@ -10796,7 +10796,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 5, sources: [{ type: "blog", title: "한려투데이 표선 가시식당", url: "https://blog.example.com/pyoseon-gasisikdang" }] },
   },
   {
-    id: 383, grade: "red", region: "남원읍", category: "food", solo: true,
+    id: 383, grade: "green", region: "남원읍", category: "food", solo: true,
     name: "범일분식", nameEn: "Beomil Bunsik",
     nameJa: "ボミル粉食", nameZh: "凡一粉食",
     cuisine: "순대백반", cuisineEn: "Sundae set meal", cuisineJa: "スンデ定食", cuisineZh: "血肠套餐", rating: 4.2,
@@ -10824,7 +10824,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 4, sources: [{ type: "blog", title: "서귀포 남원읍 범일분식", url: "https://blog.example.com/namwon-beomilbunsik" }] },
   },
   {
-    id: 384, grade: "red", region: "산방산", category: "dessert",
+    id: 384, grade: "gold", region: "산방산", category: "dessert",
     name: "원앤온리", nameEn: "One & Only",
     nameJa: "ワンアンドオンリー", nameZh: "唯一",
     cuisine: "오션뷰 카페", cuisineEn: "Ocean-view cafe", cuisineJa: "オーシャンビューカフェ", cuisineZh: "海景咖啡厅", rating: 4.4,
@@ -10908,7 +10908,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 5, sources: [{ type: "blog", title: "제주관광정보 함덕 저팔계", url: "https://blog.example.com/hamdeok-jeopalgye" }] },
   },
   {
-    id: 387, grade: "red", region: "구좌", category: "food",
+    id: 387, grade: "green", region: "구좌", category: "food",
     name: "동복리 해녀촌", nameEn: "Dongbok-ri Haenyeochon",
     nameJa: "トンボクリ海女村", nameZh: "东福里海女村",
     cuisine: "회국수·성게국수", cuisineEn: "Raw fish noodles & sea urchin noodles", cuisineJa: "刺身麺・ウニ麺", cuisineZh: "生鱼片面·海胆面", rating: 4.4,
@@ -10992,7 +10992,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 17, ytCount: 4, sources: [{ type: "blog", title: "대한민국 구석구석 충남순대", url: "https://blog.example.com/geumnam-chungnamsundae" }] },
   },
   {
-    id: 390, grade: "red", region: "연동면", category: "food", spice: 2,
+    id: 390, grade: "green", region: "연동면", category: "food", spice: 2,
     name: "용댕이매운탕", nameEn: "Yongdaengi Maeuntang",
     nameJa: "ヨンデンイ・メウンタン", nameZh: "龙塘鲇鱼辣汤",
     cuisine: "메기매운탕", cuisineEn: "Maeuntang (spicy freshwater fish stew)", cuisineJa: "ナマズの辛い鍋", cuisineZh: "鲇鱼辣汤", rating: 4.4,
@@ -11076,7 +11076,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 14, ytCount: 3, sources: [{ type: "blog", title: "중도일보 전의면 맛집 유명식당", url: "https://blog.example.com/jeonui-yumyeong" }] },
   },
   {
-    id: 393, grade: "red", region: "고운동", category: "food", spice: 2,
+    id: 393, grade: "green", region: "고운동", category: "food", spice: 2,
     name: "꺼먹지명태조림 세종본점", nameEn: "Kkeomeokji Braised Pollack",
     nameJa: "コモッチ明太煮 世宗本店", nameZh: "黑腌菜炖明太鱼 世宗总店",
     cuisine: "명태조림·꺼먹지정식", cuisineEn: "Braised pollack & kkeomeokji set", cuisineJa: "スケトウダラの煮付け定食", cuisineZh: "炖明太鱼·黑腌菜定食", rating: 4.4,
@@ -11104,7 +11104,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 4, sources: [{ type: "blog", title: "대한민국 구석구석 꺼먹지명태조림", url: "https://blog.example.com/goun-kkeomeokji" }] },
   },
   {
-    id: 394, grade: "red", region: "연서면", category: "food", spice: 2,
+    id: 394, grade: "green", region: "연서면", category: "food", spice: 2,
     name: "도가네매운탕", nameEn: "Dogane Maeuntang",
     nameJa: "トガネ・メウンタン", nameZh: "都家辣鱼汤",
     cuisine: "민물매운탕(메기·참게·새우)", cuisineEn: "Freshwater spicy stew", cuisineJa: "川魚の辛い鍋", cuisineZh: "淡水鱼辣汤", rating: 4.3,
@@ -11559,7 +11559,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 16, ytCount: 5, sources: [{ type: "blog", title: "서울미래유산 용금옥", url: "https://blog.example.com/dadong-yonggeumok" }] },
   },
   {
-    id: 410, grade: "red", region: "정동", category: "food", solo: true, spice: 1,
+    id: 410, grade: "green", region: "정동", category: "food", solo: true, spice: 1,
     name: "신도칼국수 본점", nameEn: "Sindo Kalguksu",
     nameJa: "シンド・カルグクス本店", nameZh: "新道刀削面总店",
     cuisine: "칼국수", cuisineEn: "Kalguksu (knife-cut noodle soup)", cuisineJa: "カルグクス", cuisineZh: "刀削面", rating: 4.5,
@@ -11867,7 +11867,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 4, sources: [{ type: "blog", title: "백년가게 동곡원조할매손칼국수", url: "https://blog.example.com/habin-donggok" }] },
   },
   {
-    id: 421, grade: "red", region: "다사", category: "food", spice: 3,
+    id: 421, grade: "green", region: "다사", category: "food", spice: 3,
     name: "손중헌원조논메기매운탕", nameEn: "Son Jung-heon Wonjo Nonmegi Maeuntang",
     nameJa: "ソン・ジュンホン元祖田ナマズ辛鍋", nameZh: "孙中宪原祖田鲇鱼辣汤",
     cuisine: "논메기매운탕", cuisineEn: "Paddy catfish spicy stew", cuisineJa: "田ナマズのメウンタン", cuisineZh: "田鲇鱼辣汤", rating: 4.3,
@@ -12035,7 +12035,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 4, sources: [{ type: "blog", title: "낙동강 재첩국 할매재첩국", url: "https://blog.example.com/gwaebeop-jaecheop" }] },
   },
   {
-    id: 427, grade: "red", region: "구포", category: "food", solo: true, spice: 1,
+    id: 427, grade: "green", region: "구포", category: "food", solo: true, spice: 1,
     name: "이원화구포국시", nameEn: "Lee Won-hwa Gupo Guksi",
     nameJa: "イ・ウォナ亀浦グクシ", nameZh: "李元花龟浦面条",
     cuisine: "구포국수", cuisineEn: "Gupo guksu (wheat noodles)", cuisineJa: "亀浦ククス", cuisineZh: "龟浦面", rating: 4.3,
@@ -12063,7 +12063,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 13, ytCount: 4, sources: [{ type: "blog", title: "구포시장 이원화구포국시", url: "https://blog.example.com/gupo-wonhwa" }] },
   },
   {
-    id: 428, grade: "red", region: "시랑리", category: "food", spice: 2,
+    id: 428, grade: "green", region: "시랑리", category: "food", spice: 2,
     name: "원조짚불곰장어 기장외가집", nameEn: "Wonjo Jipbul Gomjangeo Gijang Oegajip",
     nameJa: "元祖わら焼きヌタウナギ 機張外家", nameZh: "原祖稻草烤盲鳗 机张外家",
     cuisine: "짚불곰장어", cuisineEn: "Kkomjangeo-gui (straw-fire grilled hagfish)", cuisineJa: "わら焼きコムジャンオ", cuisineZh: "稻草烤盲鳗", rating: 4.4,
@@ -12204,7 +12204,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 14, ytCount: 4, sources: [{ type: "blog", title: "무등산 보리밥 팔도강산", url: "https://blog.example.com/jisan-paldogangsan" }] },
   },
   {
-    id: 433, grade: "red", region: "충장로", category: "food", solo: true, spice: 1,
+    id: 433, grade: "green", region: "충장로", category: "food", solo: true, spice: 1,
     name: "진스통", nameEn: "Jinstong",
     nameJa: "ジンストン", nameZh: "真斯通",
     cuisine: "상추튀김·분식", cuisineEn: "Sangchu twigim (lettuce-wrapped fritters)", cuisineJa: "サンチュティギム・粉食", cuisineZh: "生菜炸物·小吃", rating: 4.3,
@@ -12344,7 +12344,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 14, ytCount: 4, sources: [{ type: "blog", title: "삼천동 막걸리골목 용진집", url: "https://blog.example.com/jeonju-yongjinjip" }] },
   },
   {
-    id: 438, grade: "red", region: "전주", category: "dessert", solo: true,
+    id: 438, grade: "gold", region: "전주", category: "dessert", solo: true,
     name: "외할머니솜씨", nameEn: "Oehalmeoni Somssi",
     nameJa: "ウェハルモニソムシ(母方祖母の腕前)", nameZh: "外婆手艺",
     cuisine: "흑임자 팥빙수·전통 디저트", cuisineEn: "Black-sesame patbingsu", cuisineJa: "黒ごまパッピンス", cuisineZh: "黑芝麻红豆刨冰", rating: 4.4,
@@ -12657,7 +12657,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 4, sources: [{ type: "blog", title: "백년가게 창성옥", url: "https://blog.example.com/yongmun-changseongok" }] },
   },
   {
-    id: 449, grade: "red", region: "공덕", category: "food", solo: true,
+    id: 449, grade: "green", region: "공덕", category: "food", solo: true,
     name: "마포옥", nameEn: "Mapo-ok",
     nameJa: "マポオク(麻浦屋)", nameZh: "麻浦屋",
     cuisine: "양지설렁탕·차돌탕", cuisineEn: "Brisket seolleongtang", cuisineJa: "ソルロンタン・チャドルタン", cuisineZh: "牛腩雪浓汤", rating: 4.4,
@@ -12773,7 +12773,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 5, sources: [{ type: "blog", title: "대구 3대 짬뽕 진흥반점", url: "https://blog.example.com/icheon-jinheung" }] },
   },
   {
-    id: 453, grade: "red", region: "온천동", category: "food", solo: true, spice: 1,
+    id: 453, grade: "green", region: "온천동", category: "food", solo: true, spice: 1,
     name: "백객도", nameEn: "Baekgaekdo",
     nameJa: "ペッケクト", nameZh: "百客岛",
     cuisine: "간짜장·볶음밥", cuisineEn: "Ganjjajang & fried rice", cuisineJa: "カンチャジャン・チャーハン", cuisineZh: "干炸酱面·炒饭", rating: 4.3,
@@ -12830,7 +12830,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 5, sources: [{ type: "blog", title: "백년가게 서북면옥", url: "https://blog.example.com/guui-seobuk" }] },
   },
   {
-    id: 455, grade: "red", region: "필동", category: "food", solo: true, spice: 1, awards: ["michelin_bib"],
+    id: 455, grade: "gold", region: "필동", category: "food", solo: true, spice: 1, awards: ["michelin_bib"],
     bigThree: [{ title: "서울 3대 평양냉면", titleEn: "Seoul's Big 3 Pyongyang Naengmyeon" }],
     name: "필동면옥", nameEn: "Pildong Myeonok",
     nameJa: "ピルトン麺屋", nameZh: "笔洞面屋",
@@ -13031,7 +13031,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 17, ytCount: 6, sources: [{ type: "blog", title: "예천 용궁단골식당", url: "https://blog.example.com/yecheon-dangol" }] },
   },
   {
-    id: 462, grade: "red", region: "의성", category: "food", solo: false, spice: 1,
+    id: 462, grade: "green", region: "의성", category: "food", solo: false, spice: 1,
     name: "남선옥", nameEn: "Namseonok",
     nameJa: "ナムソンオク", nameZh: "南鲜屋",
     cuisine: "한우 연탄 양념구이", cuisineEn: "Hanwoo briquette bulgogi", cuisineJa: "韓牛練炭焼き", cuisineZh: "韩牛蜂窝煤烤肉", rating: 4.3,
@@ -13055,7 +13055,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 12, ytCount: 4, sources: [{ type: "blog", title: "의성시장 남선옥", url: "https://blog.example.com/uiseong-namseonok" }] },
   },
   {
-    id: 463, grade: "red", region: "지례", category: "food", solo: false, spice: 2,
+    id: 463, grade: "green", region: "지례", category: "food", solo: false, spice: 2,
     name: "장영선원조지례삼거리불고기", nameEn: "Jang Yeong-seon Wonjo Jirye Bulgogi",
     nameJa: "チャン・ヨンソン元祖知礼プルコギ", nameZh: "张永善元祖知礼三岔路烤肉", rating: 4.3,
     cuisine: "지례흑돼지 석쇠불고기", cuisineEn: "Jirye black pork grill", cuisineJa: "知礼黒豚石綱焼き", cuisineZh: "知礼黑猪石网烤肉",
@@ -13187,7 +13187,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 5, sources: [{ type: "blog", title: "밀양돼지국밥 원조 동부식육식당", url: "https://blog.example.com/miryang-dongbu" }] },
   },
   {
-    id: 468, grade: "red", region: "하동", category: "food", solo: true, spice: 1,
+    id: 468, grade: "green", region: "하동", category: "food", solo: true, spice: 1,
     name: "여여식당", nameEn: "Yeoyeo Sikdang",
     nameJa: "ヨヨ食堂", nameZh: "如如食堂",
     cuisine: "재첩국·재첩회무침", cuisineEn: "Marsh clam soup", cuisineJa: "シジミスープ", cuisineZh: "河蚬汤", rating: 4.3,
@@ -13427,7 +13427,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 8, sources: [{ type: "blog", title: "경주 십원빵 본점", url: "https://blog.example.com/gyeongju-sibwon" }] },
   },
   {
-    id: 477, grade: "red", region: "경주", category: "dessert", solo: true, spice: 1,
+    id: 477, grade: "green", region: "경주", category: "dessert", solo: true, spice: 1,
     name: "단석가찰보리빵 경주본점", nameEn: "Danseokga Barley Bread",
     nameJa: "タンソッカ・チャルボリパン本店", nameZh: "檀石家糯大麦面包总店",
     cuisine: "찰보리빵", cuisineEn: "Sticky barley bread", cuisineJa: "チャルボリパン(もち大麦パン)", cuisineZh: "糯大麦面包", rating: 4.2,
@@ -13451,7 +13451,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 5, sources: [{ type: "blog", title: "단석가 찰보리빵 본점", url: "https://blog.example.com/gyeongju-danseokga" }] },
   },
   {
-    id: 478, grade: "red", region: "춘천", category: "dessert", solo: true, spice: 1,
+    id: 478, grade: "gold", region: "춘천", category: "dessert", solo: true, spice: 1,
     name: "감자밭", nameEn: "Gamjabat (Potato Field)",
     nameJa: "カムジャバッ", nameZh: "土豆田",
     cuisine: "감자빵·감자라떼", cuisineEn: "Potato bread & latte", cuisineJa: "ジャガイモパン·ラテ", cuisineZh: "土豆面包·土豆拿铁", rating: 4.3,
@@ -13528,7 +13528,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 11, ytCount: 4, sources: [{ type: "blog", title: "속초시장 찐빵 땟거리", url: "https://blog.example.com/sokcho-ttaetgeori" }] },
   },
   {
-    id: 481, grade: "red", region: "전주", category: "food", solo: true, spice: 1,
+    id: 481, grade: "black", region: "전주", category: "food", solo: true, spice: 1,
     name: "문꼬치문강정 전주한옥마을점", nameEn: "Munkkochi Mungangjeong",
     nameJa: "ムンコチ・ムンガンジョン", nameZh: "文串章鱼串(韩屋村店)",
     cuisine: "문어꼬치", cuisineEn: "Octopus skewer", cuisineJa: "タコ串", cuisineZh: "章鱼串", rating: 4.2,
@@ -13934,7 +13934,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 5, sources: [{ type: "blog", title: "구례 다슬기수제비 부부식당", url: "https://blog.example.com/gurye-bubu" }] },
   },
   {
-    id: 496, grade: "red", region: "곡성", category: "food",
+    id: 496, grade: "green", region: "곡성", category: "food",
     name: "새수궁가든", nameEn: "Saesugung Garden",
     nameJa: "セスグンガーデン", nameZh: "赛水宫花园",
     cuisine: "섬진강 참게탕", cuisineEn: "Seomjin River crab stew", cuisineJa: "蟾津江ツガニ鍋", cuisineZh: "蟾津江河蟹汤", rating: 4.4,
@@ -14018,7 +14018,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 5, sources: [{ type: "blog", title: "백반기행 진도 이화식당", url: "https://blog.example.com/jindo-ihwa" }] },
   },
   {
-    id: 499, grade: "red", region: "과역", category: "food", solo: true,
+    id: 499, grade: "green", region: "과역", category: "food", solo: true,
     name: "과역기사님식당", nameEn: "Gwayeok Gisanim Sikdang",
     nameJa: "クァヨク運転士食堂", nameZh: "过驿司机食堂",
     cuisine: "삼겹살백반", cuisineEn: "Samgyeopsal jeongsik (pork belly set meal)", cuisineJa: "サムギョプサル定食", cuisineZh: "五花肉套餐", rating: 4.4,
@@ -14103,7 +14103,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 17, ytCount: 5, sources: [{ type: "blog", title: "음성 감곡 외할머니집", url: "https://blog.example.com/eumseong-oehalmeoni" }] },
   },
   {
-    id: 502, grade: "red", region: "증평", category: "food", solo: true,
+    id: 502, grade: "green", region: "증평", category: "food", solo: true,
     name: "장뜰순대", nameEn: "Jangtteul Sundae",
     nameJa: "チャントゥルスンデ", nameZh: "长坪血肠",
     cuisine: "순대국밥", cuisineEn: "Sundae-gukbap (blood sausage rice soup)", cuisineJa: "スンデクッパ", cuisineZh: "血肠汤饭", rating: 4.3,
@@ -14300,7 +14300,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 5, sources: [{ type: "blog", title: "금산 인삼어죽 원골식당", url: "https://blog.example.com/geumsan-wongol" }] },
   },
   {
-    id: 509, grade: "red", region: "금산", category: "food", solo: true,
+    id: 509, grade: "green", region: "금산", category: "food", solo: true,
     name: "김정이삼계탕", nameEn: "Kim Jeong-i Samgyetang",
     nameJa: "キムジョンイサムゲタン", nameZh: "金贞伊参鸡汤",
     cuisine: "인삼삼계탕", cuisineEn: "Samgyetang (ginseng chicken soup)", cuisineJa: "人参参鶏湯", cuisineZh: "人参参鸡汤", rating: 4.3,
@@ -14497,7 +14497,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 5, sources: [{ type: "blog", title: "지역의오래된가게 울산 산전식당", url: "https://blog.example.com/byeongyeong-sanjeon" }] },
   },
   {
-    id: 516, grade: "red", region: "무거동", category: "food", solo: true,
+    id: 516, grade: "green", region: "무거동", category: "food", solo: true,
     name: "가무댕댕", nameEn: "Gamudaengdaeng",
     nameJa: "カムデンデン", nameZh: "加武当当",
     cuisine: "옛날 경양식 돈까스", cuisineEn: "Old-style Korean-Western pork cutlet", cuisineJa: "昔ながらの洋食とんかつ", cuisineZh: "怀旧西式炸猪排", rating: 4.3,
@@ -14553,7 +14553,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 17, ytCount: 5, sources: [{ type: "blog", title: "울주 남창시장 선지국밥", url: "https://blog.example.com/namchang-ttukbaegi" }] },
   },
   {
-    id: 518, grade: "red", region: "언양", category: "food", solo: true,
+    id: 518, grade: "green", region: "언양", category: "food", solo: true,
     name: "동부분식", nameEn: "Dongbu Bunsik",
     nameJa: "トンブ粉食", nameZh: "东部粉食",
     cuisine: "미나리김밥", cuisineEn: "Water dropwort gimbap", cuisineJa: "セリキンパ", cuisineZh: "水芹紫菜包饭", rating: 4.3,
@@ -14609,7 +14609,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 15, ytCount: 4, sources: [{ type: "blog", title: "울산 남목 하동식당", url: "https://blog.example.com/nammok-hadong" }] },
   },
   {
-    id: 520, grade: "red", region: "성안동", category: "food", solo: true,
+    id: 520, grade: "green", region: "성안동", category: "food", solo: true,
     name: "물참면옥", nameEn: "Mulcham Myeonok",
     nameJa: "ムルチャム麺屋", nameZh: "水参面屋",
     cuisine: "백비냉면·물참면", cuisineEn: "Baekbi cold noodles & mulcham noodles", cuisineJa: "ペクビ冷麺・ムルチャム麺", cuisineZh: "白拌冷面·水拌面", rating: 4.3,
@@ -14638,7 +14638,7 @@ export const SEED_RESTAURANTS = [
   },
 // ───────── 🏆 3대 맛집 누락분 (2026-07-22) ─────────
   {
-    id: 521, grade: "red", region: "강릉", category: "food", solo: true, spice: 2,
+    id: 521, grade: "gold", region: "강릉", category: "food", solo: true, spice: 2,
     bigThree: [{ title: "전국 5대 짬뽕", titleEn: "Korea's Big 5 Jjamppong" }],
     name: "교동반점", nameEn: "Gyodong Banjeom",
     nameJa: "校洞飯店", nameZh: "校洞饭店",
@@ -14725,7 +14725,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 7, sources: [{ type: "blog", title: "전국 5대 짬뽕 영빈루", url: "https://blog.example.com/pyeongtaek-yeongbinru" }] },
   },
   {
-    id: 524, grade: "red", region: "현풍", category: "food", solo: true,
+    id: 524, grade: "green", region: "현풍", category: "food", solo: true,
     bigThree: [{ title: "전국 3대 곰탕", titleEn: "Korea's Big 3 Gomtang" }],
     name: "원조현풍박소선할매집곰탕", nameEn: "Wonjo Hyeonpung Park So-seon Halmae Gomtang",
     nameJa: "元祖玄風パクソソンハルメ家コムタン", nameZh: "元祖玄风朴小善奶奶家牛骨汤",
@@ -18789,7 +18789,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 787, grade: "red", region: "상계동", category: "food",
+    id: 787, grade: "green", region: "상계동", category: "food",
     name: "수락이오냉면", nameEn: "Suragio Naengmyeon",
     cuisine: "냉면", cuisineEn: "Naengmyeon (cold noodles)", rating: 4.4,
     image: "/img/suragio-naengmyeon?e=🍜",
@@ -18845,7 +18845,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 791, grade: "red", region: "연신내", category: "food", spice: 2,
+    id: 791, grade: "green", region: "연신내", category: "food", spice: 2,
     name: "원조 두꺼비집 불오징어", nameEn: "Wonjo Dukkeobijip Buloojingeo",
     cuisine: "불오징어", cuisineEn: "Spicy squid stir-fry", rating: 4.4,
     image: "/img/dukkeobijip-buloojingeo?e=🦑",
@@ -18887,7 +18887,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 794, grade: "red", region: "연신내", category: "food", solo: true,
+    id: 794, grade: "green", region: "연신내", category: "food", solo: true,
     name: "만포면옥", nameEn: "Manpo Myeonok",
     cuisine: "평양냉면", cuisineEn: "Pyongyang naengmyeon (Pyongyang cold noodles)", rating: 4.3,
     image: "/img/manpo-myeonok?e=🍜",
@@ -18929,7 +18929,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 797, grade: "red", region: "목동", category: "dessert",
+    id: 797, grade: "green", region: "목동", category: "dessert",
     name: "나폴레옹과자점 목동점", nameEn: "Napoleon Bakery Mokdong",
     cuisine: "베이커리", cuisineEn: "Bakery", rating: 4.5,
     image: "/img/napoleon-bakery-mokdong?e=🥐",
@@ -19041,7 +19041,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 805, grade: "red", region: "노량진", category: "food", solo: true,
+    id: 805, grade: "green", region: "노량진", category: "food", solo: true,
     name: "왕왕이모네 컵밥", nameEn: "Wangwang Imone Cupbap",
     cuisine: "컵밥", cuisineEn: "Cup rice", rating: 4.3,
     image: "/img/wangwang-imone-cupbap?e=🍚",
@@ -19181,7 +19181,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 815, grade: "red", region: "천호동", category: "food",
+    id: 815, grade: "green", region: "천호동", category: "food",
     name: "대팔이네", nameEn: "Daepal-ine",
     cuisine: "직화곱창", cuisineEn: "Charcoal-grilled tripe", rating: 4.5,
     image: "/img/daepaline?e=🍢",
@@ -19265,7 +19265,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 821, grade: "red", region: "화곡동", category: "food",
+    id: 821, grade: "green", region: "화곡동", category: "food",
     name: "개성순대국", nameEn: "Gaeseong Sundaeguk",
     cuisine: "순대국", cuisineEn: "Sundae-guk (blood sausage soup)", rating: 4.3,
     image: "/img/gaeseong-sundaeguk-hwagok?e=🍲",
@@ -19433,7 +19433,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 833, grade: "red", region: "가산동", category: "food",
+    id: 833, grade: "black", region: "가산동", category: "food",
     name: "삼팔교자관", nameEn: "Sampal Gyojagwan",
     cuisine: "교자", cuisineEn: "Dumplings & lamb skewer", rating: 4.3,
     image: "/img/sampal-gyojagwan?e=🥟",
@@ -19587,7 +19587,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 844, grade: "red", region: "상인동", category: "food",
+    id: 844, grade: "green", region: "상인동", category: "food",
     name: "낙원반점", nameEn: "Nakwon Banjeom",
     cuisine: "중식", cuisineEn: "Chinese", rating: 4.4,
     image: "/img/nakwon-banjeom?e=🥢",
@@ -19895,7 +19895,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 866, grade: "red", region: "여주", category: "food",
+    id: 866, grade: "green", region: "여주", category: "food",
     name: "보배네집", nameEn: "Bobae-ne Jip",
     cuisine: "만두전골", cuisineEn: "Dumpling hotpot", rating: 4.5,
     image: "/img/bobaenejip?e=🥟",
@@ -20385,7 +20385,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 901, grade: "red", region: "정읍", category: "dessert",
+    id: 901, grade: "green", region: "정읍", category: "dessert",
     name: "모두랑", nameEn: "Modurang",
     cuisine: "쌍화차", cuisineEn: "Ssanghwa tea house", rating: 4.4,
     image: "/img/modurang?e=🍵",
@@ -20707,7 +20707,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 924, grade: "red", region: "아산", category: "food",
+    id: 924, grade: "green", region: "아산", category: "food",
     name: "연춘식당", nameEn: "Yeonchun Sikdang",
     cuisine: "장어구이", cuisineEn: "Jangeo-gui (grilled eel)", rating: 4.3,
     image: "/img/yeonchun-sikdang?e=🍱",
@@ -21302,7 +21302,7 @@ export const SEED_RESTAURANTS = [
     summaryVi: "Nhà hàng Pyongyang Naengmyeon nổi tiếng ở Samseong-dong này nổi tiếng với món mì làm từ 80% kiều mạch nguyên chất và nước dùng ninh trong năm tiếng đồng hồ, đã được chọn vào Michelin Guide Seoul tám năm liên tiếp và Blue Ribbon Survey chín năm liên tiếp. Nhà hàng nằm ở vị trí thuận tiện, chỉ cách vài bước chân sau khi tham quan chùa Bongeunsa và thư viện Starfield tại COEX, và rất dễ tìm đối với du khách nước ngoài nhờ có nhiều thông tin bằng tiếng nước ngoài.",
     summaryZhTW: "這家位於三成洞的知名平壤冷麵店以其80%純蕎麥麵和熬製五小時的湯底而聞名，連續八年入選《米其林指南首爾》，並連續九年榮獲藍絲帶獎。從奉恩寺和COEX星空圖書館步行即可輕鬆抵達，店內提供豐富的外語訊息，方便外國遊客找到。",
     menu: [], fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 988, grade: "red", region: "오장동", category: "food", awards: ["michelin_bib", "heritage"], name: "오장동함흥냉면", nameEn: "Ojangdong Hamheung Naengmyeon", cuisine: "함흥냉면", cuisineEn: "Hamheung-style spicy cold noodles", rating: 4.3, station: "동대문역사문화공원역", image: "/img/ojangdong-hamheung?e=🍜",
+  { id: 988, grade: "gold", region: "오장동", category: "food", awards: ["michelin_bib", "heritage"], name: "오장동함흥냉면", nameEn: "Ojangdong Hamheung Naengmyeon", cuisine: "함흥냉면", cuisineEn: "Hamheung-style spicy cold noodles", rating: 4.3, station: "동대문역사문화공원역", image: "/img/ojangdong-hamheung?e=🍜",
     summary: "1953년부터 3대째 이어온 함흥냉면의 성지로, 미쉐린 빕 구르망에 다년간 선정되고 서울미래유산으로도 지정됐다. DDP에서 도보 5분 거리라 외국인 관광객이 실향민 음식 문화가 담긴 매콤한 회냉면을 경험하기 가장 좋은 위치다.",
     summaryEn: "The 1953 mecca of Hamheung-style spicy cold noodles, a multi-year Michelin Bib Gourmand and Seoul Future Heritage site, five minutes on foot from Dongdaemun Design Plaza.",
     summaryZh: "作为一家自1953年起传承三代的咸兴冷面圣地，这家店多年来一直荣获米其林必比登美食推荐，并被指定为首尔未来遗产。它距离东大门广场仅需步行5分钟，是外国游客体验体现流离失所者饮食文化的辛辣生鱼冷面的最佳去处。",
@@ -21475,7 +21475,7 @@ export const SEED_RESTAURANTS = [
     summaryVi: "Baekhap-juk là một món ăn địa phương của Buan được làm bằng cách luộc nghêu, được mệnh danh là \"nữ hoàng của các loại sò ốc\", thu hoạch từ bãi bùn của đảo Gyehwado với dầu mè và bột lá dâu tằm. Gyehwa Hall là cơ sở đầu tiên phát minh ra món Baekhap-juk vào năm 1980, được công nhận là \"Nhà hàng ẩm thực địa phương Buan số 1\" và cũng được chọn là Cửa hàng kỷ niệm 100 năm.",
     summaryZhTW: "白甲蛤是扶安當地特色菜，用產自雞花島灘塗的蛤蜊（被譽為「貝類皇后」），以芝麻油和桑葉粉烹製而成。雞花堂是白甲蛤的創始店，於1980年首創，被評為“扶安第一名地方美食餐廳”，併入選百年紀念店。",
     menu: [], fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1010, grade: "red", region: "진안", category: "food", name: "진안관", nameEn: "Jinangwan", cuisine: "애저찜", cuisineEn: "Steamed suckling pig", rating: 4.2, station: "마이산", image: "/img/jinangwan?e=🍖",
+  { id: 1010, grade: "green", region: "진안", category: "food", name: "진안관", nameEn: "Jinangwan", cuisine: "애저찜", cuisineEn: "Steamed suckling pig", rating: 4.2, station: "마이산", image: "/img/jinangwan?e=🍖",
     summary: "애저찜은 어린 돼지를 통째로 쪄내는 진안의 향토 보양식으로, 임금 잔칫상에도 올랐다고 전해진다. 진안관은 1968년 개업해 60년 가까이 애저 요리 명가로 인정받아온, 애저찜 하면 가장 먼저 꼽히는 노포다.",
     summaryEn: "Jinan's definitive aejeo-jjim house since 1968 — whole steamed suckling pig, a local restorative once served at royal banquets, near Maisan Mountain.",
     summaryZhTW: "濟南乳豬蒸籠是鎮安當地的一種養生食品，用整隻小豬蒸製而成，據說曾出現在國王的宴席上。鎮安館是一家歷史悠久的餐廳，自1968年開業以來，近60年來一直被譽為乳豬料理的大師，因此提到乳豬蒸籠，人們首先想到的就是它。",
@@ -22221,7 +22221,7 @@ export const SEED_RESTAURANTS = [
     summaryZhTW: "這家位於東大新洞的老字羊肚店始於1958年，至今已傳承三代。其招牌菜包括特製羊肚、小羊肚和大羊肚。該店曾出現在許英萬的《白板記》中，被譽為釜山最具代表性的羊肚店。",
     summaryZh: "这家位于东大新洞的老字号羊肚店始于1958年，至今已传承三代。其招牌菜包括特制羊肚、小羊肚和大羊肚。该店曾出现在许英万的《白板记》中，被誉为釜山最具代表性的羊肚店。",
     menu: [], fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1103, grade: "red", region: "괘법동", category: "food", name: "합천일류돼지국밥", nameEn: "Hapcheon Illyu Dwaeji Gukbap", cuisine: "돼지국밥", cuisineEn: "Dwaeji-gukbap (pork rice soup)", rating: 4.3, station: "사상역·사상터미널", image: "/img/hapcheon-illyu?e=🍲",
+  { id: 1103, grade: "green", region: "괘법동", category: "food", name: "합천일류돼지국밥", nameEn: "Hapcheon Illyu Dwaeji Gukbap", cuisine: "돼지국밥", cuisineEn: "Dwaeji-gukbap (pork rice soup)", rating: 4.3, station: "사상역·사상터미널", image: "/img/hapcheon-illyu?e=🍲",
     summary: "괘법동에서 24시간 연중무휴로 운영하는 돼지국밥 노포로 부산 3대 국밥집으로 자주 꼽힌다. VJ특공대, 풍자의 또간집 등 여러 방송에 소개됐으며 진한 육수와 김치로 유명하다.",
     summaryEn: "A 24-hour pork gukbap institution in Gwaebeop-dong, often counted among Busan's top three gukbap houses and featured on multiple TV shows.",
     summaryZhTW: "這是一家位於掛法洞老字豬骨湯店，全年24小時營業，經常被譽為釜山三大湯店之一。它曾多次出現在電視節目中，包括《VJ特戰隊》和《豐子豬骨湯》，以其濃鬱的湯底和泡菜而聞名。",
@@ -24778,7 +24778,7 @@ export const SEED_RESTAURANTS = [
         aZh: "野餐垫在公园便利店有卖。位置最好选**离外卖区不太远**的地方，因为要走过去取餐。周末傍晚草坪很快坐满，日落前先占位。" },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1383, grade: "red", region: "건대", category: "food", themes: ["hangang"], name: "뚝섬한강공원", nameEn: "Ttukseom Han River Park", nameJa: "纛島漢江公園", nameZh: "纛岛汉江公园",
+  { id: 1383, grade: "gold", region: "건대", category: "food", themes: ["hangang"], name: "뚝섬한강공원", nameEn: "Ttukseom Han River Park", nameJa: "纛島漢江公園", nameZh: "纛岛汉江公园",
     cuisine: "한강 피크닉 · 라면 · 배달", cuisineEn: "Han River picnic · ramyeon · delivery", cuisineJa: "漢江ピクニック・ラーメン・デリバリー", cuisineZh: "汉江野餐·泡面·外卖", image: "/img/ttukseom-hangang?e=🧺",
     summary: "여의도와 함께 배달존을 운영하는 공원. 자벌레 전망대와 수변무대가 있어 젊은 층이 많다. ⚠️ 2호선 뚝섬역이 아니라 7호선 뚝섬유원지역에서 내려야 한다(건대입구역에서 한 정거장). 오토바이가 못 들어오니 배달존에서 직접 받아야 한다.",
     summaryEn: "Along with Yeouido, one of the two parks running delivery zones. Popular with a younger crowd thanks to the Jabeolle observatory and waterside stage. Get off at Ttukseom Resort Station (Line 7) — NOT Ttukseom Station (Line 2), a different place; one stop from Konkuk Univ. Station. Riders can't enter, so collect at the zone.",
