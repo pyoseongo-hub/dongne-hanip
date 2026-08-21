@@ -3565,6 +3565,7 @@ const ABOUT = {
         "관광지 근처 큰 식당만이 아니라, 동네 사람들이 가는 골목 가게까지 담으려 합니다.",
       ] },
       { icon: "🔴", title: "등급은 이렇게 정합니다", body: [
+        "🥇 **골드 · 전국구** — 다시 세어 확인한 언급이 1만 건을 넘고, 유튜브·공인 배지(미쉐린·백년가게 등) 근거까지 갖춘 전국구 맛집",
         "🔴 **레드 · 강력추천** — 구독자 10만 이상 음식 유튜버나 연예인이 소개했고, 블로그에도 광고를 뺀 언급이 많은 곳",
         "🟢 **그린 · 추천** — 블로그 언급이 충분히 많은 곳",
         "⚫ **블랙** — 언급은 있지만 그린에 못 미치는 곳. 나쁘다는 뜻이 아니라 '아직 덜 알려졌다'는 뜻입니다",
@@ -3599,6 +3600,7 @@ const ABOUT = {
         "Not just the big restaurants near tourist sites — we're working down to the back-alley places locals go.",
       ] },
       { icon: "🔴", title: "How the grades work", body: [
+        "🥇 **GOLD · Nationally famous** — over 10,000 re-verified mentions plus YouTube or official-award evidence (Michelin, century-old shop, etc.)",
         "🔴 **RED · Highly recommended** — featured by a food YouTuber with 100k+ subscribers or by a celebrity, *and* widely mentioned on blogs once ads are removed",
         "🟢 **GREEN · Recommended** — enough genuine blog mentions",
         "⚫ **BLACK** — mentioned, but below the green line. It doesn't mean bad; it means not widely known yet",
@@ -3633,6 +3635,7 @@ const ABOUT = {
         "観光地の大きな店だけでなく、地元の人が通う路地裏の店まで載せようとしています。",
       ] },
       { icon: "🔴", title: "評価の決め方", body: [
+        "🥇 **ゴールド・全国区** — 再検証した言及が1万件を超え、YouTube・公認バッジ(ミシュラン等)の根拠もある全国区の店",
         "🔴 **レッド・強くおすすめ** — 登録者10万人以上のグルメYouTuberや芸能人が紹介し、広告を除いたブログ言及も多い店",
         "🟢 **グリーン・おすすめ** — ブログ言及が十分に多い店",
         "⚫ **ブラック** — 言及はあるがグリーンに届かない店。悪いという意味ではなく「まだあまり知られていない」という意味です",
@@ -3667,6 +3670,7 @@ const ABOUT = {
         "不只是景点旁的大餐厅，我们也在收录当地人常去的小巷子店。",
       ] },
       { icon: "🔴", title: "等级是怎么定的", body: [
+        "🥇 **金级·全国闻名** — 复核提及超1万条，且有YouTube或官方奖项(米其林等)佐证的全国名店",
         "🔴 **红色·强烈推荐** — 有10万以上订阅的美食博主或艺人介绍过，且去掉广告后博客提及仍然很多",
         "🟢 **绿色·推荐** — 博客提及足够多",
         "⚫ **黑色** — 有提及但未达到绿色标准。不代表不好，只是**还不够有名**",
