@@ -37,8 +37,17 @@ import kotlin.math.abs
  */
 object Diag {
 
-    /** 🚧 진단용. 출시 전에 반드시 `false`. 일관성 검사가 지킨다. */
-    const val ENABLED = true
+    /**
+     * 🚧 진단용. **출시 전에 반드시 `false`.** 일관성 검사가 켜져 있으면 알려 준다.
+     *
+     * ✅ **2026-08-21에 껐다** — 자리 어긋남을 다 잡고 사용자가 *"테스트 해서 성공함.
+     *    올린다"* 고 해서, 스토어에 나가기 전에 내렸다.
+     *    손님에게는 뜻 모를 숫자일 뿐이라 켜진 채로 나가면 안 된다.
+     *
+     * 다시 켤 일이 생기면 이 값만 `true` 로 바꾸면 된다 — 재는 자리(편집·통과 세 곳)와
+     * 적는 자리(알림)는 그대로 살아 있다.
+     */
+    const val ENABLED = false
 
     private var eX = Int.MIN_VALUE; private var eY = 0
     private var pX = Int.MIN_VALUE; private var pY = 0
