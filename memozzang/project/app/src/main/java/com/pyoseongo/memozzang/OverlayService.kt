@@ -1393,42 +1393,45 @@ class OverlayService : Service() {
      * ⚠️ 플래그로 맞추려 들지 않는다 — 안드로이드 버전·제조사마다 다르다.
      *    **실제로 재서** 그 값을 쓴다. 둘이 원래 같은 폰이라면 0이 나와 아무 일도 안 생긴다.
      */
-    private var layerOffsetX = 0
-    private var layerOffsetY = 0
-
-    /**
-     * 🚨 **0을 "못 쟀다"로 보면 안 된다** (2026-08-18 폴더블에서 사용자가 잡음:
-     * *"접은 모드에서 펼친모드 이동후 버튼 클릭하면 텍스트가 위로 붙는다"*).
+    /*
+     * 🗑️ **`layerOffsetX/Y` 를 지웠다 (2026-08-21). 잴 필요가 없는 값이었다.**
      *
-     * 예전에는 `if (loc[0] != 0 || loc[1] != 0)` 이었다 — **0이 나오면 옛 값을 지켰다.**
-     * 그런데 이 창은 `FLAG_LAYOUT_IN_SCREEN` 이라 **제자리가 원래 (0,0)** 인 폰이 많다.
-     * 그러면 한 번이라도 엉뚱한 값이 들어가면 **영영 못 지운다** — 0으로 되돌아올 길이
-     * 막혀 있기 때문이다. 접었다 펴는 순간이 바로 그 엉뚱한 값이 들어오는 자리다.
+     * 사용자: *"여전히 자리가 살짝 바뀌고 **폴더폰 열어서 화면 전환하면 더 차이가 나**."*
      *
-     * ## 그 값 하나가 왜 글자를 위로 붙이나
+     * ## 무엇이 어긋났나
      *
-     * 편집 모드의 자리는 `clampMemoY(layerOffsetY + m.y, H) - layerOffsetY` 다.
-     * 이 값이 상태바 높이(100이라 치자)로 굳어 있으면 —
+     * 두 모드가 **서로 다른 원점**에서 메모 자리를 셌다:
      *
-     *   · 통과 모드: `clampMemoY(100 + 0) = 100` → 화면 100 → **상태바 아래. 맞다**
-     *   · 편집 모드: `100 - 100 = 0`            → 화면 0   → **상태바에 올라탄다**
+     * | | 원점 |
+     * |---|---|
+     * | 통과 | `layerOffsetX/Y` — `getLocationOnScreen()` 으로 **잰** 값 |
+     * | 편집 | `memoLayer` 창이 **실제로 놓인 자리** |
      *
-     * 그래서 초록(통과)일 때는 멀쩡하다가 **원을 눌러 편집으로 바꾸는 순간 위로 붙는다.**
-     * 사용자가 보낸 사진 셋이 정확히 그 순서였다.
+     * 둘이 같아야 자리가 맞는데, 잰 값이 틀리면 **그 차이만큼 통째로 밀린다** —
+     * 글자만이 아니라 스티커·하트까지 다 같이. 사용자가 보낸 화면이 그 모습이었다.
      *
-     * ## 고침 — "0인가"가 아니라 **"그려졌는가"** 를 본다
+     * ## 왜 화면을 바꾸면 더 벌어지나
      *
-     * 폭·높이가 잡혔으면 그때 읽은 값은 0이든 아니든 **진짜 값**이다. 그대로 쓴다.
+     * `onScreenGeometryChanged()` 는 기준점을 **0으로 되돌린 뒤** 다시 쟀는데,
+     * 다시 재는 일은 **레이어가 붙어 있을 때만** 한다. 그런데 **통과 모드에서는
+     * 레이어를 아예 떼어 놓는다**(`enforceLayerState`). 그래서 통과 모드에서 화면을
+     * 바꾸면 기준점이 **0으로 남은 채** 통과 창이 다시 그려지고, 그다음 편집으로
+     * 넘어가는 순간 레이어가 붙으면서 기준점이 다시 재어져 **메모가 그만큼 뛴다.**
+     *
+     * ## 고침 — 재지 않는다. 원점은 (0,0) 이다
+     *
+     * 두 창 모두 `FLAG_LAYOUT_IN_SCREEN` 이고, 편집 레이어는 `MATCH_PARENT` 다.
+     * 그런 창의 자리는 **정의상 (0,0)** 이다 — 잴 것이 없다.
+     * 그러니 `getLocationOnScreen()` 이 0이 아닌 값을 돌려주면 **그게 잘못 잰 것**이고,
+     * 그 값을 믿는 쪽이 사고였다. 재는 일을 없애면 두 모드가 **셈으로 같아진다.**
+     *
+     * ⚠️ 예전에 폴더블에서 *"글자가 위로 붙는다"* 던 것도 같은 뿌리다 —
+     *    기준점이 상태바 높이로 굳으면 편집 쪽이 `100 - 100 = 0` 이 되어 상태바에
+     *    올라탔다. 0으로 두면 `clampMemoY` 가 늘 상태바 아래로 밀어 주므로 안 생긴다.
+     *
+     * 🚫 **`getLocationOnScreen` 으로 메모 원점을 다시 재지 말 것.**
+     *    일관성 검사가 막는다.
      */
-    private fun measureLayerOffset() {
-        if (!layerAttached) return
-        // 아직 자리가 안 잡힌 창은 (0,0) 을 돌려준다 — 그건 진짜 0이 아니라 '모름'이다.
-        // 폭·높이로 가른다: 그려진 창은 반드시 크기를 갖는다.
-        if (memoLayer.width <= 0 || memoLayer.height <= 0) return
-        val loc = IntArray(2)
-        runCatching { memoLayer.getLocationOnScreen(loc) }
-            .onSuccess { layerOffsetX = loc[0]; layerOffsetY = loc[1] }
-    }
 
     /**
      * 기준점을 다시 재고, **잰 값으로 메모 자리를 다시 잡는다.**
@@ -1438,7 +1441,7 @@ class OverlayService : Service() {
      *    그 옛 값이 화면에 그대로 남는다.
      */
     private fun remeasureAndRelayout() {
-        measureLayerOffset()
+        // 🗑️ 기준점을 재던 줄은 2026-08-21에 뺐다 (위 설명 참고). 이제 **다시 조이기만** 한다.
         if (editMode) memos.forEach { refreshMemoView(it) } else rebuildPassViews()
     }
 
@@ -1811,13 +1814,8 @@ class OverlayService : Service() {
     private fun onScreenGeometryChanged() {
         seenScreenW = resources.displayMetrics.widthPixels
         seenScreenH = resources.displayMetrics.heightPixels
-        /*
-         * ⚠️ 기준점을 **0으로 되돌려 놓고** 다시 잰다. 옛 화면에서 잰 값을 들고 있으면
-         *    새 화면에서 메모 자리가 그만큼 어긋난다 — 그게 폴더블에서 글자가 위로
-         *    붙던 일이다([measureLayerOffset] 설명 참고).
-         */
-        layerOffsetX = 0
-        layerOffsetY = 0
+        // 🗑️ 기준점을 0으로 되돌리고 다시 재던 자리 — 2026-08-21에 통째로 뺐다.
+        //    원점은 늘 (0,0) 이므로 되돌릴 것도 다시 잴 것도 없다. 조이기만 다시 한다.
         if (layerAttached) memoLayer.post { remeasureAndRelayout() }
         /*
          * 🚨 **편집 모드에서는 [rebuildPassViews] 가 그냥 돌아간다** (2026-08-18).
@@ -1896,13 +1894,18 @@ class OverlayService : Service() {
      * 글이 길어야 비로소 조임이 걸리고, 그때 **서로 다른 폭으로 조여서** 자리가 갈린다.
      * 사용자가 본 "살짝"이 그 폭 차이다.
      *
+     * 🚨 **2026-08-21 같은 날 되돌렸다 — 내가 낸 사고다.**
+     *    처음엔 `if (layerAttached && memoLayer.width > 0) memoLayer.width else …` 로 썼다.
+     *    그런데 **통과 모드에서는 레이어를 떼어 놓는다**(`enforceLayerState`) —
+     *    즉 `layerAttached` 가 false 라, **같은 함수가 모드마다 다른 값**을 돌려줬다.
+     *    합친다고 해 놓고 오히려 갈라놓은 셈이다. (고치기 전에는 두 모드 다
+     *    `displayMetrics` 를 봐서 **이미 같았다.**) 그래서 화면 크기 하나만 본다.
+     *
      * ⚠️ **이 함수를 거치지 않고 폭을 직접 재지 말 것.** 잣대가 둘이 되는 순간 같은 사고가
      *    다시 난다 — 이 앱은 유튜브 상호 확인에서 이미 한 번 반쪽만 고쳐진 적이 있다.
      *    일관성 검사가 두 곳이 이 함수를 쓰는지 지킨다.
      */
-    private fun layerWidthPx(): Int =
-        if (layerAttached && memoLayer.width > 0) memoLayer.width
-        else resources.displayMetrics.widthPixels
+    private fun layerWidthPx(): Int = resources.displayMetrics.widthPixels
 
     private fun clampMemoX(x: Int, layerW: Int, needPx: Int): Int {
         // 화면의 9할보다 긴 글은 어차피 줄바꿈이 자연스럽다 — 그만큼만 남긴다
@@ -1927,27 +1930,13 @@ class OverlayService : Service() {
         return y.coerceIn(top, (layerH - dp(56)).coerceAtLeast(top))
     }
 
-    /**
-     * 🧯 같은 조임이지만 **편집 레이어 안의 좌표**로 셈한다.
-     *
-     * 🚨 **상태바를 두 번 빼고 있었다** (2026-08-17 사용자가 화면에 화살표를 그려
-     *    *"이 끝선까지는 올릴 수 있으면 좋겠어"*, 이어서 *"위 시계 자리는 충돌이라
-     *    빼고 그 밑까지"*).
-     *
-     *    [clampMemoY] 는 **화면 좌표** 기준이라 최소값이 상태바 높이다.
-     *    그런데 편집 모드는 그 값을 **레이어 안 좌표**([m.y])에 그대로 썼다.
-     *    레이어 자체가 이미 상태바만큼 내려와 있으므로([layerOffsetY]),
-     *    화면에서는 **상태바 두 개만큼** 내려간 자리가 최소가 됐다 —
-     *    그래서 첫 아이콘 줄 아래까지밖에 못 올라갔다.
-     *
-     *    같은 값을 두 좌표계에서 쓴 것이 원인이라, **좌표계를 이름에 박아 둔다.**
-     *    ⚠️ 레이어 안 좌표를 조일 때는 반드시 이쪽을 쓸 것.
-     *
-     * (레이어가 아직 안 재어져 [layerOffsetY] 가 0이면 셈이 [clampMemoY] 와 같아진다 —
-     *  그때는 레이어가 화면 맨 위에서 시작한다는 뜻이라 그것도 맞는 답이다.)
+    /*
+     * 🗑️ **`clampMemoYInLayer` 를 지웠다 (2026-08-21).** 기준점이 늘 0이 된 순간
+     *    `clampMemoY` 와 **글자 하나까지 같은 셈**이 됐다. 같은 일을 하는 이름이 둘이면
+     *    한쪽만 고쳐져 또 갈린다 — 오늘 폭에서 겪은 것과 같은 병이다.
+     *    부르던 자리는 전부 [clampMemoY] 로 옮겼다.
      */
-    private fun clampMemoYInLayer(y: Int, screenH: Int): Int =
-        clampMemoY(layerOffsetY + y, screenH) - layerOffsetY
+
 
     /** 통과 메모 한 장의 그리기 재료 (합칠 조각). */
     /**
@@ -2060,7 +2049,7 @@ class OverlayService : Service() {
             // 회전으로 화면이 좁아졌으면 자리를 화면 안으로 끌어들인다.
             // m.x 는 안 바꾼다 — 다시 돌리면 제자리로 돌아가야 하니 그리기만 조인다.
             val ex = clampMemoX(m.x, layerW, memoNeedPx(tv, m))
-            val yTop = clampMemoY(layerOffsetY + m.y, layerH)
+            val yTop = clampMemoY(m.y, layerH)
 
             /*
              * ✅ **확인을 기다리는 메모만 터치를 받는다.** 이 메모 자리만 아래 앱을 막고,
@@ -2109,7 +2098,7 @@ class OverlayService : Service() {
                 ).apply {
                     gravity = Gravity.TOP or Gravity.START
                     // 넓힌 만큼 물러난다 — 글자 자리는 그대로여야 한다
-                    x = layerOffsetX + ex - pad
+                    x = ex - pad
                     y = yTop - padTop
                     alpha = 1f
                 }
@@ -2207,7 +2196,7 @@ class OverlayService : Service() {
                 //    메모가 통째로 pad 만큼 밀려 편집 모드와 자리가 어긋난다.
                 //    (틀 안쪽 여백이 아이를 다시 pad 만큼 밀어 주므로 셈이 맞는다)
                 gravity = Gravity.TOP or Gravity.START
-                x = (if (tight) layerOffsetX + group.first().ex else layerOffsetX) - pad
+                x = (if (tight) group.first().ex else 0) - pad
                 y = top - padTop
                 alpha = passA
             }
@@ -2325,7 +2314,7 @@ class OverlayService : Service() {
         ).apply {
             leftMargin = clampMemoX(m.x, screenW, memoNeedPx(tv, m))
             // ⚠️ 레이어 안 좌표다 — 화면 좌표용 clampMemoY 를 쓰면 상태바가 두 번 빠진다
-            topMargin = clampMemoYInLayer(m.y, screenH)
+            topMargin = clampMemoY(m.y, screenH)
         }
         memoLayer.addView(tv, lp)
 
@@ -2361,7 +2350,7 @@ class OverlayService : Service() {
                     // 한 번 끌기만 해도 '오류난 메모'의 좌표가 영구히 고쳐진다.
                     m.x = clampMemoX(lp.leftMargin, layerWidthPx(), memoNeedPx(tv, m))
                     // topMargin 도 레이어 안 좌표다 (위 addView 와 같은 자리)
-                    m.y = clampMemoYInLayer(lp.topMargin, resources.displayMetrics.heightPixels)
+                    m.y = clampMemoY(lp.topMargin, resources.displayMetrics.heightPixels)
                     lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     // 옮긴 위치는 바로 저장한다.
                     // v1 은 모드를 전환할 때만 저장해서, 옮기다 앱이 죽으면 위치가 되돌아갔다.
@@ -2385,7 +2374,7 @@ class OverlayService : Service() {
                      * 손 뗄 때([MotionEvent.ACTION_UP])와 **같은 조임**을 쓴다.
                      */
                     m.x = clampMemoX(lp.leftMargin, layerWidthPx(), memoNeedPx(tv, m))
-                    m.y = clampMemoYInLayer(lp.topMargin, resources.displayMetrics.heightPixels)
+                    m.y = clampMemoY(lp.topMargin, resources.displayMetrics.heightPixels)
                     lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     true
                 }
@@ -4147,7 +4136,7 @@ class OverlayService : Service() {
                 lp.leftMargin = clampMemoX(m.x, layerWidthPx(), memoNeedPx(it, m))
                 // 세로 조임도 같이 — 가로로 돌리면 화면 높이가 크게 준다.
                 // (붙일 때[attachMemoView]와 같은 셈이라야 두 자리가 안 어긋난다)
-                lp.topMargin = clampMemoYInLayer(m.y, resources.displayMetrics.heightPixels)
+                lp.topMargin = clampMemoY(m.y, resources.displayMetrics.heightPixels)
                 it.layoutParams = lp
             }
         }
@@ -4413,9 +4402,9 @@ class OverlayService : Service() {
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             // 메모 한가운데에서 터뜨린다. 화면 밖으로 나가면 조각이 잘려 보인다
-            x = (layerOffsetX + m.x - side / 2).coerceIn(
+            x = (m.x - side / 2).coerceIn(
                 0, (resources.displayMetrics.widthPixels - side).coerceAtLeast(0))
-            y = (layerOffsetY + m.y - side / 2).coerceIn(
+            y = (m.y - side / 2).coerceIn(
                 0, (resources.displayMetrics.heightPixels - side).coerceAtLeast(0))
             // 🚨 0.8 을 넘기지 않는다 — 30초 동안 화면 한복판이 안 눌리면 그건 고장이다.
             //    까닭은 [BurstView.WINDOW_ALPHA] 에 적어 뒀다.

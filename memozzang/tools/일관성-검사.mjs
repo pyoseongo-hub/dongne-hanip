@@ -158,6 +158,36 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
      *    → `layerWidthPx()` 하나로 합쳤다. 여기서 지킨다:
      *      ① 그 함수가 있을 것  ② `clampMemoX` 를 부르는 자리가 폭을 직접 재지 말 것
      */
+    /*
+     * 🚫 **메모 원점을 다시 '재지' 말 것** (2026-08-21).
+     *
+     *    사용자: *"폴더폰 열어서 화면 전환하면 더 차이가 나."*
+     *    통과는 잰 값(`layerOffset`)을, 편집은 창이 실제로 놓인 자리를 원점으로 썼다.
+     *    둘이 어긋나면 메모가 **통째로** 밀린다(글자·스티커·하트 다 같이).
+     *    두 창 다 `FLAG_LAYOUT_IN_SCREEN` 이라 원점은 **정의상 (0,0)** 이다 —
+     *    잰 값이 0이 아니면 그건 잘못 잰 것이다. 그래서 재는 일을 통째로 없앴다.
+     */
+    check("짝규칙", !/\blayerOffset[XY]\b/.test(
+            OS.split("\n").map((l) => (/^\s*(\*|\/\/|\/\*)/.test(l) ? "" : l)).join("\n")),
+        "layerOffsetX/Y 가 되살아났다 - 메모 원점은 재는 값이 아니라 (0,0) 이다. " +
+        "재기 시작하면 통과·편집이 서로 다른 원점을 써서 메모가 통째로 밀린다 " +
+        "(2026-08-21 사용자가 화면 넉 장으로 짚은 그 사고)");
+
+    /*
+     * 🚨 **`layerWidthPx()` 안에서 모드를 보면 안 된다** (2026-08-21에 내가 낸 사고).
+     *
+     *    처음엔 `if (layerAttached && memoLayer.width > 0) memoLayer.width else …` 로 썼다.
+     *    그런데 **통과 모드에서는 레이어를 떼어 놓는다** — `layerAttached` 가 false 라
+     *    **같은 함수가 모드마다 다른 값**을 돌려줬다. 합친다면서 오히려 갈라놓았다.
+     *    ⚠️ 되돌려 보기 전까지 이 그물은 그걸 못 잡았다. 그래서 여기에 못을 박는다.
+     */
+    {
+        const i = OS.indexOf("private fun layerWidthPx()");
+        const body = i < 0 ? "" : OS.slice(i, i + 200);
+        check("짝규칙", i < 0 || !/layerAttached|memoLayer\.width/.test(body),
+            "layerWidthPx() 가 layerAttached·memoLayer.width 를 본다 - 통과 모드에서는 " +
+            "레이어가 떼어져 있어 **모드마다 다른 값**이 나온다. 화면 크기 하나만 볼 것");
+    }
     check("짝규칙", /private fun layerWidthPx\(\)/.test(OS),
         "layerWidthPx() 가 사라졌다 - 통과·편집이 다른 폭으로 자리를 조이면 " +
         "글이 길 때 메모 자리가 갈린다 (2026-08-21 사용자가 화면으로 짚은 그 사고)");
@@ -373,7 +403,10 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
             "clipToPadding=false 가 모자란다 - 넓혀 둔 여백 안에서 또 잘린다");
         // 넓힌 만큼 **물러나야** 자리가 안 밀린다. 딱 맞는 창(tight)이 생기면서
         // x 셈이 삼항식으로 바뀌었으므로 "- pad 로 끝나는가"만 본다.
-        check("짝규칙", /layerW \+ pad \* 2/.test(OS) && /x = .*layerOffsetX.*\) - pad/.test(OS),
+        // ⚠️ 2026-08-21에 `layerOffsetX` 를 지우면서 이 그물이 빨간불을 냈다 — **잘 문 것이다.**
+        //    그 항이 사라진 것이지 "물러나기"가 사라진 게 아니므로, 잣대에서 그 이름만 뺀다.
+        //    (지키려는 것은 그대로다: 창을 넓혔으면 그만큼 x 에서 물러나는가.)
+        check("짝규칙", /layerW \+ pad \* 2/.test(OS) && /x = .*\) - pad/.test(OS),
             "창을 넓히고 그만큼 물러나지 않으면 메모가 통째로 밀린다 - 편집과 자리가 어긋난다");
         check("짝규칙", /y = top - pad/.test(OS),
             "세로도 물러나야 한다 - 위쪽 여백만큼 메모가 아래로 밀린다");

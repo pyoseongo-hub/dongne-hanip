@@ -403,25 +403,28 @@ check("줄바뀜", 0, (SRC.match(/clampMemoX\(/g) || []).length >= 4,
 check("줄바뀜", 0, /fun clampMemoY/.test(SRC) && /statusBarPx/.test(SRC),
     "clampMemoY/statusBarPx 가 사라졌다 - 메모가 상태바를 덮는다");
 /*
- * 🧭 **좌표계가 둘이라 조임도 둘이다** (2026-08-17).
+ * 🧭 **조임은 하나다** (2026-08-21에 둘 → 하나로 합쳤다).
  *
- * 예전에는 `clampMemoY` 하나를 세 자리에서 썼는데, 그게 바로 사고였다 —
- * 통과 모드는 **화면 좌표**, 편집 모드는 **레이어 안 좌표**인데 같은 최소값
- * (상태바 높이)을 썼다. 레이어가 이미 상태바만큼 내려와 있어서
- * **상태바를 두 번 뺀 자리**가 최소가 됐고, 메모가 화면 맨 위까지 못 올라갔다.
- * (사용자가 화면에 화살표를 그려 알려 줬다: *"이 끝선까지는 올릴 수 있으면 좋겠어"*)
+ * 2026-08-17에는 좌표계가 둘이라 조임도 둘이었다 — 통과는 화면 좌표, 편집은
+ * 레이어 안 좌표. 그래서 `clampMemoY` 와 `clampMemoYInLayer` 를 나눠 뒀다.
  *
- * 그래서 레이어용 [clampMemoYInLayer] 를 따로 뒀다. 이제 셋이 다 조이되
- * **자기 좌표계에 맞는 것**을 써야 한다 — 그래서 둘을 나눠 센다.
+ * 🚨 그런데 **그 둘로 나눈 것 자체가 다음 사고의 씨앗**이었다 (2026-08-21 사용자:
+ *    *"여전히 자리가 살짝 바뀌고 폴더폰 열어서 화면 전환하면 더 차이가 나."*).
+ *    두 셈이 `layerOffset` 이라는 **잰 값**으로 이어져 있었는데, 통과 모드에서는
+ *    레이어를 떼어 놓아 그 값을 다시 잴 수가 없었다. 값이 어긋나면 메모가 통째로 밀렸다.
+ *
+ * → 원점을 (0,0) 으로 못 박으니 두 셈이 **글자 하나까지 같아졌다.** 하나로 합쳤다.
+ *   이제 지킬 것은 "둘로 안 갈렸는가"와 "조여야 할 자리가 다 조이는가" 둘이다.
  */
-check("줄바뀜", 0, /fun clampMemoYInLayer/.test(SRC),
-    "clampMemoYInLayer 가 사라졌다 - 편집 모드가 상태바를 두 번 빼 메모가 위로 안 올라간다");
-// 화면 좌표: 정의 + 레이어용이 속으로 부르는 것 + 통과 모드 = 셋
-check("줄바뀜", 0, (SRC.match(/clampMemoY\(/g) || []).length >= 3,
-    "화면 좌표 clampMemoY 를 쓰는 곳이 셋(정의+레이어용+통과)보다 적다 - 반쪽 적용");
-// 레이어 좌표: 정의 + 편집 배치 + 끌기 저장 = 셋
-check("줄바뀜", 0, (SRC.match(/clampMemoYInLayer\(/g) || []).length >= 3,
-    "clampMemoYInLayer 를 쓰는 곳이 셋(정의+편집+끌기저장)보다 적다 - 반쪽 적용");
+check("줄바뀜", 0, /fun clampMemoY\(/.test(SRC),
+    "clampMemoY 가 사라졌다 - 아무도 메모를 화면 안으로 안 끌어들인다");
+// ⚠️ 이름이 둘이 되는 순간 반쪽 적용이 시작된다. 옛 이름이 되살아나는 것을 막는다.
+check("줄바뀜", 0, !/fun clampMemoYInLayer/.test(SRC),
+    "clampMemoYInLayer 가 되살아났다 - 세로 조임이 다시 둘로 갈렸다. " +
+    "원점이 (0,0) 이라 두 셈은 같다 — 나누면 또 어긋난다");
+// 조여야 할 자리: 정의 + 통과 + 편집 배치 + 다시 그리기 + 끌기 저장 둘 = 여섯
+check("줄바뀜", 0, (SRC.match(/clampMemoY\(/g) || []).length >= 6,
+    "clampMemoY 를 쓰는 곳이 여섯(정의+통과+편집+다시그리기+끌기저장 둘)보다 적다 - 반쪽 적용");
 // 🚨 여백은 글자 폭을 바꾼다 — 편집·통과가 다르면 두 모드에서 줄이 다르게 갈린다.
 //    예전에는 "두 곳이 같은 값을 쓰는가"로 지켰다. 2026-08-15 에 스티커·말풍선 꼬리가
 //    생기면서 **여백이 메모마다 달라지게** 됐다 — 그 방식으로는 더 못 지킨다.
@@ -938,7 +941,7 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
         const a = SRC.indexOf("private fun attachMemoView");
         const i = a < 0 ? -1 : SRC.indexOf("MotionEvent.ACTION_CANCEL", a);
         const cancel = i < 0 ? "" : SRC.slice(i, i + 1600);
-        check("교차", 0, /clampMemoX\(/.test(cancel) && /clampMemoYInLayer\(/.test(cancel),
+        check("교차", 0, /clampMemoX\(/.test(cancel) && /clampMemoY\(/.test(cancel),
             "끌기가 끊길 때 조임이 빠졌다 - 화면 밖 좌표가 저장으로 새어 나간다");
     }
 
@@ -981,12 +984,15 @@ check("겹침고문", 0, /val tight = passA > SAFE_ALPHA/.test(SRC),
     //    앞의 두 검사가 같은 함정에 빠졌던 자리다. 들여쓰기까지 맞춰 **진짜 문장**만 잰다.
     check("교차", 0, !/\n {8}if \(loc\[0\] != 0/.test(SRC),
         "기준점이 다시 '0이면 옛 값 지키기'로 돌아갔다 - 폴더블에서 글자가 위로 붙는다");
-    {
-        const i = SRC.indexOf("private fun measureLayerOffset");
-        const m = i < 0 ? "" : SRC.slice(i, i + 700);
-        check("교차", 0, /memoLayer\.width <= 0/.test(m),
-            "기준점 재기가 '그려졌는가'를 안 본다 - 안 그려진 창의 0을 진짜로 믿는다");
-    }
+    /*
+     * 🗑️ **기준점 재기는 2026-08-21에 통째로 없앴다.** 예전에는 "안 그려진 창의 0을
+     *    진짜로 믿지 마라"를 지켰는데, 이제 **아예 재지 않는다** — 두 창 다
+     *    `FLAG_LAYOUT_IN_SCREEN` 이라 원점이 정의상 (0,0) 이기 때문이다.
+     *    되살아나면 통과·편집이 다시 다른 원점을 쓰게 되므로 그것을 막는다.
+     */
+    check("교차", 0, !/private fun measureLayerOffset/.test(SRC),
+        "기준점 재기(measureLayerOffset)가 되살아났다 - 원점은 재는 값이 아니라 (0,0) 이다. " +
+        "재기 시작하면 통과 모드(레이어가 떼어져 있다)에서 다시 잴 수 없어 값이 굳는다");
     check("교차", 0, /private fun remeasureAndRelayout/.test(SRC) &&
         (SRC.match(/remeasureAndRelayout\(\)/g) || []).length >= 3,
         "재고 나서 다시 잡는 자리가 사라졌다 - 옛 값으로 잡힌 여백이 화면에 남는다");
