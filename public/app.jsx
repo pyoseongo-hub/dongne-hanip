@@ -2861,12 +2861,25 @@ const GUIDE_OFFICIAL_LINKS = [
     { icon: "📱", url: "https://roaming.kt.com/m/rental/eng/product/presim.asp", // KT 로밍 공식 영문 — 선불 유심
       label: { ko: "유심 안내 (KT 공식)", en: "Prepaid SIM (KT official)", ja: "プリペイドSIM(KT公式)", zh: "预付SIM卡(KT官方)", zhTW: "預付SIM卡(KT官方)" } },
   ],
-  // 3 돈 (환전·카드·ATM)
+  // 3 배달 음식 (2026-08-21 신설) — ⚠️ 이 배열은 **섹션 순서와 번호로 짝지어진다.**
+  //    섹션을 끼우면 여기도 같은 자리에 끼워야 한다. 오늘 그걸 안 해서
+  //    필수 앱 카드가 지하철 섹션에 붙어 보였다 (사용자가 화면으로 짚음).
+  [
+    { icon: "🛺", url: "https://www.shuttledelivery.co.kr", // Shuttle(외국인용 배달) 공식 — 영어 화면
+      label: { ko: "Shuttle 배달 (공식)", en: "Shuttle delivery (official)", ja: "Shuttle配達(公式)", zh: "Shuttle外卖(官方)", zhTW: "Shuttle外送(官方)" } },
+    { icon: "📖", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=226767", // 한국관광공사 영문 — Shuttle 소개
+      label: { ko: "외국인 배달 안내 (관광공사)", en: "Delivery for foreigners (KTO)", ja: "外国人向け出前案内(観光公社)", zh: "外国人外卖指南(官方)", zhTW: "外國人外送指南(官方)" } },
+    { icon: "🛵", url: "https://www.coupangeats.com", // 쿠팡이츠 공식
+      label: { ko: "쿠팡이츠 (공식)", en: "Coupang Eats (official)", ja: "Coupang Eats(公式)", zh: "Coupang Eats(官方)", zhTW: "Coupang Eats(官方)" } },
+  ],
+  // 4 돈 (환전·카드·ATM)
   [
     { icon: "💱", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=195350", // 한국관광공사 영문 — 환전·공항 은행
       label: { ko: "환전·은행 안내 (관광공사)", en: "Currency exchange (KTO official)", ja: "両替・銀行案内(観光公社)", zh: "换钱·银行指南(官方)", zhTW: "換錢·銀行指南(官方)" } },
   ],
-  // 4 필수 앱 — **앱마다 공식 페이지 카드** (2026-08-03 사용자 요청 "필수 어플도 전부 링크").
+  // 5 지하철·버스 — 공식 카드 없음 (본문이 지도 앱 안내를 대신한다)
+  [],
+  // 6 필수 앱 — **앱마다 공식 페이지 카드** (2026-08-03 사용자 요청 "필수 어플도 전부 링크").
   //    앱스토어/플레이스토어 링크는 기기마다 갈라져서, 둘 다로 이어지는 공식 페이지를 건다.
   [
     { icon: "🗺️", url: "https://map.naver.com", // 네이버 지도 공식 (영어 화면 지원)
@@ -2875,10 +2888,6 @@ const GUIDE_OFFICIAL_LINKS = [
       label: { ko: "파파고 (네이버 공식)", en: "Papago (Naver official)", ja: "Papago(NAVER公式)", zh: "Papago(Naver官方)", zhTW: "Papago(Naver官方)" } },
     { icon: "🚕", url: "https://www.kakaomobility.com", // 카카오T 운영사(카카오모빌리티) 공식
       label: { ko: "카카오T (공식)", en: "Kakao T (official)", ja: "Kakao T(公式)", zh: "Kakao T(官方)", zhTW: "Kakao T(官方)" } },
-    { icon: "🛵", url: "https://www.coupangeats.com", // 쿠팡이츠 공식
-      label: { ko: "쿠팡이츠 (공식)", en: "Coupang Eats (official)", ja: "Coupang Eats(公式)", zh: "Coupang Eats(官方)", zhTW: "Coupang Eats(官方)" } },
-    { icon: "🛺", url: "https://www.shuttledelivery.co.kr", // Shuttle(외국인용 배달) 공식 — 영어 화면
-      label: { ko: "Shuttle 배달 (공식)", en: "Shuttle delivery (official)", ja: "Shuttle配達(公式)", zh: "Shuttle外卖(官方)", zhTW: "Shuttle外送(官方)" } },
     { icon: "📖", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=198570", // 한국관광공사 영문 — 여행 필수 앱 총정리
       label: { ko: "필수 앱 안내 (관광공사)", en: "Helpful apps (KTO official)", ja: "便利アプリ案内(観光公社)", zh: "实用App指南(官方)", zhTW: "實用App指南(官方)" } },
   ],
