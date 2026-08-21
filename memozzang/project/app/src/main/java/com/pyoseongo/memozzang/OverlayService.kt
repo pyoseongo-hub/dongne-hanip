@@ -3762,6 +3762,59 @@ class OverlayService : Service() {
             ).apply { marginEnd = dp(10) }
         )
         alarmDetail.addView(repeatBtn)
+
+        /*
+         * 🔁 **루틴 — 사라질 시각** (2026-08-21 사용자: *"루틴으로 메모를 띄우고 지우고"*).
+         *
+         * '그때 띄우기'에만 붙인다. '소리'는 계속 떠 있는 메모라 내릴 시각이 뜻이 없다.
+         * ⚠️ 낱말은 **"지운다"가 아니라 "사라진다"** 로 쓴다 — 글이 없어진다고 오해하면
+         *    무서워서 못 쓴다. 실제로도 [Memo.alarmShown] 만 되돌리지 글은 그대로다.
+         */
+        fun hideText(): String =
+            if (m.hideHour < 0) Lang.s(this@OverlayService, "hide_off")
+            else clockText(m.hideHour, m.hideMinute)
+
+        val hideBtn = TextView(this).apply {
+            textSize = 15f
+            setPadding(dp(14), dp(9), dp(14), dp(9))
+        }
+        fun paintHide() {
+            val on = m.hideHour >= 0
+            hideBtn.text = Lang.s(this@OverlayService, "hide_label") + " · " + hideText()
+            hideBtn.setTextColor(if (on) Color.parseColor("#111111") else Color.parseColor("#9AA3B5"))
+            hideBtn.background = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(if (on) Color.parseColor("#FFD54F") else Color.parseColor("#2A3040"))
+            }
+        }
+        paintHide()
+        hideBtn.setOnClickListener {
+            val picker = TimePickerDialog(
+                this,
+                { _, h, min ->
+                    m.hideHour = h; m.hideMinute = min
+                    paintHide()
+                },
+                if (m.hideHour >= 0) m.hideHour else 9, m.hideMinute,
+                android.text.format.DateFormat.is24HourFormat(this)
+            )
+            /*
+             * 🧯 **끄는 길을 같은 창 안에 둔다.** 칩을 다시 눌러 끄게 하면
+             *    "몇 번 눌러야 꺼지지?"가 된다 — 손님이 30~60대다. 창 안에 '안 씀'을 둔다.
+             */
+            picker.setButton(
+                android.app.AlertDialog.BUTTON_NEUTRAL,
+                Lang.s(this, "hide_off")
+            ) { _, _ -> m.hideHour = -1; paintHide() }
+            picker.window?.setType(overlayType())
+            picker.show()
+        }
+        val hideHint = TextView(this).apply {
+            text = Lang.s(this@OverlayService, "hide_hint")
+            textSize = 12.5f
+            setTextColor(Color.parseColor("#9AA3B5"))
+            setPadding(0, dp(6), 0, 0)
+        }
         dayBtn.setOnClickListener {
             m.alarmTomorrow = !m.alarmTomorrow
             m.alarmTomorrowAt = System.currentTimeMillis()
@@ -3806,6 +3859,8 @@ class OverlayService : Service() {
         val detailWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(alarmDetail)
+            addView(hideBtn)      // 🔁 루틴 — 사라질 시각
+            addView(hideHint)
             addView(titleRowOf("sound_alarm", soundSw))
             addView(soundSub)
             addView(titleRowOf("text_alarm", textSw))
@@ -3828,12 +3883,27 @@ class OverlayService : Service() {
                 // 오늘/내일은 '한 번' 알람에만 뜻이 있다
                 setAlive(dayBtn, !m.alarmDaily)
             }
-            paintSound(); paintVib(); paintRepeat(); paintDay(); paintAmPm()
+            /*
+             * 🔁 사라질 시각은 **'그때 띄우기'에만** 뜻이 있다.
+             *    '소리'는 계속 떠 있는 메모라 내릴 시각이 뜻이 없다 — 그때는 감춘다.
+             */
+            setAlive(hideBtn, alarmOn && textOn)
+            setAlive(hideHint, alarmOn && textOn)
+            paintSound(); paintVib(); paintRepeat(); paintDay(); paintAmPm(); paintHide()
         }
         // 아래를 다 끄면 알람도 꺼진다 — 채널 없는 알람은 없다.
         // 총 스위치를 켜면 소리부터 켜 준다 — 보통 기대하는 알람이 그것이다.
         fun syncAlarm() {
-            if (textOn) m.alarmDaily = false
+            /*
+             * 🔁 **루틴이면 매일이다** (2026-08-21).
+             *
+             * 예전에는 '그때 띄우기'면 무조건 `alarmDaily = false` 였다 — 한 번 뜨고 끝이니
+             * 맞는 값이었다. 그런데 **사라질 시각을 정하면 그건 루틴**이고, 루틴은
+             * 되풀이돼야 뜻이 있다("아침 7시에 뜨고 9시에 사라지고, 내일 또").
+             * → 사라질 시각이 있으면 매일, 없으면 예전 그대로 한 번.
+             * ⚠️ 이 한 줄이 없으면 루틴이 **딱 하루만** 돌고 조용히 멈춘다.
+             */
+            if (textOn) m.alarmDaily = m.hideHour >= 0
             m.alarmMode = when {
                 !alarmOn -> Memo.ALARM_OFF
                 textOn -> Memo.ALARM_SHOW
@@ -4362,6 +4432,42 @@ class OverlayService : Service() {
     }
 
     /**
+     * 🔁 **다음에 사라질 시각** (루틴 메모).
+     *
+     * "지금보다 뒤에 오는 **첫 번째** 그 시각"이다. 그래서 자정을 넘는 루틴
+     * (밤 10시에 떠서 새벽 2시에 사라지기)도 따로 셈할 것 없이 저절로 풀린다.
+     *
+     * ⚠️ [nextTriggerAt] 과 달리 '내일'([wantsTomorrow])은 안 본다 —
+     *    그건 **뜰 시각**을 하루 미는 장치라 내리는 쪽과는 상관이 없다.
+     */
+    private fun nextHideAt(m: Memo): Long {
+        val c = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, m.hideHour)
+            set(Calendar.MINUTE, m.hideMinute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (c.timeInMillis <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_YEAR, 1)
+        return c.timeInMillis
+    }
+
+    /**
+     * 🔁 **루틴 메모를 내린다.** 지우는 게 아니라 **숨긴다** ([Memo.hideHour] 참고).
+     *
+     * 매일 반복이면 [saveMemos] → [scheduleAlarms] 가 **내일 뜰 시각을 다시 잡아 준다** —
+     * `alarmShown` 이 `false` 로 돌아갔으니 저쪽에서 '아직 안 뜬 메모'로 보이기 때문이다.
+     * 한 번짜리면 여기서 알람을 끈다.
+     */
+    private fun onHideFired(m: Memo) {
+        m.alarmShown = false
+        if (!m.alarmDaily) m.alarmMode = Memo.ALARM_OFF
+        refreshVisibility()
+        saveMemos()
+        rebuildPassViews()   // 통과 모드면 방금 사라진 메모의 창을 걷는다
+        refreshMemoView(m)   // 편집 모드면 그 자리에서 숨긴다
+    }
+
+    /**
      * ⏰ 알람이 다가와 **미리 깜박일 때**인가.
      * (2026-08-10 사용자: "깜박이는 알람 울리기 10분전 20분전 이런식")
      *
@@ -4382,8 +4488,21 @@ class OverlayService : Service() {
         val am = alarmManager()
         memos.forEach { m ->
             if (m.alarmMode == Memo.ALARM_OFF) return@forEach
-            // 이미 뜬 예약 메모는 더 잡을 것이 없다
-            if (m.alarmMode == Memo.ALARM_SHOW && m.alarmShown) return@forEach
+            /*
+             * 🔁 이미 뜬 예약 메모 — 예전에는 "더 잡을 것이 없다"고 그냥 넘겼다.
+             *    루틴 메모(사라질 시각이 있는 것)는 **내릴 알람**을 여기서 잡는다.
+             *    (2026-08-21 사용자: *"루틴으로 메모를 띄우고 지우고"*)
+             */
+            if (m.alarmMode == Memo.ALARM_SHOW && m.alarmShown) {
+                if (m.hasHideTime()) {
+                    val hide = AlarmManager.OnAlarmListener { onHideFired(m) }
+                    alarmListeners.add(hide)
+                    runCatching {
+                        am.setExact(AlarmManager.RTC_WAKEUP, nextHideAt(m), "memozzang", hide, null)
+                    }
+                }
+                return@forEach
+            }
 
             val listener = AlarmManager.OnAlarmListener { onAlarmFired(m) }
             alarmListeners.add(listener)

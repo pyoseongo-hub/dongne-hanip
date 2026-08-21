@@ -666,6 +666,61 @@ function 시나리오8_2_두모드가_같은자리인가() {
 }
 시나리오8_2_두모드가_같은자리인가();
 
+// ═══ 상황 8-3 — 🔁 **루틴 메모** (2026-08-21) ═══════════════════════
+/*
+ * 사용자: *"루틴으로 메모를 띄우고 지우고 싶은 이용자도 있을 수 있으니,
+ * 확인 말고도 나타나고 사라지는 기능을 알람과 연동시켜 줘."*
+ *
+ * 뜰 시각과 사라질 시각을 정하면 하루를 도는 고리가 된다:
+ *   숨어 있다 → (뜰 시각) 뜬다 → (사라질 시각) 숨는다 → 다음 날 또 뜬다
+ *
+ * ⚠️ 여기서 제일 잘 깨지는 자리가 **자정을 넘는 루틴**이다
+ *    (밤 10시에 떠서 새벽 2시에 사라지기). "지금보다 뒤에 오는 첫 번째 그 시각"으로
+ *    잡으면 저절로 풀리는데, 날짜를 손으로 더하면 거기서 어긋난다.
+ */
+function 시나리오8_3_루틴메모() {
+  console.log("\n[8-3] 루틴 메모 — 뜨고 사라지고 다음 날 또");
+  const MIN = 60_000, DAY = 24 * 60 * MIN;
+  // 코드의 nextHideAt 거울: 지금보다 뒤에 오는 첫 번째 hh:mm
+  const nextAt = (now, hh, mm) => {
+    const d = new Date(now); d.setHours(hh, mm, 0, 0);
+    return d.getTime() <= now ? d.getTime() + DAY : d.getTime();
+  };
+  let run = 0;
+  for (let t = 0; t < 40000; t++) {
+    const showH = ri(0, 23), showM = ri(0, 59);
+    const hideH = ri(0, 23), hideM = ri(0, 59);
+    // 아무 시각에서나 시작해 본다
+    const now = Date.UTC(2026, 7, 21, ri(0, 23), ri(0, 59)) + ri(0, 59) * 1000;
+
+    const showAt = nextAt(now, showH, showM);
+    run++;
+    check("루틴", run, showAt > now, "뜰 시각이 지금보다 뒤가 아니다");
+    check("루틴", run, showAt - now <= DAY, "뜰 시각이 하루 넘게 뒤다");
+
+    // 뜬 뒤에 잡는 '사라질 시각'
+    const hideAt = nextAt(showAt, hideH, hideM);
+    check("루틴", run, hideAt > showAt, "사라질 시각이 뜬 시각보다 앞이다 - 뜨자마자 사라진다");
+    check("루틴", run, hideAt - showAt <= DAY, "떠 있는 시간이 하루를 넘는다");
+
+    /*
+     * 🌙 **자정을 넘는 루틴**이 제대로 잡히는가.
+     *    22:00 에 떠서 02:00 에 사라지면 hideAt 은 **다음 날** 02:00 이어야 한다.
+     */
+    if (hideH * 60 + hideM <= showH * 60 + showM) {
+      const sameDay = new Date(showAt); sameDay.setHours(hideH, hideM, 0, 0);
+      check("루틴", run, hideAt > sameDay.getTime(),
+        "자정을 넘는 루틴인데 같은 날로 잡았다 - 이미 지난 시각이라 곧바로 사라진다");
+    }
+
+    // 사라진 뒤 다음 뜰 시각 — 고리가 이어지는가
+    const nextShow = nextAt(hideAt, showH, showM);
+    check("루틴", run, nextShow > hideAt, "다음에 뜰 시각이 안 잡힌다 - 루틴이 하루 만에 멈춘다");
+  }
+  console.log(`   ${run.toLocaleString()}가지 시각 짝을 다 돌렸다 (자정 넘는 루틴 포함)`);
+}
+시나리오8_3_루틴메모();
+
 // ═══ 상황 9 — 저장 고문 (괴상한 글·극단값) ═══════════════════════
 // 빈 글, 500자, NFD 분해형 한글, ZWJ 이모지, RTL 아랍어, 따옴표·역슬래시·탭 —
 // 저장 왕복에서 **한 글자도** 변하면 안 되고, 왕복을 거듭해도 같아야 한다.

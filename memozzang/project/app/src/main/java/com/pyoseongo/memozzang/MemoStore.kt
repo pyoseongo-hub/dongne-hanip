@@ -49,6 +49,31 @@ data class Memo(
     var alarmShown: Boolean = false,
 
     /**
+     * 🔁 **사라질 시각** — 루틴 메모 (2026-08-21 사용자: *"루틴으로 메모를 띄우고
+     * 지우고 싶은 이용자도 있을 수 있으니, 확인 말고도 나타나고 사라지는 기능을
+     * 알람과 연동시켜 줘."*).
+     *
+     * `-1` 이면 안 씀. 그러면 예전 그대로 — 뜨면 계속 떠 있다.
+     *
+     * ## 이미 반쪽은 있었다
+     *
+     * [ALARM_SHOW] 가 *"그때 띄우기"* 를 이미 한다. 없던 것은 **내리는 쪽**뿐이라,
+     * 새 갈래를 만들지 않고 **뜨는 알람에 짝을 붙였다.** 그래서 쓰던 사람에게는
+     * 아무것도 안 바뀌고(기본 `-1`), 시각을 정한 사람만 루틴이 된다.
+     *
+     * ## 지우는 게 아니라 **숨긴다**
+     *
+     * *"지우고"* 라고 하셨지만 진짜로 지우면 다음 날 띄울 것이 없다. 그래서
+     * [alarmShown] 을 `false` 로 되돌린다 — 화면에서는 사라지고 글은 남는다.
+     * 매일 반복이면 다음 날 그 시각에 다시 뜬다.
+     *
+     * ⚠️ **자정을 넘어가도 된다** (밤 10시에 떠서 새벽 2시에 사라지기).
+     *    "지금보다 뒤에 오는 첫 번째 그 시각"으로 잡으므로 저절로 풀린다.
+     */
+    var hideHour: Int = -1,
+    var hideMinute: Int = 0,
+
+    /**
      * ✅ **확인 메모.**
      *
      * 사용자가 잡아 준 이 앱의 정체(2026-08-09)에서 나온 기능이다 —
@@ -505,6 +530,14 @@ data class Memo(
     fun waitingForAlarm(): Boolean = alarmMode == ALARM_SHOW && !alarmShown
 
     /**
+     * 🔁 **루틴 메모인가** — 뜰 시각과 사라질 시각이 둘 다 정해져 있는가.
+     *
+     * ⚠️ 이 한 곳으로만 판단한다. 곳곳에서 `hideHour >= 0` 을 직접 보면
+     *    한 곳만 고쳐져 반쪽이 된다 — 이 앱이 여러 번 겪은 실수다.
+     */
+    fun hasHideTime(): Boolean = alarmMode == ALARM_SHOW && hideHour >= 0
+
+    /**
      * 지금도 '내일'로 밀어야 하는가.
      * 고른 **그날** 안에서만 참이다 — 자정이 지나면 그 '내일'이 오늘이 됐으니 그만 민다.
      */
@@ -560,6 +593,9 @@ object MemoStore {
                         o.optInt("alarmMinute", 0),
                         o.optBoolean("alarmDaily", true),
                         o.optBoolean("alarmShown", false),
+                        // 루틴(사라질 시각). 옛 메모에는 없다 → -1(안 씀)로 읽힌다
+                        o.optInt("hideHour", -1),
+                        o.optInt("hideMinute", 0),
                         o.optInt("confirmMode", Memo.CONFIRM_OFF),
                         o.optLong("confirmedAt", 0L),
                         o.optBoolean("confirmBlink", true),
@@ -609,6 +645,8 @@ object MemoStore {
                     put("alarmMinute", it.alarmMinute)
                     put("alarmDaily", it.alarmDaily)
                     put("alarmShown", it.alarmShown)
+                    put("hideHour", it.hideHour)
+                    put("hideMinute", it.hideMinute)
                     put("blinkBefore", it.blinkBefore)
                     put("alarmTomorrow", it.alarmTomorrow)
                     put("alarmTomorrowAt", it.alarmTomorrowAt)

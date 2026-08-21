@@ -1950,6 +1950,45 @@ object Lang {
             PT to "PM", VI to "PM", TH to "PM", ID to "PM",
             HI to "PM", AR to "م"
         ),
+        /*
+         * 🔁 **루틴 메모** (2026-08-21 사용자: *"루틴으로 메모를 띄우고 지우고 싶은
+         * 이용자도 있을 수 있으니, 확인 말고도 나타나고 사라지는 기능을 알람과 연동시켜 줘."*).
+         *
+         * '그때 띄우기' 알람에 **사라질 시각**을 붙인 것이다. 새 갈래를 만들지 않아서
+         * 쓰던 사람에게는 아무것도 안 바뀐다 — 시각을 정한 사람만 루틴이 된다.
+         * ⚠️ **"지운다"가 아니라 "사라진다"로 적는다.** 글이 없어진다고 오해하면
+         *    무서워서 못 쓴다. 실제로도 숨기는 것이지 지우는 것이 아니다.
+         */
+        "hide_label" to mapOf(
+            KO to "사라질 시각", EN to "Hide at",
+            JA to "消える時刻", ZH to "隐藏时间", ES to "Ocultar a las",
+            FR to "Masquer à", DE to "Ausblenden um", RU to "Скрыть в",
+            PT to "Ocultar às", VI to "Ẩn lúc", TH to "ซ่อนเมื่อ",
+            ID to "Sembunyikan pukul", HI to "छिपाने का समय", AR to "الإخفاء في"
+        ),
+        "hide_off" to mapOf(
+            KO to "안 씀", EN to "Off",
+            JA to "なし", ZH to "不用", ES to "No",
+            FR to "Non", DE to "Aus", RU to "Нет",
+            PT to "Não", VI to "Tắt", TH to "ปิด",
+            ID to "Mati", HI to "बंद", AR to "معطّل"
+        ),
+        "hide_hint" to mapOf(
+            KO to "그 시각에 화면에서 사라집니다 (글은 남습니다)",
+            EN to "Disappears from the screen then — the note itself stays",
+            JA to "その時刻に画面から消えます（メモは残ります）",
+            ZH to "届时从屏幕上消失（备忘内容保留）",
+            ES to "Desaparece de la pantalla entonces; la nota se conserva",
+            FR to "Disparaît de l'écran à cette heure ; la note reste",
+            DE to "Verschwindet dann vom Bildschirm – die Notiz bleibt",
+            RU to "В это время исчезнет с экрана — сама заметка останется",
+            PT to "Desaparece da tela nesse horário; a nota permanece",
+            VI to "Lúc đó sẽ biến mất khỏi màn hình — ghi chú vẫn còn",
+            TH to "จะหายไปจากหน้าจอตอนนั้น — ตัวบันทึกยังอยู่",
+            ID to "Hilang dari layar saat itu — catatannya tetap ada",
+            HI to "उस समय स्क्रीन से गायब हो जाएगा — मेमो बना रहता है",
+            AR to "يختفي من الشاشة حينها — تبقى الملاحظة نفسها"
+        ),
         "alarm_hint" to mapOf(
             KO to "메모짱이 켜져 있을 때만 울립니다",
             EN to "Only rings while MemoZzang is on",
