@@ -145,6 +145,68 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     // 한쪽만 바뀌면 편집 모드에서만 효과가 걸리고, 통과 모드에서 조용히 사라진다.
     check("짝규칙", [...OS.matchAll(/MemoTextView\(this\)/g)].length >= 2,
         "메모 창 두 곳(통과·편집) 중 한쪽이 MemoTextView 가 아니다 - 글자 효과가 반쪽만 걸린다");
+
+    /*
+     * 📏 **두 모드가 같은 '화면 폭'으로 자리를 조여야 한다** (2026-08-21).
+     *
+     *    사용자: *"아직도 글이 길면 위치가 살짝 바뀜"* — 화면 두 장으로 짚었다.
+     *    까닭은 폭을 재는 자리가 **둘**이었고 값이 달랐기 때문이다:
+     *    통과는 `memoLayer.width`, 편집은 `displayMetrics.widthPixels`.
+     *    `clampMemoX` 는 메모가 오른쪽 끝에 닿을 때만 자리를 옮기므로,
+     *    **글이 길어야** 조임이 걸리고 그때 비로소 두 모드가 갈렸다.
+     *
+     *    → `layerWidthPx()` 하나로 합쳤다. 여기서 지킨다:
+     *      ① 그 함수가 있을 것  ② `clampMemoX` 를 부르는 자리가 폭을 직접 재지 말 것
+     */
+    check("짝규칙", /private fun layerWidthPx\(\)/.test(OS),
+        "layerWidthPx() 가 사라졌다 - 통과·편집이 다른 폭으로 자리를 조이면 " +
+        "글이 길 때 메모 자리가 갈린다 (2026-08-21 사용자가 화면으로 짚은 그 사고)");
+    // clampMemoX 를 부르는 줄과 그 바로 위 세 줄 안에 displayMetrics.widthPixels 가
+    // 새로 나타나면, 잣대가 다시 둘로 갈린 것이다.
+    {
+        /*
+         * 🚨 **첫 판은 이 사고를 못 잡았다** (2026-08-21). "clampMemoX 부르는 줄 앞 4줄에
+         *    displayMetrics 가 있나"로 짰는데, `attachMemoView` 는 폭을 **7줄 위에서**
+         *    변수에 담아 두고 쓴다. 그래서 **진짜 사고를 되돌려 놓아도 초록불**이었다.
+         *    (이 파일 §4: *"새 검사를 넣으면 반드시 고침을 되돌려 빨개지는 것을 볼 것."*
+         *     되돌려 보지 않았으면 고친 줄 알고 넘어갔을 자리다.)
+         *
+         * → 줄 거리로 어림하지 않는다. **부르는 자리마다 둘째 인자를 꺼내**,
+         *   그것이 `layerWidthPx()` 이거나 **`layerWidthPx()` 로 채운 변수**인지 본다.
+         *   ⚠️ 주석은 빈 줄로 바꿔 두고 본다 — 설명글의 글자를 코드로 오해하지 않게.
+         */
+        const code = OS.split("\n")
+            .map((l) => (/^\s*(\*|\/\/|\/\*)/.test(l) ? "" : l)).join("\n");
+        // `layerWidthPx()` 로 채운 변수 이름을 모은다 (val layerW = layerWidthPx() …)
+        const okNames = new Set(["layerWidthPx()"]);
+        for (const m of code.matchAll(/\bval\s+(\w+)\s*=\s*layerWidthPx\(\)/g)) okNames.add(m[1]);
+
+        const bad = [];
+        for (const m of code.matchAll(/(?<!fun\s)\bclampMemoX\(/g)) {
+            // 괄호가 맞을 때까지 읽어 인자를 통째로 꺼낸다 (여러 줄에 걸쳐 있어도 된다)
+            let i = m.index + m[0].length, depth = 1, buf = "";
+            while (i < code.length && depth > 0) {
+                const c = code[i];
+                if (c === "(") depth++;
+                else if (c === ")") { depth--; if (!depth) break; }
+                buf += c; i++;
+            }
+            // 최상위 쉼표로만 가른다 — 인자 안의 괄호에 든 쉼표는 건너뛴다
+            const args = []; let d = 0, cur = "";
+            for (const c of buf) {
+                if (c === "(") d++;
+                if (c === ")") d--;
+                if (c === "," && d === 0) { args.push(cur); cur = ""; } else cur += c;
+            }
+            args.push(cur);
+            const w = (args[1] || "").trim();
+            if (w && !okNames.has(w)) bad.push(w);
+        }
+        check("짝규칙", bad.length === 0,
+            `clampMemoX 에 layerWidthPx() 가 아닌 폭이 들어간다: ${[...new Set(bad)].join(" · ")} - ` +
+            "통과·편집이 다른 폭으로 조이면 **글이 길 때만** 메모 자리가 갈린다 " +
+            "(2026-08-21 사용자가 화면 두 장으로 짚은 그 사고)");
+    }
     // 🔋 onDraw 안에서 setTextColor 를 부르면 invalidate 가 걸려 끝없이 다시 그린다.
     //    늘 떠 있는 오버레이라 그대로 배터리가 녹는다 (2026-08-14).
     //    (주석에서 이 이야기를 하는 것은 괜찮다 — 코드만 본다)

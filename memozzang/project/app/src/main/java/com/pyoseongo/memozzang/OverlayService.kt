@@ -1874,6 +1874,36 @@ class OverlayService : Service() {
         return (longest.toInt() + pad + dp(4)).coerceAtLeast(dp(56))
     }
 
+    /**
+     * 📏 **메모 자리를 조일 때 쓰는 '화면 폭' — 두 모드가 반드시 같은 값을 봐야 한다.**
+     *
+     * 🚨 **2026-08-21 사용자: *"아직도 글이 길면 위치가 살짝 바뀜"*** (화면 두 장으로 짚음).
+     *
+     * 까닭은 이랬다 — 폭을 재는 자리가 **둘**이었고 값이 달랐다:
+     *
+     * | 어디 | 무엇을 봤나 |
+     * |---|---|
+     * | 통과([rebuildPassViews]) | `memoLayer.width` (창이 실제로 잡은 폭) |
+     * | 편집([attachMemoView]) | `resources.displayMetrics.widthPixels` |
+     *
+     * `MATCH_PARENT` 창의 실제 폭은 displayMetrics 와 **늘 같지 않다** — 이 파일은
+     * 세로(Y)에서 똑같은 일을 이미 겪고 [layerOffsetY] 로 고쳤는데, **가로(X)는 안 고쳤다.**
+     *
+     * ## 왜 하필 "글이 길면"인가
+     *
+     * [clampMemoX] 는 메모가 **오른쪽 끝에 닿을 때만** 자리를 옮긴다. 글이 짧으면
+     * `needPx` 가 작아 어느 쪽 폭으로 재든 조임이 안 걸린다 → 두 모드가 똑같다.
+     * 글이 길어야 비로소 조임이 걸리고, 그때 **서로 다른 폭으로 조여서** 자리가 갈린다.
+     * 사용자가 본 "살짝"이 그 폭 차이다.
+     *
+     * ⚠️ **이 함수를 거치지 않고 폭을 직접 재지 말 것.** 잣대가 둘이 되는 순간 같은 사고가
+     *    다시 난다 — 이 앱은 유튜브 상호 확인에서 이미 한 번 반쪽만 고쳐진 적이 있다.
+     *    일관성 검사가 두 곳이 이 함수를 쓰는지 지킨다.
+     */
+    private fun layerWidthPx(): Int =
+        if (layerAttached && memoLayer.width > 0) memoLayer.width
+        else resources.displayMetrics.widthPixels
+
     private fun clampMemoX(x: Int, layerW: Int, needPx: Int): Int {
         // 화면의 9할보다 긴 글은 어차피 줄바꿈이 자연스럽다 — 그만큼만 남긴다
         val keep = needPx.coerceAtMost(layerW * 9 / 10).coerceAtLeast(dp(56))
@@ -2015,8 +2045,7 @@ class OverlayService : Service() {
         if (editMode || !isRunning) return
         // ⚠️ 레이어 폭은 **지금 방향** 기준이어야 한다. memoLayer 는 회전 전 폭이
         //    남아 있을 수 있어, 붙어 있지 않을 때는 displayMetrics 를 쓴다.
-        val layerW = if (layerAttached && memoLayer.width > 0) memoLayer.width
-                     else resources.displayMetrics.widthPixels
+        val layerW = layerWidthPx()          // ⚠️ 편집 쪽과 **같은 잣대** ([layerWidthPx])
         val layerH = resources.displayMetrics.heightPixels
         val pieces = mutableListOf<PassPiece>()
 
@@ -2236,7 +2265,7 @@ class OverlayService : Service() {
                 // 새 메모는 ➕ 단추 **바로 옆, 같은 줄**에 생긴다 (2026-08-11 사용자:
                 // "기왕이면 버튼 옆에 보이면 사용자도 알기 쉬우니"). 단추 자리는
                 // 폰마다 다르니 고정값이 아니라 **지금 단추의 실제 위치**(bar.x/y)를 쓴다.
-                val sw = resources.displayMetrics.widthPixels
+                val sw = layerWidthPx()   // ⚠️ 다른 조임 자리와 **같은 잣대** ([layerWidthPx])
                 val barTop = bar.y.takeIf { it > 0f }?.toInt()
                     ?: (resources.displayMetrics.heightPixels / 2)
                 val leftOfBtn = (bar.x.toInt() - dp(220)).coerceAtLeast(dp(8))
@@ -2286,7 +2315,9 @@ class OverlayService : Service() {
         m.view = tv
         // 통과 모드와 **같은 조임**(clampMemoX)을 쓴다. 여기만 안 조이면
         // 화면 밖 메모는 편집 모드에서도 못 잡아 지울 수가 없다 (2026-08-11).
-        val screenW = resources.displayMetrics.widthPixels
+        // 🚨 여기가 `displayMetrics.widthPixels` 였다 — 통과 쪽은 `memoLayer.width` 를 봐서
+        //    **글이 길 때만** 두 모드의 자리가 갈렸다 (2026-08-21). 잣대를 하나로 합쳤다.
+        val screenW = layerWidthPx()
         val screenH = resources.displayMetrics.heightPixels
         val lp = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -2328,9 +2359,7 @@ class OverlayService : Service() {
                 MotionEvent.ACTION_UP -> {
                     // 저장할 때도 조인다 — 화면 밖에 세워 둔 좌표가 다시는 저장되지 않게.
                     // 한 번 끌기만 해도 '오류난 메모'의 좌표가 영구히 고쳐진다.
-                    m.x = clampMemoX(lp.leftMargin, memoLayer.width
-                        .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels,
-                        memoNeedPx(tv, m))
+                    m.x = clampMemoX(lp.leftMargin, layerWidthPx(), memoNeedPx(tv, m))
                     // topMargin 도 레이어 안 좌표다 (위 addView 와 같은 자리)
                     m.y = clampMemoYInLayer(lp.topMargin, resources.displayMetrics.heightPixels)
                     lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
@@ -2355,9 +2384,7 @@ class OverlayService : Service() {
                      *
                      * 손 뗄 때([MotionEvent.ACTION_UP])와 **같은 조임**을 쓴다.
                      */
-                    m.x = clampMemoX(lp.leftMargin, memoLayer.width
-                        .takeIf { it > 0 } ?: resources.displayMetrics.widthPixels,
-                        memoNeedPx(tv, m))
+                    m.x = clampMemoX(lp.leftMargin, layerWidthPx(), memoNeedPx(tv, m))
                     m.y = clampMemoYInLayer(lp.topMargin, resources.displayMetrics.heightPixels)
                     lp.leftMargin = m.x; lp.topMargin = m.y; v.layoutParams = lp
                     true
@@ -4114,9 +4141,10 @@ class OverlayService : Service() {
             // 접두(🎙·⏰)가 붙거나 떨어지면 글 폭이 변한다 — 편집 쪽 조임(leftMargin)도
             // 같이 다시 재야 통과 모드와 같은 자리·같은 줄바뀜이 유지된다.
             (it.layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
-                lp.leftMargin = clampMemoX(
-                    m.x, resources.displayMetrics.widthPixels, memoNeedPx(it, m)
-                )
+                // 🚨 여기가 `displayMetrics.widthPixels` 였다 (2026-08-21에 일관성 검사가 잡았다).
+                //    바로 아래 주석이 "붙일 때와 같은 셈이라야"라고 말하는데 **실제로는 달랐다** —
+                //    [attachMemoView] 는 `layerWidthPx()` 를 쓴다. 주석만 맞고 코드가 틀린 자리였다.
+                lp.leftMargin = clampMemoX(m.x, layerWidthPx(), memoNeedPx(it, m))
                 // 세로 조임도 같이 — 가로로 돌리면 화면 높이가 크게 준다.
                 // (붙일 때[attachMemoView]와 같은 셈이라야 두 자리가 안 어긋난다)
                 lp.topMargin = clampMemoYInLayer(m.y, resources.displayMetrics.heightPixels)
