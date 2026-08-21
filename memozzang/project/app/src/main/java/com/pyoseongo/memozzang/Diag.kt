@@ -50,42 +50,71 @@ object Diag {
      */
     const val ENABLED = true
 
-    private var eX = Int.MIN_VALUE; private var eY = 0
-    private var pX = Int.MIN_VALUE; private var pY = 0
+    /**
+     * 🚨 **자가 고장나 있었다** (2026-08-21 저녁, 사용자 화면으로 드러났다).
+     *
+     * 처음엔 **첫 메모 하나만** 쟀다(`memos.firstOrNull() === m`). 그래서 사용자가
+     * 새로 만든 메모(목록 뒤쪽)를 옮기고 모드를 바꿔도 **아무것도 다시 재지 않았고**,
+     * 알림에는 **어제 숫자가 그대로 남아 있었다.** 화면은 고쳐졌는데 자는 옛 말을 했다.
+     *
+     * → 이제 **메모마다 따로** 기억하고, 그중 **가장 많이 어긋난 것**을 적는다.
+     *   견줄 짝이 하나도 없으면 그렇다고 적는다 — **모르는 것을 아는 척하지 않는다.**
+     */
+    private val eSeen = HashMap<Int, IntArray>()
+    private val pSeen = HashMap<Int, IntArray>()
+    private val saved = HashMap<Int, IntArray>()
     private var info = ""
 
     /**
-     * 잰 값을 기억한다. **두 모드를 다 기억**했다가 차이까지 셈해 준다.
+     * 잰 값을 기억한다. **메모마다 따로** 기억했다가 차이까지 셈해 준다.
      *
-     * @param mode `E`(편집) 또는 `P`(통과)
+     * @param idx  이 메모가 목록에서 몇 번째인가 — 편집·통과를 **같은 메모끼리** 견주는 열쇠
      * @param sx   메모가 **화면에서 실제로 그려진** x — 셈이 아니라 안드로이드가 답한 값
      * @param sy   같은 y
      */
     fun set(
-        mode: String, sx: Int, sy: Int, mx: Int, my: Int,
+        mode: String, idx: Int, sx: Int, sy: Int, mx: Int, my: Int,
         offX: Int, offY: Int, w: Int, h: Int, sb: Int
     ) {
         if (!ENABLED) return
-        if (mode.startsWith("E")) { eX = sx; eY = sy } else { pX = sx; pY = sy }
-        info = "저장(${mx},${my}) 레이어(${offX},${offY}) 상태바$sb ${w}x$h"
+        (if (mode.startsWith("E")) eSeen else pSeen)[idx] = intArrayOf(sx, sy)
+        saved[idx] = intArrayOf(mx, my)
+        info = "레이어(${offX},${offY}) 상태바$sb ${w}x$h"
+    }
+
+    /** 메모를 지우면 번호가 밀린다 — 남은 기억이 엉뚱한 메모에 붙지 않게 비운다. */
+    fun forget() {
+        eSeen.clear(); pSeen.clear(); saved.clear()
     }
 
     /**
      * 알림에 적을 한 줄. **Δ가 곧 답이다** —
      * 0이면 두 모드가 같은 자리, 아니면 그 숫자만큼 어긋난 것이다.
+     *
+     * 여러 메모 중 **가장 나쁜 것**을 적는다. 하나라도 어긋나면 고쳐진 게 아니다.
      */
     fun line(): String {
         if (!ENABLED) return ""
-        val e = if (eX == Int.MIN_VALUE) "편집?" else "편집($eX,$eY)"
-        val p = if (pX == Int.MIN_VALUE) "통과?" else "통과($pX,$pY)"
-        val d = if (eX == Int.MIN_VALUE || pX == Int.MIN_VALUE) ""
-                else " Δ(${abs(eX - pX)},${abs(eY - pY)})"
-        return "$e $p$d $info"
+        val both = eSeen.keys.filter { pSeen.containsKey(it) }
+        if (both.isEmpty()) {
+            val e = eSeen.entries.firstOrNull()
+            val p = pSeen.entries.firstOrNull()
+            return "아직 못 견줌(편집 ${eSeen.size}·통과 ${pSeen.size}) " +
+                   (e?.let { "편집(${it.value[0]},${it.value[1]}) " } ?: "") +
+                   (p?.let { "통과(${it.value[0]},${it.value[1]}) " } ?: "") + info
+        }
+        val worst = both.maxByOrNull {
+            abs(eSeen[it]!![0] - pSeen[it]!![0]) + abs(eSeen[it]!![1] - pSeen[it]!![1])
+        }!!
+        val e = eSeen[worst]!!; val p = pSeen[worst]!!; val m = saved[worst]
+        return "메모${worst + 1} 편집(${e[0]},${e[1]}) 통과(${p[0]},${p[1]}) " +
+               "Δ(${abs(e[0] - p[0])},${abs(e[1] - p[1])}) " +
+               "견줌${both.size} " + (m?.let { "저장(${it[0]},${it[1]}) " } ?: "") + info
     }
 
     /** 안내 띠를 얼마나 오래 띄울까 — 진단 중에는 길게(찍을 시간을 준다). */
     fun toastLen(): Int = if (ENABLED) android.widget.Toast.LENGTH_LONG else android.widget.Toast.LENGTH_SHORT
 
     /** 알림·안내 띠 뒤에 붙일 것. 꺼져 있거나 아직 못 쟀으면 빈 문자열. */
-    fun suffix(): String = if (ENABLED && (eX != Int.MIN_VALUE || pX != Int.MIN_VALUE)) "\n${line()}" else ""
+    fun suffix(): String = if (ENABLED && (eSeen.isNotEmpty() || pSeen.isNotEmpty())) "\n${line()}" else ""
 }

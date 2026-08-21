@@ -2159,11 +2159,7 @@ class OverlayService : Service() {
                     .onFailure { android.util.Log.e("memozzang", "확인 메모 창 붙이기 실패", it) }
                     .isSuccess
                 // 📏 진단([Diag]) — 확인 메모 갈래도 같은 자로 (위 묶음 창과 같은 뜻)
-                if (added && Diag.ENABLED && memos.firstOrNull() === m) tv.post {
-                    val loc = IntArray(2)
-                    runCatching { tv.getLocationOnScreen(loc) }
-                        .onSuccess { diagMeasure("P통과", loc[0], loc[1]) }
-                }
+                if (added) diagPassMeasureOne(m, tv)
                 // ⚠️ 반드시 **붙인 뒤에** 깜박이기 시작한다 (위 startBlink 주석 참고)
                 if (added && (m.confirmBlink || inPreAlarmWindow(m))) startBlink(tv)
                 if (added) bringControlToFront()
@@ -2382,10 +2378,12 @@ class OverlayService : Service() {
         memoLayer.addView(tv, lp)
         // 📏 진단([Diag]) — 붙은 뒤 한 프레임 뒤에 **안드로이드에게 직접** 자리를 묻는다.
         //    ⚠️ 셈을 다시 하지 않는다. 다시 하면 '그 셈이 맞는지'를 재는 꼴이 된다.
-        if (Diag.ENABLED && memos.firstOrNull() === m) tv.post {
-            val loc = IntArray(2)
-            runCatching { tv.getLocationOnScreen(loc) }
-                .onSuccess { diagMeasure("E편집", loc[0], loc[1]) }
+        if (Diag.ENABLED) memos.indexOf(m).takeIf { it >= 0 }?.let { i ->
+            tv.post {
+                val loc = IntArray(2)
+                runCatching { tv.getLocationOnScreen(loc) }
+                    .onSuccess { diagMeasure("E편집", i, loc[0], loc[1]) }
+            }
         }
 
         var downRawX = 0f
@@ -4173,6 +4171,8 @@ class OverlayService : Service() {
                 VoiceMemo.delete(this, m.voice)
                 m.view?.let { memoLayer.removeView(it) }
                 memos.remove(m)
+                // 📏 지우면 번호가 밀린다 — 옛 기억이 엉뚱한 메모에 붙지 않게 비운다
+                Diag.forget()
                 saveMemos()   // 안에서 알람을 통째로 다시 잡으므로 지운 메모 것은 사라진다
             }
             .create()
@@ -4911,9 +4911,9 @@ class OverlayService : Service() {
      *    · 통과 — 그 메모를 담은 **창의 실제 params.x/y**
      *    둘 다 "화면의 어디"라 **같은 자로 잰 값**이고, 그래서 바로 견줄 수 있다.
      */
-    private fun diagMeasure(mode: String, sx: Int, sy: Int) {
+    private fun diagMeasure(mode: String, idx: Int, sx: Int, sy: Int) {
         if (!Diag.ENABLED) return
-        val m = memos.firstOrNull() ?: return
+        val m = memos.getOrNull(idx) ?: return
         Diag.set(
             /*
              * 📐 **레이어가 진짜 (0,0) 에서 시작하는지 눈으로 확인할 값.**
@@ -4927,7 +4927,8 @@ class OverlayService : Service() {
              * ⚠️ 재서 **쓰지 않고 적기만** 하는 것이 핵심이다. 재서 쓰기 시작하면
              *    통과 모드에서 값이 굳는 8/21 사고로 되돌아간다.
              */
-            mode, sx, sy, m.x, m.y, layerTopLeftForReport()[0], layerTopLeftForReport()[1],
+            mode, idx, sx, sy, m.x, m.y,
+            layerTopLeftForReport()[0], layerTopLeftForReport()[1],
             resources.displayMetrics.widthPixels,
             resources.displayMetrics.heightPixels, statusBarPx()
         )
@@ -4954,12 +4955,26 @@ class OverlayService : Service() {
      *    규칙을 12줄 밖으로 밀어내 빨간불이 났다. 그래서 설명은 여기 둔다.
      *    ⚠️ 저 자리에 줄을 더 넣지 말 것.
      */
-    private fun diagPassMeasure(group: List<PassPiece>) {
-        val g = group.firstOrNull { it.m === memos.firstOrNull() } ?: return
-        g.tv.post {
+    private fun diagPassMeasureOne(m: Memo, tv: View) {
+        if (!Diag.ENABLED) return
+        val i = memos.indexOf(m)
+        if (i < 0) return
+        tv.post {
             val loc = IntArray(2)
-            runCatching { g.tv.getLocationOnScreen(loc) }
-                .onSuccess { diagMeasure("P통과", loc[0], loc[1]) }
+            runCatching { tv.getLocationOnScreen(loc) }
+                .onSuccess { diagMeasure("P통과", i, loc[0], loc[1]) }
+        }
+    }
+
+    private fun diagPassMeasure(group: List<PassPiece>) {
+        for (g in group) {
+            val i = memos.indexOf(g.m)
+            if (i < 0) continue
+            g.tv.post {
+                val loc = IntArray(2)
+                runCatching { g.tv.getLocationOnScreen(loc) }
+                    .onSuccess { diagMeasure("P통과", i, loc[0], loc[1]) }
+            }
         }
     }
 

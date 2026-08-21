@@ -158,6 +158,22 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
         const diag = readFileSync(new URL(
             "../project/app/src/main/java/com/pyoseongo/memozzang/Diag.kt",
             import.meta.url), "utf8");
+        /*
+         * 🚨 **자가 고장난 채로 하루를 썼다** (2026-08-21 저녁).
+         *    Diag 가 `memos.firstOrNull() === m` 로 **첫 메모만** 쟀다. 사용자가 새로
+         *    만든 메모(목록 뒤쪽)는 아무리 옮겨도 **다시 재지 않았고**, 알림에는 어제
+         *    숫자가 그대로 남아 "안 고쳐졌다"로 읽혔다. **자가 틀리면 고침도 틀린다.**
+         */
+        check("짝규칙", /private fun diagMeasure\(mode: String, idx: Int/.test(OS),
+            "diagMeasure 가 '몇 번째 메모인지'를 안 받는다 - 편집·통과를 다른 메모끼리 " +
+            "견주거나 한 메모만 재게 된다. 자가 옛 숫자를 그대로 보여 준다");
+        check("짝규칙", /eSeen/.test(diag) && /fun forget\(/.test(diag),
+            "Diag 가 메모마다 따로 기억하지 않는다 - 메모가 둘 이상이면 Δ가 거짓말을 한다");
+        // ⚠️ 주석은 지우고 본다 — 주석 처리해 놓고 통과하면 검사가 아니다
+        check("짝규칙", /Diag\.forget\(\)/.test(
+                OS.split("\n").map((l) => (/^\s*(\*|\/\/|\/\*)/.test(l) ? "" : l)).join("\n")),
+            "메모를 지울 때 Diag.forget() 을 안 부른다 - 번호가 밀려 옛 기억이 " +
+            "엉뚱한 메모에 붙는다");
         if (/const val ENABLED = true/.test(diag)) {
             console.log("   🚧 진단용 자(Diag)가 **켜져 있다** — 알림줄에 좌표가 뜬다. " +
                         "출시용 AAB 를 뽑기 전에 Diag.ENABLED 를 false 로 되돌릴 것");
