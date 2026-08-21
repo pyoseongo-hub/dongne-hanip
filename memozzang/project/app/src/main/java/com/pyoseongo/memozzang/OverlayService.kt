@@ -2191,16 +2191,7 @@ class OverlayService : Service() {
             val added = runCatching { wm.addView(root, p); passViews.add(root) }
                 .onFailure { android.util.Log.e("memozzang", "통과 메모 창 붙이기 실패", it) }
                 .isSuccess
-            // 📏 진단([Diag]) — 편집 쪽과 **같은 자**로 잰다: 창이 아니라 **글자 뷰**가
-            //    화면 어디에 놓였는지를 묻는다. 창 좌표를 적으면 여백(pad)만큼 어긋나
-            //    두 모드를 곧바로 견줄 수 없다.
-            if (added && Diag.ENABLED) group.firstOrNull { it.m === memos.firstOrNull() }?.let { g ->
-                g.tv.post {
-                    val loc = IntArray(2)
-                    runCatching { g.tv.getLocationOnScreen(loc) }
-                        .onSuccess { diagMeasure("P통과", loc[0], loc[1]) }
-                }
-            }
+            if (added && Diag.ENABLED) diagPassMeasure(group)   // 📏 [diagPassMeasure]
             if (added) group.forEach { g -> if (inPreAlarmWindow(g.m)) startBlink(g.tv) }
             i = j + 1
         }
@@ -4727,6 +4718,25 @@ class OverlayService : Service() {
             resources.displayMetrics.heightPixels, statusBarPx()
         )
         runCatching { refreshNotification?.invoke() }
+    }
+
+    /**
+     * 📏 통과 묶음에서 **첫 메모의 글자 뷰**가 화면 어디에 놓였는지 잰다 ([Diag]).
+     *
+     * 🚨 **부르는 자리는 한 줄이어야 한다** (2026-08-21에 창순서 검사가 잡았다).
+     *    그 검사는 `wm.addView` **12줄 안에** `bringControlToFront()` 가 오는지를 본다 —
+     *    원이 메모에 가리면 **앱이 먹통**이 되는 자리라 양보할 수 없는 규칙이다.
+     *    처음엔 부르는 자리에 설명을 넉 줄 달았는데, **코드가 아니라 그 주석이**
+     *    규칙을 12줄 밖으로 밀어내 빨간불이 났다. 그래서 설명은 여기 둔다.
+     *    ⚠️ 저 자리에 줄을 더 넣지 말 것.
+     */
+    private fun diagPassMeasure(group: List<PassPiece>) {
+        val g = group.firstOrNull { it.m === memos.firstOrNull() } ?: return
+        g.tv.post {
+            val loc = IntArray(2)
+            runCatching { g.tv.getLocationOnScreen(loc) }
+                .onSuccess { diagMeasure("P통과", loc[0], loc[1]) }
+        }
     }
 
     private fun buildNotification(): Notification {
