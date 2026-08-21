@@ -3587,7 +3587,7 @@ const ABOUT = {
         "특히 **직접 가 보신 분의 제보**가 검색보다 정확합니다.",
       ] },
     ],
-    footer: "광고 없이, 사람들이 실제로 한 이야기만.",
+    footer: "식당은 돈으로 순위를 살 수 없습니다 — 사람들이 실제로 한 이야기만.",
   },
   en: {
     title: "About this app",
@@ -3622,7 +3622,7 @@ const ABOUT = {
         "A report from **someone who actually went** beats any search we can run.",
       ] },
     ],
-    footer: "No ads. Only what people actually said.",
+    footer: "Restaurants can never pay to rank here — only what people actually said.",
   },
   ja: {
     title: "このアプリについて",
@@ -3657,7 +3657,7 @@ const ABOUT = {
         "特に**実際に行かれた方からの情報**は、検索よりも正確です。",
       ] },
     ],
-    footer: "広告なし。人が実際に語ったことだけ。",
+    footer: "店はお金で順位を買えません — 人が実際に語ったことだけ。",
   },
   zh: {
     title: "关于本应用",
@@ -3692,7 +3692,7 @@ const ABOUT = {
         "尤其是**去过的人提供的信息**，比我们任何搜索都准确。",
       ] },
     ],
-    footer: "没有广告，只有人们真实说过的话。",
+    footer: "餐厅无法花钱买排名 — 只有人们真实说过的话。",
   },
 };
 function aboutText(lang) { return ABOUT[lang] || ABOUT.en; }
