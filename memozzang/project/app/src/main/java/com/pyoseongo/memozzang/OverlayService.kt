@@ -4774,11 +4774,21 @@ class OverlayService : Service() {
 
         if (pinned) MemoPin.decorate(this, b)
         else b.setContentTitle(Lang.s(this, "app_title"))
-            // 📏 [Diag] 가 켜져 있으면 잰 좌표가 뒤에 붙는다 (2026-08-21, 진단용).
-            //    꺼져 있으면 빈 문자열이라 원래 문구 그대로다.
-            .setContentText(Lang.s(this, "overlay_running") + Diag.suffix())
-            .setStyle(Notification.BigTextStyle().bigText(
-                Lang.s(this, "overlay_running") + Diag.suffix()))
+            .setContentText(Lang.s(this, "overlay_running"))
+
+        /*
+         * 📏 **진단용 자([Diag]) — 어느 갈래든 붙는다** (2026-08-21).
+         *
+         * 🚨 첫 판은 `else` 안에만 붙여 놨다. 그런데 사용자가 **「알림에 고정」을 켜 두면**
+         *    알림을 [MemoPin] 이 그려서 **숫자가 아예 안 떴다** — 자를 만들어 놓고
+         *    자가 안 보였다. 그래서 `if/else` **밖으로** 뺐다.
+         * ⚠️ `setSubText` 를 쓴다. 알림을 펼치지 않아도 머리줄에 보이므로
+         *    사용자가 알림창만 내리면 바로 찍을 수 있다.
+         */
+        if (Diag.ENABLED) {
+            val d = Diag.line()
+            if (d.isNotEmpty()) b.setSubText(d)
+        }
 
         // 🆘 비상 탈출구 — 오버레이가 화면 터치를 막아 버려도 알림창은 언제나 열린다.
         //    이 단추 한 번이면 서비스가 내려가고 모든 창이 걷힌다.

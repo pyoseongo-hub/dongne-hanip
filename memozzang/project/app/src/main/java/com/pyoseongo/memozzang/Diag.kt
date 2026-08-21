@@ -1,5 +1,7 @@
 package com.pyoseongo.memozzang
 
+import kotlin.math.abs
+
 /**
  * 📏 **자.** 메모가 화면 어디에 그려졌는지 **알림줄에 숫자로 적는다.**
  *
@@ -10,59 +12,67 @@ package com.pyoseongo.memozzang
  *
  * 오늘 메모 자리를 두 번 고쳤고 **두 번 다 나빠졌다.** 까닭은 하나다 —
  * 둘 다 **화면 사진을 보고 짐작**한 것이지 잰 것이 아니었다.
- * 이 저장소의 §4 가 이미 말하고 있다: *"짐작으로 두 번 고쳤고 두 번 다 틀렸다."*
+ * 이 저장소 §4 가 이미 말하고 있다: *"짐작으로 두 번 고쳤고 두 번 다 틀렸다."*
  *
- * ## 잴 수가 없었다
+ * 잴 길이 없었다 — 개발 세션에 **폰이 없고**, 가상 폰은 한 장에 21초라 못 쓰고,
+ * `adb logcat` 은 사용자가 못 본다. **알림줄이 유일한 창**이다.
  *
- * · 개발 세션에는 **폰이 없다.**
- * · 가상 폰은 러너에 그래픽 카드가 없어 **한 장 그리는 데 21초**라 못 쓴다.
- * · `adb logcat` 은 사용자가 볼 수 없다.
+ * ---
+ * # 🚨 첫 판이 안 보였다 (같은 날 고침)
  *
- * → 그래서 **사용자가 볼 수 있는 곳**에 숫자를 적는다. **알림줄**이다.
- *   알림창을 내리고 화면만 찍어 주면, 짐작 없이 두 모드의 좌표를 견줄 수 있다.
+ * 사용자가 **「알림에 고정」을 켜 두면** 알림을 [MemoPin] 이 그린다. 그 갈래에는
+ * 자를 안 붙여 놔서 **숫자가 아예 안 떴다.** 자를 만들어 놓고 자가 안 보였다.
+ * → 이제 **어느 갈래든** 붙는다([subText]).
  *
- * ## 쓰는 법
+ * ## 그리고 한 장으로 끝나게 했다
  *
- * 1. 편집(빨강)에서 알림창을 내려 찍는다
- * 2. 통과(초록)로 바꾸고 또 찍는다
- * 3. 두 줄의 숫자를 견주면 **어디서 갈리는지가 그 자리에서 나온다**
+ * 처음엔 편집·통과를 **따로** 찍어 견주게 했는데, 사용자가 화면을 두 번 찍어야 했다.
+ * 이제 **두 모드를 다 기억했다가 차이(Δ)까지 앱이 직접 셈해서** 한 줄로 보여 준다.
+ * 사진 한 장이면 끝난다 — 그리고 **Δ가 곧 답**이다.
  *
  * ## 🚨 출시 전에 반드시 끈다
  *
- * [ENABLED] 를 `false` 로 두면 알림줄이 원래 문구로 돌아간다.
- * ⚠️ **켜진 채로 스토어에 올리면 안 된다** — 손님에게는 뜻 모를 숫자일 뿐이다.
- *    일관성 검사가 **켜진 채 남아 있으면 빨간불**을 낸다.
+ * [ENABLED] 를 `false` 로 두면 알림이 원래대로 돌아간다.
+ * 일관성 검사가 켜진 채 남아 있으면 알려 준다.
  */
 object Diag {
 
     /** 🚧 진단용. 출시 전에 반드시 `false`. 일관성 검사가 지킨다. */
     const val ENABLED = true
 
-    /** 지금 화면에 적을 한 줄. 서비스가 채우고 알림이 읽어 간다. */
-    @Volatile
-    var line: String = ""
+    private var eX = Int.MIN_VALUE; private var eY = 0
+    private var pX = Int.MIN_VALUE; private var pY = 0
+    private var info = ""
 
     /**
-     * 잰 값을 한 줄로 적는다.
+     * 잰 값을 기억한다. **두 모드를 다 기억**했다가 차이까지 셈해 준다.
      *
-     * @param mode  `E`(편집) 또는 `P`(통과)
-     * @param sx    메모가 **화면에서 실제로 그려진** x (getLocationOnScreen / 창 x)
-     * @param sy    같은 y
-     * @param mx    저장돼 있는 [Memo.x]
-     * @param my    저장돼 있는 [Memo.y]
-     * @param offX  [OverlayService] 가 원점으로 쓰는 x
-     * @param offY  같은 y
-     * @param w     화면 폭 · @param h 화면 높이 · @param sb 상태바 높이
+     * @param mode `E`(편집) 또는 `P`(통과)
+     * @param sx   메모가 **화면에서 실제로 그려진** x — 셈이 아니라 안드로이드가 답한 값
+     * @param sy   같은 y
      */
     fun set(
         mode: String, sx: Int, sy: Int, mx: Int, my: Int,
         offX: Int, offY: Int, w: Int, h: Int, sb: Int
     ) {
         if (!ENABLED) return
-        // 짧게. 알림줄은 한 줄만 보인다 — 펼치면 다 보이지만 첫 줄이 제일 중요하다.
-        line = "$mode 화면=($sx,$sy) 저장=($mx,$my) 원점=($offX,$offY) 폰=${w}x$h 상태바=$sb"
+        if (mode.startsWith("E")) { eX = sx; eY = sy } else { pX = sx; pY = sy }
+        info = "저장(${mx},${my}) 원점(${offX},${offY}) 상태바$sb ${w}x$h"
+    }
+
+    /**
+     * 알림에 적을 한 줄. **Δ가 곧 답이다** —
+     * 0이면 두 모드가 같은 자리, 아니면 그 숫자만큼 어긋난 것이다.
+     */
+    fun line(): String {
+        if (!ENABLED) return ""
+        val e = if (eX == Int.MIN_VALUE) "편집?" else "편집($eX,$eY)"
+        val p = if (pX == Int.MIN_VALUE) "통과?" else "통과($pX,$pY)"
+        val d = if (eX == Int.MIN_VALUE || pX == Int.MIN_VALUE) ""
+                else " Δ(${abs(eX - pX)},${abs(eY - pY)})"
+        return "$e $p$d $info"
     }
 
     /** 알림 문구 뒤에 붙일 것. 꺼져 있거나 아직 못 쟀으면 빈 문자열. */
-    fun suffix(): String = if (ENABLED && line.isNotEmpty()) "\n$line" else ""
+    fun suffix(): String = if (ENABLED && (eX != Int.MIN_VALUE || pX != Int.MIN_VALUE)) "\n${line()}" else ""
 }
