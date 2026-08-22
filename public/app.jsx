@@ -382,6 +382,56 @@ function nearestRegion(lat, lng) {
 // 지역 이름 다국어 표기 (일본어·중국어는 한자 표기가 더 익숙함)
 const REGION_LABELS = {
   en: {
+    // ── 대전광역시 법정동 (2026-08-22, scripts/add-city-dongs.mjs) ──
+    "원동": "Won-dong", "인동": "In-dong", "효동": "Hyo-dong", "천동": "Cheon-dong", "가오동": "Gao-dong",
+    "신흥동": "Sinheung-dong", "삼정동(동)": "Samjeong-dong (Dong)", "용운동": "Yongun-dong",
+    "대동(동)": "Dae-dong (Dong)", "자양동(대전)": "Jayang-dong (Daejeon)", "신안동(대전)": "Sinan-dong (Daejeon)",
+    "소제동": "Soje-dong", "용전동": "Yongjeon-dong", "성남동(대전)": "Seongnam-dong (Daejeon)",
+    "홍도동": "Hongdo-dong", "추동": "Chu-dong", "비룡동": "Biryong-dong", "주산동": "Jusan-dong",
+    "용계동(동)": "Yonggye-dong (Dong)", "마산동": "Masan-dong", "효평동": "Hyopyeong-dong", "직동": "Jik-dong",
+    "세천동": "Secheon-dong", "신상동": "Sinsang-dong", "신하동": "Sinha-dong", "신촌동": "Sinchon-dong",
+    "사성동": "Saseong-dong", "내탑동": "Naetap-dong", "오동(동)": "O-dong (Dong)", "주촌동": "Juchon-dong",
+    "낭월동": "Nangwol-dong", "대별동": "Daebyeol-dong", "이사동": "Isa-dong", "대성동": "Daeseong-dong",
+    "장척동": "Jangcheok-dong", "소호동": "Soho-dong", "구도동": "Gudo-dong", "삼괴동": "Samgoe-dong",
+    "상소동": "Sangso-dong", "하소동": "Haso-dong", "목동(대전)": "Mok-dong (Daejeon)", "중촌동": "Jungchon-dong",
+    "문창동": "Munchang-dong", "석교동": "Seokgyo-dong", "호동": "Ho-dong", "옥계동": "Okgye-dong",
+    "대사동": "Daesa-dong", "부사동": "Busa-dong", "용두동(대전)": "Yongdu-dong (Daejeon)",
+    "오류동(대전)": "Oryu-dong (Daejeon)", "유천동(대전)": "Yucheon-dong (Daejeon)",
+    "문화동(대전)": "Munhwa-dong (Daejeon)", "산성동": "Sanseong-dong", "사정동": "Sajeong-dong",
+    "안영동": "Anyeong-dong", "무수동": "Musu-dong", "구완동": "Guwan-dong",
+    "침산동(대전)": "Chimsan-dong (Daejeon)", "목달동": "Mokdal-dong", "정생동": "Jeongsaeng-dong",
+    "어남동": "Eonam-dong", "금동": "Geum-dong", "복수동": "Boksu-dong", "변동": "Byeon-dong",
+    "도마동": "Doma-dong", "정림동": "Jeongnim-dong", "용문동(대전)": "Yongmun-dong (Daejeon)",
+    "탄방동": "Tanbang-dong", "괴정동(대전)": "Goejeong-dong (Daejeon)", "가장동": "Gajang-dong",
+    "내동(대전)": "Nae-dong (Daejeon)", "갈마동": "Galma-dong", "월평동": "Wolpyeong-dong",
+    "가수원동": "Gasuwon-dong", "도안동": "Doan-dong", "관저동": "Gwanjeo-dong",
+    "흑석동(대전)": "Heukseok-dong (Daejeon)", "매노동": "Maeno-dong", "산직동": "Sanjik-dong",
+    "장안동(대전)": "Jangan-dong (Daejeon)", "평촌동(서)": "Pyeongchon-dong (Seo)", "오동(서)": "O-dong (Seo)",
+    "우명동": "Umyeong-dong", "원정동": "Wonjeong-dong", "용촌동": "Yongchon-dong", "봉곡동": "Bonggok-dong",
+    "괴곡동": "Goegok-dong", "만년동": "Mannyeon-dong", "원내동": "Wonnae-dong", "교촌동": "Gyochon-dong",
+    "대정동": "Daejeong-dong", "용계동(유성)": "Yonggye-dong (Yuseong)", "학하동": "Hakha-dong",
+    "계산동(대전)": "Gyesan-dong (Daejeon)", "성북동(대전)": "Seongbuk-dong (Daejeon)", "세동": "Se-dong",
+    "송정동(대전)": "Songjeong-dong (Daejeon)", "방동": "Bang-dong", "구암동(대전)": "Guam-dong (Daejeon)",
+    "덕명동": "Deongmyeong-dong", "원신흥동": "Wonsinheung-dong", "상대동": "Sangdae-dong",
+    "복용동": "Bogyong-dong", "갑동": "Gap-dong", "노은동": "Noeun-dong", "지족동": "Jijok-dong",
+    "죽동": "Juk-dong", "궁동(대전)": "Gung-dong (Daejeon)", "어은동": "Eoeun-dong", "구성동": "Guseong-dong",
+    "가정동(대전)": "Gajeong-dong (Daejeon)", "도룡동": "Doryong-dong", "장동(유성)": "Jang-dong (Yuseong)",
+    "방현동": "Banghyeon-dong", "화암동": "Hwaam-dong", "덕진동": "Deokjin-dong", "하기동": "Hagi-dong",
+    "추목동": "Chumok-dong", "자운동": "Jaun-dong", "신봉동": "Sinbong-dong", "수남동": "Sunam-dong",
+    "안산동": "Ansan-dong", "외삼동": "Oesam-dong", "반석동": "Banseok-dong", "문지동": "Munji-dong",
+    "전민동": "Jeonmin-dong", "원촌동": "Wonchon-dong", "탑립동": "Tamnip-dong",
+    "용산동(대전)": "Yongsan-dong (Daejeon)", "송강동": "Songgang-dong", "금고동": "Geumgo-dong",
+    "대동(유성)": "Dae-dong (Yuseong)", "금탄동": "Geumtan-dong", "신동(대전)": "Sin-dong (Daejeon)",
+    "둔곡동": "Dungok-dong", "구룡동": "Guryong-dong", "오정동": "Ojeong-dong", "대화동": "Daehwa-dong",
+    "읍내동(대전)": "Eumnae-dong (Daejeon)", "연축동": "Yeonchuk-dong", "신대동": "Sindae-dong", "와동": "Wa-dong",
+    "송촌동": "Songchon-dong", "법동": "Beop-dong", "비래동": "Birae-dong", "석봉동": "Seokbong-dong",
+    "목상동(대전)": "Moksang-dong (Daejeon)", "문평동": "Munpyeong-dong", "신일동": "Sinil-dong",
+    "덕암동": "Deogam-dong", "상서동(대전)": "Sangseo-dong (Daejeon)", "평촌동(대덕)": "Pyeongchon-dong (Daedeok)",
+    "장동(대덕)": "Jang-dong (Daedeok)", "용호동(대전)": "Yongho-dong (Daejeon)",
+    "이현동(대전)": "Ihyeon-dong (Daejeon)", "갈전동": "Galjeon-dong", "부수동": "Busu-dong",
+    "황호동": "Hwangho-dong", "삼정동(대덕)": "Samjeong-dong (Daedeok)", "미호동": "Miho-dong",
+    "신탄진동": "Sintanjin-dong",
+   
     // ── 대구광역시 법정동 (2026-08-19, scripts/add-city-dongs.mjs) ──
     "군위읍": "Gunwi-eup", "소보면": "Sobo-myeon", "효령면": "Hyoryeong-myeon", "부계면": "Bugye-myeon",
     "우보면": "Ubo-myeon", "의흥면": "Uiheung-myeon", "산성면": "Sanseong-myeon", "삼국유사면": "Samgugyusa-myeon",
@@ -1765,11 +1815,34 @@ const REGION_TREE = [
     ] },
   { key: "daejeon", name: "대전", nameEn: "Daejeon", nameJa: "大田", nameZh: "大田",
     districts: [
-      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: ["은행동", "선화동", "태평동", "대흥동"] },
-      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: ["삼성동", "정동", "가양동", "판암동", "중동"] },
-      { name: "서구", nameEn: "Seo-gu", nameJa: "西区", nameZh: "西区", nameZhTW: "西區", dongs: ["둔산동"] },
-      { name: "유성구", nameEn: "Yuseong-gu", nameJa: "儒城区", nameZh: "儒城区", nameZhTW: "儒城區", dongs: ["장대동", "신성동", "봉산동", "관평동", "봉명동"] },
-      { name: "대덕구", nameEn: "Daedeok-gu", nameJa: "大徳区", nameZh: "大德区", nameZhTW: "大德區", dongs: ["신탄진", "중리동"] },
+      { name: "중구", nameEn: "Jung-gu", nameJa: "中区", nameZh: "中区", nameZhTW: "中區", dongs: [
+        "은행동", "선화동", "태평동", "대흥동", "목동(대전)", "중촌동", "문창동", "석교동", "호동", "옥계동", "대사동", "부사동", "용두동(대전)",
+        "오류동(대전)", "유천동(대전)", "문화동(대전)", "산성동", "사정동", "안영동", "무수동", "구완동", "침산동(대전)", "목달동", "정생동", "어남동",
+        "금동"
+      ] },
+      { name: "동구", nameEn: "Dong-gu", nameJa: "東区", nameZh: "东区", nameZhTW: "東區", dongs: [
+        "삼성동", "정동", "가양동", "판암동", "중동", "원동", "인동", "효동", "천동", "가오동", "신흥동", "삼정동(동)", "용운동", "대동(동)",
+        "자양동(대전)", "신안동(대전)", "소제동", "용전동", "성남동(대전)", "홍도동", "추동", "비룡동", "주산동", "용계동(동)", "마산동", "효평동", "직동",
+        "세천동", "신상동", "신하동", "신촌동", "사성동", "내탑동", "오동(동)", "주촌동", "낭월동", "대별동", "이사동", "대성동", "장척동", "소호동",
+        "구도동", "삼괴동", "상소동", "하소동"
+      ] },
+      { name: "서구", nameEn: "Seo-gu", nameJa: "西区", nameZh: "西区", nameZhTW: "西區", dongs: [
+        "둔산동", "복수동", "변동", "도마동", "정림동", "용문동(대전)", "탄방동", "괴정동(대전)", "가장동", "내동(대전)", "갈마동", "월평동", "가수원동",
+        "도안동", "관저동", "흑석동(대전)", "매노동", "산직동", "장안동(대전)", "평촌동(서)", "오동(서)", "우명동", "원정동", "용촌동", "봉곡동", "괴곡동",
+        "만년동"
+      ] },
+      { name: "유성구", nameEn: "Yuseong-gu", nameJa: "儒城区", nameZh: "儒城区", nameZhTW: "儒城區", dongs: [
+        "장대동", "신성동", "봉산동", "관평동", "봉명동", "원내동", "교촌동", "대정동", "용계동(유성)", "학하동", "계산동(대전)", "성북동(대전)", "세동",
+        "송정동(대전)", "방동", "구암동(대전)", "덕명동", "원신흥동", "상대동", "복용동", "갑동", "노은동", "지족동", "죽동", "궁동(대전)", "어은동",
+        "구성동", "가정동(대전)", "도룡동", "장동(유성)", "방현동", "화암동", "덕진동", "하기동", "추목동", "자운동", "신봉동", "수남동", "안산동",
+        "외삼동", "반석동", "문지동", "전민동", "원촌동", "탑립동", "용산동(대전)", "송강동", "금고동", "대동(유성)", "금탄동", "신동(대전)", "둔곡동",
+        "구룡동"
+      ] },
+      { name: "대덕구", nameEn: "Daedeok-gu", nameJa: "大徳区", nameZh: "大德区", nameZhTW: "大德區", dongs: [
+        "신탄진", "중리동", "오정동", "대화동", "읍내동(대전)", "연축동", "신대동", "와동", "송촌동", "법동", "비래동", "석봉동", "목상동(대전)", "문평동",
+        "신일동", "덕암동", "상서동(대전)", "평촌동(대덕)", "장동(대덕)", "용호동(대전)", "이현동(대전)", "갈전동", "부수동", "황호동", "삼정동(대덕)",
+        "미호동", "신탄진동"
+      ] },
     ] },
   { key: "gwangju", name: "광주", nameEn: "Gwangju", nameJa: "光州", nameZh: "光州",
     districts: [
