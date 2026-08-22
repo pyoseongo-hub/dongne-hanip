@@ -2037,10 +2037,11 @@ class OverlayService : Service() {
      *    (높이는 `WRAP_CONTENT` 여도 된다 — 위 규칙은 **폭에만** 걸린다)
      */
     /**
-     * 🔼 **창을 위로 못 물리면 메모가 그만큼 내려앉는다** (2026-08-18 사용자 폰).
+     * 🔼 **창을 못 물리면 메모가 그만큼 밀린다** (2026-08-18 위쪽 / 2026-08-21 왼쪽).
      *
      * 사용자: *"움직임 효과를 넣으면 위치가 살짝 내려오는데, 윗자리에서만 위 끝선에
      * 걸리나"* → 다음 확인: *"위에서만 그러고"*. **짐작이 맞았다.**
+     * 사흘 뒤 같은 사용자: *"움직임 효과에 조금 자리변동"* — 이번엔 **왼쪽**이었다.
      *
      * ## 어쩌다 그렇게 되나
      *
@@ -2052,20 +2053,26 @@ class OverlayService : Service() {
      * 안쪽 여백 = + pad        →  합치면 글자는 제자리
      * ```
      *
-     * 그런데 **위로 못 물리는 자리**가 있다. 맨 위 메모는 [clampMemoY] 때문에
-     * 상태바 바로 아래에 서는데, 거기서 `pad` 만큼 더 올리면 **상태바 위**가 된다.
-     * 시스템이 창을 도로 내려놓으면 **창은 안 올라갔는데 안쪽 여백만 살아 있어**
-     * 메모가 `pad` 만큼 내려앉는다. 가운데·아래에서는 물릴 자리가 있어 멀쩡하다.
+     * 그런데 통과 창에는 `FLAG_LAYOUT_NO_LIMITS` 가 없었다. 그 깃발이 없으면
+     * **창은 화면 밖으로 못 나간다** — 시스템이 `-pad` 를 0 으로 도로 눌러 놓는다.
+     * 그러면 **창은 안 물러났는데 안쪽 여백만 살아 있어** 메모가 `pad` 만큼 밀린다.
      *
-     * ## 고침 — **물릴 수 있는 만큼만 여백을 준다**
+     * ## 첫 고침은 반쪽이었다 — 그래서 사흘 뒤 다시 나왔다
      *
-     * `padTop = pad.coerceAtMost(top - statusBarPx())`
+     * 처음엔 위쪽만 `padTop = pad.coerceAtMost(top - statusBarPx())` 로 막았다.
+     * 그리고 이렇게 적어 뒀다: *"좌·우·아래는 그대로 pad 다. 거기는 물릴 자리가 있다."*
+     * **그 문장이 틀렸다.** 화면 왼쪽 끝(x=0)에 놓인 메모도 왼쪽으로 못 물린다.
+     * 증상이 위쪽에서 보였다고 원인이 위쪽에만 있는 것이 아니었다 —
+     * **눈에 띈 축만 막으면 남은 축은 그대로 남는다.**
      *
-     * 불가능한 자리를 **아예 요구하지 않으므로** 시스템이 손댈 일이 없다.
-     * 맨 위 메모는 `padTop = 0` 이 되어 위쪽 숨통이 사라진다 —
-     * **돌아간 위 모서리가 아주 조금 잘릴 수 있다.** 그 값은 치른다:
-     * **자리가 맞는 것이 모서리 한 톨보다 훨씬 중요하다.**
-     * (좌·우·아래는 그대로 `pad` 다. 거기는 물릴 자리가 있다)
+     * ## 지금 고침 — **두 통과 창에도 `FLAG_LAYOUT_NO_LIMITS`**
+     *
+     * 편집 레이어는 이미 그 깃발을 달고 (0,0) 부터 덮고 있었다([editLayerParams]).
+     * 통과 창만 안 달려 있었으니 애초에 **두 모드의 기준이 달랐다.** 이제 같다 —
+     * 사방 모두 `pad` 를 쓰고, 창은 `-pad` 로 진짜 물러난다. 축을 가리지 않는다.
+     *
+     * 📐 사용자 화면 두 장을 픽셀로 재서 확인한 값: 통과가 편집보다 **오른쪽으로 38px**.
+     *    `movePadPx(1080) = 1080 × 0.035 = 37.8` — **pad 와 정확히 같다.** 짐작이 아니다.
      */
     private object 위로_못_물리면_밀린다
 
@@ -2123,12 +2130,10 @@ class OverlayService : Service() {
                  *    pad 가 0 이고 예전과 한 글자도 안 달라진다.
                  */
                 val pad = if (moveNeedsRoom(m)) movePadPx(memoNeedPx(tv, m)) else 0
-                // 🔼 위로 물릴 수 있는 만큼만 위 여백을 준다 ([위로_못_물리면_밀린다])
-                val padTop = pad.coerceAtMost((yTop - statusBarPx()).coerceAtLeast(0))
                 val host: View = if (pad == 0) tv else FrameLayout(this).apply {
                     clipChildren = false
                     clipToPadding = false
-                    setPadding(pad, padTop, pad, pad)
+                    setPadding(pad, pad, pad, pad)
                     addView(tv)
                 }
                 /*
@@ -2146,13 +2151,14 @@ class OverlayService : Service() {
                     WindowManager.LayoutParams.WRAP_CONTENT,
                     overlayType(),
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                     PixelFormat.TRANSLUCENT
                 ).apply {
                     gravity = Gravity.TOP or Gravity.START
                     // 넓힌 만큼 물러난다 — 글자 자리는 그대로여야 한다
                     x = ex - pad
-                    y = yTop - padTop
+                    y = yTop - pad
                     alpha = 1f
                 }.useFullScreenArea()   // 🕐 편집 레이어와 **같은 기준**(화면 0,0)
                 val added = runCatching { wm.addView(host, p); passViews.add(host) }
@@ -2209,18 +2215,12 @@ class OverlayService : Service() {
             // ✨ 흔들리는 메모가 하나라도 있으면 창을 그만큼 넓힌다 ([movePadPx] 참고).
             //    없으면 0 이라 예전과 완전히 같다 — 안 흔들리는 메모는 아무것도 안 바뀐다.
             val pad = if (group.any { moveNeedsRoom(it.m) }) movePadPx(layerW) else 0
-            /*
-             * 🔼 **위로 물릴 수 있는 만큼만 위 여백을 준다** ([위로_못_물리면_밀린다]).
-             *    맨 위에 놓인 메모는 `top == statusBarPx()` 라 padTop 이 0 이 된다 —
-             *    위쪽 숨통은 없어지지만 **자리는 정확히 맞는다.**
-             */
-            val padTop = pad.coerceAtMost((top - statusBarPx()).coerceAtLeast(0))
             val root = FrameLayout(this).apply {
                 // 넓힌 창 안에서도 **틀이 또 자르지 않게** 한다. 둘 다 꺼야 한다 —
                 // 창만 넓히고 이걸 안 끄면 틀 경계에서 똑같이 잘린다.
                 clipChildren = false
                 clipToPadding = false
-                setPadding(pad, padTop, pad, pad)
+                setPadding(pad, pad, pad, pad)
             }
             group.forEach { piece ->
                 // 딱 맞는 창일 때는 왼쪽 여백을 **창 자리로 옮긴다** — 여백을 남기면
@@ -2243,7 +2243,8 @@ class OverlayService : Service() {
                 overlayType(),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                         WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT
             ).apply {
                 // 편집 레이어와 같은 기준점(화면 왼쪽 위)이라 좌표가 그대로 맞는다.
@@ -2252,7 +2253,7 @@ class OverlayService : Service() {
                 //    (틀 안쪽 여백이 아이를 다시 pad 만큼 밀어 주므로 셈이 맞는다)
                 gravity = Gravity.TOP or Gravity.START
                 x = (if (tight) group.first().ex else 0) - pad
-                y = top - padTop
+                y = top - pad
                 alpha = passA
             }.useFullScreenArea()   // 🕐 편집 레이어와 **같은 기준**(화면 0,0)
             val added = runCatching { wm.addView(root, p); passViews.add(root) }

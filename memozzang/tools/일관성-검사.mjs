@@ -262,6 +262,26 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
             "어긋난다. 화면 끝에서는 조임 때문에 우연히 맞아 보여 눈으로는 못 잡는다");
     }
 
+    /*
+     * 🔼 **깃발이 한 창에만 있으면 두 모드의 기준이 다르다** (2026-08-21 저녁).
+     *
+     *    편집 레이어에만 `FLAG_LAYOUT_NO_LIMITS` 가 있었다. 통과 창은 그게 없어
+     *    `x = 제자리 - pad` 의 음수가 **0 으로 눌렸고**, 안쪽 여백만 살아남아
+     *    움직임 효과를 켠 메모가 **오른쪽으로 pad(38px) 밀렸다.**
+     *    사용자 화면 두 장을 픽셀로 재서 확인한 값이다 — 짐작이 아니다.
+     *
+     *    ⚠️ 예전에 위쪽만 `padTop` 으로 막고 *"좌·우·아래는 물릴 자리가 있다"* 고
+     *       적어 뒀다가 사흘 뒤 왼쪽에서 똑같이 났다. **한 축만 막지 않는다.**
+     */
+    check("짝규칙",
+        (OS_CODE.match(/WindowManager\.LayoutParams\.FLAG_LAYOUT_NO_LIMITS/g) || []).length >= 3,
+        "FLAG_LAYOUT_NO_LIMITS 를 단 창이 셋보다 적다 - 편집 레이어와 통과 창 둘이 " +
+        "모두 달아야 같은 기준이다. 하나만 빠지면 그 창의 -pad 가 0 으로 눌려 " +
+        "움직임 효과를 켠 메모가 그만큼 밀린다");
+    check("짝규칙", !/setPadding\(pad, padTop/.test(OS_CODE) && !/- padTop\b/.test(OS_CODE),
+        "통과 창이 위쪽만 다른 여백(padTop)을 쓴다 - 사방이 같은 pad 여야 두 모드가 " +
+        "같은 자리에 놓인다. 한 축만 막으면 남은 축에서 똑같은 밀림이 난다");
+
     check("짝규칙", (OS.match(/useFullScreenArea\(\)/g) || []).length >= 4,
         "useFullScreenArea() 를 쓰는 창이 모자란다 - 편집 레이어와 통과 창 둘이 모두 " +
         "상태바 자리까지 써야 한다. 한 곳만 빠지면 그 창만 밀려서 두 모드가 다시 갈린다");
