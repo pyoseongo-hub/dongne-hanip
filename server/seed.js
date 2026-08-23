@@ -135155,7 +135155,7 @@ export const SEED_RESTAURANTS = [
     summary: "남포동에 있는 곱창 집.",
     summaryEn: "A Gopchang spot in Nampo-dong.",
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 22051, grade: "black", region: "부평동1가", category: "food", name: "홍소족발", nameEn: "Hongsojokbal", nameJa: "Hongsojokbal", nameZh: "Hongsojokbal",
+  { id: 22051, grade: "green", region: "부평동1가", category: "food", name: "홍소족발", nameEn: "Hongsojokbal", nameJa: "Hongsojokbal", nameZh: "Hongsojokbal",
     cuisine: "족발", cuisineEn: "Jokbal (braised pig's trotters)", cuisineJa: "Jokbal (braised pig's trotters)", cuisineZh: "Jokbal (braised pig's trotters)", image: "/img/hongsojokbal22051?e=🍖",
     summary: "부평동1가에 있는 족발 집.",
     summaryEn: "A Jokbal spot in Bupyeong-dong 1-ga.",
