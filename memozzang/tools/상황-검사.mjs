@@ -400,19 +400,26 @@ check("줄바뀜", 0, /fun clampMemoX/.test(SRC),
 check("줄바뀜", 0, (SRC.match(/clampMemoX\(/g) || []).length >= 4,
     "clampMemoX 를 쓰는 곳이 넷(정의+통과+편집+끌기저장)보다 적다 - 반쪽 적용");
 /*
- * y 조임은 세 곳(통과·편집·끌기저장)이 같이 써야 한다.
- * 🗑️ **"상태바를 덮지 마라"는 2026-08-21에 뺐다** (사용자: *"위 막아논거 삭제해"*).
- *    그 막이가 걸리는 자리에서만 두 모드가 갈렸기 때문이다. 그래서 이제
- *    `clampMemoY` 안에 `statusBarPx` 가 **없어야** 맞다 — 있으면 되살아난 것이다.
+ * y 조임은 네 곳(통과·편집·끌기저장·끌기중)이 같이 써야 한다.
+ * 🕐 **"상태바를 덮지 마라"를 2026-08-23에 되살렸다** (사용자: *"그냥 처음부터
+ *    위에 시계바는 없는 걸로 설정하면 어때"*).
+ *
+ *    8/21에 뺐던 것이다. 빼니 메모가 시계 줄까지 올라가긴 했는데 **끝까지 밀면
+ *    화면 밖으로 나갔다.** 네 판을 재며 넷을 고쳤는데도 남아서, 위쪽 바닥을
+ *    상태바 아래로 두는 쪽을 택했다 — 그러면 나갈 길 자체가 없다.
+ *
+ *    ⚠️ 그때 "되살리려면 두 좌표계 문제부터 풀라"고 적어 뒀고, **그것은 풀렸다**
+ *    (레이어 원점을 그때그때 재고, 창 넷이 다 NO_LIMITS·fitInsets·구멍을 쓴다).
+ *    그래서 이 바닥값은 두 모드에 똑같이 걸린다 — 아래 8-2 가 그것을 지킨다.
  */
 check("줄바뀜", 0, /fun clampMemoY/.test(SRC),
     "clampMemoY 가 사라졌다 - 아무도 메모를 화면 안으로 안 끌어들인다");
 {
   const i = SRC.indexOf("private fun clampMemoY(");
   const body = i < 0 ? "" : SRC.slice(i, i + 160);
-  check("줄바뀜", 0, !/statusBarPx/.test(body),
-      "clampMemoY 안에 statusBarPx 가 되살아났다 - 위 막이가 돌아왔다. " +
-      "되살리려면 두 좌표계 문제(편집=레이어 안 / 통과=화면)를 먼저 풀 것");
+  check("줄바뀜", 0, /statusBarPx/.test(body),
+      "clampMemoY 에서 상태바 막이가 사라졌다 - 메모가 시계 줄로 올라가고, " +
+      "끝까지 밀면 화면 밖으로 나가 글자가 통째로 사라진다 (2026-08-23 사용자 결정)");
 }
 /*
  * 🧭 **조임은 하나다** (2026-08-21에 둘 → 하나로 합쳤다).
@@ -630,7 +637,9 @@ function 시나리오8_2_두모드가_같은자리인가() {
     const layerLeft = pick([0, 0, 0, 24, 48]);
 
     // 지금 코드의 셈 (원점 = 0, 레이어는 NO_LIMITS 로 (0,0))
-    const clampY = (y, h) => Math.min(Math.max(y, 0), Math.max(h - 56, 0));
+    // 🕐 위 바닥은 상태바 아래 (2026-08-23 사용자 결정). 원본과 같은 셈이어야 한다
+    const sb = pick([63, 84, 89, 110]);
+    const clampY = (y, h) => Math.min(Math.max(y, sb), Math.max(h - 56, sb));
     const clampX = (x, w, n) => {
       const keep = Math.max(Math.min(n, Math.floor(w * 9 / 10)), 56);
       return Math.min(Math.max(x, 0), Math.max(w - keep, 0));
