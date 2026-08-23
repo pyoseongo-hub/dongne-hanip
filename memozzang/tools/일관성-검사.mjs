@@ -285,6 +285,10 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
     check("짝규칙", (OS.match(/useFullScreenArea\(\)/g) || []).length >= 4,
         "useFullScreenArea() 를 쓰는 창이 모자란다 - 편집 레이어와 통과 창 둘이 모두 " +
         "상태바 자리까지 써야 한다. 한 곳만 빠지면 그 창만 밀려서 두 모드가 다시 갈린다");
+    // 🕳️ 구멍(펀치홀) 자리까지 창을 넓히는 한 줄. 없으면 커버 화면에서 시계 줄이 막힌다
+    check("짝규칙", /LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS/.test(OS_CODE),
+        "구멍(펀치홀) 자리를 쓰겠다는 표시가 없다 - 창이 구멍을 피해 아래 앉아 " +
+        "시계 줄에 못 닿는다. 화면마다 구멍 자리가 달라 폰마다 다르게 보인다");
     check("짝규칙", /fitInsetsTypes = 0/.test(OS),
         "fitInsetsTypes = 0 이 사라졌다 - 창이 다시 상태바를 피해 앉는다. " +
         "그러면 메모가 시계 자리로 못 올라가고, 두 모드의 밀린 양이 달라 자리가 갈린다");

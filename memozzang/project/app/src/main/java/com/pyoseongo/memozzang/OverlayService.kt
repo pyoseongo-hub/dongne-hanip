@@ -703,6 +703,23 @@ class OverlayService : Service() {
      */
     private fun WindowManager.LayoutParams.useFullScreenArea(): WindowManager.LayoutParams {
         if (Build.VERSION.SDK_INT >= 30) runCatching { fitInsetsTypes = 0 }
+        /*
+         * 🕳️ **구멍(펀치홀·노치) 자리도 쓰겠다고 밝힌다** (2026-08-22).
+         *
+         * 사용자: *"시계 배터리바는 따로 진행"* — 남아 있던 앱 쪽 제약이 이것 하나다.
+         * 이 값을 안 정하면 기본값(`DEFAULT`)이라, 창이 **구멍을 피해 아래에 앉을 수**
+         * 있다. 접은 화면(커버)에는 시계 옆에 카메라 구멍이 있어 그 줄 전체가 막힌다.
+         * 펼친 화면은 구멍 자리가 달라 안 걸렸다 — **같은 앱이 화면마다 달랐던 까닭.**
+         *
+         * ⚠️ **이걸 켜도 시계·배터리 글자 자체는 못 가릴 수 있다.** 그건 앱이 정하는
+         *    것이 아니라 안드로이드가 창을 쌓는 순서다 — 상태바는 TYPE_APPLICATION_OVERLAY
+         *    보다 늘 위에 그려진다. 여기서 하는 일은 **창을 그 자리까지 넓히는 것**까지다.
+         *    폰에서 확인하기 전에는 된다고 말하지 않는다.
+         */
+        if (Build.VERSION.SDK_INT >= 28) runCatching {
+            layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+        }
         return this
     }
 
