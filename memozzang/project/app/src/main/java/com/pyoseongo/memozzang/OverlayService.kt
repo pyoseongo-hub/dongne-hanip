@@ -2426,8 +2426,29 @@ class OverlayService : Service() {
                     // v1 은 직전 프레임과 비교해서(m.x 를 매 프레임 덮어썼다),
                     // 천천히 끌면 문턱을 한 번도 못 넘어 손을 뗄 때 편집창이 떴다.
                     if (abs(dx) > touchSlop || abs(dy) > touchSlop) moved = true
-                    lp.leftMargin = startLeft + dx.toInt()
-                    lp.topMargin = startTop + dy.toInt()
+                    /*
+                     * 🧯 **끄는 동안에도 조인다** (2026-08-23, 사용자 폰 숫자가 답했다).
+                     *
+                     * 예전에는 손을 뗄 때만 조였다. 그런데 잰 값이 이랬다 —
+                     *   1장: 저장(0,75) · 화면의 글자 11,730px (다 보임)
+                     *   2장: 저장(0,78) · 화면의 글자    46px (밑동만)
+                     * **저장은 3px 움직였는데 화면은 70px 움직였다.**
+                     * 그리는 자리가 저장 값을 안 따른다는 뜻이다 — 그러니 저장 값만
+                     * 아무리 조여도 화면은 안 고쳐진다. **그림 쪽을 조여야 한다.**
+                     *
+                     * 여기와 ACTION_UP 이 **글자 하나까지 같은 셈**을 쓴다. 그래야
+                     * 손을 떼는 순간에 그림이 튀지 않고, 손님 눈에는 화면 끝에서
+                     * 메모가 **서 버리는 것**으로 보인다 — "여기가 끝"이 보인다.
+                     */
+                    val org = layerOriginOnScreen()
+                    val layerW = memoLayer.width.takeIf { it > 0 }
+                        ?: resources.displayMetrics.widthPixels
+                    lp.leftMargin = clampMemoX(
+                        startLeft + dx.toInt() + org[0], layerW, memoNeedPx(tv, m)
+                    ) - org[0]
+                    lp.topMargin = clampMemoY(
+                        startTop + dy.toInt() + org[1], resources.displayMetrics.heightPixels
+                    ) - org[1]
                     v.layoutParams = lp
                     true
                 }

@@ -282,6 +282,20 @@ const definedKeys = [...langSrc.matchAll(/"([a-z0-9_]+)" to mapOf\(/g)].map((m) 
         "통과 창이 위쪽만 다른 여백(padTop)을 쓴다 - 사방이 같은 pad 여야 두 모드가 " +
         "같은 자리에 놓인다. 한 축만 막으면 남은 축에서 똑같은 밀림이 난다");
 
+    /*
+     * 🧯 **끄는 동안에도 조여야 한다** (2026-08-23, 사용자 폰 숫자로 드러났다).
+     *    손을 뗄 때만 조였더니 저장은 3px 움직였는데 화면은 70px 움직였다 —
+     *    그리는 자리가 저장 값을 안 따랐다. **저장만 조이면 화면은 안 고쳐진다.**
+     *    ACTION_MOVE 토막을 떼어 내 그 안에 조임이 있는지 본다.
+     */
+    {
+        const mv = OS_CODE.slice(OS_CODE.indexOf("MotionEvent.ACTION_MOVE -> {\n                    val dx = e.rawX"));
+        const body = mv.slice(0, mv.indexOf("MotionEvent.ACTION_UP"));
+        check("짝규칙", /clampMemoY\(/.test(body) && /clampMemoX\(/.test(body),
+            "메모를 끄는 동안 조임이 없다 - 손을 뗄 때만 조이면 화면 밖에 세워 둔 " +
+            "그림이 그대로 남는다. 저장 값과 화면이 따로 논다");
+    }
+
     check("짝규칙", (OS.match(/useFullScreenArea\(\)/g) || []).length >= 4,
         "useFullScreenArea() 를 쓰는 창이 모자란다 - 편집 레이어와 통과 창 둘이 모두 " +
         "상태바 자리까지 써야 한다. 한 곳만 빠지면 그 창만 밀려서 두 모드가 다시 갈린다");
