@@ -1,0 +1,11 @@
+{
+  "name": "K-Card — Korean phrase cards",
+  "short_name": "K-Card",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf8",
+  "theme_color": "#1f6f5c",
+  "description": "Korean phrase cards you hand your phone over with. Works offline.",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

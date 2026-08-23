@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>K-Card — show it, don't say it</title>
+<meta name="description" content="Korean phrase cards you hand your phone over with. Works offline.">
+<meta name="theme-color" content="#1f6f5c">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="../_kit/kit.css">
+<style>
+:root{--accent:#1f6f5c}
+@media (prefers-color-scheme:dark){:root{--accent:#5fcaa8;--accent-ink:#04231a}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">
+  <b>K-Card</b><span id="tag"></span><div class="lang" id="lang" aria-label="Language"></div>
+</div></div></header>
+<main class="wrap">
+  <p style="margin:14px 0 8px"><input class="q" id="q" autocomplete="off" spellcheck="false"></p>
+  <div class="chips" id="chips"></div>
+  <div id="out"></div>
+</main>
+<footer class="foot"><div class="wrap">
+  <p id="foot"></p>
+  <p id="sos"></p>
+  <p><a href="https://kfood-t493.onrender.com">Kfood — where to eat</a></p>
+</div></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

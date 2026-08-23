@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hangul Me — your name in Korean letters</title>
+<meta name="description" content="Type your name, see how it is written in Hangul. Approximate, offline, free.">
+<meta name="theme-color" content="#2b4bc8">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="../_kit/kit.css">
+<style>
+  :root{--accent:#2b4bc8}
+  @media (prefers-color-scheme:dark){:root{--accent:#8fa8ff;--accent-ink:#0a1230}}
+  .out{ text-align:center; padding:26px 14px }
+  .out .big{ font-size:clamp(40px,13vw,80px); font-weight:800; letter-spacing:-.04em; margin:0; line-height:1.15 }
+  .out .lat{ color:var(--dim); font-size:15px; margin:8px 0 0; letter-spacing:.04em }
+  .syl{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:16px }
+  .syl span{ border:1px solid var(--line); border-radius:10px; padding:6px 11px; font-size:19px; font-weight:600 }
+  .acts{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:18px }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">
+  <b>Hangul Me</b><span id="tag"></span><div class="lang" id="lang" aria-label="Language"></div>
+</div></div></header>
+<main class="wrap">
+  <p style="margin:14px 0 4px"><input class="q" id="q" autocomplete="off" spellcheck="false" maxlength="40"></p>
+  <section class="card out" id="out" aria-live="polite"></section>
+  <p class="note" id="note"></p>
+</main>
+<footer class="foot"><div class="wrap">
+  <p id="foot"></p>
+  <p><a href="https://kfood-t493.onrender.com">Kfood — where to eat in Korea</a></p>
+</div></footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
