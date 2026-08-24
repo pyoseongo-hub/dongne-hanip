@@ -26,7 +26,8 @@
 // 실행:
 //   node scripts/next-district.mjs            사람이 읽는 표
 //   node scripts/next-district.mjs --json     예약 루틴이 그대로 쓰는 값
-//   node scripts/next-district.mjs --done 중구    지금 도는 시·도의 그 구 회차를 1 올린다
+//   node scripts/next-district.mjs --done 중구 --sido daejeon   그 구의 회차를 1 올린다
+//        ⚠️ 이름이 여러 시·도에 겹치면 --sido 가 **필수**다 (중구는 6곳에 있다)
 //   node scripts/next-district.mjs --sido busan   그 시·도만 표로 본다
 import fs from "node:fs";
 import path from "node:path";
@@ -142,11 +143,20 @@ function scan(provKey) {
 
 // ── --done: 등록까지 끝난 뒤 회차를 1 올린다 ───────────────────────────────
 if (doneArg) {
-  // 어느 시·도의 구인지는 **지금 도는 시·도**에서 찾는다. 없으면 차례대로 뒤져 본다.
-  let hit = null;
-  for (const k of PROVINCE_ORDER) {
-    const s = scan(k);
-    if (s && s.rows.some((r) => r.name === doneArg)) { hit = s; if (!s.rows.every((r) => r.done)) break; }
+  // 🚨 **같은 이름의 구가 여러 시·도에 있다** (중구는 6곳, 서구·동구·남구·북구도 마찬가지).
+  //    2026-08-24에 대전 중구를 마치고 `--done 중구`를 쳤더니 **울산 중구**가 완료로 찍혔다.
+  //    "차례대로 뒤져 본다"는 규칙이 아직 안 끝난 시·도를 먼저 집었기 때문이다.
+  //    → 이름이 겹치면 `--sido <열쇠>`를 **반드시** 받는다. 없으면 멈추고 후보를 보여 준다.
+  const matches = PROVINCE_ORDER.map(scan).filter((s) => s && s.rows.some((r) => r.name === doneArg));
+  if (matches.length > 1 && !onlySido) {
+    console.error(`❌ "${doneArg}"는 ${matches.length}개 시·도에 있습니다 — 어느 것인지 --sido 로 짚어 주세요.`);
+    for (const m of matches) console.error(`   node scripts/next-district.mjs --done ${doneArg} --sido ${m.provKey}   (${m.name})`);
+    process.exit(1);
+  }
+  let hit = onlySido ? matches.find((s) => s.provKey === onlySido) : matches[0];
+  if (onlySido && !hit) {
+    console.error(`❌ ${onlySido} 에는 "${doneArg}" 가 없습니다.`);
+    process.exit(1);
   }
   if (!hit) { console.error(`❌ "${doneArg}" 라는 시·군·구를 REGION_TREE에서 찾지 못했습니다.`); process.exit(1); }
   const k = keyOf(hit.provKey, doneArg);
