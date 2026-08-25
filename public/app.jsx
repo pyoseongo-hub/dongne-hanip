@@ -5510,14 +5510,24 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
   const displayRegion = regionLabel(r.region, lang);
-  // 🎨 등급 테두리는 **얇게** (2026-07-31 사용자 지적: "빨간 테두리가 화면 대부분을 차지").
-  //    3.5px 링이 카드 네 변을 다 두르니 화면에서 제일 먼저 보이는 게 사진도 상호도 아닌
-  //    **테두리**였다. 등급은 이미 사진 좌하단 등급 칩이 글자로 말해 주고 있어 중복이다.
-  //    1.5px로 줄여 '띠'가 아니라 '테'로 만든다. 그림자는 건드리지 않는다 —
-  //    --card-shadow가 라이트에서만 카드를 띄우고 다크에서는 none이라, 인라인으로
-  //    그림자를 주면 그 테마 규칙을 깨뜨린다.
+  // 🎨 등급 테두리 두께 (2026-08-26 재조정).
+  //    2026-07-31엔 "빨간 테두리가 화면 대부분을 차지"라 3.5px→1.5px로 줄였는데,
+  //    이번엔 반대로 "골드·레드인지 안 보인다, 그냥 디자인 같다"는 지적이 나왔다 —
+  //    1.5px가 너무 얇아 등급 표시가 아니라 카드 색조로 읽힌 것.
+  //    **골드·레드만**(신뢰성이 앱의 존재 이유인 두 등급, CLAUDE.md 초심) 이중 테두리로
+  //    한 번 더 강조한다 — 안쪽 2px 선 + 배경색 틈 + 바깥쪽 2px 선. 네 변 전체를 두껍게
+  //    칠하는 게 아니라 '두 겹 테'로 보이게 해서, 두께는 전보다 늘지만 화면을 덮진 않는다.
+  //    그린·블랙은 그대로 1.5px 홑줄 — 다 두꺼우면 처음 지적(화면 대부분 차지)이 되돌아온다.
+  //    그림자는 건드리지 않는다 — --card-shadow가 라이트에서만 카드를 띄우고 다크에서는
+  //    none이라, 인라인으로 그림자를 주면 그 테마 규칙을 깨뜨린다.
+  const isTrustGrade = r.grade === "gold" || r.grade === "red";
+  const gradeBorderStyle = GRADE_COLORS[r.grade]
+    ? isTrustGrade
+      ? { border: `2px solid ${GRADE_COLORS[r.grade]}`, boxShadow: `0 0 0 1.5px var(--page-bg), 0 0 0 3.5px ${GRADE_COLORS[r.grade]}` }
+      : { border: `1.5px solid ${GRADE_COLORS[r.grade]}` }
+    : {};
   return (
-    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: narrow ? 0 : 16, ...(narrow ? { padding: "6px 6px 8px", borderRadius: 16 } : {}), ...(GRADE_COLORS[r.grade] ? { border: `1.5px solid ${GRADE_COLORS[r.grade]}` } : {}) }}>
+    <button onClick={() => onOpen(r)} className="app-card w-full text-left" style={{ marginBottom: narrow ? 0 : 16, ...(narrow ? { padding: "6px 6px 8px", borderRadius: 16 } : {}), ...gradeBorderStyle }}>
       <div className="relative">
         {/* 📷 좁은 칸에서는 사진을 **4:3으로 키운다** (2026-08-01 사용자 지시: "사진을 키우고").
             폭이 절반이라 16:9 그대로면 사진이 띠처럼 얇아져 무슨 음식인지 안 보인다.
