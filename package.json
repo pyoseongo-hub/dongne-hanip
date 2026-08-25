@@ -6,7 +6,7 @@
   "description": "K Food — 블로그·유튜브 맛집 정보 모음 앱",
   "scripts": {
     "prestart": "node scripts/compile-frontend.mjs",
-    "start": "node --max-old-space-size=384 server/index.js",
+    "start": "node --max-old-space-size=460 server/index.js",
     "dev": "node --watch server/index.js"
   },
   "engines": {
