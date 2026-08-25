@@ -5,7 +5,11 @@ services:
   - type: web
     name: kfood
     runtime: node
-    plan: free
+    # 2026-08-25: 데이터가 커지며 서버가 메모리 부족(약 598MB, 512MB 한도 초과)으로
+    #   죽는 사고가 나서 standard(2GB)로 올렸다. free/starter는 둘 다 512MB로 같다.
+    #   ⚠️ 이 파일은 Blueprint 재생성 때만 참고되고, 이미 떠 있는 서비스의 실제 플랜은
+    #      Render 대시보드에서 직접 바꿔야 한다 — 여기 값만 바꿔서는 청구가 안 바뀐다.
+    plan: standard
     branch: claude/new-session-in59ck
     buildCommand: npm install
     startCommand: npm start
