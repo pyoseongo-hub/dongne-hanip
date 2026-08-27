@@ -5839,24 +5839,25 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
             </div>
           )}
-          {/* 한국 내 장소 정확도는 네이버 지도가 가장 좋으므로 모든 언어에서 네이버가 기본.
-              구글 지도는 네이버 앱이 없는 사용자를 위한 보조 링크로 제공한다. */}
+          {/* 🇰🇷 한국은 네이버·카카오 둘 다 실사용 지도 앱이라 **똑같은 크기로** 나란히 둔다
+              (2026-08-27 사용자 지적 — "네이버 카카오 두개 잘보이게, 구글은 한국 쓸모없으니
+              작게 아래". '네이버 지도 보기'(검색만)는 '길찾기'와 하는 일이 겹쳐 지웠다). */}
           <div className="flex" style={{ gap: 8, padding: "11px 0 4px" }}>
-            <button
-              onClick={() => openNaverMap(r.name + " " + r.region, "search")}
-              className="flex items-center justify-center"
-              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.paper, border: `1px solid ${COLORS.border}` }}
-            >
-              <span style={{ fontSize: 13 }}>📍</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
-            </button>
             <button
               onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
               className="flex items-center justify-center"
-              style={{ flex: 1.3, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
+              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: "#03C75A", border: "1px solid #03C75A" }}
             >
               <span style={{ fontSize: 13 }}>🚇</span>
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? t.directions : t.transitDirections}</span>
+            </button>
+            <button
+              onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null), "_blank", "noopener,noreferrer")}
+              className="flex items-center justify-center"
+              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500" }}
+            >
+              <span style={{ fontSize: 13 }}>🚗</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{t.kakaoMapView}</span>
             </button>
           </div>
           {!isKo && (
@@ -5864,22 +5865,13 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               {t.naverTip || STRINGS.en.naverTip}
             </p>
           )}
-          <div className="flex items-center justify-center" style={{ gap: 14, padding: "2px 0 10px" }}>
-            <a
-              href={kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null)}
-              target="_blank" rel="noopener noreferrer"
-              style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}
-            >
-              🗺️ {t.kakaoMapView}
-            </a>
-            <a
-              href={gmapsTransit}
-              target="_blank" rel="noopener noreferrer"
-              style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}
-            >
-              🌐 {t.googleMapView}
-            </a>
-          </div>
+          <a
+            href={gmapsTransit}
+            target="_blank" rel="noopener noreferrer"
+            style={{ display: "block", textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", padding: "2px 0 10px" }}
+          >
+            🌐 {t.googleMapView}
+          </a>
         </div>
         {r.booking && (
           <div style={{ marginBottom: 10, borderRadius: 12, padding: "10px 13px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
