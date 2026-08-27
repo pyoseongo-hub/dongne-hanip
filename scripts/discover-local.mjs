@@ -60,6 +60,25 @@ if (!["naver", "kakao"].includes(ENGINE)) {
   process.exit(1);
 }
 
+// 📍 **검색 응답에 이미 딸려 오는 좌표를 버리지 않는다** (2026-08-27 사용자 지적 —
+//    좌표가 없어 fetch-coords.mjs가 네이버 지역검색을 또 불러 같은 곳을 다시 찾고
+//    있었다). 두 엔진의 mapx/mapy 단위가 다르다 — 섞어 쓰면 좌표가 틀린다:
+//    · 네이버 지역검색: WGS84 × 1e7 (문자열 정수) — /1e7 해야 보통 위경도가 된다
+//    · 카카오 로컬검색: 이미 WGS84 소수 좌표(문자열) — 그대로 숫자만 바꾸면 된다
+//    여기서 바로 표준 lat/lng로 정규화해 둬 다음 단계(register-candidates)가
+//    엔진을 몰라도 되게 한다.
+function toLatLng(mapx, mapy) {
+  if (!mapx || !mapy) return null;
+  const lat = ENGINE === "naver" ? Number(mapy) / 1e7 : Number(mapy);
+  const lng = ENGINE === "naver" ? Number(mapx) / 1e7 : Number(mapx);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || !lat || !lng) return null;
+  // 🇰🇷 **대한민국 대략 범위를 벗어나면 버린다** (2026-08-27 신설). 단위를 잘못 짚었을 때
+  //    (예: 엔진별 배율 착각) 좌표가 지구 반대편으로 튀는 걸 여기서 막는다 — 틀린 좌표는
+  //    빈 칸보다 나쁘다(CLAUDE.md). 제주·독도까지 넉넉히 잡았다.
+  if (lat < 32 || lat > 39.5 || lng < 123 || lng > 132.5) return null;
+  return { lat, lng };
+}
+
 // 🌏 **어느 시·도의 그 구인가** (2026-08-10 신설. 서울을 끝내고 부산으로 넘어가며 필요해졌다).
 //
 //   서울만 돌 때는 `--city 중구`로 충분했다. 시·도가 늘어나면 그 순간 무너진다 —
@@ -326,11 +345,13 @@ for (const chip of dongs) {
       const chipGuess = chipFromAddress(it.address);
       const prev = found.get(key);
       if (prev) { if (!prev.menus.includes(menu)) prev.menus.push(menu); continue; }
+      const latLng = toLatLng(it.mapx, it.mapy);
       found.set(key, {
         name: it.name,
         naverCategory: it.category,
         address: it.address,
         roadAddress: it.roadAddress,
+        ...(latLng || {}),
         // 👇 동네를 **주소에서** 정한다. 사람 추측이 끼어들 자리가 없다.
         region: chipGuess,
         regionOk: Boolean(chipGuess) && VALID_REGIONS.has(chipGuess),
