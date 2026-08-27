@@ -2427,6 +2427,22 @@ const CHICKEN_NEARBY = { ko: "가까운 매장 찾기", en: "Find stores near yo
 // 상세 페이지 사진 갤러리 제목(사용자 요청 2026-07-22) — Google 지도 이용자 사진 3장
 const GALLERY_LABELS = { ko: "사진", en: "Photos", ja: "写真", zh: "照片", zhTW: "照片", es: "Fotos", fr: "Photos", de: "Fotos", vi: "Ảnh", th: "รูปภาพ", ru: "Фото", id: "Foto" };
 const GALLERY_HINTS = { ko: "Google 지도 이용자 사진", en: "Photos by Google Maps users", ja: "Googleマップ利用者の写真", zh: "谷歌地图用户照片", zhTW: "Google地圖用戶照片", es: "Fotos de usuarios de Google Maps", fr: "Photos d'utilisateurs Google Maps", de: "Fotos von Google-Maps-Nutzern", vi: "Ảnh từ người dùng Google Maps", th: "รูปจากผู้ใช้ Google Maps", ru: "Фото пользователей Google Карт", id: "Foto pengguna Google Maps" };
+
+// 🗺️ 갤러리(r.gallery)가 없는 곳(대부분)을 위한 대안 (2026-08-27 사용자 요청: "사진이 비는데
+//    다른 해결책 없나 카카오나 네이버"). 구글은 호출마다 과금이라 정지했고(HANDOFF §), 카카오·
+//    네이버 둘 다 사진을 API로 안 준다 — 그래서 사진을 "저장"하는 대신 이미 메뉴 사진에 쓰는
+//    방식(네이버 이미지 검색 링크, 2026-07-22)과 같은 원리로 **카카오맵 그 가게 페이지로
+//    링크만** 건다. 퍼오지 않으니 저작권·비용 문제가 없다.
+const KAKAO_PHOTO_LABELS = {
+  ko: "카카오맵에서 사진 보기", en: "See photos on Kakao Map", ja: "カカオマップで写真を見る",
+  zh: "在Kakao地图查看照片", zhTW: "在Kakao地圖查看照片", es: "Ver fotos en Kakao Map",
+  fr: "Voir des photos sur Kakao Map", de: "Fotos auf Kakao Map ansehen",
+  vi: "Xem ảnh trên Kakao Map", th: "ดูรูปภาพบน Kakao Map", ru: "Фото на Kakao Map", id: "Lihat foto di Kakao Map",
+};
+function kakaoPhotoLabel(lang) { return KAKAO_PHOTO_LABELS[lang] || KAKAO_PHOTO_LABELS.en; }
+function kakaoMapSearchUrl(restaurantName, region) {
+  return "https://map.kakao.com/?q=" + encodeURIComponent(restaurantName + " " + region);
+}
 const CHICKEN_BRAND_DESCS = {
   ko: {
     kyochon: "1991년 시작한 간장치킨의 원조. 달콤짭짤한 허니콤보가 대표 메뉴로, 미국·일본 등 해외 지점도 많다.",
@@ -5849,8 +5865,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         )}
 
         {/* 사진 갤러리(사용자 요청 2026-07-22): Google 지도 이용자 사진 3장을 옆으로 넘겨 본다.
-            메뉴별 1:1 매칭은 아니지만 실제 음식·매장 분위기를 보여준다. 데이터 없으면 섹션 숨김. */}
-        {r.gallery && r.gallery.length > 0 && (
+            메뉴별 1:1 매칭은 아니지만 실제 음식·매장 분위기를 보여준다. */}
+        {r.gallery && r.gallery.length > 0 ? (
           <React.Fragment>
             <SectionGap />
             <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
@@ -5865,6 +5881,23 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               ))}
             </div>
           </React.Fragment>
+        ) : (
+          /* 🗺️ 갤러리가 없으면 (대부분) 섹션을 그냥 숨기던 것을 카카오맵 링크로 바꾼다
+             (2026-08-27) — 퍼오지 않고 링크만 걸어 비용·저작권 문제가 없다.
+             음식점·디저트에만: 박물관·공원 같은 곳에서는 어색하다. */
+          ["food", "dessert"].includes(r.category || "food") && (
+            <React.Fragment>
+              <SectionGap />
+              <button
+                onClick={() => window.open(kakaoMapSearchUrl(r.name, bareRegion), "_blank")}
+                className="flex items-center justify-center w-full"
+                style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginBottom: 2, background: "#FEE500", border: "1px solid #FEE500" }}
+              >
+                <span style={{ fontSize: 13 }}>📸</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{kakaoPhotoLabel(lang)}</span>
+              </button>
+            </React.Fragment>
+          )
         )}
 
         {r.menu && r.menu.length > 0 && (
