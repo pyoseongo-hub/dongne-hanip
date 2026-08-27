@@ -4406,7 +4406,7 @@ function fmtCount(n) {
   return typeof n === "number" ? n.toLocaleString() : n;
 }
 
-function openNaverMap(query, mode, coords, displayName) {
+function openNaverMap(query, mode, coords, displayName, origin) {
   // 🔤 목적지 **표시 이름** (2026-08-03 사용자 지시 "한글을 모르니 최소한 영어 표기로").
   //    좌표가 있으면 dname은 표시용일 뿐이라 보는 언어의 표기(영어 등)를 쓴다.
   //    좌표가 없으면 이름으로 '검색'해야 하므로 한글 상호를 그대로 쓴다 — 영어 표기로는
@@ -4418,16 +4418,22 @@ function openNaverMap(query, mode, coords, displayName) {
   //    dlat/dlng가 붙으면 도착지가 바로 찍힌다. 좌표는 fetch-coords가 상호+동네 대조를
   //    통과시킨 것만 저장한다 — 틀린 좌표는 손님을 엉뚱한 곳으로 데려간다.
   const hasCoords = coords && coords.lat && coords.lng;
+  // 🅾️ **출발지도 확정해서 연다** (2026-08-27 사용자 요청 — 참고 화면처럼 "출발·도착이
+  //    이미 찍힌" 길찾기 결과를 바로 보여준다. 코스(일정) 화면에서 이전 정거장을 출발지로
+  //    넘긴다. 없으면(코스 첫 곳) 예전처럼 네이버 앱이 현재 위치를 출발지로 자동 채운다.
+  const hasOriginCoords = origin && origin.lat && origin.lng;
+  const sParam = hasOriginCoords ? `slat=${origin.lat}&slng=${origin.lng}&sname=${encodeURIComponent(origin.name || "")}&` : "";
+  const sSeg = hasOriginCoords ? `${origin.lng},${origin.lat},${encodeURIComponent(origin.name || "")}` : "-";
   const appScheme =
     mode === "route"
       ? hasCoords
-        ? `nmap://route/public?dlat=${coords.lat}&dlng=${coords.lng}&dname=${encDisplay}&appname=com.dongnehanip.app`
+        ? `nmap://route/public?${sParam}dlat=${coords.lat}&dlng=${coords.lng}&dname=${encDisplay}&appname=com.dongnehanip.app`
         : `nmap://route/public?dname=${enc}&appname=com.dongnehanip.app`
       : `nmap://search?query=${enc}&appname=com.dongnehanip.app`;
   // 웹 예비도 좌표가 있으면 길찾기 화면으로 바로 (없으면 검색 화면)
   const webFallback =
     mode === "route" && hasCoords
-      ? `https://map.naver.com/p/directions/-/${coords.lng},${coords.lat},${encDisplay}/-/transit`
+      ? `https://map.naver.com/p/directions/${sSeg}/${coords.lng},${coords.lat},${encDisplay}/-/transit`
       : `https://map.naver.com/v5/search/${enc}`;
   const start = Date.now();
   window.location.href = appScheme;
@@ -4459,18 +4465,26 @@ function openNaverMap(query, mode, coords, displayName) {
 // "NAVER · KAKAO · GOOGLE" 링크를 나란히 주는 방식 참고). 자체 길찾기(도보·대중교통
 // 경로 계산)는 만들지 않는다 — 지도 3사에 넘기는 게 우리가 할 수 있는 최선이다.
 // 카카오맵은 한국 서비스라 검색어도 한글 상호를 그대로 쓴다(좌표 없을 때).
-function kakaoMapRouteUrl(name, region, coords) {
+// origin이 있으면(좌표 필요) link/from/…/to/…로 출발·도착을 둘 다 확정해서 연다
+// (2026-08-27 — 코스 화면에서 이전 정거장을 출발지로 넘긴다).
+function kakaoMapRouteUrl(name, region, coords, origin) {
+  const hasOriginCoords = origin && origin.lat && origin.lng;
+  if (hasOriginCoords && coords && coords.lat && coords.lng) {
+    return `https://map.kakao.com/link/from/${encodeURIComponent(origin.name || "")},${origin.lat},${origin.lng}/to/${encodeURIComponent(name)},${coords.lat},${coords.lng}`;
+  }
   if (coords && coords.lat && coords.lng) {
     return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${coords.lat},${coords.lng}`;
   }
   return kakaoMapSearchUrl(name, region);
 }
 // 구글맵은 외국인 관광객 대상이라 영어 표기를 쓴다(좌표 없을 때) — gmapsTransit과 같은 규칙.
-function googleMapRouteUrl(name, region, coords) {
+function googleMapRouteUrl(name, region, coords, origin) {
   const dest = coords && coords.lat && coords.lng
     ? `${coords.lat},${coords.lng}`
     : encodeURIComponent(`${name} ${region} Korea`);
-  return `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=transit`;
+  const hasOriginCoords = origin && origin.lat && origin.lng;
+  const originParam = hasOriginCoords ? `&origin=${origin.lat},${origin.lng}` : "";
+  return `https://www.google.com/maps/dir/?api=1${originParam}&destination=${dest}&travelmode=transit`;
 }
 
 // 언급 수 배지 — 타베로그의 점수처럼 "이 앱의 핵심 숫자"로 크게 강조한다
@@ -4858,6 +4872,11 @@ function TripScreen({ lang, onClose, favorites }) {
           days[cur].map((id, i) => {
             const r = places[id];
             const coords = r && r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null;
+            // 🅾️ **이전 정거장을 출발지로** (2026-08-27 사용자 요청 — 참고 화면처럼
+            //    "출발·도착이 이미 찍힌" 길찾기를 코스 화면에서 바로 보여준다). 코스의
+            //    첫 곳(i===0)은 출발지가 없으니 그대로 현재 위치 기본값을 쓴다.
+            const prevR = i > 0 ? places[days[cur][i - 1]] : null;
+            const origin = prevR && prevR.lat && prevR.lng ? { lat: prevR.lat, lng: prevR.lng, name: loc(prevR, "name", lang) } : null;
             return (
               <div key={id} className="flex items-center" style={{ gap: 6, borderRadius: 13, padding: "10px 11px", marginBottom: 8, background: COLORS.paper, border: `1px solid ${COLORS.border}` }}>
                 <span style={{ width: 20, textAlign: "center", fontWeight: 900, fontSize: 13, color: COLORS.pink, flexShrink: 0 }}>{i + 1}</span>
@@ -4867,9 +4886,9 @@ function TripScreen({ lang, onClose, favorites }) {
                 </span>
                 {r && (
                   <span className="flex items-center shrink-0" style={{ gap: 4 }}>
-                    <button onClick={() => openNaverMap(r.name + " " + r.region, "route", coords, loc(r, "name", lang))} style={{ ...rowBtn, width: 24, height: 24, color: "#03C75A", fontWeight: 900 }} title="Naver">🧭</button>
-                    <button onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, coords), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Kakao">🗺️</button>
-                    <button onClick={() => window.open(googleMapRouteUrl(r.nameEn || r.name, REGION_LABELS.en[r.region] || r.region, coords), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Google">🌐</button>
+                    <button onClick={() => openNaverMap(r.name + " " + r.region, "route", coords, loc(r, "name", lang), origin)} style={{ ...rowBtn, width: 24, height: 24, color: "#03C75A", fontWeight: 900 }} title="Naver">🧭</button>
+                    <button onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, coords, origin), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Kakao">🗺️</button>
+                    <button onClick={() => window.open(googleMapRouteUrl(r.nameEn || r.name, REGION_LABELS.en[r.region] || r.region, coords, origin && { ...origin, name: prevR.nameEn || origin.name }), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Google">🌐</button>
                   </span>
                 )}
                 <button onClick={() => move(i, -1)} style={rowBtn}>▲</button>
