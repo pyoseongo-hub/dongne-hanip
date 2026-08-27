@@ -5820,24 +5820,26 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
             </div>
           )}
-          {/* 한국 내 장소 정확도는 네이버 지도가 가장 좋으므로 모든 언어에서 네이버가 기본.
-              구글 지도는 네이버 앱이 없는 사용자를 위한 보조 링크로 제공한다. */}
+          {/* 🚕 카카오맵(노랑)·네이버지도(초록) 브랜드색 알약 버튼을 나란히, 카카오를 먼저
+              (2026-08-27 사용자 지시: "카카오를 앞으로 빼고 색상 모양도 이렇게"). 구글은
+              네이버 앱이 없는 사용자를 위한 보조 링크로 아래에 작게 남긴다. */}
           <div className="flex" style={{ gap: 8, padding: "11px 0 4px" }}>
-            <button
-              onClick={() => openNaverMap(r.name + " " + r.region, "search")}
+            <a
+              href={kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null)}
+              target="_blank" rel="noopener noreferrer"
               className="flex items-center justify-center"
-              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.paper, border: `1px solid ${COLORS.border}` }}
+              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "12px 0", background: "#FEE500", textDecoration: "none" }}
             >
               <span style={{ fontSize: 13 }}>📍</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.naverMapView}</span>
-            </button>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12.5, color: "#181600" }}>{t.kakaoMapView}</span>
+            </a>
             <button
               onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
               className="flex items-center justify-center"
-              style={{ flex: 1.3, gap: 6, borderRadius: 14, padding: "10px 0", background: COLORS.pink, border: `1px solid ${COLORS.pink}` }}
+              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "12px 0", background: "#03C75A", border: "none" }}
             >
-              <span style={{ fontSize: 13 }}>🚇</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? t.directions : t.transitDirections}</span>
+              <span style={{ fontSize: 12.5, fontWeight: 900, color: "#fff" }}>N</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12.5, color: "#fff" }}>{t.naverMapView}</span>
             </button>
           </div>
           {!isKo && (
@@ -5845,14 +5847,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               {t.naverTip || STRINGS.en.naverTip}
             </p>
           )}
-          <div className="flex items-center justify-center" style={{ gap: 14, padding: "2px 0 10px" }}>
-            <a
-              href={kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null)}
-              target="_blank" rel="noopener noreferrer"
-              style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}
-            >
-              🗺️ {t.kakaoMapView}
-            </a>
+          <div className="flex items-center justify-center" style={{ padding: "2px 0 10px" }}>
             <a
               href={gmapsTransit}
               target="_blank" rel="noopener noreferrer"
