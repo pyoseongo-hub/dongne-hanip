@@ -5839,10 +5839,21 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
             </div>
           )}
-          {/* 🇰🇷 한국은 네이버·카카오 둘 다 실사용 지도 앱이라 **똑같은 크기로** 나란히 둔다
-              (2026-08-27 사용자 지적 — "네이버 카카오 두개 잘보이게, 구글은 한국 쓸모없으니
-              작게 아래". '네이버 지도 보기'(검색만)는 '길찾기'와 하는 일이 겹쳐 지웠다). */}
+          {/* 🚕 카카오맵(노랑)·네이버지도(초록) 브랜드색 알약 버튼을 똑같은 크기로 나란히,
+              카카오를 먼저 (2026-08-27 사용자가 참고 화면을 캡처로 보여주며 지시: "카카오를
+              앞으로 빼고 색상 모양도 이렇게" — 같은 날 다른 세션이 정했던 "네이버 먼저"
+              순서를 뒤집는 지시라, 이 순서가 최신이다). 구글은 한국에서 부정확해 쓸모가
+              적으므로 아래에 작은 보조 링크로만 남긴다. */}
           <div className="flex" style={{ gap: 8, padding: "11px 0 4px" }}>
+            <a
+              href={kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null)}
+              target="_blank" rel="noopener noreferrer"
+              className="flex items-center justify-center"
+              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: "#FEE500", textDecoration: "none" }}
+            >
+              <span style={{ fontSize: 13 }}>📍</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{t.kakaoMapView}</span>
+            </a>
             <button
               onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
               className="flex items-center justify-center"
@@ -5850,14 +5861,6 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             >
               <span style={{ fontSize: 13 }}>🚇</span>
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? t.directions : t.transitDirections}</span>
-            </button>
-            <button
-              onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null), "_blank", "noopener,noreferrer")}
-              className="flex items-center justify-center"
-              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500" }}
-            >
-              <span style={{ fontSize: 13 }}>🚗</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{t.kakaoMapView}</span>
             </button>
           </div>
           {!isKo && (
