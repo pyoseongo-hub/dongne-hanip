@@ -1,5 +1,6 @@
 # API 키가 들어있는 파일 — 절대 git에 올리지 않음
 .env
+.env.local
 
 # 설치된 라이브러리 (npm install로 다시 생성 가능)
 node_modules/
