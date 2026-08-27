@@ -382,4 +382,24 @@ const end = src.lastIndexOf("\n];");
 if (end < 0) { console.error("❌ seed.js의 끝을 찾지 못했습니다."); process.exit(1); }
 src = src.slice(0, end) + "\n" + lines.join("\n") + src.slice(end);
 fs.writeFileSync(SEED, src);
-console.log(`\n   ✅ ${picked.length}곳 등록. 이제 감사를 돌리세요: node scripts/audit-seed.mjs --city ${CITY}\n`);
+
+// 📍 **발굴이 이미 받아 둔 좌표를 여기서 같이 저장한다** (2026-08-27 사용자 지적 —
+//    카카오·네이버 응답에 좌표가 딸려 오는데 버리고 있었다. 나중에 fetch-coords.mjs가
+//    네이버 지역검색으로 같은 곳을 또 찾던 것을 줄인다). 후보의 이름·주소가 곧 그
+//    가게 자신이라 fetch-coords처럼 별도 이름·지역 대조는 필요 없다.
+const COORDS = path.join(ROOT, "server", "coords-data.json");
+let coordsStore = {};
+try { coordsStore = JSON.parse(fs.readFileSync(COORDS, "utf8")); } catch {}
+let coordsAdded = 0;
+const today = new Date().toISOString().slice(0, 10);
+picked.forEach((x, i) => {
+  if (!x.lat || !x.lng) return;
+  const id = maxId + 1 + i;
+  coordsStore[String(id)] = { lat: x.lat, lng: x.lng, matchedName: x.name, address: x.address, at: today };
+  coordsAdded++;
+});
+if (coordsAdded) {
+  fs.writeFileSync(COORDS, JSON.stringify(coordsStore, null, 2) + "\n");
+}
+
+console.log(`\n   ✅ ${picked.length}곳 등록${coordsAdded ? ` (좌표 ${coordsAdded}곳도 같이 저장)` : ""}. 이제 감사를 돌리세요: node scripts/audit-seed.mjs --city ${CITY}\n`);
