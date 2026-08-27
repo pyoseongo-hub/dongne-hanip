@@ -4218,6 +4218,7 @@ const STRINGS = {
     searchResultPrefix: "'", searchResultSuffix: "' 검색 결과 ", searchResultUnit: "곳",
     noResults: "일치하는 결과가 없어요.", noRegionData: "이 지역은 아직 모은 후기가 없어요.",
     naverMapView: "네이버 지도 보기", directions: "길찾기", googleMapView: "구글 지도로 보기", kakaoMapView: "카카오맵으로 보기",
+    routeSubtitle: "출발 전 경로를 확인하세요", otherMapApps: "다른 지도 앱으로 열기",
     summaryTitle: "한눈에 요약", mentionedCount: (b, y) => `블로그 ${b} · 유튜브 ${y}`,
     influencerTitle: "관련 유튜브 영상", faqTitle: "궁금한 점", sourcesTitle: "블로그·유튜브 후기",
     mentionUnit: "회", dataNote: null, menuTitle: "메뉴", menuHint: "사진을 누르면 이 메뉴의 리뷰를 볼 수 있어요",
@@ -4232,6 +4233,7 @@ const STRINGS = {
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " results",
     noResults: "No matching results.", noRegionData: "No reviews collected for this area yet.",
     naverMapView: "View on Naver Map", directions: "Directions", googleMapView: "View on Google Maps", kakaoMapView: "View on Kakao Map",
+    routeSubtitle: "Check your route before you go", otherMapApps: "Open with another map app",
     summaryTitle: "Quick summary", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
     influencerTitle: "Related YouTube videos", faqTitle: "FAQ", sourcesTitle: "Blog & YouTube reviews",
     mentionUnit: "x", dataNote: null, menuTitle: "Menu", menuHint: "Tap a photo to see reviews of that dish",
@@ -4247,6 +4249,7 @@ const STRINGS = {
     searchResultPrefix: "「", searchResultSuffix: "」の検索結果 ", searchResultUnit: "件",
     noResults: "一致する結果がありません。", noRegionData: "この地域の情報はまだありません。",
     naverMapView: "Naverマップで見る", directions: "経路案内", googleMapView: "Googleマップで見る", kakaoMapView: "Kakaoマップで見る",
+    routeSubtitle: "出発前にルートを確認してください", otherMapApps: "他の地図アプリで開く",
     summaryTitle: "要約", mentionedCount: (b, y) => `ブログ${b}件 · YouTube${y}件`,
     influencerTitle: "関連YouTube動画", faqTitle: "よくある質問", sourcesTitle: "ブログ・YouTubeレビュー",
     mentionUnit: "回", dataNote: "店舗の説明は英語表示です。", menuTitle: "メニュー", menuHint: "写真をタップするとこのメニューのレビューが見られます",
@@ -4262,6 +4265,7 @@ const STRINGS = {
     searchResultPrefix: "“", searchResultSuffix: "” 的搜索结果 ", searchResultUnit: "家",
     noResults: "没有匹配的结果。", noRegionData: "该地区暂无收集到的评价。",
     naverMapView: "在Naver地图查看", directions: "路线导航", googleMapView: "在谷歌地图查看", kakaoMapView: "在Kakao地图查看",
+    routeSubtitle: "出发前请确认路线", otherMapApps: "用其他地图应用打开",
     summaryTitle: "一览摘要", mentionedCount: (b, y) => `博客${b}篇 · YouTube${y}个`,
     influencerTitle: "相关YouTube视频", faqTitle: "常见问题", sourcesTitle: "博客·YouTube点评",
     mentionUnit: "次", dataNote: "店铺描述目前以英文显示。", menuTitle: "菜单", menuHint: "点击照片查看该菜品的评价",
@@ -4277,6 +4281,7 @@ const STRINGS = {
     searchResultPrefix: "“", searchResultSuffix: "” 的搜尋結果 ", searchResultUnit: "間",
     noResults: "沒有符合的結果。", noRegionData: "此地區尚無收集到的評價。",
     naverMapView: "在Naver地圖查看", directions: "路線導航", googleMapView: "在Google地圖查看", kakaoMapView: "在Kakao地圖查看",
+    routeSubtitle: "出發前請確認路線", otherMapApps: "用其他地圖應用開啟",
     summaryTitle: "一覽摘要", mentionedCount: (b, y) => `部落格${b}篇 · YouTube${y}個`,
     influencerTitle: "相關YouTube影片", faqTitle: "常見問題", sourcesTitle: "部落格·YouTube評論",
     mentionUnit: "次", dataNote: "店家說明目前以英文顯示。", menuTitle: "菜單", menuHint: "點擊照片查看該菜品的評價",
@@ -4292,6 +4297,7 @@ const STRINGS = {
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " resultados",
     noResults: "No hay resultados coincidentes.", noRegionData: "Aún no hay reseñas para esta zona.",
     naverMapView: "Ver en Naver Map", directions: "Cómo llegar", googleMapView: "Ver en Google Maps", kakaoMapView: "Ver en Kakao Map",
+    routeSubtitle: "Consulta tu ruta antes de salir", otherMapApps: "Abrir con otra app de mapas",
     summaryTitle: "Resumen rápido", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
     influencerTitle: "Vídeos de YouTube relacionados", faqTitle: "Preguntas frecuentes", sourcesTitle: "Reseñas de blogs y YouTube",
     mentionUnit: "x", dataNote: "Las descripciones se muestran en inglés por ahora.", menuTitle: "Menú", menuHint: "Toca una foto para ver reseñas de ese plato",
@@ -4306,6 +4312,7 @@ const STRINGS = {
     searchResultPrefix: "« ", searchResultSuffix: " » — ", searchResultUnit: " résultats",
     noResults: "Aucun résultat correspondant.", noRegionData: "Aucun avis collecté pour ce quartier.",
     naverMapView: "Voir sur Naver Map", directions: "Itinéraire", googleMapView: "Voir sur Google Maps", kakaoMapView: "Voir sur Kakao Map",
+    routeSubtitle: "Vérifiez votre itinéraire avant de partir", otherMapApps: "Ouvrir avec une autre appli de cartes",
     summaryTitle: "Résumé", mentionedCount: (b, y) => `${b} blogs · ${y} vidéos`,
     influencerTitle: "Vidéos YouTube liées", faqTitle: "Questions fréquentes", sourcesTitle: "Avis blogs & YouTube",
     mentionUnit: "x", dataNote: "Les descriptions sont affichées en anglais pour l'instant.", menuTitle: "Menu", menuHint: "Touchez une photo pour voir les avis sur ce plat",
@@ -4320,6 +4327,7 @@ const STRINGS = {
     searchResultPrefix: "„", searchResultSuffix: "“ — ", searchResultUnit: " Ergebnisse",
     noResults: "Keine passenden Ergebnisse.", noRegionData: "Für diese Gegend liegen noch keine Bewertungen vor.",
     naverMapView: "Auf Naver Map ansehen", directions: "Route", googleMapView: "Auf Google Maps ansehen", kakaoMapView: "Auf Kakao Map ansehen",
+    routeSubtitle: "Prüfe deine Route vor der Abfahrt", otherMapApps: "Mit einer anderen Karten-App öffnen",
     summaryTitle: "Kurzzusammenfassung", mentionedCount: (b, y) => `${b} Blogs · ${y} Videos`,
     influencerTitle: "Ähnliche YouTube-Videos", faqTitle: "Häufige Fragen", sourcesTitle: "Blog- & YouTube-Bewertungen",
     mentionUnit: "x", dataNote: "Beschreibungen werden derzeit auf Englisch angezeigt.", menuTitle: "Menü", menuHint: "Tippe auf ein Foto, um Bewertungen zu diesem Gericht zu sehen",
@@ -4334,6 +4342,7 @@ const STRINGS = {
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " kết quả",
     noResults: "Không có kết quả phù hợp.", noRegionData: "Khu vực này chưa có đánh giá nào.",
     naverMapView: "Xem trên Naver Map", directions: "Chỉ đường", googleMapView: "Xem trên Google Maps", kakaoMapView: "Xem trên Kakao Map",
+    routeSubtitle: "Kiểm tra lộ trình trước khi đi", otherMapApps: "Mở bằng ứng dụng bản đồ khác",
     summaryTitle: "Tóm tắt nhanh", mentionedCount: (b, y) => `${b} blog · ${y} video`,
     influencerTitle: "Video YouTube liên quan", faqTitle: "Câu hỏi thường gặp", sourcesTitle: "Đánh giá blog & YouTube",
     mentionUnit: " lần", dataNote: "Mô tả quán hiện đang hiển thị bằng tiếng Anh.", menuTitle: "Thực đơn", menuHint: "Nhấn vào ảnh để xem đánh giá về món này",
@@ -4348,6 +4357,7 @@ const STRINGS = {
     searchResultPrefix: "“", searchResultSuffix: "” — ผลลัพธ์ ", searchResultUnit: " แห่ง",
     noResults: "ไม่พบผลลัพธ์ที่ตรงกัน", noRegionData: "ยังไม่มีรีวิวที่รวบรวมสำหรับพื้นที่นี้",
     naverMapView: "ดูใน Naver Map", directions: "นำทาง", googleMapView: "ดูใน Google Maps", kakaoMapView: "ดูใน Kakao Map",
+    routeSubtitle: "ตรวจสอบเส้นทางก่อนออกเดินทาง", otherMapApps: "เปิดด้วยแอปแผนที่อื่น",
     summaryTitle: "สรุปโดยย่อ", mentionedCount: (b, y) => `บล็อก ${b} · YouTube ${y}`,
     influencerTitle: "วิดีโอ YouTube ที่เกี่ยวข้อง", faqTitle: "คำถามที่พบบ่อย", sourcesTitle: "รีวิวบล็อก & YouTube",
     mentionUnit: " ครั้ง", dataNote: "คำอธิบายร้านค้าตอนนี้แสดงเป็นภาษาอังกฤษ", menuTitle: "เมนู", menuHint: "แตะรูปเพื่อดูรีวิวเมนูนี้",
@@ -4362,6 +4372,7 @@ const STRINGS = {
     searchResultPrefix: "«", searchResultSuffix: "» — результатов: ", searchResultUnit: "",
     noResults: "Совпадений не найдено.", noRegionData: "Для этого района пока нет отзывов.",
     naverMapView: "Открыть в Naver Map", directions: "Маршрут", googleMapView: "Открыть в Google Maps", kakaoMapView: "Открыть в Kakao Map",
+    routeSubtitle: "Проверьте маршрут перед выездом", otherMapApps: "Открыть в другом картографическом приложении",
     summaryTitle: "Краткое описание", mentionedCount: (b, y) => `Блогов: ${b} · Видео: ${y}`,
     influencerTitle: "Похожие видео на YouTube", faqTitle: "Частые вопросы", sourcesTitle: "Обзоры блогов и YouTube",
     mentionUnit: " раз", dataNote: "Описания заведений пока отображаются на английском.", menuTitle: "Меню", menuHint: "Нажмите на фото, чтобы увидеть отзывы об этом блюде",
@@ -4376,6 +4387,7 @@ const STRINGS = {
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " hasil",
     noResults: "Tidak ada hasil yang cocok.", noRegionData: "Belum ada ulasan yang terkumpul untuk area ini.",
     naverMapView: "Lihat di Naver Map", directions: "Petunjuk arah", googleMapView: "Lihat di Google Maps", kakaoMapView: "Lihat di Kakao Map",
+    routeSubtitle: "Periksa rute Anda sebelum berangkat", otherMapApps: "Buka dengan aplikasi peta lain",
     summaryTitle: "Ringkasan singkat", mentionedCount: (b, y) => `${b} blog · ${y} video`,
     influencerTitle: "Video YouTube terkait", faqTitle: "Pertanyaan umum", sourcesTitle: "Ulasan blog & YouTube",
     mentionUnit: "x", dataNote: "Deskripsi tempat saat ini ditampilkan dalam bahasa Inggris.", menuTitle: "Menu", menuHint: "Ketuk foto untuk melihat ulasan menu ini",
@@ -5737,6 +5749,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const showEnNote = Boolean(t.dataNote && displaySummary && displaySummary === r.summaryEn);
   const [menuItem, setMenuItem] = useState(null);
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
+  const [mapMoreOpen, setMapMoreOpen] = useState(false); // "다른 지도 앱으로 열기" 펼침 여부
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
@@ -5839,39 +5852,60 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <p style={{ margin: "3px 0 0", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{spiceHint(lang)}</p>
             </div>
           )}
-          {/* 🇰🇷 한국은 네이버·카카오 둘 다 실사용 지도 앱이라 **똑같은 크기로** 나란히 둔다
-              (2026-08-27 사용자 지적 — "네이버 카카오 두개 잘보이게, 구글은 한국 쓸모없으니
-              작게 아래". '네이버 지도 보기'(검색만)는 '길찾기'와 하는 일이 겹쳐 지웠다). */}
-          <div className="flex" style={{ gap: 8, padding: "11px 0 4px" }}>
-            <button
-              onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
-              className="flex items-center justify-center"
-              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: "#03C75A", border: "1px solid #03C75A" }}
-            >
-              <span style={{ fontSize: 13 }}>🚇</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? t.directions : t.transitDirections}</span>
-            </button>
-            <button
-              onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null), "_blank", "noopener,noreferrer")}
-              className="flex items-center justify-center"
-              style={{ flex: 1, gap: 6, borderRadius: 14, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500" }}
-            >
-              <span style={{ fontSize: 13 }}>🚗</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{t.kakaoMapView}</span>
-            </button>
+          {/* 🗺️ 길찾기 카드 (2026-08-27 사용자가 그려 준 참고 이미지대로 — "원래 화면에
+              올리기로 그린" 목업). 카카오·네이버를 같은 크기 알약 버튼으로 카카오 먼저,
+              구글은 "다른 지도 앱으로 열기"를 눌러야 나오는 3순위로 감춘다(한국에서는
+              부정확해 거의 안 쓴다는 게 사용자 판단). */}
+          <div style={{ borderRadius: 16, border: `1px solid ${COLORS.border}`, padding: 14, margin: "11px 0 4px" }}>
+            <div className="flex items-center" style={{ gap: 8, marginBottom: 10 }}>
+              <span style={{ fontSize: 15 }}>📍</span>
+              <div>
+                <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14, color: COLORS.ink }}>{isKo ? t.directions : t.transitDirections}</div>
+                <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11, color: COLORS.gray, marginTop: 1 }}>{t.routeSubtitle}</div>
+              </div>
+            </div>
+            <div className="flex" style={{ gap: 8 }}>
+              <button
+                onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null), "_blank", "noopener,noreferrer")}
+                className="flex items-center justify-center"
+                style={{ flex: 1, gap: 6, borderRadius: 999, padding: "11px 0", background: "#FEE500", border: "1px solid #FEE500" }}
+              >
+                <span style={{ fontSize: 13 }}>📍</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{isKo ? "카카오맵" : t.kakaoMapView}</span>
+              </button>
+              <button
+                onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
+                className="flex items-center justify-center"
+                style={{ flex: 1, gap: 6, borderRadius: 999, padding: "11px 0", background: "#03C75A", border: "1px solid #03C75A" }}
+              >
+                <span className="flex items-center justify-center" style={{ width: 15, height: 15, borderRadius: 4, background: "#fff", color: "#03C75A", fontSize: 10.5, fontWeight: 900, lineHeight: 1 }}>N</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? "네이버지도" : t.naverMapView}</span>
+              </button>
+            </div>
+            {!isKo && (
+              <p style={{ textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", margin: "8px 0 0" }}>
+                {t.naverTip || STRINGS.en.naverTip}
+              </p>
+            )}
+            {mapMoreOpen ? (
+              <a
+                href={gmapsTransit}
+                target="_blank" rel="noopener noreferrer"
+                style={{ display: "block", textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", margin: "10px 0 0" }}
+              >
+                🌐 {t.googleMapView}
+              </a>
+            ) : (
+              <button
+                onClick={() => setMapMoreOpen(true)}
+                className="flex items-center justify-center w-full"
+                style={{ gap: 4, background: "transparent", border: "none", margin: "10px 0 0", padding: 0 }}
+              >
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray }}>{t.otherMapApps}</span>
+                <span style={{ fontSize: 11.5, color: COLORS.gray }}>›</span>
+              </button>
+            )}
           </div>
-          {!isKo && (
-            <p style={{ textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", margin: "2px 0 4px" }}>
-              {t.naverTip || STRINGS.en.naverTip}
-            </p>
-          )}
-          <a
-            href={gmapsTransit}
-            target="_blank" rel="noopener noreferrer"
-            style={{ display: "block", textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", padding: "2px 0 10px" }}
-          >
-            🌐 {t.googleMapView}
-          </a>
         </div>
         {r.booking && (
           <div style={{ marginBottom: 10, borderRadius: 12, padding: "10px 13px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
