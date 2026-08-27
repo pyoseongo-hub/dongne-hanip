@@ -4217,7 +4217,7 @@ const STRINGS = {
     myLocationSuffix: " ·내위치", locateTitle: "내 위치로 새로고침",
     searchResultPrefix: "'", searchResultSuffix: "' 검색 결과 ", searchResultUnit: "곳",
     noResults: "일치하는 결과가 없어요.", noRegionData: "이 지역은 아직 모은 후기가 없어요.",
-    naverMapView: "네이버 지도 보기", directions: "길찾기", googleMapView: "구글 지도로 보기",
+    naverMapView: "네이버 지도 보기", directions: "길찾기", googleMapView: "구글 지도로 보기", kakaoMapView: "카카오맵으로 보기",
     summaryTitle: "한눈에 요약", mentionedCount: (b, y) => `블로그 ${b} · 유튜브 ${y}`,
     influencerTitle: "관련 유튜브 영상", faqTitle: "궁금한 점", sourcesTitle: "블로그·유튜브 후기",
     mentionUnit: "회", dataNote: null, menuTitle: "메뉴", menuHint: "사진을 누르면 이 메뉴의 리뷰를 볼 수 있어요",
@@ -4231,7 +4231,7 @@ const STRINGS = {
     myLocationSuffix: " ·Near me", locateTitle: "Refresh my location",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " results",
     noResults: "No matching results.", noRegionData: "No reviews collected for this area yet.",
-    naverMapView: "View on Naver Map", directions: "Directions", googleMapView: "View on Google Maps",
+    naverMapView: "View on Naver Map", directions: "Directions", googleMapView: "View on Google Maps", kakaoMapView: "View on Kakao Map",
     summaryTitle: "Quick summary", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
     influencerTitle: "Related YouTube videos", faqTitle: "FAQ", sourcesTitle: "Blog & YouTube reviews",
     mentionUnit: "x", dataNote: null, menuTitle: "Menu", menuHint: "Tap a photo to see reviews of that dish",
@@ -4246,7 +4246,7 @@ const STRINGS = {
     myLocationSuffix: " ・現在地", locateTitle: "現在地を更新",
     searchResultPrefix: "「", searchResultSuffix: "」の検索結果 ", searchResultUnit: "件",
     noResults: "一致する結果がありません。", noRegionData: "この地域の情報はまだありません。",
-    naverMapView: "Naverマップで見る", directions: "経路案内", googleMapView: "Googleマップで見る",
+    naverMapView: "Naverマップで見る", directions: "経路案内", googleMapView: "Googleマップで見る", kakaoMapView: "Kakaoマップで見る",
     summaryTitle: "要約", mentionedCount: (b, y) => `ブログ${b}件 · YouTube${y}件`,
     influencerTitle: "関連YouTube動画", faqTitle: "よくある質問", sourcesTitle: "ブログ・YouTubeレビュー",
     mentionUnit: "回", dataNote: "店舗の説明は英語表示です。", menuTitle: "メニュー", menuHint: "写真をタップするとこのメニューのレビューが見られます",
@@ -4261,7 +4261,7 @@ const STRINGS = {
     myLocationSuffix: " ·我的位置", locateTitle: "刷新我的位置",
     searchResultPrefix: "“", searchResultSuffix: "” 的搜索结果 ", searchResultUnit: "家",
     noResults: "没有匹配的结果。", noRegionData: "该地区暂无收集到的评价。",
-    naverMapView: "在Naver地图查看", directions: "路线导航", googleMapView: "在谷歌地图查看",
+    naverMapView: "在Naver地图查看", directions: "路线导航", googleMapView: "在谷歌地图查看", kakaoMapView: "在Kakao地图查看",
     summaryTitle: "一览摘要", mentionedCount: (b, y) => `博客${b}篇 · YouTube${y}个`,
     influencerTitle: "相关YouTube视频", faqTitle: "常见问题", sourcesTitle: "博客·YouTube点评",
     mentionUnit: "次", dataNote: "店铺描述目前以英文显示。", menuTitle: "菜单", menuHint: "点击照片查看该菜品的评价",
@@ -4276,7 +4276,7 @@ const STRINGS = {
     myLocationSuffix: " ·我的位置", locateTitle: "重新整理我的位置",
     searchResultPrefix: "“", searchResultSuffix: "” 的搜尋結果 ", searchResultUnit: "間",
     noResults: "沒有符合的結果。", noRegionData: "此地區尚無收集到的評價。",
-    naverMapView: "在Naver地圖查看", directions: "路線導航", googleMapView: "在Google地圖查看",
+    naverMapView: "在Naver地圖查看", directions: "路線導航", googleMapView: "在Google地圖查看", kakaoMapView: "在Kakao地圖查看",
     summaryTitle: "一覽摘要", mentionedCount: (b, y) => `部落格${b}篇 · YouTube${y}個`,
     influencerTitle: "相關YouTube影片", faqTitle: "常見問題", sourcesTitle: "部落格·YouTube評論",
     mentionUnit: "次", dataNote: "店家說明目前以英文顯示。", menuTitle: "菜單", menuHint: "點擊照片查看該菜品的評價",
@@ -4291,7 +4291,7 @@ const STRINGS = {
     myLocationSuffix: " ·Cerca de mí", locateTitle: "Actualizar mi ubicación",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " resultados",
     noResults: "No hay resultados coincidentes.", noRegionData: "Aún no hay reseñas para esta zona.",
-    naverMapView: "Ver en Naver Map", directions: "Cómo llegar", googleMapView: "Ver en Google Maps",
+    naverMapView: "Ver en Naver Map", directions: "Cómo llegar", googleMapView: "Ver en Google Maps", kakaoMapView: "Ver en Kakao Map",
     summaryTitle: "Resumen rápido", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
     influencerTitle: "Vídeos de YouTube relacionados", faqTitle: "Preguntas frecuentes", sourcesTitle: "Reseñas de blogs y YouTube",
     mentionUnit: "x", dataNote: "Las descripciones se muestran en inglés por ahora.", menuTitle: "Menú", menuHint: "Toca una foto para ver reseñas de ese plato",
@@ -4305,7 +4305,7 @@ const STRINGS = {
     myLocationSuffix: " ·Près de moi", locateTitle: "Actualiser ma position",
     searchResultPrefix: "« ", searchResultSuffix: " » — ", searchResultUnit: " résultats",
     noResults: "Aucun résultat correspondant.", noRegionData: "Aucun avis collecté pour ce quartier.",
-    naverMapView: "Voir sur Naver Map", directions: "Itinéraire", googleMapView: "Voir sur Google Maps",
+    naverMapView: "Voir sur Naver Map", directions: "Itinéraire", googleMapView: "Voir sur Google Maps", kakaoMapView: "Voir sur Kakao Map",
     summaryTitle: "Résumé", mentionedCount: (b, y) => `${b} blogs · ${y} vidéos`,
     influencerTitle: "Vidéos YouTube liées", faqTitle: "Questions fréquentes", sourcesTitle: "Avis blogs & YouTube",
     mentionUnit: "x", dataNote: "Les descriptions sont affichées en anglais pour l'instant.", menuTitle: "Menu", menuHint: "Touchez une photo pour voir les avis sur ce plat",
@@ -4319,7 +4319,7 @@ const STRINGS = {
     myLocationSuffix: " ·In meiner Nähe", locateTitle: "Standort aktualisieren",
     searchResultPrefix: "„", searchResultSuffix: "“ — ", searchResultUnit: " Ergebnisse",
     noResults: "Keine passenden Ergebnisse.", noRegionData: "Für diese Gegend liegen noch keine Bewertungen vor.",
-    naverMapView: "Auf Naver Map ansehen", directions: "Route", googleMapView: "Auf Google Maps ansehen",
+    naverMapView: "Auf Naver Map ansehen", directions: "Route", googleMapView: "Auf Google Maps ansehen", kakaoMapView: "Auf Kakao Map ansehen",
     summaryTitle: "Kurzzusammenfassung", mentionedCount: (b, y) => `${b} Blogs · ${y} Videos`,
     influencerTitle: "Ähnliche YouTube-Videos", faqTitle: "Häufige Fragen", sourcesTitle: "Blog- & YouTube-Bewertungen",
     mentionUnit: "x", dataNote: "Beschreibungen werden derzeit auf Englisch angezeigt.", menuTitle: "Menü", menuHint: "Tippe auf ein Foto, um Bewertungen zu diesem Gericht zu sehen",
@@ -4333,7 +4333,7 @@ const STRINGS = {
     myLocationSuffix: " ·Gần tôi", locateTitle: "Làm mới vị trí của tôi",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " kết quả",
     noResults: "Không có kết quả phù hợp.", noRegionData: "Khu vực này chưa có đánh giá nào.",
-    naverMapView: "Xem trên Naver Map", directions: "Chỉ đường", googleMapView: "Xem trên Google Maps",
+    naverMapView: "Xem trên Naver Map", directions: "Chỉ đường", googleMapView: "Xem trên Google Maps", kakaoMapView: "Xem trên Kakao Map",
     summaryTitle: "Tóm tắt nhanh", mentionedCount: (b, y) => `${b} blog · ${y} video`,
     influencerTitle: "Video YouTube liên quan", faqTitle: "Câu hỏi thường gặp", sourcesTitle: "Đánh giá blog & YouTube",
     mentionUnit: " lần", dataNote: "Mô tả quán hiện đang hiển thị bằng tiếng Anh.", menuTitle: "Thực đơn", menuHint: "Nhấn vào ảnh để xem đánh giá về món này",
@@ -4347,7 +4347,7 @@ const STRINGS = {
     myLocationSuffix: " ·ใกล้ฉัน", locateTitle: "รีเฟรชตำแหน่งของฉัน",
     searchResultPrefix: "“", searchResultSuffix: "” — ผลลัพธ์ ", searchResultUnit: " แห่ง",
     noResults: "ไม่พบผลลัพธ์ที่ตรงกัน", noRegionData: "ยังไม่มีรีวิวที่รวบรวมสำหรับพื้นที่นี้",
-    naverMapView: "ดูใน Naver Map", directions: "นำทาง", googleMapView: "ดูใน Google Maps",
+    naverMapView: "ดูใน Naver Map", directions: "นำทาง", googleMapView: "ดูใน Google Maps", kakaoMapView: "ดูใน Kakao Map",
     summaryTitle: "สรุปโดยย่อ", mentionedCount: (b, y) => `บล็อก ${b} · YouTube ${y}`,
     influencerTitle: "วิดีโอ YouTube ที่เกี่ยวข้อง", faqTitle: "คำถามที่พบบ่อย", sourcesTitle: "รีวิวบล็อก & YouTube",
     mentionUnit: " ครั้ง", dataNote: "คำอธิบายร้านค้าตอนนี้แสดงเป็นภาษาอังกฤษ", menuTitle: "เมนู", menuHint: "แตะรูปเพื่อดูรีวิวเมนูนี้",
@@ -4361,7 +4361,7 @@ const STRINGS = {
     myLocationSuffix: " ·Рядом со мной", locateTitle: "Обновить моё местоположение",
     searchResultPrefix: "«", searchResultSuffix: "» — результатов: ", searchResultUnit: "",
     noResults: "Совпадений не найдено.", noRegionData: "Для этого района пока нет отзывов.",
-    naverMapView: "Открыть в Naver Map", directions: "Маршрут", googleMapView: "Открыть в Google Maps",
+    naverMapView: "Открыть в Naver Map", directions: "Маршрут", googleMapView: "Открыть в Google Maps", kakaoMapView: "Открыть в Kakao Map",
     summaryTitle: "Краткое описание", mentionedCount: (b, y) => `Блогов: ${b} · Видео: ${y}`,
     influencerTitle: "Похожие видео на YouTube", faqTitle: "Частые вопросы", sourcesTitle: "Обзоры блогов и YouTube",
     mentionUnit: " раз", dataNote: "Описания заведений пока отображаются на английском.", menuTitle: "Меню", menuHint: "Нажмите на фото, чтобы увидеть отзывы об этом блюде",
@@ -4375,7 +4375,7 @@ const STRINGS = {
     myLocationSuffix: " ·Dekat saya", locateTitle: "Perbarui lokasi saya",
     searchResultPrefix: "“", searchResultSuffix: "” — ", searchResultUnit: " hasil",
     noResults: "Tidak ada hasil yang cocok.", noRegionData: "Belum ada ulasan yang terkumpul untuk area ini.",
-    naverMapView: "Lihat di Naver Map", directions: "Petunjuk arah", googleMapView: "Lihat di Google Maps",
+    naverMapView: "Lihat di Naver Map", directions: "Petunjuk arah", googleMapView: "Lihat di Google Maps", kakaoMapView: "Lihat di Kakao Map",
     summaryTitle: "Ringkasan singkat", mentionedCount: (b, y) => `${b} blog · ${y} video`,
     influencerTitle: "Video YouTube terkait", faqTitle: "Pertanyaan umum", sourcesTitle: "Ulasan blog & YouTube",
     mentionUnit: "x", dataNote: "Deskripsi tempat saat ini ditampilkan dalam bahasa Inggris.", menuTitle: "Menu", menuHint: "Ketuk foto untuk melihat ulasan menu ini",
@@ -4452,6 +4452,25 @@ function openNaverMap(query, mode, coords, displayName) {
       window.location.href = webFallback;
     }
   }, 1200);
+}
+
+// 🗺️ 코스(일정)마다 네이버 하나만 있던 길찾기 버튼에 카카오·구글을 나란히 추가한다
+// (2026-08-27 사용자 요청 — koreatravel.guru 같은 여행 일정 사이트들이 정거장마다
+// "NAVER · KAKAO · GOOGLE" 링크를 나란히 주는 방식 참고). 자체 길찾기(도보·대중교통
+// 경로 계산)는 만들지 않는다 — 지도 3사에 넘기는 게 우리가 할 수 있는 최선이다.
+// 카카오맵은 한국 서비스라 검색어도 한글 상호를 그대로 쓴다(좌표 없을 때).
+function kakaoMapRouteUrl(name, region, coords) {
+  if (coords && coords.lat && coords.lng) {
+    return `https://map.kakao.com/link/to/${encodeURIComponent(name)},${coords.lat},${coords.lng}`;
+  }
+  return kakaoMapSearchUrl(name, region);
+}
+// 구글맵은 외국인 관광객 대상이라 영어 표기를 쓴다(좌표 없을 때) — gmapsTransit과 같은 규칙.
+function googleMapRouteUrl(name, region, coords) {
+  const dest = coords && coords.lat && coords.lng
+    ? `${coords.lat},${coords.lng}`
+    : encodeURIComponent(`${name} ${region} Korea`);
+  return `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=transit`;
 }
 
 // 언급 수 배지 — 타베로그의 점수처럼 "이 앱의 핵심 숫자"로 크게 강조한다
@@ -4838,15 +4857,20 @@ function TripScreen({ lang, onClose, favorites }) {
         ) : (
           days[cur].map((id, i) => {
             const r = places[id];
+            const coords = r && r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null;
             return (
-              <div key={id} className="flex items-center" style={{ gap: 8, borderRadius: 13, padding: "10px 11px", marginBottom: 8, background: COLORS.paper, border: `1px solid ${COLORS.border}` }}>
+              <div key={id} className="flex items-center" style={{ gap: 6, borderRadius: 13, padding: "10px 11px", marginBottom: 8, background: COLORS.paper, border: `1px solid ${COLORS.border}` }}>
                 <span style={{ width: 20, textAlign: "center", fontWeight: 900, fontSize: 13, color: COLORS.pink, flexShrink: 0 }}>{i + 1}</span>
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontWeight: 800, fontSize: 13.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r ? loc(r, "name", lang) : "…"}</span>
                   <span style={{ display: "block", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r ? `${loc(r, "cuisine", lang)} · ${regionLabel(r.region, lang)}` : ""}</span>
                 </span>
                 {r && (
-                  <button onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))} style={{ ...rowBtn, color: "#03C75A", fontWeight: 900 }} title="Naver">🧭</button>
+                  <span className="flex items-center shrink-0" style={{ gap: 4 }}>
+                    <button onClick={() => openNaverMap(r.name + " " + r.region, "route", coords, loc(r, "name", lang))} style={{ ...rowBtn, width: 24, height: 24, color: "#03C75A", fontWeight: 900 }} title="Naver">🧭</button>
+                    <button onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, coords), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Kakao">🗺️</button>
+                    <button onClick={() => window.open(googleMapRouteUrl(r.nameEn || r.name, REGION_LABELS.en[r.region] || r.region, coords), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Google">🌐</button>
+                  </span>
                 )}
                 <button onClick={() => move(i, -1)} style={rowBtn}>▲</button>
                 <button onClick={() => move(i, 1)} style={rowBtn}>▼</button>
@@ -5821,13 +5845,22 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               {t.naverTip || STRINGS.en.naverTip}
             </p>
           )}
-          <a
-            href={gmapsTransit}
-            target="_blank" rel="noopener noreferrer"
-            style={{ display: "block", textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", padding: "2px 0 10px" }}
-          >
-            🌐 {t.googleMapView}
-          </a>
+          <div className="flex items-center justify-center" style={{ gap: 14, padding: "2px 0 10px" }}>
+            <a
+              href={kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null)}
+              target="_blank" rel="noopener noreferrer"
+              style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}
+            >
+              🗺️ {t.kakaoMapView}
+            </a>
+            <a
+              href={gmapsTransit}
+              target="_blank" rel="noopener noreferrer"
+              style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}
+            >
+              🌐 {t.googleMapView}
+            </a>
+          </div>
         </div>
         {r.booking && (
           <div style={{ marginBottom: 10, borderRadius: 12, padding: "10px 13px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
