@@ -106,6 +106,13 @@ const SIDO_NAMES = {
   jeju: { q: "제주", addr: "제주" },
 };
 const SIDO = SIDO_KEY ? SIDO_NAMES[SIDO_KEY] : null;
+// 🏛️ 세종특별자치시는 "구" 층이 없다 — 법정동 자료(data/법정동-전체.json)의 sigungu가
+//    빈 문자열이다. REGION_TREE엔 구가 하나 있어야 해서 "세종시"라는 내부 이름을 붙여
+//    뒀지만, 실제 주소는 "세종특별자치시 반곡동 …"뿐이고 "세종시"라는 문자열은 어디에도
+//    안 찍힌다. CITY를 검색어·주소 거르개에 그대로 넣으면 다 걸러져 후보가 통째로 0곳이
+//    된다(2026-08-28에 세종 30개 동을 돌렸는데 전부 0곳이 나와서 잡았다). 이런 도시는
+//    SIDO 거르개만으로 충분하니 CITY를 검색어·거르개에서 뺀다.
+const CITY_HAS_NO_ADDRESS_FORM = SIDO_KEY === "sejong";
 if (SIDO_KEY && !SIDO) {
   console.error(`❌ --sido "${SIDO_KEY}"를 모릅니다. 열쇠로 주세요: ${Object.keys(SIDO_NAMES).join(" ")}`);
   process.exit(1);
@@ -333,11 +340,11 @@ for (const chip of dongs) {
   const dongName = searchDong(chip);
   let newHere = 0;
   for (const menu of MENUS) {
-    const q = `${SIDO ? SIDO.q + " " : ""}${CITY} ${dongName} ${menu}`;
+    const q = `${SIDO ? SIDO.q + " " : ""}${CITY_HAS_NO_ADDRESS_FORM ? "" : CITY + " "}${dongName} ${menu}`;
     const items = await runQuery(q);
     for (const it of items) {
       // 이 도시 밖의 결과는 버린다 (같은 상호가 다른 도시에 있는 경우를 막는다)
-      if (!it.address.includes(CITY)) continue;
+      if (!CITY_HAS_NO_ADDRESS_FORM && !it.address.includes(CITY)) continue;
       // 🌏 **시·도까지 봐야 한다** — "중구"만 보면 서울 중구 가게가 부산 후보로 섞인다.
       if (SIDO && !it.address.includes(SIDO.addr)) continue;
       const key = norm(it.name);
