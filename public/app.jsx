@@ -382,6 +382,15 @@ function nearestRegion(lat, lng) {
 // 지역 이름 다국어 표기 (일본어·중국어는 한자 표기가 더 익숙함)
 const REGION_LABELS = {
   en: {
+    // ── 세종특별자치시 법정동 (2026-08-28, scripts/add-city-dongs.mjs) ──
+    "반곡동": "Bangok-dong", "소담동": "Sodam-dong", "보람동": "Boram-dong", "대평동": "Daepyeong-dong",
+    "가람동": "Garam-dong", "한솔동": "Hansol-dong", "새롬동": "Saerom-dong", "다정동": "Dajeong-dong",
+    "어진동": "Eojin-dong", "종촌동": "Jongchon-dong", "아름동": "Areum-dong", "도담동": "Dodam-dong",
+    "산울동": "Sanul-dong", "해밀동": "Haemil-dong", "합강동": "Hapgang-dong", "집현동": "Jiphyeon-dong",
+    "세종동": "Sejong-dong", "누리동": "Nuri-dong", "한별동": "Hanbyeol-dong", "다솜동": "Dasom-dong",
+    "용호동(세종)": "Yongho-dong (Sejong)", "조치원읍": "Jochiwon-eup", "연기면": "Yeongi-myeon",
+    "부강면": "Bugang-myeon", "장군면": "Janggun-myeon", "전동면": "Jeondong-myeon", "소정면": "Sojeong-myeon",
+   
     // ── 광주광역시 법정동 (2026-08-24, scripts/add-city-dongs.mjs) ──
     "대인동": "Daein-dong", "금남로5가": "Geumnamno 5-ga", "충장로5가": "Chungjangno 5-ga", "수기동": "Sugi-dong",
     "대의동": "Daeui-dong", "궁동(광주)": "Gung-dong (Gwangju)", "장동(광주)": "Jang-dong (Gwangju)",
@@ -1973,7 +1982,11 @@ const REGION_TREE = [
     ] },
   { key: "sejong", name: "세종", nameEn: "Sejong", nameJa: "世宗", nameZh: "世宗",
     districts: [
-      { name: "세종시", nameEn: "Sejong-si", nameJa: "世宗市", nameZh: "世宗市", nameZhTW: "世宗市", dongs: ["세종", "고운동", "나성동", "조치원", "부강", "금남면", "연동면", "연서면", "전의면"] },
+      { name: "세종시", nameEn: "Sejong-si", nameJa: "世宗市", nameZh: "世宗市", nameZhTW: "世宗市", dongs: [
+        "세종", "고운동", "나성동", "조치원", "부강", "금남면", "연동면", "연서면", "전의면", "반곡동", "소담동", "보람동", "대평동", "가람동", "한솔동",
+        "새롬동", "다정동", "어진동", "종촌동", "아름동", "도담동", "산울동", "해밀동", "합강동", "집현동", "세종동", "누리동", "한별동", "다솜동",
+        "용호동(세종)", "조치원읍", "연기면", "부강면", "장군면", "전동면", "소정면"
+      ] },
     ] },
   { key: "gyeonggi", name: "경기도", nameEn: "Gyeonggi-do", nameJa: "京畿道", nameZh: "京畿道",
     districts: [

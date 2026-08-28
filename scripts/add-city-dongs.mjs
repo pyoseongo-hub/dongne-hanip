@@ -76,7 +76,12 @@ for (const r of SEED_RESTAURANTS) seedCount.set(r.region, (seedCount.get(r.regio
 const plan = [];   // { gu, added: [key], skipped: [{umd, why}] }
 const allNewKeys = [];
 for (const [gu, umds] of byGu) {
-  const district = city.districts.find((d) => d.name === gu);
+  // 🏛️ 세종시처럼 "구" 층이 없는 특별자치시는 법정동 자료의 sigungu가 빈 문자열이다.
+  //    이때 REGION_TREE에 구 하나만 있으면(예: "세종시") 이름이 달라도 그 구에 매칭한다 —
+  //    구가 없다는 사실 자체가 도시 전체가 구 하나라는 뜻이라 다른 도시와 혼동될 일이 없다.
+  const district = gu === "" && city.districts.length === 1
+    ? city.districts[0]
+    : city.districts.find((d) => d.name === gu);
   if (!district) { plan.push({ gu, missing: true, added: [], skipped: [] }); continue; }
   const haveBases = new Set(district.dongs.map(baseOf));
   const added = [], skipped = [];
@@ -143,8 +148,9 @@ const tail = src.slice(nextAt);
 for (const p of plan) {
   if (p.missing || !p.added.length) continue;
   const merged = [...p.district.dongs, ...p.added];
-  const re = new RegExp(`(\\{ name: "${p.gu}",[^\\n]*?dongs: )\\[[^\\]]*\\]`);
-  if (!re.test(block)) { console.error(`❌ ${p.gu}의 dongs 배열을 app.jsx에서 찾지 못했습니다.`); process.exit(1); }
+  // ⚠️ 세종시처럼 gu(법정동 자료의 sigungu)가 빈 문자열이면 실제 district.name("세종시")으로 찾는다.
+  const re = new RegExp(`(\\{ name: "${p.district.name}",[^\\n]*?dongs: )\\[[^\\]]*\\]`);
+  if (!re.test(block)) { console.error(`❌ ${p.district.name}의 dongs 배열을 app.jsx에서 찾지 못했습니다.`); process.exit(1); }
   // 길어지므로 여러 줄로 접어 적는다
   const lines = [];
   let cur = "";
