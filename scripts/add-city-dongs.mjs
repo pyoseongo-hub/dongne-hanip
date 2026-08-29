@@ -53,10 +53,21 @@ const rows = fs.readFileSync(BJD, "utf8").trim().split("\n").map((l) => JSON.par
   .filter((r) => r.sido === SIDO && r.level === "읍면동");
 if (!rows.length) { console.error(`${SIDO}의 법정동을 찾지 못했습니다.`); process.exit(1); }
 
+// 🏙️ 수원시·성남시처럼 안에 구가 있는 시는 법정동 자료의 sigungu가 "수원시 장안구"
+//    식으로 구까지 붙어 나온다. 그런데 REGION_TREE는 그런 시를 (수원시가 그렇듯) **구를
+//    가르지 않고 시 하나로 합쳐** 등록해 왔다 — 화면에서 "수원시 전체"로 고르게 하기
+//    위해서다. sigungu가 이미 등록된 구 이름으로 시작하면("수원시 장안구".startsWith
+//    ("수원시 ")) 그 구 밑으로 합친다. 여주시 대신면처럼 면 단위가 딸려 나오는 경우도
+//    같은 방식으로 걸린다.
+function groupNameFor(sigungu) {
+  const hit = city.districts.find((d) => sigungu === d.name || sigungu.startsWith(`${d.name} `));
+  return hit ? hit.name : sigungu;
+}
 const byGu = new Map();
 for (const r of rows) {
-  if (!byGu.has(r.sigungu)) byGu.set(r.sigungu, []);
-  byGu.get(r.sigungu).push(r.umd);
+  const g = groupNameFor(r.sigungu);
+  if (!byGu.has(g)) byGu.set(g, []);
+  byGu.get(g).push(r.umd);
 }
 
 // 이 시·도 안에서 이름이 겹치는 법정동 (예: 신사동 = 은평구·강남구)
