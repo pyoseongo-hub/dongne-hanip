@@ -5170,7 +5170,7 @@ function TripScreen({ lang, onClose, favorites }) {
       const name = loc(r, "name", lang);
       const link = r.lat && r.lng
         ? `https://map.naver.com/p/directions/-/${r.lng},${r.lat},${encodeURIComponent(name)}/-/transit`
-        : `https://map.naver.com/v5/search/${encodeURIComponent(r.name + " " + r.region)}`;
+        : `https://map.naver.com/v5/search/${encodeURIComponent(mapSearchQuery(r))}`;
       return `${i + 1}. ${name} (${regionLabel(r.region, lang)}) ${link}`;
     }).filter(Boolean);
     return `${t.day} ${k + 1}\n${lines.join("\n")}`;
