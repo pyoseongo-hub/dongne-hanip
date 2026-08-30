@@ -2765,6 +2765,13 @@ function kakaoPhotoLabel(lang) { return KAKAO_PHOTO_LABELS[lang] || KAKAO_PHOTO_
 function kakaoMapSearchUrl(restaurantName, region) {
   return "https://map.kakao.com/?q=" + encodeURIComponent(restaurantName + " " + region);
 }
+// 🏞️ 뚝섬한강공원처럼 region이 실제 주소가 아니라 앱 안에서만 쓰는 동네 분류(예: "건대")인
+// 랜드마크는, 지도 검색어에 region을 그대로 붙이면 엉뚱한 곳(건국대학교)이 걸린다
+// (2026-08-30 사용자가 직접 검색해 보고 지적). mapQuery 필드가 있으면 그걸 통째로
+// 검색어로 쓰고 region은 비워 둔다. 대부분의 가게는 mapQuery가 없으니 그대로 이름+동네다.
+function mapSearchQuery(r) { return r.mapQuery || (r.name + " " + r.region); }
+function mapSearchName(r) { return r.mapQuery || r.name; }
+function mapSearchRegion(r) { return r.mapQuery ? "" : r.region; }
 const CHICKEN_BRAND_DESCS = {
   ko: {
     kyochon: "1991년 시작한 간장치킨의 원조. 달콤짭짤한 허니콤보가 대표 메뉴로, 미국·일본 등 해외 지점도 많다.",
@@ -3066,7 +3073,7 @@ function openNaverMenuPage(r) {
   if (r.naverPlaceId) {
     window.open(`https://m.place.naver.com/restaurant/${r.naverPlaceId}/menu`, "_blank");
   } else {
-    openNaverMap(r.name + " " + r.region, "search");
+    openNaverMap(mapSearchQuery(r), "search");
   }
 }
 
@@ -5220,9 +5227,9 @@ function TripScreen({ lang, onClose, favorites }) {
                 </span>
                 {r && (
                   <span className="flex items-center shrink-0" style={{ gap: 4 }}>
-                    <button onClick={() => openNaverMap(r.name + " " + r.region, "route", coords, loc(r, "name", lang), origin)} style={{ ...rowBtn, width: 24, height: 24, color: "#03C75A", fontWeight: 900 }} title="Naver">🧭</button>
-                    <button onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, coords, origin), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Kakao">🗺️</button>
-                    <button onClick={() => window.open(googleMapRouteUrl(r.nameEn || r.name, REGION_LABELS.en[r.region] || r.region, coords, origin && { ...origin, name: prevR.nameEn || origin.name }), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Google">🌐</button>
+                    <button onClick={() => openNaverMap(mapSearchQuery(r), "route", coords, loc(r, "name", lang), origin)} style={{ ...rowBtn, width: 24, height: 24, color: "#03C75A", fontWeight: 900 }} title="Naver">🧭</button>
+                    <button onClick={() => window.open(kakaoMapRouteUrl(mapSearchName(r), mapSearchRegion(r), coords, origin), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Kakao">🗺️</button>
+                    <button onClick={() => window.open(googleMapRouteUrl(r.mapQuery || r.nameEn || r.name, mapSearchRegion(r) && (REGION_LABELS.en[r.region] || r.region), coords, origin && { ...origin, name: prevR.nameEn || origin.name }), "_blank", "noopener,noreferrer")} style={{ ...rowBtn, width: 24, height: 24 }} title="Google">🌐</button>
                   </span>
                 )}
                 <button onClick={() => move(i, -1)} style={rowBtn}>▲</button>
@@ -6075,7 +6082,9 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
-  const gQuery = encodeURIComponent(`${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Korea`);
+  const gQuery = encodeURIComponent(
+    r.mapQuery ? `${r.mapQuery} Korea` : `${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Korea`
+  );
   const gmapsTransit = `https://www.google.com/maps/dir/?api=1&destination=${gQuery}&travelmode=transit`;
   const isKo = lang === "ko";
   // 블로그 후기 섹션(유튜브 아래): 모은 출처 중 블로그 글만 골라 목록으로, 더 보기는 네이버 블로그 검색으로.
@@ -6188,7 +6197,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             </div>
             <div className="flex" style={{ gap: 8 }}>
               <button
-                onClick={() => window.open(kakaoMapRouteUrl(r.name, r.region, r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null), "_blank", "noopener,noreferrer")}
+                onClick={() => window.open(kakaoMapRouteUrl(mapSearchName(r), mapSearchRegion(r), r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null), "_blank", "noopener,noreferrer")}
                 className="flex items-center justify-center"
                 style={{ flex: 1, gap: 6, borderRadius: 999, padding: "11px 0", background: "#FEE500", border: "1px solid #FEE500" }}
               >
@@ -6196,7 +6205,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                 <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{isKo ? "카카오맵" : t.kakaoMapView}</span>
               </button>
               <button
-                onClick={() => openNaverMap(r.name + " " + r.region, "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
+                onClick={() => openNaverMap(mapSearchQuery(r), "route", r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null, loc(r, "name", lang))}
                 className="flex items-center justify-center"
                 style={{ flex: 1, gap: 6, borderRadius: 999, padding: "11px 0", background: "#03C75A", border: "1px solid #03C75A" }}
               >

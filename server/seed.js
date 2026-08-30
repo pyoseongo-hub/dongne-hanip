@@ -24778,7 +24778,7 @@ export const SEED_RESTAURANTS = [
         aZh: "野餐垫在公园便利店有卖。位置最好选**离外卖区不太远**的地方，因为要走过去取餐。周末傍晚草坪很快坐满，日落前先占位。" },
     ],
     fallback: { blogCount: 0, ytCount: 0, sources: [] } },
-  { id: 1383, grade: "gold", region: "건대", category: "food", themes: ["hangang"], name: "뚝섬한강공원", nameEn: "Ttukseom Han River Park", nameJa: "纛島漢江公園", nameZh: "纛岛汉江公园",
+  { id: 1383, grade: "gold", region: "건대", mapQuery: "뚝섬한강공원", category: "food", themes: ["hangang"], name: "뚝섬한강공원", nameEn: "Ttukseom Han River Park", nameJa: "纛島漢江公園", nameZh: "纛岛汉江公园",
     cuisine: "한강 피크닉 · 라면 · 배달", cuisineEn: "Han River picnic · ramyeon · delivery", cuisineJa: "漢江ピクニック・ラーメン・デリバリー", cuisineZh: "汉江野餐·泡面·外卖", image: "/img/ttukseom-hangang?e=🧺",
     summary: "여의도와 함께 배달존을 운영하는 공원. 자벌레 전망대와 수변무대가 있어 젊은 층이 많다. ⚠️ 2호선 뚝섬역이 아니라 7호선 뚝섬유원지역에서 내려야 한다(건대입구역에서 한 정거장). 오토바이가 못 들어오니 배달존에서 직접 받아야 한다.",
     summaryEn: "Along with Yeouido, one of the two parks running delivery zones. Popular with a younger crowd thanks to the Jabeolle observatory and waterside stage. Get off at Ttukseom Resort Station (Line 7) — NOT Ttukseom Station (Line 2), a different place; one stop from Konkuk Univ. Station. Riders can't enter, so collect at the zone.",
