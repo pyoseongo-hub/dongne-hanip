@@ -250,7 +250,7 @@ const hitsGenre = (cuisine, name) => Object.values(GENRE_RE).some((re) => re.tes
 
 // ── 새 id는 **세 파일까지 통틀어** 가장 큰 값 위에서 시작한다 ────────────────
 //   id를 물려주면 지운 가게의 언급 수·사진이 새 가게에 그대로 붙는다(감사 ❌B7·B8).
-let maxId = Math.max(...SEED_RESTAURANTS.filter(Boolean).map((r) => r.id || 0));
+let maxId = SEED_RESTAURANTS.filter(Boolean).reduce((m, r) => Math.max(m, r.id || 0), 0);
 for (const f of ["blog-data.json", "photos-data.json", "youtube-data.json", "photo-gallery.json"]) {
   const p = path.join(ROOT, "server", f);
   if (!fs.existsSync(p)) continue;
