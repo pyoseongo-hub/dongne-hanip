@@ -94,18 +94,26 @@ const SIDO_KEY = val("--sido");
 // 검색어에 쓸 이름(사람이 부르는 말)과 주소에 실제로 찍히는 이름은 다르다.
 //   · 검색: "부산 중구 광복동 냉면" — 네이버는 AND로 묶으므로 짧은 쪽이 낫다
 //   · 주소: 네이버가 돌려주는 지번은 "부산광역시 중구 …" 꼴이라 앞부분만 맞춰 본다
+// ⚠️ addr는 배열일 수 있다 — **엔진마다 시·도 표기가 다르다**(2026-09-04에 청주시에서
+//    후보 0곳으로 잡았다). 네이버는 도 이름을 그대로 돌려준다("충청북도 청주시 …")인데
+//    카카오는 축약형이다("충북 청주시 …" — kakao.js 주석 참고). 서울·부산처럼 광역시나
+//    강원·전북처럼 개칭된 특별자치도는 축약형이 원래 이름의 앞부분이라 문자열 하나로
+//    둘 다 잡히지만, 충청북·충청남·전라남·경상북·경상남은 축약형이 앞부분이 아니라서
+//    (예: "충북"은 "충청북도"의 연속된 부분 문자열이 아니다) 카카오 결과가 전부 걸러졌다.
 const SIDO_NAMES = {
   seoul: { q: "서울", addr: "서울" }, busan: { q: "부산", addr: "부산" },
   daegu: { q: "대구", addr: "대구" }, incheon: { q: "인천", addr: "인천" },
   gwangju: { q: "광주", addr: "광주" }, daejeon: { q: "대전", addr: "대전" },
   ulsan: { q: "울산", addr: "울산" }, sejong: { q: "세종", addr: "세종" },
   gyeonggi: { q: "경기", addr: "경기" }, gangwon: { q: "강원", addr: "강원" },
-  chungbuk: { q: "충북", addr: "충청북" }, chungnam: { q: "충남", addr: "충청남" },
-  jeonbuk: { q: "전북", addr: "전북" }, jeonnam: { q: "전남", addr: "전라남" },
-  gyeongbuk: { q: "경북", addr: "경상북" }, gyeongnam: { q: "경남", addr: "경상남" },
+  chungbuk: { q: "충북", addr: ["충청북", "충북"] }, chungnam: { q: "충남", addr: ["충청남", "충남"] },
+  jeonbuk: { q: "전북", addr: "전북" }, jeonnam: { q: "전남", addr: ["전라남", "전남"] },
+  gyeongbuk: { q: "경북", addr: ["경상북", "경북"] }, gyeongnam: { q: "경남", addr: ["경상남", "경남"] },
   jeju: { q: "제주", addr: "제주" },
 };
 const SIDO = SIDO_KEY ? SIDO_NAMES[SIDO_KEY] : null;
+const addrMatches = (address, addr) =>
+  Array.isArray(addr) ? addr.some((a) => address.includes(a)) : address.includes(addr);
 // 🏛️ 세종특별자치시는 "구" 층이 없다 — 법정동 자료(data/법정동-전체.json)의 sigungu가
 //    빈 문자열이다. REGION_TREE엔 구가 하나 있어야 해서 "세종시"라는 내부 이름을 붙여
 //    뒀지만, 실제 주소는 "세종특별자치시 반곡동 …"뿐이고 "세종시"라는 문자열은 어디에도
@@ -346,7 +354,7 @@ for (const chip of dongs) {
       // 이 도시 밖의 결과는 버린다 (같은 상호가 다른 도시에 있는 경우를 막는다)
       if (!CITY_HAS_NO_ADDRESS_FORM && !it.address.includes(CITY)) continue;
       // 🌏 **시·도까지 봐야 한다** — "중구"만 보면 서울 중구 가게가 부산 후보로 섞인다.
-      if (SIDO && !it.address.includes(SIDO.addr)) continue;
+      if (SIDO && !addrMatches(it.address, SIDO.addr)) continue;
       const key = norm(it.name);
       if (known.has(key)) continue; // 이미 등록됨
       const chipGuess = chipFromAddress(it.address);
