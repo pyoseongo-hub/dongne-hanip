@@ -2769,6 +2769,46 @@ function kakaoMapSearchUrl(restaurantName, region) {
 // 랜드마크는, 지도 검색어에 region을 그대로 붙이면 엉뚱한 곳(건국대학교)이 걸린다
 // (2026-08-30 사용자가 직접 검색해 보고 지적). mapQuery 필드가 있으면 그걸 통째로
 // 검색어로 쓰고 region은 비워 둔다. 대부분의 가게는 mapQuery가 없으니 그대로 이름+동네다.
+// 🗺️ **택시 기사에게 보여 줄 동네 줄.** 「서울 성동구 성수동」처럼 시·구·동을 잇는다.
+//
+// 왜 필요한가 (2026-09-04 사장님: "기사보여주기는 푸드에도 적용하고싶은데") —
+// K-Street 쪽은 관광공사에서 도로명 주소를 받아 87%가 주소를 갖고 있는데,
+// **이 앱은 104,104곳 전부 주소도 좌표도 없다.** 있는 것은 `region`(동네 이름) 하나다.
+//
+// 그런데 동네 이름만으로 시·구를 되찾을 수 있다 — REGION_TREE가 시 → 구 → 동으로
+// 짜여 있기 때문이다. 실제로 세어 보니 **104,104곳 전부(100%)가 걸린다.**
+// 「성수동」만 보여 주면 서울 기사도 어디인지 모르지만, 「서울 성동구 성수동」이면
+// 내비에 그대로 찍힌다.
+//
+// ⚠️ **없는 것을 지어내지 않는다.** 여기서 만드는 것은 행정구역 이름뿐이고,
+//    번지는 우리가 모르므로 적지 않는다. 기사는 어차피 상호를 내비에 찍는다 —
+//    동네는 같은 이름의 다른 가게와 가르는 용도다.
+const DRIVER_AREA = (() => {
+  const m = new Map();
+  for (const c of REGION_TREE)
+    for (const d of c.districts)
+      for (const dong of d.dongs) if (!m.has(dong)) m.set(dong, { city: c.name, gu: d.name });
+  return m;
+})();
+// 「용현동(의정부)」의 괄호는 같은 이름을 가르려고 **우리가** 붙인 것이다.
+// 시 이름을 따로 보여 주므로 화면에서는 뗀다 → 「경기도 의정부시 용현동」.
+const bareDong = (region) => String(region || "").replace(/\s*[(（][^)）]*[)）]\s*$/, "");
+// 같은 말이 겹칠 때만 뺀다(세종 세종시 세종 → 세종시). 「부산 부산진구」처럼 앞글자만
+// 겹치는 것은 그대로 둔다 — 진구는 부산의 한 구라서 부산을 빼면 어디인지 흐려진다.
+const eatsName = (whole, part) =>
+  whole === part || whole === part + "시" || whole === part + "특별자치시" ||
+  whole === part + "군" || whole === part + "구";
+function driverAreaLine(r) {
+  const at = DRIVER_AREA.get(r.region);
+  if (!at) return bareDong(r.region);
+  const dong = bareDong(r.region);
+  const out = [];
+  if (!eatsName(at.gu, at.city)) out.push(at.city);
+  out.push(at.gu);
+  if (!eatsName(at.gu, dong)) out.push(dong);
+  return out.join(" ");
+}
+
 function mapSearchQuery(r) { return r.mapQuery || (r.name + " " + r.region); }
 function mapSearchName(r) { return r.mapQuery || r.name; }
 function mapSearchRegion(r) { return r.mapQuery ? "" : r.region; }
@@ -4548,6 +4588,7 @@ const STRINGS = {
     noResults: "일치하는 결과가 없어요.", noRegionData: "이 지역은 아직 모은 후기가 없어요.",
     naverMapView: "네이버 지도 보기", directions: "길찾기", googleMapView: "구글 지도로 보기", kakaoMapView: "카카오맵으로 보기",
     routeSubtitle: "출발 전 경로를 확인하세요", otherMapApps: "다른 지도 앱으로 열기",
+    showToDriver: "기사에게 보여 주기", driverCardHint: "이 화면을 택시 기사에게 보여 주세요.", driverCardClose: "닫기",
     summaryTitle: "한눈에 요약", mentionedCount: (b, y) => `블로그 ${b} · 유튜브 ${y}`,
     influencerTitle: "관련 유튜브 영상", faqTitle: "궁금한 점", sourcesTitle: "블로그·유튜브 후기",
     mentionUnit: "회", dataNote: null, menuTitle: "메뉴", menuHint: "사진을 누르면 이 메뉴의 리뷰를 볼 수 있어요",
@@ -4563,6 +4604,7 @@ const STRINGS = {
     noResults: "No matching results.", noRegionData: "No reviews collected for this area yet.",
     naverMapView: "View on Naver Map", directions: "Directions", googleMapView: "View on Google Maps", kakaoMapView: "View on Kakao Map",
     routeSubtitle: "Check your route before you go", otherMapApps: "Open with another map app",
+    showToDriver: "Show to driver", driverCardHint: "Show this screen to your taxi driver — it is written in Korean.", driverCardClose: "Close",
     summaryTitle: "Quick summary", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
     influencerTitle: "Related YouTube videos", faqTitle: "FAQ", sourcesTitle: "Blog & YouTube reviews",
     mentionUnit: "x", dataNote: null, menuTitle: "Menu", menuHint: "Tap a photo to see reviews of that dish",
@@ -4579,6 +4621,7 @@ const STRINGS = {
     noResults: "一致する結果がありません。", noRegionData: "この地域の情報はまだありません。",
     naverMapView: "Naverマップで見る", directions: "経路案内", googleMapView: "Googleマップで見る", kakaoMapView: "Kakaoマップで見る",
     routeSubtitle: "出発前にルートを確認してください", otherMapApps: "他の地図アプリで開く",
+    showToDriver: "運転手に見せる", driverCardHint: "この画面をタクシーの運転手に見せてください。韓国語で書かれています。", driverCardClose: "閉じる",
     summaryTitle: "要約", mentionedCount: (b, y) => `ブログ${b}件 · YouTube${y}件`,
     influencerTitle: "関連YouTube動画", faqTitle: "よくある質問", sourcesTitle: "ブログ・YouTubeレビュー",
     mentionUnit: "回", dataNote: "店舗の説明は英語表示です。", menuTitle: "メニュー", menuHint: "写真をタップするとこのメニューのレビューが見られます",
@@ -4595,6 +4638,7 @@ const STRINGS = {
     noResults: "没有匹配的结果。", noRegionData: "该地区暂无收集到的评价。",
     naverMapView: "在Naver地图查看", directions: "路线导航", googleMapView: "在谷歌地图查看", kakaoMapView: "在Kakao地图查看",
     routeSubtitle: "出发前请确认路线", otherMapApps: "用其他地图应用打开",
+    showToDriver: "给司机看", driverCardHint: "请把这个画面给出租车司机看，上面是韩语。", driverCardClose: "关闭",
     summaryTitle: "一览摘要", mentionedCount: (b, y) => `博客${b}篇 · YouTube${y}个`,
     influencerTitle: "相关YouTube视频", faqTitle: "常见问题", sourcesTitle: "博客·YouTube点评",
     mentionUnit: "次", dataNote: "店铺描述目前以英文显示。", menuTitle: "菜单", menuHint: "点击照片查看该菜品的评价",
@@ -4611,6 +4655,7 @@ const STRINGS = {
     noResults: "沒有符合的結果。", noRegionData: "此地區尚無收集到的評價。",
     naverMapView: "在Naver地圖查看", directions: "路線導航", googleMapView: "在Google地圖查看", kakaoMapView: "在Kakao地圖查看",
     routeSubtitle: "出發前請確認路線", otherMapApps: "用其他地圖應用開啟",
+    showToDriver: "給司機看", driverCardHint: "請把這個畫面給計程車司機看，上面是韓文。", driverCardClose: "關閉",
     summaryTitle: "一覽摘要", mentionedCount: (b, y) => `部落格${b}篇 · YouTube${y}個`,
     influencerTitle: "相關YouTube影片", faqTitle: "常見問題", sourcesTitle: "部落格·YouTube評論",
     mentionUnit: "次", dataNote: "店家說明目前以英文顯示。", menuTitle: "菜單", menuHint: "點擊照片查看該菜品的評價",
@@ -4627,6 +4672,7 @@ const STRINGS = {
     noResults: "No hay resultados coincidentes.", noRegionData: "Aún no hay reseñas para esta zona.",
     naverMapView: "Ver en Naver Map", directions: "Cómo llegar", googleMapView: "Ver en Google Maps", kakaoMapView: "Ver en Kakao Map",
     routeSubtitle: "Consulta tu ruta antes de salir", otherMapApps: "Abrir con otra app de mapas",
+    showToDriver: "Mostrar al taxista", driverCardHint: "Muestra esta pantalla al taxista: está escrita en coreano.", driverCardClose: "Cerrar",
     summaryTitle: "Resumen rápido", mentionedCount: (b, y) => `${b} blogs · ${y} videos`,
     influencerTitle: "Vídeos de YouTube relacionados", faqTitle: "Preguntas frecuentes", sourcesTitle: "Reseñas de blogs y YouTube",
     mentionUnit: "x", dataNote: "Las descripciones se muestran en inglés por ahora.", menuTitle: "Menú", menuHint: "Toca una foto para ver reseñas de ese plato",
@@ -4642,6 +4688,7 @@ const STRINGS = {
     noResults: "Aucun résultat correspondant.", noRegionData: "Aucun avis collecté pour ce quartier.",
     naverMapView: "Voir sur Naver Map", directions: "Itinéraire", googleMapView: "Voir sur Google Maps", kakaoMapView: "Voir sur Kakao Map",
     routeSubtitle: "Vérifiez votre itinéraire avant de partir", otherMapApps: "Ouvrir avec une autre appli de cartes",
+    showToDriver: "Montrer au chauffeur", driverCardHint: "Montrez cet écran au chauffeur de taxi : il est rédigé en coréen.", driverCardClose: "Fermer",
     summaryTitle: "Résumé", mentionedCount: (b, y) => `${b} blogs · ${y} vidéos`,
     influencerTitle: "Vidéos YouTube liées", faqTitle: "Questions fréquentes", sourcesTitle: "Avis blogs & YouTube",
     mentionUnit: "x", dataNote: "Les descriptions sont affichées en anglais pour l'instant.", menuTitle: "Menu", menuHint: "Touchez une photo pour voir les avis sur ce plat",
@@ -4657,6 +4704,7 @@ const STRINGS = {
     noResults: "Keine passenden Ergebnisse.", noRegionData: "Für diese Gegend liegen noch keine Bewertungen vor.",
     naverMapView: "Auf Naver Map ansehen", directions: "Route", googleMapView: "Auf Google Maps ansehen", kakaoMapView: "Auf Kakao Map ansehen",
     routeSubtitle: "Prüfe deine Route vor der Abfahrt", otherMapApps: "Mit einer anderen Karten-App öffnen",
+    showToDriver: "Dem Fahrer zeigen", driverCardHint: "Zeigen Sie diesen Bildschirm dem Taxifahrer – er ist auf Koreanisch.", driverCardClose: "Schließen",
     summaryTitle: "Kurzzusammenfassung", mentionedCount: (b, y) => `${b} Blogs · ${y} Videos`,
     influencerTitle: "Ähnliche YouTube-Videos", faqTitle: "Häufige Fragen", sourcesTitle: "Blog- & YouTube-Bewertungen",
     mentionUnit: "x", dataNote: "Beschreibungen werden derzeit auf Englisch angezeigt.", menuTitle: "Menü", menuHint: "Tippe auf ein Foto, um Bewertungen zu diesem Gericht zu sehen",
@@ -4672,6 +4720,7 @@ const STRINGS = {
     noResults: "Không có kết quả phù hợp.", noRegionData: "Khu vực này chưa có đánh giá nào.",
     naverMapView: "Xem trên Naver Map", directions: "Chỉ đường", googleMapView: "Xem trên Google Maps", kakaoMapView: "Xem trên Kakao Map",
     routeSubtitle: "Kiểm tra lộ trình trước khi đi", otherMapApps: "Mở bằng ứng dụng bản đồ khác",
+    showToDriver: "Cho tài xế xem", driverCardHint: "Hãy đưa màn hình này cho tài xế taxi xem — nội dung bằng tiếng Hàn.", driverCardClose: "Đóng",
     summaryTitle: "Tóm tắt nhanh", mentionedCount: (b, y) => `${b} blog · ${y} video`,
     influencerTitle: "Video YouTube liên quan", faqTitle: "Câu hỏi thường gặp", sourcesTitle: "Đánh giá blog & YouTube",
     mentionUnit: " lần", dataNote: "Mô tả quán hiện đang hiển thị bằng tiếng Anh.", menuTitle: "Thực đơn", menuHint: "Nhấn vào ảnh để xem đánh giá về món này",
@@ -4687,6 +4736,7 @@ const STRINGS = {
     noResults: "ไม่พบผลลัพธ์ที่ตรงกัน", noRegionData: "ยังไม่มีรีวิวที่รวบรวมสำหรับพื้นที่นี้",
     naverMapView: "ดูใน Naver Map", directions: "นำทาง", googleMapView: "ดูใน Google Maps", kakaoMapView: "ดูใน Kakao Map",
     routeSubtitle: "ตรวจสอบเส้นทางก่อนออกเดินทาง", otherMapApps: "เปิดด้วยแอปแผนที่อื่น",
+    showToDriver: "แสดงให้คนขับดู", driverCardHint: "แสดงหน้าจอนี้ให้คนขับแท็กซี่ดู ข้อความเป็นภาษาเกาหลี", driverCardClose: "ปิด",
     summaryTitle: "สรุปโดยย่อ", mentionedCount: (b, y) => `บล็อก ${b} · YouTube ${y}`,
     influencerTitle: "วิดีโอ YouTube ที่เกี่ยวข้อง", faqTitle: "คำถามที่พบบ่อย", sourcesTitle: "รีวิวบล็อก & YouTube",
     mentionUnit: " ครั้ง", dataNote: "คำอธิบายร้านค้าตอนนี้แสดงเป็นภาษาอังกฤษ", menuTitle: "เมนู", menuHint: "แตะรูปเพื่อดูรีวิวเมนูนี้",
@@ -4702,6 +4752,7 @@ const STRINGS = {
     noResults: "Совпадений не найдено.", noRegionData: "Для этого района пока нет отзывов.",
     naverMapView: "Открыть в Naver Map", directions: "Маршрут", googleMapView: "Открыть в Google Maps", kakaoMapView: "Открыть в Kakao Map",
     routeSubtitle: "Проверьте маршрут перед выездом", otherMapApps: "Открыть в другом картографическом приложении",
+    showToDriver: "Показать водителю", driverCardHint: "Покажите этот экран таксисту — текст написан по-корейски.", driverCardClose: "Закрыть",
     summaryTitle: "Краткое описание", mentionedCount: (b, y) => `Блогов: ${b} · Видео: ${y}`,
     influencerTitle: "Похожие видео на YouTube", faqTitle: "Частые вопросы", sourcesTitle: "Обзоры блогов и YouTube",
     mentionUnit: " раз", dataNote: "Описания заведений пока отображаются на английском.", menuTitle: "Меню", menuHint: "Нажмите на фото, чтобы увидеть отзывы об этом блюде",
@@ -4717,6 +4768,7 @@ const STRINGS = {
     noResults: "Tidak ada hasil yang cocok.", noRegionData: "Belum ada ulasan yang terkumpul untuk area ini.",
     naverMapView: "Lihat di Naver Map", directions: "Petunjuk arah", googleMapView: "Lihat di Google Maps", kakaoMapView: "Lihat di Kakao Map",
     routeSubtitle: "Periksa rute Anda sebelum berangkat", otherMapApps: "Buka dengan aplikasi peta lain",
+    showToDriver: "Tunjukkan ke sopir", driverCardHint: "Tunjukkan layar ini kepada sopir taksi — tulisannya dalam bahasa Korea.", driverCardClose: "Tutup",
     summaryTitle: "Ringkasan singkat", mentionedCount: (b, y) => `${b} blog · ${y} video`,
     influencerTitle: "Video YouTube terkait", faqTitle: "Pertanyaan umum", sourcesTitle: "Ulasan blog & YouTube",
     mentionUnit: "x", dataNote: "Deskripsi tempat saat ini ditampilkan dalam bahasa Inggris.", menuTitle: "Menu", menuHint: "Ketuk foto untuk melihat ulasan menu ini",
@@ -6050,6 +6102,57 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
   );
 }
 
+// 🇰🇷 **택시 기사에게 보여 주는 화면** (2026-09-04 사장님: "기사보여주기는 푸드에도").
+//
+// K-Street에서 먼저 만든 것을 이 앱에도 옮긴다. 왜 만들었는지 —
+// **카카오맵에도 우버에도 택시 호출로 가는 길이 없다**(사장님 폰에서 하나씩 눌러 확인).
+// 카카오맵 자동차 경로에는 택시 탭이 아예 없고("택시 약 39,600원"이라고 요금은
+// 보여 주면서), 우버는 앱이 열려도 픽업·도착이 둘 다 비어 있었다.
+//
+// 남의 앱이 고쳐 주기를 기다리지 않는다. 손님이 길에서 실제로 겪는 문제는
+// "앱에서 택시를 못 부른다"가 아니라 **"기사에게 목적지를 못 대겠다"** 이고,
+// 그건 우리 화면 안에서 지금 풀 수 있다.
+//
+// 🍚 이 앱에서 더 절실하다 — 관광지 이름은 외국인도 영어로 안다(Gwangjang Market).
+//    그런데 **식당 이름은 답이 없다.** 「소문난성수감자탕」을 말로 전달할 방법이 없다.
+//
+// 지킨 것 셋 —
+// 1. **기사가 읽는 부분은 언제나 한국어다.** 손님이 태국어로 앱을 쓰고 있어도
+//    상호·동네는 한글 그대로 나온다(r.name — loc()를 일부러 안 쓴다).
+//    번역되는 것은 버튼 이름과 손님용 안내 한 줄뿐이다.
+// 2. **밝은 색으로 고정한다.** COLORS를 안 쓰고 값을 직접 박는다 — 손님 폰이 어두운
+//    화면이어도 이 화면만은 흰 바탕이어야 한다. 택시 안은 어둡고, 기사는 운전석에서
+//    팔을 뻗어 흘끗 본다.
+// 3. **바탕을 눌러도 안 닫는다.** 기사에게 내미는 동안 손이 화면에 닿는다.
+//    닫는 길은 아래 버튼 하나뿐이다(갤러리 팝업과 일부러 다르게 뒀다).
+function DriverCard({ r, lang, onClose }) {
+  const t = STRINGS[lang] || STRINGS.en;
+  const KO = "'Noto Sans KR', sans-serif";
+  return (
+    <div
+      className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto"
+      style={{ background: "#fff", color: "#111", zIndex: 70, padding: 20, gap: 14 }}
+    >
+      <div style={{ width: "100%", maxWidth: 460, textAlign: "center", wordBreak: "keep-all" }}>
+        <div lang="ko" style={{ fontFamily: KO, fontWeight: 600, fontSize: 14, color: "#555" }}>기사님, 여기로 가 주세요</div>
+        {/* 글자 크기를 화면 폭에 맡긴다(clamp). 「소문난성수감자탕」처럼 띄어쓰기가 없는
+            긴 상호는 줄바꿈 자리가 없어 화면 밖으로 나가므로 overflowWrap 도 함께 준다. */}
+        <div lang="ko" style={{ fontFamily: KO, fontWeight: 800, fontSize: "clamp(30px, 9.5vw, 54px)", lineHeight: 1.15, letterSpacing: "-0.02em", color: "#000", marginTop: 12, overflowWrap: "anywhere" }}>{r.name}</div>
+        <div lang="ko" style={{ fontFamily: KO, fontWeight: 600, fontSize: "clamp(18px, 5.4vw, 27px)", lineHeight: 1.35, color: "#1a1a1a", marginTop: 14 }}>{driverAreaLine(r)}</div>
+        <div lang="ko" style={{ fontFamily: KO, fontSize: "clamp(15px, 4.4vw, 20px)", color: "#555", marginTop: 18 }}>감사합니다 🙏</div>
+      </div>
+      {/* 아래 둘만 손님 언어로 나온다. 기사가 읽는 부분과 눈에 띄게 갈라 둔다. */}
+      <p style={{ maxWidth: 420, textAlign: "center", fontFamily: KO, fontSize: 12.5, lineHeight: 1.6, color: "#777", margin: 0 }}>{t.driverCardHint}</p>
+      <button
+        onClick={onClose}
+        style={{ minWidth: 150, height: 42, padding: "0 20px", borderRadius: 12, border: "1px solid #d5d5d5", background: "#f3f3f3", color: "#111", fontFamily: KO, fontSize: 14, fontWeight: 700 }}
+      >
+        {t.driverCardClose}
+      </button>
+    </div>
+  );
+}
+
 function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) {
   // 🌐 블로그 번역 안내(전체화면) 열림 상태 — 도착 안내와 같은 급의 화면이라 상세 위에 덮는다.
   const [translateGuideOpen, setTranslateGuideOpen] = React.useState(false);
@@ -6079,6 +6182,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const [menuItem, setMenuItem] = useState(null);
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
   const [mapMoreOpen, setMapMoreOpen] = useState(false); // "다른 지도 앱으로 열기" 펼침 여부
+  // 🇰🇷 기사에게 보여 주는 화면(DriverCard) 열림 여부. 왜 만들었는지는 그 함수 주석에 있다.
+  const [driverOpen, setDriverOpen] = useState(false);
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
@@ -6213,6 +6318,18 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                 <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#fff" }}>{isKo ? "네이버지도" : t.naverMapView}</span>
               </button>
             </div>
+            {/* 🇰🇷 기사에게 보여 주기 — 지도 두 개와 **한 줄 아래**에 따로 둔다.
+                성격이 다르기 때문이다: 저 둘은 "앱을 연다"이고 이건 "이 자리에서
+                보여 준다"이다. 같은 줄에 셋을 욱여넣으면 글자가 줄어 셋 다 안 읽힌다.
+                색도 지도 둘과 다르게 — 택시색(노랑)은 카카오와 겹쳐 안 쓴다. */}
+            <button
+              onClick={() => setDriverOpen(true)}
+              className="flex items-center justify-center w-full"
+              style={{ gap: 6, marginTop: 8, borderRadius: 999, padding: "11px 0", background: "transparent", border: `1px solid ${COLORS.border}` }}
+            >
+              <span style={{ fontSize: 13 }}>🇰🇷</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{t.showToDriver}</span>
+            </button>
             {!isKo && (
               <p style={{ textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", margin: "8px 0 0" }}>
                 {t.naverTip || STRINGS.en.naverTip}
@@ -6473,6 +6590,11 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
       {/* 🌐 블로그 번역 안내 — 갤러리·메뉴 팝업과 같은 자리(바깥 틀의 자식)에 둔다.
           그래야 스크롤 위치와 무관하게 화면 전체를 덮는다. */}
       {translateGuideOpen && <BlogTranslateGuideScreen lang={lang} onClose={() => setTranslateGuideOpen(false)} />}
+      {/* 🇰🇷 기사에게 보여 주기 — 갤러리·메뉴 팝업과 **같은 자리**(바깥 틀의 자식)에 둔다.
+          길찾기 카드 안에 그리면 `absolute inset-0`이 그 카드를 채워서, 화면을 못 덮고
+          카드 한 칸 안에 갇힌다. (K-Street에서 똑같은 걸로 한 번 당했다 —
+          거기서는 조상에 걸린 transform 때문에 position:fixed 가 갇혔었다.) */}
+      {driverOpen && <DriverCard r={r} lang={lang} onClose={() => setDriverOpen(false)} />}
     </div>
   );
 }
