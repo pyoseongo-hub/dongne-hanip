@@ -21,7 +21,24 @@ const SHOP_ONLY_IN_THEME = new Set(["oliveyoung", "daiso"]);
 // app.jsx의 GRADE_WEIGHT와 같은 값. ⚠️ 한쪽만 고치면 목록 차례가 화면과 어긋난다.
 const GRADE_WEIGHT = { gold: 4, red: 3, green: 2, black: 1 };
 
-/** "city:seoul" / "dist:seoul|종로구" / "청운동" / "all" → 이 지역에 속한 동 이름 집합 */
+// 🔎 SEO 랜딩페이지(server/seo-districts.js) 전용 동네 묶음 — 사람이 고르는
+//    REGION_TREE와는 별개다. 여러 법정동을 외국인에게 익숙한 동네 이름 하나로
+//    묶을 때 쓴다("nb:hongdae" 등). ⚠️ **부분 문자열이 아니라 restaurant.region과
+//    정확히 일치하는 값만** 담는다 — "명동"을 부분 검색하면 "봉명동"·"광명동" 같은
+//    무관한 동네가 섞인다(2026-09-08 실제로 확인하고 걸러낸 값들).
+const NEIGHBORHOODS = {
+  hongdae: ["서교동", "동교동", "합정동", "상수동", "연남동", "망원동"],
+  itaewon: ["이태원", "한남동"],
+  gangnam: ["강남", "역삼동", "논현동", "신사동", "청담", "압구정"],
+  bukchon: ["익선동", "인사동", "안국동", "소격동", "가회동", "삼청동"],
+  euljiro: ["을지로", "을지로1가", "을지로2가", "을지로3가", "을지로4가", "을지로5가", "을지로6가", "을지로7가"],
+  "gwangjang-market": ["예지동", "종로4가", "종로5가"],
+  seomyeon: ["서면", "전포동", "부전동"],
+  haeundae: ["해운대", "우동", "중동(부산)", "좌동", "송정동(해운대)"],
+  "jeonju-hanok": ["교동(전주)", "풍남동1가", "풍남동2가", "풍남동3가", "전동(전라북도)"],
+};
+
+/** "city:seoul" / "dist:seoul|종로구" / "nb:hongdae" / "청운동" / "all" → 이 지역에 속한 동 이름 집합 */
 export function regionDongs(region) {
   if (!region || region === "all") return null; // null = 전국(거르지 않음)
   const s = String(region);
@@ -34,6 +51,9 @@ export function regionDongs(region) {
     const city = REGION_TREE.find((c) => c.key === cityKey);
     const dist = city && (city.districts || []).find((d) => d.name === distName);
     return new Set(dist ? dist.dongs || [] : []);
+  }
+  if (s.startsWith("nb:")) {
+    return new Set(NEIGHBORHOODS[s.slice(3)] || []);
   }
   return new Set([s]); // 동 하나
 }

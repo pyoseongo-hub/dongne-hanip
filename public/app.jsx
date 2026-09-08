@@ -2635,7 +2635,10 @@ function detectLang() {
 const DEEP_LINK = (() => {
   try {
     const p = new URLSearchParams(location.search);
-    return { region: p.get("region"), cat: p.get("cat"), q: p.get("q"), sort: p.get("sort"), place: p.get("place"), guide: p.get("guide") };
+    // 🔎 SEO 랜딩페이지(/seoul/hongdae 등, server/seo-districts.js)는 쿼리스트링 대신
+    //    서버가 심어 준 window.__SEO_REGION__으로 동네를 알려 준다 (2026-09-08).
+    const region = p.get("region") || (typeof window !== "undefined" ? window.__SEO_REGION__ : null) || null;
+    return { region, cat: p.get("cat"), q: p.get("q"), sort: p.get("sort"), place: p.get("place"), guide: p.get("guide") };
   } catch (e) { return {}; }
 })();
 
@@ -7894,6 +7897,10 @@ function App() {
 
   // 🔗 화면 상태 → 주소 동기화. 지금 보는 화면이 곧 공유 가능한 주소가 된다.
   //    replaceState라 히스토리가 쌓이지 않고(뒤로 가기 오염 없음), 기본값은 주소에서 뺀다.
+  //    ⚠️ **경로(pathname)는 항상 그대로 둔다** (2026-09-08). /seoul/hongdae 같은
+  //       SEO 랜딩페이지에서 지역·분류를 바꾸면 이 효과가 돌면서 예전엔 무조건
+  //       "?"+qs로 바꿔 적어 pathname이 통째로 "/"로 사라졌다 — 사람이 주소를
+  //       복사해도 예쁜 SEO 주소가 아니라 쿼리스트링만 남았다.
   useEffect(() => {
     try {
       const p = new URLSearchParams();
@@ -7904,7 +7911,7 @@ function App() {
       if (selected) p.set("place", String(selected.id));
       if (guideOpen) p.set("guide", GUIDE_KEYS.includes(DEEP_LINK.guide) ? DEEP_LINK.guide : "airport");
       const qs = p.toString();
-      history.replaceState(null, "", qs ? "?" + qs : location.pathname);
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : ""));
     } catch (e) { /* 주소를 못 고쳐도 앱은 그대로 돈다 */ }
   }, [region, category, query, sortBy, selected, guideOpen]);
 

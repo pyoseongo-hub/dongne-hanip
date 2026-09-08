@@ -26,6 +26,7 @@ import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS 
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
 import { CATEGORY_ROWS, localityWords } from "../scripts/lib/app-consts.mjs";
+import { SEO_DISTRICTS } from "./seo-districts.js";
 
 // 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
 //   그동안 등급은 titleMentions(상호+지역이 제목에 있어야 인정)로 걸렀는데,
@@ -97,6 +98,51 @@ app.use(express.static(path.join(__dirname, "..", "public"), {
   etag: true,
   setHeaders: (res) => res.setHeader("Cache-Control", "no-cache"),
 }));
+
+// 🔎 SEO 랜딩페이지 (2026-09-08, 사용자 지시 — 성수·홍대·부산 등 외국인 검색량 많은
+//    동네만 우선). 지금 앱은 순수 클라이언트 SPA라 주소가 사실상 하나뿐이라(?place=123
+//    쿼리스트링만 바뀜) 구글이 페이지 하나로만 본다. 아래 경로는 같은 index.html을 주되
+//    <title>·<meta description>·canonical만 동네별로 바꿔 끼우고, 화면 자체는
+//    window.__SEO_REGION__을 app.jsx가 읽어 그 동네로 미리 걸러서 보여준다 —
+//    실제 렌더된 목록도 동네마다 달라지므로 구글이 두 번째로 렌더링해서 읽어도
+//    내용이 진짜로 다르다(가짜로 메타태그만 바꾸는 클로킹이 아니다).
+const SEO_DOMAIN = "https://kfood-t493.onrender.com";
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const indexHtmlPath = path.join(__dirname, "..", "public", "index.html");
+for (const d of SEO_DISTRICTS) {
+  app.get(d.path, (req, res) => {
+    let html;
+    try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return res.status(500).end(); }
+    const title = escapeHtml(d.title);
+    const desc = escapeHtml(d.description);
+    const canonical = SEO_DOMAIN + d.path;
+    html = html
+      .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+      .replace(/(<meta name="description" content=")[^"]*(" \/>)/, `$1${desc}$2`)
+      .replace(/(<meta property="og:title" content=")[^"]*(" \/>)/, `$1${title}$2`)
+      .replace(/(<meta property="og:description" content=")[^"]*(" \/>)/, `$1${desc}$2`)
+      .replace(
+        "</head>",
+        `<link rel="canonical" href="${canonical}" />\n` +
+        `<meta property="og:url" content="${canonical}" />\n` +
+        `<script>window.__SEO_REGION__=${JSON.stringify(d.regionValue)};</script>\n</head>`
+      );
+    res.set("Content-Type", "text/html; charset=utf-8");
+    res.send(html);
+  });
+}
+
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${SEO_DOMAIN}/sitemap.xml\n`);
+});
+
+app.get("/sitemap.xml", (req, res) => {
+  const urls = ["/", ...SEO_DISTRICTS.map((d) => d.path)];
+  const body = urls.map((u) => `  <url><loc>${SEO_DOMAIN}${u}</loc></url>`).join("\n");
+  res.type("application/xml").send(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+  );
+});
 
 // 자리표시 이미지: 외부 사진 대신 서버가 직접 그리는 파스텔 그림 (저작권 안전).
 // 예: /img/gamjatang1?e=🍲 → 씨앗값으로 색을 정하고 이모지를 가운데 그린다.
