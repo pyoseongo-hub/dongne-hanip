@@ -2093,7 +2093,18 @@ const REGION_LABELS = {
     남영동: "南営洞", 방배동: "方背洞",
     논현동: "論峴洞", 성산동: "城山洞", 서초동: "瑞草洞", 현풍: "玄風" },
 };
+// 🔗 SEO 랜딩페이지(nb: 접두사, server/seo-districts.js·server/catalog.js NEIGHBORHOODS와
+//    짝) 전용 표시 이름 — REGION_TREE에 없는 값이라 아래 REGION_LABELS 사전에 없으면
+//    그대로 "nb:hongdae"가 화면에 떴다(2026-09-08, 플레이라이트로 모바일 화면 찍어 보다
+//    발견). 사람이 고르는 화면(지역 시트)에는 나오지 않고 외국인 대상 SEO 링크로 들어올
+//    때만 쓰이는 값이라 12개 언어 전부 번역해 둘 만큼 크지 않다 — 영어 하나로 통일한다.
+const NB_LABELS = {
+  "nb:hongdae": "Hongdae", "nb:itaewon": "Itaewon", "nb:gangnam": "Gangnam",
+  "nb:bukchon": "Bukchon", "nb:euljiro": "Euljiro", "nb:gwangjang-market": "Gwangjang Market",
+  "nb:seomyeon": "Seomyeon", "nb:haeundae": "Haeundae", "nb:jeonju-hanok": "Jeonju Hanok Village",
+};
 function regionLabel(rg, lang) {
+  if (NB_LABELS[rg]) return NB_LABELS[rg];
   // 🏮 **남대문로1~5가 한국어 표시만 줄인다** (2026-08-26 사용자 지적: "남대문 통합하고
   //    표시해 1~5" — 화면엔 "남대문" 칩과 "남대문로1가"~"남대문로5가" 칩이 따로 흩어져
   //    있어서, 그중 "남대문"만 눌러 보면 4곳만 나와 발굴이 덜 된 줄 알았다. 실제로는
