@@ -88,4 +88,162 @@ export const SEO_DISTRICTS = [
     title: "Best Restaurants in Jeonju Hanok Village | Kfood",
     description: "Real restaurants around Jeonju Hanok Village, ranked by genuine blog and YouTube mentions — no sponsored posts.",
   },
+
+  // 🔗 서울 25개 구 — K-Street(동네 축제·시장 안내 앱) 쪽에서 같은 구 단위·같은 로마자
+  //    표기(예: /seoul/jongno-gu/)로 링크를 걸기로 해서 맞춰 만들었다(2026-09-08).
+  //    slug·nameEn은 REGION_TREE의 nameEn을 그대로 썼다(scripts/lib/app-consts.mjs) —
+  //    로마자를 손으로 새로 지으면 표기가 갈릴 수 있어(jongno/jongro 등) 이미 있는
+  //    공식 표기를 그대로 재사용한다. regionValue는 "dist:seoul|<구 한글이름>"로,
+  //    25개 구 전부 실제 곳 수(0인 구 없음, 총 18,999곳)를 직접 세어 넣었다.
+  {
+    slug: "seongdong-gu", path: "/seoul/seongdong-gu", regionValue: "dist:seoul|성동구",
+    nameEn: "Seongdong-gu, Seoul",
+    title: "Best Korean Restaurants in Seongdong-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Seongdong-gu, Seoul (693 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "mapo-gu", path: "/seoul/mapo-gu", regionValue: "dist:seoul|마포구",
+    nameEn: "Mapo-gu, Seoul",
+    title: "Best Korean Restaurants in Mapo-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Mapo-gu, Seoul (1559 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "jung-gu", path: "/seoul/jung-gu", regionValue: "dist:seoul|중구",
+    nameEn: "Jung-gu, Seoul",
+    title: "Best Korean Restaurants in Jung-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Jung-gu, Seoul (1611 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "jongno-gu", path: "/seoul/jongno-gu", regionValue: "dist:seoul|종로구",
+    nameEn: "Jongno-gu, Seoul",
+    title: "Best Korean Restaurants in Jongno-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Jongno-gu, Seoul (1970 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "dongdaemun-gu", path: "/seoul/dongdaemun-gu", regionValue: "dist:seoul|동대문구",
+    nameEn: "Dongdaemun-gu, Seoul",
+    title: "Best Korean Restaurants in Dongdaemun-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Dongdaemun-gu, Seoul (672 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "gangnam-gu", path: "/seoul/gangnam-gu", regionValue: "dist:seoul|강남구",
+    nameEn: "Gangnam-gu, Seoul",
+    title: "Best Korean Restaurants in Gangnam-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Gangnam-gu, Seoul (1003 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "yongsan-gu", path: "/seoul/yongsan-gu", regionValue: "dist:seoul|용산구",
+    nameEn: "Yongsan-gu, Seoul",
+    title: "Best Korean Restaurants in Yongsan-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Yongsan-gu, Seoul (1368 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "songpa-gu", path: "/seoul/songpa-gu", regionValue: "dist:seoul|송파구",
+    nameEn: "Songpa-gu, Seoul",
+    title: "Best Korean Restaurants in Songpa-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Songpa-gu, Seoul (949 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "yeongdeungpo-gu", path: "/seoul/yeongdeungpo-gu", regionValue: "dist:seoul|영등포구",
+    nameEn: "Yeongdeungpo-gu, Seoul",
+    title: "Best Korean Restaurants in Yeongdeungpo-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Yeongdeungpo-gu, Seoul (1096 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "seodaemun-gu", path: "/seoul/seodaemun-gu", regionValue: "dist:seoul|서대문구",
+    nameEn: "Seodaemun-gu, Seoul",
+    title: "Best Korean Restaurants in Seodaemun-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Seodaemun-gu, Seoul (791 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "seongbuk-gu", path: "/seoul/seongbuk-gu", regionValue: "dist:seoul|성북구",
+    nameEn: "Seongbuk-gu, Seoul",
+    title: "Best Korean Restaurants in Seongbuk-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Seongbuk-gu, Seoul (1021 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "gwangjin-gu", path: "/seoul/gwangjin-gu", regionValue: "dist:seoul|광진구",
+    nameEn: "Gwangjin-gu, Seoul",
+    title: "Best Korean Restaurants in Gwangjin-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Gwangjin-gu, Seoul (648 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "seocho-gu", path: "/seoul/seocho-gu", regionValue: "dist:seoul|서초구",
+    nameEn: "Seocho-gu, Seoul",
+    title: "Best Korean Restaurants in Seocho-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Seocho-gu, Seoul (644 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "jungnang-gu", path: "/seoul/jungnang-gu", regionValue: "dist:seoul|중랑구",
+    nameEn: "Jungnang-gu, Seoul",
+    title: "Best Korean Restaurants in Jungnang-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Jungnang-gu, Seoul (405 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "gangbuk-gu", path: "/seoul/gangbuk-gu", regionValue: "dist:seoul|강북구",
+    nameEn: "Gangbuk-gu, Seoul",
+    title: "Best Korean Restaurants in Gangbuk-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Gangbuk-gu, Seoul (319 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "dobong-gu", path: "/seoul/dobong-gu", regionValue: "dist:seoul|도봉구",
+    nameEn: "Dobong-gu, Seoul",
+    title: "Best Korean Restaurants in Dobong-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Dobong-gu, Seoul (339 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "nowon-gu", path: "/seoul/nowon-gu", regionValue: "dist:seoul|노원구",
+    nameEn: "Nowon-gu, Seoul",
+    title: "Best Korean Restaurants in Nowon-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Nowon-gu, Seoul (388 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "eunpyeong-gu", path: "/seoul/eunpyeong-gu", regionValue: "dist:seoul|은평구",
+    nameEn: "Eunpyeong-gu, Seoul",
+    title: "Best Korean Restaurants in Eunpyeong-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Eunpyeong-gu, Seoul (599 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "yangcheon-gu", path: "/seoul/yangcheon-gu", regionValue: "dist:seoul|양천구",
+    nameEn: "Yangcheon-gu, Seoul",
+    title: "Best Korean Restaurants in Yangcheon-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Yangcheon-gu, Seoul (293 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "gangseo-gu", path: "/seoul/gangseo-gu", regionValue: "dist:seoul|강서구",
+    nameEn: "Gangseo-gu, Seoul",
+    title: "Best Korean Restaurants in Gangseo-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Gangseo-gu, Seoul (597 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "guro-gu", path: "/seoul/guro-gu", regionValue: "dist:seoul|구로구",
+    nameEn: "Guro-gu, Seoul",
+    title: "Best Korean Restaurants in Guro-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Guro-gu, Seoul (383 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "geumcheon-gu", path: "/seoul/geumcheon-gu", regionValue: "dist:seoul|금천구",
+    nameEn: "Geumcheon-gu, Seoul",
+    title: "Best Korean Restaurants in Geumcheon-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Geumcheon-gu, Seoul (267 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "dongjak-gu", path: "/seoul/dongjak-gu", regionValue: "dist:seoul|동작구",
+    nameEn: "Dongjak-gu, Seoul",
+    title: "Best Korean Restaurants in Dongjak-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Dongjak-gu, Seoul (450 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "gwanak-gu", path: "/seoul/gwanak-gu", regionValue: "dist:seoul|관악구",
+    nameEn: "Gwanak-gu, Seoul",
+    title: "Best Korean Restaurants in Gwanak-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Gwanak-gu, Seoul (311 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  {
+    slug: "gangdong-gu", path: "/seoul/gangdong-gu", regionValue: "dist:seoul|강동구",
+    nameEn: "Gangdong-gu, Seoul",
+    title: "Best Korean Restaurants in Gangdong-gu, Seoul | Kfood",
+    description: "Real Korean restaurants in Gangdong-gu, Seoul (623 places) ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
 ];
+
