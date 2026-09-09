@@ -24,9 +24,10 @@ import { loadMuniVideos, getMuniVideos } from "./muni-videos-store.js";
 import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
 import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
-import { queryPage, nonEmptyCategories, categoryTiles } from "./catalog.js";
+import { queryPage, nonEmptyCategories, categoryTiles, regionDongs } from "./catalog.js";
 import { CATEGORY_ROWS, localityWords } from "../scripts/lib/app-consts.mjs";
 import { SEO_DISTRICTS } from "./seo-districts.js";
+import { SEO_HUBS, SEO_CITIES } from "./seo-cities.js";
 
 // 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
 //   그동안 등급은 titleMentions(상호+지역이 제목에 있어야 인정)로 걸렀는데,
@@ -127,32 +128,55 @@ const SEO_DOMAIN = "https://kfood-t493.onrender.com";
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const indexHtmlPath = path.join(__dirname, "..", "public", "index.html");
 
-// 🧭 길 표시(BreadcrumbList) — 검색 결과에서 긴 주소 대신 `Kfood › Myeongdong, Seoul`
+// 🗺️ 시·도 허브(`/jeju`)와 도시 페이지(`/gyeongbuk/gyeongju`)를 동네 페이지와 같은
+//    방식으로 낸다 (2026-09-09). 왜 만들었는지는 scripts/gen-seo-cities.mjs 머리말 참고 —
+//    한 줄로 줄이면 **SEO 페이지 37장 중 33장이 서울이었다.**
+const SEO_PAGES = [...SEO_HUBS, ...SEO_CITIES, ...SEO_DISTRICTS];
+
+// 🔢 설명문의 {n}에 넣을 실제 곳수. 요청마다 187,623곳을 훑으면 느리므로
+//    **동네별 곳수를 한 번만 세어 두고** 페이지가 덮는 동네만 더한다.
+//    (숫자를 파일에 적어 두지 않는 이유는 첫 화면과 같다 — 손으로 적은 수는 낡는다.)
+const placesPerDong = new Map();
+for (const r of SEED_RESTAURANTS) placesPerDong.set(r.region, (placesPerDong.get(r.region) || 0) + 1);
+const pageCountCache = new Map();
+function placeCountOf(regionValue) {
+  if (pageCountCache.has(regionValue)) return pageCountCache.get(regionValue);
+  const dongs = regionDongs(regionValue);
+  let n = 0;
+  if (dongs) for (const g of dongs) n += placesPerDong.get(g) || 0;
+  else n = SEED_RESTAURANTS.length;
+  pageCountCache.set(regionValue, n);
+  return n;
+}
+
+// 🧭 길 표시(BreadcrumbList) — 검색 결과에서 긴 주소 대신 `Kfood › Jeju Island › Jeju City`
 //    처럼 뜬다. 읽기 쉬워 눌릴 확률이 오르고, 위쪽 페이지가 뭔지도 알려 준다.
 //
-//    ⚠️ **두 칸까지만 넣는다.** `Kfood › Seoul › Jongno-gu`처럼 세 칸으로 하려면
-//       가운데 `Seoul` 칸이 가리킬 **진짜 페이지**가 있어야 하는데 `/seoul`은 없다.
-//       없는 주소를 길 표시에 적으면 구글이 404를 밟고 구조화 자료를 통째로 버린다.
-//       시·도 허브 페이지를 만들면 그때 세 칸으로 늘린다.
+//    ⚠️ **가운데 칸은 그 주소에 진짜 페이지가 있을 때만 넣는다.** 없는 주소를 적으면
+//       구글이 404를 밟고 구조화 자료를 통째로 버린다. 오늘 허브를 만들기 전까지는
+//       `/seoul`이 없어서 두 칸으로만 냈다. 지금은 `/seoul`·`/jeju`가 생겨서 세 칸이 된다.
+//       허브가 없는 주소(`/jeonju/hanok-village`의 `/jeonju`)는 자동으로 두 칸으로 남는다.
 //
 //    JSON 안에 `</script>`가 섞이면 태그가 거기서 끊긴다. 도시 이름에 그런 글자가
 //    들어올 일은 없지만, 이 자리는 남이 준 문자열이 흘러드는 통로라 막아 둔다.
-const breadcrumbJsonLd = (d, canonical) =>
-  JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Kfood", item: SEO_DOMAIN + "/" },
-      { "@type": "ListItem", position: 2, name: d.nameEn, item: canonical },
-    ],
-  }).replace(/</g, "\\u003c");
+const pageByPath = new Map(SEO_PAGES.map((p) => [p.path, p]));
+const breadcrumbJsonLd = (d, canonical) => {
+  const items = [{ "@type": "ListItem", position: 1, name: "Kfood", item: SEO_DOMAIN + "/" }];
+  const parentPath = d.path.slice(0, d.path.lastIndexOf("/"));
+  const parent = parentPath && pageByPath.get(parentPath);
+  if (parent) items.push({ "@type": "ListItem", position: 2, name: parent.nameEn, item: SEO_DOMAIN + parent.path });
+  items.push({ "@type": "ListItem", position: items.length + 1, name: d.nameEn, item: canonical });
+  return JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items })
+    .replace(/</g, "\\u003c");
+};
 
-for (const d of SEO_DISTRICTS) {
+for (const d of SEO_PAGES) {
   app.get(d.path, (req, res) => {
     let html;
     try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return res.status(500).end(); }
     const title = escapeHtml(d.title);
-    const desc = escapeHtml(d.description);
+    // {n}은 실제 곳수로 바꾼다 — 파일에 적어 두면 도시를 채울 때마다 낡는다.
+    const desc = escapeHtml(d.description.replace("{n}", placeCountOf(d.regionValue).toLocaleString("en-US")));
     const canonical = SEO_DOMAIN + d.path;
     html = html
       .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
@@ -176,7 +200,7 @@ app.get("/robots.txt", (req, res) => {
 });
 
 app.get("/sitemap.xml", (req, res) => {
-  const urls = ["/", ...SEO_DISTRICTS.map((d) => d.path)];
+  const urls = ["/", ...SEO_PAGES.map((d) => d.path)];
   const body = urls.map((u) => `  <url><loc>${SEO_DOMAIN}${u}</loc></url>`).join("\n");
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
