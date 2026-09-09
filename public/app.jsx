@@ -3467,6 +3467,16 @@ const REGION_TREE = [
 ];
 // 활성화된 모든 동 목록 (내위치 감지 등에 사용) — 트리에서 자동 생성
 const REGIONS = REGION_TREE.flatMap((c) => c.districts.flatMap((d) => d.dongs));
+// 🚶 법정동 이름 → 그 동이 속한 서울 구 (K-Street 연결용, 2026-09-09).
+//    가게 상세 화면에서 "이 가게가 몇 구인지"를 알아야 그 구의 K-Street 페이지로 보낸다.
+//    서울만 채운다 — K-Street가 실제로 열어 확인해 준 건 서울 25개 구 페이지뿐이다.
+const SEOUL_DONG_TO_GU = (() => {
+  const seoul = REGION_TREE.find((c) => c.key === "seoul");
+  const map = new Map();
+  if (seoul) for (const d of seoul.districts) for (const dong of (d.dongs || [])) map.set(dong, d);
+  return map;
+})();
+function seoulGuForRegion(region) { return SEOUL_DONG_TO_GU.get(region) || null; }
 // 시·도/구 이름을 현재 언어로 (일·중은 한자, 그 외는 영문 로마자)
 function areaLabel(area, lang) {
   if (lang === "ko") return area.name;
@@ -7232,6 +7242,24 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             )}
           </div>
         </div>
+        {/* 🚶 K-Street 연결 배너 — 상세 화면 (2026-09-09, 사용자 지시: "여기도 스트릿 렌딩
+            하게 해야지 먹었으면 주변 볼거리 축제 산책로"). 목록 화면(서울 구 단위)에 이미
+            있는 것과 같은 배너를 여기서는 **가게 하나 기준**으로 보여준다 — 이 가게가 속한
+            구를 동 이름으로 거꾸로 찾는다(seoulGuForRegion). 서울 밖 가게는 안 뜬다(위와 같은
+            이유 — K-Street가 확인해 준 건 서울 25개 구뿐이다). */}
+        {seoulGuForRegion(r.region) && (
+          <a
+            href={`https://korea-street.com/seoul/${seoulGuForRegion(r.region).nameEn.toLowerCase()}/`}
+            target="_blank" rel="noopener noreferrer"
+            className="flex items-center justify-between"
+            style={{ marginBottom: 10, padding: "11px 14px", borderRadius: 14, background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
+          >
+            <span className="flex items-center" style={{ gap: 7, fontSize: 12.5, fontWeight: 600, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
+              <span aria-hidden="true">🚶</span>{streetBannerLabel(lang)}
+            </span>
+            <span style={{ color: COLORS.gray, fontSize: 13 }}>›</span>
+          </a>
+        )}
         {r.booking && (
           <div style={{ marginBottom: 10, borderRadius: 12, padding: "10px 13px", background: COLORS.pinkSoft, border: `1px solid ${COLORS.border}` }}>
             <div className="flex items-center" style={{ gap: 6, marginBottom: 3 }}>
