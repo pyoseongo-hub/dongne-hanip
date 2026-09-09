@@ -80,3 +80,24 @@ export const NB_NAMES = {
   "/busan/nampo-dong":        { ko: "남포동",     ja: "南浦洞",       zh: "南浦洞",     zhTW: "南浦洞",     vi: "Nampo-dong" },
   "/jeonju/hanok-village":    { ko: "전주 한옥마을", ja: "全州韓屋村", zh: "全州韩屋村", zhTW: "全州韓屋村", vi: "Làng Hanok Jeonju" },
 };
+
+// 🍚 가게 페이지 제목·설명 틀.
+//   ⚠️ **"in"을 그대로 두면 안 된다.** 일본어판 제목이 "…カムジャタン in 성수동"으로
+//      나왔었다 — 영어 전치사와 한글 동네 이름이 일본어 제목에 섞여 있었다.
+//      이어 주는 말도 언어마다 다르고, 동네 이름도 그 언어 이름을 써야 한다.
+//   · {area}는 그 가게가 속한 **시·군·구** 이름을 쓴다. 법정동은 번역 이름이 없지만
+//     시·군·구는 230곳 전부 있다(성수동 → 城東区). 없는 것을 지어내지 않는 방법이다.
+export const PLACE_TEXT = {
+  en:   { title: "{name} — {cuisine} in {area} | Kfood",  noCuisine: "{name} in {area} | Kfood",
+          desc: "{name} in {area}. Ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts." },
+  ko:   { title: "{name} — {area} {cuisine} | Kfood",     noCuisine: "{name} — {area} 맛집 | Kfood",
+          desc: "{area} {name}. 블로그·유튜브 언급 수로 매긴 순위입니다 — 광고·협찬은 걸러냈습니다." },
+  ja:   { title: "{name} — {area}の{cuisine} | Kfood",    noCuisine: "{name} — {area}のグルメ | Kfood",
+          desc: "{area}の{name}。ブログとYouTubeで実際に語られた回数で並べています — 広告・PR投稿は除外。" },
+  zh:   { title: "{name} — {area}{cuisine} | Kfood",      noCuisine: "{name} — {area}美食 | Kfood",
+          desc: "{area}的{name}。按博客与YouTube的真实提及次数排序 — 已过滤广告与商业推广。" },
+  zhTW: { title: "{name} — {area}{cuisine} | Kfood",      noCuisine: "{name} — {area}美食 | Kfood",
+          desc: "{area}的{name}。依部落格與YouTube的真實提及次數排序 — 已過濾廣告與業配。" },
+  vi:   { title: "{name} — {cuisine} ở {area} | Kfood",   noCuisine: "{name} ở {area} | Kfood",
+          desc: "{name} ở {area}. Xếp hạng theo số lần được nhắc đến thật trên blog và YouTube — không quảng cáo trả tiền." },
+};

@@ -2858,7 +2858,10 @@ const DEEP_LINK = (() => {
     // 🔎 SEO 랜딩페이지(/seoul/hongdae 등, server/seo-districts.js)는 쿼리스트링 대신
     //    서버가 심어 준 window.__SEO_REGION__으로 동네를 알려 준다 (2026-09-08).
     const region = p.get("region") || (typeof window !== "undefined" ? window.__SEO_REGION__ : null) || null;
-    return { region, cat: p.get("cat"), q: p.get("q"), sort: p.get("sort"), place: p.get("place"), guide: p.get("guide") };
+    //    가게 페이지(/place/123-somunnan-…)도 같은 방식이다 (2026-09-09) — 서버가
+    //    window.__SEO_PLACE__에 id를 심어 주면 그 가게 화면이 바로 열린다.
+    const place = p.get("place") || (typeof window !== "undefined" ? window.__SEO_PLACE__ : null) || null;
+    return { region, cat: p.get("cat"), q: p.get("q"), sort: p.get("sort"), place, guide: p.get("guide") };
   } catch (e) { return {}; }
 })();
 

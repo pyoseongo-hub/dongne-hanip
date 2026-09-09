@@ -28,7 +28,8 @@ import { queryPage, nonEmptyCategories, categoryTiles, regionDongs } from "./cat
 import { CATEGORY_ROWS, localityWords, REGION_TREE } from "../scripts/lib/app-consts.mjs";
 import { SEO_DISTRICTS } from "./seo-districts.js";
 import { SEO_HUBS, SEO_CITIES } from "./seo-cities.js";
-import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, NB_NAMES } from "./seo-i18n.js";
+import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, NB_NAMES, PLACE_TEXT } from "./seo-i18n.js";
+import { SEO_PLACES, placeById, placePathSet } from "./seo-places.js";
 
 // 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
 //   그동안 등급은 titleMentions(상호+지역이 제목에 있어야 인정)로 걸렀는데,
@@ -175,6 +176,20 @@ function placeCountOf(regionValue) {
 //   · dist:/city: → REGION_TREE가 230곳 전부의 nameJa·nameZh를 이미 갖고 있다
 //   · 동네(nb:·법정동 하나) → NB_NAMES에 손으로 적은 것만. 없으면 영어 이름 그대로.
 const sidoByKey = new Map(REGION_TREE.map((s) => [s.key, s]));
+// 법정동이 어느 시·군·구에 속하나. 가게 페이지의 {area}에 쓴다 —
+// 법정동은 번역 이름이 없지만 **시·군·구는 230곳 전부 있다**(성수동 → 城東区).
+const districtByDong = new Map();
+for (const sido of REGION_TREE)
+  for (const d of sido.districts || [])
+    for (const g of d.dongs || []) districtByDong.set(g, d);
+function areaName(region, hl) {
+  const d = districtByDong.get(region);
+  if (!d) return region; // 트리에 없는 동네는 원래 이름 그대로 (지어내지 않는다)
+  if (hl === "ko") return d.name;
+  if (hl === "zhTW") return d.nameZhTW || d.nameZh || d.nameEn || d.name;
+  const key = `name${hl[0].toUpperCase()}${hl.slice(1)}`;
+  return d[key] || d.nameEn || d.name;
+}
 function localName(page, hl) {
   if (hl === DEFAULT_HL) return page.nameEn;
   const byPath = NB_NAMES[page.path]?.[hl];
@@ -257,23 +272,105 @@ for (const d of SEO_PAGES) {
   });
 }
 
+// 🍚 가게 개별 주소 — `/place/1-somunnan-seongsu-gamjatang`.
+//    왜 사진 있는 곳만 내는지는 server/seo-places.js 머리말 참고.
+//    라우트를 5,670개 따로 걸지 않고 **하나로 받아 id로 찾는다** — 라우터에 수천 개를
+//    등록하면 모든 요청이 그만큼 긴 목록을 지나야 한다.
+const PLACE_LANG_FIELD = { en: ["nameEn", "cuisineEn", "summaryEn"], ko: ["name", "cuisine", "summary"],
+  ja: ["nameJa", "cuisineJa", "summaryJa"], zh: ["nameZh", "cuisineZh", "summaryZh"],
+  zhTW: ["nameZh", "cuisineZh", "summaryZhTW"], vi: ["nameEn", "cuisineEn", "summaryVi"] };
+
+app.get("/place/:slug", (req, res, next) => {
+  const full = `/place/${req.params.slug}`;
+  // 목록에 없는 주소는 404가 아니라 **앱 첫 화면**으로 넘긴다(아래 정적/SPA 처리로).
+  // 사진이 아직 없는 가게는 페이지를 안 내기 때문에 여기 자주 들어온다.
+  if (!placePathSet.has(full)) return next();
+  const r = placeById.get(String(req.params.slug.split("-")[0]));
+  if (!r) return next();
+
+  let html;
+  try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return res.status(500).end(); }
+  const hl = isSeoLang(req.query.hl) ? String(req.query.hl) : DEFAULT_HL;
+  const lang = SEO_LANGS.find((l) => l.hl === hl);
+  const [nameK, cuisineK, summaryK] = PLACE_LANG_FIELD[hl];
+  // 그 언어 값이 없으면 영어로, 영어도 없으면 한국어로 — 지어내지 않는다.
+  const name = r[nameK] || r.nameEn || r.name;
+  const cuisine = r[cuisineK] || r.cuisineEn || r.cuisine || "";
+  const blurb = r[summaryK] || r.summaryEn || "";
+  const area = areaName(r.region, hl);
+  const t = PLACE_TEXT[hl] || PLACE_TEXT[DEFAULT_HL];
+  const fill = (s) => s.replace("{name}", name).replace("{cuisine}", cuisine).replace("{area}", area);
+
+  const title = escapeHtml(fill(cuisine ? t.title : t.noCuisine));
+  const desc = escapeHtml((blurb || fill(t.desc)).slice(0, 300));
+  const canonical = altUrl(full, hl);
+  const photo = getPhotoData(r.id);
+
+  // 🍽️ Restaurant 구조화 자료 — 검색 결과에 음식 종류·사진이 함께 뜬다.
+  //    ⚠️ **별점은 넣지 않는다.** 영수증 리뷰는 가게가 손님에게 요청할 수 있어
+  //       이 앱은 별점을 쓰지 않기로 했다(CLAUDE.md). 구조화 자료에 넣으면
+  //       "쓰지 않는 근거"를 검색 결과에 내세우는 셈이 된다.
+  //    ⚠️ 확인 못 한 칸은 아예 빼는 게 맞다 — 빈 값을 넣으면 구글이 잘못된 정보로 본다.
+  const ld = { "@context": "https://schema.org", "@type": "Restaurant", name, url: canonical };
+  if (cuisine) ld.servesCuisine = cuisine;
+  if (photo?.url) ld.image = photo.url.startsWith("http") ? photo.url : SEO_DOMAIN + photo.url;
+  // 주소 칸은 **영어로** 적는다 — 언어판마다 다른 주소를 신고하면 구글이 헷갈린다.
+  const dEn = districtByDong.get(r.region);
+  ld.address = { "@type": "PostalAddress", addressLocality: (dEn && dEn.nameEn) || r.region, addressCountry: "KR" };
+  const coords = getCoords(r.id);
+  if (coords?.lat && coords?.lng) ld.geo = { "@type": "GeoCoordinates", latitude: coords.lat, longitude: coords.lng };
+
+  html = html
+    .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
+    .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(" \/>)/, `$1${desc}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(" \/>)/, `$1${title}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(" \/>)/, `$1${desc}$2`)
+    .replace("</head>",
+      `<link rel="canonical" href="${canonical}" />\n` +
+      `<meta property="og:url" content="${canonical}" />\n` +
+      `<meta property="og:locale" content="${lang.htmlLang.replace("-", "_")}" />\n` +
+      `${hreflangLinks(full)}\n` +
+      `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` +
+      `<script>window.__SEO_PLACE__=${JSON.stringify(String(r.id))};</script>\n</head>`);
+  res.set("Content-Type", "text/html; charset=utf-8");
+  res.send(html);
+});
+
 app.get("/robots.txt", (req, res) => {
   res.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${SEO_DOMAIN}/sitemap.xml\n`);
 });
 
+// 🗺️ 사이트맵을 **색인 + 조각**으로 나눈다 (2026-09-09).
+//    도시 125장에 가게 5,670장이 붙으면서 한 파일이 4MB를 넘었다. 한도(5만 주소·50MB)
+//    안이긴 하지만, 조각으로 나누면 구글이 **어느 쪽이 언제 바뀌었는지** 따로 볼 수 있고
+//    가게가 더 늘어도 이 구조를 안 바꿔도 된다.
+const langAlts = (u, indent) =>
+  SEO_LANGS.map((l) => `${indent}<xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${altUrl(u, l.hl)}"/>`)
+    .concat(`${indent}<xhtml:link rel="alternate" hreflang="x-default" href="${altUrl(u, DEFAULT_HL)}"/>`)
+    .join("\n");
+
+const urlsetXml = (paths) => {
+  const body = paths.map((u) => `  <url>\n    <loc>${SEO_DOMAIN}${u}</loc>\n${langAlts(u, "    ")}\n  </url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${body}\n</urlset>\n`;
+};
+
 app.get("/sitemap.xml", (req, res) => {
-  // 🌐 한 주소마다 언어판을 함께 적는다(xhtml:link). 언어판을 <url>로 따로 125×6장
-  //    늘어놓는 것보다 이 방식이 구글 권장이고, 어느 것이 같은 페이지의 다른 언어인지
-  //    분명해진다. 각 <url>은 자기 언어판 전부를 적어야 한다 — 한쪽만 적으면 무시된다.
-  const urls = ["/", ...SEO_PAGES.map((d) => d.path)];
-  const alts = (u) =>
-    SEO_LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${altUrl(u, l.hl)}"/>`)
-      .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${altUrl(u, DEFAULT_HL)}"/>`)
-      .join("\n");
-  const body = urls.map((u) => `  <url>\n    <loc>${SEO_DOMAIN}${u}</loc>\n${alts(u)}\n  </url>`).join("\n");
+  const parts = ["/sitemap-pages.xml", "/sitemap-places.xml"];
+  const body = parts.map((u) => `  <sitemap><loc>${SEO_DOMAIN}${u}</loc></sitemap>`).join("\n");
   res.type("application/xml").send(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${body}\n</urlset>\n`
+    `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</sitemapindex>\n`
   );
+});
+
+// 첫 화면 + 시·도 허브 + 도시 + 동네
+app.get("/sitemap-pages.xml", (req, res) => {
+  res.type("application/xml").send(urlsetXml(["/", ...SEO_PAGES.map((d) => d.path)]));
+});
+
+// 가게 — 사진이 있어 내용이 찬 곳만 (server/seo-places.js)
+app.get("/sitemap-places.xml", (req, res) => {
+  res.type("application/xml").send(urlsetXml(SEO_PLACES.map((p) => p.path)));
 });
 
 // 자리표시 이미지: 외부 사진 대신 서버가 직접 그리는 파스텔 그림 (저작권 안전).
