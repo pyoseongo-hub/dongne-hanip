@@ -1,0 +1,82 @@
+// 🌐 검색용 언어판 (2026-09-09, 사용자 지시: "순서대로" — 관광 도시 페이지 다음 차례).
+//
+//   왜 필요한가 — 이 앱의 가장 큰 자산 중 하나가 12개 언어인데, **구글은 그걸
+//   모르고 있었다.** hreflang이 한 줄도 없었고 언어 전환은 `?hl=ja` 쿼리스트링뿐이라,
+//   구글에게 "일본어판이 여기 있다"고 말한 적이 없다. 한류 검색은 한국어가 아니라
+//   일본어·중국어·베트남어로 들어온다. 해자를 파 놓고 지도에 안 그린 셈이었다.
+//
+//   ⚠️ **실제로 번역된 언어만 넣는다.** 지금 seed 번역이 있는 건 6개
+//      (ko·en·ja·zh·zhTW·vi)다. 나머지(es·fr·de·ru·id·th)는 화면이 영어로 대신
+//      보여 주는데, 그걸 hreflang에 적으면 **같은 영어 페이지 여섯 장**을 서로 다른
+//      언어판이라고 신고하는 꼴이 된다. 구글은 이런 걸 중복으로 보고 hreflang 묶음을
+//      통째로 무시한다 — 넣을수록 손해다. 번역이 붙는 대로 여기에 추가한다.
+export const SEO_LANGS = [
+  { hl: "en",   hreflang: "en",      htmlLang: "en" },
+  { hl: "ko",   hreflang: "ko",      htmlLang: "ko" },
+  { hl: "ja",   hreflang: "ja",      htmlLang: "ja" },
+  { hl: "zh",   hreflang: "zh-Hans", htmlLang: "zh-Hans" },
+  { hl: "zhTW", hreflang: "zh-Hant", htmlLang: "zh-Hant" },
+  { hl: "vi",   hreflang: "vi",      htmlLang: "vi" },
+];
+export const DEFAULT_HL = "en";
+export const isSeoLang = (hl) => SEO_LANGS.some((l) => l.hl === hl);
+
+// 제목·설명 틀. {name}은 그 지역 이름, {n}은 실제 곳수(서버가 내보낼 때 센다).
+//
+//   ⚠️ 제목은 **그 나라 사람이 실제로 치는 말**로 쓴다. "Pork cutlet"으로는 주문이
+//      안 되는 것과 같은 이유다 — 일본 사람은 "韓国グルメ"로 찾지 "Korean food"로
+//      찾지 않는다.
+//   · district 틀을 따로 둔 이유 — 구·군이 26장인데 제목이 글자 하나까지 같으면
+//     한 언어 안에서 서로 중복이 된다. 지역 이름이 달라 실제로는 안 겹치지만,
+//     사람이 읽기에도 "어디서 먹나"가 구 단위에 더 맞는다.
+export const SEO_TEXT = {
+  en: {
+    city: "Best Korean Restaurants in {name} | Kfood",
+    district: "Where to Eat in {name} | Kfood",
+    desc: "Browse {n} real restaurants in {name}, ranked by genuine blog and YouTube mentions — no paid placement, no sponsored posts.",
+  },
+  ko: {
+    city: "{name} 맛집 | Kfood",
+    district: "{name} 맛집 — 어디서 먹을까 | Kfood",
+    desc: "{name}의 실제 맛집 {n}곳. 블로그·유튜브 언급 수로 매긴 순위입니다 — 광고·협찬은 걸러냈습니다.",
+  },
+  ja: {
+    city: "{name}のおすすめ韓国グルメ | Kfood",
+    district: "{name}でどこで食べる? | Kfood",
+    desc: "{name}の実在する店{n}軒。ブログとYouTubeで実際に語られた回数で並べています — 広告・PR投稿は除外。",
+  },
+  zh: {
+    city: "{name}美食推荐 | Kfood",
+    district: "{name}去哪儿吃? | Kfood",
+    desc: "{name}的{n}家真实餐厅，按博客与YouTube的真实提及次数排序 — 已过滤广告与商业推广。",
+  },
+  zhTW: {
+    city: "{name}美食推薦 | Kfood",
+    district: "{name}去哪裡吃? | Kfood",
+    desc: "{name}的{n}家真實餐廳，依部落格與YouTube的真實提及次數排序 — 已過濾廣告與業配。",
+  },
+  vi: {
+    city: "Quán ăn ngon ở {name} | Kfood",
+    district: "Ăn gì ở {name}? | Kfood",
+    desc: "{n} quán ăn có thật ở {name}, xếp hạng theo số lần được nhắc đến thật trên blog và YouTube — không quảng cáo trả tiền.",
+  },
+};
+
+// 🏘️ 동네 이름 — REGION_TREE는 **시·군·구까지만** 번역 이름을 갖고 있다(230곳 전부
+//    nameJa·nameZh가 있다). 법정동·동네 묶음은 없어서, 검색량이 많은 동네만 손으로 적는다.
+//    여기에 없는 동네는 영어 이름을 그대로 쓴다 — 빈 칸이 틀린 번역보다 낫다.
+//    ⚠️ 베트남어는 한자를 안 쓰므로 로마자 그대로가 맞다("Myeongdong"으로 검색한다).
+export const NB_NAMES = {
+  "/seoul/myeongdong":        { ko: "명동",       ja: "明洞",         zh: "明洞",       zhTW: "明洞",       vi: "Myeongdong" },
+  "/seoul/hongdae":           { ko: "홍대",       ja: "弘大",         zh: "弘大",       zhTW: "弘大",       vi: "Hongdae" },
+  "/seoul/itaewon":           { ko: "이태원",     ja: "梨泰院",       zh: "梨泰院",     zhTW: "梨泰院",     vi: "Itaewon" },
+  "/seoul/seongsu":           { ko: "성수동",     ja: "聖水洞",       zh: "圣水洞",     zhTW: "聖水洞",     vi: "Seongsu" },
+  "/seoul/gangnam":           { ko: "강남",       ja: "江南",         zh: "江南",       zhTW: "江南",       vi: "Gangnam" },
+  "/seoul/bukchon":           { ko: "북촌",       ja: "北村",         zh: "北村",       zhTW: "北村",       vi: "Bukchon" },
+  "/seoul/euljiro":           { ko: "을지로",     ja: "乙支路",       zh: "乙支路",     zhTW: "乙支路",     vi: "Euljiro" },
+  "/seoul/gwangjang-market":  { ko: "광장시장",   ja: "広蔵市場",     zh: "广藏市场",   zhTW: "廣藏市場",   vi: "Chợ Gwangjang" },
+  "/busan/seomyeon":          { ko: "서면",       ja: "西面",         zh: "西面",       zhTW: "西面",       vi: "Seomyeon" },
+  "/busan/haeundae":          { ko: "해운대",     ja: "海雲台",       zh: "海云台",     zhTW: "海雲台",     vi: "Haeundae" },
+  "/busan/nampo-dong":        { ko: "남포동",     ja: "南浦洞",       zh: "南浦洞",     zhTW: "南浦洞",     vi: "Nampo-dong" },
+  "/jeonju/hanok-village":    { ko: "전주 한옥마을", ja: "全州韓屋村", zh: "全州韩屋村", zhTW: "全州韓屋村", vi: "Làng Hanok Jeonju" },
+};

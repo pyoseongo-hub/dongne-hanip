@@ -25,9 +25,10 @@ import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
 import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles, regionDongs } from "./catalog.js";
-import { CATEGORY_ROWS, localityWords } from "../scripts/lib/app-consts.mjs";
+import { CATEGORY_ROWS, localityWords, REGION_TREE } from "../scripts/lib/app-consts.mjs";
 import { SEO_DISTRICTS } from "./seo-districts.js";
 import { SEO_HUBS, SEO_CITIES } from "./seo-cities.js";
+import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, NB_NAMES } from "./seo-i18n.js";
 
 // 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
 //   그동안 등급은 titleMentions(상호+지역이 제목에 있어야 인정)로 걸렀는데,
@@ -108,8 +109,19 @@ const roundedPlaceCount = () =>
 app.get("/", (req, res, next) => {
   let html;
   try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return next(); }
+  // 🌐 첫 화면에도 언어판을 신고한다 — 사이트에서 가장 많이 걸리는 페이지다.
+  //    (제목·설명 자체를 언어별로 바꾸는 건 아직 안 한다. index.html의 문구는
+  //     지역 이름이 안 들어가는 한 문장이라 틀로 못 만든다 — 손으로 옮겨야 한다.)
+  const hl = isSeoLang(req.query.hl) ? String(req.query.hl) : DEFAULT_HL;
+  const lang = SEO_LANGS.find((l) => l.hl === hl);
   res.set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "no-cache");
-  res.send(html.replace(PLACE_COUNT_RE, roundedPlaceCount()));
+  res.send(
+    html
+      .replace(PLACE_COUNT_RE, roundedPlaceCount())
+      .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
+      .replace("</head>",
+        `<link rel="canonical" href="${altUrl("/", hl)}" />\n${hreflangLinks("/")}\n</head>`)
+  );
 });
 
 app.use(express.static(path.join(__dirname, "..", "public"), {
@@ -159,13 +171,55 @@ function placeCountOf(regionValue) {
 //
 //    JSON 안에 `</script>`가 섞이면 태그가 거기서 끊긴다. 도시 이름에 그런 글자가
 //    들어올 일은 없지만, 이 자리는 남이 준 문자열이 흘러드는 통로라 막아 둔다.
+// 🌐 그 언어에서 이 지역을 뭐라 부르나. 왜 이렇게 찾는지는 server/seo-i18n.js 참고.
+//   · dist:/city: → REGION_TREE가 230곳 전부의 nameJa·nameZh를 이미 갖고 있다
+//   · 동네(nb:·법정동 하나) → NB_NAMES에 손으로 적은 것만. 없으면 영어 이름 그대로.
+const sidoByKey = new Map(REGION_TREE.map((s) => [s.key, s]));
+function localName(page, hl) {
+  if (hl === DEFAULT_HL) return page.nameEn;
+  const byPath = NB_NAMES[page.path]?.[hl];
+  if (byPath) return byPath;
+  const rv = page.regionValue || "";
+  const pick = (o) => (hl === "ko" ? o.name : o[`name${hl[0].toUpperCase()}${hl.slice(1)}`]);
+  if (rv.startsWith("city:")) return pick(sidoByKey.get(rv.slice(5)) || {}) || page.nameEn;
+  if (rv.startsWith("dist:")) {
+    const [key, dn] = rv.slice(5).split("|");
+    const d = (sidoByKey.get(key)?.districts || []).find((x) => x.name === dn);
+    return (d && pick(d)) || page.nameEn;
+  }
+  return page.nameEn; // 확인 못 한 이름은 지어내지 않는다
+}
+
+// 이 페이지가 그 언어에서 가질 제목·설명. 구·군은 "어디서 먹나" 틀을 쓴다.
+function seoTextFor(page, hl) {
+  const t = SEO_TEXT[hl] || SEO_TEXT[DEFAULT_HL];
+  const name = localName(page, hl);
+  const isDistrict = /[구군]$/.test((page.regionValue || "").split("|")[1] || "");
+  const n = placeCountOf(page.regionValue).toLocaleString(hl === "ko" ? "ko-KR" : "en-US");
+  return {
+    title: (isDistrict ? t.district : t.city).replace("{name}", name),
+    desc: t.desc.replace("{name}", name).replace("{n}", n),
+  };
+}
+
+// 🔗 hreflang — "같은 내용의 다른 언어판이 여기 있다"고 구글에게 말하는 줄.
+//    ⚠️ **각 언어판은 자기 자신을 canonical로 가리켜야 한다.** 전부 영어판을
+//       가리키면 구글이 "이건 다 영어판 하나"라고 보고 언어판을 통째로 버린다.
+//    ⚠️ x-default는 어느 언어도 안 맞는 사람에게 보여 줄 판이다 — 영어로 둔다.
+const altUrl = (p, hl) => SEO_DOMAIN + p + (hl === DEFAULT_HL ? "" : `?hl=${hl}`);
+const hreflangLinks = (p) =>
+  SEO_LANGS.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${altUrl(p, l.hl)}" />`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="${altUrl(p, DEFAULT_HL)}" />`)
+    .join("\n");
+
 const pageByPath = new Map(SEO_PAGES.map((p) => [p.path, p]));
-const breadcrumbJsonLd = (d, canonical) => {
-  const items = [{ "@type": "ListItem", position: 1, name: "Kfood", item: SEO_DOMAIN + "/" }];
+const breadcrumbJsonLd = (d, canonical, hl = DEFAULT_HL) => {
+  const items = [{ "@type": "ListItem", position: 1, name: "Kfood", item: altUrl("/", hl) }];
   const parentPath = d.path.slice(0, d.path.lastIndexOf("/"));
   const parent = parentPath && pageByPath.get(parentPath);
-  if (parent) items.push({ "@type": "ListItem", position: 2, name: parent.nameEn, item: SEO_DOMAIN + parent.path });
-  items.push({ "@type": "ListItem", position: items.length + 1, name: d.nameEn, item: canonical });
+  // 길 표시도 그 언어 이름으로 — 일본어판에 영어 칸이 섞이면 읽는 사람이 멈칫한다.
+  if (parent) items.push({ "@type": "ListItem", position: 2, name: localName(parent, hl), item: altUrl(parent.path, hl) });
+  items.push({ "@type": "ListItem", position: items.length + 1, name: localName(d, hl), item: canonical });
   return JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items })
     .replace(/</g, "\\u003c");
 };
@@ -174,11 +228,17 @@ for (const d of SEO_PAGES) {
   app.get(d.path, (req, res) => {
     let html;
     try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return res.status(500).end(); }
-    const title = escapeHtml(d.title);
-    // {n}은 실제 곳수로 바꾼다 — 파일에 적어 두면 도시를 채울 때마다 낡는다.
-    const desc = escapeHtml(d.description.replace("{n}", placeCountOf(d.regionValue).toLocaleString("en-US")));
-    const canonical = SEO_DOMAIN + d.path;
+    // 🌐 `?hl=ja`면 일본어판이다. 모르는 언어값은 영어로 되돌린다 — 아무 값이나
+    //    주소에 넣어 페이지를 무한히 늘리는 것을 막는다(구글이 싫어하는 중복이 된다).
+    const hl = isSeoLang(req.query.hl) ? String(req.query.hl) : DEFAULT_HL;
+    const lang = SEO_LANGS.find((l) => l.hl === hl);
+    const { title: rawTitle, desc: rawDesc } = seoTextFor(d, hl);
+    const title = escapeHtml(rawTitle);
+    const desc = escapeHtml(rawDesc);
+    // 언어판은 **자기 자신**을 canonical로 가리킨다(seo-i18n.js 머리말 참고).
+    const canonical = altUrl(d.path, hl);
     html = html
+      .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
       .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
       .replace(/(<meta name="description" content=")[^"]*(" \/>)/, `$1${desc}$2`)
       .replace(/(<meta property="og:title" content=")[^"]*(" \/>)/, `$1${title}$2`)
@@ -187,7 +247,9 @@ for (const d of SEO_PAGES) {
         "</head>",
         `<link rel="canonical" href="${canonical}" />\n` +
         `<meta property="og:url" content="${canonical}" />\n` +
-        `<script type="application/ld+json">${breadcrumbJsonLd(d, canonical)}</script>\n` +
+        `<meta property="og:locale" content="${lang.htmlLang.replace("-", "_")}" />\n` +
+        `${hreflangLinks(d.path)}\n` +
+        `<script type="application/ld+json">${breadcrumbJsonLd(d, canonical, hl)}</script>\n` +
         `<script>window.__SEO_REGION__=${JSON.stringify(d.regionValue)};</script>\n</head>`
       );
     res.set("Content-Type", "text/html; charset=utf-8");
@@ -200,10 +262,17 @@ app.get("/robots.txt", (req, res) => {
 });
 
 app.get("/sitemap.xml", (req, res) => {
+  // 🌐 한 주소마다 언어판을 함께 적는다(xhtml:link). 언어판을 <url>로 따로 125×6장
+  //    늘어놓는 것보다 이 방식이 구글 권장이고, 어느 것이 같은 페이지의 다른 언어인지
+  //    분명해진다. 각 <url>은 자기 언어판 전부를 적어야 한다 — 한쪽만 적으면 무시된다.
   const urls = ["/", ...SEO_PAGES.map((d) => d.path)];
-  const body = urls.map((u) => `  <url><loc>${SEO_DOMAIN}${u}</loc></url>`).join("\n");
+  const alts = (u) =>
+    SEO_LANGS.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.hreflang}" href="${altUrl(u, l.hl)}"/>`)
+      .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${altUrl(u, DEFAULT_HL)}"/>`)
+      .join("\n");
+  const body = urls.map((u) => `  <url>\n    <loc>${SEO_DOMAIN}${u}</loc>\n${alts(u)}\n  </url>`).join("\n");
   res.type("application/xml").send(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${body}\n</urlset>\n`
   );
 });
 
