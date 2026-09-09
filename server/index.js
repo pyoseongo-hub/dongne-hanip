@@ -94,6 +94,23 @@ app.use("/photos", express.static(path.join(__dirname, "..", "public", "photos")
 
 // 나머지 정적 파일(app.js·index.html·로고)은 **매번 확인**한다. 배포하면 곧바로 반영돼야 한다.
 //   ETag가 같으면 304만 오가므로 실제 전송량은 거의 0이다.
+// 🔢 첫 화면의 "곳 수"를 손으로 적어 두면 반드시 낡는다 (2026-09-09에 발견).
+//    index.html에 **1,370곳**이라고 적혀 있었는데 그때 이미 187,539곳이었다 —
+//    137배를 깎아서 말하고 있었던 셈이다. 이 두 줄은 구글 검색 결과에 그대로 뜨는
+//    자리라, 이 앱의 가장 큰 자산(CLAUDE.md 초심 ⑤)을 스스로 감추고 있었다.
+//    그래서 정적 파일로 내보내기 **전에** 숫자만 실제 seed 개수로 갈아 끼운다.
+//    (자리표시자를 쓰지 않고 진짜 숫자를 두는 이유 — 이 갈아끼우기가 언젠가
+//     깨지더라도 화면에 `__PLACE_COUNT__` 같은 날것이 뜨지 않게 하기 위함이다.)
+const PLACE_COUNT_RE = /[\d,]+\+? places across Korea/;
+const roundedPlaceCount = () =>
+  `${(Math.floor(SEED_RESTAURANTS.length / 1000) * 1000).toLocaleString("en-US")}+ places across Korea`;
+app.get("/", (req, res, next) => {
+  let html;
+  try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return next(); }
+  res.set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "no-cache");
+  res.send(html.replace(PLACE_COUNT_RE, roundedPlaceCount()));
+});
+
 app.use(express.static(path.join(__dirname, "..", "public"), {
   etag: true,
   setHeaders: (res) => res.setHeader("Cache-Control", "no-cache"),
@@ -109,6 +126,27 @@ app.use(express.static(path.join(__dirname, "..", "public"), {
 const SEO_DOMAIN = "https://kfood-t493.onrender.com";
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const indexHtmlPath = path.join(__dirname, "..", "public", "index.html");
+
+// 🧭 길 표시(BreadcrumbList) — 검색 결과에서 긴 주소 대신 `Kfood › Myeongdong, Seoul`
+//    처럼 뜬다. 읽기 쉬워 눌릴 확률이 오르고, 위쪽 페이지가 뭔지도 알려 준다.
+//
+//    ⚠️ **두 칸까지만 넣는다.** `Kfood › Seoul › Jongno-gu`처럼 세 칸으로 하려면
+//       가운데 `Seoul` 칸이 가리킬 **진짜 페이지**가 있어야 하는데 `/seoul`은 없다.
+//       없는 주소를 길 표시에 적으면 구글이 404를 밟고 구조화 자료를 통째로 버린다.
+//       시·도 허브 페이지를 만들면 그때 세 칸으로 늘린다.
+//
+//    JSON 안에 `</script>`가 섞이면 태그가 거기서 끊긴다. 도시 이름에 그런 글자가
+//    들어올 일은 없지만, 이 자리는 남이 준 문자열이 흘러드는 통로라 막아 둔다.
+const breadcrumbJsonLd = (d, canonical) =>
+  JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Kfood", item: SEO_DOMAIN + "/" },
+      { "@type": "ListItem", position: 2, name: d.nameEn, item: canonical },
+    ],
+  }).replace(/</g, "\\u003c");
+
 for (const d of SEO_DISTRICTS) {
   app.get(d.path, (req, res) => {
     let html;
@@ -125,6 +163,7 @@ for (const d of SEO_DISTRICTS) {
         "</head>",
         `<link rel="canonical" href="${canonical}" />\n` +
         `<meta property="og:url" content="${canonical}" />\n` +
+        `<script type="application/ld+json">${breadcrumbJsonLd(d, canonical)}</script>\n` +
         `<script>window.__SEO_REGION__=${JSON.stringify(d.regionValue)};</script>\n</head>`
       );
     res.set("Content-Type", "text/html; charset=utf-8");
