@@ -6,7 +6,7 @@
 //       오프라인에서도 다시 열린다 (stale-while-revalidate: 저장본을 먼저 주고 뒤로 갱신)
 //   ⚠️ 사진·외부 도메인은 저장하지 않는다 — 캐시가 무한히 크는 것을 막는다.
 //   버전을 올리면(아래 V) 옛 캐시는 activate 때 지워진다.
-const V = "kfood-v2";
+const V = "kfood-v3";
 const SHELL = ["/", "/app.js", "/logo.png", "/logo-dark.png"];
 
 self.addEventListener("install", (e) => {
@@ -51,14 +51,19 @@ self.addEventListener("fetch", (e) => {
     );
     return;
   }
-  // 아이콘·그림: 캐시 우선 (거의 안 바뀌고, 바뀌면 파일 이름이 바뀐다)
+  // 🐛 2026-09-09 교훈: "거의 안 바뀌고, 바뀌면 파일 이름이 바뀐다"는 가정이 깨졌다 —
+  //    같은 파일명(caticons/krmeal.png 등)의 내용만 바꾸는 일이 실제로 생겨서, 캐시 우선이면
+  //    한 번이라도 앱을 열어 본 사람은 새 아이콘을 영원히 못 본다("아이콘 그대로야" 신고).
+  //    SHELL과 같은 방식으로 바꾼다 — 저장본을 먼저 주되 뒤에서 새 버전을 받아 다음 열기에 반영.
   if (url.pathname.startsWith("/caticons/") || url.pathname.startsWith("/img/")) {
     e.respondWith(
-      caches.match(e.request).then((hit) => hit ||
-        fetch(e.request).then((res) => {
+      caches.match(e.request).then((hit) => {
+        const refresh = fetch(e.request).then((res) => {
           if (res.ok) { const copy = res.clone(); caches.open(V).then((c) => c.put(e.request, copy)); }
           return res;
-        }))
+        }).catch(() => hit);
+        return hit || refresh;
+      })
     );
   }
 });
