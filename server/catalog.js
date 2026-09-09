@@ -103,8 +103,10 @@ export function queryPage(list, opts = {}) {
 
   const hit = [];
   for (const r of list) {
-    // 검색 중일 때는 지역 칩을 무시한다 — app.jsx도 검색 결과를 지역으로 다시 거르지 않는다.
-    if (!searching && dongs && !dongs.has(r.region)) continue;
+    // 🐛 예전에는 검색 중일 때 지역 칩을 무시했다 — 지역을 고르고 검색하면
+    //    전국이 나와서 "지역이 없어졌다"는 사용자 신고(2026-09-09)로 고쳤다.
+    //    지역칩은 검색 중에도 그대로 지킨다. "전국"을 고른 채면 dongs가 null이라 안 걸린다.
+    if (dongs && !dongs.has(r.region)) continue;
     if (searching && !matchQuery(r, q)) continue;
     if (!matchCategory(r, category, searching)) continue;
     if (favSet && !favSet.has(Number(r.id))) continue;
