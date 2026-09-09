@@ -2143,6 +2143,23 @@ const ALL_REGION_LABELS = {
 };
 function allRegionLabel(lang) { return ALL_REGION_LABELS[lang] || ALL_REGION_LABELS.en; }
 
+// 🚶 K-Street(동네 산책로·시장·축제 안내 앱) 연결 배너 문구 — 12개 언어 (2026-09-09).
+//   Kfood는 25,369곳으로 밥집은 많지만 "먹고 나서 뭘 볼까"는 안 알려 준다. K-Street는
+//   반대로 그 동네 산책로·시장은 많이 아는데 밥집이 적다(307곳) — 서로의 빈 자리를 채운다.
+//   ⚠️ 서울 25개 구만 연결한다. K-Street가 확인해 준 건 서울 구별 페이지 25장뿐이라
+//      (2026-09-09 저쪽이 실제로 GitHub 러너에서 열어 200 확인), 없는 도시로 링크를
+//      걸면 K-Street가 404를 준다 — "빈 동네로는 링크를 아예 안 그린다"는 이 앱의
+//      원칙(공유 버튼과 같은 규칙)과 같다.
+const STREET_BANNER_LABELS = {
+  ko: "이 근처 산책로·시장 둘러보기", en: "Explore nearby walking trails & markets",
+  ja: "近くの散歩道・市場を見る", zh: "附近的散步道和市场", zhTW: "附近的散步道和市場",
+  es: "Explora rutas y mercados cercanos", fr: "Découvrir les sentiers et marchés à proximité",
+  de: "Nahegelegene Spazierwege & Märkte entdecken", vi: "Khám phá đường dạo bộ & chợ gần đây",
+  th: "สำรวจเส้นทางเดินและตลาดใกล้เคียง", ru: "Изучите ближайшие тропы и рынки",
+  id: "Jelajahi jalur jalan kaki & pasar terdekat",
+};
+function streetBannerLabel(lang) { return STREET_BANNER_LABELS[lang] || STREET_BANNER_LABELS.en; }
+
 // 📍 지역 선택 버튼의 기본 표시(아직 지역을 안 골랐을 때) — "전국 전체" 대신 "위치"로 표기
 // (사용자 결정 2026-07-22: 버튼이 '위치를 고르는 버튼'임을 직관적으로 알리기 위함)
 const REGION_BTN_LABELS = {
@@ -8395,6 +8412,22 @@ function App() {
                   </button>
                 ))}
               </ScrollRow>
+            )}
+            {/* 🚶 K-Street 연결 배너 — 서울 구를 보고 있을 때만 (2026-09-09, 사용자 지시:
+                "우린 많고 저긴 적으니 주변 플레이스연결... 내위치 구로 연결"). 검색 중이거나
+                구 단위가 아니면 안 보인다 — 어느 구인지 모르면 어디로 보낼지도 모른다. */}
+            {!isSearching && isDistrictRegion && distCityKey === "seoul" && currentDistrict && (
+              <a
+                href={`https://korea-street.com/seoul/${currentDistrict.nameEn.toLowerCase()}/`}
+                target="_blank" rel="noopener noreferrer"
+                className="flex items-center justify-between"
+                style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 14, background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
+              >
+                <span className="flex items-center" style={{ gap: 7, fontSize: 12.5, fontWeight: 600, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif" }}>
+                  <span aria-hidden="true">🚶</span>{streetBannerLabel(lang)}
+                </span>
+                <span style={{ color: COLORS.gray, fontSize: 13 }}>›</span>
+              </a>
             )}
             {list.length === 0 ? (
               <p style={{ textAlign: "center", marginTop: 40, fontSize: 13, color: COLORS.gray, padding: "0 20px", lineHeight: 1.6 }}>
