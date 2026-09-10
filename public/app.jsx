@@ -6093,18 +6093,42 @@ function googleMapRouteUrl(name, region, coords, origin) {
 }
 
 // 언급 수 배지 — 타베로그의 점수처럼 "이 앱의 핵심 숫자"로 크게 강조한다
-function StampBadge({ blogCount, ytCount, lang, narrow }) {
+//
+// 🚨 **이 숫자는 눌러서 설명이 열려야 한다** (2026-09-10, 외부 경쟁력 평가에서 지적).
+//    평가자가 "'61,096 언급'의 출처와 계산 방법이 명확하지 않다"고 적었는데,
+//    설명은 12개 언어로 **이미 있었다**(MENTION_INFO). 정렬 줄 옆 ⓘ 단추에만 달려
+//    있어서 못 찾은 것이다 — 없는 게 아니라 **안 보이는** 문제였다.
+//    이 앱이 별점 대신 내놓는 유일한 근거인데 근거의 근거를 못 찾으면 숫자를 못 믿는다.
+//    그래서 숫자 자체에 ⓘ를 붙이고, 그 자리를 누르면 바로 설명이 열리게 한다.
+//    ⚠️ 카드를 누르면 가게 화면이 열리므로 **stopPropagation이 반드시 필요하다** —
+//       안 그러면 설명 대신 가게 화면이 열려 더 헷갈린다.
+function StampBadge({ blogCount, ytCount, lang, narrow, onExplain }) {
   const total = blogCount + ytCount;
   // "0 언급"은 자랑이 아니라 흠으로 보인다 — 아직 안 센 곳이나 한강공원처럼
   // 애초에 언급 수로 줄 세울 대상이 아닌 곳이 그렇다. 0이면 배지를 아예 안 그린다 (2026-07-26).
   if (!total) return null;
   // 🔢 **언급 수는 2열에서도 그대로 둔다** (2026-08-01 사용자 지시: "언급수 유지").
   //    이 앱이 별점 대신 내놓는 유일한 근거라 카드가 좁아졌다고 뺄 수 없다. 크기만 줄인다.
-  return (
-    <div className="absolute flex items-baseline" style={{ top: narrow ? 7 : 10, left: narrow ? 7 : 10, gap: narrow ? 3 : 5, borderRadius: 999, padding: narrow ? "3px 8px" : "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(218,41,28,0.35)" }}>
+  const box = { top: narrow ? 7 : 10, left: narrow ? 7 : 10, gap: narrow ? 3 : 5, borderRadius: 999, padding: narrow ? "3px 8px" : "5px 12px", background: COLORS.pink, color: "#FFFFFF", boxShadow: "0 2px 8px rgba(218,41,28,0.35)" };
+  const inner = (
+    <>
       <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: narrow ? 12 : 15, fontWeight: 700 }}>{fmtCount(total)}</span>
       <span style={{ fontSize: narrow ? 8.5 : 10, fontWeight: 700 }}>{STRINGS[lang].mentionsLabel}</span>
-    </div>
+      {onExplain && <span aria-hidden="true" style={{ fontSize: narrow ? 8.5 : 10, opacity: 0.75, marginLeft: 1 }}>ⓘ</span>}
+    </>
+  );
+  if (!onExplain) return <div className="absolute flex items-baseline" style={box}>{inner}</div>;
+  return (
+    <button
+      type="button"
+      className="absolute flex items-baseline"
+      aria-label={mentionInfoText(lang).title}
+      title={mentionInfoText(lang).title}
+      onClick={(e) => { e.stopPropagation(); e.preventDefault(); onExplain(); }}
+      style={{ ...box, border: "none", cursor: "pointer", font: "inherit" }}
+    >
+      {inner}
+    </button>
   );
 }
 
@@ -7188,7 +7212,7 @@ function ScrollRow({ children, gap = 8, rowClassName = "flex", className = "", s
 //    ✂️ 대신 **좁은 칸에서 빼는 것**: 역·혼밥·구이·매운맛 칩. 넷 다 줄바꿈으로 카드 키를
 //       들쭉날쭉하게 만드는데, 상세 화면을 열면 정보 카드에 그대로 다 있다.
 //       3대 맛집·수상 배지는 드물고 결정적이라 남긴다.
-function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow }) {
+function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow, onExplain }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
   const displaySummary = loc(r, "summary", lang);
@@ -7216,7 +7240,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow 
             폭이 절반이라 16:9 그대로면 사진이 띠처럼 얇아져 무슨 음식인지 안 보인다.
             같은 폭에서 세로가 33% 길어진다. */}
         <ThumbBox src={r.image} alt={displayName} radius={narrow ? 11 : 14} attribution={r.photoAttribution} ratio={narrow ? "4 / 3" : null} />
-        <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} narrow={narrow} />
+        <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} narrow={narrow} onExplain={onExplain} />
         {/* 등급 칩 — 사진 좌하단 (좌상단은 언급 수, 우상단은 찜 버튼이 차지) */}
         {!narrow && GRADE_COLORS[r.grade] && (
           <span className="absolute" style={{ bottom: narrow ? 7 : 10, left: narrow ? 7 : 10, borderRadius: 999, padding: narrow ? "2px 7px" : "3px 10px", fontSize: narrow ? 8.5 : 10, fontWeight: 900, background: GRADE_COLORS[r.grade], color: "#fff", fontFamily: "'Noto Sans KR', sans-serif", boxShadow: "0 2px 6px rgba(0,0,0,0.25)" }}>
@@ -8734,7 +8758,7 @@ function App() {
                       아래가 텅 빈다. */}
                 <div className="card-grid" style={{ marginBottom: 12 }}>
                   {list.map((r) => r.image
-                    ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} narrow />
+                    ? <RestaurantCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} fav={favorites.includes(r.id)} onToggleFav={toggleFavorite} narrow onExplain={() => setMentionInfo(true)} />
                     : <CompactCard key={r.id} r={r} onOpen={openDetail} showRegion={isSearching || region === "all" || isCityRegion || isDistrictRegion} lang={lang} />)}
                 </div>
                 {/* 📖 다음 장은 스크롤이 바닥 근처에 오면 **자동으로** 받는다 (2026-08-03
