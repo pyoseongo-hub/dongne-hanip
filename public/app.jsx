@@ -4657,6 +4657,12 @@ const GUIDE_OFFICIAL_LINKS = [
     //      변하는 것은 링크 너머에 둔다.**
     { icon: "🧳", url: "http://www.seoulmetro.co.kr/kr/page.do?menuIdx=895", // 서울교통공사 공식 — 또타러기지
       label: { ko: "지하철역 짐 보관·배송 (공식)", en: "Subway luggage storage & delivery (official)", ja: "地下鉄駅の荷物預かり・配送(公式)", zh: "地铁站行李寄存·配送(官方)", zhTW: "地鐵站行李寄放·配送(官方)" } },
+    // 🗺️ **어느 역에 있는지는 지도에게 물어본다** (2026-09-10 사용자 판단: "카카오맵 있으면
+    //    길찾기까지만"). 운영 역 목록을 우리가 들고 있으면 역이 늘거나 빠질 때마다 낡는다 —
+    //    곳수를 손으로 적었다가 137배 틀렸던 것과 같은 함정이다. 카카오맵 검색을 열어 주면
+    //    **지금 있는 지점이 지도에 그대로 뜨고 길찾기까지 이어진다.** 우리가 셀 일이 없다.
+    { icon: "🗺️", url: "https://map.kakao.com/?q=" + encodeURIComponent("또타러기지"), // 지점 위치 + 길찾기
+      label: { ko: "가까운 보관소 찾기·길찾기 (카카오맵)", en: "Find nearest locker & directions (KakaoMap)", ja: "近くの預かり所・道案内(カカオマップ)", zh: "查找最近寄存点·路线(KakaoMap)", zhTW: "尋找最近寄放處·路線(KakaoMap)" } },
   ],
   // 4 택시 (2026-08-21 신설)
   [
