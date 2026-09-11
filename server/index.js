@@ -22,6 +22,7 @@ import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGall
 import { loadBadgesData, getBadgeAwards } from "./badges-store.js";
 import { loadMuniVideos, getMuniVideos } from "./muni-videos-store.js";
 import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
+import { loadStationData, getStation, stationCount } from "./station-store.js";
 import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
 import { queryPage, nonEmptyCategories, categoryTiles, regionDongs } from "./catalog.js";
@@ -59,6 +60,7 @@ loadGalleryData();
 loadBadgesData(); // 공공 인증 배지(백년가게·착한가격업소) — seed의 손 확인 awards와 응답에서 합친다
 loadMuniVideos(); // 🏛️ 지자체 공식 채널 영상 — '관련 유튜브 영상' 목록에 합친다 (등급 계산에는 안 씀)
 loadCoordsData(); // 📍 길찾기 목적지 확정용 좌표 (없으면 이름 길찾기로 동작)
+loadStationData(); // 🚇 가장 가까운 지하철역 (없으면 화면에서 역 칸을 숨긴다)
 loadReviews(); // ✍️ 손님이 쓴 리뷰 (없으면 빈 채로 시작)
 // YOUTUBE_LIVE=1 일 때만 손님 요청에서 실시간 유튜브 검색을 한다(테스트용).
 // 평소에는 저장 파일만 써서 할당량을 전혀 소모하지 않는다.
@@ -626,6 +628,18 @@ async function enrichRestaurant(seed) {
     gallery: galleryPhotos, // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     // 📍 좌표가 있으면 실어 보낸다 — 길찾기 딥링크가 목적지를 확정하는 데 쓴다 (2026-08-03)
     ...(() => { const c = getCoords(seed.id); return c ? { lat: c.lat, lng: c.lng } : {}; })(),
+    // 🚇 가장 가까운 지하철역 (2026-09-11, 사용자 지적: "가까운역이 왜 없어 뚝섬역 있는데").
+    //   ⚠️ **seed에 제대로 된 역 객체가 있으면 그게 이긴다.** 손으로 넣은 494곳은
+    //      번역 이름(nameEn·nameJa·nameZh)까지 있어 기계가 받은 것보다 낫다.
+    //   ⚠️ seed의 station이 **문자열**인 곳이 293곳 있다("속리산 법주사" 같은 랜드마크).
+    //      지하철역이 아니므로 받아 둔 값으로 덮는다.
+    ...(() => {
+      // ...rest가 seed의 station을 이미 실었다. 쓸 만하면 그대로 둔다.
+      if (seed.station && typeof seed.station === "object" && seed.station.name) return {};
+      // 그렇지 않으면 받아 둔 값으로 덮는다. 받은 것도 없으면 **null로 지운다** —
+      // 안 지우면 "속리산 법주사" 같은 문자열이 역 자리에 그대로 실려 나간다.
+      return { station: getStation(seed.id) };
+    })(),
     videos, // '관련 유튜브 영상' 섹션 (없으면 빈 배열 → 섹션 자동 숨김)
     // 네이버 블로그 언급 수를 보여준다 (다음은 서비스 종료 — 2026-08-01에 걷어냈다).
     // 🔢 **못 믿을 언급 수는 아예 안 보여준다** (2026-07-27, 수원에서 걸렸다).

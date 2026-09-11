@@ -3799,7 +3799,8 @@ const LUGGAGE_TEXT = {
         findOnMap: "카카오맵에서 찾기", deskLink: "서울교통공사 안내",
         lockerLink: "또타라커 안내 (서울교통공사)", bookingLink: "예약·안내",
         outside: "또타러기지·또타라커는 서울 지하철에만 있어요. 이 동네는 카카오맵에서 가까운 물품보관함을 찾아보세요.",
-        noStation: "가까운 역 정보가 아직 없어요." },
+        noStation: "가까운 역 정보가 아직 없어요.",
+        noStationNearby: "이 근처 20km 안에 지하철역이 없어요. 버스나 택시를 쓰세요." },
   en: { title: "Luggage storage",
         nearTitle: "Nearest station",
         lockerBody: "Most stations have lockers (Ttota Locker).",
@@ -3811,7 +3812,8 @@ const LUGGAGE_TEXT = {
         findOnMap: "Find on KakaoMap", deskLink: "Seoul Metro guide",
         lockerLink: "Ttota Locker guide (Seoul Metro)", bookingLink: "Booking & info",
         outside: "Ttota Luggage and Ttota Locker are Seoul subway only. Around here, search KakaoMap for a nearby coin locker.",
-        noStation: "No nearest-station info yet." },
+        noStation: "No nearest-station info yet.",
+        noStationNearby: "No subway station within 20 km. Take a bus or taxi." },
   ja: { title: "荷物預かり",
         nearTitle: "最寄り駅",
         lockerBody: "ほとんどの駅にコインロッカー(ットタロッカー)があります。",
@@ -3823,7 +3825,8 @@ const LUGGAGE_TEXT = {
         findOnMap: "カカオマップで探す", deskLink: "ソウル交通公社の案内",
         lockerLink: "コインロッカーの案内(ソウル交通公社)", bookingLink: "予約・案内",
         outside: "この2つのサービスはソウル地下鉄のみです。この辺りはカカオマップで近くのコインロッカーを探してください。",
-        noStation: "最寄り駅の情報はまだありません。" },
+        noStation: "最寄り駅の情報はまだありません。",
+        noStationNearby: "20km以内に地下鉄駅がありません。バスかタクシーをご利用ください。" },
   zh: { title: "行李寄存",
         nearTitle: "最近地铁站",
         lockerBody: "大部分车站设有自助储物柜(Ttota Locker)。",
@@ -3835,7 +3838,8 @@ const LUGGAGE_TEXT = {
         findOnMap: "在 KakaoMap 查找", deskLink: "首尔交通公社说明",
         lockerLink: "自助储物柜说明(首尔交通公社)", bookingLink: "预约·说明",
         outside: "这两项服务仅限首尔地铁。此地请在 KakaoMap 搜索附近的储物柜。",
-        noStation: "暂无最近车站信息。" },
+        noStation: "暂无最近车站信息。",
+        noStationNearby: "20公里内没有地铁站，请乘坐公交或出租车。" },
   zhTW: { title: "行李寄放",
         nearTitle: "最近地鐵站",
         lockerBody: "大部分車站設有自助置物櫃(Ttota Locker)。",
@@ -3847,7 +3851,8 @@ const LUGGAGE_TEXT = {
         findOnMap: "在 KakaoMap 尋找", deskLink: "首爾交通公社說明",
         lockerLink: "自助置物櫃說明(首爾交通公社)", bookingLink: "預約·說明",
         outside: "這兩項服務僅限首爾地鐵。此地請在 KakaoMap 搜尋附近的置物櫃。",
-        noStation: "暫無最近車站資訊。" },
+        noStation: "暫無最近車站資訊。",
+        noStationNearby: "20公里內沒有地鐵站，請搭公車或計程車。" },
   vi: { title: "Gửi hành lý",
         nearTitle: "Ga gần nhất",
         lockerBody: "Phần lớn các ga có tủ khóa (Ttota Locker).",
@@ -3859,7 +3864,8 @@ const LUGGAGE_TEXT = {
         findOnMap: "Tìm trên KakaoMap", deskLink: "Hướng dẫn Seoul Metro",
         lockerLink: "Hướng dẫn tủ khóa (Seoul Metro)", bookingLink: "Đặt chỗ & thông tin",
         outside: "Hai dịch vụ này chỉ có ở tàu điện ngầm Seoul. Ở khu này, hãy tìm tủ khóa gần nhất trên KakaoMap.",
-        noStation: "Chưa có thông tin ga gần nhất." },
+        noStation: "Chưa có thông tin ga gần nhất.",
+        noStationNearby: "Không có ga tàu điện ngầm trong 20 km. Hãy đi xe buýt hoặc taxi." },
 };
 // 시·도/구 이름을 현재 언어로 (일·중은 한자, 그 외는 영문 로마자)
 function areaLabel(area, lang) {
@@ -7549,6 +7555,14 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   //    나가고, 짐 보관 카드에서는 **엉뚱한 곳으로 길찾기**가 열린다.
   //    객체이고 이름이 있는 것만 역으로 본다.
   const station = r.station && typeof r.station === "object" && r.station.name ? r.station : null;
+  // 🚇 "1.5km 안에 역이 없다"는 **답**이다 — 아직 안 물어본 것과 다르다.
+  //    안 물어본 곳은 아무 말도 하지 않고, 없는 곳은 없다고 적는다(사용자: "없으면
+  //    소비자가 알아야지 거긴 없구나"). 이 둘을 섞으면 화면에 거짓말이 나간다.
+  const stationNone = Boolean(r.station && typeof r.station === "object" && r.station.none);
+  // 거리는 미터로 온다. 1km가 넘으면 km로 읽기 쉽게.
+  const stationDist = station && station.distance != null
+    ? (station.distance >= 1000 ? `${(station.distance / 1000).toFixed(1)}km` : `${station.distance}m`)
+    : null;
   const lug = LUGGAGE_TEXT[lang] || LUGGAGE_TEXT.en;
   const luggageMapUrl = "https://map.kakao.com/?q=" + encodeURIComponent(
     inSeoul ? "또타러기지" : `${bareRegion} 물품보관함`
@@ -7610,11 +7624,13 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         {/* 쿠팡이츠식 정보 카드(사용자 요청 2026-07-22): 역·혼밥·매운맛 정보와 지도 버튼을
             한 카드에 모으고, 항목 사이는 얇은 구분선으로 정돈 */}
         <div style={{ marginBottom: 12, borderRadius: 16, padding: "2px 14px", background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
-          {r.station && (
+          {station && (
             <div className="flex items-center" style={{ gap: 8, padding: "11px 0", borderBottom: `1px solid ${COLORS.border}` }}>
               <span style={{ fontSize: 14 }}>🚇</span>
               <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>
-                {loc(r.station, "name", lang)} <span style={{ color: COLORS.pink }}>({loc(r.station, "line", lang)})</span>
+                {loc(station, "name", lang)}
+                {loc(station, "line", lang) ? <span style={{ color: COLORS.pink }}> {loc(station, "line", lang)}</span> : null}
+                {stationDist ? <span style={{ color: COLORS.gray, fontWeight: 500 }}> · {stationDist}</span> : null}
               </span>
               <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", marginLeft: "auto" }}>{t.nearestStation}</span>
             </div>
@@ -7708,7 +7724,9 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                       {station ? (
                         <React.Fragment>
                           <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink, marginBottom: 9 }}>
-                            {loc(station, "name", lang)} <span style={{ color: COLORS.pink }}>{loc(station, "line", lang)}</span>
+                            {loc(station, "name", lang)}
+                            {loc(station, "line", lang) ? <span style={{ color: COLORS.pink }}> {loc(station, "line", lang)}</span> : null}
+                            {stationDist ? <span style={{ color: COLORS.gray, fontWeight: 500 }}> · {stationDist}</span> : null}
                           </div>
                           <MapPair
                             lang={lang}
@@ -7717,9 +7735,12 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                           />
                         </React.Fragment>
                       ) : (
-                        // ⛔ 역 자료가 없을 때 "역이 없습니다"라고 적으면 **거짓말**이 된다 —
-                        //    우리가 아직 안 모은 것과 진짜 없는 것은 다르다. 모른다고 적는다.
-                        <p style={{ margin: "0 0 9px", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.noStation}</p>
+                        // ⛔ 두 경우를 가른다. 물어봤는데 없으면 **없다고 적는 게 답이다**
+                        //    (사용자: "없으면 소비자가 알아야지 거긴 없구나").
+                        //    아직 안 물어본 곳만 "모른다"고 적는다.
+                        <p style={{ margin: "0 0 9px", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>
+                          {stationNone ? lug.noStationNearby : lug.noStation}
+                        </p>
                       )}
                       {/* 🚨 또타라커(무인함)는 여기, 또타러기지(창구)는 아래 카드. 섞지 않는다 —
                           무인함은 05~24시, 창구는 09~22시다. */}
