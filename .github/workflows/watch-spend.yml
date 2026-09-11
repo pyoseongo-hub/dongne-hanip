@@ -37,7 +37,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       # 장부(data/)와 스크립트만 있으면 된다 — 큰 짐은 안 받는다.
       - uses: actions/checkout@v4
@@ -63,6 +63,9 @@ jobs:
           if [ -n "$BUDGET" ]; then node scripts/actions-spend.mjs --budget "$BUDGET" || true; fi
           if [ -n "$CAL" ]; then node scripts/actions-spend.mjs --calibrate "$CAL" --at "$(date -u +%Y-%m-%dT00:00:00Z)" || true; fi
 
+      # ⚠️ 처음 판은 실행 하나마다 `gh api`를 불렀다 — 300개면 프로그램을 300번 새로 띄우는
+      #    꼴이라 **7분이 지나도 안 끝났다.** 지금은 fetch로 한꺼번에 10개씩 받는다.
+      #    (B9와 같은 병이다 — '한 건마다 처음부터 다시'가 비싸다.)
       - name: 실행 기록 받아 장부에 담기
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
