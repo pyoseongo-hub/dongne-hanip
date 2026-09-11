@@ -62,6 +62,16 @@ const dongSet = new Set(districts.flatMap((d) => d.dongs));
 const coords = JSON.parse(fs.readFileSync(COORDS, "utf8"));
 const store = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
 
+// 🩹 예전에 저장한 줄 고치기 — 이름 끝에 호선이 붙어 있던 것들을 같은 함수로 다듬는다.
+//    호출이 들지 않는다(파일만 훑는다). 다 고쳐진 뒤에는 0건이라 아무 일도 안 한다.
+let repaired = 0;
+for (const [id, v] of Object.entries(store)) {
+  if (!v || v.none || !v.name || !v.line) continue;
+  const fixed = stationName(v.name, v.line);
+  if (fixed !== v.name) { store[id] = { ...v, name: fixed }; repaired++; }
+}
+if (repaired) console.log(`🩹 예전에 저장한 이름 ${repaired}건을 다듬었습니다 (호선이 이름에 겹쳐 있던 것)\n`);
+
 // 🎯 물어볼 대상 — 이 시·도 안 · 좌표가 있고 · 아직 안 물어본 곳.
 //    seed에 **제대로 된 역 객체**가 이미 있으면 건드리지 않는다. 손으로 넣은 그 494곳은
 //    번역 이름(nameEn·nameJa·nameZh)까지 있어 우리 것보다 낫다.
@@ -70,17 +80,13 @@ const store = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {}
 const targets = SEED_RESTAURANTS.filter((r) => {
   if (!dongSet.has(r.region)) return false;
   if (r.station && typeof r.station === "object" && r.station.name) return false;
-  if (store[String(r.id)]) return false;
-  const c = coords[String(r.id)];
-  return Boolean(c && c.lat && c.lng);
+  return !store[String(r.id)];
 });
 
-const noCoords = SEED_RESTAURANTS.filter(
-  (r) => dongSet.has(r.region) && !(r.station && typeof r.station === "object" && r.station.name) && !coords[String(r.id)]
-).length;
+const noCoords = targets.filter((r) => !coords[String(r.id)]).length;
 
 console.log(`🚇 ${sido.name}${GU ? " " + GU : ""} — 물어볼 곳 ${targets.length}곳 (이번 예산 ${MAX}회)`);
-console.log(`   이미 받아 둔 곳 ${Object.keys(store).length}곳 · 좌표가 없어 못 묻는 곳 ${noCoords}곳`);
+console.log(`   이미 받아 둔 곳 ${Object.keys(store).length}곳 · 그중 좌표가 없어 이름으로 먼저 찾아야 하는 곳 ${noCoords}곳`);
 console.log(`   ${APPLY ? "실제 저장합니다" : "맛보기 — 파일을 고치지 않습니다"}\n`);
 
 /** 카카오 카테고리 검색(SW8 = 지하철역)으로 가장 가까운 역 하나. */
@@ -94,12 +100,40 @@ async function nearestStation(lat, lng) {
   //    반경 안에 역이 없다는 것은 **답**이다 — 실패가 아니다.
   const d = (j.documents || [])[0];
   if (!d) return { got: true, station: null };
+  const line = lineOf(d.category_name);
   return { got: true, station: {
-    name: d.place_name,                       // "뚝섬역"
-    line: lineOf(d.category_name),            // "2호선"
+    name: stationName(d.place_name, line),    // "뚝섬역"
+    line,                                     // "2호선"
     distance: Number(d.distance) || null,     // 미터
     lat: Number(d.y), lng: Number(d.x),
   } };
+}
+
+/** 🔎 좌표가 없는 곳은 **이름으로 먼저 찾는다** (2026-09-11).
+ *  사용자가 짚은 뚝섬한강공원이 바로 이 경우였다 — 좌표가 없어 통째로 건너뛰고 있었다.
+ *  서울에만 406곳이다.
+ *
+ *  🚨 **이름이 맞을 때만 받아들인다.** 아무거나 받으면 남의 가게 좌표로 남의 역을 안내한다 —
+ *     사진에서 이미 당한 사고와 같은 종류다(구글 첫 결과를 이름 대조 없이 썼다가 남의
+ *     가게 사진이 떴다). 그래서 fetch-coords와 같은 잣대를 쓴다:
+ *     · 한글은 **NFC로 정규화**한 뒤 비교한다 — 보이는 게 같다고 같은 문자열이 아니다
+ *     · 주소가 **서울**이어야 한다 (이 목록은 이미 서울로 걸러 뒀다)
+ *  못 맞추면 **아무것도 저장하지 않는다.** 빈 칸이 틀린 역보다 낫다. */
+const norm = (x) => String(x || "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
+async function lookupCoords(r) {
+  const bare = String(r.region || "").replace(/\(.*?\)/g, "").trim();
+  const query = r.mapQuery || `${r.name} ${bare}`;
+  const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&size=5`;
+  const res = await fetch(url, { headers: { Authorization: `KakaoAK ${KEY}` } });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 120)}`);
+  const want = norm(r.name);
+  for (const d of (await res.json()).documents || []) {
+    const got = norm(d.place_name);
+    const nameOk = got === want || got.includes(want) || want.includes(got);
+    const addr = `${d.address_name || ""} ${d.road_address_name || ""}`;
+    if (nameOk && addr.includes("서울")) return { lat: Number(d.y), lng: Number(d.x), matchedName: d.place_name };
+  }
+  return null;
 }
 
 /** "교통,수송 > 지하철,전철 > 수도권2호선" → "2호선" */
@@ -108,17 +142,34 @@ function lineOf(categoryName) {
   return last.replace(/^수도권/, "") || null;
 }
 
-let asked = 0, found = 0, none = 0, failed = 0;
+/** 🔁 카카오가 주는 이름에는 **호선이 이미 붙어 있다** — "응봉역 경의중앙선".
+ *  그대로 두고 옆에 호선을 또 적으면 화면이 "응봉역 경의중앙선 경의중앙선"이 된다.
+ *  (2026-09-11 성동구 400곳 시험에서 바로 드러났다.)
+ *  잣대는 **이 함수 하나**다 — 받을 때와 고칠 때가 같은 규칙을 쓴다. */
+function stationName(placeName, line) {
+  let n = String(placeName || "").trim();
+  if (line && n.endsWith(line)) n = n.slice(0, -line.length).trim();
+  return n || String(placeName || "").trim();
+}
+
+let asked = 0, found = 0, none = 0, failed = 0, unmatched = 0;
 for (const r of targets) {
   if (asked >= MAX) break;
-  const c = coords[String(r.id)];
   asked++;
   try {
+    let c = coords[String(r.id)];
+    let via = null;
+    if (!c || !c.lat || !c.lng) {
+      const hit = await lookupCoords(r);
+      await new Promise((s) => setTimeout(s, 35));
+      if (!hit) { unmatched++; continue; }   // 이름을 못 맞췄다 — 아무것도 저장하지 않는다
+      c = hit; via = { lookup: hit.matchedName };
+    }
     const { station } = await nearestStation(c.lat, c.lng);
     if (station) {
       found++;
       if (asked <= 8) console.log(`   ${String(r.id).padEnd(7)} ${r.name.padEnd(16)} → ${station.name} ${station.line || ""} ${station.distance}m`);
-      store[String(r.id)] = { ...station, at: new Date().toISOString().slice(0, 10) };
+      store[String(r.id)] = { ...station, ...(via || {}), at: new Date().toISOString().slice(0, 10) };
     } else {
       none++;
       store[String(r.id)] = { none: true, at: new Date().toISOString().slice(0, 10) };
@@ -132,7 +183,7 @@ for (const r of targets) {
   await new Promise((s) => setTimeout(s, 35));   // 초당 30회 아래로
 }
 
-console.log(`\n물어본 곳 ${asked} — 역 찾음 ${found} · 반경 안에 없음 ${none} · 실패 ${failed}`);
+console.log(`\n물어본 곳 ${asked} — 역 찾음 ${found} · 반경 안에 없음 ${none} · 이름을 못 맞춤 ${unmatched} · 실패 ${failed}`);
 if (APPLY) {
   fs.writeFileSync(OUT, JSON.stringify(store, null, 0));
   console.log(`✅ 저장: server/station-data.json (누적 ${Object.keys(store).length}곳)`);
