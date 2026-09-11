@@ -3737,6 +3737,76 @@ const SEOUL_DONG_TO_GU = (() => {
   return map;
 })();
 function seoulGuForRegion(region) { return SEOUL_DONG_TO_GU.get(region) || null; }
+
+// 🧳 짐 보관 — 주소와 문구를 **여기 한 곳에만** 적는다.
+//   두 군데에 적으면 언젠가 어긋난다(K-Street가 같은 표를 앱과 검색용 낱장에 따로
+//   적었다가 겪은 일). 화면 코드는 이 상수만 가져다 쓴다.
+//
+//   ⚠️ **요금·운영 역 목록은 여기에 적지 않는다** (사용자 결정 2026-09-10:
+//      "링크만 주고 카카오맵 있으면 길찾기까지만"). 한강 수영장 요금·개장일을
+//      적지 않고 공식 사이트로 보낸 것과 같은 규칙이다 — 값은 바뀌는 순간
+//      우리가 틀린 정보를 파는 앱이 된다. **변하지 않는 것만 적고, 변하는 것은
+//      링크 너머에 둔다.**
+//
+//   ⚠️ 서울교통공사 주소는 https가 아니라 **http**다(인증서가 깨져 있음). 바꾸면 안 열린다.
+const LUGGAGE = {
+  desk:   "http://www.seoulmetro.co.kr/kr/page.do?menuIdx=895",  // 또타러기지 — 직원이 받아 주는 보관소
+  locker: "http://www.seoulmetro.co.kr/kr/page.do?menuIdx=897",  // 또타라커 — 무인 보관함
+  // 예약·요금은 운영사 페이지에 있다. 언어별 하위 주소(/eng·/chi·/jap)가 있다고
+  // 들었지만 **이 환경에서 직접 열어 확인하지 못했다**(WebFetch 403). 확인 못 한 주소를
+  // 걸면 손님에게 404를 보여 주게 되므로, 어느 언어에서나 확실히 열리는 대문만 건다.
+  booking: "https://www.tluggage.co.kr/",
+};
+
+// 🚨 **두 서비스를 한 문장에 섞지 않는다.** 이름만 비슷하고 다른 것이다 —
+//    또타러기지는 사람이 받아 주고 6개 역·09~22시, 또타라커는 무인함이고 273개 역·05~24시.
+//    섞어 적으면 손님이 밤 11시에 닫힌 창구 앞에 선다.
+// 🚨 "보관함이 있습니다"라고 단정하지 않는다(273역 / 서울 지하철 약 340역).
+//    반드시 **"대부분의 역에"**로 적는다.
+const LUGGAGE_TEXT = {
+  ko: { title: "짐 보관", deskTitle: "또타러기지 — 직원이 받아 주는 보관소",
+        deskBody: "서울 지하철 6개 역에서 운영합니다. 짐을 맡기고 가벼운 몸으로 다닐 수 있어요.",
+        lockerBody: "그 밖의 대부분 역에는 무인 보관함(또타라커)이 있습니다.",
+        findOnMap: "카카오맵에서 찾기", deskLink: "또타러기지 안내 (서울교통공사)",
+        lockerLink: "또타라커 안내 (서울교통공사)", bookingLink: "예약·요금 안내",
+        outside: "또타러기지·또타라커는 서울 지하철에만 있어요. 이 동네는 카카오맵에서 가까운 물품보관함을 찾아보세요.",
+        changeNote: "요금과 운영 시간은 바뀔 수 있어요 — 가기 전에 공식 안내에서 확인하세요." },
+  en: { title: "Luggage storage", deskTitle: "Ttota Luggage — staffed storage desks",
+        deskBody: "Staffed desks at 6 Seoul subway stations. Drop your bags and travel light.",
+        lockerBody: "Most other stations have self-service lockers (Ttota Locker).",
+        findOnMap: "Find on KakaoMap", deskLink: "Ttota Luggage guide (Seoul Metro)",
+        lockerLink: "Ttota Locker guide (Seoul Metro)", bookingLink: "Booking & fees",
+        outside: "Ttota Luggage and Ttota Locker are Seoul subway only. Around here, search KakaoMap for a nearby coin locker.",
+        changeNote: "Fees and hours can change — check the official page before you go." },
+  ja: { title: "荷物預かり", deskTitle: "ットタ・ラゲージ — 係員が預かる窓口",
+        deskBody: "ソウル地下鉄6駅で運営しています。荷物を預けて身軽に回れます。",
+        lockerBody: "その他ほとんどの駅にはコインロッカー(ットタロッカー)があります。",
+        findOnMap: "カカオマップで探す", deskLink: "荷物預かりの案内(ソウル交通公社)",
+        lockerLink: "コインロッカーの案内(ソウル交通公社)", bookingLink: "予約・料金の案内",
+        outside: "この2つのサービスはソウル地下鉄のみです。この辺りはカカオマップで近くのコインロッカーを探してください。",
+        changeNote: "料金と営業時間は変わることがあります — 行く前に公式案内でご確認ください。" },
+  zh: { title: "行李寄存", deskTitle: "Ttota 行李寄存 — 有工作人员的寄存处",
+        deskBody: "在首尔地铁6个车站运营。寄存行李后可轻装出行。",
+        lockerBody: "其余大部分车站设有自助储物柜(Ttota Locker)。",
+        findOnMap: "在 KakaoMap 查找", deskLink: "行李寄存指南(首尔交通公社)",
+        lockerLink: "自助储物柜指南(首尔交通公社)", bookingLink: "预约·费用说明",
+        outside: "这两项服务仅限首尔地铁。此地请在 KakaoMap 搜索附近的储物柜。",
+        changeNote: "费用与营业时间可能变动 — 出发前请在官方页面确认。" },
+  zhTW: { title: "行李寄放", deskTitle: "Ttota 行李寄放 — 有服務人員的寄放處",
+        deskBody: "在首爾地鐵6個車站營運。寄放行李後可輕裝出遊。",
+        lockerBody: "其餘大部分車站設有自助置物櫃(Ttota Locker)。",
+        findOnMap: "在 KakaoMap 尋找", deskLink: "行李寄放指南(首爾交通公社)",
+        lockerLink: "自助置物櫃指南(首爾交通公社)", bookingLink: "預約·費用說明",
+        outside: "這兩項服務僅限首爾地鐵。此地請在 KakaoMap 搜尋附近的置物櫃。",
+        changeNote: "費用與營業時間可能變動 — 出發前請在官方頁面確認。" },
+  vi: { title: "Gửi hành lý", deskTitle: "Ttota Luggage — quầy gửi có nhân viên",
+        deskBody: "Có tại 6 ga tàu điện ngầm Seoul. Gửi hành lý để đi chơi cho nhẹ nhàng.",
+        lockerBody: "Phần lớn các ga còn lại có tủ khóa tự phục vụ (Ttota Locker).",
+        findOnMap: "Tìm trên KakaoMap", deskLink: "Hướng dẫn gửi hành lý (Seoul Metro)",
+        lockerLink: "Hướng dẫn tủ khóa (Seoul Metro)", bookingLink: "Đặt chỗ & giá",
+        outside: "Hai dịch vụ này chỉ có ở tàu điện ngầm Seoul. Ở khu này, hãy tìm tủ khóa gần nhất trên KakaoMap.",
+        changeNote: "Giá và giờ mở cửa có thể thay đổi — hãy kiểm tra trang chính thức trước khi đi." },
+};
 // 시·도/구 이름을 현재 언어로 (일·중은 한자, 그 외는 영문 로마자)
 function areaLabel(area, lang) {
   if (lang === "ko") return area.name;
@@ -7382,14 +7452,10 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const showEnNote = Boolean(t.dataNote && displaySummary && displaySummary === r.summaryEn);
   const [menuItem, setMenuItem] = useState(null);
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
-  const [mapMoreOpen, setMapMoreOpen] = useState(false); // "다른 지도 앱으로 열기" 펼침 여부
+  const [luggageOpen, setLuggageOpen] = useState(false); // 🧳 짐 보관 펼침 여부
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
-  const gQuery = encodeURIComponent(
-    r.mapQuery ? `${r.mapQuery} Korea` : `${r.nameEn || r.name} ${REGION_LABELS.en[r.region] || r.region} Korea`
-  );
-  const gmapsTransit = `https://www.google.com/maps/dir/?api=1&destination=${gQuery}&travelmode=transit`;
   const isKo = lang === "ko";
   // 블로그 후기 섹션(유튜브 아래): 모은 출처 중 블로그 글만 골라 목록으로, 더 보기는 네이버 블로그 검색으로.
   // 🎯 상호를 **큰따옴표로 묶어 정확 검색**한다 (2026-08-02, 사용자가 화면 캡처로 짚음).
@@ -7397,6 +7463,15 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   //   광주 남도화로명가·수원 명가일품화로구이 같은 남의 가게 글을 보여준다.
   //   지역은 괄호 표기("하동(수원)")를 떼고 덧붙인다.
   const bareRegion = String(r.region || "").replace(/\(.*?\)/g, "").trim();
+  // 🧳 짐 보관 — 또타러기지·또타라커는 **서울 지하철에만** 있다. 서울 밖 가게에
+  //    "6개 역에서 받아 줍니다"를 띄우면 대구 손님이 있지도 않은 창구를 찾는다.
+  //    그래서 서울인지 먼저 가르고, 서울 밖에서는 카카오맵에서 근처 물품보관함을
+  //    찾도록만 보낸다(우리가 목록을 들고 있지 않으니 낡을 일이 없다).
+  const inSeoul = Boolean(seoulGuForRegion(r.region));
+  const lug = LUGGAGE_TEXT[lang] || LUGGAGE_TEXT.en;
+  const luggageMapUrl = "https://map.kakao.com/?q=" + encodeURIComponent(
+    inSeoul ? "또타러기지" : `${bareRegion} 물품보관함`
+  );
   const blogSources = (r.sources || []).filter((s) => s.type === "blog");
   const naverBlogSearch = `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${encodeURIComponent(`"${r.name}" ${bareRegion}`)}`;
   return (
@@ -7413,11 +7488,11 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             깨져 보이던 방식은 없앰(사용자 요청). 남는 공간은 같은 사진을 흐리게 깔아 채운다. */}
         <ThumbBox src={r.image} alt={displayName} radius={0} attribution={r.photoAttribution} attributionPos="top" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
-        <button onClick={onBack} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none" }}>‹</button>
+        <button onClick={onBack} aria-label={t.back || "Back"} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 42, height: 42, background: "rgba(0,0,0,0.62)", color: "#fff", border: "1.5px solid rgba(255,255,255,0.85)", boxShadow: "0 2px 10px rgba(0,0,0,0.45)", fontSize: 24, fontWeight: 900, lineHeight: 1, paddingBottom: 3 }}>‹</button>
         {/* 찜 버튼 — 쿠팡이츠처럼 사진 우상단 (사용자 요청) */}
-        <button onClick={() => onToggleFav(r.id)} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 16, width: 34, height: 34, background: fav ? COLORS.pink : "var(--float)", color: fav ? "#fff" : COLORS.ink, border: "none", fontSize: 15 }}>{fav ? "♥" : "♡"}</button>
+        <button onClick={() => onToggleFav(r.id)} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 16, width: 34, height: 34, background: fav ? COLORS.pink : "rgba(0,0,0,0.62)", color: "#fff", border: "1.5px solid rgba(255,255,255,0.85)", boxShadow: "0 2px 10px rgba(0,0,0,0.45)", fontSize: 15 }}>{fav ? "♥" : "♡"}</button>
         {/* 🔗 공유 버튼 — 찜 왼쪽. 이 가게로 바로 열리는 링크를 준다 (2026-08-21 딥링크) */}
-        <button onClick={sharePlace} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 58, width: 34, height: 34, background: "var(--float)", color: COLORS.ink, border: "none", fontSize: 14 }}>{shareDone ? "✓" : "🔗"}</button>
+        <button onClick={sharePlace} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, right: 58, width: 34, height: 34, background: "rgba(0,0,0,0.62)", color: "#fff", border: "1.5px solid rgba(255,255,255,0.85)", boxShadow: "0 2px 10px rgba(0,0,0,0.45)", fontSize: 14 }}>{shareDone ? "✓" : "🔗"}</button>
         <div className="absolute" style={{ bottom: -20, left: 20, right: 20, borderRadius: 22, padding: "12px 16px", background: COLORS.paper, boxShadow: "0 8px 24px rgba(23,23,26,0.14)" }}>
           {/* 🪪 **목록 카드와 같은 순서로 적는다** (2026-08-01 사용자 지시: "상세 화면도 카드에 맞춰 정리").
               카드는 등급 → 상호 → 메뉴 · 도시 순인데, 상세는 **등급도 도시도 없었다.**
@@ -7522,23 +7597,57 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                 {t.naverTip || STRINGS.en.naverTip}
               </p>
             )}
-            {mapMoreOpen ? (
-              <a
-                href={gmapsTransit}
-                target="_blank" rel="noopener noreferrer"
-                style={{ display: "block", textAlign: "center", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline", margin: "10px 0 0" }}
-              >
-                🌐 {t.googleMapView}
-              </a>
-            ) : (
-              <button
-                onClick={() => setMapMoreOpen(true)}
-                className="flex items-center justify-center w-full"
-                style={{ gap: 4, background: "transparent", border: "none", margin: "10px 0 0", padding: 0 }}
-              >
-                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray }}>{t.otherMapApps}</span>
-                <span style={{ fontSize: 11.5, color: COLORS.gray }}>›</span>
-              </button>
+            {/* 🧳 짐 보관 스위치 (2026-09-11 사용자 지시: "다른 지도 보기 지우고 보관
+                스위치 거기에넣어"). 캐리어를 끌고 다니는 게 방한객의 가장 큰 불편이라,
+                길찾기 바로 밑이 제자리다 — 어디로 갈지 정한 다음에 드는 생각이기 때문이다.
+                ⚠️ **회색 글자 한 줄로 넣지 않는다.** K-Street가 먼저 그렇게 했다가 단추 둘
+                   밑에 묻혀 안 읽혔고, 사장님이 화면에 동그라미를 쳐서 짚어 주셨다.
+                   그래서 테두리 있는 칸으로 만들어 누를 것처럼 보이게 한다. */}
+            <button
+              onClick={() => setLuggageOpen((v) => !v)}
+              aria-expanded={luggageOpen}
+              className="flex items-center w-full"
+              style={{ gap: 8, margin: "10px 0 0", padding: "10px 12px", borderRadius: 12, background: COLORS.soft, border: `1px solid ${COLORS.border}`, cursor: "pointer" }}
+            >
+              <span style={{ fontSize: 14 }}>🧳</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{lug.title}</span>
+              <span style={{ marginLeft: "auto", fontSize: 13, color: COLORS.gray, transform: luggageOpen ? "rotate(90deg)" : "none", transition: "transform .15s" }}>›</span>
+            </button>
+            {luggageOpen && (
+              <div style={{ marginTop: 8, padding: "12px 13px", borderRadius: 12, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+                {inSeoul ? (
+                  <React.Fragment>
+                    <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{lug.deskTitle}</div>
+                    <p style={{ margin: "4px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.deskBody}</p>
+                    {/* 🚨 또타라커(무인함)는 **문단을 갈라** 적는다. 한 문장에 섞으면 손님이
+                        밤 11시에 닫힌 창구 앞에 선다 — 창구는 09~22시, 무인함은 05~24시다. */}
+                    <p style={{ margin: "6px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.lockerBody}</p>
+                  </React.Fragment>
+                ) : (
+                  <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.outside}</p>
+                )}
+                <button
+                  onClick={() => window.open(luggageMapUrl, "_blank", "noopener,noreferrer")}
+                  className="flex items-center justify-center w-full"
+                  style={{ gap: 6, marginTop: 10, borderRadius: 999, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500", cursor: "pointer" }}
+                >
+                  <span style={{ fontSize: 13 }}>📍</span>
+                  <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{lug.findOnMap}</span>
+                </button>
+                {inSeoul && (
+                  <div className="flex flex-col" style={{ gap: 6, marginTop: 10 }}>
+                    {[[LUGGAGE.desk, lug.deskLink], [LUGGAGE.locker, lug.lockerLink], [LUGGAGE.booking, lug.bookingLink]].map(([href, label]) => (
+                      <a key={href} href={href} target="_blank" rel="noopener noreferrer"
+                         className="flex items-center" style={{ gap: 6, fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "none" }}>
+                        <span style={{ color: COLORS.gray }}>↗</span>{label}
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {/* ⚠️ 값을 적지 않아도 이 줄은 띄운다 — 손님이 링크 너머에서 볼 것이
+                    요금과 시간이기 때문이다. 메뉴 값에 쓰는 잣대와 같다. */}
+                <p style={{ margin: "10px 0 0", fontSize: 11, lineHeight: 1.55, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>⚠️ {lug.changeNote}</p>
+              </div>
             )}
           </div>
         </div>
