@@ -3756,6 +3756,30 @@ const LUGGAGE = {
   // 들었지만 **이 환경에서 직접 열어 확인하지 못했다**(WebFetch 403). 확인 못 한 주소를
   // 걸면 손님에게 404를 보여 주게 되므로, 어느 언어에서나 확실히 열리는 대문만 건다.
   booking: "https://www.tluggage.co.kr/",
+
+  // 📍 직원이 받아 주는 6개 지점 (서울교통공사 공식 페이지 menuIdx=895, 2026-09-11 확인).
+  //    ⚠️ **김포공항역은 출구가 숫자가 아니다.** 무조건 "번 출구"를 붙이면
+  //       「I-센터번 출구 방면」이 된다(K-Street가 실제로 겪음).
+  //    ⚠️ 지도에 물을 때는 **호선까지 넣는다.** "서울역"으로만 물으면 공항철도·GTX·
+  //       경의중앙선이 줄줄이 잡힌다(K-Street가 「서울역 GTX-A」를 받았다).
+  branches: [
+    { name: "서울역",     line: "1호선", where: "B1층 · 1번 출구 방면",   nameEn: "Seoul Station",      lineEn: "Line 1", whereEn: "B1F · toward Exit 1" },
+    { name: "홍대입구역", line: "2호선", where: "B1층 · 3,4번 출구 방면", nameEn: "Hongik Univ. Station", lineEn: "Line 2", whereEn: "B1F · toward Exits 3,4" },
+    { name: "잠실역",     line: "2호선", where: "B1층 · 3,4번 출구 방면", nameEn: "Jamsil Station",     lineEn: "Line 2", whereEn: "B1F · toward Exits 3,4" },
+    { name: "명동역",     line: "4호선", where: "B1층 · 9,10번 출구 방면", nameEn: "Myeongdong Station", lineEn: "Line 4", whereEn: "B1F · toward Exits 9,10" },
+    { name: "김포공항역", line: "5호선", where: "B1층 · I-센터 방면",     nameEn: "Gimpo Airport Station", lineEn: "Line 5", whereEn: "B1F · toward I-Center" },
+    { name: "종로3가역",  line: "5호선", where: "B1층 · 6번 출구 방면",   nameEn: "Jongno 3-ga Station", lineEn: "Line 5", whereEn: "B1F · toward Exit 6" },
+  ],
+  // 💴 기본 4시간 · 가방 크기는 **인치**(무인함 또타라커는 칸 크기 cm라 단위가 다르다).
+  //    ⚠️ 값을 실은 이상 "바뀔 수 있다 + 확인한 날"은 짝이다. 메뉴 값에 쓰는 잣대와 같다.
+  fees: [
+    { size: 'S (~20")',     weekday: 3000, weekend: 4000 },
+    { size: 'M (20~23")',   weekday: 4000, weekend: 6000 },
+    { size: 'L (23~27")',   weekday: 6000, weekend: 9000 },
+    { size: 'XL (27"~)',    weekday: 9000, weekend: 13000 },
+  ],
+  hours: "09:00–22:00",
+  checkedOn: "2026-09-11",
 };
 
 // 🚨 **두 서비스를 한 문장에 섞지 않는다.** 이름만 비슷하고 다른 것이다 —
@@ -3764,48 +3788,78 @@ const LUGGAGE = {
 // 🚨 "보관함이 있습니다"라고 단정하지 않는다(273역 / 서울 지하철 약 340역).
 //    반드시 **"대부분의 역에"**로 적는다.
 const LUGGAGE_TEXT = {
-  ko: { title: "짐 보관", deskTitle: "또타러기지 — 직원이 받아 주는 보관소",
-        deskBody: "서울 지하철 6개 역에서 운영합니다. 짐을 맡기고 가벼운 몸으로 다닐 수 있어요.",
-        lockerBody: "그 밖의 대부분 역에는 무인 보관함(또타라커)이 있습니다.",
-        findOnMap: "카카오맵에서 찾기", deskLink: "또타러기지 안내 (서울교통공사)",
-        lockerLink: "또타라커 안내 (서울교통공사)", bookingLink: "예약·요금 안내",
+  ko: { title: "짐 보관",
+        nearTitle: "가까운 역",
+        lockerBody: "대부분의 역에 물품보관함(또타라커)이 있습니다.",
+        deskCardTitle: "또타러기지 (서울교통공사)",
+        deskCount: "직원이 받아 주는 보관소가 6개 역에 있습니다.",
+        feeTitle: "기본 4시간", weekday: "주중", weekend: "주말",
+        extra: "이후 1시간마다 1,000원", hoursLine: "매일 ",
+        checkedLine: "요금은 바뀔 수 있습니다. 확인한 날 ",
+        findOnMap: "카카오맵에서 찾기", deskLink: "서울교통공사 안내",
+        lockerLink: "또타라커 안내 (서울교통공사)", bookingLink: "예약·안내",
         outside: "또타러기지·또타라커는 서울 지하철에만 있어요. 이 동네는 카카오맵에서 가까운 물품보관함을 찾아보세요.",
-        changeNote: "요금과 운영 시간은 바뀔 수 있어요 — 가기 전에 공식 안내에서 확인하세요." },
-  en: { title: "Luggage storage", deskTitle: "Ttota Luggage — staffed storage desks",
-        deskBody: "Staffed desks at 6 Seoul subway stations. Drop your bags and travel light.",
-        lockerBody: "Most other stations have self-service lockers (Ttota Locker).",
-        findOnMap: "Find on KakaoMap", deskLink: "Ttota Luggage guide (Seoul Metro)",
-        lockerLink: "Ttota Locker guide (Seoul Metro)", bookingLink: "Booking & fees",
+        noStation: "가까운 역 정보가 아직 없어요." },
+  en: { title: "Luggage storage",
+        nearTitle: "Nearest station",
+        lockerBody: "Most stations have lockers (Ttota Locker).",
+        deskCardTitle: "Ttota Luggage (Seoul Metro)",
+        deskCount: "Staffed storage desks at 6 stations.",
+        feeTitle: "First 4 hours", weekday: "Weekday", weekend: "Weekend",
+        extra: "₩1,000 per additional hour", hoursLine: "Daily ",
+        checkedLine: "Fees may change. Checked on ",
+        findOnMap: "Find on KakaoMap", deskLink: "Seoul Metro guide",
+        lockerLink: "Ttota Locker guide (Seoul Metro)", bookingLink: "Booking & info",
         outside: "Ttota Luggage and Ttota Locker are Seoul subway only. Around here, search KakaoMap for a nearby coin locker.",
-        changeNote: "Fees and hours can change — check the official page before you go." },
-  ja: { title: "荷物預かり", deskTitle: "ットタ・ラゲージ — 係員が預かる窓口",
-        deskBody: "ソウル地下鉄6駅で運営しています。荷物を預けて身軽に回れます。",
-        lockerBody: "その他ほとんどの駅にはコインロッカー(ットタロッカー)があります。",
-        findOnMap: "カカオマップで探す", deskLink: "荷物預かりの案内(ソウル交通公社)",
-        lockerLink: "コインロッカーの案内(ソウル交通公社)", bookingLink: "予約・料金の案内",
+        noStation: "No nearest-station info yet." },
+  ja: { title: "荷物預かり",
+        nearTitle: "最寄り駅",
+        lockerBody: "ほとんどの駅にコインロッカー(ットタロッカー)があります。",
+        deskCardTitle: "ットタ・ラゲージ(ソウル交通公社)",
+        deskCount: "係員が預かる窓口が6駅にあります。",
+        feeTitle: "基本4時間", weekday: "平日", weekend: "週末",
+        extra: "以降1時間ごとに1,000ウォン", hoursLine: "毎日 ",
+        checkedLine: "料金は変わることがあります。確認日 ",
+        findOnMap: "カカオマップで探す", deskLink: "ソウル交通公社の案内",
+        lockerLink: "コインロッカーの案内(ソウル交通公社)", bookingLink: "予約・案内",
         outside: "この2つのサービスはソウル地下鉄のみです。この辺りはカカオマップで近くのコインロッカーを探してください。",
-        changeNote: "料金と営業時間は変わることがあります — 行く前に公式案内でご確認ください。" },
-  zh: { title: "行李寄存", deskTitle: "Ttota 行李寄存 — 有工作人员的寄存处",
-        deskBody: "在首尔地铁6个车站运营。寄存行李后可轻装出行。",
-        lockerBody: "其余大部分车站设有自助储物柜(Ttota Locker)。",
-        findOnMap: "在 KakaoMap 查找", deskLink: "行李寄存指南(首尔交通公社)",
-        lockerLink: "自助储物柜指南(首尔交通公社)", bookingLink: "预约·费用说明",
+        noStation: "最寄り駅の情報はまだありません。" },
+  zh: { title: "行李寄存",
+        nearTitle: "最近地铁站",
+        lockerBody: "大部分车站设有自助储物柜(Ttota Locker)。",
+        deskCardTitle: "Ttota 行李寄存(首尔交通公社)",
+        deskCount: "有工作人员的寄存处设于6个车站。",
+        feeTitle: "基本4小时", weekday: "平日", weekend: "周末",
+        extra: "此后每小时加收1,000韩元", hoursLine: "每日 ",
+        checkedLine: "费用可能变动。确认日 ",
+        findOnMap: "在 KakaoMap 查找", deskLink: "首尔交通公社说明",
+        lockerLink: "自助储物柜说明(首尔交通公社)", bookingLink: "预约·说明",
         outside: "这两项服务仅限首尔地铁。此地请在 KakaoMap 搜索附近的储物柜。",
-        changeNote: "费用与营业时间可能变动 — 出发前请在官方页面确认。" },
-  zhTW: { title: "行李寄放", deskTitle: "Ttota 行李寄放 — 有服務人員的寄放處",
-        deskBody: "在首爾地鐵6個車站營運。寄放行李後可輕裝出遊。",
-        lockerBody: "其餘大部分車站設有自助置物櫃(Ttota Locker)。",
-        findOnMap: "在 KakaoMap 尋找", deskLink: "行李寄放指南(首爾交通公社)",
-        lockerLink: "自助置物櫃指南(首爾交通公社)", bookingLink: "預約·費用說明",
+        noStation: "暂无最近车站信息。" },
+  zhTW: { title: "行李寄放",
+        nearTitle: "最近地鐵站",
+        lockerBody: "大部分車站設有自助置物櫃(Ttota Locker)。",
+        deskCardTitle: "Ttota 行李寄放(首爾交通公社)",
+        deskCount: "有服務人員的寄放處設於6個車站。",
+        feeTitle: "基本4小時", weekday: "平日", weekend: "週末",
+        extra: "之後每小時加收1,000韓元", hoursLine: "每日 ",
+        checkedLine: "費用可能變動。確認日 ",
+        findOnMap: "在 KakaoMap 尋找", deskLink: "首爾交通公社說明",
+        lockerLink: "自助置物櫃說明(首爾交通公社)", bookingLink: "預約·說明",
         outside: "這兩項服務僅限首爾地鐵。此地請在 KakaoMap 搜尋附近的置物櫃。",
-        changeNote: "費用與營業時間可能變動 — 出發前請在官方頁面確認。" },
-  vi: { title: "Gửi hành lý", deskTitle: "Ttota Luggage — quầy gửi có nhân viên",
-        deskBody: "Có tại 6 ga tàu điện ngầm Seoul. Gửi hành lý để đi chơi cho nhẹ nhàng.",
-        lockerBody: "Phần lớn các ga còn lại có tủ khóa tự phục vụ (Ttota Locker).",
-        findOnMap: "Tìm trên KakaoMap", deskLink: "Hướng dẫn gửi hành lý (Seoul Metro)",
-        lockerLink: "Hướng dẫn tủ khóa (Seoul Metro)", bookingLink: "Đặt chỗ & giá",
+        noStation: "暫無最近車站資訊。" },
+  vi: { title: "Gửi hành lý",
+        nearTitle: "Ga gần nhất",
+        lockerBody: "Phần lớn các ga có tủ khóa (Ttota Locker).",
+        deskCardTitle: "Ttota Luggage (Seoul Metro)",
+        deskCount: "Quầy gửi có nhân viên tại 6 ga.",
+        feeTitle: "4 giờ đầu", weekday: "Ngày thường", weekend: "Cuối tuần",
+        extra: "Thêm 1.000 ₩ mỗi giờ", hoursLine: "Hằng ngày ",
+        checkedLine: "Giá có thể thay đổi. Kiểm tra ngày ",
+        findOnMap: "Tìm trên KakaoMap", deskLink: "Hướng dẫn Seoul Metro",
+        lockerLink: "Hướng dẫn tủ khóa (Seoul Metro)", bookingLink: "Đặt chỗ & thông tin",
         outside: "Hai dịch vụ này chỉ có ở tàu điện ngầm Seoul. Ở khu này, hãy tìm tủ khóa gần nhất trên KakaoMap.",
-        changeNote: "Giá và giờ mở cửa có thể thay đổi — hãy kiểm tra trang chính thức trước khi đi." },
+        noStation: "Chưa có thông tin ga gần nhất." },
 };
 // 시·도/구 이름을 현재 언어로 (일·중은 한자, 그 외는 영문 로마자)
 function areaLabel(area, lang) {
@@ -7424,6 +7478,27 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow,
   );
 }
 
+// 🗺️ 카카오·네이버 두 알약 단추 한 쌍. 길찾기 카드와 **같은 색·같은 모양**을 쓴다 —
+//    짐 보관 카드에서 생김새가 달라지면 손님은 다른 기능으로 읽는다.
+//    짧은 이름을 쓰는 이유: 이 쌍은 카드 안에 들어가 폭이 좁다("View on Kakao Map"은 넘친다).
+function MapPair({ lang, onKakao, onNaver }) {
+  const ko = lang === "ko";
+  return (
+    <div className="flex" style={{ gap: 8 }}>
+      <button onClick={onKakao} className="flex items-center justify-center"
+        style={{ flex: 1, gap: 6, borderRadius: 999, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500", cursor: "pointer" }}>
+        <span style={{ fontSize: 12.5 }}>📍</span>
+        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12, color: "#191919" }}>{ko ? "카카오맵" : "KakaoMap"}</span>
+      </button>
+      <button onClick={onNaver} className="flex items-center justify-center"
+        style={{ flex: 1, gap: 6, borderRadius: 999, padding: "10px 0", background: "#03C75A", border: "1px solid #03C75A", cursor: "pointer" }}>
+        <span className="flex items-center justify-center" style={{ width: 14, height: 14, borderRadius: 4, background: "#fff", color: "#03C75A", fontSize: 10, fontWeight: 900, lineHeight: 1 }}>N</span>
+        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12, color: "#fff" }}>{ko ? "네이버지도" : "Naver Map"}</span>
+      </button>
+    </div>
+  );
+}
+
 function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) {
   // 🌐 블로그 번역 안내(전체화면) 열림 상태 — 도착 안내와 같은 급의 화면이라 상세 위에 덮는다.
   const [translateGuideOpen, setTranslateGuideOpen] = React.useState(false);
@@ -7453,6 +7528,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const [menuItem, setMenuItem] = useState(null);
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
   const [luggageOpen, setLuggageOpen] = useState(false); // 🧳 짐 보관 펼침 여부
+  const [luggageBranch, setLuggageBranch] = useState(0); // 또타러기지 고른 지점
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
@@ -7468,6 +7544,11 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   //    그래서 서울인지 먼저 가르고, 서울 밖에서는 카카오맵에서 근처 물품보관함을
   //    찾도록만 보낸다(우리가 목록을 들고 있지 않으니 낡을 일이 없다).
   const inSeoul = Boolean(seoulGuForRegion(r.region));
+  // 🚇 station 칸에 **지하철역이 아닌 값**이 섞여 있다 — 293곳은 문자열이다
+  //    ("속리산 법주사" · "청주 중앙공원"). 그대로 역으로 다루면 이름·호선이 빈 줄로
+  //    나가고, 짐 보관 카드에서는 **엉뚱한 곳으로 길찾기**가 열린다.
+  //    객체이고 이름이 있는 것만 역으로 본다.
+  const station = r.station && typeof r.station === "object" && r.station.name ? r.station : null;
   const lug = LUGGAGE_TEXT[lang] || LUGGAGE_TEXT.en;
   const luggageMapUrl = "https://map.kakao.com/?q=" + encodeURIComponent(
     inSeoul ? "또타러기지" : `${bareRegion} 물품보관함`
@@ -7614,39 +7695,125 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <span style={{ marginLeft: "auto", fontSize: 13, color: COLORS.gray, transform: luggageOpen ? "rotate(90deg)" : "none", transition: "transform .15s" }}>›</span>
             </button>
             {luggageOpen && (
-              <div style={{ marginTop: 8, padding: "12px 13px", borderRadius: 12, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}>
+              <div className="flex flex-col" style={{ gap: 10, marginTop: 10 }}>
                 {inSeoul ? (
                   <React.Fragment>
-                    <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{lug.deskTitle}</div>
-                    <p style={{ margin: "4px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.deskBody}</p>
-                    {/* 🚨 또타라커(무인함)는 **문단을 갈라** 적는다. 한 문장에 섞으면 손님이
-                        밤 11시에 닫힌 창구 앞에 선다 — 창구는 09~22시, 무인함은 05~24시다. */}
-                    <p style={{ margin: "6px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.lockerBody}</p>
+                    {/* 🚇 카드 ① — 가까운 역. 목적지는 **식당이 아니라 역**이다.
+                        짐을 맡기러 가는 길이라 도착점이 다르다. */}
+                    <div style={{ borderRadius: 14, border: `1px solid ${COLORS.border}`, padding: 13, background: COLORS.paper }}>
+                      <div className="flex items-center" style={{ gap: 7, marginBottom: 8 }}>
+                        <span style={{ fontSize: 14 }}>🚇</span>
+                        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 13, color: COLORS.ink }}>{lug.nearTitle}</span>
+                      </div>
+                      {station ? (
+                        <React.Fragment>
+                          <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink, marginBottom: 9 }}>
+                            {loc(station, "name", lang)} <span style={{ color: COLORS.pink }}>{loc(station, "line", lang)}</span>
+                          </div>
+                          <MapPair
+                            lang={lang}
+                            onKakao={() => window.open(kakaoMapSearchUrl(`${station.name} ${station.line || ""}`.trim(), bareRegion), "_blank", "noopener,noreferrer")}
+                            onNaver={() => openNaverMap(`${station.name} ${station.line || ""}`.trim(), "route", null, loc(station, "name", lang))}
+                          />
+                        </React.Fragment>
+                      ) : (
+                        // ⛔ 역 자료가 없을 때 "역이 없습니다"라고 적으면 **거짓말**이 된다 —
+                        //    우리가 아직 안 모은 것과 진짜 없는 것은 다르다. 모른다고 적는다.
+                        <p style={{ margin: "0 0 9px", fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.noStation}</p>
+                      )}
+                      {/* 🚨 또타라커(무인함)는 여기, 또타러기지(창구)는 아래 카드. 섞지 않는다 —
+                          무인함은 05~24시, 창구는 09~22시다. */}
+                      <p style={{ margin: "10px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.lockerBody}</p>
+                      <a href={LUGGAGE.locker} target="_blank" rel="noopener noreferrer"
+                         className="flex items-center" style={{ gap: 6, marginTop: 7, fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}>
+                        {lug.lockerLink}<span style={{ color: COLORS.gray }}>↗</span>
+                      </a>
+                    </div>
+
+                    {/* 🧳 카드 ② — 또타러기지. 지점을 고르면 그 역으로 길찾기가 열린다. */}
+                    <div style={{ borderRadius: 14, border: `1px solid ${COLORS.border}`, padding: 13, background: COLORS.paper }}>
+                      <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 13, color: COLORS.ink }}>{lug.deskCardTitle}</div>
+                      <p style={{ margin: "5px 0 10px", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.deskCount}</p>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
+                        {LUGGAGE.branches.map((b, i) => (
+                          <button
+                            key={b.name}
+                            onClick={() => setLuggageBranch(i)}
+                            aria-pressed={luggageBranch === i}
+                            style={{ textAlign: "left", padding: "9px 10px", borderRadius: 10, cursor: "pointer",
+                                     background: luggageBranch === i ? COLORS.soft : "transparent",
+                                     border: `1.5px solid ${luggageBranch === i ? COLORS.pink : COLORS.border}` }}
+                          >
+                            <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12, color: COLORS.ink, lineHeight: 1.35 }}>
+                              {isKo ? `${b.name} ${b.line}` : `${b.nameEn} (${b.lineEn})`}
+                            </div>
+                            <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10.5, color: COLORS.gray, marginTop: 2, lineHeight: 1.35 }}>
+                              {isKo ? b.where : `${b.name} · ${b.whereEn}`}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                      <div style={{ marginTop: 10 }}>
+                        <MapPair
+                          lang={lang}
+                          onKakao={() => {
+                            const b = LUGGAGE.branches[luggageBranch];
+                            window.open(kakaoMapSearchUrl(`${b.name} ${b.line}`, "서울"), "_blank", "noopener,noreferrer");
+                          }}
+                          onNaver={() => {
+                            const b = LUGGAGE.branches[luggageBranch];
+                            openNaverMap(`${b.name} ${b.line}`, "route", null, isKo ? b.name : b.nameEn);
+                          }}
+                        />
+                      </div>
+                      {/* 💴 요금표 — 값을 실은 이상 "바뀔 수 있다 + 확인한 날"은 짝이다. */}
+                      <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12.5, color: COLORS.ink, margin: "14px 0 6px" }}>{lug.feeTitle}</div>
+                      <table style={{ width: "100%", borderCollapse: "collapse", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                        <thead>
+                          <tr>
+                            <th style={{ textAlign: "left", fontSize: 10.5, fontWeight: 600, color: COLORS.gray, padding: "0 0 5px" }} />
+                            <th style={{ textAlign: "right", fontSize: 10.5, fontWeight: 600, color: COLORS.gray, padding: "0 0 5px" }}>{lug.weekday}</th>
+                            <th style={{ textAlign: "right", fontSize: 10.5, fontWeight: 600, color: COLORS.gray, padding: "0 0 5px" }}>{lug.weekend}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {LUGGAGE.fees.map((f) => (
+                            <tr key={f.size}>
+                              <td style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.ink, padding: "7px 0", borderTop: `1px solid ${COLORS.border}` }}>{f.size}</td>
+                              <td style={{ fontSize: 11.5, color: COLORS.ink, textAlign: "right", padding: "7px 0", borderTop: `1px solid ${COLORS.border}` }}>₩{f.weekday.toLocaleString()}</td>
+                              <td style={{ fontSize: 11.5, color: COLORS.ink, textAlign: "right", padding: "7px 0", borderTop: `1px solid ${COLORS.border}` }}>₩{f.weekend.toLocaleString()}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      <p style={{ margin: "9px 0 0", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.extra}</p>
+                      <p style={{ margin: "4px 0 0", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.hoursLine}{LUGGAGE.hours}</p>
+                      <p style={{ margin: "4px 0 0", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>⚠️ {lug.checkedLine}{LUGGAGE.checkedOn}</p>
+                      <div className="flex flex-col" style={{ gap: 6, marginTop: 9 }}>
+                        {[[LUGGAGE.booking, lug.bookingLink], [LUGGAGE.desk, lug.deskLink]].map(([href, label]) => (
+                          <a key={href} href={href} target="_blank" rel="noopener noreferrer"
+                             className="flex items-center" style={{ gap: 6, fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}>
+                            {label}<span style={{ color: COLORS.gray }}>↗</span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
                   </React.Fragment>
                 ) : (
-                  <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.outside}</p>
-                )}
-                <button
-                  onClick={() => window.open(luggageMapUrl, "_blank", "noopener,noreferrer")}
-                  className="flex items-center justify-center w-full"
-                  style={{ gap: 6, marginTop: 10, borderRadius: 999, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500", cursor: "pointer" }}
-                >
-                  <span style={{ fontSize: 13 }}>📍</span>
-                  <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{lug.findOnMap}</span>
-                </button>
-                {inSeoul && (
-                  <div className="flex flex-col" style={{ gap: 6, marginTop: 10 }}>
-                    {[[LUGGAGE.desk, lug.deskLink], [LUGGAGE.locker, lug.lockerLink], [LUGGAGE.booking, lug.bookingLink]].map(([href, label]) => (
-                      <a key={href} href={href} target="_blank" rel="noopener noreferrer"
-                         className="flex items-center" style={{ gap: 6, fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "none" }}>
-                        <span style={{ color: COLORS.gray }}>↗</span>{label}
-                      </a>
-                    ))}
+                  // 🗺️ 서울 밖 — 두 서비스는 서울 지하철에만 있다. 있지도 않은 창구를 찾게
+                  //    두지 않고, 그렇다고 빈칸으로도 두지 않는다("이 앱이 모르는구나"가 된다).
+                  <div style={{ borderRadius: 14, border: `1px solid ${COLORS.border}`, padding: 13, background: COLORS.paper }}>
+                    <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.outside}</p>
+                    <button
+                      onClick={() => window.open(luggageMapUrl, "_blank", "noopener,noreferrer")}
+                      className="flex items-center justify-center w-full"
+                      style={{ gap: 6, marginTop: 10, borderRadius: 999, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500", cursor: "pointer" }}
+                    >
+                      <span style={{ fontSize: 13 }}>📍</span>
+                      <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{lug.findOnMap}</span>
+                    </button>
                   </div>
                 )}
-                {/* ⚠️ 값을 적지 않아도 이 줄은 띄운다 — 손님이 링크 너머에서 볼 것이
-                    요금과 시간이기 때문이다. 메뉴 값에 쓰는 잣대와 같다. */}
-                <p style={{ margin: "10px 0 0", fontSize: 11, lineHeight: 1.55, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>⚠️ {lug.changeNote}</p>
               </div>
             )}
           </div>
