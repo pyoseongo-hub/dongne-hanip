@@ -1,0 +1,140 @@
+# 💵 요금 지킴이 — 장부를 **사람 손 없이** 매일 채우고, 위험하면 빨간 X로 알린다.
+#
+# 왜 만들었나 (2026-09-11) — 요금이 예산의 97%($175/$180)까지 갔다.
+#   장부(scripts/actions-spend.mjs)는 2026-08-10에 **이미 만들어 뒀다.** 그런데
+#   9/8 이후 3일치(약 $55)가 하나도 안 담겨 있었다. 사람이 손으로 `--add` 해야만
+#   채워지는 구조였기 때문이다. 장부는 "$120"이라고 말하는데 실제는 $175였다.
+#
+#   ⚠️ **검사를 만들어 두는 것으로는 안 막힌다. 그 검사가 저절로 돌아야 막힌다.**
+#      CLAUDE.md의 '검수 고리'가 정확히 이 이야기다 — 사람이 짚어 주기 전에 기계가 잡는다.
+#
+# 이 워크플로 자체는 1분이 안 걸린다(하루 $0.008). 지키려는 돈에 비하면 공짜다.
+name: Watch spend
+
+on:
+  schedule:
+    # ⏰ 03:00 UTC = 12:00 KST. 다른 작업(발굴 00시·역 13시)과 자리를 안 다툰다.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "한도를 바꿀 때만 적는다 (예: 180). 비우면 장부에 적힌 값 그대로"
+        required: false
+        default: ""
+      calibrate:
+        description: "청구 화면에서 본 진짜 금액 (예: 175). 이걸 적으면 기준점을 그 값으로 맞춘다"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read      # 실행 기록과 실제 청구 분(timing)을 읽는 데 필요하다
+
+concurrency:
+  group: watch-spend
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # 장부(data/)와 스크립트만 있으면 된다 — 큰 짐은 안 받는다.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /data/actions-spend.json
+            /package.json
+            /package-lock.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 한도·기준점을 바꾸라고 했으면 먼저 반영한다.
+      - name: 한도·기준점 맞추기
+        env:
+          BUDGET: ${{ github.event.inputs.budget }}
+          CAL: ${{ github.event.inputs.calibrate }}
+        run: |
+          if [ -n "$BUDGET" ]; then node scripts/actions-spend.mjs --budget "$BUDGET" || true; fi
+          if [ -n "$CAL" ]; then node scripts/actions-spend.mjs --calibrate "$CAL" --at "$(date -u +%Y-%m-%dT00:00:00Z)" || true; fi
+
+      - name: 실행 기록 받아 장부에 담기
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/pull-actions-runs.mjs --out /tmp/runs.json --pages 3
+          node scripts/actions-spend.mjs --add /tmp/runs.json | tee /tmp/spend.txt
+
+      - name: 장부를 저장소에 남기기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- data/actions-spend.json; then
+            echo "장부에 바뀐 게 없습니다 (정상입니다 — 그날 돈 게 없으면 이렇습니다)."
+          else
+            git add data/actions-spend.json
+            git commit -m "요금 장부 자동 갱신 ($(date -u +%Y-%m-%d))"
+            for i in 1 2 3 4; do
+              git push origin HEAD:${{ github.ref_name }} && break
+              echo "밀기 실패 — $((2**i))초 뒤 다시"; sleep $((2**i)); git pull --rebase origin ${{ github.ref_name }} || true
+            done
+          fi
+
+      - name: 결과를 요약 화면에 붙이기
+        if: always()
+        run: |
+          {
+            echo "## 💵 Actions 요금"
+            echo '```'
+            cat /tmp/spend.txt 2>/dev/null || echo "(못 읽었습니다)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # 🐢 **갑자기 느려진 워크플로 찾기.** 이번 사고의 진짜 빈 자리가 여기였다 —
+      #    「Audit seed」가 8.4분(9/2) → 74.6분(9/11)으로 9배가 됐는데 아무도 몰랐다.
+      #    합계만 보면 "많이 썼네"로 끝난다. **어느 워크플로가 언제부터 느려졌는지**를 봐야 한다.
+      #    여기서는 멈추지 않고 표시만 해 둔다(마지막 단계가 한꺼번에 판정한다).
+      - name: 갑자기 느려진 워크플로 찾기
+        id: regress
+        run: |
+          set +e
+          # ⚠️ `... | tee` 뒤의 $? 는 **tee의 종료코드**다(항상 0). node 것을 봐야 한다 —
+          #    이걸 놓치면 경보가 영영 안 울린다. 그래서 PIPESTATUS를 쓴다.
+          node scripts/actions-spend.mjs --regress | tee /tmp/regress.txt
+          RC=${PIPESTATUS[0]}
+          set -e
+          echo "bad=$RC" >> "$GITHUB_OUTPUT"
+          echo "→ --regress 종료코드 $RC (0이면 정상, 1이면 느려진 게 있다)"
+          {
+            echo "## 🐢 갑자기 느려진 워크플로"
+            echo '```'
+            cat /tmp/regress.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # 🚨 **여기가 핵심이다.** 위험하면 이 단계가 실패해 Actions 목록에 빨간 X가 뜬다.
+      #    초록색만 뜨면 사람은 안 들어가 본다 — 빨간 X라야 눈에 띈다.
+      - name: 위험하면 빨간 X로 알리기
+        run: |
+          JSON=$(node scripts/actions-spend.mjs --json)
+          echo "$JSON"
+          WARN=$(node -e "process.stdout.write(String(JSON.parse(process.argv[1]).warn))" "$JSON")
+          PCT=$(node -e "process.stdout.write(String(JSON.parse(process.argv[1]).pct))" "$JSON")
+          DAYS=$(node -e "const d=JSON.parse(process.argv[1]).daysLeft; process.stdout.write(d==null?'무한':String(d))" "$JSON")
+          BAD=0
+          if [ "$WARN" = "true" ]; then
+            echo "::error title=Actions 요금 경보::${PCT}% 썼습니다. 남은 날 약 ${DAYS}일 — 지금 줄이지 않으면 곧 멈춥니다."
+            BAD=1
+          else
+            echo "✅ ${PCT}% · 남은 날 약 ${DAYS}일 — 괜찮습니다."
+          fi
+          if [ "${{ steps.regress.outputs.bad }}" != "0" ]; then
+            echo "::error title=갑자기 느려진 워크플로::요약 화면의 '🐢' 칸을 보세요. 데이터 × 데이터 꼴이 생겼을 수 있습니다."
+            BAD=1
+          fi
+          exit $BAD

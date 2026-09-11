@@ -44,6 +44,7 @@ const newBudget = args.includes("--budget") ? Number(args[args.indexOf("--budget
 const calSpent = args.includes("--calibrate") ? Number(args[args.indexOf("--calibrate") + 1]) : null;
 const calAt = args.includes("--at") ? args[args.indexOf("--at") + 1] : null;
 const asJson = args.includes("--json");
+const regress = args.includes("--regress");
 
 const led = fs.existsSync(LEDGER)
   ? JSON.parse(fs.readFileSync(LEDGER, "utf8"))
@@ -75,13 +76,87 @@ if (addFile) {
     // ⏳ 아직 도는 것은 담지 않는다 — 지금 재면 실제보다 짧게 박힌다.
     //    id가 열쇠라 다음 날 끝난 뒤에 다시 담으면 그때 제대로 들어간다.
     if (r.status !== "completed") continue;
-    const min = (new Date(r.updated_at) - new Date(r.created_at)) / 60000;
+    // 🎯 **실제 청구 분이 있으면 그걸 쓴다** (2026-09-11).
+    //    벽시계(updated_at − created_at)는 큐에서 기다린 시간까지 세어 실제보다 길다.
+    //    GitHub의 `/timing` API는 **진짜 청구되는 밀리초**를 준다 — 있으면 그게 참값이다.
+    //    없으면 예전처럼 벽시계로 어림잡는다(늦게 알리는 것보다 일찍 알리는 게 낫다).
+    const wall = (new Date(r.updated_at) - new Date(r.created_at)) / 60000;
+    const billed = Number(r.billable_ms) > 0 ? Number(r.billable_ms) / 60000 : null;
+    const min = billed != null ? billed : wall;
     const rec = { at: r.created_at, min: Math.round(min * 100) / 100, name: r.name || "" };
+    if (billed != null) rec.billed = true;    // 어림값인지 참값인지 장부에 남긴다
     if (led.runs[r.id]) { if (led.runs[r.id].min !== rec.min) updated++; } else added++;
     led.runs[r.id] = rec;
   }
   save();
   if (!asJson) console.log(`📥 새로 담은 실행 ${added}개 (고쳐 담은 것 ${updated}개) · 장부 총 ${Object.keys(led.runs).length}개\n`);
+}
+
+// ── 🐢 갑자기 느려진 워크플로 찾기 (--regress) ───────────────────────────────
+//
+//   왜 필요한가 (2026-09-11, 실제로 크게 데였다):
+//     장부의 마지막 기록(9/2)에서 「Audit seed」 평균은 **8.4분**이었다.
+//     9/11에 다시 재 보니 **74.6분** — **9배**로 뛰어 있었다. 그동안 1,231번이 돌아
+//     $175를 태웠는데 **아무도 안 보고 있었다.** 사용자가 청구 화면을 보고서야 알았다.
+//
+//   ⚠️ **합계만 보면 늦는다.** 합계는 "많이 썼네" 정도로만 보이고, 어느 워크플로가
+//      언제부터 느려졌는지는 안 보인다. 그래서 **워크플로별로 요즘 대 예전을 견준다.**
+//
+//   ⚠️ 시끄러우면 아무도 안 본다(감사가 예전 항목 1,000건에 묻혔던 것과 같은 실수).
+//      그래서 세 조건을 **다 만족할 때만** 짚는다 —
+//        ① 요즘 평균이 예전 평균의 JUMP배 이상   ② 요즘 평균이 MIN_MIN분 이상
+//        ③ 양쪽에 표본이 MIN_RUNS개 이상 (한두 번 튄 것은 우연이다)
+if (regress) {
+  const JUMP = 2.5;        // 몇 배부터 짚나
+  const MIN_MIN = 5;       // 요즘 평균이 이보다 짧으면 짚지 않는다 (몇 초짜리는 배수가 잘 튄다)
+  const MIN_RUNS = 3;      // 양쪽에 이만큼은 돌아 있어야 견준다
+  const RECENT_DAYS = 3;   // '요즘'의 길이
+  const BASE_DAYS = 21;    // '예전'은 그 앞 이만큼
+
+  const nowMs = Date.now();
+  const cut = (d) => nowMs - d * 86400000;
+  const byWf = new Map();
+  for (const [, r] of Object.entries(led.runs || {})) {
+    const t = new Date(r.at).getTime();
+    if (!Number.isFinite(t)) continue;
+    const name = r.name || "(이름 없음)";
+    if (!byWf.has(name)) byWf.set(name, { recent: [], base: [] });
+    if (t >= cut(RECENT_DAYS)) byWf.get(name).recent.push(r.min);
+    else if (t >= cut(RECENT_DAYS + BASE_DAYS)) byWf.get(name).base.push(r.min);
+  }
+
+  const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+  const hits = [];
+  const rows = [];
+  for (const [name, { recent, base }] of byWf) {
+    if (recent.length < MIN_RUNS || base.length < MIN_RUNS) continue;
+    const rA = avg(recent), bA = avg(base);
+    rows.push({ name, rA, bA, n: recent.length, x: bA > 0 ? rA / bA : Infinity });
+    if (bA > 0 && rA >= MIN_MIN && rA / bA >= JUMP) hits.push({ name, rA, bA, x: rA / bA });
+  }
+
+  if (asJson) {
+    console.log(JSON.stringify({ regress: hits.map((h) => ({ name: h.name, recentMin: +h.rA.toFixed(1), baseMin: +h.bA.toFixed(1), times: +h.x.toFixed(1) })), compared: rows.length }));
+  } else {
+    console.log(`🐢 갑자기 느려진 워크플로 찾기 — 최근 ${RECENT_DAYS}일 대 그 앞 ${BASE_DAYS}일\n`);
+    if (!rows.length) {
+      console.log("   견줄 자료가 모자랍니다 (양쪽에 3번 이상 돈 워크플로가 없습니다).");
+      console.log("   → 장부가 매일 채워지면 며칠 뒤부터 보입니다. 정상입니다.");
+    } else {
+      for (const r of rows.sort((a, b) => b.x - a.x))
+        console.log(`   ${r.name.padEnd(24)} 예전 ${r.bA.toFixed(1).padStart(6)}분 → 요즘 ${r.rA.toFixed(1).padStart(6)}분  (${r.x.toFixed(1)}배, ${r.n}회)`);
+    }
+    if (hits.length) {
+      console.log(`\n🚨 **${hits.length}개가 갑자기 느려졌습니다.**`);
+      for (const h of hits) console.log(`   · ${h.name} — ${h.bA.toFixed(1)}분 → ${h.rA.toFixed(1)}분 (${h.x.toFixed(1)}배)`);
+      console.log("\n   데이터가 늘면서 '데이터 × 데이터' 꼴이 된 자리일 수 있습니다.");
+      console.log("   큰 배열을 도는 루프 안에서 indexOf·find·filter를 부르고 있지 않은지 보세요.");
+      console.log("   (2026-09-11: Audit seed가 8.4분 → 74.6분이 되도록 아무도 몰랐습니다. HANDOFF §25)");
+    } else if (rows.length) {
+      console.log("\n✅ 갑자기 느려진 워크플로는 없습니다.");
+    }
+  }
+  process.exit(hits.length ? 1 : 0);
 }
 
 // ── 집계 ────────────────────────────────────────────────────────────────────

@@ -131,11 +131,24 @@ if (!rows.length) {
   process.exit(1);
 }
 
+// ⚡ **시·도별 가게를 미리 한 번만 갈라 둔다** (2026-09-11).
+//    예전에는 채널을 돌 때마다 `SEED_RESTAURANTS.filter(Boolean).filter(...)`를 불렀다 —
+//    19만 곳짜리 배열을 채널 수만큼 다시 훑고 그때마다 새 배열을 만드는 꼴이다.
+//    감사 B9가 같은 병으로 71분을 먹었다(HANDOFF §25). 한 번만 갈라 두면 끝난다.
+const placesBySido = new Map();
+for (const r of SEED_RESTAURANTS) {
+  if (!r) continue;
+  const sido = regionToSido.get(r.region);
+  if (!sido) continue;
+  if (!placesBySido.has(sido)) placesBySido.set(sido, []);
+  placesBySido.get(sido).push(r);
+}
+
 const out = {};
 let totalMatched = 0;
 for (const row of rows) {
   console.log(`\n📺 ${row.sido} — ${row.label}`);
-  const places = SEED_RESTAURANTS.filter(Boolean).filter((r) => regionToSido.get(r.region) === row.sido);
+  const places = placesBySido.get(row.sido) || [];
   console.log(`  대조할 seed 가게: ${places.length}곳 (${row.sido})`);
   if (!places.length) { console.log("  (이 시·도는 seed가 없어 건너뛴다)"); continue; }
 

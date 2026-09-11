@@ -56,7 +56,30 @@ const isNew = (r) => r.id >= RULE_SINCE_ID;
 const blocking = [];
 const warning = [];
 const legacy = [];
+
+// ⏱️ **검사마다 걸린 시간을 잰다** (2026-09-11 신설. 실제로 크게 데였다).
+//
+//   B9 검사 하나가 **71분**을 먹는데도 **1,231번 도는 동안 아무도 몰랐다.** 요금이 예산의
+//   97%($175/$180)에 닿고 나서야 사용자가 짚어 줬다. 왜 못 봤나 —
+//   화면에는 **합계만** 나왔기 때문이다. "전국 19만 곳이니 오래 걸리나 보다" 하고 넘어간다.
+//
+//   ⚠️ **처음엔 안 아팠다.** 의정부 242곳 때 B9는 1초도 안 걸렸다. 곳이 800배로 늘자
+//      시간은 64만 배가 됐다(데이터 × 데이터 꼴). 이런 건 **어느 날 갑자기** 나타난다.
+//
+//   → 그래서 **어느 검사가 얼마나 먹는지 푸시마다 보여 준다.** 눈에 보이면 그날 잡힌다.
+const SLOW_MS = 60_000;     // 검사 하나가 1분을 넘으면 화면에 크게 띄운다
+const T_START = Date.now();
+let lastTick = T_START;
+const timings = [];
+const tick = (code) => {
+  const now = Date.now(), ms = now - lastTick;
+  lastTick = now;
+  const hit = timings.find((t) => t[0] === code);   // 한 검사가 add를 여러 번 부르면 합친다
+  if (hit) hit[1] += ms; else timings.push([code, ms]);
+};
+
 const add = (bucket, code, title, items) => {
+  tick(code);
   if (items.length) bucket.push({ code, title, items });
 };
 /** 규칙 시점 이후는 bucket(기본 blocking)에, 이전은 예전 항목으로 모은다. */
@@ -453,6 +476,7 @@ add(blocking, "B6", "cuisine이 비어 있다",
       `정말 지우는 게 맞으면 ALLOW_SEED_DROP=1 을 붙여 다시 돌린다`,
     ]);
   }
+  tick("B12");   // 조건이 안 맞아 add를 안 불러도 시간은 B12 몫으로 적는다
 }
 
 // W7. ⏳ 언급은 많은데 **최근 5년 글이 거의 없다** (2026-07-26 사용자 지시에서 나옴).
@@ -525,6 +549,28 @@ if (lCount) {
 }
 
 console.log(`합계 — ❌ ${bCount}건 / ⚠️ ${wCount}건 / 🕐 예전 ${lCount}건`);
+
+// ⏱️ 어느 검사가 시간을 먹었나 — **푸시마다 보여 준다.** (위 SLOW_MS 주석 참고)
+{
+  const totalMs = Date.now() - T_START;
+  const ranked = [...timings].sort((a, b) => b[1] - a[1]);
+  const slow = ranked.filter(([, ms]) => ms >= SLOW_MS);
+  const sec = (ms) => (ms / 1000).toFixed(1) + "초";
+
+  console.log(`\n⏱️  감사에 걸린 시간 — 전체 ${sec(totalMs)}`);
+  for (const [code, ms] of ranked.slice(0, 5)) {
+    const pct = totalMs ? Math.round((ms / totalMs) * 100) : 0;
+    const bar = "█".repeat(Math.max(1, Math.round(pct / 5)));
+    console.log(`      ${code.padEnd(4)} ${sec(ms).padStart(7)}  ${String(pct).padStart(3)}%  ${bar}`);
+  }
+
+  if (slow.length) {
+    console.log(`\n🐢 **검사 하나가 ${sec(SLOW_MS)}를 넘었습니다** — ${slow.map(([c, ms]) => `${c}(${sec(ms)})`).join(", ")}`);
+    console.log("      데이터가 늘면서 '데이터 × 데이터' 꼴이 된 자리일 수 있습니다.");
+    console.log("      큰 배열을 도는 루프 안에서 indexOf·find·filter를 부르고 있지 않은지 보세요.");
+    console.log("      (2026-09-11: B9가 이 병으로 71분을 먹어 Actions 요금 $175를 태웠습니다)");
+  }
+}
 if (bCount) {
   console.log("\n❌가 남아 있으면 화면에서 정보가 사라지거나 앱이 깨집니다. 먼저 고치세요.");
   process.exit(1);

@@ -59,14 +59,40 @@ for (const t of targets.slice(0, 8)) {
 }
 if (!APPLY) { console.log("\n(보기만 했습니다. 지우려면 --apply)"); process.exit(0); }
 
-let src = fs.readFileSync(SEED_FILE, "utf8");
+// ⚡ **2026-09-11: B9와 같은 병을 여기서도 고쳤다.** 예전 코드는 곳마다
+//    `src.indexOf('id: N,')`로 86MB를 앞에서부터 다시 훑고, 게다가
+//    `src = src.slice(...) + chunk + src.slice(...)`로 **86MB 문자열을 통째로 다시 만들었다.**
+//    수천 곳이면 수백 GB를 복사하는 꼴이라 몇 시간이 걸리거나 메모리가 터진다.
+//    (감사 B9는 같은 병으로 71분 × 1,231번 = Actions 요금 $175를 태웠다. HANDOFF §25)
+//    → 이제 **파일을 한 번만 훑어 목차를 만들고, 마지막에 한 번만 이어 붙인다.**
+const src = fs.readFileSync(SEED_FILE, "utf8");
+
+// ① 목차 — 항목이 시작하는 글자 위치와 그 id를 한 번에 적어 둔다.
+const spans = new Map();   // id → [시작, 끝]
+{
+  const head = /\n {2}\{/g;
+  const starts = [], ids = [];
+  let m;
+  while ((m = head.exec(src))) {
+    const st = m.index + 1;
+    // id는 보통 첫 줄에 있지만 앞에 긴 주석이 붙은 항목이 있어 못 찾으면 넓혀서 다시 본다.
+    const idm = /id:\s*(\d+),/.exec(src.slice(st, st + 200)) || /id:\s*(\d+),/.exec(src.slice(st, st + 4000));
+    starts.push(st); ids.push(idm ? Number(idm[1]) : null);
+  }
+  for (let i = 0; i < starts.length; i++) {
+    if (ids[i] == null) continue;
+    spans.set(ids[i], [starts[i], i + 1 < starts.length ? starts[i + 1] : src.length]);
+  }
+}
+
 let done = 0, dropped = 0;
 const missed = [];
+const edits = [];           // [시작, 끝, 새 내용] — 마지막에 한 번만 이어 붙인다
 for (const { r, fields } of targets) {
-  const start = src.indexOf(`id: ${r.id},`);
-  if (start < 0) { missed.push(r.id); continue; }
-  const end = src.indexOf("\n  {", start + 1);
-  let chunk = src.slice(start, end < 0 ? undefined : end);
+  const span = spans.get(r.id);
+  if (!span) { missed.push(r.id); continue; }
+  const [start, end] = span;
+  let chunk = src.slice(start, end);
   let touched = 0;
   for (const f of fields) {
     // ⚠️ 들여쓰기 4칸 이하 = **가게 자신의 칸.** 메뉴 안에도 같은 이름의 칸이 있을 수 있다
@@ -77,10 +103,21 @@ for (const { r, fields } of targets) {
     if (chunk !== before) touched++;
   }
   if (!touched) { missed.push(r.id); continue; }
-  src = src.slice(0, start) + chunk + (end < 0 ? "" : src.slice(end));
+  edits.push([start, end, chunk]);
   done++; dropped += touched;
 }
-fs.writeFileSync(SEED_FILE, src);
+
+// ② 한 번만 이어 붙인다 — 앞에서부터 순서대로, 고친 자리만 바꿔 끼운다.
+edits.sort((a, b) => a[0] - b[0]);
+const out = [];
+let cur = 0;
+for (const [start, end, chunk] of edits) {
+  if (start < cur) continue;        // 겹치면(있을 수 없지만) 뒤엣것을 버린다
+  out.push(src.slice(cur, start), chunk);
+  cur = end;
+}
+out.push(src.slice(cur));
+fs.writeFileSync(SEED_FILE, out.join(""));
 console.log(`\n✅ ${done}곳에서 ${dropped.toLocaleString()}칸을 지웠습니다.`);
 if (missed.length) console.log(`⚠️ ${missed.length}곳은 자리를 못 찾아 건너뛰었습니다: ${missed.slice(0, 5).join(", ")}`);
 console.log("→ 다음 번역 회차가 확인된 동네 표기(한자 또는 로마자)로 다시 채웁니다.");
