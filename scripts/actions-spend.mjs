@@ -107,53 +107,70 @@ if (addFile) {
 //        ① 요즘 평균이 예전 평균의 JUMP배 이상   ② 요즘 평균이 MIN_MIN분 이상
 //        ③ 양쪽에 표본이 MIN_RUNS개 이상 (한두 번 튄 것은 우연이다)
 if (regress) {
-  const JUMP = 2.5;        // 몇 배부터 짚나
+  // ⚠️ **첫 판은 "요즘 대 바로 앞 21일"로 견줬는데, 정작 잡으라고 만든 문제를 놓쳤다.**
+  //    진짜 자료로 재 보니 Audit seed가 **2.3배**로 나와 문턱(2.5배)을 아슬아슬하게 비껴갔다.
+  //    이유는 **서서히 느려졌기 때문**이다 — '바로 앞 21일'에 이미 망가진 회차가 섞여 있어
+  //    비교 기준 자체가 오염돼 있었다. 서서히 삶아지는 개구리와 같다.
+  //
+  // → 그래서 기준을 **"이 워크플로가 가장 빨랐던 날"**로 바꿨다. 그게 '건강할 때의 값'이다.
+  //    같은 자료로 다시 재니 **90.6배**가 나왔다. 문턱 5배에서 18배 여유로 잡힌다.
+  //
+  //    참고로 같은 잣대에서 Discover local은 3.6배다 — 도시마다 동네 수가 달라 원래 들쭉날쭉한
+  //    작업이라 **경보는 안 울리고 표에만 보여 준다.** 시끄러우면 아무도 안 본다.
+  const JUMP = 5;          // 가장 빨랐던 날의 몇 배부터 짚나
   const MIN_MIN = 5;       // 요즘 평균이 이보다 짧으면 짚지 않는다 (몇 초짜리는 배수가 잘 튄다)
-  const MIN_RUNS = 3;      // 양쪽에 이만큼은 돌아 있어야 견준다
+  const MIN_RUNS = 3;      // 요즘 이만큼은 돌아 있어야 견준다
+  const MIN_PER_DAY = 2;   // 기준이 될 '좋았던 날'은 2번 이상 돈 날만 (한 번 튄 것은 우연이다)
   const RECENT_DAYS = 3;   // '요즘'의 길이
-  const BASE_DAYS = 21;    // '예전'은 그 앞 이만큼
 
-  const nowMs = Date.now();
-  const cut = (d) => nowMs - d * 86400000;
+  const recentCut = new Date(Date.now() - RECENT_DAYS * 86400000).toISOString().slice(0, 10);
   const byWf = new Map();
   for (const [, r] of Object.entries(led.runs || {})) {
-    const t = new Date(r.at).getTime();
-    if (!Number.isFinite(t)) continue;
+    const day = String(r.at || "").slice(0, 10);
+    if (!day) continue;
     const name = r.name || "(이름 없음)";
-    if (!byWf.has(name)) byWf.set(name, { recent: [], base: [] });
-    if (t >= cut(RECENT_DAYS)) byWf.get(name).recent.push(r.min);
-    else if (t >= cut(RECENT_DAYS + BASE_DAYS)) byWf.get(name).base.push(r.min);
+    if (!byWf.has(name)) byWf.set(name, { days: new Map(), recent: [] });
+    const w = byWf.get(name);
+    if (day >= recentCut) w.recent.push(r.min);
+    else {
+      if (!w.days.has(day)) w.days.set(day, []);
+      w.days.get(day).push(r.min);
+    }
   }
 
   const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
-  const hits = [];
-  const rows = [];
-  for (const [name, { recent, base }] of byWf) {
-    if (recent.length < MIN_RUNS || base.length < MIN_RUNS) continue;
-    const rA = avg(recent), bA = avg(base);
-    rows.push({ name, rA, bA, n: recent.length, x: bA > 0 ? rA / bA : Infinity });
-    if (bA > 0 && rA >= MIN_MIN && rA / bA >= JUMP) hits.push({ name, rA, bA, x: rA / bA });
+  const rows = [], hits = [];
+  for (const [name, { days, recent }] of byWf) {
+    if (recent.length < MIN_RUNS) continue;
+    const dayAvgs = [...days.values()].filter((v) => v.length >= MIN_PER_DAY).map(avg);
+    if (!dayAvgs.length) continue;
+    const best = Math.min(...dayAvgs);     // 가장 빨랐던 날 = 건강할 때의 값
+    const now = avg(recent);
+    if (!(best > 0)) continue;
+    const x = now / best;
+    rows.push({ name, best, now, x, n: recent.length });
+    if (now >= MIN_MIN && x >= JUMP) hits.push({ name, best, now, x });
   }
 
   if (asJson) {
-    console.log(JSON.stringify({ regress: hits.map((h) => ({ name: h.name, recentMin: +h.rA.toFixed(1), baseMin: +h.bA.toFixed(1), times: +h.x.toFixed(1) })), compared: rows.length }));
+    console.log(JSON.stringify({ regress: hits.map((h) => ({ name: h.name, recentMin: +h.now.toFixed(1), bestMin: +h.best.toFixed(1), times: +h.x.toFixed(1) })), compared: rows.length }));
   } else {
-    console.log(`🐢 갑자기 느려진 워크플로 찾기 — 최근 ${RECENT_DAYS}일 대 그 앞 ${BASE_DAYS}일\n`);
+    console.log(`🐢 갑자기 느려진 워크플로 찾기 — 요즘 ${RECENT_DAYS}일 대 **가장 빨랐던 날**\n`);
     if (!rows.length) {
-      console.log("   견줄 자료가 모자랍니다 (양쪽에 3번 이상 돈 워크플로가 없습니다).");
+      console.log("   견줄 자료가 모자랍니다 (요즘 3번 이상 돌고, 예전에 하루 2번 이상 돈 날이 있어야 합니다).");
       console.log("   → 장부가 매일 채워지면 며칠 뒤부터 보입니다. 정상입니다.");
     } else {
       for (const r of rows.sort((a, b) => b.x - a.x))
-        console.log(`   ${r.name.padEnd(24)} 예전 ${r.bA.toFixed(1).padStart(6)}분 → 요즘 ${r.rA.toFixed(1).padStart(6)}분  (${r.x.toFixed(1)}배, ${r.n}회)`);
+        console.log(`   ${r.name.padEnd(24)} 가장 빨랐을 때 ${r.best.toFixed(1).padStart(6)}분 → 요즘 ${r.now.toFixed(1).padStart(6)}분  (${r.x.toFixed(1)}배, ${r.n}회)`);
     }
     if (hits.length) {
-      console.log(`\n🚨 **${hits.length}개가 갑자기 느려졌습니다.**`);
-      for (const h of hits) console.log(`   · ${h.name} — ${h.bA.toFixed(1)}분 → ${h.rA.toFixed(1)}분 (${h.x.toFixed(1)}배)`);
+      console.log(`\n🚨 **${hits.length}개가 느려졌습니다** (가장 빨랐던 날의 ${JUMP}배 넘음).`);
+      for (const h of hits) console.log(`   · ${h.name} — ${h.best.toFixed(1)}분 → ${h.now.toFixed(1)}분 (${h.x.toFixed(1)}배)`);
       console.log("\n   데이터가 늘면서 '데이터 × 데이터' 꼴이 된 자리일 수 있습니다.");
       console.log("   큰 배열을 도는 루프 안에서 indexOf·find·filter를 부르고 있지 않은지 보세요.");
-      console.log("   (2026-09-11: Audit seed가 8.4분 → 74.6분이 되도록 아무도 몰랐습니다. HANDOFF §25)");
+      console.log("   (2026-09-11: Audit seed가 0.8분 → 70.7분이 되도록 아무도 몰랐습니다. HANDOFF §25)");
     } else if (rows.length) {
-      console.log("\n✅ 갑자기 느려진 워크플로는 없습니다.");
+      console.log(`\n✅ ${JUMP}배 넘게 느려진 워크플로는 없습니다.`);
     }
   }
   process.exit(hits.length ? 1 : 0);
