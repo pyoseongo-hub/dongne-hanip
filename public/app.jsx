@@ -2861,7 +2861,12 @@ const DEEP_LINK = (() => {
     //    가게 페이지(/place/123-somunnan-…)도 같은 방식이다 (2026-09-09) — 서버가
     //    window.__SEO_PLACE__에 id를 심어 주면 그 가게 화면이 바로 열린다.
     const place = p.get("place") || (typeof window !== "undefined" ? window.__SEO_PLACE__ : null) || null;
-    return { region, cat: p.get("cat"), q: p.get("q"), sort: p.get("sort"), place, guide: p.get("guide") };
+    //    🍳 음식 × 도시 페이지(/korean-bbq/seoul)도 같은 방식이다 (2026-09-11) — 서버가
+    //       window.__SEO_CAT__에 갈래 열쇠를 심어 주면 그 갈래가 켜진 채로 열린다.
+    //       **검색으로 들어온 사람이 본 제목과 화면이 같아야 한다** — "Korean BBQ in Seoul"을
+    //       눌렀는데 전체 목록이 뜨면 바로 나간다.
+    const cat = p.get("cat") || (typeof window !== "undefined" ? window.__SEO_CAT__ : null) || null;
+    return { region, cat, q: p.get("q"), sort: p.get("sort"), place, guide: p.get("guide") };
   } catch (e) { return {}; }
 })();
 

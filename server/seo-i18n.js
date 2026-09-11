@@ -62,6 +62,25 @@ export const SEO_TEXT = {
   },
 };
 
+// 🍳 **음식 종류 × 도시 페이지 문구** (2026-09-11, 사용자 지시 1순위).
+//   왜 따로 두나 — 지역 페이지는 "{지역} 맛집"이면 되지만, 이 페이지는 **음식이 주어**다.
+//   외국인이 치는 말이 "best Korean BBQ in Seoul"이지 "Seoul restaurants"가 아니기 때문이다.
+//   {cuisine}=음식 이름(그 언어) · {city}=도시 이름(그 언어) · {n}=실제 곳수(서버가 센다)
+export const CUISINE_TEXT = {
+  en:   { title: "Best {cuisine} in {city} | Kfood",
+          desc: "{n} {cuisine} spots in {city}, ranked by real Korean blog and YouTube mentions — sponsored posts filtered out." },
+  ko:   { title: "{city} {cuisine} 맛집 | Kfood",
+          desc: "{city}의 {cuisine} {n}곳. 블로그·유튜브 언급 수로 매긴 순위입니다 — 광고·협찬은 걸러냈습니다." },
+  ja:   { title: "{city}のおすすめ{cuisine} | Kfood",
+          desc: "{city}の{cuisine}{n}軒。ブログとYouTubeで実際に語られた回数で並べています — 広告・PR投稿は除外。" },
+  zh:   { title: "{city}{cuisine}推荐 | Kfood",
+          desc: "{city}的{n}家{cuisine}，按博客与YouTube的真实提及次数排序 — 已过滤广告与商业推广。" },
+  zhTW: { title: "{city}{cuisine}推薦 | Kfood",
+          desc: "{city}的{n}家{cuisine}，依部落格與YouTube的真實提及次數排序 — 已過濾廣告與業配。" },
+  vi:   { title: "{cuisine} ngon ở {city} | Kfood",
+          desc: "{n} quán {cuisine} ở {city}, xếp hạng theo số lần được nhắc đến thật trên blog và YouTube — không quảng cáo trả tiền." },
+};
+
 // 🏘️ 동네 이름 — REGION_TREE는 **시·군·구까지만** 번역 이름을 갖고 있다(230곳 전부
 //    nameJa·nameZh가 있다). 법정동·동네 묶음은 없어서, 검색량이 많은 동네만 손으로 적는다.
 //    여기에 없는 동네는 영어 이름을 그대로 쓴다 — 빈 칸이 틀린 번역보다 낫다.

@@ -25,11 +25,12 @@ import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
 import { loadStationData, getStation, stationCount } from "./station-store.js";
 import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
-import { queryPage, nonEmptyCategories, categoryTiles, regionDongs } from "./catalog.js";
+import { queryPage, nonEmptyCategories, categoryTiles, regionDongs, matchCategory } from "./catalog.js";
 import { CATEGORY_ROWS, localityWords, REGION_TREE } from "../scripts/lib/app-consts.mjs";
 import { SEO_DISTRICTS } from "./seo-districts.js";
 import { SEO_HUBS, SEO_CITIES } from "./seo-cities.js";
-import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, NB_NAMES, PLACE_TEXT } from "./seo-i18n.js";
+import { SEO_CUISINES } from "./seo-cuisines.js";
+import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, CUISINE_TEXT, NB_NAMES, PLACE_TEXT } from "./seo-i18n.js";
 import { SEO_PLACES, placeById, placePathSet } from "./seo-places.js";
 
 // 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
@@ -146,7 +147,10 @@ const indexHtmlPath = path.join(__dirname, "..", "public", "index.html");
 // 🗺️ 시·도 허브(`/jeju`)와 도시 페이지(`/gyeongbuk/gyeongju`)를 동네 페이지와 같은
 //    방식으로 낸다 (2026-09-09). 왜 만들었는지는 scripts/gen-seo-cities.mjs 머리말 참고 —
 //    한 줄로 줄이면 **SEO 페이지 37장 중 33장이 서울이었다.**
-const SEO_PAGES = [...SEO_HUBS, ...SEO_CITIES, ...SEO_DISTRICTS];
+// 🍳 음식 × 도시(499장)를 **같은 목록에 넣는다** — 라우트·사이트맵·길 표시·hreflang이
+//    전부 이 목록 하나를 보므로, 여기에 넣으면 나머지가 저절로 따라온다.
+//    잣대를 한 곳에 두는 것이 이 저장소의 방식이다(둘이면 반쪽만 적용된다).
+const SEO_PAGES = [...SEO_HUBS, ...SEO_CITIES, ...SEO_DISTRICTS, ...SEO_CUISINES];
 
 // 🔢 설명문의 {n}에 넣을 실제 곳수. 요청마다 187,623곳을 훑으면 느리므로
 //    **동네별 곳수를 한 번만 세어 두고** 페이지가 덮는 동네만 더한다.
@@ -161,6 +165,22 @@ function placeCountOf(regionValue) {
   if (dongs) for (const g of dongs) n += placesPerDong.get(g) || 0;
   else n = SEED_RESTAURANTS.length;
   pageCountCache.set(regionValue, n);
+  return n;
+}
+
+// 🍳 음식 × 도시 곳수. **앱 화면과 같은 함수(matchCategory)로 센다** — 잣대가 둘이면
+//    "페이지엔 680곳인데 눌러 보니 3곳"이 된다. 값은 한 번만 세고 기억해 둔다(499장이다).
+const cuisineCountCache = new Map();
+function cuisineCountOf(page) {
+  const key = page.path;
+  if (cuisineCountCache.has(key)) return cuisineCountCache.get(key);
+  const dongs = regionDongs(page.regionValue);
+  let n = 0;
+  for (const r of SEED_RESTAURANTS) {
+    if (dongs && !dongs.has(r.region)) continue;
+    if (matchCategory(r, page.cat, false)) n++;
+  }
+  cuisineCountCache.set(key, n);
   return n;
 }
 
@@ -211,6 +231,18 @@ function localName(page, hl) {
 function seoTextFor(page, hl) {
   const t = SEO_TEXT[hl] || SEO_TEXT[DEFAULT_HL];
   const name = localName(page, hl);
+  // 🍳 음식 페이지는 **음식이 주어**다 — "Best Korean BBQ in Seoul".
+  //    곳수는 그 도시 전체가 아니라 **그 음식만** 세야 한다. 안 그러면 "680곳"이라 적어 놓고
+  //    눌러 보니 다른 음식이 섞여 있는 꼴이 된다.
+  if (page.cuisine) {
+    const ct = CUISINE_TEXT[hl] || CUISINE_TEXT[DEFAULT_HL];
+    const cname = page.cuisine[hl] || page.cuisine.en;
+    const cn = cuisineCountOf(page).toLocaleString(hl === "ko" ? "ko-KR" : "en-US");
+    return {
+      title: ct.title.replace("{cuisine}", cname).replace("{city}", name),
+      desc: ct.desc.replace(/\{cuisine\}/g, cname).replace("{city}", name).replace("{n}", cn),
+    };
+  }
   const isDistrict = /[구군]$/.test((page.regionValue || "").split("|")[1] || "");
   const n = placeCountOf(page.regionValue).toLocaleString(hl === "ko" ? "ko-KR" : "en-US");
   return {
@@ -232,11 +264,14 @@ const hreflangLinks = (p) =>
 const pageByPath = new Map(SEO_PAGES.map((p) => [p.path, p]));
 const breadcrumbJsonLd = (d, canonical, hl = DEFAULT_HL) => {
   const items = [{ "@type": "ListItem", position: 1, name: "Kfood", item: altUrl("/", hl) }];
-  const parentPath = d.path.slice(0, d.path.lastIndexOf("/"));
+  // 음식 페이지는 주소를 잘라 봐야 위쪽(/korean-bbq)이 없다 — 만들 때 적어 둔 도시 주소를 쓴다.
+  const parentPath = d.parentPath || d.path.slice(0, d.path.lastIndexOf("/"));
   const parent = parentPath && pageByPath.get(parentPath);
   // 길 표시도 그 언어 이름으로 — 일본어판에 영어 칸이 섞이면 읽는 사람이 멈칫한다.
   if (parent) items.push({ "@type": "ListItem", position: 2, name: localName(parent, hl), item: altUrl(parent.path, hl) });
-  items.push({ "@type": "ListItem", position: items.length + 1, name: localName(d, hl), item: canonical });
+  // 마지막 칸은 그 페이지 이름이다. 음식 페이지에 도시 이름만 적으면 위 칸과 똑같아진다.
+  const leaf = d.cuisine ? (d.cuisine[hl] || d.cuisine.en) : localName(d, hl);
+  items.push({ "@type": "ListItem", position: items.length + 1, name: leaf, item: canonical });
   return JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items })
     .replace(/</g, "\\u003c");
 };
@@ -267,7 +302,9 @@ for (const d of SEO_PAGES) {
         `<meta property="og:locale" content="${lang.htmlLang.replace("-", "_")}" />\n` +
         `${hreflangLinks(d.path)}\n` +
         `<script type="application/ld+json">${breadcrumbJsonLd(d, canonical, hl)}</script>\n` +
-        `<script>window.__SEO_REGION__=${JSON.stringify(d.regionValue)};</script>\n</head>`
+        `<script>window.__SEO_REGION__=${JSON.stringify(d.regionValue)};` +
+        (d.cat ? `window.__SEO_CAT__=${JSON.stringify(d.cat)};` : "") +
+        `</script>\n</head>`
       );
     res.set("Content-Type", "text/html; charset=utf-8");
     res.send(html);
