@@ -37,7 +37,7 @@ const COORDS = path.join(ROOT, "server", "coords-data.json");
 const args = process.argv.slice(2);
 const val = (k, d = null) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const APPLY = args.includes("--apply");
-const SIDO = val("--sido", "seoul");
+const SIDO = val("--sido", "all");   // 기본은 전국
 const GU = val("--gu");
 const MAX = Number(val("--max", 3000));
 // 📏 **거리 제한을 두지 않는다** (사용자 지시 2026-09-11: "몇 키로 떨어져도 가까운 역 안내").
@@ -53,11 +53,17 @@ if (!KEY) {
 }
 
 // 🗺️ 이 시·도(기본 서울)의 법정동 전부 — 이 안에 있는 가게만 묻는다.
-const sido = REGION_TREE.find((s) => s.key === SIDO);
-if (!sido) { console.error(`❌ 시·도 열쇠를 못 찾았습니다: ${SIDO}`); process.exit(1); }
-const districts = GU ? sido.districts.filter((d) => d.name === GU) : sido.districts;
+// 🗺️ **기본은 전국이다** (2026-09-11 사용자 지적: "서울 한정이잖아").
+//    CLAUDE.md 첫 줄의 규칙 그대로다 — **예시는 표본이지 범위가 아니다.**
+//    사용자가 서울을 예로 들어도 "서울만"이 아니다. 한 시·도만 돌고 싶으면 --sido로 좁힌다.
+const sidoList = SIDO === "all"
+  ? REGION_TREE.filter((s) => (s.districts || []).length)
+  : REGION_TREE.filter((s) => s.key === SIDO);
+if (!sidoList.length) { console.error(`❌ 시·도 열쇠를 못 찾았습니다: ${SIDO}`); process.exit(1); }
+const districts = sidoList.flatMap((s) => (s.districts || []).filter((d) => !GU || d.name === GU));
 if (!districts.length) { console.error(`❌ 구를 못 찾았습니다: ${GU}`); process.exit(1); }
-const dongSet = new Set(districts.flatMap((d) => d.dongs));
+const dongSet = new Set(districts.flatMap((d) => d.dongs || []));
+const scopeName = SIDO === "all" ? `전국 ${sidoList.length}개 시·도` : sidoList[0].name;
 
 const coords = JSON.parse(fs.readFileSync(COORDS, "utf8"));
 const store = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : {};
@@ -85,7 +91,7 @@ const targets = SEED_RESTAURANTS.filter((r) => {
 
 const noCoords = targets.filter((r) => !coords[String(r.id)]).length;
 
-console.log(`🚇 ${sido.name}${GU ? " " + GU : ""} — 물어볼 곳 ${targets.length}곳 (이번 예산 ${MAX}회)`);
+console.log(`🚇 ${scopeName}${GU ? " " + GU : ""} — 물어볼 곳 ${targets.length}곳 (이번 예산 ${MAX}회)`);
 console.log(`   이미 받아 둔 곳 ${Object.keys(store).length}곳 · 그중 좌표가 없어 이름으로 먼저 찾아야 하는 곳 ${noCoords}곳`);
 console.log(`   ${APPLY ? "실제 저장합니다" : "맛보기 — 파일을 고치지 않습니다"}\n`);
 
@@ -117,7 +123,9 @@ async function nearestStation(lat, lng) {
  *     사진에서 이미 당한 사고와 같은 종류다(구글 첫 결과를 이름 대조 없이 썼다가 남의
  *     가게 사진이 떴다). 그래서 fetch-coords와 같은 잣대를 쓴다:
  *     · 한글은 **NFC로 정규화**한 뒤 비교한다 — 보이는 게 같다고 같은 문자열이 아니다
- *     · 주소가 **서울**이어야 한다 (이 목록은 이미 서울로 걸러 뒀다)
+ *     · 주소에 **그 가게의 동네(법정동)**가 나와야 한다 — 같은 이름의 남의 가게를 거른다
+ *       (mapQuery가 있는 랜드마크는 이름이 딱 맞으면 통과시킨다. 동네가 앱 전용 묶음이라
+ *        주소에 안 나오기 때문이다 — 뚝섬한강공원의 "건대"가 그 경우다)
  *  못 맞추면 **아무것도 저장하지 않는다.** 빈 칸이 틀린 역보다 낫다. */
 const norm = (x) => String(x || "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
 async function lookupCoords(r) {
@@ -131,7 +139,11 @@ async function lookupCoords(r) {
     const got = norm(d.place_name);
     const nameOk = got === want || got.includes(want) || want.includes(got);
     const addr = `${d.address_name || ""} ${d.road_address_name || ""}`;
-    if (nameOk && addr.includes("서울")) return { lat: Number(d.y), lng: Number(d.x), matchedName: d.place_name };
+    // 주소가 **그 가게의 동네**를 담고 있어야 한다. 전국을 돌므로 "서울"로 못 박을 수 없다 —
+    // 동네 이름(법정동)이 주소에 나오는지를 본다. 그게 없으면 같은 이름의 남의 가게일 수 있다.
+    if (nameOk && (addr.includes(bare) || (r.mapQuery && got === want))) {
+      return { lat: Number(d.y), lng: Number(d.x), matchedName: d.place_name };
+    }
   }
   return null;
 }

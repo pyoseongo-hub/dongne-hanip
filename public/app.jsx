@@ -7712,10 +7712,9 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             </button>
             {luggageOpen && (
               <div className="flex flex-col" style={{ gap: 10, marginTop: 10 }}>
-                {inSeoul ? (
-                  <React.Fragment>
-                    {/* 🚇 카드 ① — 가까운 역. 목적지는 **식당이 아니라 역**이다.
-                        짐을 맡기러 가는 길이라 도착점이 다르다. */}
+                {/* 🚇 카드 ① — 가까운 역. **서울 밖에서도 보여 준다** (2026-09-11 사용자
+                    지적: "서울 한정이잖아"). 역 안내는 전국이고, 서울 전용은 아래 또타러기지뿐이다.
+                    목적지는 **식당이 아니라 역**이다 — 짐을 맡기러 가는 길이라 도착점이 다르다. */}
                     <div style={{ borderRadius: 14, border: `1px solid ${COLORS.border}`, padding: 13, background: COLORS.paper }}>
                       <div className="flex items-center" style={{ gap: 7, marginBottom: 8 }}>
                         <span style={{ fontSize: 14 }}>🚇</span>
@@ -7743,15 +7742,35 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                         </p>
                       )}
                       {/* 🚨 또타라커(무인함)는 여기, 또타러기지(창구)는 아래 카드. 섞지 않는다 —
-                          무인함은 05~24시, 창구는 09~22시다. */}
-                      <p style={{ margin: "10px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.lockerBody}</p>
-                      <a href={LUGGAGE.locker} target="_blank" rel="noopener noreferrer"
-                         className="flex items-center" style={{ gap: 6, marginTop: 7, fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}>
-                        {lug.lockerLink}<span style={{ color: COLORS.gray }}>↗</span>
-                      </a>
+                          무인함은 05~24시, 창구는 09~22시다.
+                          ⚠️ 둘 다 **서울 지하철 전용**이라 서울 밖에서는 적지 않는다 —
+                             대신 그 동네에서 보관함을 찾도록 보낸다. */}
+                      {inSeoul ? (
+                        <React.Fragment>
+                          <p style={{ margin: "10px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.lockerBody}</p>
+                          <a href={LUGGAGE.locker} target="_blank" rel="noopener noreferrer"
+                             className="flex items-center" style={{ gap: 6, marginTop: 7, fontSize: 11.5, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", textDecoration: "underline" }}>
+                            {lug.lockerLink}<span style={{ color: COLORS.gray }}>↗</span>
+                          </a>
+                        </React.Fragment>
+                      ) : (
+                        <React.Fragment>
+                          <p style={{ margin: "10px 0 0", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.outside}</p>
+                          <button
+                            onClick={() => window.open(luggageMapUrl, "_blank", "noopener,noreferrer")}
+                            className="flex items-center justify-center w-full"
+                            style={{ gap: 6, marginTop: 10, borderRadius: 999, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500", cursor: "pointer" }}
+                          >
+                            <span style={{ fontSize: 13 }}>📍</span>
+                            <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{lug.findOnMap}</span>
+                          </button>
+                        </React.Fragment>
+                      )}
                     </div>
 
-                    {/* 🧳 카드 ② — 또타러기지. 지점을 고르면 그 역으로 길찾기가 열린다. */}
+                {/* 🧳 카드 ② — 또타러기지. **여기만 서울 전용이다** (6개 역 창구는 서울교통공사가
+                    서울 지하철에서만 운영한다). 지점을 고르면 그 역으로 길찾기가 열린다. */}
+                {inSeoul && (
                     <div style={{ borderRadius: 14, border: `1px solid ${COLORS.border}`, padding: 13, background: COLORS.paper }}>
                       <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 13, color: COLORS.ink }}>{lug.deskCardTitle}</div>
                       <p style={{ margin: "5px 0 10px", fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.deskCount}</p>
@@ -7819,21 +7838,6 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                         ))}
                       </div>
                     </div>
-                  </React.Fragment>
-                ) : (
-                  // 🗺️ 서울 밖 — 두 서비스는 서울 지하철에만 있다. 있지도 않은 창구를 찾게
-                  //    두지 않고, 그렇다고 빈칸으로도 두지 않는다("이 앱이 모르는구나"가 된다).
-                  <div style={{ borderRadius: 14, border: `1px solid ${COLORS.border}`, padding: 13, background: COLORS.paper }}>
-                    <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.6, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>{lug.outside}</p>
-                    <button
-                      onClick={() => window.open(luggageMapUrl, "_blank", "noopener,noreferrer")}
-                      className="flex items-center justify-center w-full"
-                      style={{ gap: 6, marginTop: 10, borderRadius: 999, padding: "10px 0", background: "#FEE500", border: "1px solid #FEE500", cursor: "pointer" }}
-                    >
-                      <span style={{ fontSize: 13 }}>📍</span>
-                      <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{lug.findOnMap}</span>
-                    </button>
-                  </div>
                 )}
               </div>
             )}

@@ -11,19 +11,26 @@
 #      저장하므로, 그걸 믿고 묻는 것이 이름으로 묻는 것보다 훨씬 정확하다.
 name: Find nearest stations
 on:
+  # ⏳ **전국은 한 번에 못 끝낸다.** 남은 곳이 17만이고 Actions는 6시간에서 끊긴다.
+  #    그래서 매일 이어서 돈다 — 이미 받아 둔 곳은 건너뛰므로 겹쳐도 잃는 게 없다.
+  #    ⏰ 04:00 UTC = 13:00 KST. 카카오 한도는 네이버 발굴 한도와 **다른 주머니**라
+  #       발굴·좌표 작업과 자리를 다투지 않는다.
+  #    ✅ 다 채우면 대상이 0곳이라 호출 없이 끝난다. 그대로 둬도 축내지 않는다.
+  schedule:
+    - cron: "0 4 * * *"
   workflow_dispatch:
     inputs:
       sido:
-        description: "시·도 열쇠 (seoul · busan · daegu …). 비우면 seoul"
-        default: "seoul"
+        description: "시·도 열쇠 (all · seoul · busan …). 비우면 all(전국)"
+        default: "all"
         required: false
       gu:
         description: "구 이름 하나만 (예: 성동구). 비우면 그 시·도 전체"
         default: ""
         required: false
       max_calls:
-        description: "이번 실행의 호출 예산 (곳당 1회). 비우면 5000"
-        default: "5000"
+        description: "이번 실행의 호출 예산 (곳당 1회). 비우면 60000 (약 3.7시간)"
+        default: "60000"
         required: false
 jobs:
   stations:
@@ -41,8 +48,8 @@ jobs:
         env:
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
         run: |
-          ARGS="--sido ${{ github.event.inputs.sido || 'seoul' }}"
-          ARGS="$ARGS --max ${{ github.event.inputs.max_calls || '5000' }}"
+          ARGS="--sido ${{ github.event.inputs.sido || 'all' }}"
+          ARGS="$ARGS --max ${{ github.event.inputs.max_calls || '60000' }}"
           # ⚠️ `[ … ] && …` 꼴로 쓰면 bash -e에서 조건이 거짓일 때 단계가 통째로 죽는다.
           if [ -n "${{ github.event.inputs.gu }}" ]; then ARGS="$ARGS --gu ${{ github.event.inputs.gu }}"; fi
           echo "실행: node scripts/find-nearest-station.mjs $ARGS --apply"
