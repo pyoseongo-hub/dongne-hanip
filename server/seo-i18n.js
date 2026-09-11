@@ -62,6 +62,24 @@ export const SEO_TEXT = {
   },
 };
 
+// 🏷️ 한 줄 소개 — 검색으로 들어온 사람이 **처음 읽는 문장**이자, 이 앱이 남과 다른 점이다.
+//   (사용자가 준 문구: "Real Korean restaurants locals talk about — ranked by Korean blog
+//    and YouTube mentions, with sponsored posts filtered out.")
+export const SEO_TAGLINE = {
+  en:   "Real Korean restaurants locals talk about — ranked by Korean blog and YouTube mentions, with sponsored posts filtered out.",
+  ko:   "한국 사람들이 실제로 이야기하는 맛집 — 블로그·유튜브 언급 수로 매기고 광고·협찬은 걸러냈습니다.",
+  ja:   "韓国の人が実際に話している店 — ブログとYouTubeの言及数で並べ、広告・PR投稿は除外しています。",
+  zh:   "韩国人真正在聊的餐厅 — 按博客与YouTube的提及次数排序，已过滤广告与商业推广。",
+  zhTW: "韓國人真正在聊的餐廳 — 依部落格與YouTube的提及次數排序，已過濾廣告與業配。",
+  vi:   "Những quán người Hàn thật sự nhắc đến — xếp hạng theo lượt nhắc trên blog và YouTube, đã lọc bài quảng cáo.",
+};
+
+// 🔗 내부 링크 묶음의 이름표 — 화면에는 안 보이지만 읽는 기계(스크린리더 포함)에게는 보인다.
+export const SEO_NAV_LABEL = {
+  en: "Explore more on Kfood", ko: "Kfood에서 더 보기", ja: "Kfoodでもっと見る",
+  zh: "在 Kfood 查看更多", zhTW: "在 Kfood 查看更多", vi: "Xem thêm trên Kfood",
+};
+
 // 🍳 **음식 종류 × 도시 페이지 문구** (2026-09-11, 사용자 지시 1순위).
 //   왜 따로 두나 — 지역 페이지는 "{지역} 맛집"이면 되지만, 이 페이지는 **음식이 주어**다.
 //   외국인이 치는 말이 "best Korean BBQ in Seoul"이지 "Seoul restaurants"가 아니기 때문이다.

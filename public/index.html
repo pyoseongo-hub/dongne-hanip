@@ -142,6 +142,19 @@
     .card-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
     .sheet-grid { grid-template-columns: repeat(4, 1fr); }
   }
+  /* 🔗 **검색엔진이 읽는 속살** (2026-09-11) — 서버가 </body> 앞에 h1·소개·내부 링크를
+     붙인다(server/index.js seoIndexBlock). 화면(디자인)은 바꾸지 않기로 했으므로
+     눈에는 안 보이게 잘라 둔다.
+     ⚠️ `display:none`이나 `visibility:hidden`은 쓰지 않는다 — 그건 **아예 없는 것**으로
+        취급돼 스크린리더도 못 읽고 검색엔진도 무시할 수 있다. 1px로 잘라 두는 이 방법이
+        접근성 쪽에서 쓰는 표준 방식이고, 링크는 그대로 따라갈 수 있다.
+     ⚠️ 숨기는 것이지 **속이는 것이 아니다** — 적는 내용은 그 페이지가 실제로 보여 주는
+        것과 같고, 링크는 전부 진짜로 열리는 주소다. */
+  .seo-index {
+    position: absolute; width: 1px; height: 1px;
+    margin: -1px; padding: 0; border: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
   /* 🌙 다크 모드 아이콘 받침 (2026-08-03) — 검은 배지형 아이콘(테마 기와·비건·카페 배지·
      찻주전자)이 차콜 배경에 통째로 묻혔다. PNG는 손대지 않고(테마 아이콘의 검은 배지는

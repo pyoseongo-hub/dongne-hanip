@@ -30,7 +30,7 @@ import { CATEGORY_ROWS, localityWords, REGION_TREE } from "../scripts/lib/app-co
 import { SEO_DISTRICTS } from "./seo-districts.js";
 import { SEO_HUBS, SEO_CITIES } from "./seo-cities.js";
 import { SEO_CUISINES } from "./seo-cuisines.js";
-import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, CUISINE_TEXT, NB_NAMES, PLACE_TEXT } from "./seo-i18n.js";
+import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, CUISINE_TEXT, SEO_TAGLINE, SEO_NAV_LABEL, NB_NAMES, PLACE_TEXT } from "./seo-i18n.js";
 import { SEO_PLACES, placeById, placePathSet } from "./seo-places.js";
 
 // 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
@@ -125,6 +125,9 @@ app.get("/", (req, res, next) => {
       .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
       .replace("</head>",
         `<link rel="canonical" href="${altUrl("/", hl)}" />\n${hreflangLinks("/")}\n</head>`)
+      // 🔗 첫 화면은 **사이트에서 가장 힘이 센 페이지**다. 여기서 시·도와 큰 음식 페이지로
+      //    이어 주면 그 힘이 아래로 흐른다. 링크가 없으면 6,300장이 고아로 남는다.
+      .replace("</body>", `${homeIndexBlock(hl)}\n</body>`)
   );
 });
 
@@ -182,6 +185,140 @@ function cuisineCountOf(page) {
   }
   cuisineCountCache.set(key, n);
   return n;
+}
+
+const PLACE_LANG_FIELD = { en: ["nameEn", "cuisineEn", "summaryEn"], ko: ["name", "cuisine", "summary"],
+  ja: ["nameJa", "cuisineJa", "summaryJa"], zh: ["nameZh", "cuisineZh", "summaryZh"],
+  zhTW: ["nameZh", "cuisineZh", "summaryZhTW"], vi: ["nameEn", "cuisineEn", "summaryVi"] };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 🔗 **검색엔진이 읽는 속살** (2026-09-11, 사용자 지시 2순위)
+//
+//   무엇이 문제였나 — 서버가 내보내는 HTML에 **h1이 0개, 내부 링크가 0개**였다.
+//   앱은 React가 나중에 그리는데, 구글이 처음 읽는 건 그 전 화면이다. 그래서
+//   6,300장이 **사이트맵 목록으로만 존재하고 서로 손을 안 잡고 있었다.**
+//   구글은 링크를 따라다니며 "이게 중요하구나"를 배우는데 그 신호가 통째로 없었다.
+//
+//   ⚠️ **화면(디자인)은 건드리지 않는다**(사용자 지시). 그래서 이 덩어리는 #root 바깥에
+//      두고 눈에 안 보이게 잘라 둔다(.seo-index, index.html 참고). 숨기는 것이지
+//      속이는 것이 아니다 — 적는 내용은 그 페이지가 실제로 보여 주는 것과 같고,
+//      링크는 전부 진짜로 열리는 주소다.
+//   ⚠️ 링크는 **진짜 <a href>**여야 한다. 버튼이나 onClick은 구글이 못 따라간다.
+
+// 사진 있는 가게(=페이지가 있는 가게)를 동네별로 미리 묶어 둔다. 페이지마다 다시 훑으면
+// 189,668곳을 매 요청마다 도는 셈이라 느려진다.
+const seoPlacesByDong = new Map();
+for (const sp of SEO_PLACES) {
+  const r = placeById.get(String(sp.id));
+  if (!r) continue;
+  if (!seoPlacesByDong.has(r.region)) seoPlacesByDong.set(r.region, []);
+  seoPlacesByDong.get(r.region).push({ path: sp.path, r });
+}
+
+const esc = (x) => escapeHtml(String(x == null ? "" : x));
+/** 그 언어의 가게 이름. 없으면 영어 → 한국어 순으로 — 지어내지 않는다. */
+const placeName = (r, hl) => r[(PLACE_LANG_FIELD[hl] || PLACE_LANG_FIELD[DEFAULT_HL])[0]] || r.nameEn || r.name;
+/** 제목에서 " | Kfood"를 뗀 것 — h1과 링크 글씨로 쓴다. */
+const headingOf = (page, hl) => seoTextFor(page, hl).title.replace(/\s*\|\s*Kfood\s*$/, "");
+const linkTo = (page, hl) => `<a href="${altUrl(page.path, hl)}">${esc(headingOf(page, hl))}</a>`;
+
+/** 그 페이지가 보여 주는 가게 몇 곳 — 실제로 열리는 가게 페이지로 잇는다. */
+function placeLinks(page, hl, limit = 24) {
+  const dongs = regionDongs(page.regionValue);
+  const out = [];
+  for (const [dong, list] of seoPlacesByDong) {
+    if (dongs && !dongs.has(dong)) continue;
+    for (const { path: pp, r } of list) {
+      if (page.cat && !matchCategory(r, page.cat, false)) continue;
+      out.push(`<a href="${altUrl(pp, hl)}">${esc(placeName(r, hl))}</a>`);
+      if (out.length >= limit) return out;
+    }
+  }
+  return out;
+}
+
+/** 이 페이지에서 갈 만한 곳들. 종류마다 다르다. */
+function relatedLinks(page, hl) {
+  const links = [];
+  const seen = new Set([page.path]);
+  const push = (pg) => { if (pg && !seen.has(pg.path)) { seen.add(pg.path); links.push(linkTo(pg, hl)); } };
+
+  if (page.parentPath) push(pageByPath.get(page.parentPath));
+  else {
+    const up = page.path.slice(0, page.path.lastIndexOf("/"));
+    if (up) push(pageByPath.get(up));
+  }
+  if (page.cuisine) {
+    // 같은 도시의 **다른 음식** → 이 도시에서 뭘 더 먹을 수 있는지
+    for (const c of SEO_CUISINES) if (c.parentPath === page.parentPath) push(c);
+    // 같은 음식의 **다른 도시** → 이 음식을 다른 데서도 찾는 사람
+    for (const c of SEO_CUISINES) if (c.path.split("/")[1] === page.path.split("/")[1]) push(c);
+  } else {
+    // 지역 페이지 → 그 지역의 음식 페이지들, 그리고 아래 단위 지역
+    for (const c of SEO_CUISINES) if (c.parentPath === page.path) push(c);
+    for (const d of SEO_PAGES) if (!d.cuisine && d.path.startsWith(page.path + "/")) push(d);
+  }
+  return links.slice(0, 40);
+}
+
+/** 첫 화면용 — 시·도 허브 전부 + 각 음식의 대표 도시 한 장씩. */
+function homeIndexBlock(hl) {
+  const tag = esc(SEO_TAGLINE[hl] || SEO_TAGLINE[DEFAULT_HL]);
+  const navLabel = esc(SEO_NAV_LABEL[hl] || SEO_NAV_LABEL[DEFAULT_HL]);
+  const links = SEO_HUBS.map((h) => linkTo(h, hl));
+  const firstOf = new Set();
+  for (const c of SEO_CUISINES) {
+    const key = c.path.split("/")[1];
+    if (firstOf.has(key)) continue;       // 음식마다 대표 도시 한 장만 — 첫 화면을 링크로 덮지 않는다
+    firstOf.add(key);
+    links.push(linkTo(c, hl));
+  }
+  const h1 = esc(hl === "ko" ? "한국 맛집 — 광고를 걸러낸 진짜 언급" : "Real Korean Restaurants — No Sponsored Picks");
+  return `<div class="seo-index"><h1>${h1}</h1><p>${tag}</p>` +
+    `<nav aria-label="${navLabel}">${links.join("\n")}</nav></div>`;
+}
+
+/** 가게 페이지용 — h1은 가게 이름, 링크는 그 동네·그 음식·이웃 가게. */
+function placeIndexBlock(r, selfPath, hl, name, cuisine) {
+  const tag = esc(SEO_TAGLINE[hl] || SEO_TAGLINE[DEFAULT_HL]);
+  const navLabel = esc(SEO_NAV_LABEL[hl] || SEO_NAV_LABEL[DEFAULT_HL]);
+  const links = [];
+  const seen = new Set([selfPath]);
+  const push = (pg) => { if (pg && !seen.has(pg.path)) { seen.add(pg.path); links.push(linkTo(pg, hl)); } };
+  // 이 가게가 속한 지역 페이지(동네 → 도시 → 시·도 순으로 걸리는 대로)
+  for (const d of SEO_PAGES) {
+    if (d.cuisine) continue;
+    const dongs = regionDongs(d.regionValue);
+    if (dongs && dongs.has(r.region)) push(d);
+    if (links.length >= 4) break;
+  }
+  // 이 가게가 속한 음식 페이지 — "이런 걸 더 보고 싶다"는 길
+  for (const c of SEO_CUISINES) {
+    if (!matchCategory(r, c.cat, false)) continue;
+    const dongs = regionDongs(c.regionValue);
+    if (dongs && dongs.has(r.region)) push(c);
+    if (links.length >= 10) break;
+  }
+  // 같은 동네의 이웃 가게
+  for (const { path: pp, r: o } of (seoPlacesByDong.get(r.region) || [])) {
+    if (pp === selfPath || seen.has(pp)) continue;
+    seen.add(pp);
+    links.push(`<a href="${altUrl(pp, hl)}">${esc(placeName(o, hl))}</a>`);
+    if (links.length >= 26) break;
+  }
+  const h1 = esc(cuisine ? `${name} — ${cuisine}` : name);
+  return `<div class="seo-index"><h1>${h1}</h1><p>${tag}</p>` +
+    `<nav aria-label="${navLabel}">${links.join("\n")}</nav></div>`;
+}
+
+/** #root 바깥에 붙는 덩어리. h1 · 한 줄 소개 · 진짜 링크들. */
+function seoIndexBlock(page, hl) {
+  const h1 = esc(headingOf(page, hl));
+  const tag = esc(SEO_TAGLINE[hl] || SEO_TAGLINE[DEFAULT_HL]);
+  const navLabel = esc(SEO_NAV_LABEL[hl] || SEO_NAV_LABEL[DEFAULT_HL]);
+  const links = [...relatedLinks(page, hl), ...placeLinks(page, hl)];
+  return `<div class="seo-index"><h1>${h1}</h1><p>${tag}</p>` +
+    `<nav aria-label="${navLabel}">${links.join("\n")}</nav></div>`;
 }
 
 // 🧭 길 표시(BreadcrumbList) — 검색 결과에서 긴 주소 대신 `Kfood › Jeju Island › Jeju City`
@@ -305,7 +442,9 @@ for (const d of SEO_PAGES) {
         `<script>window.__SEO_REGION__=${JSON.stringify(d.regionValue)};` +
         (d.cat ? `window.__SEO_CAT__=${JSON.stringify(d.cat)};` : "") +
         `</script>\n</head>`
-      );
+      )
+      // 🔗 h1 + 내부 링크를 **#root 바깥**에 붙인다 — React가 지우지 않는다.
+      .replace("</body>", `${seoIndexBlock(d, hl)}\n</body>`);
     res.set("Content-Type", "text/html; charset=utf-8");
     res.send(html);
   });
@@ -315,10 +454,6 @@ for (const d of SEO_PAGES) {
 //    왜 사진 있는 곳만 내는지는 server/seo-places.js 머리말 참고.
 //    라우트를 5,670개 따로 걸지 않고 **하나로 받아 id로 찾는다** — 라우터에 수천 개를
 //    등록하면 모든 요청이 그만큼 긴 목록을 지나야 한다.
-const PLACE_LANG_FIELD = { en: ["nameEn", "cuisineEn", "summaryEn"], ko: ["name", "cuisine", "summary"],
-  ja: ["nameJa", "cuisineJa", "summaryJa"], zh: ["nameZh", "cuisineZh", "summaryZh"],
-  zhTW: ["nameZh", "cuisineZh", "summaryZhTW"], vi: ["nameEn", "cuisineEn", "summaryVi"] };
-
 app.get("/place/:slug", (req, res, next) => {
   const full = `/place/${req.params.slug}`;
   // 목록에 없는 주소는 404가 아니라 **앱 첫 화면**으로 넘긴다(아래 정적/SPA 처리로).
@@ -371,7 +506,10 @@ app.get("/place/:slug", (req, res, next) => {
       `<meta property="og:locale" content="${lang.htmlLang.replace("-", "_")}" />\n` +
       `${hreflangLinks(full)}\n` +
       `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` +
-      `<script>window.__SEO_PLACE__=${JSON.stringify(String(r.id))};</script>\n</head>`);
+      `<script>window.__SEO_PLACE__=${JSON.stringify(String(r.id))};</script>\n</head>`)
+    // 🔗 가게 페이지도 혼자 떠 있으면 안 된다 — 그 동네·그 음식 페이지로 이어 준다.
+    //    구글은 링크를 따라다니며 무엇이 중요한지 배운다.
+    .replace("</body>", `${placeIndexBlock(r, full, hl, name, cuisine)}\n</body>`);
   res.set("Content-Type", "text/html; charset=utf-8");
   res.send(html);
 });
