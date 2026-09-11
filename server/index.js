@@ -110,13 +110,38 @@ app.use("/photos", express.static(path.join(__dirname, "..", "public", "photos")
 const PLACE_COUNT_RE = /[\d,]+\+? places across Korea/;
 const roundedPlaceCount = () =>
   `${(Math.floor(SEED_RESTAURANTS.length / 1000) * 1000).toLocaleString("en-US")}+ places across Korea`;
+// 이 요청을 어느 언어로 낼까. 주소 칸(/ja/…)이 먼저, 없으면 옛 방식(?hl=ja), 그것도 없으면 영어.
+const pickHl = (req) => {
+  const v = req.seoHl || req.query.hl;
+  return isSeoLang(v) ? String(v) : DEFAULT_HL;
+};
+
+// 🌐 **주소 앞의 언어 칸을 벗겨 낸다** — `/ja/seoul/myeongdong` → `/seoul/myeongdong?hl=ja`.
+//   이렇게 한 줄에서 갈아 끼우면 **아래 라우트를 하나도 안 고쳐도** 언어 주소가 전부 걸린다.
+//   (624장 × 5개 언어 = 3,120개 라우트를 따로 등록하면 모든 요청이 그 긴 목록을 지나야 한다.)
+//   ⚠️ 시·도 열쇠(seoul·busan…)와 음식 열쇠(korean-bbq…)는 전부 세 글자가 넘어 언어 칸과
+//      겹치지 않는다. 겹치면 주소가 안 갈리므로, 새 열쇠를 만들 때 확인할 것.
+app.use((req, res, next) => {
+  const m = /^\/([a-z]{2}(?:-[a-z]{2})?)(\/.*)?$/.exec(req.path);
+  const hl = m && SEG_TO_HL[m[1]];
+  if (!hl) return next();
+  const rest = m[2] || "/";
+  const qs = req.url.split("?")[1] || "";
+  req.url = rest + (qs ? "?" + qs : "");
+  // 🚨 **주소를 고쳐도 Express는 물음표 뒤를 다시 읽지 않는다**(req.query는 한 번 만들고 기억한다).
+  //    그래서 `?hl=ja`를 붙여 봐야 소용이 없다 — 확인하는 데 한참 걸린 자리다.
+  //    → 언어를 **요청에 직접 적어** 둔다. 아래 pickHl이 이걸 먼저 본다.
+  req.seoHl = hl;
+  next();
+});
+
 app.get("/", (req, res, next) => {
   let html;
   try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return next(); }
   // 🌐 첫 화면에도 언어판을 신고한다 — 사이트에서 가장 많이 걸리는 페이지다.
   //    (제목·설명 자체를 언어별로 바꾸는 건 아직 안 한다. index.html의 문구는
   //     지역 이름이 안 들어가는 한 문장이라 틀로 못 만든다 — 손으로 옮겨야 한다.)
-  const hl = isSeoLang(req.query.hl) ? String(req.query.hl) : DEFAULT_HL;
+  const hl = pickHl(req);
   const lang = SEO_LANGS.find((l) => l.hl === hl);
   res.set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "no-cache");
   res.send(
@@ -124,7 +149,8 @@ app.get("/", (req, res, next) => {
       .replace(PLACE_COUNT_RE, roundedPlaceCount())
       .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
       .replace("</head>",
-        `<link rel="canonical" href="${altUrl("/", hl)}" />\n${hreflangLinks("/")}\n</head>`)
+        `<link rel="canonical" href="${altUrl("/", hl)}" />\n${hreflangLinks("/")}\n` +
+        `<script>window.__SEO_HL__=${JSON.stringify(hl)};</script>\n</head>`)
       // 🔗 첫 화면은 **사이트에서 가장 힘이 센 페이지**다. 여기서 시·도와 큰 음식 페이지로
       //    이어 주면 그 힘이 아래로 흐른다. 링크가 없으면 6,300장이 고아로 남는다.
       // 🌐 WebSite — "이 사이트의 이름은 Kfood다"라고 구글에 알린다. 검색 결과의
@@ -418,7 +444,19 @@ function seoTextFor(page, hl) {
 //    ⚠️ **각 언어판은 자기 자신을 canonical로 가리켜야 한다.** 전부 영어판을
 //       가리키면 구글이 "이건 다 영어판 하나"라고 보고 언어판을 통째로 버린다.
 //    ⚠️ x-default는 어느 언어도 안 맞는 사람에게 보여 줄 판이다 — 영어로 둔다.
-const altUrl = (p, hl) => SEO_DOMAIN + p + (hl === DEFAULT_HL ? "" : `?hl=${hl}`);
+// 🌐 **언어마다 고유 주소** (2026-09-11, 사용자 지시 5순위).
+//   그전에는 `?hl=ja` 쿼리스트링뿐이었다. 구글이 인정하는 방식이긴 하지만, 주소만 봐서
+//   무슨 언어인지 알 수 없고 공유될 때도 잘려 나가기 쉽다.
+//   → `/ja/seoul/myeongdong` 처럼 **앞에 언어 칸**을 붙인다.
+//
+//   ⚠️ **영어만 칸을 안 붙이고 뿌리에 그대로 둔다.** 사용자가 준 예시(/en/...)와 다른데,
+//      이유가 있다: 지금 구글에 이미 올라간 주소 **5,795개가 전부 영어 뿌리 주소**다.
+//      /en/ 으로 옮기면 그 색인을 통째로 버리고 처음부터 다시 쌓아야 한다.
+//      영어를 x-default로 두는 이 모양은 구글이 권하는 방식 중 하나이기도 하다.
+//   ⚠️ zhTW는 주소에 대문자를 못 쓰므로 `zh-tw`로 적는다(주소는 대소문자를 가린다).
+const LANG_SEG = { ko: "ko", ja: "ja", zh: "zh", zhTW: "zh-tw", vi: "vi" };
+const SEG_TO_HL = Object.fromEntries(Object.entries(LANG_SEG).map(([hl, seg]) => [seg, hl]));
+const altUrl = (p, hl) => SEO_DOMAIN + (LANG_SEG[hl] ? `/${LANG_SEG[hl]}${p}` : p);
 const hreflangLinks = (p) =>
   SEO_LANGS.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${altUrl(p, l.hl)}" />`)
     .concat(`<link rel="alternate" hreflang="x-default" href="${altUrl(p, DEFAULT_HL)}" />`)
@@ -445,7 +483,7 @@ for (const d of SEO_PAGES) {
     try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return res.status(500).end(); }
     // 🌐 `?hl=ja`면 일본어판이다. 모르는 언어값은 영어로 되돌린다 — 아무 값이나
     //    주소에 넣어 페이지를 무한히 늘리는 것을 막는다(구글이 싫어하는 중복이 된다).
-    const hl = isSeoLang(req.query.hl) ? String(req.query.hl) : DEFAULT_HL;
+    const hl = pickHl(req);
     const lang = SEO_LANGS.find((l) => l.hl === hl);
     const { title: rawTitle, desc: rawDesc } = seoTextFor(d, hl);
     const title = escapeHtml(rawTitle);
@@ -465,7 +503,7 @@ for (const d of SEO_PAGES) {
         `<meta property="og:locale" content="${lang.htmlLang.replace("-", "_")}" />\n` +
         `${hreflangLinks(d.path)}\n` +
         `<script type="application/ld+json">${breadcrumbJsonLd(d, canonical, hl)}</script>\n` +
-        `<script>window.__SEO_REGION__=${JSON.stringify(d.regionValue)};` +
+        `<script>window.__SEO_HL__=${JSON.stringify(hl)};window.__SEO_REGION__=${JSON.stringify(d.regionValue)};` +
         (d.cat ? `window.__SEO_CAT__=${JSON.stringify(d.cat)};` : "") +
         `</script>\n</head>`
       )
@@ -490,7 +528,7 @@ app.get("/place/:slug", (req, res, next) => {
 
   let html;
   try { html = fs.readFileSync(indexHtmlPath, "utf8"); } catch { return res.status(500).end(); }
-  const hl = isSeoLang(req.query.hl) ? String(req.query.hl) : DEFAULT_HL;
+  const hl = pickHl(req);
   const lang = SEO_LANGS.find((l) => l.hl === hl);
   const [nameK, cuisineK, summaryK] = PLACE_LANG_FIELD[hl];
   // 그 언어 값이 없으면 영어로, 영어도 없으면 한국어로 — 지어내지 않는다.
@@ -535,7 +573,7 @@ app.get("/place/:slug", (req, res, next) => {
       // 🧭 가게 페이지에도 길 표시를 단다 — 검색 결과에 `Kfood › Seoul › Seongsu` 처럼 뜬다.
       //    지역 페이지에만 있고 가게 5,670장에는 빠져 있었다.
       `<script type="application/ld+json">${placeBreadcrumbJsonLd(r, canonical, hl, name)}</script>\n` +
-      `<script>window.__SEO_PLACE__=${JSON.stringify(String(r.id))};</script>\n</head>`)
+      `<script>window.__SEO_HL__=${JSON.stringify(hl)};window.__SEO_PLACE__=${JSON.stringify(String(r.id))};</script>\n</head>`)
     // 🔗 가게 페이지도 혼자 떠 있으면 안 된다 — 그 동네·그 음식 페이지로 이어 준다.
     //    구글은 링크를 따라다니며 무엇이 중요한지 배운다.
     .replace("</body>", `${placeIndexBlock(r, full, hl, name, cuisine)}\n</body>`);

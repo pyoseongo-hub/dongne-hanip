@@ -2839,6 +2839,13 @@ function detectLang() {
     const hl = new URLSearchParams(location.search).get("hl");
     if (hl && STRINGS[hl]) return hl;
   } catch (e) {}
+  // 🌐 **언어 주소로 들어온 경우** (2026-09-11) — `/ja/seoul/myeongdong`.
+  //    서버가 window.__SEO_HL__에 언어를 심어 준다. 이게 없으면 일본어 검색으로 들어온
+  //    사람이 `/ja/...`를 열었는데 영어가 떠서, 언어 주소를 만든 뜻이 사라진다.
+  try {
+    const seoHl = typeof window !== "undefined" ? window.__SEO_HL__ : null;
+    if (seoHl && STRINGS[seoHl]) return seoHl;
+  } catch (e) {}
   const nav = (navigator.language || "en").toLowerCase();
   if (nav.startsWith("ja")) return "ja";
   if (nav.startsWith("zh"))
