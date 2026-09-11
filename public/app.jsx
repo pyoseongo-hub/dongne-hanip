@@ -7703,12 +7703,15 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             <button
               onClick={() => setLuggageOpen((v) => !v)}
               aria-expanded={luggageOpen}
-              className="flex items-center w-full"
-              style={{ gap: 8, margin: "10px 0 0", padding: "10px 12px", borderRadius: 12, background: COLORS.soft, border: `1px solid ${COLORS.border}`, cursor: "pointer" }}
+              className="flex items-center justify-center w-full"
+              style={{ gap: 7, margin: "10px 0 0", padding: "12px", borderRadius: 12, background: COLORS.soft, border: `1px solid ${COLORS.border}`, cursor: "pointer" }}
             >
-              <span style={{ fontSize: 14 }}>🧳</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{lug.title}</span>
-              <span style={{ marginLeft: "auto", fontSize: 13, color: COLORS.gray, transform: luggageOpen ? "rotate(90deg)" : "none", transition: "transform .15s" }}>›</span>
+              {/* 🧳 **이모지를 뺐다** (2026-09-11 사용자 지적: "아이콘도 안 보이니 지워").
+                  다크 모드에서 여행가방 이모지가 짙은 남색이라 어두운 배경에 그대로 묻혔다.
+                  안 보이는 그림은 자리만 차지하고 글자를 옆으로 민다 — 없는 편이 낫다.
+                  대신 글자를 키우고(12.5 → 14.5) **가운데 세웠다.** */}
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14.5, color: COLORS.ink }}>{lug.title}</span>
+              <span style={{ fontSize: 14, color: COLORS.gray, transform: luggageOpen ? "rotate(90deg)" : "none", transition: "transform .15s" }}>›</span>
             </button>
             {luggageOpen && (
               <div className="flex flex-col" style={{ gap: 10, marginTop: 10 }}>
