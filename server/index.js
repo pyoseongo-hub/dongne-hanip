@@ -127,6 +127,13 @@ app.get("/", (req, res, next) => {
         `<link rel="canonical" href="${altUrl("/", hl)}" />\n${hreflangLinks("/")}\n</head>`)
       // 🔗 첫 화면은 **사이트에서 가장 힘이 센 페이지**다. 여기서 시·도와 큰 음식 페이지로
       //    이어 주면 그 힘이 아래로 흐른다. 링크가 없으면 6,300장이 고아로 남는다.
+      // 🌐 WebSite — "이 사이트의 이름은 Kfood다"라고 구글에 알린다. 검색 결과의
+      //    사이트 이름 표시에 쓰인다. 화면에 없는 것은 적지 않는다(검색창 기능은 없으므로 안 적는다).
+      .replace("</head>",
+        `<script type="application/ld+json">${JSON.stringify({
+          "@context": "https://schema.org", "@type": "WebSite",
+          name: "Kfood", url: SEO_DOMAIN + "/", inLanguage: lang.htmlLang,
+        }).replace(/</g, "\\u003c")}</script>\n</head>`)
       .replace("</body>", `${homeIndexBlock(hl)}\n</body>`)
   );
 });
@@ -259,6 +266,25 @@ function relatedLinks(page, hl) {
     for (const d of SEO_PAGES) if (!d.cuisine && d.path.startsWith(page.path + "/")) push(d);
   }
   return links.slice(0, 40);
+}
+
+/** 가게 페이지 길 표시 — Kfood › (그 가게가 속한 지역 페이지들) › 가게 이름.
+ *  ⚠️ **가운데 칸은 진짜 페이지가 있을 때만 넣는다.** 없는 주소를 적으면 구글이 404를
+ *     밟고 구조화 자료를 통째로 버린다(지역 페이지 쪽에 이미 적어 둔 규칙과 같다). */
+function placeBreadcrumbJsonLd(r, canonical, hl, name) {
+  const items = [{ "@type": "ListItem", position: 1, name: "Kfood", item: altUrl("/", hl) }];
+  const chain = [];
+  for (const d of SEO_PAGES) {
+    if (d.cuisine) continue;                       // 길 표시는 지역으로만 — 음식은 갈래지 위치가 아니다
+    const dongs = regionDongs(d.regionValue);
+    if (dongs && dongs.has(r.region)) chain.push(d);
+  }
+  // 넓은 곳 → 좁은 곳 순으로. 주소가 짧을수록 위쪽이다(/seoul < /seoul/seongsu).
+  chain.sort((a, b) => a.path.length - b.path.length);
+  for (const d of chain.slice(0, 2)) items.push({ "@type": "ListItem", position: items.length + 1, name: localName(d, hl), item: altUrl(d.path, hl) });
+  items.push({ "@type": "ListItem", position: items.length + 1, name, item: canonical });
+  return JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items })
+    .replace(/</g, "\\u003c");
 }
 
 /** 첫 화면용 — 시·도 허브 전부 + 각 음식의 대표 도시 한 장씩. */
@@ -506,6 +532,9 @@ app.get("/place/:slug", (req, res, next) => {
       `<meta property="og:locale" content="${lang.htmlLang.replace("-", "_")}" />\n` +
       `${hreflangLinks(full)}\n` +
       `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n` +
+      // 🧭 가게 페이지에도 길 표시를 단다 — 검색 결과에 `Kfood › Seoul › Seongsu` 처럼 뜬다.
+      //    지역 페이지에만 있고 가게 5,670장에는 빠져 있었다.
+      `<script type="application/ld+json">${placeBreadcrumbJsonLd(r, canonical, hl, name)}</script>\n` +
       `<script>window.__SEO_PLACE__=${JSON.stringify(String(r.id))};</script>\n</head>`)
     // 🔗 가게 페이지도 혼자 떠 있으면 안 된다 — 그 동네·그 음식 페이지로 이어 준다.
     //    구글은 링크를 따라다니며 무엇이 중요한지 배운다.
