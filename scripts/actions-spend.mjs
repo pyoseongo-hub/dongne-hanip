@@ -213,11 +213,31 @@ const emptyOn = Number.isFinite(daysLeft)
 const byName = {};
 for (const [, r] of after) byName[r.name] = (byName[r.name] || 0) + r.min;
 
+// 💥 **"한 번만 더 돌면 넘는다"** — 이게 퍼센트보다 쓸모 있는 신호다 (2026-09-11 신설).
+//   왜 필요한가: 한도의 97%를 썼어도 요즘 하루 $0.03만 쓰고 있으면 **137일이 남는다.**
+//   그런데 예전 규칙(90% 넘으면 경보)은 그런 날에도 **매일 빨간 X를 띄운다.**
+//   ⚠️ 매일 빨갛게 뜨는 경보는 **아무도 안 본다** — 감사가 예전 항목 1,000건에 묻혔던 것과 같다.
+//   그래서 '가장 비싼 1회'를 재서, 남은 돈이 그보다 적을 때만 짚는다.
+//   (역 채우기 1회가 330분 = $2.64다. 남은 돈이 그보다 적으면 다음 한 번에 넘는다.)
+const BIG_DAYS = 30;
+const bigRuns = Object.entries(led.runs || {})
+  .filter(([, r]) => now - new Date(r.at).getTime() <= BIG_DAYS * DAY);
+const biggest = bigRuns.length ? Math.max(...bigRuns.map(([, r]) => r.min)) * (led.rate || RATE) : 0;
+const biggestName = bigRuns.length
+  ? (bigRuns.reduce((a, b) => (a[1].min > b[1].min ? a : b))[1].name || "(이름 없음)") : "";
+const oneMoreBlows = biggest > 0 && left < biggest;
+
+// 언제 알리나 — 셋 중 하나면 알린다.
+//   ① 3일 안에 바닥난다   ② 99%를 넘었다(속도와 무관하게 한 번은 알려야 한다)
+//   ③ 가장 비싼 작업을 한 번만 더 돌려도 넘는다
+const WARN_HARD = 99;
+const shouldWarn = daysLeft <= WARN_DAYS || pct >= WARN_HARD || oneMoreBlows;
+
 if (asJson) {
   console.log(JSON.stringify({ since, minutes: Math.round(minutes), spent: +spent.toFixed(2),
     budget: led.budget, pct: +pct.toFixed(1), perDay: +perDay.toFixed(2),
     daysLeft: Number.isFinite(daysLeft) ? +daysLeft.toFixed(1) : null, emptyOn,
-    warn: pct >= WARN_AT * 100 || daysLeft <= WARN_DAYS }));
+    warn: shouldWarn, biggestRun: +biggest.toFixed(2), biggestName, left: +left.toFixed(2) }));
 } else {
   const BAR = 24;
   const on = Math.max(0, Math.min(BAR, Math.round((pct / 100) * BAR)));
@@ -236,9 +256,17 @@ if (asJson) {
     console.log(`   최근 7일에 쓴 게 없어 하루 소진을 못 잽니다 — 남은 돈 $${left.toFixed(2)}`);
   }
 
+  if (biggest > 0)
+    console.log(`\n   가장 비싼 1회는 ${biggestName} $${biggest.toFixed(2)}입니다 (최근 ${BIG_DAYS}일).`);
+
   if (daysLeft <= WARN_DAYS)
     console.log(`\n🚨 **${daysLeft.toFixed(0)}일 뒤면 바닥입니다 — 사용자에게 지금 알릴 것.** (사용자 지시: 소진 3일 전부터)`);
-  else if (pct >= WARN_AT * 100)
+  else if (oneMoreBlows)
+    console.log(`\n🚨 **남은 돈 $${left.toFixed(2)}이 '${biggestName}' 1회($${biggest.toFixed(2)})보다 적습니다 — 한 번만 더 돌면 넘습니다.**`);
+  else if (pct >= WARN_HARD)
     console.log(`\n🚨 한도의 ${pct.toFixed(0)}%를 썼습니다 — 사용자에게 알릴 것.`);
+  else if (pct >= WARN_AT * 100)
+    console.log(`\n📌 한도의 ${pct.toFixed(0)}%를 썼지만 **요즘 쓰는 속도로는 ${daysLeft.toFixed(0)}일이 남습니다.**`
+      + `\n   경보는 울리지 않습니다 — 매일 빨갛게 뜨면 아무도 안 보기 때문입니다.`);
   console.log(`   ⚠️ 어림값입니다. 청구 화면을 보시면 --calibrate로 다시 맞춰 주세요.`);
 }
