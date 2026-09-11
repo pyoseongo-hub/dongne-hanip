@@ -557,6 +557,29 @@ app.get("/place/:slug", (req, res, next) => {
   ld.address = { "@type": "PostalAddress", addressLocality: (dEn && dEn.nameEn) || r.region, addressCountry: "KR" };
   const coords = getCoords(r.id);
   if (coords?.lat && coords?.lng) ld.geo = { "@type": "GeoCoordinates", latitude: coords.lat, longitude: coords.lng };
+  // 🍽️ 아래 칸들은 **그 가게에 실제로 있을 때만** 넣는다 (2026-09-11).
+  //    사용자 계획서 6번이 openingHours·priceRange 등을 요구했는데, 자료를 세어 보니
+  //    영업시간은 **0곳**, 값 있는 메뉴는 **52곳**, 네이버 place id는 **33곳**뿐이었다.
+  //    없는 칸을 지어 넣으면 구글이 "화면에 없는 것을 신고했다"고 보고 구조화 자료를
+  //    통째로 버린다(사용자 계획서 15번과 같은 말이다). **있는 것만 넣는다.**
+  if (r.menu && r.menu.length) {
+    ld.hasMenu = {
+      "@type": "Menu",
+      hasMenuItem: r.menu.slice(0, 12).map((m) => {
+        const item = { "@type": "MenuItem", name: m[nameK] || m.nameEn || m.name };
+        // 값은 **숫자만** 넣는다. "12,000원"처럼 적으면 구글이 못 읽는다.
+        if (m.price) item.offers = { "@type": "Offer", price: String(m.price).replace(/[^0-9]/g, ""), priceCurrency: "KRW" };
+        return item;
+      }).filter((x) => x.name),
+    };
+    const prices = r.menu.map((m) => Number(String(m.price || "").replace(/[^0-9]/g, ""))).filter((x) => x > 0);
+    if (prices.length) {
+      // priceRange는 글자다. 실제 메뉴 값의 아래·위를 그대로 적는다 — 지어낸 등급($$)이 아니다.
+      ld.priceRange = `₩${Math.min(...prices).toLocaleString("en-US")}–₩${Math.max(...prices).toLocaleString("en-US")}`;
+    }
+  }
+  // 네이버 가게 페이지가 확인된 곳만 — 검색 결과에서 "같은 가게"를 이어 준다.
+  if (r.naverPlaceId) ld.sameAs = [`https://map.naver.com/p/entry/place/${r.naverPlaceId}`];
 
   html = html
     .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
@@ -573,7 +596,10 @@ app.get("/place/:slug", (req, res, next) => {
       // 🧭 가게 페이지에도 길 표시를 단다 — 검색 결과에 `Kfood › Seoul › Seongsu` 처럼 뜬다.
       //    지역 페이지에만 있고 가게 5,670장에는 빠져 있었다.
       `<script type="application/ld+json">${placeBreadcrumbJsonLd(r, canonical, hl, name)}</script>\n` +
-      `<script>window.__SEO_HL__=${JSON.stringify(hl)};window.__SEO_PLACE__=${JSON.stringify(String(r.id))};</script>\n</head>`)
+      `<script>window.__SEO_HL__=${JSON.stringify(hl)};window.__SEO_PLACE__=${JSON.stringify(String(r.id))};` +
+      // 공유 단추가 **이 가게의 고유 주소**를 쓸 수 있게 알려 준다(쿼리 주소로 공유하면
+      // 받는 사람에게도, 구글에게도 무슨 가게인지 안 보인다).
+      `window.__SEO_PLACE_PATHS__=${JSON.stringify({ [String(r.id)]: full })};</script>\n</head>`)
     // 🔗 가게 페이지도 혼자 떠 있으면 안 된다 — 그 동네·그 음식 페이지로 이어 준다.
     //    구글은 링크를 따라다니며 무엇이 중요한지 배운다.
     .replace("</body>", `${placeIndexBlock(r, full, hl, name, cuisine)}\n</body>`);

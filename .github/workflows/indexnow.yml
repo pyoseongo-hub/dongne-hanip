@@ -1,0 +1,33 @@
+# ⚡ 바뀐 주소를 Bing 쪽에 알린다 (scripts/indexnow-ping.mjs).
+#    ⚠️ **구글은 IndexNow를 안 쓴다.** 구글 쪽은 사이트맵·내부 링크가 여전히 유일한 길이다.
+#       이건 Bing과 **그 위에 얹힌 AI 검색**(ChatGPT 등)을 위한 것이다.
+#    이 작업 환경은 바깥 인터넷이 막혀 있어(프록시 403) 여기서만 돌릴 수 있다.
+name: IndexNow ping
+on:
+  # 주소 목록이 바뀌는 파일이 배포 브랜치에 들어올 때만 — 매번 밀면 받는 쪽이 덤프로 본다.
+  push:
+    branches: [claude/new-session-in59ck]
+    paths:
+      - "server/seo-cuisines.js"
+      - "server/seo-cities.js"
+      - "server/seo-districts.js"
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "가게 5,670장까지 전부 보낼까 (크게 바뀐 날만). 비우면 아니오"
+        default: ""
+        required: false
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci || npm install
+      - name: IndexNow
+        run: |
+          ARGS="--apply"
+          if [ -n "${{ github.event.inputs.all }}" ]; then ARGS="$ARGS --all"; fi
+          node scripts/indexnow-ping.mjs $ARGS

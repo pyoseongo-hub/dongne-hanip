@@ -7542,7 +7542,17 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   //    안 되는 브라우저(PC 등)에서는 클립보드로. 성공하면 아이콘이 잠깐 ✓로 바뀐다.
   const [shareDone, setShareDone] = React.useState(false);
   const sharePlace = () => {
-    const url = `${location.origin}/?place=${r.id}&hl=${lang}`;
+    // 🔗 **가게 고유 주소로 공유한다** (2026-09-11). 그전에는 `/?place=123` 쿼리 주소였다 —
+    //    구글은 그걸 페이지 하나로 보고, 받는 사람에게도 무슨 가게인지 안 보인다.
+    //    사진이 있는 곳(5,670)은 고유 주소가 있고, 없으면 예전 방식으로 되돌린다.
+    const seoPath = typeof window !== "undefined" && window.__SEO_PLACE_PATHS__
+      ? window.__SEO_PLACE_PATHS__[String(r.id)] : null;
+    const base = seoPath ? `${location.origin}${seoPath}` : `${location.origin}/?place=${r.id}&hl=${lang}`;
+    // 📊 UTM — **어디서 들어왔는지 세기 위한 꼬리표**다(사용자 계획서 8번).
+    //    이게 없으면 "공유로 들어온 사람이 몇 명인지"를 영영 알 수 없다.
+    //    ⚠️ canonical은 꼬리표 없는 주소를 가리키므로, 구글이 이걸 딴 페이지로 세지 않는다.
+    const sep = base.includes("?") ? "&" : "?";
+    const url = `${base}${sep}utm_source=share&utm_medium=app&utm_campaign=place`;
     const flash = () => { setShareDone(true); setTimeout(() => setShareDone(false), 1600); };
     if (navigator.share) { navigator.share({ title: loc(r, "name", lang), url }).catch(() => {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(flash).catch(() => {}); return; }
