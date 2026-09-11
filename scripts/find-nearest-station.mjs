@@ -45,7 +45,30 @@ const MAX = Number(val("--max", 3000));
 //    알려 주고**, 거리를 같이 보여 줘 손님이 판단하게 한다.
 //    (처음엔 1.5km로 잘랐는데, 그러면 외곽 가게가 통째로 "역 없음"이 된다.)
 const RADIUS = Number(val("--radius", 20000));
+
+// ⚡ **2026-09-11: 한 건씩 순서대로 묻다가 크게 데였다.**
+//    04:30 실행이 **330분(천장)에 걸려 죽으면서 $2.64를 쓰고 0곳을 저장했다.**
+//    저장 줄이 루프 **뒤**에 딱 하나 있어서, 죽으면 그날 한 일이 통째로 날아갔다.
+//    세 가지를 고친다 —
+//      ① 한꺼번에 여러 개 묻는다  ② 중간중간 저장한다  ③ 스스로 시간을 보고 곱게 끝낸다
+const CONC = Number(val("--conc", 6));            // 한꺼번에 몇 개씩 묻나
+const GAP = Number(val("--gap", 40));             // 호출 사이 최소 간격(ms) = 초당 25회
+const SAVE_EVERY = Number(val("--save-every", 500));  // 몇 곳마다 저장하나
+const SAVE_SECS = Number(val("--save-secs", 180));   // 몇 초마다도 저장하나 (곳 수가 적어도)
+const MINUTES = Number(val("--minutes", 280));    // 스스로 정한 시간 천장(분)
+
 const KEY = process.env.KAKAO_REST_API_KEY;
+
+/** 🚦 **호출 속도 지킴이.** 몇 개를 동시에 돌리든 전체가 초당 25회를 안 넘게 한다.
+ *  카카오 한도는 초당 30회다. 동시 개수를 늘려도 이 자리를 지나야 하므로 안전하다.
+ *  (예전에는 '한 건 끝나고 35ms 쉬기'였는데, 그러면 동시에 돌릴 수가 없다.) */
+let nextSlot = 0;
+const slot = async () => {
+  const now = Date.now();
+  const at = Math.max(now, nextSlot);
+  nextSlot = at + GAP;
+  if (at > now) await new Promise((s) => setTimeout(s, at - now));
+};
 
 if (!KEY) {
   console.error("❌ KAKAO_REST_API_KEY 가 없습니다. Actions에서 돌리거나 환경변수를 주세요.");
@@ -99,6 +122,7 @@ console.log(`   ${APPLY ? "실제 저장합니다" : "맛보기 — 파일을 �
 async function nearestStation(lat, lng) {
   const url = `https://dapi.kakao.com/v2/local/search/category.json`
     + `?category_group_code=SW8&x=${lng}&y=${lat}&radius=${RADIUS}&size=1&sort=distance`;
+  await slot();
   const res = await fetch(url, { headers: { Authorization: `KakaoAK ${KEY}` } });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 120)}`);
   const j = await res.json();
@@ -132,6 +156,7 @@ async function lookupCoords(r) {
   const bare = String(r.region || "").replace(/\(.*?\)/g, "").trim();
   const query = r.mapQuery || `${r.name} ${bare}`;
   const url = `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&size=5`;
+  await slot();
   const res = await fetch(url, { headers: { Authorization: `KakaoAK ${KEY}` } });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 120)}`);
   const want = norm(r.name);
@@ -165,22 +190,37 @@ function stationName(placeName, line) {
 }
 
 let asked = 0, found = 0, none = 0, failed = 0, unmatched = 0;
-for (const r of targets) {
-  if (asked >= MAX) break;
-  asked++;
+let sinceSave = 0, saves = 0, cursor = 0, stopped = null;
+const deadline = Date.now() + MINUTES * 60000;
+const started = Date.now();
+
+/** 💾 **중간 저장.** 예전에는 루프가 다 끝난 뒤 딱 한 번 저장했다 — 그래서 시간 천장에
+ *  걸려 죽은 330분짜리 실행이 **한 곳도 못 남겼다**($2.64를 버렸다).
+ *  이제 ${SAVE_EVERY}곳마다 적어 둔다. 중간에 죽어도 그때까지 한 일은 남는다. */
+let lastSaveAt = Date.now();
+const flush = (why) => {
+  if (!APPLY) return;
+  lastSaveAt = Date.now();
+  fs.writeFileSync(OUT, JSON.stringify(store, null, 0));
+  saves++;
+  const min = ((Date.now() - started) / 60000).toFixed(0);
+  console.log(`   💾 ${min}분째 — ${Object.keys(store).length.toLocaleString()}곳 저장 (${why})`);
+};
+
+/** 한 곳을 처리한다. 일꾼 여러 명이 같이 부른다. */
+async function handleOne(r) {
   try {
     let c = coords[String(r.id)];
     let via = null;
     if (!c || !c.lat || !c.lng) {
       const hit = await lookupCoords(r);
-      await new Promise((s) => setTimeout(s, 35));
-      if (!hit) { unmatched++; continue; }   // 이름을 못 맞췄다 — 아무것도 저장하지 않는다
+      if (!hit) { unmatched++; return; }   // 이름을 못 맞췄다 — 아무것도 저장하지 않는다
       c = hit; via = { lookup: hit.matchedName };
     }
     const { station } = await nearestStation(c.lat, c.lng);
     if (station) {
       found++;
-      if (asked <= 8) console.log(`   ${String(r.id).padEnd(7)} ${r.name.padEnd(16)} → ${station.name} ${station.line || ""} ${station.distance}m`);
+      if (found <= 8) console.log(`   ${String(r.id).padEnd(7)} ${r.name.padEnd(16)} → ${station.name} ${station.line || ""} ${station.distance}m`);
       store[String(r.id)] = { ...station, ...(via || {}), at: new Date().toISOString().slice(0, 10) };
     } else {
       none++;
@@ -190,10 +230,33 @@ for (const r of targets) {
     failed++;
     // ⛔ 실패는 저장하지 않는다 — 저장하면 "역이 없다"로 굳어 다시 안 묻는다.
     if (failed <= 5) console.error(`   ! ${r.id} ${r.name}: ${String(e.message).slice(0, 90)}`);
-    if (failed > 40 && failed > asked * 0.5) { console.error("\n❌ 실패가 너무 많습니다 — 여기서 멈춥니다(한도나 열쇠 문제로 보입니다)."); break; }
+    if (failed > 40 && failed > asked * 0.5) stopped = "실패가 너무 많다(한도나 열쇠 문제로 보인다)";
   }
-  await new Promise((s) => setTimeout(s, 35));   // 초당 30회 아래로
 }
+
+/** 일꾼 한 명 — 목록에서 다음 곳을 집어 처리하기를 되풀이한다.
+ *  속도는 slot()이 전체적으로 잡아 주므로 여기서 따로 쉬지 않는다. */
+async function worker() {
+  while (!stopped) {
+    if (asked >= MAX) { stopped = stopped || `예산 ${MAX}회를 다 썼다`; return; }
+    if (Date.now() > deadline) { stopped = stopped || `스스로 정한 ${MINUTES}분에 닿았다`; return; }
+    const i = cursor++;
+    if (i >= targets.length) { stopped = stopped || "물어볼 곳을 다 봤다"; return; }
+    asked++;
+    await handleOne(targets[i]);
+    // ⏱️ **곳 수로만 재면 안 된다** (시험하다 잡았다). 느린 날에는 ${SAVE_EVERY}곳을
+    //    못 채운 채 시간 천장에 닿아 **한 번도 저장을 안 하게 된다** — 04:30 실행이 그랬다.
+    //    그래서 '몇 곳마다'와 '몇 초마다' 중 **먼저 닿는 쪽**으로 저장한다.
+    if (++sinceSave >= SAVE_EVERY || Date.now() - lastSaveAt >= SAVE_SECS * 1000) {
+      sinceSave = 0;
+      flush(`${asked.toLocaleString()}곳째`);
+    }
+  }
+}
+
+console.log(`   한꺼번에 ${CONC}개씩 · 초당 최대 ${Math.round(1000 / GAP)}회 · ${SAVE_EVERY}곳 또는 ${SAVE_SECS}초마다 저장 · ${MINUTES}분 안에 끝냅니다\n`);
+await Promise.all(Array.from({ length: CONC }, worker));
+if (stopped) console.log(`\n⏹️  멈춘 이유: ${stopped}`);
 
 console.log(`\n물어본 곳 ${asked} — 역 찾음 ${found} · 반경 안에 없음 ${none} · 이름을 못 맞춤 ${unmatched} · 실패 ${failed}`);
 if (APPLY) {
