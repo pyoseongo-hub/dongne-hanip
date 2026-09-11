@@ -6388,7 +6388,7 @@ function FeaturedVideoBanner({ video, lang }) {
     <a href={video.url} target="_blank" rel="noopener noreferrer" className="relative w-full"
       style={{ display: "block", borderRadius: 16, overflow: "hidden", border: `2px solid ${COLORS.pink}`, textDecoration: "none", background: "#2A2726", minHeight: 64 }}>
       {thumb && (
-        <img src={thumb} alt="" loading="lazy"
+        <img src={thumb} alt={video.title || ""} loading="lazy"
           style={{ width: "100%", aspectRatio: "16/7", objectFit: "cover", display: "block" }}
           onError={(e) => { e.currentTarget.style.display = "none"; }} />
       )}
@@ -7136,6 +7136,22 @@ function MenuDetailScreen({ item, restaurant, lang, onClose }) {
 //       브라우저가 한 번만 받아 재사용한다. 대신 **그리는 비용은 두 배**다 —
 //       흐린 배경 쪽은 blur(14px) 필터가 걸려 있어 장당 합성 비용이 크다.
 //       지연 로딩을 걸면 화면 밖 카드는 받지도 그리지도 않으므로 둘 다 해결된다.
+// 🖼️ **사진을 설명하는 alt** (2026-09-11, 사용자 지시 4순위 + 예시).
+//   "키워드만 나열하지 말고 사진 내용을 자연스럽게 설명한다" —
+//   예) `Korean BBQ restaurant in Gangnam, Seoul` · `광장시장 — 종로 전통시장`
+//   왜 필요한가 — 눈이 안 보이는 사람이 듣는 문장이고, 구글이 사진을 이해하는 유일한 단서다.
+//   지금까지 카드·상세의 큰 사진은 **상호만** 적혀 있었고 갤러리는 아예 비어 있었다.
+//   ⚠️ 없는 걸 지어내지 않는다 — 음식 갈래나 동네가 비면 그 칸은 빼고 이어 붙인다.
+function photoAlt(r, lang) {
+  const name = loc(r, "name", lang);
+  const cuisine = loc(r, "cuisine", lang);
+  const area = regionLabel(r.region, lang);
+  const ko = lang === "ko";
+  const tail = [cuisine, area].filter(Boolean).join(ko ? " · " : ", ");
+  if (!tail) return name;
+  return ko ? `${name} — ${tail}` : `${name} — ${cuisine || "Korean"} restaurant in ${area}`;
+}
+
 function ThumbBox({ src, alt, radius, attribution, attributionPos, ratio }) {
   // attributionPos "top": 상세 화면처럼 사진 아래쪽에 다른 요소(제목 카드)가 겹칠 때
   // 촬영자 표기를 사진 위쪽으로 올려 가려지지 않게 한다.
@@ -7144,6 +7160,8 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos, ratio }) {
   return (
     <div className="relative" style={{ width: "100%", aspectRatio: ratio || "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
       {/* loading="lazy" — 화면에 가까워질 때만 받는다. decoding="async" — 해독이 스크롤을 막지 않게. */}
+      {/* ⬇️ 뒤에 깔리는 **같은 사진의 흐린 복사본**이다. alt를 비우고 aria-hidden을 다는 것이
+          맞다 — 채우면 스크린리더가 같은 설명을 두 번 읽는다. (2026-09-11 확인) */}
       <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
       <img src={src} alt={alt} loading="lazy" decoding="async" style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       {attribution && (
@@ -7390,7 +7408,7 @@ function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow,
         {/* 📷 좁은 칸에서는 사진을 **4:3으로 키운다** (2026-08-01 사용자 지시: "사진을 키우고").
             폭이 절반이라 16:9 그대로면 사진이 띠처럼 얇아져 무슨 음식인지 안 보인다.
             같은 폭에서 세로가 33% 길어진다. */}
-        <ThumbBox src={r.image} alt={displayName} radius={narrow ? 11 : 14} attribution={r.photoAttribution} ratio={narrow ? "4 / 3" : null} />
+        <ThumbBox src={r.image} alt={photoAlt(r, lang)} radius={narrow ? 11 : 14} attribution={r.photoAttribution} ratio={narrow ? "4 / 3" : null} />
         <StampBadge blogCount={r.blogOrganic != null ? r.blogOrganic : r.blogCount} ytCount={r.ytCount} lang={lang} narrow={narrow} onExplain={onExplain} />
         {/* 등급 칩 — 사진 좌하단 (좌상단은 언급 수, 우상단은 찜 버튼이 차지) */}
         {!narrow && GRADE_COLORS[r.grade] && (
@@ -7586,7 +7604,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
       <div className="relative">
         {/* 이미지는 항상 정상 비율(16:9)로 통째로 보여준다. 쇼츠(세로)를 확대/잘라
             깨져 보이던 방식은 없앰(사용자 요청). 남는 공간은 같은 사진을 흐리게 깔아 채운다. */}
-        <ThumbBox src={r.image} alt={displayName} radius={0} attribution={r.photoAttribution} attributionPos="top" />
+        <ThumbBox src={r.image} alt={photoAlt(r, lang)} radius={0} attribution={r.photoAttribution} attributionPos="top" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 40%)" }} />
         <button onClick={onBack} aria-label={t.back || "Back"} className="absolute flex items-center justify-center rounded-full" style={{ top: 16, left: 16, width: 42, height: 42, background: "rgba(0,0,0,0.62)", color: "#fff", border: "1.5px solid rgba(255,255,255,0.85)", boxShadow: "0 2px 10px rgba(0,0,0,0.45)", fontSize: 24, fontWeight: 900, lineHeight: 1, paddingBottom: 3 }}>‹</button>
         {/* 찜 버튼 — 쿠팡이츠처럼 사진 우상단 (사용자 요청) */}
@@ -7916,7 +7934,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             <div className="flex" style={{ gap: 8, overflowX: "auto", WebkitOverflowScrolling: "touch", marginBottom: 12 }}>
               {r.gallery.map((g, i) => (
                 <button key={i} onClick={() => setGalleryView(i)} className="shrink-0" style={{ padding: 0, border: "none", background: "transparent" }}>
-                  <img src={g.src} alt="" loading="lazy" style={{ width: 132, height: 96, objectFit: "cover", borderRadius: 12, display: "block", background: COLORS.soft }} />
+                  <img src={g.src} alt={`${photoAlt(r, lang)} (${i + 1})`} loading="lazy" style={{ width: 132, height: 96, objectFit: "cover", borderRadius: 12, display: "block", background: COLORS.soft }} />
                 </button>
               ))}
             </div>
@@ -8088,7 +8106,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
       {/* 갤러리 크게 보기: 탭하면 닫힘, ‹ › 로 이전·다음 사진 */}
       {galleryView !== null && r.gallery && r.gallery[galleryView] && (
         <div className="absolute inset-0 flex items-center justify-center" style={{ background: "rgba(0,0,0,0.88)", zIndex: 50 }} onClick={() => setGalleryView(null)}>
-          <img src={r.gallery[galleryView].src} alt="" style={{ maxWidth: "94%", maxHeight: "76%", borderRadius: 14, objectFit: "contain" }} onClick={(e) => e.stopPropagation()} />
+          <img src={r.gallery[galleryView].src} alt={`${photoAlt(r, lang)} (${galleryView + 1})`} style={{ maxWidth: "94%", maxHeight: "76%", borderRadius: 14, objectFit: "contain" }} onClick={(e) => e.stopPropagation()} />
           <button onClick={() => setGalleryView(null)} className="absolute flex items-center justify-center rounded-full" style={{ top: 18, right: 18, width: 34, height: 34, background: "rgba(255,255,255,0.16)", color: "#fff", border: "none", fontSize: 15 }}>✕</button>
           {r.gallery.length > 1 && (
             <React.Fragment>
@@ -8921,6 +8939,7 @@ function App() {
                                background: on ? COLORS.soft : "transparent",
                                border: `1.5px solid ${on ? COLORS.pink : COLORS.border}` }}
                     >
+                      {/* 바로 옆에 글자 이름표가 있다 — alt를 채우면 두 번 읽힌다. 비우는 게 맞다. */}
                       <img src={"/caticons/" + key + ".png"} alt="" style={{ width: 22, height: 22, objectFit: "contain" }} />
                       <span style={{ fontSize: 12.5, fontWeight: 700, color: on ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
                         {categoryLabel(key, lang)}
