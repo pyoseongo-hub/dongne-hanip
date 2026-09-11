@@ -313,20 +313,56 @@ add(blocking, "B6", "cuisine이 비어 있다",
 //     ⚠️ **문법도 안 깨지고 화면도 안 깨진다.** 메뉴 설명으로 그럴듯하게 보이기 때문에
 //        스크립트를 다시 짜는 것만으로는 부족하다 — 푸시마다 세는 검사가 있어야 한다.
 //     · 가르는 법: 번역 칸(summaryJa/Zh/…)은 **가게 자신의 칸**이다. 메뉴 객체 안에 있으면 틀렸다.
+// ⚡ **2026-09-11: 이 검사 하나가 71분을 먹고 있었다** (전체 감사 72분 중 71분).
+//    예전 코드는 곳마다 `src.indexOf('id: N,')`를 불렀다 — 86MB짜리 seed.js를 **앞에서부터**
+//    189,668번 다시 훑는 꼴이다(한 번에 약 30ms × 곳 수 = 90분대). 곳 수가 늘수록 제곱으로 는다.
+//    이제 **파일을 딱 한 번만 훑는다.** 잡아내는 것과 결과 문구는 그대로다.
+//    비유하자면 — 책에서 이름 하나 찾을 때마다 1쪽부터 다시 넘기던 것을,
+//    맨 처음에 목차를 한 번 만들어 두고 거기서 찾는 것으로 바꾼 것이다.
 {
   const src = fs.readFileSync(path.join(__dirname, "..", "server", "seed.js"), "utf8");
   const LANGS = "Ja|Zh|ZhTW|Vi|Th|Es|Fr|De|Ru|Id";
-  const bad = [];
-  for (const r of scope) {
-    const start = src.indexOf(`id: ${r.id},`);
-    if (start < 0) continue;
-    const end = src.indexOf("\n  {", start + 1);
-    const chunk = src.slice(start, end < 0 ? undefined : end);
-    // 들여쓰기 4칸 이하 = 가게 자신의 칸, 8칸 이상 = 메뉴 안
-    const nested = [...chunk.matchAll(new RegExp(`\\n( +)summary(${LANGS}): "`, "g"))]
-      .filter((m) => m[1].length > 4);
-    if (nested.length) bad.push(`${r.id} ${r.region} ${r.name} — 메뉴 안에 ${nested.map((m) => `summary${m[2]}`).join(", ")}`);
+
+  // ① 목차 만들기 — 항목이 시작하는 글자 위치와 그 항목의 id를 한 번에 적어 둔다.
+  const starts = [];  // 항목이 시작하는 글자 위치 (오름차순)
+  const idAt = [];    // 같은 자리의 id
+  {
+    const head = /\n {2}\{/g;   // seed.js는 항목마다 줄 첫머리가 "  {" 이다
+    let m;
+    while ((m = head.exec(src))) {
+      const s = m.index + 1;
+      // id는 보통 첫 줄에 있지만, 앞에 긴 주석이 붙은 항목이 둘 있다 — 못 찾으면 넓혀서 다시 본다.
+      const idm = /id:\s*(\d+),/.exec(src.slice(s, s + 200))
+                || /id:\s*(\d+),/.exec(src.slice(s, s + 4000));
+      starts.push(s);
+      idAt.push(idm ? Number(idm[1]) : null);
+    }
   }
+
+  // ② 잘못 박힌 번역 칸만 골라낸다 — 들여쓰기 4칸 이하 = 가게 자신의 칸, 5칸 이상 = 메뉴 안.
+  const byId = new Map(scope.map((r) => [r.id, r]));
+  const found = new Map();
+  const nested = new RegExp(`\\n( {5,})summary(${LANGS}): "`, "g");
+  let m;
+  while ((m = nested.exec(src))) {
+    // 이 글자 위치가 몇 번째 항목 안인가 — 목차에서 이분 탐색(반씩 좁혀 가기)
+    let lo = 0, hi = starts.length - 1, at = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (starts[mid] <= m.index) { at = mid; lo = mid + 1; } else hi = mid - 1;
+    }
+    const id = at >= 0 ? idAt[at] : null;
+    if (id == null || !byId.has(id)) continue;   // 범위(--city) 밖이면 넘어간다
+    if (!found.has(id)) found.set(id, []);
+    found.get(id).push(`summary${m[2]}`);
+  }
+
+  const bad = [...found.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([id, list]) => {
+      const r = byId.get(id);
+      return `${id} ${r.region} ${r.name} — 메뉴 안에 ${list.join(", ")}`;
+    });
   add(blocking, "B9", "가게 소개 번역이 메뉴 칸 안에 들어갔다 (translate.mjs가 자리를 잘못 잡았다)", bad);
 }
 
