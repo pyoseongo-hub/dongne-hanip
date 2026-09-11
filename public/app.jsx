@@ -7916,24 +7916,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               ))}
             </div>
           </React.Fragment>
-        ) : (
-          /* 🗺️ 갤러리가 없으면 (대부분) 섹션을 그냥 숨기던 것을 카카오맵 링크로 바꾼다
-             (2026-08-27) — 퍼오지 않고 링크만 걸어 비용·저작권 문제가 없다.
-             음식점·디저트에만: 박물관·공원 같은 곳에서는 어색하다. */
-          ["food", "dessert"].includes(r.category || "food") && (
-            <React.Fragment>
-              <SectionGap />
-              <button
-                onClick={() => window.open(kakaoMapSearchUrl(r.name, bareRegion), "_blank")}
-                className="flex items-center justify-center w-full"
-                style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginBottom: 2, background: "#FEE500", border: "1px solid #FEE500" }}
-              >
-                <span style={{ fontSize: 13 }}>📸</span>
-                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: "#191919" }}>{kakaoPhotoLabel(lang)}</span>
-              </button>
-            </React.Fragment>
-          )
-        )}
+        ) : null}
 
         {r.menu && r.menu.length > 0 && (
           <React.Fragment>
@@ -7976,14 +7959,34 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
         {["food", "dessert"].includes(r.category || "food") && (
           <React.Fragment>
             {!(r.menu && r.menu.length > 0) && <SectionGap />}
+            {/* 🎨 **색을 뺐다** (2026-09-11 사용자 지시: "둘 다 색 빼고").
+                그전에는 네이버 초록·카카오 노랑을 그대로 썼다. 화면에서 **가장 먼저 눈에
+                들어오는 것**이 이 두 단추가 되는데, 여긴 '더 보고 싶으면 여기서'라는
+                보조 안내지 주인공이 아니다. 길찾기(카카오·네이버)는 색을 그대로 뒀다 —
+                거긴 실제로 먼저 누르는 자리다. */}
             <button
               onClick={() => openNaverMenuPage(r)}
               className="flex items-center justify-center w-full"
-              style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginBottom: 2, background: r.naverPlaceId ? "#03C75A" : COLORS.soft, border: `1px solid ${r.naverPlaceId ? "#03C75A" : COLORS.border}` }}
+              style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginBottom: 2, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
             >
               <span style={{ fontSize: 13 }}>📷</span>
-              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: r.naverPlaceId ? "#fff" : COLORS.ink }}>{menuNaverLabel(lang)}</span>
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{menuNaverLabel(lang)}</span>
             </button>
+            {/* 🗺️ 갤러리 사진이 없는 곳(전체의 99.5%)에만 카카오맵 사진으로 보낸다.
+                퍼오지 않고 링크만 걸어 비용·저작권 문제가 없다(2026-08-27).
+                ⚠️ 자리는 **네이버 단추 아래**다 (2026-09-11 사용자 지시 "메뉴사진 가격
+                   네이버보기 아래로"). 그전에는 사진 섹션 자리에 혼자 떠 있어, 사진이 없는
+                   가게에서는 노란 단추가 화면 한복판에 먼저 보였다. */}
+            {!(r.gallery && r.gallery.length > 0) && (
+              <button
+                onClick={() => window.open(kakaoMapSearchUrl(r.name, bareRegion), "_blank")}
+                className="flex items-center justify-center w-full"
+                style={{ gap: 7, borderRadius: 14, padding: "11px 0", marginTop: 8, marginBottom: 2, background: COLORS.soft, border: `1px solid ${COLORS.border}` }}
+              >
+                <span style={{ fontSize: 13 }}>📸</span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{kakaoPhotoLabel(lang)}</span>
+              </button>
+            )}
           </React.Fragment>
         )}
 
