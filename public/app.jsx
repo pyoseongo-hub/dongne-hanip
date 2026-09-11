@@ -8591,6 +8591,60 @@ function App() {
   //    (도시락 0곳, 샐러드·멕시칸 각 1곳 등). 눌렀는데 아무것도 안 나오면 고장난 걸로 보인다.
   //    → 데이터가 쌓이면 그 탭이 **저절로 나타난다.** 코드는 손댈 필요 없다.
   //    'all'은 언제나 보인다(비어 있어도 시작 지점이라).
+  // 🍽️ 아이콘 칸 하나. **메뉴 줄과 펼친 테마·추천 줄이 같은 함수를 쓴다** —
+  //    둘이 갈라지면 한쪽만 고쳐지는 사고가 난다(잣대가 둘이면 반쪽 적용이 생긴다).
+  const catButton = (key) => {
+                const c = CATEGORIES.find((x) => x.key === key);
+                const sel = category === key;
+                // 누끼(투명 배경) 3D 아이콘 사용 — MS 플루언트 이모지(MIT, 상업적 사용 가능).
+                // 교체하려면 public/caticons/<key>.png 파일만 바꾸면 됨 (2026-07-22 사용자 선택 1안)
+                const img = "/caticons/" + key + ".png";
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setCategory(key)}
+                    className="shrink-0 flex flex-col items-center"
+                    style={{ minWidth: 82, gap: 5, background: "transparent", border: "none", padding: 0 }}
+                  >
+                    {/* cat-icon-box: 다크 모드에서만 옅은 받침이 깔린다(index.html) —
+                        검은 배지형 아이콘이 차콜 배경에 묻히는 것을 막는다 */}
+                    <div className="flex items-center justify-center cat-icon-box" style={{ width: 64, height: 64, borderRadius: 16, overflow: "hidden", fontSize: 26, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
+                      {/* 🏮 '테마' 칸은 **예전 기와지붕 로고**를 쓴다 (2026-07-30 사용자 요청:
+                          "로고 전환하고 원래 로고는 테마 자리에").
+                          헤더 로고를 가로로 긴 세리프 워드마크로 바꾸면서, 정사각형이던
+                          **예전 로고가 갈 자리**로 이 칸을 골랐다 — 아이콘 칸이 46×46 정사각형이라
+                          3.66:1 워드마크는 눌려 보이고, 1.41:1 기와지붕 로고는 딱 맞는다.
+                          (`logo-emblem.png` = 예전 `logo.png`. git에서 그대로 꺼내 이름만 바꿨다.)
+
+                          ⚠️ **새 PNG를 만들지 않았다.** caticons는 키마다 파일 한 장이라
+                          그대로 쓰면 다크 모드에서 글씨가 안 보인다(로고는 검은 글씨).
+                          헤더가 이미 라이트/다크 두 장을 겹쳐 두고 index.html의
+                          `.logo-light/.logo-dark` CSS로 하나만 보여 준다 — **그 방식을 그대로 쓴다.**
+                          ⚠️ 인라인 display를 주면 안 된다. 그 CSS보다 우선순위가 높아져
+                             다크 모드에서 두 장이 겹쳐 보인다(헤더 주석과 같은 이유). */}
+                      {/* 🏮 '테마' 칸도 이제 **다른 칸과 똑같이** caticons/all.png를 쓴다 (2026-08-01).
+                          그전에는 이 칸만 기와지붕 엠블럼을 라이트·다크 두 장 겹쳐 두고 CSS로
+                          갈아 끼웠다. 사용자가 테마용 그림(검은 판 위 금색 기와지붕)을 새로 주면서
+                          그 특별 처리가 필요 없어졌다 — 한 장으로 두 테마 다 읽힌다. */}
+                      {/* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
+                          그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */}
+                      <img
+                        src={img}
+                        alt=""
+                        style={{ width: "86%", height: "86%", objectFit: "contain" }}
+                        onError={(e) => {
+                          const box = e.target.parentNode;
+                          e.target.style.display = "none";
+                          if (box && !box.dataset.fallback) { box.dataset.fallback = "1"; box.append(c.emoji || "🗂️"); }
+                        }}
+                      />
+                    </div>
+                    <span style={{ fontSize: 11.5, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                      {categoryLabel(key, lang)}
+                    </span>
+                  </button>
+                );
+  };
   const visibleCategoryRows = React.useMemo(() => {
     // 서버가 첫 장과 함께 "가게가 한 곳이라도 있는 탭" 목록을 준다(meta.categories).
     // 예전에는 전국 목록을 다 받아 브라우저가 계산했다 — 그 목록이 이제 없다.
@@ -8598,6 +8652,27 @@ function App() {
     const ok = new Set(meta.categories);
     return CATEGORY_ROWS.map((row) => row.filter((k) => k === "all" || ok.has(k))).filter((row) => row.length > 0);
   }, [meta]);
+  // 🪗 줄을 **성격으로 가른다** — 순서(index)가 아니라 첫 칸의 열쇠로 찾는다.
+  //    빈 줄은 위에서 걸러 없어질 수 있어(가게가 한 곳도 없는 탭) 순서로 잡으면 어긋난다.
+  const menuRow = React.useMemo(
+    () => visibleCategoryRows.find((r) => r[0] === "krmeal") || visibleCategoryRows[0] || [],
+    [visibleCategoryRows]
+  );
+  const foldRows = React.useMemo(
+    () => visibleCategoryRows.filter((r) => r !== menuRow),
+    [visibleCategoryRows, menuRow]
+  );
+  // 접힌 줄 중 지금 펼친 것(없으면 null). 이름표 열쇠("all" · "recommend")를 담는다.
+  const [openFold, setOpenFold] = useState(null);
+  // 🔎 **접혀 있는데 그 안의 것이 골라져 있으면 펼쳐 준다.** 검색 주소로 바로 들어오거나
+  //    위쪽 칩 줄에서 고른 경우다 — 안 펼치면 "뭘 보고 있는지"가 화면에서 사라진다.
+  //    ⚠️ **'all'(전체)은 빼고 본다.** 'all'은 테마 줄의 첫 칸이면서 동시에 "필터 없음"이라,
+  //       그냥 넣으면 첫 화면부터 테마가 늘 펼쳐져 있다(접은 뜻이 사라진다).
+  useEffect(() => {
+    if (category === "all") return;
+    const row = foldRows.find((r) => r.includes(category));
+    if (row) setOpenFold(row[0]);
+  }, [category, foldRows]);
   // 🪗 **sticky 다이어트** (2026-08-03 사용자 승인, 쿠팡이츠 방식).
   //    아이콘 3줄은 sticky가 아니라 **로고·검색과 함께 자연스럽게 밀려 올라간다.**
   //    sticky에는 필터 줄만 남고, 실제로 위에 붙는 순간 글자 칩 한 줄이 나타난다.
@@ -8797,63 +8872,58 @@ function App() {
             줄은 그대로 옆으로 스크롤한다(사용자 결정). 칸이 커진 만큼 덜 보일 뿐이다. */}
         {/* 쿠팡이츠 벤치마킹(사용자 요청): 작은 사진 + 아래 잔잔한 이름. 테두리 상자 없이
             사진만 살짝 둥글게 — 선택된 것만 가는 링과 빨간 글씨로 표시. 1줄=메뉴, 2줄=테마 */}
+        {/* 🪗 **메뉴는 두 줄, 테마·추천은 한 줄로 접는다** (2026-09-11 사용자 제안:
+            "이 부분이 너무 복잡해 보인다는데 / 메뉴를 두 줄로 보이게 하고 테마하고 추천을
+            한 줄에 두고 누르면 펼쳐지게").
+            그동안 아이콘 줄이 **세 줄**이라 화면을 열자마자 30개가 넘는 칸이 쏟아졌다.
+            · 메뉴(30칸)는 옆으로 긴 한 줄이었다 → **두 줄로 접어** 같은 폭에 두 배를 담는다.
+              줄 수는 늘지 않는다(한 줄이 두 줄이 되지만, 아래 두 줄이 한 줄로 줄어든다).
+            · 테마·추천은 **이름표 두 개만** 남기고 접는다. 누른 것만 펼쳐진다.
+            ⚠️ **줄에서 빼는 게 아니라 접는 것이다.** 빼면 그 장르 가게들이 화면에서 통째로
+               사라진다 — 2026-07-26에 219곳이 그렇게 사라져 있던 걸 뒤늦게 찾았다. */}
         <div style={{ marginBottom: 4, display: "flex", flexDirection: "column", gap: 10 }}>
-          {visibleCategoryRows.map((row, ri) => (
-            <ScrollRow key={ri}>
-              {row.map((key) => {
-                const c = CATEGORIES.find((x) => x.key === key);
-                const sel = category === key;
-                // 누끼(투명 배경) 3D 아이콘 사용 — MS 플루언트 이모지(MIT, 상업적 사용 가능).
-                // 교체하려면 public/caticons/<key>.png 파일만 바꾸면 됨 (2026-07-22 사용자 선택 1안)
-                const img = "/caticons/" + key + ".png";
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setCategory(key)}
-                    className="shrink-0 flex flex-col items-center"
-                    style={{ minWidth: 82, gap: 5, background: "transparent", border: "none", padding: 0 }}
-                  >
-                    {/* cat-icon-box: 다크 모드에서만 옅은 받침이 깔린다(index.html) —
-                        검은 배지형 아이콘이 차콜 배경에 묻히는 것을 막는다 */}
-                    <div className="flex items-center justify-center cat-icon-box" style={{ width: 64, height: 64, borderRadius: 16, overflow: "hidden", fontSize: 26, border: sel ? `1.5px solid ${COLORS.pink}` : "1.5px solid transparent" }}>
-                      {/* 🏮 '테마' 칸은 **예전 기와지붕 로고**를 쓴다 (2026-07-30 사용자 요청:
-                          "로고 전환하고 원래 로고는 테마 자리에").
-                          헤더 로고를 가로로 긴 세리프 워드마크로 바꾸면서, 정사각형이던
-                          **예전 로고가 갈 자리**로 이 칸을 골랐다 — 아이콘 칸이 46×46 정사각형이라
-                          3.66:1 워드마크는 눌려 보이고, 1.41:1 기와지붕 로고는 딱 맞는다.
-                          (`logo-emblem.png` = 예전 `logo.png`. git에서 그대로 꺼내 이름만 바꿨다.)
-
-                          ⚠️ **새 PNG를 만들지 않았다.** caticons는 키마다 파일 한 장이라
-                          그대로 쓰면 다크 모드에서 글씨가 안 보인다(로고는 검은 글씨).
-                          헤더가 이미 라이트/다크 두 장을 겹쳐 두고 index.html의
-                          `.logo-light/.logo-dark` CSS로 하나만 보여 준다 — **그 방식을 그대로 쓴다.**
-                          ⚠️ 인라인 display를 주면 안 된다. 그 CSS보다 우선순위가 높아져
-                             다크 모드에서 두 장이 겹쳐 보인다(헤더 주석과 같은 이유). */}
-                      {/* 🏮 '테마' 칸도 이제 **다른 칸과 똑같이** caticons/all.png를 쓴다 (2026-08-01).
-                          그전에는 이 칸만 기와지붕 엠블럼을 라이트·다크 두 장 겹쳐 두고 CSS로
-                          갈아 끼웠다. 사용자가 테마용 그림(검은 판 위 금색 기와지붕)을 새로 주면서
-                          그 특별 처리가 필요 없어졌다 — 한 장으로 두 테마 다 읽힌다. */}
-                      {/* 아이콘 파일이 없으면 깨진 그림이 뜬다(2026-07-26 '3대 맛집'이 그랬다).
-                          그럴 땐 이모지 글자로 갈아 끼워 최소한 뭔지는 알아보게 한다. */}
-                      <img
-                        src={img}
-                        alt=""
-                        style={{ width: "86%", height: "86%", objectFit: "contain" }}
-                        onError={(e) => {
-                          const box = e.target.parentNode;
-                          e.target.style.display = "none";
-                          if (box && !box.dataset.fallback) { box.dataset.fallback = "1"; box.append(c.emoji || "🗂️"); }
-                        }}
-                      />
-                    </div>
-                    <span style={{ fontSize: 11.5, fontWeight: sel ? 800 : 500, color: sel ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
-                      {categoryLabel(key, lang)}
-                    </span>
-                  </button>
-                );
-              })}
+          {menuRow.length > 0 && (
+            <ScrollRow
+              rowClassName=""
+              rowStyle={{ display: "grid", gridAutoFlow: "column", gridTemplateRows: "repeat(2, auto)", columnGap: 8, rowGap: 12 }}
+            >
+              {menuRow.map(catButton)}
             </ScrollRow>
-          ))}
+          )}
+          {foldRows.length > 0 && (
+            <React.Fragment>
+              <div className="flex" style={{ gap: 8 }}>
+                {foldRows.map((row) => {
+                  const key = row[0];
+                  const open = openFold === key;
+                  // 이 줄 안의 것을 고른 상태면 이름표도 켜진 색으로 — 접혀 있어도 지금 뭘 보고 있는지 보인다.
+                  // ⚠️ 'all'은 "필터 없음"이라 켜진 것으로 치지 않는다 — 아무것도 안 골랐는데
+                  //    테마만 빨갛게 켜져 보인다.
+                  const on = category !== "all" && row.includes(category);
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => setOpenFold(open ? null : key)}
+                      aria-expanded={open}
+                      className="flex items-center"
+                      style={{ gap: 7, padding: "8px 13px", borderRadius: 999, cursor: "pointer",
+                               background: on ? COLORS.soft : "transparent",
+                               border: `1.5px solid ${on ? COLORS.pink : COLORS.border}` }}
+                    >
+                      <img src={"/caticons/" + key + ".png"} alt="" style={{ width: 22, height: 22, objectFit: "contain" }} />
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: on ? COLORS.pink : COLORS.ink, whiteSpace: "nowrap", fontFamily: "'Noto Sans KR', sans-serif" }}>
+                        {categoryLabel(key, lang)}
+                      </span>
+                      <span style={{ fontSize: 11, color: COLORS.gray, transform: open ? "rotate(90deg)" : "none", transition: "transform .15s" }}>›</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {foldRows.filter((row) => row[0] === openFold).map((row) => (
+                <ScrollRow key={row[0]}>{row.map(catButton)}</ScrollRow>
+              ))}
+            </React.Fragment>
+          )}
         </div>
       </div>
 
