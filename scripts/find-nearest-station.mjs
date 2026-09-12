@@ -56,6 +56,13 @@ const GAP = Number(val("--gap", 40));             // 호출 사이 최소 간격
 const SAVE_EVERY = Number(val("--save-every", 500));  // 몇 곳마다 저장하나
 const SAVE_SECS = Number(val("--save-secs", 180));   // 몇 초마다도 저장하나 (곳 수가 적어도)
 const MINUTES = Number(val("--minutes", 280));    // 스스로 정한 시간 천장(분)
+// 🛑 **연달아 이만큼 실패하면 멈춘다** (2026-09-12 신설. 실제로 당했다).
+//    9/12 전국 실행에서 **170,283번을 물어 67,971번(40%)이 실패**했다.
+//    카카오 하루 한도(10만 회)를 다 쓴 뒤로 **남은 6.8만 번이 전부 헛돌았다** —
+//    59분, $0.47을 아무 소득 없이 태웠다.
+//    ⚠️ 예전 그물(`실패가 전체의 절반을 넘으면`)은 **40%라서 안 걸렸다.**
+//       비율은 앞쪽 성공이 희석해 준다 — **연달아 실패하는지**를 봐야 한다.
+const FAIL_STREAK = Number(val("--fail-streak", 200));
 
 const KEY = process.env.KAKAO_REST_API_KEY;
 
@@ -191,6 +198,7 @@ function stationName(placeName, line) {
 
 let asked = 0, found = 0, none = 0, failed = 0, unmatched = 0;
 let sinceSave = 0, saves = 0, cursor = 0, stopped = null;
+let failStreak = 0, lastError = "";
 const deadline = Date.now() + MINUTES * 60000;
 const started = Date.now();
 
@@ -214,10 +222,12 @@ async function handleOne(r) {
     let via = null;
     if (!c || !c.lat || !c.lng) {
       const hit = await lookupCoords(r);
+      failStreak = 0;                      // 물어보기 자체는 됐다
       if (!hit) { unmatched++; return; }   // 이름을 못 맞췄다 — 아무것도 저장하지 않는다
       c = hit; via = { lookup: hit.matchedName };
     }
     const { station } = await nearestStation(c.lat, c.lng);
+    failStreak = 0;                    // 한 번이라도 되면 연속 실패는 끊긴다
     if (station) {
       found++;
       if (found <= 8) console.log(`   ${String(r.id).padEnd(7)} ${r.name.padEnd(16)} → ${station.name} ${station.line || ""} ${station.distance}m`);
@@ -228,9 +238,15 @@ async function handleOne(r) {
     }
   } catch (e) {
     failed++;
+    lastError = String(e.message).slice(0, 120);
     // ⛔ 실패는 저장하지 않는다 — 저장하면 "역이 없다"로 굳어 다시 안 묻는다.
-    if (failed <= 5) console.error(`   ! ${r.id} ${r.name}: ${String(e.message).slice(0, 90)}`);
-    if (failed > 40 && failed > asked * 0.5) stopped = "실패가 너무 많다(한도나 열쇠 문제로 보인다)";
+    if (failed <= 5) console.error(`   ! ${r.id} ${r.name}: ${lastError.slice(0, 90)}`);
+    // 🛑 **연달아 실패하면 바로 멈춘다.** 한도를 다 쓰면 그 뒤는 전부 실패라
+    //    계속 돌아 봐야 시간(=돈)만 태운다. 이미 받아 둔 것은 위에서 저장돼 있다.
+    if (++failStreak >= FAIL_STREAK) {
+      stopped = `연달아 ${FAIL_STREAK}번 실패했다 — 한도를 다 썼거나 열쇠 문제다 (마지막 오류: ${lastError})`;
+    }
+    if (failed > 40 && failed > asked * 0.5) stopped = stopped || "실패가 절반을 넘었다(한도나 열쇠 문제로 보인다)";
   }
 }
 
@@ -254,7 +270,8 @@ async function worker() {
   }
 }
 
-console.log(`   한꺼번에 ${CONC}개씩 · 초당 최대 ${Math.round(1000 / GAP)}회 · ${SAVE_EVERY}곳 또는 ${SAVE_SECS}초마다 저장 · ${MINUTES}분 안에 끝냅니다\n`);
+console.log(`   한꺼번에 ${CONC}개씩 · 초당 최대 ${Math.round(1000 / GAP)}회 · ${SAVE_EVERY}곳 또는 ${SAVE_SECS}초마다 저장 · ${MINUTES}분 안에 끝냅니다`);
+console.log(`   연달아 ${FAIL_STREAK}번 실패하면 바로 멈춥니다 (한도를 다 쓰면 더 돌아 봐야 시간만 태웁니다)\n`);
 await Promise.all(Array.from({ length: CONC }, worker));
 if (stopped) console.log(`\n⏹️  멈춘 이유: ${stopped}`);
 
