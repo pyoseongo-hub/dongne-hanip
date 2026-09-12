@@ -30,7 +30,7 @@ import { CATEGORY_ROWS, localityWords, REGION_TREE } from "../scripts/lib/app-co
 import { SEO_DISTRICTS } from "./seo-districts.js";
 import { SEO_HUBS, SEO_CITIES } from "./seo-cities.js";
 import { SEO_CUISINES } from "./seo-cuisines.js";
-import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, CUISINE_TEXT, SEO_TAGLINE, SEO_NAV_LABEL, NB_NAMES, PLACE_TEXT } from "./seo-i18n.js";
+import { SEO_LANGS, DEFAULT_HL, isSeoLang, SEO_TEXT, CUISINE_TEXT, SEO_TAGLINE, SEO_NAV_LABEL, NB_NAMES, PLACE_TEXT, FACT_LABEL, GRADE_TEXT } from "./seo-i18n.js";
 import { SEO_PLACES, placeById, placePathSet } from "./seo-places.js";
 
 // 🎯 화면에 내려보내는 유튜브 영상도 등급 판정과 **같은 잣대**로 거른다 (2026-08-02).
@@ -157,8 +157,18 @@ app.get("/", (req, res, next) => {
       //    사이트 이름 표시에 쓰인다. 화면에 없는 것은 적지 않는다(검색창 기능은 없으므로 안 적는다).
       .replace("</head>",
         `<script type="application/ld+json">${JSON.stringify({
-          "@context": "https://schema.org", "@type": "WebSite",
-          name: "Kfood", url: SEO_DOMAIN + "/", inLanguage: lang.htmlLang,
+          "@context": "https://schema.org",
+          "@graph": [
+            { "@type": "WebSite", name: "Kfood", url: SEO_DOMAIN + "/", inLanguage: lang.htmlLang,
+              publisher: { "@id": SEO_DOMAIN + "/#org" } },
+            // 🏛️ **누가 만들었나** — AI 검색은 출처의 정체를 못 찾으면 인용하지 않는다.
+            //    ⚠️ 지어내지 않는다. 우리가 실제로 아는 것만: 이름 · 주소 · 무엇을 하는 곳인가 ·
+            //       **어떤 기준으로 순위를 매기나(/how-we-rank)**. 창립일·직원 수 같은 건 안 적는다.
+            { "@type": "Organization", "@id": SEO_DOMAIN + "/#org",
+              name: "Kfood", url: SEO_DOMAIN + "/",
+              description: SEO_TAGLINE[hl] || SEO_TAGLINE[DEFAULT_HL],
+              publishingPrinciples: SEO_DOMAIN + "/how-we-rank" },
+          ],
         }).replace(/</g, "\\u003c")}</script>\n</head>`)
       .replace("</body>", `${homeIndexBlock(hl)}\n</body>`)
   );
@@ -360,7 +370,57 @@ function placeIndexBlock(r, selfPath, hl, name, cuisine) {
   }
   const h1 = esc(cuisine ? `${name} — ${cuisine}` : name);
   return `<div class="seo-index"><h1>${h1}</h1><p>${tag}</p>` +
+    placeFacts(r, hl) +
     `<nav aria-label="${navLabel}">${links.join("\n")}</nav></div>`;
+}
+
+// 📋 **가게 페이지에 적는 사실들** (2026-09-12, AI 검색 최적화).
+//
+//   왜 — ChatGPT·Perplexity는 **화면의 글을 읽어 인용한다.** 지금까지 가게 페이지에는
+//   제목 한 줄과 링크뿐이라 인용할 사실이 없었다. 카드 그림만으로는 AI가 아무 말도 못 한다.
+//
+//   🚨 **자료가 있는 것만 적는다** (CLAUDE.md 정확도 기준: 빈 칸이 틀린 정보보다 낫다).
+//      5,670장 실측 — 운영시간·휴무일·주소는 **0곳**이라 아예 안 적는다.
+//      요청서에 있던 항목이라도 자료가 없으면 넣지 않는다. 없는 것을 적으면
+//      AI가 그 거짓을 그대로 퍼뜨린다 — 검색에 뜨는 것보다 나쁘다.
+//
+//   ⚠️ **잰 날짜를 반드시 함께 적는다.** "블로그 6,108건"만 있으면 언제 기준인지 모른다.
+//      AI가 인용할 때 날짜까지 같이 가야 우리 숫자가 신뢰를 얻는다.
+function placeFacts(r, hl) {
+  const L = FACT_LABEL[hl] || FACT_LABEL[DEFAULT_HL];
+  const G = GRADE_TEXT[hl] || GRADE_TEXT[DEFAULT_HL];
+  const rows = [];
+  const add = (k, v) => { if (v) rows.push(`<dt>${esc(k)}</dt><dd>${v}</dd>`); };
+
+  const cuisineK = (PLACE_LANG_FIELD[hl] || PLACE_LANG_FIELD[DEFAULT_HL])[1];
+  add(L.cuisine, esc(r[cuisineK] || r.cuisineEn || r.cuisine || ""));
+  add(L.area, esc(areaName(r.region, hl)));
+
+  // 가까운 역 — 55%만 있다. station이 문자열인 옛 자료(랜드마크)는 거른다.
+  const st = getStation(r.id);
+  if (st && !st.none && st.name)
+    add(L.station, esc(`${st.name}${st.line ? " " + st.line : ""}${st.distance ? ` · ${st.distance}m` : ""}`));
+
+  // 대표 메뉴 — 9%만 있다
+  const menu = Array.isArray(r.menu) ? r.menu.filter((m) => m && m.name).slice(0, 4) : [];
+  if (menu.length) add(L.menu, menu.map((m) => esc(m.name)).join(", "));
+
+  if (r.solo === true) add(L.solo, "✓");
+
+  // 등급과 그 뜻 — "왜 이 집인가"에 AI가 답할 수 있게 말로 풀어 준다
+  if (r.grade && G[r.grade]) add(L.why, esc(G[r.grade]));
+
+  // 🔢 언급 수 + **잰 날짜** — 이 앱의 핵심 사실이다
+  const b = getBlogData(r.id);
+  if (b && Number.isFinite(Number(b.blogTotal)) && !b.unreliable)
+    add(L.blog, esc(`${Number(b.blogTotal).toLocaleString("en-US")}`));
+  const yv = (getYoutubeData(r.id) || {}).videos || [];
+  if (yv.length) add(L.yt, esc(String(yv.length)));
+  const checked = b && (b.at || b.checkedAt);
+  if (checked) add(L.checked, esc(String(checked).slice(0, 10)));
+
+  if (!rows.length) return "";
+  return `<dl>${rows.join("")}</dl><p>${esc(L.filtered)} — <a href="${altUrl("/how-we-rank", hl)}">${esc(L.howto)}</a></p>`;
 }
 
 /** #root 바깥에 붙는 덩어리. h1 · 한 줄 소개 · 진짜 링크들. */
@@ -607,8 +667,94 @@ app.get("/place/:slug", (req, res, next) => {
   res.send(html);
 });
 
+// 🤖 robots.txt — **AI 검색 봇을 이름으로 적어 둔다** (2026-09-12).
+//
+//   `User-agent: * / Allow: /` 하나로도 기술적으로는 다 허용된다. 그런데 이름을 적어 두는
+//   이유가 둘 있다 —
+//     ① **운영자가 봇마다 따로 끌 수 있다.** 아래 GPTBot이 그 예다.
+//     ② 사람이 파일을 열었을 때 **무엇을 허용하고 있는지 한눈에 보인다.**
+//
+//   ⚠️ **'검색에 뜨는 봇'과 '학습에 쓰는 봇'은 다르다.**
+//     · `OAI-SearchBot` — ChatGPT **검색 결과**에 우리를 띄우는 봇. 막으면 ChatGPT에서 안 보인다.
+//     · `GPTBot` — OpenAI **모델 학습**용. 검색 노출과는 무관하다.
+//       → 지금은 **허용**한다. 우리 자산은 "광고를 걸러낸 등급"이라는 **판단**이지 글 자체가 아니고,
+//         학습에 들어가는 편이 이름이 알려지는 데 낫다고 봤다.
+//       → 막고 싶으면 아래 GPTBot 줄의 Allow를 **Disallow**로 바꾸면 된다. 그 한 줄이 전부다.
+//     · `ClaudeBot`·`PerplexityBot`·`Google-Extended` — 같은 결로 적어 둔다.
+const ROBOTS_BOTS = [
+  ["Googlebot", "allow", "구글 검색"],
+  ["Bingbot", "allow", "빙 검색 (ChatGPT가 빙 색인도 쓴다)"],
+  ["OAI-SearchBot", "allow", "ChatGPT 검색 노출 — 막으면 ChatGPT에서 안 보인다"],
+  ["ChatGPT-User", "allow", "사용자가 ChatGPT에서 우리 주소를 열 때"],
+  ["PerplexityBot", "allow", "Perplexity 검색"],
+  ["ClaudeBot", "allow", "Claude 검색"],
+  ["Claude-SearchBot", "allow", "Claude 검색"],
+  ["Google-Extended", "allow", "구글 AI(제미나이) 학습·인용"],
+  ["GPTBot", "allow", "OpenAI 학습용 — 막으려면 이 줄만 Disallow로"],
+];
+// 📜 **추천 기준 페이지** `/how-we-rank` (2026-09-12, AI 검색 최적화).
+//
+//   왜 만드나 — AI 검색은 "이 순위를 누가 어떻게 매겼나"를 못 찾으면 인용하지 않는다.
+//   우리는 **광고를 걸러낸 언급**이 유일한 무기인데, 그 방법이 어디에도 글로 없었다.
+//   ⚠️ 여기 적는 것은 전부 **실제로 코드가 하는 일**이어야 한다. 지어내면 그게 거짓이 된다.
+//      근거: server/grade-rules.js(문턱) · server/blog-ads.js(협찬 거르기) · CLAUDE.md(원칙).
+const RANK_DOC = {
+  en: { title: "How Kfood ranks restaurants",
+    lead: "Kfood never takes money to raise a restaurant's position. Ranking comes only from how often Koreans actually mention a place.",
+    items: [
+      ["Where the numbers come from", "We count mentions of each restaurant on Korean blogs (Naver) and YouTube. The search is the restaurant name together with its neighbourhood, so a common name does not borrow someone else's count."],
+      ["Sponsored posts are removed", "Posts carrying paid-partnership wording are excluded before counting. A post only counts if the restaurant name actually appears in its title or body."],
+      ["Duplicates are removed", "The same post republished across blogs is counted once."],
+      ["Old posts still count as mentions, but not as facts", "A ten-year-old post still proves a place is talked about, so it counts. We do not quote prices, hours or addresses from posts older than five years — those change."],
+      ["Ratings", "Red: talked about a lot, on both blogs and YouTube. Gold: steady mentions plus an award or long-standing recognition. Green: steadily mentioned. Black: listed for coverage, not enough independent mentions yet."],
+      ["When counts are not trustworthy", "If a restaurant's name is a common everyday phrase, the raw count is inflated. We measure how often the name really appears in a sample, and hide the number when it does not hold up."],
+      ["Closed or moved", "Places with no new posts for over two years are flagged for a human to check."],
+      ["How often we refresh", "Mention counts are re-measured in batches; every restaurant page shows the date its numbers were last checked."],
+      ["Prices", "Prices are only published when read from a physical menu, never from web search — and we still ask you to confirm at the restaurant."],
+    ] },
+  ko: { title: "Kfood는 어떻게 맛집을 고르나",
+    lead: "Kfood는 식당에게 돈을 받고 순위를 올려 주지 않습니다. 순위는 오직 한국 사람들이 실제로 얼마나 이야기했는가로만 정해집니다.",
+    items: [
+      ["숫자는 어디서 오나", "가게마다 네이버 블로그와 유튜브 언급 수를 셉니다. 검색은 **상호 + 동네**로 해서, 흔한 상호가 남의 수를 물려받지 않게 합니다."],
+      ["협찬 글은 뺍니다", "유료 광고 표기가 있는 글은 세기 전에 걸러냅니다. 제목이나 본문에 상호가 실제로 있는 글만 셉니다."],
+      ["중복도 뺍니다", "같은 글이 여러 블로그에 퍼진 것은 한 번만 셉니다."],
+      ["오래된 글은 '언급'으로는 세지만 '사실'로는 안 씁니다", "10년째 회자되는 것 자체가 근거라 언급 수로는 셉니다. 다만 5년 넘은 글의 값·주소·영업시간은 인용하지 않습니다 — 그런 건 바뀝니다."],
+      ["등급", "레드: 블로그·유튜브 모두 언급이 아주 많음. 골드: 꾸준한 언급에 더해 수상·오랜 인정. 그린: 꾸준히 언급됨. 블랙: 빠짐없이 담기 위해 올린 곳, 아직 독립적 언급이 부족함."],
+      ["믿을 수 없는 수치", "상호가 흔한 낱말이면 수치가 통째로 부풀려집니다. 표본에서 상호가 실제로 나오는 비율을 재어, 못 미더우면 화면에서 숫자를 감춥니다."],
+      ["폐업·이전", "2년 넘게 새 글이 없는 곳은 사람이 확인하도록 따로 표시합니다."],
+      ["얼마나 자주 갱신하나", "언급 수는 나눠서 다시 잽니다. 가게마다 **최근 확인일**을 함께 적어 둡니다."],
+      ["값", "값은 실제 메뉴판으로 확인한 것만 적습니다. 웹 검색으로는 넣지 않습니다 — 그래도 가게에서 다시 확인해 주세요."],
+    ] },
+};
+app.get("/how-we-rank", (req, res) => {
+  const hl = pickHl(req);
+  const doc = RANK_DOC[hl] || RANK_DOC[DEFAULT_HL];
+  const body = doc.items.map(([h, p]) => `<h2>${esc(h)}</h2><p>${esc(p)}</p>`).join("\n");
+  const lang = (SEO_LANGS.find((l) => l.hl === hl) || SEO_LANGS[0]).htmlLang;
+  res.type("html").send(
+    `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">` +
+    `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<title>${esc(doc.title)} | Kfood</title>` +
+    `<meta name="description" content="${esc(doc.lead)}">` +
+    // ⚠️ altUrl()이 이미 도메인을 붙여 준다 — 앞에 SEO_DOMAIN을 또 쓰면 주소가 두 번 붙는다.
+    //    (2026-09-12에 실제로 그렇게 냈다가 화면에서 잡았다)
+    `<link rel="canonical" href="${altUrl("/how-we-rank", hl)}">` +
+    hreflangLinks("/how-we-rank") +
+    `<style>body{max-width:44rem;margin:0 auto;padding:24px 18px 72px;font:16px/1.75 system-ui,sans-serif}` +
+    `h1{font-size:26px}h2{font-size:17px;margin:28px 0 6px}a{color:#2b5fd9}</style></head><body>` +
+    `<h1>${esc(doc.title)}</h1><p>${esc(doc.lead)}</p>${body}` +
+    `<p><a href="${altUrl("/", hl)}">Kfood</a></p></body></html>`
+  );
+});
+
 app.get("/robots.txt", (req, res) => {
-  res.type("text/plain").send(`User-agent: *\nAllow: /\nSitemap: ${SEO_DOMAIN}/sitemap.xml\n`);
+  const blocks = ROBOTS_BOTS
+    .map(([ua, rule, why]) => `# ${why}\nUser-agent: ${ua}\n${rule === "allow" ? "Allow" : "Disallow"}: /\n`)
+    .join("\n");
+  res.type("text/plain").send(
+    `# Kfood — 광고를 걸러낸 한국 맛집. 추천 기준: ${SEO_DOMAIN}/how-we-rank\n\n` +
+    `User-agent: *\nAllow: /\n\n${blocks}\nSitemap: ${SEO_DOMAIN}/sitemap.xml\n`
+  );
 });
 
 // 🗺️ 사이트맵을 **색인 + 조각**으로 나눈다 (2026-09-09).
@@ -635,7 +781,7 @@ app.get("/sitemap.xml", (req, res) => {
 
 // 첫 화면 + 시·도 허브 + 도시 + 동네
 app.get("/sitemap-pages.xml", (req, res) => {
-  res.type("application/xml").send(urlsetXml(["/", ...SEO_PAGES.map((d) => d.path)]));
+  res.type("application/xml").send(urlsetXml(["/", "/how-we-rank", ...SEO_PAGES.map((d) => d.path)]));
 });
 
 // 가게 — 사진이 있어 내용이 찬 곳만 (server/seo-places.js)

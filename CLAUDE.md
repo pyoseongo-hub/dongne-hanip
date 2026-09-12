@@ -268,6 +268,7 @@ node scripts/add-city-dongs.mjs --sido 부산광역시 --city-key busan --apply 
 | `docs/전국-확장-계획.md` | 🗺️ **전국을 채우면 며칠 걸리나** — 실측 계산. 진짜 병목은 검색이 아니라 번역·서버 |
 | `docs/시장조사-2026-07.md` | 위 초심의 근거 — 경쟁 앱 실적, 손익분기 계산 |
 | `docs/레딧-계정-장부.md` | 🪪 **레딧에 올리기 전에 반드시 본다.** 계정 하나를 메모짱·K-Street와 같이 쓴다 — 합계가 여기에만 있다 |
+| `docs/AI검색-최적화.md` | 🤖 **ChatGPT·Perplexity에 인용되게 하기.** 무엇이 됐고 무엇은 자료가 없어 못 하나 |
 | `docs/HANDOFF.md` | 전체 작업 기록. §6-x에 오늘 배운 것들이 모여 있다 |
 | `docs/배포하기.md` | Render 배포 |
 | `docs/PC에서-실행하기.md` | 로컬 실행 |

@@ -138,3 +138,66 @@ export const PLACE_TEXT = {
   vi:   { title: "{name} — {cuisine} ở {area} | Kfood",   noCuisine: "{name} ở {area} | Kfood",
           desc: "{name} ở {area}. Xếp hạng theo số lần được nhắc đến thật trên blog và YouTube — không quảng cáo trả tiền." },
 };
+
+// 📋 **가게 페이지 본문에 적는 사실들의 이름표** (2026-09-12, AI 검색 최적화).
+//
+//   왜 필요한가 — ChatGPT·Perplexity 같은 AI 검색은 **화면의 글을 읽어 인용한다.**
+//   지금 가게 페이지에는 제목 한 줄과 링크뿐이라 인용할 사실이 없었다.
+//   ⚠️ **자료가 있는 것만 적는다.** 5,670장 기준 실측 —
+//     · 100%: 상호(한/영) · 한 줄 소개 · 음식 분류 · 동네 · 등급 · 블로그 언급 수 · 잰 날짜
+//     ·  55%: 가까운 역     ·  29%: 유튜브 영상  ·   9%: 대표 메뉴  ·  8%: 혼밥
+//     ·   0%: 운영시간 · 휴무일 · 주소  → **아예 안 적는다.** 빈 칸이 틀린 정보보다 낫다.
+export const FACT_LABEL = {
+  en:   { cuisine: "Cuisine", area: "Area", station: "Nearest station", menu: "Signature dishes",
+          blog: "Korean blog mentions", yt: "YouTube videos", checked: "Last checked",
+          solo: "Good for solo dining", grade: "Kfood rating", why: "Why it is here",
+          filtered: "Sponsored and duplicate posts excluded", howto: "How we rank" },
+  ko:   { cuisine: "음식", area: "동네", station: "가까운 역", menu: "대표 메뉴",
+          blog: "블로그 언급", yt: "유튜브 영상", checked: "최근 확인일",
+          solo: "혼밥 가능", grade: "Kfood 등급", why: "추천 근거",
+          filtered: "협찬·중복 글 제외", howto: "추천 기준" },
+  ja:   { cuisine: "料理", area: "エリア", station: "最寄り駅", menu: "看板メニュー",
+          blog: "ブログ言及数", yt: "YouTube動画", checked: "最終確認日",
+          solo: "ひとり飯OK", grade: "Kfood評価", why: "掲載理由",
+          filtered: "PR・重複投稿は除外", howto: "評価基準" },
+  zh:   { cuisine: "菜系", area: "区域", station: "最近车站", menu: "招牌菜",
+          blog: "博客提及", yt: "YouTube视频", checked: "最近核实",
+          solo: "适合一人用餐", grade: "Kfood评级", why: "推荐理由",
+          filtered: "已排除商业推广与重复内容", howto: "评级标准" },
+  zhTW: { cuisine: "菜系", area: "區域", station: "最近車站", menu: "招牌菜",
+          blog: "部落格提及", yt: "YouTube影片", checked: "最近查核",
+          solo: "適合一人用餐", grade: "Kfood評級", why: "推薦理由",
+          filtered: "已排除業配與重複內容", howto: "評級標準" },
+  vi:   { cuisine: "Ẩm thực", area: "Khu vực", station: "Ga gần nhất", menu: "Món đặc trưng",
+          blog: "Lượt nhắc trên blog", yt: "Video YouTube", checked: "Kiểm tra lần cuối",
+          solo: "Hợp ăn một mình", grade: "Đánh giá Kfood", why: "Lý do có mặt",
+          filtered: "Đã loại bài quảng cáo và trùng lặp", howto: "Cách chúng tôi xếp hạng" },
+};
+
+// 🏅 등급이 무슨 뜻인가 — AI가 "왜 이 집인가"에 답할 수 있게 **말로** 풀어 준다.
+export const GRADE_TEXT = {
+  en:   { red: "Talked about a lot — high blog and YouTube mention counts",
+          gold: "Award or long-standing recognition on top of steady mentions",
+          green: "Steadily mentioned by Korean bloggers",
+          black: "Listed for coverage; not enough independent mentions yet to rank" },
+  ko:   { red: "언급이 아주 많은 집 — 블로그·유튜브 모두 많다",
+          gold: "꾸준한 언급에 더해 수상·오랜 인정이 있는 집",
+          green: "한국 블로그에서 꾸준히 언급되는 집",
+          black: "빠짐없이 담기 위해 올린 곳 — 아직 독립적인 언급이 충분하지 않다" },
+  ja:   { red: "言及がとても多い店 — ブログもYouTubeも多い",
+          gold: "継続的な言及に加え、受賞や長年の評価がある店",
+          green: "韓国のブログで継続的に言及される店",
+          black: "網羅のため掲載 — 独立した言及はまだ少ない" },
+  zh:   { red: "被大量提及 — 博客与YouTube都很多",
+          gold: "除持续被提及外，还有获奖或长期口碑",
+          green: "韩国博主持续提及的店",
+          black: "为完整收录而列出 — 独立提及尚不足" },
+  zhTW: { red: "被大量提及 — 部落格與YouTube都很多",
+          gold: "除持續被提及外，還有獲獎或長期口碑",
+          green: "韓國部落客持續提及的店",
+          black: "為完整收錄而列出 — 獨立提及尚不足" },
+  vi:   { red: "Được nhắc rất nhiều — cả blog lẫn YouTube",
+          gold: "Ngoài lượt nhắc đều đặn còn có giải thưởng hoặc uy tín lâu năm",
+          green: "Được blogger Hàn nhắc đến đều đặn",
+          black: "Đưa vào để phủ đủ — chưa đủ lượt nhắc độc lập để xếp hạng" },
+};
