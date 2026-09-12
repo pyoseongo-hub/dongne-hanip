@@ -1,5 +1,64 @@
 const { useEffect, useState } = React;
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 📱 폰의 '뒤로 가기'로 **화면만** 닫는다 (2026-09-12 사용자 지적:
+//    "폰에서 모든 화면 뒤로가기 누르면 화면 자체가 꺼진다").
+//
+//    원인은 간단했다 — 이 앱은 히스토리에 **아무것도 안 쌓고 있었다.**
+//    주소 동기화가 replaceState만 써서(뒤로 가기 오염을 피하려던 것), 브라우저가 보기엔
+//    페이지가 처음부터 끝까지 하나뿐이었다. 그러니 뒤로 가기 = 앱 나가기였다.
+//    엘리베이터에 층 버튼을 안 달아 놓고 "왜 1층으로만 가냐"고 한 셈이다.
+//
+//    고친 방법: 화면이 열릴 때 히스토리에 칸을 **하나 쌓고**(pushState),
+//    뒤로 가기가 오면 **맨 위 화면 하나만** 닫는다. 열린 화면이 하나도 없을 때만
+//    브라우저에 맡겨 앱을 벗어난다 — 그게 맞는 동작이다.
+const BACK_STACK = {
+  items: [],      // 지금 겹쳐 있는 화면들 (뒤에 있을수록 위층)
+  pending: 0,     // 우리가 스스로 부른 history.back() 수 — 그게 낸 popstate는 무시한다
+  pendingAt: 0,   // 그 back()을 부른 시각. 응답이 영영 안 오면 1초 뒤 스스로 푼다
+};
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => {
+    // 우리가 부른 back()이면 화면을 또 닫지 않는다.
+    // ⚠️ back()이 실제로 못 움직이면 popstate가 영영 안 온다 — 그러면 다음 '진짜'
+    //    뒤로 가기를 잡아먹는다. 그래서 1초가 지났으면 그냥 푼다.
+    if (BACK_STACK.pending > 0) {
+      if (Date.now() - BACK_STACK.pendingAt < 1000) { BACK_STACK.pending--; return; }
+      BACK_STACK.pending = 0;
+    }
+    const top = BACK_STACK.items.pop();
+    if (top) top.close();   // 없으면 아무것도 안 한다 = 브라우저가 앱을 벗어난다
+  });
+}
+
+/**
+ * 이 화면이 열려 있는 동안 폰의 '뒤로 가기'가 이 화면을 닫게 한다.
+ * @param close 닫는 함수 (‹ 단추가 부르는 것과 같은 것을 넘긴다)
+ * @param open  열림 여부. 컴포넌트 자체가 열릴 때만 붙는 화면이면 생략한다.
+ */
+function useBackClose(close, open = true) {
+  const closeRef = React.useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    if (!open) return;
+    const entry = { close: () => closeRef.current() };
+    BACK_STACK.items.push(entry);
+    try { history.pushState(null, "", location.href); } catch (e) {}
+    return () => {
+      const i = BACK_STACK.items.indexOf(entry);
+      // 이미 빠져 있으면 **뒤로 가기가 닫은 것**이다 — 히스토리도 이미 되돌아갔으니 둘 것.
+      if (i < 0) return;
+      BACK_STACK.items.splice(i, 1);
+      // 여기까지 왔으면 앱 안의 ‹·✕ 로 닫힌 것이다. 쌓아 둔 칸을 되돌린다 —
+      // 안 되돌리면 열고 닫을 때마다 빈 칸이 쌓여 뒤로 가기를 여러 번 눌러야 나가게 된다.
+      BACK_STACK.pending++;
+      BACK_STACK.pendingAt = Date.now();
+      try { history.back(); } catch (e) { BACK_STACK.pending--; }
+    };
+  }, [open]);
+}
+// ─────────────────────────────────────────────────────────────────────────────
+
 // Approximate center coordinates, used only to guess the closest region to the user
 const REGION_COORDS = {
   성수동: { lat: 37.5445, lng: 127.0559 },
@@ -2608,15 +2667,42 @@ function ArtTranslateBar({ langWord, target }) {
   );
 }
 
+// ◀ 전체화면(도착 안내 · 앱 소개 · 번역 도움말)의 뒤로가기 단추.
+//
+//    2026-09-12 사용자가 화면 캡처에 동그라미를 쳐서 짚어 줬다 — **다크 모드에서 안 보였다.**
+//    soft(#26262B) 바탕에 border(#34343A) 테두리였는데, 바닥이 paper(#1A1A1E)라
+//    세 색이 거의 같았다. 회색 종이에 회색 연필로 그린 꼴이다.
+//    → **강조색(분홍)으로 칠하고 화살표를 키우고 단추도 키워** 놓았다.
+//    → 세 화면이 **같은 것 하나를 쓰도록** 묶었다. 따로 적어 두면 한 곳만 고쳐지고
+//      나머지는 예전 색으로 남는다 — 오늘까지 실제로 그랬었다.
+function ScreenBackButton({ onClose }) {
+  return (
+    <button
+      onClick={onClose}
+      aria-label="Back"
+      className="flex items-center justify-center rounded-full shrink-0"
+      style={{
+        width: 40, height: 40,
+        // 바탕은 종이색, 테두리·화살표는 강조색. 라이트 4.87:1 · 다크 5.62:1 로
+        // **두 테마 모두** 기준(4.5:1)을 넘는다 — pinkSoft 바탕은 라이트에서 4.19:1 이라 못 넘겼다.
+        background: COLORS.paper, border: `2px solid ${COLORS.pink}`, color: COLORS.pink,
+        fontSize: 27, fontWeight: 900, lineHeight: 1, paddingBottom: 4,
+        boxShadow: "0 1px 6px rgba(0,0,0,0.18)", cursor: "pointer",
+      }}
+    >‹</button>
+  );
+}
+
 /** 🌐 블로그 번역 안내 — 도착 안내(ArrivalGuideScreen)와 같은 전체화면 구조. */
 function BlogTranslateGuideScreen({ lang, onClose }) {
+  useBackClose(onClose);   // 폰 뒤로 가기 → 이 화면만 닫는다
   const g = blogTranslateGuide(lang);
   return (
     // ⚠️ zIndex 30 — 상세 화면(20) 위에 덮여야 한다(도착 안내와 같은 층).
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 30 }}>
       <div style={{ position: "sticky", top: 0, zIndex: 2, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "15px 16px" }}>
         <div className="flex items-center" style={{ gap: 10 }}>
-          <button onClick={onClose} className="flex items-center justify-center rounded-full shrink-0" style={{ width: 34, height: 34, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink }}>‹</button>
+          <ScreenBackButton onClose={onClose} />
           <span style={{ fontSize: 22 }}>🌐</span>
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 17, color: COLORS.ink, letterSpacing: 0.5 }}>{g.title}</span>
         </div>
@@ -6522,12 +6608,13 @@ function GuideSection({ section, lang, defaultOpen, videoTopics, extraDetails })
 
 // ✈️ 공항 도착 가이드 전체화면 — 헤더의 ✈️ 버튼으로 열린다.
 function ArrivalGuideScreen({ lang, onClose }) {
+  useBackClose(onClose);   // 폰 뒤로 가기 → 이 화면만 닫는다
   const g = arrivalGuide(lang);
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 30 }}>
       <div style={{ position: "sticky", top: 0, zIndex: 2, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "15px 16px" }}>
         <div className="flex items-center" style={{ gap: 10 }}>
-          <button onClick={onClose} className="flex items-center justify-center rounded-full shrink-0" style={{ width: 34, height: 34, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink }}>‹</button>
+          <ScreenBackButton onClose={onClose} />
           <span style={{ fontSize: 22 }}>✈️</span>
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 17, color: COLORS.ink, letterSpacing: 0.5 }}>{g.title}</span>
         </div>
@@ -6578,6 +6665,7 @@ const TRIP_STRINGS = {
 const tripT = (lang) => TRIP_STRINGS[lang] || TRIP_STRINGS.en;
 
 function TripScreen({ lang, onClose, favorites }) {
+  useBackClose(onClose);   // 폰 뒤로 가기 → 이 화면만 닫는다
   const t = tripT(lang);
   const [days, setDays] = useState(() => {
     try {
@@ -6727,12 +6815,13 @@ function TripScreen({ lang, onClose, favorites }) {
 }
 
 function AboutScreen({ lang, onClose }) {
+  useBackClose(onClose);   // 폰 뒤로 가기 → 이 화면만 닫는다
   const a = aboutText(lang);
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 30 }}>
       <div style={{ position: "sticky", top: 0, zIndex: 2, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "15px 16px" }}>
         <div className="flex items-center" style={{ gap: 10 }}>
-          <button onClick={onClose} className="flex items-center justify-center rounded-full shrink-0" style={{ width: 34, height: 34, background: COLORS.soft, border: `1px solid ${COLORS.border}`, color: COLORS.ink }}>‹</button>
+          <ScreenBackButton onClose={onClose} />
           <span style={{ fontSize: 20 }}>ℹ️</span>
           <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 17, color: COLORS.ink, letterSpacing: 0.5 }}>{a.title}</span>
         </div>
@@ -7536,6 +7625,7 @@ function MapPair({ lang, onKakao, onNaver }) {
 }
 
 function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) {
+  useBackClose(onBack);   // 폰 뒤로 가기 → 목록으로 돌아간다 (앱이 꺼지지 않는다)
   // 🌐 블로그 번역 안내(전체화면) 열림 상태 — 도착 안내와 같은 급의 화면이라 상세 위에 덮는다.
   const [translateGuideOpen, setTranslateGuideOpen] = React.useState(false);
   // 🔗 공유 — 이 가게로 바로 열리는 딥링크(?place=id&hl=언어)를 네이티브 공유창으로,
@@ -7576,6 +7666,8 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const [luggageOpen, setLuggageOpen] = useState(false); // 🧳 짐 보관 펼침 여부
   const [luggageBranch, setLuggageBranch] = useState(0); // 또타러기지 고른 지점
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
+  // 사진을 크게 본 상태에서 뒤로 가기를 누르면 **사진만** 닫힌다 — 가게 화면은 그대로 남는다.
+  useBackClose(() => setGalleryView(null), galleryView !== null);
   // 외국인은 네이버 지도를 쓰기 어려우므로, 외국어 모드에서는 구글 지도가 기본.
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
   const isKo = lang === "ko";
@@ -8415,6 +8507,14 @@ function App() {
   // 📍 위치 → 시·도 → 시·군·구 → 동네 (사용자 요청 2026-07-25).
   const [regionDistrict, setRegionDistrict] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false); // ℹ️ 이 앱 소개 화면
+  // 📱 아래에서 올라오는 시트들도 폰 뒤로 가기로 닫는다.
+  //    전체화면(도착 안내·소개·일정·상세)은 각 컴포넌트가 스스로 등록한다 —
+  //    열려 있을 때만 마운트되기 때문이다. 시트는 App이 열림 여부를 들고 있어 여기서 건다.
+  //    ⚠️ 순서 = 겹치는 순서. 아래에 적은 것일수록 위층이고, 뒤로 가기가 먼저 닫는다.
+  useBackClose(() => setRegionOpen(false), regionOpen);
+  useBackClose(() => setCatOpen(false), catOpen);
+  useBackClose(() => setLangOpen(false), langOpen);
+  useBackClose(() => setMentionInfo(false), mentionInfo);
   const [locating, setLocating] = useState(false);
   // 처음엔 휴대폰 언어를 자동 감지하고, 사용자가 직접 고르면 그 선택을 기억한다
   const [lang, setLangState] = useState(detectLang);
