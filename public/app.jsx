@@ -7663,7 +7663,14 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
     //    사진이 있는 곳(5,670)은 고유 주소가 있고, 없으면 예전 방식으로 되돌린다.
     const seoPath = typeof window !== "undefined" && window.__SEO_PLACE_PATHS__
       ? window.__SEO_PLACE_PATHS__[String(r.id)] : null;
-    const base = seoPath ? `${location.origin}${seoPath}` : `${location.origin}/?place=${r.id}&hl=${lang}`;
+    // 🌐 **공유 링크는 언제나 영어로 연다** (2026-09-14 사용자 지시 "링크로 연결함 언어 영어로").
+    //    그전에는 `hl=${lang}` — **보내는 사람이 보던 언어**가 링크에 박혔다.
+    //    한국어 화면에서 공유하면 받는 외국인에게 **한국어로 열렸다.** 인스타·레딧에
+    //    걸어 둔 링크가 그러면 첫 화면에서 끊긴다 — 이 앱은 외국인이 손님이다.
+    //    · 앱의 기본값도 이미 영어다(서버가 __SEO_HL__="en" 을 심는다). 여기만 어긋나 있었다.
+    //    · 받는 사람이 **직접 언어를 고른 적이 있으면** 그 선택이 이긴다(detectLang 참고).
+    //      링크가 남의 선택을 덮어쓰지는 않는다.
+    const base = seoPath ? `${location.origin}${seoPath}?hl=en` : `${location.origin}/?place=${r.id}&hl=en`;
     // 📊 UTM — **어디서 들어왔는지 세기 위한 꼬리표**다(사용자 계획서 8번).
     //    이게 없으면 "공유로 들어온 사람이 몇 명인지"를 영영 알 수 없다.
     //    ⚠️ canonical은 꼬리표 없는 주소를 가리키므로, 구글이 이걸 딴 페이지로 세지 않는다.
