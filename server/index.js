@@ -786,6 +786,10 @@ app.get("/how-we-rank", (req, res) => {
   res.type("html").send(
     `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">` +
+    // 🏯 이 쪽은 index.html 을 안 거치고 head 를 직접 짓는다 — 아이콘을 여기도 달아야
+    //    탭에 빈 종이가 안 뜬다 (2026-09-14).
+    `<link rel="icon" href="/kfood-mark.svg" type="image/svg+xml">` +
+    `<link rel="icon" href="/kfood-favicon-64-v1.png" sizes="64x64" type="image/png">` +
     `<title>${esc(doc.title)} | Kfood</title>` +
     `<meta name="description" content="${esc(doc.lead)}">` +
     // ⚠️ altUrl()이 이미 도메인을 붙여 준다 — 앞에 SEO_DOMAIN을 또 쓰면 주소가 두 번 붙는다.

@@ -6,7 +6,7 @@
 //       오프라인에서도 다시 열린다 (stale-while-revalidate: 저장본을 먼저 주고 뒤로 갱신)
 //   ⚠️ 사진·외부 도메인은 저장하지 않는다 — 캐시가 무한히 크는 것을 막는다.
 //   버전을 올리면(아래 V) 옛 캐시는 activate 때 지워진다.
-const V = "kfood-v17";
+const V = "kfood-v18";   // 2026-09-14 아이콘 한 벌 추가 — index.html 이 바뀌어 옛 저장본을 비운다
 const SHELL = ["/", "/app.js", "/logo.png", "/logo-dark.png"];
 
 self.addEventListener("install", (e) => {
