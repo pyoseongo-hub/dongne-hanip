@@ -9107,10 +9107,16 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 24, ytCount: 7, sources: [{ type: "blog", title: "넷플릭스 정관스님 두수고방", url: "https://blog.example.com/suwon-dusugobang" }] },
   },
   {
+    // ✅ 2026-09-14 사용자가 네이버 가게 화면을 보내 줘서 확정했다.
+    //    · 상호 — 우리는 "소반 **비건식당**"(띄어쓰기)으로 적어 뒀는데 간판·네이버 모두
+    //      **"소반비건식당"** 한 낱말이다. 손님이 그대로 검색·주문할 수 있어야 한다.
+    //    · 업종 — 네이버에 **사찰음식**으로 등록돼 있다(가게가 직접 등록한 값).
+    //    · 메뉴·값 — 네이버 메뉴판에서 그대로 옮겼다. **웹 검색으로 넣은 값이 아니다.**
+    //      (CLAUDE.md: 가게가 직접 등록한 메뉴 이름과 값은 근거 등급이 가장 높다)
     id: 323, grade: "black", region: "동대신동", category: "vegan",
-    name: "소반 비건식당", nameEn: "Soban Vegan",
+    name: "소반비건식당", nameEn: "Soban Vegan",
     nameJa: "ソバンビーガン食堂", nameZh: "小盘素食",
-    cuisine: "비건 한식", cuisineEn: "Vegan Korean cuisine", cuisineJa: "ビーガン韓食", cuisineZh: "纯素韩食", rating: 4.4,
+    cuisine: "사찰음식·비건 한식", cuisineEn: "Temple cuisine & vegan Korean", cuisineJa: "精進料理・ビーガン韓食", cuisineZh: "寺院料理·纯素韩食", rating: 4.4,
     station: { name: "동대신역", nameEn: "Dongdaesin Station", nameJa: "東大新駅", nameZh: "东大新站", line: "부산 1호선", lineEn: "Busan Metro Line 1", lineJa: "釜山1号線", lineZh: "釜山1号线" },
     image: "/img/sobanvegan-dongdaesin?e=🥗",
     summary: "부산 서구 동대신동의 비건 한식당. 해피카우·다이닝코드의 부산 비건 맛집 목록에서 상위권으로 꼽힘.",
@@ -9120,18 +9126,25 @@ export const SEED_RESTAURANTS = [
     summaryZhTW: "位於釜山西區東大新洞的素食韓式餐廳。被Happy Cow和Dining Code評為釜山最佳素食餐廳之一。",
     summaryZh: "位于釜山西区东大新洞的一家素食韩式餐厅。被Happy Cow和Dining Code评为釜山最佳素食餐厅之一。",
     faqs: [
-      { q: "소반정식이 뭔가요?", a: "표고탕수·들깨죽순 등이 함께 나오는 비건 한식 세트예요." },
-      { q: "완전 비건인가요?", a: "네, 동물성 재료를 쓰지 않는 완전 비건 식당이라는 후기가 많아요." },
+      { q: "완전 비건인가요?", a: "네, 사찰음식으로 등록된 비건 식당이에요. 간판에도 'Vegan restaurant'이라고 적혀 있어요." },
+      { q: "무엇을 시키면 되나요?", a: "소반정식이 기본이고, 순두부찌개·된장찌개·죽순 들깨탕 정식도 있어요." },
     ],
+    // 💰 값은 **네이버에 가게가 직접 등록한 메뉴판**에서 옮겼다 (2026-09-14, 사용자가 화면을 보내 줌).
+    //    웹 검색으로 넣은 값이 아니다 — CLAUDE.md 기준으로 근거 등급이 가장 높은 자료다.
+    //    ⚠️ 예전에 적혀 있던 '표고탕수'는 이 화면에서 확인이 안 돼 **뺐다.** 빈 칸이 틀린 정보보다 낫다.
     menu: [
-      { id: "m323-1", name: "소반정식", nameEn: "Soban Set Meal", image: "/img/menu-sobanvegan-a?e=🥗", mentionCount: 18,
-        summary: "표고탕수·들깨죽순이 함께 나오는 비건 정식.",
-        summaryEn: "A vegan set meal featuring shiitake sweet-and-sour and perilla bamboo shoots.",
-        sources: [{ type: "blog", title: "동대신동 소반 후기", url: "https://blog.example.com/sobanvegan-jeongsik" }] },
-      { id: "m323-2", name: "표고탕수", nameEn: "Shiitake Sweet and Sour", image: "/img/menu-sobanvegan-b?e=🍄", mentionCount: 8,
-        summary: "표고버섯으로 만든 비건 탕수.",
-        summaryEn: "A vegan sweet-and-sour dish made with shiitake mushrooms.",
-        sources: [{ type: "blog", title: "부산 비건 맛집", url: "https://blog.example.com/sobanvegan-tangsu" }] },
+      { id: "m323-1", name: "소반정식", price: 9000, nameEn: "Soban Set Meal", image: "/img/menu-sobanvegan-a?e=🥗", mentionCount: 18,
+        summary: "이 집의 기본 비건 정식.",
+        summaryEn: "The house vegan set meal." },
+      { id: "m323-2", name: "순두부찌개 정식", price: 11000, nameEn: "Sundubu-jjigae Set", image: "/img/menu-sobanvegan-b?e=🍲", mentionCount: 0,
+        summary: "순두부찌개가 나오는 정식.",
+        summaryEn: "A set meal built around soft-tofu stew." },
+      { id: "m323-3", name: "된장찌개 정식", price: 11000, nameEn: "Doenjang-jjigae Set", image: "/img/menu-sobanvegan-c?e=🍲", mentionCount: 0,
+        summary: "된장찌개가 나오는 정식.",
+        summaryEn: "A set meal built around soybean-paste stew." },
+      { id: "m323-4", name: "죽순 들깨탕 정식", price: 13000, nameEn: "Bamboo Shoot & Perilla Stew Set", image: "/img/menu-sobanvegan-d?e=🍲", mentionCount: 0,
+        summary: "죽순을 넣은 들깨탕 정식.",
+        summaryEn: "A set meal with bamboo shoots in perilla-seed broth." },
     ],
     fallback: { blogCount: 17, ytCount: 4, sources: [{ type: "blog", title: "부산 동대신동 비건식당", url: "https://blog.example.com/dongdaesin-sobanvegan" }] },
   },
@@ -9190,6 +9203,48 @@ export const SEED_RESTAURANTS = [
         sources: [{ type: "blog", title: "광주 채식 아이콘 수자타", url: "https://blog.example.com/sujata-yeongeun" }] },
     ],
     fallback: { blogCount: 22, ytCount: 6, sources: [{ type: "blog", title: "광주 무등산 수자타", url: "https://blog.example.com/ullim-sujata" }] },
+  },
+  {
+    // 🌿→🍳 2026-09-14: 여기는 **비건이 아니다.** 사용자가 메뉴판을 보내 줘서 확정했다 —
+    //   새우토마토팬네파스타 · 베이컨구이 · 소고기미역국 · 닭떡볶이 · 우유가 있다.
+    //   그전에는 "100% 비건 이탈리안, 블루리본 2년 연속"으로 적혀 있었다. 전부 틀렸다.
+    //   ⚠️ 검색은 한목소리로 틀렸다(다이닝코드·식신이 「비건 레스토랑」으로 올려 뒀다).
+    //      우리 자료 안에 답이 있었다 — coords 의 matchedName 이 **"브런치 뷔페 림"** 이다.
+    //   · 등급 red → **green**. 레드는 지역까지 세어 1,000건 이상이 조건인데 218건이다.
+    //     red 의 근거였던 '블루리본 2년 연속'이 사실이 아니므로 남길 수 없다.
+    //   · 메뉴는 **메뉴판에 있는 것만** 적었다. 값은 메뉴판에 없어 적지 않았다.
+    //     mentionCount 는 아직 안 재서 0이다(화면에서 배지가 안 뜬다).
+    id: 326, grade: "green", region: "청라동", category: "food",
+    name: "림", nameEn: "Rim",
+    nameJa: "リム", nameZh: "林",
+    cuisine: "브런치 뷔페·샐러드", cuisineEn: "Brunch buffet & salads", cuisineJa: "ブランチビュッフェ・サラダ", cuisineZh: "早午餐自助·沙拉", rating: 4.4,
+    station: { name: "석남역", nameEn: "Seoknam Station", nameJa: "石南駅", nameZh: "石南站", line: "인천 2호선", lineEn: "Incheon Metro Line 2", lineJa: "仁川2号線", lineZh: "仁川2号线" },
+    image: "/img/rim-cheongna?e=🥗",
+    summary: "인천 청라동의 브런치 뷔페. 파스타·구이 같은 메인과 샐러드 바, 스프레드·음료를 함께 낸다.",
+    summaryEn: "A brunch buffet in Incheon's Cheongna-dong, serving mains such as pasta and grilled plates alongside a salad bar, spreads and drinks.",
+    summaryJa: "仁川・青蘿洞のブランチビュッフェ。パスタやグリルなどのメインに、サラダバーとスプレッド・ドリンクが付きます。",
+    summaryZh: "位于仁川青萝洞的早午餐自助餐厅，提供意面、烤物等主菜，以及沙拉吧、抹酱和饮品。",
+    summaryZhTW: "位於仁川青蘿洞的早午餐自助餐廳，提供義大利麵、烤物等主菜，以及沙拉吧、抹醬和飲品。",
+    summaryVi: "Nhà hàng buffet brunch tại Cheongna-dong, Incheon — phục vụ các món chính như mì Ý và đồ nướng cùng quầy salad, bơ phết và đồ uống.",
+    faqs: [
+      { q: "채식 메뉴가 있나요?", a: "샐러드 바와 채소 구이가 있지만 **비건 전문점은 아닙니다.** 메인에 새우·베이컨·소고기·닭고기가 들어가고 음료에 우유도 있어요. 두유·오트밀크도 함께 있으니 가게에서 직접 확인하세요." },
+      { q: "어떤 메뉴가 나오나요?", a: "파스타·구이·국밥 같은 메인과 샐러드 두 가지, 스프레드와 음료가 나와요." },
+    ],
+    menu: [
+      { id: "m326-1", name: "새우토마토팬네파스타", nameEn: "Shrimp Tomato Penne Pasta", image: "/img/menu-rim-a?e=🍝", mentionCount: 0,
+        summary: "탱글한 새우와 펜네면을 진한 토마토소스에 버무린 파스타.",
+        summaryEn: "Penne tossed with shrimp in a rich tomato sauce." },
+      { id: "m326-2", name: "베이컨구이와 구운야채", nameEn: "Grilled Bacon with Roasted Vegetables", image: "/img/menu-rim-b?e=🥓", mentionCount: 0,
+        summary: "짭조름하게 구운 베이컨과 채소를 노릇하게 구워 내는 한 접시.",
+        summaryEn: "Savoury grilled bacon served with roasted vegetables." },
+      { id: "m326-3", name: "DIY 유러피안샐러드", nameEn: "DIY European Salad", image: "/img/menu-rim-c?e=🥗", mentionCount: 0,
+        summary: "유러피안 채소에 토핑과 드레싱을 취향껏 골라 만드는 샐러드.",
+        summaryEn: "Build-your-own salad — European greens with toppings and dressings of your choice." },
+      { id: "m326-4", name: "퀴노아그릭샐러드", nameEn: "Quinoa Greek Salad", image: "/img/menu-rim-d?e=🥗", mentionCount: 0,
+        summary: "퀴노아와 채소를 요거트소스에 버무린 샐러드.",
+        summaryEn: "Quinoa and vegetables tossed in a yoghurt dressing." },
+    ],
+    fallback: { blogCount: 218, ytCount: 0, sources: [] },
   },
   {
     id: 327, grade: "red", region: "구월동", category: "vegan",

@@ -6917,10 +6917,15 @@ function MenuTile({ item, lang, onOpen }) {
       <div className="relative" style={{ width: 128, height: 128, borderRadius: 18, overflow: "hidden", border: `1px solid ${COLORS.border}`, boxShadow: "0 2px 8px rgba(23,23,26,0.12)" }}>
         <img src={item.image} alt={name} loading="lazy" decoding="async" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
         <div className="absolute flex items-center justify-center" style={{ top: 6, right: 6, width: 20, height: 20, borderRadius: 999, background: "var(--overlay)", color: "#fff", fontSize: 12, lineHeight: 1 }}>›</div>
-        <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "var(--overlay)" }}>
-          <span style={{ fontSize: 11.5 }}>💬</span>
-          <span style={{ color: "#fff", fontSize: 11.5, fontFamily: "'IBM Plex Mono', monospace" }}>{item.mentionCount}</span>
-        </div>
+        {/* 💬 언급 수 배지 — **아직 안 잰 메뉴에는 안 띄운다** (2026-09-14).
+            그전에는 조건 없이 그려서 `💬 0` 이 떴다. 아래 상세 화면(mentionCount > 0)과
+            잣대가 달라 한쪽만 0을 보여 주고 있었다 — 같은 잣대로 맞춘다. */}
+        {item.mentionCount > 0 && (
+          <div className="absolute flex items-center" style={{ bottom: 6, left: 6, gap: 3, borderRadius: 999, padding: "2px 7px", background: "var(--overlay)" }}>
+            <span style={{ fontSize: 11.5 }}>💬</span>
+            <span style={{ color: "#fff", fontSize: 11.5, fontFamily: "'IBM Plex Mono', monospace" }}>{item.mentionCount}</span>
+          </div>
+        )}
       </div>
       <p style={{ marginTop: 6, fontSize: 12, fontWeight: 700, color: COLORS.ink, fontFamily: "'Noto Sans KR', sans-serif", lineHeight: 1.3 }}>{name}</p>
     </button>
