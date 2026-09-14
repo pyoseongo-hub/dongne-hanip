@@ -85,6 +85,17 @@ jobs:
             node scripts/audit-seed.mjs | tee audit.txt
           fi
 
+      # 🔎 장르 탭 검수 (2026-09-14 신설). 손으로 돌리는 검사는 결국 안 돌아간다 —
+      #    그래서 감사와 **같이** 돌게 걸어 둔다(CLAUDE.md "저절로 돌게").
+      #    · 무소속 검사는 ❌ — 장르 낱말을 좁히다 가게를 화면에서 잃는 사고를 막는다
+      #    · 겹침 검수는 알려만 준다 — 겹침은 대부분 일부러 둔 것이라 막으면 안 된다
+      - name: 무소속 검사 (장르 탭에서 사라진 가게)
+        run: node scripts/check-genre-orphans.mjs
+
+      - name: 장르 겹침 검수 (알림만)
+        continue-on-error: true
+        run: node scripts/check-genre-overlap.mjs
+
       - name: 커버리지 지도
         if: always()
         run: |
