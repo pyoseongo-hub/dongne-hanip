@@ -1,0 +1,15 @@
+{
+  "name": "Kfood — Real Korean restaurants, no ads",
+  "short_name": "Kfood",
+  "description": "Korean restaurants ranked by real blog and YouTube mentions, with sponsored posts filtered out.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#DA291C",
+  "icons": [
+    { "src": "/kfood-icon-192-v1.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/kfood-icon-512-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/kfood-icon-512-maskable-v1.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

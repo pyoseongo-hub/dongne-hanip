@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Kfood">
+  <!-- Kfood 마크 — 단청 네 칸. 색은 기존 엠블럼(logo-emblem.png)에서 가져왔다.
+       K 는 칠하지 않고 mask 로 파낸다 → 뒤가 비쳐서 밝은 화면·어두운 화면 둘 다 맞는다.
+       ⚠️ 배경 사각형을 두지 않는다. fill 없는 rect 는 검게 칠해진다. -->
+  <defs>
+    <mask id="kf-k">
+      <rect width="100" height="100" fill="#fff"/>
+      <g fill="none" stroke="#000" stroke-width="12" stroke-linecap="round"
+         transform="translate(50,50) scale(0.68) translate(-50,-50)">
+        <path d="M31 16 V84"/>
+        <path d="M73 17 L36 50"/>
+        <path d="M36 50 L75 83"/>
+      </g>
+    </mask>
+    <clipPath id="kf-sq"><rect x="6" y="6" width="88" height="88" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#kf-sq)" mask="url(#kf-k)">
+    <rect x="6"  y="6"  width="44" height="44" fill="#C9A227"/>
+    <rect x="50" y="6"  width="44" height="44" fill="#B5533C"/>
+    <rect x="50" y="50" width="44" height="44" fill="#6B8069"/>
+    <rect x="6"  y="50" width="44" height="44" fill="#4A423B"/>
+  </g>
+</svg>
