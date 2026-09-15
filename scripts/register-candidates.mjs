@@ -365,8 +365,14 @@ const lines = picked.map((x, i) => {
   return `  { id: ${id}, grade: "black", region: "${esc(x.region)}", category: "${cat}", name: "${esc(x.name)}", nameEn: "${esc(nameEn)}", nameJa: "${esc(nameEn)}", nameZh: "${esc(nameEn)}",
     cuisine: "${esc(x.cuisine)}", cuisineEn: "${esc(en)}", cuisineJa: "${esc(en)}", cuisineZh: "${esc(en)}", image: "/img/${slug(x.name)}${id}?e=${emoji}",
     summary: "${esc(x.region.replace(/\(.*?\)/g, ""))}에 있는 ${esc(x.cuisine)} 집.",
-    summaryEn: "A ${esc(shortEn(x.cuisine))} spot in ${esc(regionEn(x.region))}.",
-    fallback: { blogCount: 0, ytCount: 0, sources: [] } },`;
+    summaryEn: "A ${esc(shortEn(x.cuisine))} spot in ${esc(regionEn(x.region))}." },`;
+  // 📦 **빈 `fallback` 을 더 이상 넣지 않는다** (2026-09-15).
+  //   `fallback: { blogCount: 0, ytCount: 0, sources: [] }` 은 아무 정보도 없는데
+  //   곳마다 54바이트를 먹었다. 20만 곳이면 **10.4MB** 다 — 그것 때문에 seed.js 가
+  //   101MB가 되어 **GitHub 100MB 한도에 걸려 푸시가 막혔다.**
+  //   서버는 이 칸을 쓰지도 않는다: `server/index.js` 가 `const { fallback, ...rest } = seed`
+  //   로 **꺼내서 버린다**(2026-08-04에 "seed의 fallback은 화면에 절대 안 쓴다"로 정했다).
+  //   지울 때 202,460곳을 하나씩 지문으로 대조해 **나머지가 하나도 안 달라진 것**을 확인했다.
 });
 
 console.log(`\n   보기 (처음 5곳):`);

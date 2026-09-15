@@ -527,7 +527,7 @@ const REGION_LABELS = {
     "신안동(경상남도)": "Sinan-dong (Gyeongsangnamdo)", "평거동": "Pyeonggeo-dong",
     "이현동(경상남도)": "Ihyeon-dong (Gyeongsangnamdo)", "유곡동(경상남도)": "Yugok-dong (Gyeongsangnamdo)",
     "판문동": "Panmun-dong", "귀곡동(진주)": "Gwigok-dong (Jinju)",
-    "가좌동(경상남도)": "Gajwa-dong (Gyeongsangnamdo)", "호탄동": "Hotan-dong",
+    "가좌동(경상남도)": "Gajwa-dong (Gyeongsangnamdo)", "호탄동": "Hotan-dong", "충무공동": "Chungmugong-dong",
     "문산읍(경상남도)": "Munsan-eup (Gyeongsangnamdo)", "내동면": "Naedong-myeon", "정촌면": "Jeongchon-myeon",
     "금곡면": "Geumgok-myeon", "진성면": "Jinseong-myeon", "일반성면": "Ilbanseong-myeon",
     "이반성면": "Ibanseong-myeon", "사봉면": "Sabong-myeon", "지수면": "Jisu-myeon", "대곡면": "Daegok-myeon",
@@ -3733,7 +3733,7 @@ const REGION_TREE = [
         "진주", "망경동", "주약동", "강남동", "칠암동", "본성동", "동성동(진주)", "남성동(진주)", "인사동(진주)", "대안동(경상남도)", "평안동(진주)",
         "중안동", "계동(경상남도)", "봉곡동(진주)", "상봉동(경상남도)", "봉래동", "수정동(경상남도)", "장대동(경상남도)", "옥봉동", "상대동(경상남도)", "하대동",
         "상평동(경상남도)", "초전동", "장재동(경상남도)", "하촌동", "신안동(경상남도)", "평거동", "이현동(경상남도)", "유곡동(경상남도)", "판문동", "귀곡동(진주)",
-        "가좌동(경상남도)", "호탄동", "문산읍(경상남도)", "내동면", "정촌면", "금곡면", "진성면", "일반성면", "이반성면", "사봉면", "지수면", "대곡면",
+        "가좌동(경상남도)", "호탄동", "충무공동", "문산읍(경상남도)", "내동면", "정촌면", "금곡면", "진성면", "일반성면", "이반성면", "사봉면", "지수면", "대곡면",
         "금산면(경상남도)", "집현면", "미천면", "명석면", "대평면", "수곡면"
       ] },
       { name: "창원시", nameEn: "Changwon-si", nameJa: "昌原市", nameZh: "昌原市", nameZhTW: "昌原市", dongs: [
