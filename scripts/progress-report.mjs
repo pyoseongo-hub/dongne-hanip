@@ -220,7 +220,39 @@ if (ONLY_SIDO) {
   const DAILY_CALLS = 21000;
   const RATE = 0.008;              // GitHub Actions $/분
 
-  const leftDongs = totalDongs - totalDone;
+  // 🐛 **2026-09-15 고침 — 여기서 음수가 나오고 있었다.**
+  //    `전체 동 − 끝낸 동` 으로 셌는데, **끝낸 쪽이 전체보다 크다.**
+  //    REGION_TREE 의 칸이 공식 법정동보다 많기 때문이다 —
+  //      · 동네를 못 읽은 것이 떨어지는 **임시 칸**("하동"·"창원" 같은 것)
+  //      · 이름이 겹쳐 괄호를 붙인 칸("성산면(경상남도)")
+  //    그래서 4,467 − 3,626 = **−841동**, "약 −7일", "$−27" 이 찍혔다.
+  //    사용자가 2026-09-15에 "두시 보고는 내용이 없나"로 짚었다.
+  //
+  //    ✅ 제대로 세는 법: **아직 다 못 채운 시·군의 '남은 동'만** 더한다.
+  //       칸이 넘치는 시·군은 남은 것이 없으니 0으로 친다(음수로 빼지 않는다).
+  //       칸 비율은 위 막대에만 쓴다 — 부풀려 보이는 것은 각주로 밝힌다.
+  //    ⚠️ **두 가지를 갈라 보여 준다.** 섞으면 남은 날이 두 배로 부풀어 보인다:
+  //      ① 아직 **한 번도 안 훑은 시·군**의 동 — 이게 진짜 남은 일이다
+  //      ② 훑었는데 가게가 안 잡힌 동 — 더 돌아도 안 나온다. 일이 아니다
+  //    가르는 잣대는 next-district 가 쓰는 `data/seoul-progress.json`(회차 기록) 하나다.
+  //    잣대가 둘이면 반쪽 적용이 생긴다.
+  let sweptProgress = {};
+  try {
+    sweptProgress = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "seoul-progress.json"), "utf8"));
+  } catch { /* 없으면 전부 '안 훑음'으로 본다 — 많게 잡는 쪽이 안전하다 */ }
+  //    ⚠️ 열쇠는 **두 모양**이다 — 서울 25개 구는 `"강남구"` 처럼 이름만,
+  //       그 밖은 `"gyeongnam:하동군"` 처럼 `시도:시군` 이다(2026-09-15에 `|` 로 잘못 찾아 22개만 잡혔다).
+  const roundsOfName = (name) => {
+    let n = sweptProgress[name]?.rounds || 0;
+    for (const [k, v] of Object.entries(sweptProgress)) if (k.endsWith(":" + name)) n += v.rounds || 0;
+    return n;
+  };
+  const swept = (d) => roundsOfName(d.name) > 0;
+
+  const gap = (d) => Math.max(0, d.total - d.done);
+  const leftDongs = districts.filter((d) => !swept(d)).reduce((s, d) => s + gap(d), 0);
+  const emptyAfterSweep = districts.filter(swept).reduce((s, d) => s + gap(d), 0);
+
   const days = Math.ceil((leftDongs * CALLS_PER_DONG) / DAILY_CALLS);
   const cost = leftDongs * MIN_PER_DONG * RATE;
   const done = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
@@ -230,6 +262,7 @@ if (ONLY_SIDO) {
   console.log(`   → **약 ${days}일** (쉬는 날 없이 매일 한도를 다 쓸 때. ${done}쯤)`);
   console.log(`   → Actions 값 **약 $${cost.toFixed(0)}** (동당 ${MIN_PER_DONG}분 × $${RATE})`);
   console.log(`   ⚠️ 인천(2026-08-18 카카오 첫날)에서 잰 값이다. 시·도가 바뀌면 다시 잰다.`);
+  console.log(`   ℹ️ 이미 훑었는데 가게가 안 잡힌 동이 따로 ${emptyAfterSweep.toLocaleString()}개 있다 — 더 돌아도 안 나오므로 위 계산에서 뺐다.`);
 
   const untouched = sidos.filter((s) => !sidoDone[s]);
   if (untouched.length) {
