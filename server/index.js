@@ -14,7 +14,7 @@ import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { sponsoredRatio, splitCounts } from "./blog-ads.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
-import { titleMentions } from "./grade-rules.js";
+import { titleMentions, isRoundupTitle } from "./grade-rules.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
 import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
@@ -1000,13 +1000,23 @@ async function enrichRestaurant(seed) {
   //   검색 상위를 그대로 쓰면 가능동 가게에 파주·포천 영상이 붙는다. 등급 판정(youtubeSignal)이
   //   이미 쓰는 titleMentions와 같은 잣대다. ytVerified(사람이 확인한 곳)는 거르지 않는다.
   //   빈 목록이 되면 섹션 자체가 숨는다 — 빈 칸이 틀린 정보보다 낫다(CLAUDE.md).
+  //   🧭 그리고 **여러 곳을 묶어 소개하는 글**을 한 번 더 뺀다 (2026-09-16 사용자 지시).
+  //     titleMentions 만으로는 상호가 흔한 지명일 때 못 거른다 — 대구 서문시장에 붙어 있던
+  //     여덟 개가 **전부 제목에 "서문시장"이 있어서** 통과했다(여행 코스·남의 호텔 지점 글).
+  //     잣대는 grade-rules.js 의 isRoundupTitle 하나뿐이다 — 화면·감사가 같은 것을 쓴다.
+  //     ⚠️ `ytVerified`(사람이 직접 확인한 9곳)는 **거르지 않는다** — titleMentions 를
+  //        건너뛰는 것과 같은 이유다. 사람 판단이 기계 잣대보다 위다.
   const verified = seed.ytVerified
     ? rawVideos
-    : rawVideos.filter((v) => titleMentions(v, seed.name, localityFor(seed.region)));
+    : rawVideos.filter((v) => titleMentions(v, seed.name, localityFor(seed.region))
+                           && !isRoundupTitle(v.title, seed.name));
   // 🏛️ 지자체 공식 채널 영상(fetch-muni-youtube — 수집 때 이미 titleMentions를 통과한 것만
   //    저장된다)을 **맨 앞에** 합친다. 시청이 직접 만든 소개 영상이라 관광객에게 신뢰가 가장 높다.
   //    같은 영상이 검색 수집분에도 있으면 url로 겹침을 지운다. 등급 계산에는 안 섞는다(배지 급).
-  const muni = getMuniVideos(seed.id);
+  //    ⚠️ 지자체 영상에도 **같은 나열-글 잣대를 건다.** 시청이 만든 "○○ 맛집 투어" 영상은
+  //       공식이어도 그 가게 소개가 아니다 — 잣대가 둘이면 반쪽 적용이 생긴다(CLAUDE.md).
+  const muni = getMuniVideos(seed.id)
+    .filter((v) => seed.ytVerified || !isRoundupTitle(v.title, seed.name));
   const merged = [...muni, ...verified.filter((v) => !muni.some((m) => m.url === v.url))];
   const videos = merged.filter((v) => !isPoliticalVideo(v));
 
@@ -1042,7 +1052,10 @@ async function enrichRestaurant(seed) {
   // '블로그·유튜브 후기' 칩 목록 = 네이버 블로그 + 유튜브 영상 링크.
   //   블로그 글은 실시간 검색(BLOG_LIVE, 특수 상황) > regrade가 저장해 둔 '상호 확인된 글'(posts) 순.
   //   posts는 표본에서 제목·본문에 상호가 실제로 나오고 협찬 표시가 없는 글만 담는다(regrade.mjs).
-  const storedPosts = storedBlog && Array.isArray(storedBlog.posts) ? storedBlog.posts : [];
+  //   🧭 **`posts` 자료는 그대로 두고 화면에 보낼 것만 고른다** — 등급 판정(비협찬 언급 수)이
+  //     posts 를 쓰기 때문이다. 지우면 등급이 흔들린다(docs/할-일-대기.md 4번 주의).
+  const storedPosts = (storedBlog && Array.isArray(storedBlog.posts) ? storedBlog.posts : [])
+    .filter((p) => !isRoundupTitle(p.title, seed.name));
   const sources = [
     ...(blog
       ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link }))

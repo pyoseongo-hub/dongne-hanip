@@ -23,7 +23,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs, REGION_LABELS, localityWords } from "./lib/app-consts.mjs";
-import { titleMentions, THRESHOLDS } from "../server/grade-rules.js";
+import { titleMentions, isRoundupTitle, THRESHOLDS } from "../server/grade-rules.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -291,6 +291,38 @@ add(blocking, "B6", "cuisine이 비어 있다",
         const b = store[String(r.id)];
         return `${r.id} ${r.region} ${r.name} — 언급 ${Number(b.blogTotal).toLocaleString()}건인데 표본에 상호는 ${b.nameHitRatio}%만`;
       }));
+}
+
+// W13. 🧭 **여러 곳을 묶은 글이 그 가게 자료에 섞여 있다** (2026-09-16 신설. 사용자 지시).
+//
+//      사용자가 화면 세 장으로 짚었다 — 대구 서문시장(id 83)에 붙어 있던 링크 13개가
+//      **여행 코스 글과 남의 호텔 지점 글**이었다. 열세 개 다 제목에 "서문시장"이 있어서
+//      기존 잣대(titleMentions)를 그대로 통과했다. 상호가 **흔한 지명**일 때 생기는 병이다.
+//
+//      화면은 이미 `isRoundupTitle` 로 거른다(server/index.js). 여기서 **같은 함수로** 세어
+//      두는 이유는 두 가지다:
+//        ① 잣대가 둘이 되면 반쪽 적용이 생긴다(CLAUDE.md) — 같은 함수를 쓰는지 여기서 드러난다
+//        ② 갑자기 많이 걸러지기 시작하면(수집 쪽이 바뀌었거나 거르개가 세졌거나) 눈에 띈다
+//
+//      ⚠️ **막지 않고 알리기만 한다.** 자료를 지우는 게 아니라 화면에서 감추는 것뿐이고,
+//         `posts` 는 등급 판정이 쓰므로 그대로 둬야 한다.
+{
+  const read = (f) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", f), "utf8")); } catch { return {}; } };
+  const blogD = read("blog-data.json"), ytD = read("youtube-data.json");
+  const rows = [];
+  for (const r of scope) {
+    const b = (blogD[String(r.id)] || {}).posts || [];
+    const v = (ytD[String(r.id)] || {}).videos || [];
+    const bx = b.filter((p) => isRoundupTitle(p.title, r.name)).length;
+    const vx = v.filter((p) => isRoundupTitle(p.title, r.name)).length;
+    if (!bx && !vx) continue;
+    // 남는 게 하나도 없는 곳을 앞에 둔다 — 화면에서 목록이 통째로 사라지는 곳이다.
+    const left = (b.length - bx) + (v.length - vx);
+    rows.push({ left, line: `${r.id} ${r.region} ${r.name} — 블로그 ${bx}/${b.length} · 유튜브 ${vx}/${v.length} 가림${left ? "" : " (남는 링크 없음)"}` });
+  }
+  rows.sort((a, b) => a.left - b.left);
+  add(warning, "W13", "여러 곳을 묶은 글이라 화면에서 가린 링크가 있다 (자료는 그대로 둔다)",
+    rows.map((x) => x.line));
 }
 
 // ❌ B7. 🔀 **id에 붙은 수치가 다른 가게 것이다** (2026-07-27 신설. 실제로 당했다).
