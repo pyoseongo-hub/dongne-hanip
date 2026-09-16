@@ -83,10 +83,35 @@ export function matchQuery(r, q) {
   );
 }
 
-/** app.jsx의 정렬과 같은 규칙: 등급 먼저, 같은 등급 안에서는 언급 수 */
+// 📷 **사진이 있는 곳을 위로 올린다** (2026-09-16 사용자 지시: "사진 있는거 위로 사진없는거 아래로").
+//   `/img/...` 로 시작하는 것은 **이모지 픽토그램**이다 — 진짜 사진이 아니라 빈 칸을 메우는 그림이다.
+//   판단 기준은 화면 쪽(public/app.jsx 의 isPictogram)과 **같아야 한다** — 다르면 서버는 '사진 있음'으로
+//   올려 놓고 화면은 픽토그램으로 그리는 엇갈림이 생긴다.
+//   ⚡ 목록을 만들 때 `_hasPhoto` 로 **한 번만 재 둔다**(server/index.js). 비교마다 문자열을
+//      보면 20만 곳 정렬에서 응답이 0.11초 → 0.17초로 늘어난다(실측). 없으면 예전처럼 본다 —
+//      다른 데서 이 함수를 부를 때도 맞게 동작해야 하기 때문이다.
+export const hasRealPhoto = (x) =>
+  typeof x._hasPhoto === "boolean" ? x._hasPhoto
+    : Boolean(x.image) && !String(x.image).startsWith("/img/");
+
+/** 목록 차례: 등급 먼저 → 같은 등급 안에서 사진 있는 곳 → 그다음 언급 수
+ *
+ *  ℹ️ 정렬은 **여기 한 곳뿐이다.** public/app.jsx 에 GRADE_WEIGHT 가 아직 남아 있지만
+ *     쓰는 데가 없다 — 페이지를 서버가 끊어 주게 바뀌면서 화면 정렬은 없어졌다.
+ *
+ *  🚨 **사진을 등급보다 앞에 두면 안 된다.** 실측으로 확인했다 (2026-09-16):
+ *       목록 맨 앞(골드·레드) 100곳 — 사진 100곳 · offset 500(레드·그린) — 87곳
+ *       offset 5,000(블랙) — 7곳 · offset 50,000 이후 — 0곳
+ *     위쪽은 이미 거의 다 사진이 있고, 사진 없는 곳은 **아래쪽 블랙 구간에 몰려 있다.**
+ *     사진을 맨 앞 열쇠로 두면 사진 있는 블랙집이 사진 없는 골드집보다 위로 올라온다 —
+ *     "광고를 걸러낸 언급 순"이라는 이 앱의 존재 이유가 뒤집힌다(CLAUDE.md 초심 1·5).
+ *     같은 등급 안에서만 올리면 사용자가 본 문제(블랙 구간에 픽토그램이 흩어져 있는 것)는
+ *     그대로 풀리고 순위는 안 흔들린다. */
 export function compareForList(a, b, byYoutube) {
   const pop = (x) => (byYoutube ? (x.ytCount || 0) : (x.blogOrganic != null ? x.blogOrganic : (x.blogCount || 0)));
-  return ((GRADE_WEIGHT[b.grade] || 0) - (GRADE_WEIGHT[a.grade] || 0)) || (pop(b) - pop(a));
+  return ((GRADE_WEIGHT[b.grade] || 0) - (GRADE_WEIGHT[a.grade] || 0))
+    || ((hasRealPhoto(b) ? 1 : 0) - (hasRealPhoto(a) ? 1 : 0))
+    || (pop(b) - pop(a));
 }
 
 /**

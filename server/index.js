@@ -25,7 +25,7 @@ import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
 import { loadStationData, getStation, stationCount } from "./station-store.js";
 import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
-import { queryPage, nonEmptyCategories, categoryTiles, regionDongs, matchCategory } from "./catalog.js";
+import { queryPage, nonEmptyCategories, categoryTiles, regionDongs, matchCategory, hasRealPhoto } from "./catalog.js";
 import { CATEGORY_ROWS, localityWords, REGION_TREE } from "../scripts/lib/app-consts.mjs";
 import { SEO_DISTRICTS } from "./seo-districts.js";
 import { SEO_HUBS, SEO_CITIES } from "./seo-cities.js";
@@ -1326,7 +1326,11 @@ function getCatalog() {
       const r = await enrichRestaurant(seed);
       if (r.live.blog) liveBlog = true;
       if (r.live.youtube) liveYt = true;
-      list.push(slimForList(r)); // 언어는 아직 안 자른다 — 보낼 때 20곳에만 적용한다
+      // ⚡ 사진이 있는지 **여기서 한 번만** 재 둔다 — 정렬이 비교마다 문자열을 안 보게 한다.
+      //    (보낼 때 forLang 이 떼어 내므로 화면으로는 안 나간다.)
+      const slim = slimForList(r);
+      slim._hasPhoto = hasRealPhoto(slim);
+      list.push(slim); // 언어는 아직 안 자른다 — 보낼 때 20곳에만 적용한다
     }
     // ⏱️ **이 줄이 없어서 하루를 잃었다** (2026-08-01).
     //    카카오를 가게마다 부르고 있었는데, 서버는 안 죽고 화면만 '불러오는 중…'이었다.
@@ -1351,7 +1355,8 @@ function getCatalog() {
 }
 
 /** 보낼 몇 곳에만 언어를 입힌다 — 다른 언어의 소개글을 떼어 낸다(slimForList의 lang 부분). */
-const forLang = (rows, lang) => (lang ? rows.map((r) => slimForList(r, lang)) : rows);
+const forLang = (rows, lang) =>
+  rows.map((r) => { const o = lang ? slimForList(r, lang) : { ...r }; delete o._hasPhoto; return o; });
 
 // 📖 목록: GET /api/restaurants
 //
