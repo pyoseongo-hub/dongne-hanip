@@ -7310,7 +7310,16 @@ function ThumbBox({ src, alt, radius, attribution, attributionPos, ratio }) {
       {/* ⬇️ 뒤에 깔리는 **같은 사진의 흐린 복사본**이다. alt를 비우고 aria-hidden을 다는 것이
           맞다 — 채우면 스크린리더가 같은 설명을 두 번 읽는다. (2026-09-11 확인) */}
       <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "blur(14px) brightness(0.9)", transform: "scale(1.2)" }} />
-      <img src={src} alt={alt} loading="lazy" decoding="async" style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+      {/* 🩹 **사진이 죽으면 조용히 감춘다** (2026-09-16에 화면을 찍어 보고 찾았다).
+          기본 동작은 대체 글자(alt)를 그 자리에 뿌리는 것인데, 카드에서는 그 글자가
+          '언급 수' 배지 위로 겹쳐 두 줄이 포개져 읽히지 않았다. 감추면 어두운 바탕만
+          남아 깔끔하다 — **가게 이름은 카드 바로 아래에 글자로 또 있으므로** 화면
+          읽기 프로그램에도 잃는 정보가 없다.
+          ⚠️ 실제로 생긴다: 카드 사진이 유튜브 썸네일일 때가 있는데 영상이 지워지면
+             그 주소가 죽는다. 구글 사진 주소도 만료될 수 있다. */}
+      <img src={src} alt={alt} loading="lazy" decoding="async"
+        onError={(e) => { e.currentTarget.style.display = "none"; }}
+        style={{ position: "relative", width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
       {attribution && (
         <span style={{ position: "absolute", right: 6, ...posStyle, fontSize: 11.5, color: "rgba(255,255,255,0.75)", background: "rgba(0,0,0,0.35)", borderRadius: 999, padding: "2px 7px" }}>
           📷 {attribution.name || "Google"}
