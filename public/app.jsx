@@ -7292,8 +7292,18 @@ function photoAlt(r, lang) {
 function ThumbBox({ src, alt, radius, attribution, attributionPos, ratio }) {
   // attributionPos "top": 상세 화면처럼 사진 아래쪽에 다른 요소(제목 카드)가 겹칠 때
   // 촬영자 표기를 사진 위쪽으로 올려 가려지지 않게 한다.
-  // "top"일 때는 상세 화면 우상단 ♥ 버튼과 겹치지 않게 왼쪽으로 비켜 놓는다
-  const posStyle = attributionPos === "top" ? { top: 21, right: 58 } : { bottom: 5 };
+  //
+  // 🚨 **오른쪽에 두면 안 된다** (2026-09-16에 화면을 찍어 보고 찾았다).
+  //   예전에는 `right: 58` 로 ♥ 단추 하나만 피해 뒀는데, 그 뒤 🔗 단추가 하나 더
+  //   생기면서 **34px 겹쳤다** — 측정값: 표기 231~332, 🔗 단추 298~332.
+  //   화면에서는 "한국관광공사"가 단추에 가려 반쯤만 읽혔다. 사진 출처는 저작권
+  //   표기라 가려지면 안 된다(CLAUDE.md 저작권 항목).
+  //   → **왼쪽(뒤로가기 단추 옆)으로 옮긴다.** 오른쪽 단추는 앞으로도 늘 수 있지만
+  //     왼쪽에는 뒤로가기 하나뿐이라 자리를 다투지 않는다. 숫자를 다시 맞출 일이 없다.
+  //     (뒤로가기는 16~58 이므로 66 이면 8px 뜬다.)
+  const posStyle = attributionPos === "top"
+    ? { top: 21, left: 66, right: "auto" }
+    : { bottom: 5 };
   return (
     <div className="relative" style={{ width: "100%", aspectRatio: ratio || "16 / 9", borderRadius: radius, overflow: "hidden", background: "#17171c" }}>
       {/* loading="lazy" — 화면에 가까워질 때만 받는다. decoding="async" — 해독이 스크롤을 막지 않게. */}
