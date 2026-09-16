@@ -35,6 +35,14 @@ on:
         description: "구·시 이름 (비우면 전체에서 좌표 없는 곳부터)"
         default: ""
         required: false
+      sido:
+        # 🗺️ 2026-09-16 신설. 스크립트(scripts/fetch-coords.mjs)는 `--sido` 를 원래
+        #    받는데 **이 칸이 없어서 못 쓰고 있었다.** 부산 '가까운 역'을 채우려다 막혔다 —
+        #    역은 좌표가 있는 곳만 묻는데 부산에 좌표 없는 곳이 1,398곳이었고,
+        #    구 단위로만 돌 수 있어 16번을 따로 띄워야 했다.
+        description: "시·도 열쇠 (busan·seoul·daegu…). 한 시·도를 통째로 돌 때"
+        default: ""
+        required: false
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -55,6 +63,7 @@ jobs:
           ARGS="--max ${{ github.event.inputs.max_calls || '2000' }}"
           # ⚠️ `[ … ] && …` 꼴로 쓰면 bash -e에서 조건이 거짓일 때 단계가 통째로 죽는다.
           if [ -n "${{ github.event.inputs.city }}" ]; then ARGS="$ARGS --city ${{ github.event.inputs.city }}"; fi
+          if [ -n "${{ github.event.inputs.sido }}" ]; then ARGS="$ARGS --sido ${{ github.event.inputs.sido }}"; fi
           node scripts/fetch-coords.mjs $ARGS
       - name: Commit
         run: |
