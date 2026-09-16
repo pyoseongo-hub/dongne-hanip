@@ -70,5 +70,28 @@ jobs:
           git config user.name "Claude"
           git config user.email "noreply@anthropic.com"
           git add server/coords-data.json
-          git diff --cached --quiet || git commit -m "가게 좌표 채우기 — 길찾기 목적지 확정용 (fetch-coords)"
-          git push
+          if git diff --cached --quiet; then
+            echo "바뀐 게 없어 커밋 생략"
+          else
+            git commit -m "가게 좌표 채우기 — 길찾기 목적지 확정용 (fetch-coords)"
+            # 🔁 **받아서 얹고 다시 민다** (2026-09-16 신설. 실제로 당했다).
+            #   그동안 여기는 `git push` 한 줄이었다. 2026-09-16 부산 좌표를 받는 6분 사이에
+            #   같은 브랜치로 다른 푸시가 들어왔고, **네이버 2,000회를 다 쓰고도 저장을 못 했다.**
+            #   다른 워크플로(discover-local·find-stations)에는 이 루프가 이미 있었는데
+            #   여기만 빠져 있었다 — CLAUDE.md 가 경고하는 바로 그 사고다
+            #   ("regrade 가 1,423곳을 다 재고도 이 자리에서 통째로 버려졌다").
+            BR=$(git rev-parse --abbrev-ref HEAD)
+            for i in 1 2 3 4 5; do
+              if git push origin "HEAD:$BR"; then exit 0; fi
+              echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
+              git checkout -- . || true
+              git clean -fd -e node_modules || true
+              if ! git pull --rebase origin "$BR"; then
+                echo "얹기 실패 — 되돌리고 다시 시도한다"
+                git rebase --abort || true
+              fi
+              sleep $((i * 5))
+            done
+            echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
+            exit 1
+          fi

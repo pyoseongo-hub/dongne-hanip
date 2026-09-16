@@ -55,6 +55,19 @@ if (CITY) {
   }
   if (!cityDongs) { console.error(`--city ${CITY} 를 REGION_TREE에서 못 찾았다`); process.exit(1); }
 }
+// 🗺️ **`--sido` 만 줘도 그 시·도 전체로 좁힌다** (2026-09-16 신설).
+//   전에는 SIDO 가 위 `if (CITY)` 안에서 **중구·서구처럼 겹치는 이름을 가르는 데만** 쓰였다.
+//   그래서 `--sido busan` 만 주면 아무 일도 안 하고 **전국 51,632곳**을 대상으로 잡았다 —
+//   부산 좌표를 채우려고 돌렸는데 예산 2,000회를 전국에 흩뿌리고 부산은 거의 못 채웠다.
+if (!cityDongs && SIDO) {
+  const c = REGION_TREE.find((x) => x.key === SIDO);
+  if (!c) {
+    console.error(`--sido ${SIDO} 를 REGION_TREE에서 못 찾았다. 열쇠로 주세요: ${REGION_TREE.map((x) => x.key).join(" ")}`);
+    process.exit(1);
+  }
+  cityDongs = new Set((c.districts || []).flatMap((d) => d.dongs || []));
+  console.log(`🗺️ ${c.name} 전체로 좁힙니다 — 동네 ${cityDongs.size}칸`);
+}
 
 const norm = (s) => String(s || "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
 const bareRegion = (r) => String(r || "").replace(/\(.*?\)/g, "").trim();
