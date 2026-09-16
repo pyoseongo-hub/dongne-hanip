@@ -38,6 +38,20 @@ on:
         description: "한 언어만 하려면: ja zh zhtw vi th es fr de ru id (비우면 6개 언어 구성인 ja·zh·zhtw·vi)"
         required: false
         default: ""
+      field:
+        # 🏷️ 2026-09-16 신설. 예전에는 소개글만 됐다.
+        #   업종(cuisine)은 손님이 목록에서 제일 먼저 읽는 줄인데 20만 곳이 영어로 떠 있었다 —
+        #   `cuisineJa`·`cuisineZh` 칸은 있지만 **99.5%가 영어를 그대로 복사한 것**이었다.
+        #   ⚠️ 가게 이름(name)은 일부러 뺐다. 구글이 한자 고유명사를 뜻으로 풀어 버린다
+        #      (영화동 → 「映画館」). scripts/translate.mjs 의 FIELD 주석 참고.
+        description: "무엇을 번역할까 — summary(소개글) 또는 cuisine(업종). 비우면 summary"
+        required: false
+        default: ""
+      grade:
+        # 🎯 손님이 실제로 보는 곳부터 채우려고. 블랙 20만 곳까지 하면 한 달 한도를 훌쩍 넘는다.
+        description: "등급으로 좁히기 (예: gold,red,green). 비우면 전부"
+        required: false
+        default: ""
       branch:
         description: "작업할 브랜치"
         required: false
@@ -68,11 +82,15 @@ jobs:
           APPLY: ${{ github.event.inputs.apply }}
           LIMIT: ${{ github.event.inputs.limit }}
           LANG_ONLY: ${{ github.event.inputs.lang }}
+          FIELD: ${{ github.event.inputs.field }}
+          GRADE: ${{ github.event.inputs.grade }}
         run: |
           ARGS=""
           if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
           if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
           if [ -n "$LANG_ONLY" ]; then ARGS="$ARGS --lang $LANG_ONLY"; fi
+          if [ -n "$FIELD" ]; then ARGS="$ARGS --field $FIELD"; fi
+          if [ -n "$GRADE" ]; then ARGS="$ARGS --grade $GRADE"; fi
           echo "실행: node scripts/translate.mjs $ARGS"
           node scripts/translate.mjs $ARGS
 

@@ -46,6 +46,22 @@ const LIMIT = args.includes("--limit") ? Number(args[args.indexOf("--limit") + 1
 const ONLY = args.includes("--lang") ? args[args.indexOf("--lang") + 1] : null;
 // --all : 6개 언어 밖의 나머지도 함께 번역한다 (기본은 6개 언어만)
 const ALL_LANGS = args.includes("--all");
+// 🏷️ **무엇을 번역할까** (2026-09-16 신설). 예전에는 소개글(summary)만 됐다.
+//   · summary — 소개글 (예전과 같음, 기본값)
+//   · cuisine — 업종 ("감자탕" → カムジャタン). 손님이 목록에서 제일 먼저 읽는 줄이다.
+//   🚨 **가게 이름(name)은 일부러 넣지 않았다.** 아래 '동네 이름' 경고와 같은 위험이다 —
+//      구글은 한자 고유명사를 **뜻으로 풀어 버린다**(영화동 → 「映画館」). 가게 이름도
+//      고유명사라 같은 사고가 난다. 이름은 지금처럼 로마자(nameEn)로 두는 편이 안전하고,
+//      손님이 가게에서 그대로 말할 수도 있다(CLAUDE.md "한국 음식 이름은 그대로 쓴다"와 같은 결).
+const FIELD = args.includes("--field") ? args[args.indexOf("--field") + 1] : "summary";
+if (!["summary", "cuisine"].includes(FIELD)) {
+  console.error(`❌ --field 는 summary 또는 cuisine 입니다 (받은 값: ${FIELD})`);
+  process.exit(1);
+}
+// 🎯 등급으로 좁힌다 — 손님이 실제로 보는 곳부터 채우려고. 예: --grade gold,red,green
+const GRADES = args.includes("--grade")
+  ? new Set(args[args.indexOf("--grade") + 1].split(",").map((x) => x.trim()).filter(Boolean))
+  : null;
 
 // ⚠️ **반드시 trim한다.** 시크릿에 붙여 넣을 때 줄바꿈이 한 칸 따라 들어오면
 //    구글이 400 "API key not valid"를 주는데, 키 자체는 멀쩡해 보여서 원인이 안 보인다.
@@ -81,7 +97,8 @@ const ALL_TARGETS = [
 ];
 const TARGETS = ALL_TARGETS
   .filter((t) => (ONLY ? t.code === ONLY.toLowerCase() : ALL_LANGS || CORE.includes(t.code)))
-  .map((t) => ({ field: "summary", ...t }));
+  // out 이름은 ALL_TARGETS 에 summaryJa 꼴로 적혀 있다 — 접미사만 떼어 field 에 붙인다.
+  .map((t) => ({ ...t, field: FIELD, out: FIELD + t.out.replace(/^summary/, "") }));
 if (!TARGETS.length) {
   console.error(`❌ --lang 값이 잘못됐습니다. 쓸 수 있는 값: ${ALL_TARGETS.map((t) => t.code).join(", ")}`);
   process.exit(1);
@@ -181,12 +198,25 @@ async function translateBatch(texts, targetLang) {
 }
 
 // 이미 번역이 있는 곳은 건드리지 않는다 — 손으로 쓴 문장을 기계 번역이 덮으면 손해다.
+//
+// 🚨 **'칸이 있다'와 '번역돼 있다'는 다르다** (2026-09-16에 세어 보고 알았다).
+//    `cuisineJa`·`cuisineZh` 는 206,591곳에 **있지만 99.5%가 영어를 그대로 복사한 것**이다 —
+//    등록 스크립트(register-candidates)가 영어를 세 칸에 똑같이 넣기 때문이다.
+//    `!r[t.out]` 만 보면 그 20만 곳을 전부 '이미 번역됨'으로 넘겨 버린다.
+//    → 영어 칸과 **같으면 아직 번역 안 된 것**으로 본다.
+const doneAlready = (r, t) => {
+  const v = r[t.out];
+  if (!v) return false;
+  const en = r[t.field + "En"];
+  return !en || v !== en;          // 영어와 같으면 복사본이다 — 아직 안 된 것
+};
 const jobs = [];
 for (const r of SEED_RESTAURANTS) {
   if (!r) continue;
+  if (GRADES && !GRADES.has(r.grade)) continue;
   // 보낼 문장은 동 이름을 **그 언어의 확인된 표기**로 바꾸고 번역 금지 표시를 씌운 것이다.
   for (const t of TARGETS) {
-    if (r[t.field] && !r[t.out]) {
+    if (r[t.field] && !doneAlready(r, t)) {
       jobs.push({ id: r.id, name: r.name, text: protectRegion(r[t.field], r.region, t.code), out: t.out, lang: t.lang });
     }
   }
