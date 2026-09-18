@@ -69,6 +69,9 @@ const UNESCAPE = (s) => String(s)
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
   .replace(/\s+([.,;:!?)\]}»」』）］｝。、，．！？])/g, "$1")
+  // 번역 금지 표시를 걷어내면 **여는 괄호 뒤**에도 빈칸이 남는다.
+  //   Sườn non nướng ( galbi)  ← 베트남어 맛보기에서 실제로 나왔다
+  .replace(/([([{«「『（［｛])\s+/g, "$1")
   .trim();
 
 /**

@@ -2906,6 +2906,57 @@ function loc(obj, field, lang) {
   );
 }
 
+/**
+ * 🧩 **틀에서 나온 소개글은 번역하지 않고 그 자리에서 만든다** (2026-09-18).
+ *
+ * 소개글 207,312개 중 **204,163개(98.5%)가 한 가지 틀**이다:
+ *     `{동네}에 있는 {음식} 집.`  →  `A {cuisine} spot in {dong}.`
+ *   「남수동에 있는 카페 집」 · 「A cafe spot in Namsu-dong」 처럼,
+ *   **카드에 이미 따로 보이는 동네와 음식 종류를 문장으로 바꿔 놓은 것**뿐이다.
+ *
+ * 그래서 이건 번역할 게 아니라 **찍어내면 되는 것**이다.
+ *   · 번역 글자 **0자** (구글 무료 한도를 한 자도 안 쓴다)
+ *   · seed.js **0바이트** — 언어마다 저장하면 한 언어당 약 6MB 다.
+ *     지금 94.6MB 인데 GitHub 한 파일 벽이 100MB 다. 7개 언어면 벽을 넘는다.
+ *   · 동네 이름과 음식 종류는 **이미 그 언어로 갖고 있다**(regionLabel · cuisine 칸).
+ *
+ * ⚠️ 틀인지 아닌지는 **영어 소개글**로 가른다. 한국어 원문은 다른 언어 화면에 안 실려 온다
+ *    (server/index.js 의 slimForList 가 보는 언어 것만 보낸다).
+ * ⚠️ 손으로 쓴 소개글 3,149개(평균 94자)는 이 틀에 안 걸리므로 그대로 쓰인다.
+ *    그쪽은 진짜 내용이 있어서 번역이 필요하다.
+ */
+const TEMPLATE_SUMMARY_EN = /^A\s+(.+?)\s+spot in\s+(.+?)\.?$/;
+const SUMMARY_TEMPLATE = {
+  ko: (c, d) => `${d}에 있는 ${c} 집.`,
+  en: (c, d) => `A ${c} spot in ${d}.`,
+  ja: (c, d) => `${d}にある${c}のお店。`,
+  zh: (c, d) => `位于${d}的${c}店。`,
+  zhTW: (c, d) => `位於${d}的${c}店。`,
+  vi: (c, d) => `Quán ${c} ở ${d}.`,
+  th: (c, d) => `ร้าน${c}ใน${d}`,
+  id: (c, d) => `Tempat ${c} di ${d}.`,
+  ru: (c, d) => `Заведение (${c}) в районе ${d}.`,
+  es: (c, d) => `Un local de ${c} en ${d}.`,
+  fr: (c, d) => `Un établissement de ${c} à ${d}.`,
+  de: (c, d) => `Ein ${c}-Lokal in ${d}.`,
+};
+/** 그 언어의 소개글. 틀에서 나온 것이면 그 언어로 새로 만든다. */
+function localSummary(r, lang) {
+  const en = r && r.summaryEn;
+  const make = SUMMARY_TEMPLATE[lang];
+  if (en && make && TEMPLATE_SUMMARY_EN.test(String(en))) {
+    const cuisine = loc(r, "cuisine", lang);
+    // 괄호까지 붙은 쪽(regionLabel)을 쓴다. regionShortLabel 은 괄호를 떼는데,
+    // 전국 목록에서는 부산 민락동과 의정부 민락동이 한 화면에 나온다 — 구별이 필요하다.
+    const dong = regionLabel(r.region, lang);
+    // 둘 다 있어야 문장이 된다. 하나라도 비면 원래 것을 쓴다.
+    if (cuisine && dong) return make(cuisine, dong);
+  }
+  // ⚠️ 여기서 localSummary 를 부르면 자기 자신을 끝없이 부른다.
+  //    2026-09-18에 실제로 그랬다 — 일괄 치환이 이 줄까지 바꿔서 화면이 통째로 죽었다.
+  return loc(r, "summary", lang);
+}
+
 // 처음 열 때 휴대폰/브라우저의 언어를 자동 감지 (직접 바꾼 언어는 기억)
 // 🌐 처음 열 때 보여줄 언어를 고른다 — **쓰는 언어 그대로 시작, 지원 밖이면 영어**.
 //
@@ -3835,6 +3886,32 @@ const SEOUL_DONG_TO_GU = (() => {
   return map;
 })();
 function seoulGuForRegion(region) { return SEOUL_DONG_TO_GU.get(region) || null; }
+
+// 🚕 **택시 카드** — 기사님께 보여 줄 화면 (2026-09-18 사용자 요청).
+//
+// 왜 필요한가: 앱의 가게 이름은 손님 언어(로마자·가나·한자)로 나온다. 그걸 기사님께
+//   보여 드려도 못 읽으신다. 손님도 한글 주소를 소리 내 말할 수 없다.
+//   **자료에는 한국어 지번 주소가 이미 있다**(coords-data.json, 158,199곳).
+//   그러니 번역할 것도, 받아 올 것도 없다 — **화면에 크게 띄우기만 하면 된다.**
+//
+// ⚠️ 카드 안은 **전부 한국어**다. 읽는 사람이 기사님이기 때문이다.
+//    손님 언어로는 "이 화면을 보여 주세요" 한 줄만 위에 둔다.
+// ⚠️ 어두운 모드에서도 **흰 바탕·검은 글자**로 고정한다. 남에게 내미는 화면이라
+//    읽히는 것이 테마보다 중요하다.
+const TAXI_TEXT = {
+  ko: { title: "택시 카드", show: "이 화면을 기사님께 보여 주세요" },
+  en: { title: "Taxi card", show: "Show this screen to your driver" },
+  ja: { title: "タクシーカード", show: "この画面を運転手さんに見せてください" },
+  zh: { title: "出租车卡片", show: "请把这个画面给司机看" },
+  zhTW: { title: "計程車卡片", show: "請把這個畫面給司機看" },
+  vi: { title: "Thẻ taxi", show: "Hãy cho tài xế xem màn hình này" },
+  th: { title: "การ์ดแท็กซี่", show: "กรุณาแสดงหน้าจอนี้ให้คนขับดู" },
+  id: { title: "Kartu taksi", show: "Tunjukkan layar ini kepada sopir" },
+  ru: { title: "Карточка для такси", show: "Покажите этот экран водителю" },
+  es: { title: "Tarjeta para el taxi", show: "Muestre esta pantalla al conductor" },
+  fr: { title: "Carte pour le taxi", show: "Montrez cet écran au chauffeur" },
+  de: { title: "Taxi-Karte", show: "Zeigen Sie dem Fahrer diesen Bildschirm" },
+};
 
 // 🧳 짐 보관 — 주소와 문구를 **여기 한 곳에만** 적는다.
 //   두 군데에 적으면 언젠가 어긋난다(K-Street가 같은 표를 앱과 검색용 낱장에 따로
@@ -7161,7 +7238,7 @@ function MenuChips({ item, lang }) {
 
 function MenuRow({ item, lang, onOpen }) {
   const name = loc(item, "name", lang);
-  const summary = loc(item, "summary", lang);
+  const summary = localSummary(item, lang);
   const hasPhoto = !isPictogram(item.image);
   const priceText = menuPriceText(item.price, lang);
   return (
@@ -7205,7 +7282,7 @@ function SectionGap() {
 function MenuDetailScreen({ item, restaurant, lang, onClose }) {
   const t = STRINGS[lang];
   const name = loc(item, "name", lang);
-  const summary = loc(item, "summary", lang);
+  const summary = localSummary(item, lang);
   const restaurantName = loc(restaurant, "name", lang);
   return (
     <div className="absolute inset-0" style={{ background: "var(--modal-scrim)", zIndex: 20 }} onClick={onClose}>
@@ -7547,7 +7624,7 @@ function ScrollRow({ children, gap = 8, rowClassName = "flex", className = "", s
 function RestaurantCard({ r, onOpen, showRegion, lang, fav, onToggleFav, narrow, onExplain }) {
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
-  const displaySummary = loc(r, "summary", lang);
+  const displaySummary = localSummary(r, lang);
   const displayRegion = regionLabel(r.region, lang);
   // 🎨 등급 테두리 두께 (2026-08-26 재조정).
   //    2026-07-31엔 "빨간 테두리가 화면 대부분을 차지"라 3.5px→1.5px로 줄였는데,
@@ -7727,7 +7804,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   };
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
-  const displaySummary = loc(r, "summary", lang);
+  const displaySummary = localSummary(r, lang);
   // 목록 카드와 같은 줄(메뉴 · 도시)을 쓰려고 가져온다 — 상세에는 그동안 동네가 없었다.
   const displayRegion = regionLabel(r.region, lang);
   const t = STRINGS[lang];
@@ -7737,6 +7814,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   const showEnNote = Boolean(t.dataNote && displaySummary && displaySummary === r.summaryEn);
   const [menuItem, setMenuItem] = useState(null);
   const [marketOpen, setMarketOpen] = useState(false); // 시장 결제 안내 펼침 여부
+  const [taxiOpen, setTaxiOpen] = useState(false);       // 🚕 택시 카드 펼침 여부
   const [luggageOpen, setLuggageOpen] = useState(false); // 🧳 짐 보관 펼침 여부
   const [luggageBranch, setLuggageBranch] = useState(0); // 또타러기지 고른 지점
   const [galleryView, setGalleryView] = useState(null); // 갤러리 크게 보기(사진 번호, null=닫힘)
@@ -7770,6 +7848,9 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
     ? (station.distance >= 1000 ? `${(station.distance / 1000).toFixed(1)}km` : `${station.distance}m`)
     : null;
   const lug = LUGGAGE_TEXT[lang] || LUGGAGE_TEXT.en;
+  const taxi = TAXI_TEXT[lang] || TAXI_TEXT.en;
+  // 주소는 상세 화면에서만 실려 온다(DETAIL_ONLY). 없는 곳(24%)은 동네까지만 적는다.
+  const taxiAddress = (r.address || "").trim();
   const luggageMapUrl = "https://map.kakao.com/?q=" + encodeURIComponent(
     inSeoul ? "또타러기지" : `${bareRegion} 물품보관함`
   );
@@ -7910,6 +7991,57 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               <p style={{ textAlign: "center", fontSize: 11, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif", margin: "8px 0 0" }}>
                 {t.naverTip || STRINGS.en.naverTip}
               </p>
+            )}
+            {/* 🚕 **택시 카드 스위치** (2026-09-18 사용자 요청: "택시기사에게 보여줄 카드").
+                길찾기 바로 밑, 짐 보관 위가 제자리다 — "어디로 갈지" 정한 **다음**,
+                "짐은 어디 두지"보다는 **먼저** 드는 생각이기 때문이다.
+                ⚠️ 짐 보관과 **같은 생김새**로 맞춘다. 저장소에 적힌 대로, 회색 글자 한 줄로
+                   넣으면 단추 밑에 묻혀 안 읽힌다(K-Street가 먼저 그렇게 실패했다). */}
+            <button
+              onClick={() => setTaxiOpen(true)}
+              className="flex items-center justify-center w-full"
+              style={{ gap: 7, margin: "10px 0 0", padding: "12px", borderRadius: 12, background: COLORS.soft, border: `1px solid ${COLORS.border}`, cursor: "pointer" }}
+            >
+              <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 14.5, color: COLORS.ink }}>{taxi.title}</span>
+              <span style={{ fontSize: 14, color: COLORS.gray }}>›</span>
+            </button>
+            {taxiOpen && (
+              /* 🚕 기사님께 내미는 화면. 아무 데나 누르면 닫힌다.
+                 바탕은 **흰색 고정** — 어두운 모드라도 남이 읽어야 하는 화면이다. */
+              <div
+                onClick={() => setTaxiOpen(false)}
+                role="dialog"
+                aria-label={taxi.title}
+                style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#fff",
+                         display: "flex", flexDirection: "column", alignItems: "center",
+                         justifyContent: "center", padding: "24px", cursor: "pointer" }}
+              >
+                <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13, color: "#8A7A74", margin: "0 0 22px", textAlign: "center" }}>
+                  {taxi.show}
+                </p>
+                {/* 아래는 **전부 한국어**다 — 읽는 사람이 기사님이다. */}
+                <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 21, color: "#C42418", margin: "0 0 20px", textAlign: "center" }}>
+                  기사님, 여기로 가 주세요
+                </p>
+                <div style={{ border: "2px solid #221A18", borderRadius: 14, padding: "20px 18px", maxWidth: 520, width: "100%" }}>
+                  <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 30, color: "#111", margin: 0, lineHeight: 1.25, textAlign: "center", wordBreak: "keep-all" }}>
+                    {r.name}
+                  </p>
+                  <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 21, color: "#221A18", margin: "16px 0 0", lineHeight: 1.45, textAlign: "center", wordBreak: "keep-all" }}>
+                    {taxiAddress || regionLabel(r.region, "ko")}
+                  </p>
+                </div>
+                {!taxiAddress && (
+                  /* 주소가 없는 곳(24%)에서 **없는 주소를 지어내지 않는다.**
+                     동네까지만 적고, 기사님이 상호로 찾으실 수 있게 둔다. */
+                  <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 13.5, color: "#6E615C", margin: "14px 0 0", textAlign: "center" }}>
+                    자세한 주소가 없어요 — 상호로 찾아 주세요
+                  </p>
+                )}
+                <p style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: "#94847E", margin: "26px 0 0" }}>
+                  {isKo ? "아무 곳이나 누르면 닫혀요" : "✕"}
+                </p>
+              </div>
             )}
             {/* 🧳 짐 보관 스위치 (2026-09-11 사용자 지시: "다른 지도 보기 지우고 보관
                 스위치 거기에넣어"). 캐리어를 끌고 다니는 게 방한객의 가장 큰 불편이라,

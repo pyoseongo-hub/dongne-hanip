@@ -21,7 +21,10 @@ export function loadCoordsData() {
 
 export function getCoords(id) {
   const c = store[String(id)];
-  return c && c.lat && c.lng ? { lat: c.lat, lng: c.lng } : null;
+  // 🚕 **한국어 지번 주소도 함께 돌려준다** (2026-09-18, 택시 카드).
+  //    받아 둔 자료에 이미 들어 있었는데(158,199곳) 여기서 떼어 내고 있었다.
+  //    기사님께 보여 줄 화면에는 로마자가 아니라 **한국어 그대로**가 필요하다.
+  return c && c.lat && c.lng ? { lat: c.lat, lng: c.lng, address: c.address || "" } : null;
 }
 
 export function coordsCount() {

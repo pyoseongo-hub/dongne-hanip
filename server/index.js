@@ -1110,7 +1110,10 @@ async function enrichRestaurant(seed) {
     })(),
     gallery: galleryPhotos, // 상세 화면 사진 갤러리 (없으면 빈 배열 → 섹션 숨김)
     // 📍 좌표가 있으면 실어 보낸다 — 길찾기 딥링크가 목적지를 확정하는 데 쓴다 (2026-08-03)
-    ...(() => { const c = getCoords(seed.id); return c ? { lat: c.lat, lng: c.lng } : {}; })(),
+    //   🚕 **한국어 지번 주소도 함께 보낸다** (2026-09-18, 택시 카드).
+    //      손님이 기사님께 보여 줄 화면에는 **한국어 그대로**가 필요하다 — 로마자로는 못 읽으신다.
+    //      주소는 상세 화면에서만 쓰므로 DETAIL_ONLY 에 넣어 목록 응답은 안 키운다.
+    ...(() => { const c = getCoords(seed.id); return c ? { lat: c.lat, lng: c.lng, address: c.address || "" } : {}; })(),
     // 🚇 가장 가까운 지하철역 (2026-09-11, 사용자 지적: "가까운역이 왜 없어 뚝섬역 있는데").
     //   ⚠️ **seed에 제대로 된 역 객체가 있으면 그게 이긴다.** 손으로 넣은 494곳은
     //      번역 이름(nameEn·nameJa·nameZh)까지 있어 기계가 받은 것보다 낫다.
@@ -1202,7 +1205,8 @@ async function enrichRestaurant(seed) {
 //
 //   ⚠️ `photoAttribution`은 **빼지 않는다.** 카드에도 사진이 뜨고, 구글 사진은
 //      촬영자 표시가 함께 있어야 한다(저작권). 240KB지만 뺄 수 없는 칸이다.
-const DETAIL_ONLY = ["menu", "faqs", "videos", "featuredVideo", "gallery", "sources", "live"];
+// address 는 택시 카드(상세 화면)에서만 쓴다 — 목록 20곳에 실으면 응답만 커진다.
+const DETAIL_ONLY = ["menu", "faqs", "videos", "featuredVideo", "gallery", "sources", "live", "address"];
 
 // 🌐 **소개글은 보는 언어 것만 보낸다** (2026-07-28, 번역을 넣은 직후에 생긴 문제).
 //
