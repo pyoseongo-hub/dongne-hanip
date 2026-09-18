@@ -72,17 +72,56 @@ const UNESCAPE = (s) => String(s)
   .trim();
 
 /**
- * 「Budae-jjigae (army stew)」에서 **괄호 앞**에 번역 금지 표시를 씌운다.
- * 그 자리가 한국 음식 이름의 로마자 표기이기 때문이다.
- * ⚠️ 괄호가 없으면(Cafe·Bakery·Western) 그냥 둔다 — 그건 번역돼야 하는 일반 명사다.
+ * 한국 음식 이름(로마자)에 **번역 금지 표시**를 씌운다. 「발음 그대로」를 지키기 위해서다.
+ *
+ * ⚠️ 고유명사가 **괄호 앞에 있을 때도, 뒤에 있을 때도 있다** (2026-09-18 맛보기에서 잡았다).
+ *      Samgyeopsal (pork belly)          ← 앞
+ *      Grilled short ribs (galbi)        ← 뒤
+ *      Hand-torn dough soup (sujebi)     ← 뒤
+ *    처음엔 "괄호 앞이 고유명사"로만 봤더니 갈비의 **영어 설명 전체**를 지켜 버렸고,
+ *    구글이 손댈 데가 없어 원문을 그대로 돌려줬다 — 한 가지가 통째로 안 됐다.
+ *
+ * 가르는 법 — **낱말이 하나면 고유명사**로 본다(붙임표는 한 낱말로 친다).
+ *    Samgyeopsal · Kalguksu · Hoe · Budae-jjigae · galbi · sujebi   → 하나 ✅
+ *    Grilled short ribs · Korean fried chicken · pork belly         → 여럿 ❌
+ *    앞뒤 다 하나면 앞을 지킨다. 다 여럿이면 아무것도 안 지킨다(전부 설명이라는 뜻).
+ *
+ * ⚠️ 괄호가 없는 한 낱말(Cafe·Bakery·Sushi)은 **지키지 않는다.** 그건 번역돼야 하는
+ *    일반 명사다. 혹시 로마자였다면 구글이 원문을 그대로 돌려줄 텐데,
+ *    아래에서 "원문과 같으면 번역이 아니다"로 걸러지니 틀린 값이 들어가진 않는다.
  */
+const ONE_WORD = /^[A-Za-z][A-Za-z'’-]*$/;
+
+/**
+ * 괄호 없이 한 낱말로만 적힌 로마자들. 이것도 지켜야 한다.
+ *
+ * 괄호가 없으면 그게 **번역돼야 할 일반 명사**(Cafe·Pizza·Bakery)인지
+ * **지켜야 할 한국 음식 이름**(Gimbap·Gamjatang)인지 기계가 못 가른다.
+ * 64가지뿐이라 눈으로 갈라 여기 적었다 (2026-09-18).
+ *
+ * 🚨 `Sundae`(순대)가 가장 위험하다 — 영어로는 **아이스크림 선디**다.
+ *    안 지키면 베트남어로 「kem sundae」가 된다. 손님이 순댓국집에서 아이스크림을 찾는다.
+ *
+ * ➕ 새 로마자가 생기면 여기 적는다. 안 적어도 큰 사고는 안 난다 —
+ *    구글이 못 알아보면 원문을 그대로 돌려주고, 아래에서 "원문과 같으면 번역이 아니다"로
+ *    걸러져 영어로 남는다. 다만 덮는 범위가 준다. 스크립트가 끝에 목록을 찍어 준다.
+ */
+const BARE_ROMAN = new Set([
+  "Gimbap", "Jajangmyeon", "Ganjjajang", "Gamjatang", "Tteokbokki", "Baekban",
+  "Bulgogi", "Bibimbap", "Pojangmacha", "Jjimdak", "Haejangguk", "Sujebi",
+  "Sundae", "Malatang",
+]);
+
 function protectProperNoun(en) {
+  const bare = en.trim();
+  if (BARE_ROMAN.has(bare)) return NOTRANSLATE(bare);
   const m = /^([^()]+?)\s*\(([^)]*)\)\s*$/.exec(en);
   if (!m) return en;
   const head = m[1].trim();
-  // 머리말이 일반 영어 단어면(모두 소문자거나 아주 짧으면) 굳이 지키지 않는다.
-  if (!/[A-Z]/.test(head) || head.length < 3) return en;
-  return `${NOTRANSLATE(head)} (${m[2]})`;
+  const inner = m[2].trim();
+  if (ONE_WORD.test(head)) return `${NOTRANSLATE(head)} (${inner})`;
+  if (ONE_WORD.test(inner)) return `${head} (${NOTRANSLATE(inner)})`;
+  return en;
 }
 
 /** 이미 제대로 번역된 곳인지 — 영어 복사본은 '아직 안 된 것'으로 본다. */
@@ -163,6 +202,16 @@ for (let i = 0; i < picked.length; i += 50) {
 // 🚨 번역기가 원문을 그대로 돌려준 것은 **번역이 아니다** — 빼고 센다.
 let same = 0;
 for (const [ko, v] of picked) if (dict[ko] === v.en) { delete dict[ko]; same++; }
+
+// 👀 괄호 없는 한 낱말인데 BARE_ROMAN 에 없는 것을 알려 준다.
+//    새 로마자가 들어왔는데 아무도 모르는 일을 막는다 (막지는 않는다).
+const unknown = picked
+  .filter(([, v]) => ONE_WORD.test(v.en.trim()) && !BARE_ROMAN.has(v.en.trim()))
+  .map(([ko, v]) => `${ko}→${v.en}`);
+if (unknown.length) {
+  console.log(`\nℹ️ 괄호 없는 한 낱말 ${unknown.length}가지 — 한국 음식 로마자면 BARE_ROMAN 에 적으세요:`);
+  console.log("   " + unknown.slice(0, 25).join(" · ") + (unknown.length > 25 ? " …" : ""));
+}
 // 🚨 한글·가나가 섞여 나오면 뭔가 잘못된 것이다(유럽어·태국어에 있을 리 없다).
 if (!["ja", "zh", "zhTW"].includes(LANG)) {
   let bad = 0;
