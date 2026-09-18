@@ -1,0 +1,138 @@
+# 🍚 음식 종류를 새 언어로 번역 — **값 단위로** (2026-09-18 신설)
+#
+# 왜 따로 만들었나
+#   "Translate summaries"(translate.yml)는 **곳마다 한 번씩** 번역을 보낸다.
+#   소개글은 곳마다 다르니 그게 맞지만, **음식 종류는 207,312곳이 1,104가지를 나눠 쓴다.**
+#   그대로 돌리면 「카페」를 37,076번 따로 보낸다 —
+#     곳마다 3,919,582자 = 무료 한도(월 50만 자)의 **7.8배**
+#     값만      31,141자 = 무료 한도의 **6.2%**   ← 126배 차이
+#   또 translate.mjs 는 곳마다 94MB 문자열을 다시 훑어서 20만 곳이면 **데이터 × 데이터**가 된다.
+#   그래서 이 워크플로는 **번역(사전 만들기)과 적용(seed.js 쓰기)을 갈라** 돌린다.
+#
+# 🈯 영어에서 번역한다
+#   한국어 → 한자로 갈 때 구글이 크게 틀렸다(부대찌개 → 「バッグチゲ」).
+#   영어 칸은 `Budae-jjigae (army stew)` 꼴이라 그 함정이 없고,
+#   **괄호 앞 고유명사에는 번역 금지 표시**를 씌워 「발음 그대로」를 지킨다.
+#
+# 🗺️ 관광객 순서 (2025년 방한 1,894만 명 — 사용자 결정 2026-09-18: "관광객순으로 하나씩")
+#   끝남: 중국 548만(zh) · 일본 365만(ja) · 대만 189만(zhTW) · 미국 148만(en)
+#         홍콩 62만(zhTW) · 필리핀 60만(en) · 싱가포르 39만(en/zh)
+#   남음: **vi** 베트남 54만 → **id** 인도네시아 37만 → **th** 태국 32만
+#         → **ru** 러시아 22만 → **fr** 프랑스 18만 → **de** 독일 17만 → **es**
+#
+# 실행: Actions → "Translate cuisine (new language)" → Run workflow
+#   apply를 끈 채로 먼저 돌려 **맛보기 10개**를 보고 품질을 확인할 것.
+name: Translate cuisine (new language)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "언어 하나 — vi id th ru fr de es ja zh zhTW (관광객 순서는 위 주석 참고)"
+        required: true
+        default: "vi"
+      apply:
+        description: "실제로 넣을지 (끄면 맛보기 10개만 — 처음엔 끈 채로 확인하세요)"
+        required: false
+        type: boolean
+        default: false
+      limit:
+        description: "이번에 번역할 '종류' 수 (비우면 전부). 나눠서 하고 싶을 때만"
+        required: false
+        default: ""
+      source:
+        description: "무엇에서 번역할까 — en(권장) 또는 ko. 비우면 en"
+        required: false
+        default: ""
+      branch:
+        description: "작업할 브랜치"
+        required: false
+        default: "claude/new-session-in59ck"
+
+jobs:
+  translate-cuisine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      # ① 사전 만들기 — 값 단위로 번역한다. seed.js 는 아직 안 건드린다.
+      - name: 번역해서 사전 만들기
+        env:
+          GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
+          LANG_ONE: ${{ github.event.inputs.lang }}
+          APPLY: ${{ github.event.inputs.apply }}
+          LIMIT: ${{ github.event.inputs.limit }}
+          SRC: ${{ github.event.inputs.source }}
+        run: |
+          ARGS="--lang $LANG_ONE"
+          if [ "$APPLY" = "true" ]; then ARGS="$ARGS --apply"; fi
+          if [ -n "$LIMIT" ]; then ARGS="$ARGS --limit $LIMIT"; fi
+          if [ -n "$SRC" ]; then ARGS="$ARGS --source $SRC"; fi
+          echo "실행: node scripts/translate-cuisine.mjs $ARGS"
+          node scripts/translate-cuisine.mjs $ARGS
+
+      # ② 적용 — 맛보기로 먼저 세어 보고, apply 일 때만 실제로 쓴다.
+      - name: seed.js 에 넣기 (맛보기)
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: node scripts/apply-cuisine-lang.mjs --lang ${{ github.event.inputs.lang }}
+
+      - name: seed.js 에 넣기
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: node scripts/apply-cuisine-lang.mjs --lang ${{ github.event.inputs.lang }} --apply
+
+      # seed.js가 깨지면 앱 전체가 안 열린다 (2026-07-25에 실제로 겪었다).
+      - name: seed.js 문법 확인
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          node -e "import('./server/seed.js').then(m=>{
+            const n=m.SEED_RESTAURANTS.length, holes=m.SEED_RESTAURANTS.filter(r=>!r).length;
+            if(holes) { console.error('❌ 배열에 빈 칸이 '+holes+'개 생겼습니다'); process.exit(1); }
+            console.log('✅ seed.js 정상 —', n, '곳');
+          })"
+
+      # 🚨 문법 확인만으로는 부족하다 — 칸이 엉뚱한 자리에 박혀도 문법은 멀쩡하다
+      #    (2026-07-28에 2,148칸이 메뉴 설명 자리에 들어간 채로 통과했다).
+      - name: 감사 (커밋 앞에서 막는다)
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: node scripts/audit-seed.mjs
+
+      - name: 변경분 커밋 & 푸시
+        if: ${{ github.event.inputs.apply == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet server/seed.js && git diff --quiet --cached; then
+            echo "바뀐 게 없음 — 커밋 생략"
+          else
+            git add server/seed.js "data/cuisine-i18n-${{ github.event.inputs.lang }}.json"
+            git commit -m "음식 종류 ${{ github.event.inputs.lang }} 번역 ($(date -u +%Y-%m-%d)) [skip render]" || echo "커밋할 게 없음"
+            BR=$(git rev-parse --abbrev-ref HEAD)
+            # 다른 워크플로가 같은 브랜치에 먼저 푸시하면 거절당한다 — 받아서 얹고 다시 민다.
+            for i in 1 2 3 4 5; do
+              if git push origin "HEAD:$BR"; then exit 0; fi
+              echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
+              git checkout -- . || true
+              git clean -fd -e node_modules || true
+              if ! git pull --rebase origin "$BR"; then
+                echo "얹기 실패 — 되돌리고 다시 시도한다"
+                git rebase --abort || true
+              fi
+              sleep $((i * 5))
+            done
+            echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
+            exit 1
+          fi

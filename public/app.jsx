@@ -7810,6 +7810,17 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
               </span>
             )}
             <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 18, color: COLORS.ink, lineHeight: 1.25 }}>{displayName}</div>
+            {/* 🇰🇷 **한글 상호를 같이 띄운다** (2026-09-18 사용자 결정).
+                가게 이름은 번역하지 않기로 했다 — 뜻이 없는 고유명사라 옮겨 봐야 얻는 게 없고,
+                207,312곳 × 언어당 316만 자가 든다. 대신 **로마자만 남는 문제**가 생긴다:
+                「Byeolchaeban Gyodong Ssambap」으로는 **간판(별채반 교동쌈밥)과 못 맞춰 보고,
+                택시 기사님께 보여 줄 수도, 사장님께 물어볼 수도 없다.**
+                한글 원문은 자료에 이미 있으니 **번역 0자·요금 0원**으로 그 구멍을 메운다.
+                CLAUDE.md 🍚 "손님이 가게에서 그 이름 그대로 말할 수 있어야 한다"와 같은 줄이다.
+                ⚠️ 한국어 화면과, 표기가 어차피 같은 경우엔 띄우지 않는다 — 같은 줄이 두 번 나온다. */}
+            {lang !== "ko" && r.name && r.name !== displayName && (
+              <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 13.5, color: COLORS.gray, lineHeight: 1.3, marginTop: 1 }}>{r.name}</div>
+            )}
             <span style={{ fontSize: 11.5, color: COLORS.gray, fontFamily: "'Noto Sans KR', sans-serif" }}>
               {displayCuisine}
               {displayRegion ? <React.Fragment> · <span style={{ color: COLORS.pink, fontWeight: 700 }}>{displayRegion}</span></React.Fragment> : null}
