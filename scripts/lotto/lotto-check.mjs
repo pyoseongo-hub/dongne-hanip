@@ -12,10 +12,10 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fetchWinning, 못받음 } from './lib-dhlottery.mjs';
 
 const FILE = path.join(process.cwd(), 'data', 'lotto', '내번호.json');
 const HIST = path.join(process.cwd(), 'data', 'lotto', '역대당첨번호.json');
-const API = (n) => `https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo=${n}`;
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -41,22 +41,6 @@ function parseWinning(raw) {
   }
   if (new Set(nums).size !== 7) throw new Error('같은 번호가 두 번 나옵니다.');
   return { 번호: nums.slice(0, 6).sort((a, b) => a - b), 보너스: nums[6] };
-}
-
-async function fetchWinning(round) {
-  const res = await fetch(API(round), { headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (!res.ok) throw new Error(`동행복권 응답이 정상이 아닙니다 (HTTP ${res.status})`);
-  const data = await res.json();
-  if (data.returnValue !== 'success') {
-    throw new Error(`${round}회차 당첨번호가 아직 없습니다. (추첨 전이거나 회차 번호가 틀렸습니다)`);
-  }
-  return {
-    번호: [data.drwtNo1, data.drwtNo2, data.drwtNo3, data.drwtNo4, data.drwtNo5, data.drwtNo6].sort((a, b) => a - b),
-    보너스: data.bnusNo,
-    추첨일: data.drwNoDate,
-    '1등당첨금': data.firstWinamnt,
-    '1등당첨수': data.firstPrzwnerCo,
-  };
 }
 
 /** 맞은 개수 -> 등수. 2등은 5개 + 보너스. */
@@ -116,10 +100,20 @@ if (manual) {
   출처 = '역대 당첨번호 파일 (동행복권 공식 자료)';
 } else {
   try {
-    win = await fetchWinning(round);
+    const 받음 = await fetchWinning(round);
+    if (받음 === null) {
+      console.error(`\n⏳ ${round}회차는 아직 추첨 전입니다.`);
+      console.error('   로또 추첨은 토요일 밤 8시 45분이고, 자료는 9시쯤 올라옵니다.');
+      console.error('   그때 같은 명령을 다시 돌리면 됩니다.\n');
+      process.exit(0);
+    }
+    win = 받음;
     출처 = '동행복권 공식 자료';
   } catch (err) {
-    console.error(`\n❌ 당첨번호를 못 받았습니다: ${err.message}\n`);
+    console.error(`\n❌ 당첨번호를 못 받았습니다.`);
+    console.error(`   이유: ${err.message}`);
+    if (err instanceof 못받음 && err.힌트) console.error('\n   ' + err.힌트.split('\n').join('\n   '));
+    console.error('');
     console.error('   길이 두 가지 있습니다.');
     console.error('   1) 역대 당첨번호를 통째로 받아 두기 (다음부터는 인터넷이 필요 없습니다):');
     console.error('      node scripts/lotto/lotto-history.mjs');

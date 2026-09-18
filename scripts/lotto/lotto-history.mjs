@@ -11,9 +11,9 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fetchWinning, 못받음 } from './lib-dhlottery.mjs';
 
 const OUT = path.join(process.cwd(), 'data', 'lotto', '역대당첨번호.json');
-const API = (n) => `https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo=${n}`;
 const 동시에 = 5;        // 한 번에 부르는 개수. 너무 올리면 상대 서버에 무례하다.
 const 쉬는시간 = 150;    // 묶음 사이에 쉬는 밀리초
 
@@ -29,21 +29,6 @@ function save(db) {
   db.받은날 = new Date().toISOString().slice(0, 10);
   db.회차수 = Object.keys(db.회차).length;
   fs.writeFileSync(OUT, JSON.stringify(db, null, 1) + '\n', 'utf8');
-}
-
-async function fetchRound(n) {
-  const res = await fetch(API(n), { headers: { 'User-Agent': 'Mozilla/5.0' } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const d = await res.json();
-  if (d.returnValue !== 'success') return null;   // 아직 없는 회차
-  return {
-    번호: [d.drwtNo1, d.drwtNo2, d.drwtNo3, d.drwtNo4, d.drwtNo5, d.drwtNo6].sort((a, b) => a - b),
-    보너스: d.bnusNo,
-    추첨일: d.drwNoDate,
-    '1등당첨수': d.firstPrzwnerCo,
-    '1등당첨금': d.firstWinamnt,
-    총판매액: d.totSellamnt,
-  };
 }
 
 const argv = process.argv.slice(2);
@@ -68,7 +53,7 @@ try {
   while (!끝났나) {
     const 묶음 = Array.from({ length: 동시에 }, (_, i) => round + i);
     const 결과 = await Promise.all(묶음.map(async (n) => {
-      try { return { n, data: await fetchRound(n) }; }
+      try { return { n, data: await fetchWinning(n) }; }
       catch (err) { return { n, err }; }
     }));
 
@@ -90,6 +75,7 @@ try {
 } catch (err) {
   save(db);
   console.error(`\n❌ ${err.message}`);
+  if (err instanceof 못받음 && err.힌트) console.error('   ' + err.힌트.split('\n').join('\n   '));
   console.error(`   여기까지 받은 ${Object.keys(db.회차).length}개는 저장했습니다.`);
   console.error(`   인터넷을 확인하고 같은 명령을 다시 돌리면 이어서 받습니다.\n`);
   process.exit(1);
