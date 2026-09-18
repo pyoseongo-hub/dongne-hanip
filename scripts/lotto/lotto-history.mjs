@@ -42,7 +42,11 @@ if (!Number.isInteger(round) || round < 1) {
   process.exit(1);
 }
 
-console.log(`\n📥 역대 당첨번호 받기 — ${round}회차부터 시작합니다.`);
+console.log('\n⚠️  알림 — 2026-09-18 확인: 동행복권이 프로그램의 직접 요청을 막고 있습니다.');
+console.log('    이 명령은 실패할 가능성이 높습니다. 대신 표를 복사해 넣는 방법을 쓰세요:');
+console.log('    node scripts/lotto/lotto-import.mjs 붙여넣기.txt');
+console.log('    (막힌 것이 풀렸을 수도 있으니 일단 시도는 해 봅니다)\n');
+console.log(`📥 역대 당첨번호 받기 — ${round}회차부터 시작합니다.`);
 if (이미있음.length) console.log(`   이미 받아 둔 회차: ${이미있음.length}개 (1 ~ ${Math.max(...이미있음)})`);
 console.log(`   ※ 1,000회가 넘으면 몇 분 걸립니다. 창을 닫지 마세요.\n`);
 

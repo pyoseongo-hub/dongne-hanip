@@ -114,11 +114,15 @@ if (manual) {
     console.error(`   이유: ${err.message}`);
     if (err instanceof 못받음 && err.힌트) console.error('\n   ' + err.힌트.split('\n').join('\n   '));
     console.error('');
-    console.error('   길이 두 가지 있습니다.');
-    console.error('   1) 역대 당첨번호를 통째로 받아 두기 (다음부터는 인터넷이 필요 없습니다):');
-    console.error('      node scripts/lotto/lotto-history.mjs');
-    console.error('   2) 당첨번호를 손으로 넣기:');
-    console.error(`      node scripts/lotto/lotto-check.mjs ${round} --winning "1 2 3 4 5 6 + 7"\n`);
+    console.error('   되는 길은 두 가지입니다.');
+    console.error('   1) ⭐ 당첨번호를 손으로 넣기 — 가장 확실합니다. 인터넷이 필요 없습니다:');
+    console.error(`      node scripts/lotto/lotto-check.mjs ${round} --winning "1 2 3 4 5 6 + 7"`);
+    console.error('      (따옴표 안 숫자만 실제 당첨번호로. 맨 뒤가 보너스입니다)');
+    console.error('');
+    console.error('   2) 역대 당첨번호를 표에서 복사해 붙여넣기:');
+    console.error('      어느 사이트든 당첨번호 표를 긁어 메모장에 붙여넣고 파일로 저장한 뒤');
+    console.error('      node scripts/lotto/lotto-import.mjs 붙여넣기.txt');
+    console.error('');
     process.exit(1);
   }
 }
