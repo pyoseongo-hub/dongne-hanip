@@ -21,6 +21,16 @@
  *    그래도 아래 정규식은 `^    cuisine: ` (줄 처음 + 4칸)만 잡는다.
  *
  * 쓰는 법:
+ * 📖 사전은 두 군데서 온다
+ *   ① seed.js 안에 이미 든 진짜 번역 (사람이 확인해 둔 것)
+ *   ② data/cuisine-i18n-추가.json — ①에 없어서 손으로 적은 것.
+ *      **한국 음식은 발음 그대로**(사용자 지시 2026-09-18) — キンパ·チョッパル 처럼.
+ *      한식이 아닌 것(피자·스시·카레)은 현지어 그대로 둔다.
+ *      중국어만 예외다 — 중국어엔 소리글자가 없어 발음을 한자로 옮기면 뜻 없는
+ *      글자가 된다(부대찌개 → 武大治盖 가 딱 그 꼴이었다). 그래서 중국 손님이
+ *      실제로 쓰는 이름으로 적는다.
+ *
+ * 쓰는 법:
  *   node scripts/propagate-cuisine-i18n.mjs            # 맛보기 (파일 안 고침)
  *   node scripts/propagate-cuisine-i18n.mjs --apply    # 반영
  */
@@ -67,14 +77,28 @@ async function buildDict() {
     }
     return o;
   };
-  return { ja: pick(ja, true), zh: pick(zh, false) };
+  const out = { ja: pick(ja, true), zh: pick(zh, false) };
+
+  // ② 손으로 적은 사전을 얹는다. **이쪽이 이긴다** — 사람이 마지막에 정한 값이다.
+  const extraPath = path.join(process.cwd(), "data/cuisine-i18n-추가.json");
+  const forced = new Set();
+  if (fs.existsSync(extraPath)) {
+    const extra = JSON.parse(fs.readFileSync(extraPath, "utf8"));
+    for (const [ko, ja2, zh2] of extra.항목 || []) {
+      if (ja2) out.ja[ko] = ja2;
+      if (zh2) out.zh[ko] = zh2;
+      forced.add(ko);   // 이미 값이 있어도 이걸로 덮는다
+    }
+  }
+  out.forced = forced;
+  return out;
 }
 
 /** 2단계 — 영어 복사본인 칸만 사전 값으로 바꾼다. */
 async function run(dict) {
   const out = APPLY ? fs.createWriteStream(OUT) : null;
   const write = (s) => { if (out) out.write(s); };
-  let n = 0, hitJa = 0, hitZh = 0, addedField = 0, keptReal = 0, noDict = 0;
+  let n = 0, hitJa = 0, hitZh = 0, addedField = 0, keptReal = 0, noDict = 0, overwrote = 0, sameAlready = 0;
   let before = 0, after = 0;
   const rl = readline.createInterface({ input: fs.createReadStream(SEED), crlfDelay: Infinity });
   for await (const line of rl) {
@@ -83,16 +107,28 @@ async function run(dict) {
     n++;
     const ko = un(m[2]), en = un(m[3]);
     const curJa = m[5] ? un(m[5]) : null, curZh = m[7] ? un(m[7]) : null;
-    const needJa = curJa === null || curJa === en;
-    const needZh = curZh === null || curZh === en;
+    // 손으로 적은 사전에 있는 것은 **이미 값이 있어도 덮는다**.
+    // 餃子(교자)·丸鶏の唐揚げ 처럼 뜻으로 번역돼 있던 한식을 발음으로 바꾸기 위해서다.
+    const force = dict.forced.has(ko);
+    const needJa = force || curJa === null || curJa === en;
+    const needZh = force || curZh === null || curZh === en;
     if (!needJa && !needZh) { keptReal++; write(line + "\n"); continue; }
     const newJa = needJa && dict.ja[ko] ? dict.ja[ko] : curJa;
     const newZh = needZh && dict.zh[ko] ? dict.zh[ko] : curZh;
-    if (newJa === curJa && newZh === curZh) { noDict++; write(line + "\n"); continue; }
+    if (newJa === curJa && newZh === curZh) {
+      // 사전에 없어 못 채운 것과, 이미 같은 값이라 바꿀 게 없는 것을 갈라 센다.
+      // (안 가르면 "사전에 없음 107,588"처럼 실제보다 훨씬 나쁘게 보인다 — 한 번 속았다)
+      if (dict.ja[ko]) sameAlready++; else noDict++;
+      write(line + "\n"); continue;
+    }
+    if (newJa !== curJa && curJa !== null && curJa !== en) overwrote++;
     if (newJa !== curJa) hitJa++;
     if (newZh !== curZh) hitZh++;
     if (curJa === null || curZh === null) addedField++;
-    const rest = line.slice(m[0].length);
+    // ⚠️ cuisineZh 를 바꿨는데 뒤에 낡은 cuisineZhTW 가 남아 있으면 짝이 어긋난다.
+    //    떼어 내고 add-zhtw.mjs 가 다시 만들게 한다.
+    let rest = line.slice(m[0].length);
+    if (newZh !== curZh) rest = rest.replace(/, cuisineZhTW: "(?:[^"\\]|\\.)*"/, "");
     const next =
       m[1] +
       (newJa !== null ? `, cuisineJa: ${q(newJa)}` : "") +
@@ -103,7 +139,7 @@ async function run(dict) {
     write(next + "\n");
   }
   if (out) await new Promise((r) => out.end(r));
-  return { n, hitJa, hitZh, addedField, keptReal, noDict, before, after };
+  return { n, hitJa, hitZh, addedField, keptReal, noDict, before, after, overwrote, sameAlready };
 }
 
 const dict = await buildDict();
@@ -114,6 +150,8 @@ console.log(`  일본어 채움  ${r.hitJa.toLocaleString()}곳`);
 console.log(`  중국어 채움  ${r.hitZh.toLocaleString()}곳`);
 console.log(`  칸 자체가 없어 새로 넣음  ${r.addedField}곳`);
 console.log(`  원래 번역이 있어 손 안 댐  ${r.keptReal.toLocaleString()}곳`);
+console.log(`  있던 값을 덮음(발음 표기로) ${r.overwrote.toLocaleString()}곳`);
+console.log(`  이미 같은 값이라 그대로  ${r.sameAlready.toLocaleString()}곳`);
 console.log(`  사전에 없어 영어 그대로  ${r.noDict.toLocaleString()}곳`);
 const d = r.after - r.before;
 console.log(`  파일 크기 ${d >= 0 ? "+" : ""}${(d / 1048576).toFixed(2)} MB`);
