@@ -70,7 +70,9 @@ const toTwCuisine = (s) => fixWords(conv(s)).replace(/面/g, "麵");
 
 const q = (s) => JSON.stringify(s);
 const RE_NAME = /nameZh: ("(?:[^"\\]|\\.)*")/;
-const RE_CUISINE = /^(    cuisine: (?:"(?:[^"\\]|\\.)*"), cuisineEn: (?:"(?:[^"\\]|\\.)*")(?:, cuisineJa: (?:"(?:[^"\\]|\\.)*"))?, cuisineZh: ("(?:[^"\\]|\\.)*"))/;
+// 🚨 가게 칸은 모양이 둘이다(자기 줄 / 한 줄 통째). 줄머리로 고정하면 옛 항목 343곳이 빠진다.
+//    propagate-cuisine-i18n.mjs 의 같은 주석 참고.
+const RE_CUISINE = /(cuisine: (?:"(?:[^"\\]|\\.)*"), cuisineEn: (?:"(?:[^"\\]|\\.)*")(?:, cuisineJa: (?:"(?:[^"\\]|\\.)*"))?, cuisineZh: ("(?:[^"\\]|\\.)*"))/;
 
 const out = APPLY ? fs.createWriteStream(OUT) : null;
 let nName = 0, nCuisine = 0, skipStation = 0, leftFace = [];
@@ -84,7 +86,10 @@ for await (const line of rl) {
     const zh = JSON.parse(mc[2]);
     if (HANJA.test(zh)) {
       const tw = toTwCuisine(zh);
-      if (tw !== zh) { l = mc[1] + `, cuisineZhTW: ${q(tw)}` + l.slice(mc[0].length); nCuisine++; }
+      if (tw !== zh) {
+        l = l.slice(0, mc.index) + mc[1] + `, cuisineZhTW: ${q(tw)}` + l.slice(mc.index + mc[0].length);
+        nCuisine++;
+      }
     }
   }
 

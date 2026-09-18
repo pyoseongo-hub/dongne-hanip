@@ -42,13 +42,43 @@ const APPLY = process.argv.includes("--apply");
 const SEED = path.join(process.cwd(), "server/seed.js");
 const OUT = SEED + ".tmp";
 
-// 가게 칸만 잡는다. 앞의 4칸 들여쓰기가 메뉴 칸(8칸 이상)과 가르는 선이다.
+// 🚨 seed.js 의 가게 칸은 **모양이 두 가지다** (2026-09-18에 이걸로 561곳을 놓쳤다).
+//    ①  206,969곳 — `    cuisine: "…", cuisineEn: "…", …`  (들여쓰기 4칸, 자기 줄)
+//    ②     343곳 — `  { id: 995, …, cuisine: "…", cuisineEn: "…", … }`  (한 줄에 통째로)
+//    ②는 손으로 골라 넣은 옛 항목들(id 556~1278)이라 **골드·레드가 몰려 있다.**
+//    줄머리(^    )로 고정하면 정확히 그 알짜들만 빠진다. 그래서 고정하지 않는다.
+//    ⚠️ 그래도 안전하다 — cuisine 은 **메뉴 안에는 없다.** 확인했다:
+//       `cuisine: ` 이 든 줄은 위 두 모양뿐이고(206,969 + 343 = 207,312 = 곳 수),
+//       한 줄에 두 번 나오는 경우는 0건이다.
 const RE =
-  /^(    cuisine: ("(?:[^"\\]|\\.)*"), cuisineEn: ("(?:[^"\\]|\\.)*"))(, cuisineJa: ("(?:[^"\\]|\\.)*"))?(, cuisineZh: ("(?:[^"\\]|\\.)*"))?/;
+  /(cuisine: ("(?:[^"\\]|\\.)*"), cuisineEn: ("(?:[^"\\]|\\.)*"))(, cuisineJa: ("(?:[^"\\]|\\.)*"))?(, cuisineZh: ("(?:[^"\\]|\\.)*"))?/;
 const CJK = /[぀-ゟ゠-ヿ一-鿿]/; // 가나 또는 한자
 const KATA = /^[゠-ヿ]/;                          // 가타카나로 시작 = 한국어 발음 표기
 const un = (s) => JSON.parse(s);
 const q = (s) => JSON.stringify(s);
+
+/**
+ * 「초밥, 스시」·「백숙, 삼계탕」처럼 **아는 말을 이어 붙인 것**을 쪼개서 조합한다.
+ * 손으로 골라 넣은 옛 항목(id 556~1278)에 이런 표기가 몰려 있다.
+ *
+ * 규칙 — **하나라도 모르는 말이 끼면 통째로 포기한다.** 반만 번역된 표기가
+ *        영어로 남은 것보다 나쁘다("빈 칸이 틀린 정보보다 낫다").
+ * ⚠️ 띄어쓰기로는 안 쪼갠다. 「요리주점 안주」·「삼겹살 구이」처럼 뒷말이 사전에
+ *    없는 경우가 많고, 「베이커리카페」처럼 붙여 쓴 것도 있어 규칙이 안 선다.
+ */
+const SPLIT = /\s*[,·]\s*/;
+const compound = (ko, table, glue) => {
+  if (table[ko]) return table[ko];
+  const parts = ko.split(SPLIT).filter(Boolean);
+  if (parts.length < 2) return null;
+  const out = [];
+  for (const part of parts) {
+    const v = table[part];
+    if (!v) return null;
+    if (!out.includes(v)) out.push(v);   // 초밥·스시처럼 값이 같으면 한 번만
+  }
+  return out.join(glue);
+};
 
 /** 1단계 — 이미 확인된 값들을 모아 사전을 만든다. */
 async function buildDict() {
@@ -113,12 +143,14 @@ async function run(dict) {
     const needJa = force || curJa === null || curJa === en;
     const needZh = force || curZh === null || curZh === en;
     if (!needJa && !needZh) { keptReal++; write(line + "\n"); continue; }
-    const newJa = needJa && dict.ja[ko] ? dict.ja[ko] : curJa;
-    const newZh = needZh && dict.zh[ko] ? dict.zh[ko] : curZh;
+    const gotJa = compound(ko, dict.ja, "・");
+    const gotZh = compound(ko, dict.zh, "·");
+    const newJa = needJa && gotJa ? gotJa : curJa;
+    const newZh = needZh && gotZh ? gotZh : curZh;
     if (newJa === curJa && newZh === curZh) {
       // 사전에 없어 못 채운 것과, 이미 같은 값이라 바꿀 게 없는 것을 갈라 센다.
       // (안 가르면 "사전에 없음 107,588"처럼 실제보다 훨씬 나쁘게 보인다 — 한 번 속았다)
-      if (dict.ja[ko]) sameAlready++; else noDict++;
+      if (gotJa) sameAlready++; else noDict++;
       write(line + "\n"); continue;
     }
     if (newJa !== curJa && curJa !== null && curJa !== en) overwrote++;
@@ -127,9 +159,10 @@ async function run(dict) {
     if (curJa === null || curZh === null) addedField++;
     // ⚠️ cuisineZh 를 바꿨는데 뒤에 낡은 cuisineZhTW 가 남아 있으면 짝이 어긋난다.
     //    떼어 내고 add-zhtw.mjs 가 다시 만들게 한다.
-    let rest = line.slice(m[0].length);
+    let rest = line.slice(m.index + m[0].length);
     if (newZh !== curZh) rest = rest.replace(/, cuisineZhTW: "(?:[^"\\]|\\.)*"/, "");
     const next =
+      line.slice(0, m.index) +
       m[1] +
       (newJa !== null ? `, cuisineJa: ${q(newJa)}` : "") +
       (newZh !== null ? `, cuisineZh: ${q(newZh)}` : "") +
