@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const FILE = path.join(process.cwd(), 'data', 'lotto', '내번호.json');
+const HIST = path.join(process.cwd(), 'data', 'lotto', '역대당첨번호.json');
 const API = (n) => `https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo=${n}`;
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -109,14 +110,21 @@ if (manual) {
 } else if (entry.당첨번호) {
   win = entry.당첨번호;
   출처 = '저장해 둔 값 (전에 받아 둠)';
+} else if (fs.existsSync(HIST) && JSON.parse(fs.readFileSync(HIST, 'utf8')).회차?.[round]) {
+  // 역대 당첨번호를 이미 받아 뒀으면 인터넷을 다시 부르지 않는다.
+  win = JSON.parse(fs.readFileSync(HIST, 'utf8')).회차[round];
+  출처 = '역대 당첨번호 파일 (동행복권 공식 자료)';
 } else {
   try {
     win = await fetchWinning(round);
     출처 = '동행복권 공식 자료';
   } catch (err) {
     console.error(`\n❌ 당첨번호를 못 받았습니다: ${err.message}\n`);
-    console.error('   인터넷이 막힌 곳이면 당첨번호를 손으로 넣어 비교할 수 있습니다:');
-    console.error(`   node scripts/lotto/lotto-check.mjs ${round} --winning "1 2 3 4 5 6 + 7"\n`);
+    console.error('   길이 두 가지 있습니다.');
+    console.error('   1) 역대 당첨번호를 통째로 받아 두기 (다음부터는 인터넷이 필요 없습니다):');
+    console.error('      node scripts/lotto/lotto-history.mjs');
+    console.error('   2) 당첨번호를 손으로 넣기:');
+    console.error(`      node scripts/lotto/lotto-check.mjs ${round} --winning "1 2 3 4 5 6 + 7"\n`);
     process.exit(1);
   }
 }
