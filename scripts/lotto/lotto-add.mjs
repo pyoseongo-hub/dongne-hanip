@@ -36,6 +36,23 @@ function parseGame(raw) {
 const [roundArg, ...rest] = process.argv.slice(2);
 const body = rest.join(' ').trim();
 
+// --show [회차]: 장부에 넣어 둔 줄을 보여 주기만 한다.
+if (roundArg === '--show') {
+  const db = load();
+  const 있는 = Object.keys(db.회차 || {}).map(Number).filter(Number.isInteger).sort((a, b) => a - b);
+  if (!있는.length) { console.log('\n📒 장부가 비어 있습니다.\n'); process.exit(0); }
+  const r = rest[0] ? String(Number(rest[0])) : String(있는[있는.length - 1]);
+  const e = db.회차[r];
+  if (!e) { console.log(`\n❌ ${r}회차는 장부에 없습니다. 있는 회차: ${있는.join(', ')}\n`); process.exit(1); }
+  const pad2 = (n) => String(n).padStart(2, '0');
+  console.log(`\n📒 ${r}회차 — ${e.게임.length}줄${e.결과 ? `   (${e.결과})` : ''}`);
+  if (e.당첨번호) console.log(`   당첨번호: ${e.당첨번호.번호.map(pad2).join('  ')}  + ${pad2(e.당첨번호.보너스)}`);
+  console.log('');
+  e.게임.forEach((g, i) => console.log(`   ${String(i + 1).padStart(2)}) ${g.번호.map(pad2).join('  ')}`));
+  console.log(`\n   다른 회차: ${있는.join(', ')}\n`);
+  process.exit(0);
+}
+
 if (!roundArg || !body) {
   console.error('사용법: node scripts/lotto/lotto-add.mjs <회차> "번호 6개 / 번호 6개 / ..."');
   console.error('예시  : node scripts/lotto/lotto-add.mjs 1242 "08 18 21 26 28 31 / 02 05 13 15 20 34"');

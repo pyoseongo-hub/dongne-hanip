@@ -36,6 +36,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import readline from 'node:readline';
+import { spawnSync } from 'node:child_process';
 
 const HIST = path.join(process.cwd(), 'data', 'lotto', '역대당첨번호.json');
 const MINE = path.join(process.cwd(), 'data', 'lotto', '내번호.json');
@@ -633,7 +635,41 @@ if (explain && 번호이론.length) {
   선();
 }
 
-console.log('  이 줄들을 장부에 넣으려면:');
-console.log(`  node scripts/lotto/lotto-add.mjs <회차> "${고른줄.map((e) => e.g.map(pad).join(' ')).join(' / ')}"`);
-console.log('  ※ 잃어도 괜찮은 돈으로만.');
-console.log('');
+const 줄문자열 = 고른줄.map((e) => e.g.map(pad).join(' ')).join(' / ');
+// 저장할 회차: --round > 역대 마지막 회차 + 1 (다음 추첨) > 장부 최신 회차
+const 저장회차 = roundArg !== null ? String(Number(roundArg))
+  : 역대 ? String(역대.끝회 + 1)
+  : 장부회차;
+const 묻기 = argv.includes('--ask');
+const 바로저장 = argv.includes('--save');
+
+function 장부에넣기() {
+  if (!저장회차) {
+    console.log('  ❌ 몇 회차에 넣을지 모르겠습니다. --round 1243 처럼 회차를 적어 주세요.');
+    return;
+  }
+  const r = spawnSync(process.execPath, [path.join(process.cwd(), 'scripts', 'lotto', 'lotto-add.mjs'), 저장회차, 줄문자열], { stdio: 'inherit' });
+  if (r.status !== 0) console.log('  ❌ 장부에 넣다가 문제가 생겼습니다. 위 메시지를 보세요.');
+}
+
+if (바로저장) {
+  장부에넣기();
+} else if (묻기) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  rl.question(`  이 ${고른줄.length}줄을 ${저장회차 ?? '?'}회차 장부에 넣을까요?  y 누르고 Enter = 넣기 / 그냥 Enter = 안 넣기 : `, (답) => {
+    rl.close();
+    if (/^y/i.test(답.trim())) {
+      장부에넣기();
+      console.log(`  💾 넣었습니다. 살 때 이 번호를 그대로 적으세요. 토요일에 「당첨확인」을 더블클릭하면 맞춰 봅니다.`);
+    } else {
+      console.log('  넣지 않았습니다. 다시 뽑으려면 창을 닫고 또 더블클릭하세요.');
+    }
+    console.log('  ※ 잃어도 괜찮은 돈으로만.');
+    console.log('');
+  });
+} else {
+  console.log('  이 줄들을 장부에 넣으려면:');
+  console.log(`  node scripts/lotto/lotto-add.mjs ${저장회차 ?? '<회차>'} "${줄문자열}"`);
+  console.log('  ※ 잃어도 괜찮은 돈으로만.');
+  console.log('');
+}
