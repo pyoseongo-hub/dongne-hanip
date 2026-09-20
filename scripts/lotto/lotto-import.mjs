@@ -82,6 +82,9 @@ function 뽑기(line) {
     if (!오름차순) continue;
     const bonus = nums[i + 6];
     if (bonus < 1 || bonus > 45 || six.includes(bonus)) continue;
+    // 🚨 쪽번호(1 2 3 4 5 6 7 8 9 10)나 번호 고르기 칸(1 2 … 45)이 "당첨번호"로 읽히는 것을 막는다.
+    //    여섯 수가 전부 연속이면(2 3 4 5 6 7) 당첨번호가 아니라 그런 목록이다 — 역대에 그런 회차는 없다.
+    if (six[5] - six[0] === 5) continue;
     const 회차 = Number(회차후보);
     if (!Number.isInteger(회차) || 회차 < 1 || 회차 > 9999) continue;
     // 뒤에서 또 다른 꼴이 잡히면 애매한 줄이다. 조용히 넘기지 않고 세어 둔다.
@@ -116,9 +119,14 @@ if (찾은것.length === 0) {
   process.exit(1);
 }
 
-// 같은 회차가 여러 번 나오면 첫 번째만 쓴다.
+// 같은 회차가 여러 번 나오면 첫 번째를 쓰되, 값이 다르면 세어 둔다 — 조용히 넘기지 않는다.
 const 정리 = new Map();
-for (const r of 찾은것) if (!정리.has(r.회차)) 정리.set(r.회차, r);
+const 충돌 = [];
+for (const r of 찾은것) {
+  const 기존 = 정리.get(r.회차);
+  if (!기존) { 정리.set(r.회차, r); continue; }
+  if (기존.번호.join(',') !== r.번호.join(',') || 기존.보너스 !== r.보너스) 충돌.push(r.회차);
+}
 const 회차목록 = [...정리.keys()].sort((a, b) => a - b);
 
 // ── 기존 자료와 대조 ─────────────────────────────────────────
@@ -145,6 +153,10 @@ console.log(`${'═'.repeat(58)}`);
 console.log(`  파일: ${file}`);
 console.log(`  읽어낸 회차: ${정리.size}개  (${회차목록[0]}회 ~ ${회차목록[회차목록.length - 1]}회)`);
 if (건너뜀.length) console.log(`  건너뛴 줄: ${건너뜀.length}줄 (숫자는 있지만 당첨번호 꼴이 아님)`);
+if (충돌.length) {
+  console.log(`  ⚠️ 같은 회차가 다른 값으로 두 번 이상 나온 것: ${충돌.length}개 (예: ${[...new Set(충돌)].slice(0, 6).join(', ')}회)`);
+  console.log('    → 첫 번째 것을 썼습니다. 그 회차는 사이트 표와 눈으로 맞춰 보세요.');
+}
 const 애매수 = [...정리.values()].filter((r) => r.애매).length;
 if (애매수) {
   console.log(`  ⚠️ 읽는 방법이 둘 이상인 줄: ${애매수}줄`);
