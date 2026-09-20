@@ -22,6 +22,7 @@ import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGall
 import { loadBadgesData, getBadgeAwards } from "./badges-store.js";
 import { loadMuniVideos, getMuniVideos } from "./muni-videos-store.js";
 import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
+import { loadCuisineDict, applyCuisineDict, cuisineDictSize } from "./cuisine-store.js";
 import { loadStationData, getStation, stationCount } from "./station-store.js";
 import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
 // 목록을 거르고 정렬하는 규칙 — app.jsx와 **같은 규칙**을 쓰려고 따로 뺐다(server/catalog.js).
@@ -60,6 +61,16 @@ loadPhotosData();
 loadGalleryData();
 loadBadgesData(); // 공공 인증 배지(백년가게·착한가격업소) — seed의 손 확인 awards와 응답에서 합친다
 loadMuniVideos(); // 🏛️ 지자체 공식 채널 영상 — '관련 유튜브 영상' 목록에 합친다 (등급 계산에는 안 씀)
+// 🍚 **음식 종류 번역을 메모리에서 도로 붙인다** (2026-09-20).
+//   seed.js 는 곳마다 cuisineEn·Ja·Zh·ZhTW·Vi 를 전부 들고 있었다. 서로 다른 값은
+//   1,104가지뿐인데 207,312번 저장하던 셈이라 **28.9MB** 였고, 언어 하나가 파일을 7MB 씩
+//   키워 100MB 벽에 두 번 부딪혔다(한 번은 번역 한도까지 날렸다).
+//   이제 사전 한 벌(data/cuisine-i18n.json, 0.2MB)로 빼 두고 여기서 붙인다.
+//   ⚠️ **빈 칸만 채운다.** 그 집만의 값(9,542칸)은 seed.js 에 그대로 있고 안 건드린다.
+//   ⚠️ 이 줄이 **catalog 검색보다 먼저** 와야 한다 — 검색이 cuisineEn/Ja/Zh 를 본다.
+//      seed 의 행 객체를 제자리에서 고치므로, 같은 객체를 보는 곳은 전부 함께 채워진다.
+loadCuisineDict();
+const CUISINE_FILLED = applyCuisineDict(SEED_RESTAURANTS);
 loadCoordsData(); // 📍 길찾기 목적지 확정용 좌표 (없으면 이름 길찾기로 동작)
 loadStationData(); // 🚇 가장 가까운 지하철역 (없으면 화면에서 역 칸을 숨긴다)
 loadReviews(); // ✍️ 손님이 쓴 리뷰 (없으면 빈 채로 시작)
@@ -1448,4 +1459,5 @@ app.listen(PORT, () => {
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  Google Places API: ${placesConfigured() ? "연결됨 ✓" : "키 없음"} (저장된 실제 사진 ${photosDataCount()}곳)`);
+  console.log(`  음식 종류 사전: ${cuisineDictSize().toLocaleString()}가지 · ${CUISINE_FILLED.toLocaleString()}칸을 메모리에서 붙임`);
 });
