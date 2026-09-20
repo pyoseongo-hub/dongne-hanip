@@ -6137,6 +6137,57 @@ const ABOUT = {
     footer: "餐厅无法花钱买排名 — 只有人们真实说过的话。",
   },
 };
+/**
+ * 🔗 **공유 한 곳으로 모으기** (2026-09-20).
+ * 가게 공유(sharePlace)와 앱 공유(shareApp)가 하는 일이 같다 —
+ * 네이티브 공유창 → 안 되면 클립보드 → 그것도 안 되면 textarea.
+ * 두 벌로 두면 한쪽만 고치는 일이 생긴다(저장소에서 여러 번 겪은 "잣대가 둘" 문제).
+ */
+function shareOrCopy({ title, url }, flash) {
+  if (typeof navigator !== "undefined" && navigator.share) {
+    navigator.share({ title, url }).catch(() => {});
+    return;
+  }
+  if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(flash).catch(() => {});
+    return;
+  }
+  const ta = document.createElement("textarea");
+  ta.value = url;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); flash(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+/**
+ * 🔗 **앱 자체를 공유할 때 쓰는 문구** (2026-09-20 사용자 요청: "왜 어플 공유링크가 없어").
+ *
+ * 그동안 공유 버튼은 **가게 상세 화면에만** 있었다(사진 위 🔗). 앱을 통째로 알리려면
+ * 주소창에서 주소를 손으로 복사해야 했다 — 홍보를 하는 앱인데 그 길이 없었다.
+ *
+ * · 문구는 **보는 사람 언어**로 — 공유창에 뜨는 글이라 보내는 사람이 읽는다.
+ * · 링크는 **언제나 영어**(hl=en) — 2026-09-14 사용자 지시("링크로 연결함 언어 영어로").
+ *   한국어 화면에서 공유했다고 받는 외국인에게 한국어로 열리면 첫 화면에서 끊긴다.
+ * · UTM 꼬리표를 단다 — 공유로 들어온 사람을 셀 수 있어야 한다(가게 공유와 같은 방식,
+ *   campaign 만 place → app 으로 바꿨다).
+ */
+const SHARE_APP = {
+  ko: { title: "Kfood — 광고 없는 한국 맛집", label: "앱 공유" },
+  en: { title: "Kfood — real Korean restaurants, no ads", label: "Share app" },
+  ja: { title: "Kfood — 広告なしの韓国グルメ", label: "アプリを共有" },
+  zh: { title: "Kfood — 没有广告的韩国美食", label: "分享应用" },
+  zhTW: { title: "Kfood — 沒有廣告的韓國美食", label: "分享應用程式" },
+  es: { title: "Kfood — restaurantes coreanos de verdad, sin anuncios", label: "Compartir app" },
+  fr: { title: "Kfood — de vrais restaurants coréens, sans pub", label: "Partager l’appli" },
+  de: { title: "Kfood — echte koreanische Restaurants, ohne Werbung", label: "App teilen" },
+  vi: { title: "Kfood — quán ăn Hàn Quốc thật, không quảng cáo", label: "Chia sẻ ứng dụng" },
+  th: { title: "Kfood — ร้านอาหารเกาหลีของจริง ไม่มีโฆษณา", label: "แชร์แอป" },
+  ru: { title: "Kfood — настоящие корейские рестораны, без рекламы", label: "Поделиться" },
+  id: { title: "Kfood — restoran Korea asli, tanpa iklan", label: "Bagikan aplikasi" },
+};
+function shareAppText(lang) { return SHARE_APP[lang] || SHARE_APP.en; }
+
 function aboutText(lang) { return ABOUT[lang] || ABOUT.en; }
 
 
@@ -7795,12 +7846,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
     const sep = base.includes("?") ? "&" : "?";
     const url = `${base}${sep}utm_source=share&utm_medium=app&utm_campaign=place`;
     const flash = () => { setShareDone(true); setTimeout(() => setShareDone(false), 1600); };
-    if (navigator.share) { navigator.share({ title: loc(r, "name", lang), url }).catch(() => {}); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(flash).catch(() => {}); return; }
-    const ta = document.createElement("textarea");
-    ta.value = url; document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); flash(); } catch (e) {}
-    document.body.removeChild(ta);
+    shareOrCopy({ title: loc(r, "name", lang), url }, flash);
   };
   const displayName = loc(r, "name", lang);
   const displayCuisine = loc(r, "cuisine", lang);
@@ -8724,6 +8770,13 @@ function App() {
   // 📍 위치 → 시·도 → 시·군·구 → 동네 (사용자 요청 2026-07-25).
   const [regionDistrict, setRegionDistrict] = useState(null);
   const [aboutOpen, setAboutOpen] = useState(false); // ℹ️ 이 앱 소개 화면
+  const [appShareDone, setAppShareDone] = useState(false); // 🔗 앱 공유 — 복사됨 표시
+  /** 🔗 앱 첫 화면 주소를 공유한다. 문구는 보는 언어, 링크는 언제나 영어. */
+  const shareApp = () => {
+    const url = `${location.origin}/?hl=en&utm_source=share&utm_medium=app&utm_campaign=app`;
+    const flash = () => { setAppShareDone(true); setTimeout(() => setAppShareDone(false), 1600); };
+    shareOrCopy({ title: shareAppText(lang).title, url }, flash);
+  };
   // 📱 아래에서 올라오는 시트들도 폰 뒤로 가기로 닫는다.
   //    전체화면(도착 안내·소개·일정·상세)은 각 컴포넌트가 스스로 등록한다 —
   //    열려 있을 때만 마운트되기 때문이다. 시트는 App이 열림 여부를 들고 있어 여기서 건다.
@@ -9195,6 +9248,20 @@ function App() {
               style={{ width: 28, height: 28, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, fontSize: 13, padding: 0 }}
             >
               ℹ️
+            </button>
+            {/* 🔗 **앱 공유** (2026-09-20 사용자 요청: "왜 어플 공유링크가 없어").
+                그동안 공유는 가게 상세 화면에만 있었다 — 앱을 통째로 알릴 길이 없었다.
+                ⚠️ 이 줄은 320px 에서 로고를 0px 까지 눌러 없앤 전력이 있다(2026-07-26 ℹ️).
+                   그래서 ℹ️·🌙 와 **똑같은 28×28** 로 맞추고, 넣은 뒤 320px 에서 실측했다.
+                누르면 잠깐 ✓ 로 바뀐다 — 클립보드로 복사됐는지 눈으로 알 수 있어야 한다. */}
+            <button
+              onClick={shareApp}
+              title={shareAppText(lang).label}
+              aria-label={shareAppText(lang).label}
+              className="flex items-center justify-center"
+              style={{ width: 28, height: 28, borderRadius: 999, background: COLORS.soft, border: `1px solid ${COLORS.border}`, fontSize: 13, padding: 0 }}
+            >
+              {appShareDone ? "✓" : "🔗"}
             </button>
             <button
               onClick={toggleTheme}
