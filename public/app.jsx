@@ -6412,6 +6412,114 @@ const COLORS = {
   pink: "var(--pink)", pinkSoft: "var(--pink-soft)", gray: "var(--gray)", border: "var(--border)",
 };
 
+// 🚌 ── 서울 버스 실시간 도착: 말 사전과 도우미 ───────────────────────────
+//
+// 왜 STRINGS 안이 아니라 따로 두나 — STRINGS 는 언어 하나가 **한 줄**이라
+// 12곳에 프로그램으로 칸을 끼워 넣다가 엉뚱한 자리에 박히는 사고가 이 저장소에
+// 이미 있었다(seed.js 메뉴 칸 2,148개). 버스 말만 한 곳에 모아 두면 눈으로 검산된다.
+// 규칙은 STRINGS 와 같다 — **번역이 없는 언어는 영어로** 대신 보여 준다.
+const BUS_TEXT = {
+  ko: { open: "지금 버스 보기", close: "버스 정보 닫기", loading: "불러오는 중…",
+        noStop: "근처에 버스 정류소가 없어요", error: "지금은 버스 정보를 못 불러와요",
+        soon: "곧 도착", waiting: "출발대기", ended: "운행종료",
+        min: (n) => `${n}분 후`, away: (n) => `${n}정거장 전`,
+        updated: "업데이트", last: "막차", meters: (m) => `${m}m` },
+  en: { open: "See buses now", close: "Hide buses", loading: "Loading…",
+        noStop: "No bus stop nearby", error: "Bus info is unavailable right now",
+        soon: "Arriving", waiting: "Waiting to depart", ended: "Service ended",
+        min: (n) => `${n} min`, away: (n) => `${n} stops away`,
+        updated: "Updated", last: "Last bus", meters: (m) => `${m}m` },
+  ja: { open: "今のバスを見る", close: "バス情報を閉じる", loading: "読み込み中…",
+        noStop: "近くにバス停がありません", error: "今はバス情報を取得できません",
+        soon: "まもなく到着", waiting: "出発待ち", ended: "運行終了",
+        min: (n) => `${n}分後`, away: (n) => `${n}つ前`,
+        updated: "更新", last: "最終バス", meters: (m) => `${m}m` },
+  zh: { open: "查看实时公交", close: "收起公交信息", loading: "加载中…",
+        noStop: "附近没有公交站", error: "暂时无法获取公交信息",
+        soon: "即将到站", waiting: "等待发车", ended: "已收班",
+        min: (n) => `${n}分钟后`, away: (n) => `还有${n}站`,
+        updated: "更新", last: "末班车", meters: (m) => `${m}米` },
+  zhTW: { open: "查看即時公車", close: "收起公車資訊", loading: "載入中…",
+        noStop: "附近沒有公車站", error: "目前無法取得公車資訊",
+        soon: "即將到站", waiting: "等待發車", ended: "已收班",
+        min: (n) => `${n}分鐘後`, away: (n) => `還有${n}站`,
+        updated: "更新", last: "末班車", meters: (m) => `${m}公尺` },
+  es: { open: "Ver autobuses ahora", close: "Ocultar autobuses", loading: "Cargando…",
+        noStop: "No hay parada de autobús cerca", error: "Ahora no se puede cargar la info de autobuses",
+        soon: "Llegando", waiting: "Esperando salida", ended: "Servicio terminado",
+        min: (n) => `${n} min`, away: (n) => `a ${n} paradas`,
+        updated: "Actualizado", last: "Último autobús", meters: (m) => `${m} m` },
+  fr: { open: "Voir les bus maintenant", close: "Masquer les bus", loading: "Chargement…",
+        noStop: "Aucun arrêt de bus à proximité", error: "Info bus indisponible pour le moment",
+        soon: "Arrive", waiting: "En attente de départ", ended: "Service terminé",
+        min: (n) => `${n} min`, away: (n) => `à ${n} arrêts`,
+        updated: "Mis à jour", last: "Dernier bus", meters: (m) => `${m} m` },
+  de: { open: "Busse jetzt ansehen", close: "Busse ausblenden", loading: "Wird geladen…",
+        noStop: "Keine Bushaltestelle in der Nähe", error: "Bus-Infos sind gerade nicht verfügbar",
+        soon: "Kommt gleich", waiting: "Wartet auf Abfahrt", ended: "Betrieb beendet",
+        min: (n) => `${n} Min`, away: (n) => `${n} Haltestellen entfernt`,
+        updated: "Aktualisiert", last: "Letzter Bus", meters: (m) => `${m} m` },
+  vi: { open: "Xem xe buýt ngay", close: "Ẩn xe buýt", loading: "Đang tải…",
+        noStop: "Không có trạm xe buýt gần đây", error: "Hiện chưa tải được thông tin xe buýt",
+        soon: "Sắp đến", waiting: "Chờ khởi hành", ended: "Đã ngừng chạy",
+        min: (n) => `${n} phút`, away: (n) => `còn ${n} trạm`,
+        updated: "Cập nhật", last: "Chuyến cuối", meters: (m) => `${m}m` },
+  th: { open: "ดูรถเมล์ตอนนี้", close: "ปิดข้อมูลรถเมล์", loading: "กำลังโหลด…",
+        noStop: "ไม่มีป้ายรถเมล์ใกล้เคียง", error: "ตอนนี้ยังดึงข้อมูลรถเมล์ไม่ได้",
+        soon: "กำลังมาถึง", waiting: "รอออกรถ", ended: "หมดรอบแล้ว",
+        min: (n) => `${n} นาที`, away: (n) => `อีก ${n} ป้าย`,
+        updated: "อัปเดต", last: "รถเที่ยวสุดท้าย", meters: (m) => `${m} ม.` },
+  ru: { open: "Автобусы сейчас", close: "Скрыть автобусы", loading: "Загрузка…",
+        noStop: "Рядом нет остановки", error: "Сейчас не удаётся загрузить данные об автобусах",
+        soon: "Подъезжает", waiting: "Ожидает отправления", ended: "Движение закончено",
+        min: (n) => `${n} мин`, away: (n) => `через ${n} ост.`,
+        updated: "Обновлено", last: "Последний автобус", meters: (m) => `${m} м` },
+  id: { open: "Lihat bus sekarang", close: "Sembunyikan bus", loading: "Memuat…",
+        noStop: "Tidak ada halte bus di dekat sini", error: "Info bus belum bisa dimuat sekarang",
+        soon: "Segera tiba", waiting: "Menunggu berangkat", ended: "Layanan berakhir",
+        min: (n) => `${n} mnt`, away: (n) => `${n} halte lagi`,
+        updated: "Diperbarui", last: "Bus terakhir", meters: (m) => `${m} m` },
+};
+const busT = (lang) => BUS_TEXT[lang] || BUS_TEXT.en;
+
+// 🎨 노선 종류별 배지 색 — 서울 버스 표지판과 같은 색이라야 손님이 알아본다.
+//    1 공항(노랑) · 2 마을(초록) · 3 간선(파랑) · 4 지선(초록) · 5 순환(노랑) · 6 광역(빨강)
+const BUS_BADGE = {
+  1: { bg: "#F5A623", fg: "#1A1000" }, 2: { bg: "#33A23D", fg: "#fff" },
+  3: { bg: "#155DFC", fg: "#fff" },    4: { bg: "#33A23D", fg: "#fff" },
+  5: { bg: "#F5A623", fg: "#1A1000" }, 6: { bg: "#D93025", fg: "#fff" },
+};
+const busBadge = (routeType) => BUS_BADGE[Number(routeType)] || { bg: "#8A8A8A", fg: "#fff" };
+
+/**
+ * 🚌 **도착 문구를 손님 말로 바꾼다.**
+ *
+ * 서울시는 한글로만 준다 — "곧 도착" · "3분22초후[2번째 전]" · "출발대기" · "운행종료".
+ * 🚨 **모르는 모양은 한글 그대로 둔다.** 억지로 옮기면 없는 뜻을 지어내게 된다
+ *    (이 저장소 제1원칙: 빈 칸이 틀린 정보보다 낫다).
+ */
+function busArrivalText(msg, lang) {
+  const b = busT(lang);
+  const s = String(msg || "").trim();
+  if (!s) return "";
+  if (lang === "ko") return s;               // 한국어면 원문이 제일 정확하다
+  if (s.includes("곧 도착")) return b.soon;
+  if (s.includes("출발대기")) return b.waiting;
+  if (s.includes("운행종료")) return b.ended;
+  const m = s.match(/(\d+)\s*분/);
+  if (m) {
+    const away = s.match(/\[(\d+)번째\s*전\]/);
+    return away ? `${b.min(m[1])} · ${b.away(away[1])}` : b.min(m[1]);
+  }
+  return s;                                   // 모르는 모양 → 한글 그대로
+}
+
+// 🕒 **같은 가게를 30초 안에 다시 누르면 서버를 또 부르지 않는다.**
+//    서울시 API 는 하루 약 1,000회 한도다. 손님이 접었다 폈다 하는 것만으로
+//    한도를 태우면 안 된다.
+const BUS_CACHE = new Map(); // 가게 id → { at: 잰 시각, data }
+const BUS_CACHE_MS = 30000;
+
 // 테마 자동 감지: 저장된 선택 → 기기의 다크모드 설정 순서
 function detectTheme() {
   try {
@@ -7819,6 +7927,133 @@ function MapPair({ lang, onKakao, onNaver }) {
   );
 }
 
+/**
+ * 🚌 **가게 앞 버스, 지금 몇 분 뒤에 오나** (2026-09-28).
+ *
+ * ── 🚨 반드시 지킬 것: 누를 때만 부른다 ─────────────────────────────────
+ *   서울시 버스 API 는 **하루 약 1,000회**가 한도다. 상세 화면이 열릴 때
+ *   자동으로 부르면 손님 몇십 명이 둘러보는 것만으로 하루치가 날아간다.
+ *   그래서 **단추를 누른 그 순간에만** 부른다 — useEffect 로 부르지 않는다.
+ *   같은 가게를 30초 안에 다시 누르면 받아 둔 것을 쓴다(BUS_CACHE).
+ *
+ * ── 왜 정류소 '번호'를 크게 쓰나 ───────────────────────────────────────
+ *   손님은 한글 정류소 이름을 못 읽는다. 그런데 서울 정류소 표지판에는
+ *   **다섯 자리 번호(arsId)가 크게 적혀 있다.** 번호끼리 맞추면 글자를
+ *   몰라도 "여기가 그 정류장"인 것을 알 수 있다. 이름은 작게 곁들인다.
+ *
+ * ⚠️ 서울 밖 가게에는 **단추 자체를 안 그린다.** 서울시 자료는 서울에만 있다.
+ *    부르고 나서 "없다"고 하는 것은 한도만 태운다 — 부르기 전에 자른다.
+ */
+function BusArrivals({ r, lang }) {
+  const b = busT(lang);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState(null);
+
+  const onClick = async () => {
+    if (open) { setOpen(false); return; }      // 펼쳐져 있으면 접기만 한다
+    const hit = BUS_CACHE.get(r.id);
+    if (hit && Date.now() - hit.at < BUS_CACHE_MS) {
+      setData(hit.data); setOpen(true); return; // 30초 안이면 서버를 안 부른다
+    }
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/transit/nearby?id=${encodeURIComponent(r.id)}`);
+      const json = await res.json();
+      BUS_CACHE.set(r.id, { at: Date.now(), data: json });
+      setData(json);
+    } catch {
+      setData({ available: false, reason: "error" });
+    } finally {
+      setLoading(false); setOpen(true);
+    }
+  };
+
+  const stops = data && data.available ? (data.stops || []) : [];
+  const failNote = data && !data.available
+    ? (data.reason === "no-stop" ? b.noStop : b.error)
+    : null;
+
+  return (
+    <div style={{ margin: "0 0 8px" }}>
+      <button
+        onClick={onClick}
+        disabled={loading}
+        aria-expanded={open}
+        className="flex items-center justify-center w-full"
+        style={{ gap: 7, padding: "11px 0", borderRadius: 999,
+                 background: COLORS.soft, border: `1px solid ${COLORS.border}`,
+                 cursor: loading ? "default" : "pointer", opacity: loading ? 0.7 : 1 }}
+      >
+        <span style={{ fontSize: 14 }}>🚌</span>
+        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>
+          {loading ? b.loading : (open ? b.close : b.open)}
+        </span>
+        {!loading && <span style={{ fontSize: 11, color: COLORS.gray }}>{open ? "▲" : "▼"}</span>}
+      </button>
+
+      {open && data && (
+        <div style={{ marginTop: 8, borderRadius: 12, border: `1px solid ${COLORS.border}`, padding: 12 }}>
+          {failNote && (
+            <p style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, color: COLORS.gray, textAlign: "center" }}>
+              {failNote}
+            </p>
+          )}
+          {stops.map((s, si) => (
+            <div key={s.arsId} style={{ marginTop: si ? 14 : 0 }}>
+              {/* 정류소 머리줄 — 번호를 크고 굵게, 이름은 작게 한글 그대로 */}
+              <div className="flex items-center" style={{ gap: 7, flexWrap: "wrap" }}>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 17, color: COLORS.ink, letterSpacing: 0.3 }}>
+                  {s.arsId}
+                </span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray }}>
+                  {b.meters(Math.round(s.dist))}
+                </span>
+                <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray, wordBreak: "keep-all" }}>
+                  {s.name}
+                </span>
+              </div>
+              {/* 버스 한 대에 한 줄 */}
+              {(s.buses || []).length === 0 ? (
+                <p style={{ margin: "6px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray }}>—</p>
+              ) : (
+                (s.buses || []).map((bus, bi) => {
+                  const c = busBadge(bus.routeType);
+                  return (
+                    <div key={`${bus.no}-${bi}`} className="flex items-center" style={{ gap: 7, marginTop: 7, flexWrap: "wrap" }}>
+                      <span style={{ background: c.bg, color: c.fg, borderRadius: 6, padding: "2px 7px",
+                                     fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12, lineHeight: 1.5, whiteSpace: "nowrap" }}>
+                        {bus.no}
+                      </span>
+                      <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink, wordBreak: "keep-all" }}>
+                        {busArrivalText(bus.msg1, lang)}
+                      </span>
+                      {bus.direction && (
+                        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray, wordBreak: "keep-all" }}>
+                          → {bus.direction}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          ))}
+          {data.available && (
+            <p style={{ margin: "12px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10.5, color: COLORS.gray }}>
+              {b.updated} {data.at ? new Date(data.at).toLocaleTimeString() : "—"}
+              {(() => {
+                const last = (stops[0] && (stops[0].buses || [])[0] || {}).lastTm;
+                return last ? ` · ${b.last} ${last}` : "";
+              })()}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) {
   useBackClose(onBack);   // 폰 뒤로 가기 → 목록으로 돌아간다 (앱이 꺼지지 않는다)
   // 🌐 블로그 번역 안내(전체화면) 열림 상태 — 도착 안내와 같은 급의 화면이라 상세 위에 덮는다.
@@ -8015,6 +8250,13 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
                 <div style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11, color: COLORS.gray, marginTop: 1 }}>{t.routeSubtitle}</div>
               </div>
             </div>
+            {/* 🚌 **서울 가게에만** 버스 단추를 그린다 (2026-09-28).
+                조건은 서버(/api/transit/nearby)와 **같은 잣대**다 — 지번 주소가
+                「서울특별시」로 시작하고 좌표가 있을 것. 잣대가 둘이면 단추는 보이는데
+                눌러 보면 안 되는 자리가 생긴다. 서울 밖에서는 아무것도 안 그린다. */}
+            {String(r.address || "").startsWith("서울특별시") && r.lat && r.lng && (
+              <BusArrivals r={r} lang={lang} />
+            )}
             <div className="flex" style={{ gap: 8 }}>
               <button
                 onClick={() => window.open(kakaoMapRouteUrl(mapSearchName(r), mapSearchRegion(r), r.lat && r.lng ? { lat: r.lat, lng: r.lng } : null), "_blank", "noopener,noreferrer")}
