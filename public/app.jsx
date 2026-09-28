@@ -6514,6 +6514,20 @@ function busArrivalText(msg, lang) {
   return s;                                   // 모르는 모양 → 한글 그대로
 }
 
+/**
+ * 🕛 **막차 시각을 사람이 읽는 꼴로.** 서울시는 「2320」처럼 네 자리로 준다 —
+ *    그대로 두면 시각인지 버스 번호인지 헷갈린다(2026-09-28 사장님 지적).
+ *    🚨 네 자리 시각꼴이 아닌 값은 **손대지 않는다.** 모르는 값을 바꾸면 없는 뜻이 생긴다.
+ */
+function busLastTime(v) {
+  const s = String(v ?? "").trim();
+  const m = s.match(/^(\d{2})(\d{2})$/);
+  if (!m) return s;                                   // 이미 23:20 이거나, 모르는 꼴
+  const [, hh, mm] = m;
+  if (Number(hh) > 29 || Number(mm) > 59) return s;    // 25시·26시 표기는 실제로 쓰인다
+  return `${hh}:${mm}`;
+}
+
 // 🕒 **같은 가게를 30초 안에 다시 누르면 서버를 또 부르지 않는다.**
 //    서울시 API 는 하루 약 1,000회 한도다. 손님이 접었다 폈다 하는 것만으로
 //    한도를 태우면 안 된다.
@@ -8044,7 +8058,7 @@ function BusArrivals({ r, lang }) {
               {b.updated} {data.at ? new Date(data.at).toLocaleTimeString() : "—"}
               {(() => {
                 const last = (stops[0] && (stops[0].buses || [])[0] || {}).lastTm;
-                return last ? ` · ${b.last} ${last}` : "";
+                return last ? ` · ${b.last} ${busLastTime(last)}` : "";
               })()}
             </p>
           )}
