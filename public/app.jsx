@@ -6424,80 +6424,80 @@ const BUS_TEXT = {
         soon: "곧 도착", waiting: "출발대기", ended: "운행종료",
         min: (n) => `${n}분 후`, away: (n) => `${n}정거장 전`,
         updated: "업데이트", last: "막차", meters: (m) => `${m}m`,
-        opposite: "길 건너편", legend: "파랑 간선 · 초록 지선·마을 · 빨강 광역 · 노랑 공항·순환" },
+        next: "다음", opposite: "길 건너편", legend: "파랑 간선 · 초록 지선·마을 · 빨강 광역 · 노랑 공항·순환" },
   en: { open: "See buses now", close: "Hide buses", loading: "Loading…",
         noStop: "No bus stop nearby", error: "Bus info is unavailable right now",
         soon: "Arriving", waiting: "Waiting to depart", ended: "Service ended",
         min: (n) => `${n} min`, away: (n) => `${n} stops away`,
         updated: "Updated", last: "Last bus", meters: (m) => `${m}m`,
-        opposite: "Opposite side of the street",
+        next: "next", opposite: "Opposite side of the street",
         legend: "Blue main · Green local · Red express · Yellow airport/circular" },
   ja: { open: "今のバスを見る", close: "バス情報を閉じる", loading: "読み込み中…",
         noStop: "近くにバス停がありません", error: "今はバス情報を取得できません",
         soon: "まもなく到着", waiting: "出発待ち", ended: "運行終了",
         min: (n) => `${n}分後`, away: (n) => `${n}つ前`,
         updated: "更新", last: "最終バス", meters: (m) => `${m}m`,
-        opposite: "道路の反対側", legend: "青 幹線 · 緑 支線・村 · 赤 広域 · 黄 空港・循環" },
+        next: "次", opposite: "道路の反対側", legend: "青 幹線 · 緑 支線・村 · 赤 広域 · 黄 空港・循環" },
   zh: { open: "查看实时公交", close: "收起公交信息", loading: "加载中…",
         noStop: "附近没有公交站", error: "暂时无法获取公交信息",
         soon: "即将到站", waiting: "等待发车", ended: "已收班",
         min: (n) => `${n}分钟后`, away: (n) => `还有${n}站`,
         updated: "更新", last: "末班车", meters: (m) => `${m}米`,
-        opposite: "马路对面", legend: "蓝 干线 · 绿 支线·村庄 · 红 广域 · 黄 机场·循环" },
+        next: "下一班", opposite: "马路对面", legend: "蓝 干线 · 绿 支线·村庄 · 红 广域 · 黄 机场·循环" },
   zhTW: { open: "查看即時公車", close: "收起公車資訊", loading: "載入中…",
         noStop: "附近沒有公車站", error: "目前無法取得公車資訊",
         soon: "即將到站", waiting: "等待發車", ended: "已收班",
         min: (n) => `${n}分鐘後`, away: (n) => `還有${n}站`,
         updated: "更新", last: "末班車", meters: (m) => `${m}公尺`,
-        opposite: "馬路對面", legend: "藍 幹線 · 綠 支線·村莊 · 紅 廣域 · 黃 機場·循環" },
+        next: "下一班", opposite: "馬路對面", legend: "藍 幹線 · 綠 支線·村莊 · 紅 廣域 · 黃 機場·循環" },
   es: { open: "Ver autobuses ahora", close: "Ocultar autobuses", loading: "Cargando…",
         noStop: "No hay parada de autobús cerca", error: "Ahora no se puede cargar la info de autobuses",
         soon: "Llegando", waiting: "Esperando salida", ended: "Servicio terminado",
         min: (n) => `${n} min`, away: (n) => `a ${n} paradas`,
         updated: "Actualizado", last: "Último autobús", meters: (m) => `${m} m`,
-        opposite: "Al otro lado de la calle",
+        next: "sig.", opposite: "Al otro lado de la calle",
         legend: "Azul troncal · Verde local · Rojo exprés · Amarillo aeropuerto/circular" },
   fr: { open: "Voir les bus maintenant", close: "Masquer les bus", loading: "Chargement…",
         noStop: "Aucun arrêt de bus à proximité", error: "Info bus indisponible pour le moment",
         soon: "Arrive", waiting: "En attente de départ", ended: "Service terminé",
         min: (n) => `${n} min`, away: (n) => `à ${n} arrêts`,
         updated: "Mis à jour", last: "Dernier bus", meters: (m) => `${m} m`,
-        opposite: "De l'autre côté de la rue",
+        next: "suiv.", opposite: "De l'autre côté de la rue",
         legend: "Bleu principal · Vert local · Rouge express · Jaune aéroport/circulaire" },
   de: { open: "Busse jetzt ansehen", close: "Busse ausblenden", loading: "Wird geladen…",
         noStop: "Keine Bushaltestelle in der Nähe", error: "Bus-Infos sind gerade nicht verfügbar",
         soon: "Kommt gleich", waiting: "Wartet auf Abfahrt", ended: "Betrieb beendet",
         min: (n) => `${n} Min`, away: (n) => `${n} Haltestellen entfernt`,
         updated: "Aktualisiert", last: "Letzter Bus", meters: (m) => `${m} m`,
-        opposite: "Auf der anderen Straßenseite",
+        next: "nächster", opposite: "Auf der anderen Straßenseite",
         legend: "Blau Haupt · Grün lokal · Rot Express · Gelb Flughafen/Ring" },
   vi: { open: "Xem xe buýt ngay", close: "Ẩn xe buýt", loading: "Đang tải…",
         noStop: "Không có trạm xe buýt gần đây", error: "Hiện chưa tải được thông tin xe buýt",
         soon: "Sắp đến", waiting: "Chờ khởi hành", ended: "Đã ngừng chạy",
         min: (n) => `${n} phút`, away: (n) => `còn ${n} trạm`,
         updated: "Cập nhật", last: "Chuyến cuối", meters: (m) => `${m}m`,
-        opposite: "Bên kia đường",
+        next: "chuyến sau", opposite: "Bên kia đường",
         legend: "Xanh dương tuyến chính · Xanh lá nội khu · Đỏ tốc hành · Vàng sân bay/vòng" },
   th: { open: "ดูรถเมล์ตอนนี้", close: "ปิดข้อมูลรถเมล์", loading: "กำลังโหลด…",
         noStop: "ไม่มีป้ายรถเมล์ใกล้เคียง", error: "ตอนนี้ยังดึงข้อมูลรถเมล์ไม่ได้",
         soon: "กำลังมาถึง", waiting: "รอออกรถ", ended: "หมดรอบแล้ว",
         min: (n) => `${n} นาที`, away: (n) => `อีก ${n} ป้าย`,
         updated: "อัปเดต", last: "รถเที่ยวสุดท้าย", meters: (m) => `${m} ม.`,
-        opposite: "ฝั่งตรงข้ามถนน",
+        next: "คันถัดไป", opposite: "ฝั่งตรงข้ามถนน",
         legend: "น้ำเงิน สายหลัก · เขียว สายรอง · แดง ด่วน · เหลือง สนามบิน/วงกลม" },
   ru: { open: "Автобусы сейчас", close: "Скрыть автобусы", loading: "Загрузка…",
         noStop: "Рядом нет остановки", error: "Сейчас не удаётся загрузить данные об автобусах",
         soon: "Подъезжает", waiting: "Ожидает отправления", ended: "Движение закончено",
         min: (n) => `${n} мин`, away: (n) => `через ${n} ост.`,
         updated: "Обновлено", last: "Последний автобус", meters: (m) => `${m} м`,
-        opposite: "На другой стороне улицы",
+        next: "след.", opposite: "На другой стороне улицы",
         legend: "Синий основной · Зелёный местный · Красный экспресс · Жёлтый аэропорт/кольцо" },
   id: { open: "Lihat bus sekarang", close: "Sembunyikan bus", loading: "Memuat…",
         noStop: "Tidak ada halte bus di dekat sini", error: "Info bus belum bisa dimuat sekarang",
         soon: "Segera tiba", waiting: "Menunggu berangkat", ended: "Layanan berakhir",
         min: (n) => `${n} mnt`, away: (n) => `${n} halte lagi`,
         updated: "Diperbarui", last: "Bus terakhir", meters: (m) => `${m} m`,
-        opposite: "Di seberang jalan",
+        next: "berikutnya", opposite: "Di seberang jalan",
         legend: "Biru utama · Hijau lokal · Merah ekspres · Kuning bandara/lingkar" },
 };
 const busT = (lang) => BUS_TEXT[lang] || BUS_TEXT.en;
@@ -6612,6 +6612,26 @@ function busArrivalText(msg, lang) {
     return away ? `${b.min(mins)} · ${b.away(away[1])}` : b.min(mins);
   }
   return s;                                   // 모르는 모양 → 한글 그대로
+}
+
+/**
+ * 🚌➡️ **다음 차**(서울시 arrmsg2). 「지금 뛰어야 하나, 다음 걸 타도 되나」를 가른다.
+ *
+ * 첫 차와 달리 **시간만 짧게** 뽑는다 — 「몇 정거장 전」까지 넣으면 윗줄이 넘친다.
+ * 🚨 시간이 아닌 것(출발대기·운행종료·모르는 모양)은 **아무것도 안 보여 준다.**
+ *    첫 차(msg1)는 한글 원문을 그대로 두는 게 낫지만, 이건 곁다리라 긴 말이 들어오면
+ *    윗줄이 두 줄로 갈라진다(2026-09-28에 「next Waiting to depart」로 실제 그랬다).
+ *    없는 것을 지어내지 않는 것과, 애매한 것을 비워 두는 것은 같은 규칙이다.
+ */
+function busNextBrief(msg, lang) {
+  const b = busT(lang);
+  const s = String(msg || "").trim();
+  if (!s || /운행종료|출발대기/.test(s)) return "";
+  if (s.includes("곧 도착")) return b.soon;    // 이건 짧고, 두 대가 붙어 오는 뜻이다
+  const m = s.match(/(\d+)\s*분/);
+  if (!m) return "";
+  const sec = s.match(/분\s*(\d+)\s*초/);
+  return b.min(Number(m[1]) + (sec && Number(sec[1]) >= 30 ? 1 : 0));
 }
 
 /**
@@ -8153,6 +8173,7 @@ function BusArrivals({ r, lang }) {
                   //    선다」는 것 자체가 내일 쓸 정보다.
                   const done = /운행종료/.test(String(bus.msg1 || ""));
                   const lastAt = busLastTime(bus.lastTm);
+                  const nextAt = busNextBrief(bus.msg2, lang);
                   // 📐 **버스 하나에 두 줄로 못박는다.** 한 줄에 다 넣으면 폰 너비를 넘어
                   //    제멋대로 줄이 갈라져 세 줄·네 줄이 된다(2026-09-28에 실제로 그랬다).
                   //      윗줄 = 번호 + 언제 오나   ← 훑을 때 읽는 줄
@@ -8167,6 +8188,13 @@ function BusArrivals({ r, lang }) {
                         <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink, wordBreak: "keep-all" }}>
                           {busArrivalText(bus.msg1, lang)}
                         </span>
+                        {/* 🚌➡️ **다음 차.** 「지금 뛰어야 하나」를 가르는 값이라 윗줄에 둔다.
+                            첫 차보다 흐리게 — 먼저 읽을 것은 첫 차다. */}
+                        {nextAt && (
+                          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11, color: COLORS.gray, whiteSpace: "nowrap" }}>
+                            · {b.next} {nextAt}
+                          </span>
+                        )}
                       </div>
                       {/* 🚨 막차는 **버스마다 다르다.** 예전에는 맨 아래에 한 줄만 두어
                           「이 정류장 전체의 막차」처럼 보였다 — 그건 틀린 말이었다.
