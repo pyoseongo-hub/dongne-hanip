@@ -6423,62 +6423,82 @@ const BUS_TEXT = {
         noStop: "근처에 버스 정류소가 없어요", error: "지금은 버스 정보를 못 불러와요",
         soon: "곧 도착", waiting: "출발대기", ended: "운행종료",
         min: (n) => `${n}분 후`, away: (n) => `${n}정거장 전`,
-        updated: "업데이트", last: "막차", meters: (m) => `${m}m` },
+        updated: "업데이트", last: "막차", meters: (m) => `${m}m`,
+        opposite: "길 건너편", legend: "파랑 간선 · 초록 지선·마을 · 빨강 광역 · 노랑 공항·순환" },
   en: { open: "See buses now", close: "Hide buses", loading: "Loading…",
         noStop: "No bus stop nearby", error: "Bus info is unavailable right now",
         soon: "Arriving", waiting: "Waiting to depart", ended: "Service ended",
         min: (n) => `${n} min`, away: (n) => `${n} stops away`,
-        updated: "Updated", last: "Last bus", meters: (m) => `${m}m` },
+        updated: "Updated", last: "Last bus", meters: (m) => `${m}m`,
+        opposite: "Opposite side of the street",
+        legend: "Blue main · Green local · Red express · Yellow airport/circular" },
   ja: { open: "今のバスを見る", close: "バス情報を閉じる", loading: "読み込み中…",
         noStop: "近くにバス停がありません", error: "今はバス情報を取得できません",
         soon: "まもなく到着", waiting: "出発待ち", ended: "運行終了",
         min: (n) => `${n}分後`, away: (n) => `${n}つ前`,
-        updated: "更新", last: "最終バス", meters: (m) => `${m}m` },
+        updated: "更新", last: "最終バス", meters: (m) => `${m}m`,
+        opposite: "道路の反対側", legend: "青 幹線 · 緑 支線・村 · 赤 広域 · 黄 空港・循環" },
   zh: { open: "查看实时公交", close: "收起公交信息", loading: "加载中…",
         noStop: "附近没有公交站", error: "暂时无法获取公交信息",
         soon: "即将到站", waiting: "等待发车", ended: "已收班",
         min: (n) => `${n}分钟后`, away: (n) => `还有${n}站`,
-        updated: "更新", last: "末班车", meters: (m) => `${m}米` },
+        updated: "更新", last: "末班车", meters: (m) => `${m}米`,
+        opposite: "马路对面", legend: "蓝 干线 · 绿 支线·村庄 · 红 广域 · 黄 机场·循环" },
   zhTW: { open: "查看即時公車", close: "收起公車資訊", loading: "載入中…",
         noStop: "附近沒有公車站", error: "目前無法取得公車資訊",
         soon: "即將到站", waiting: "等待發車", ended: "已收班",
         min: (n) => `${n}分鐘後`, away: (n) => `還有${n}站`,
-        updated: "更新", last: "末班車", meters: (m) => `${m}公尺` },
+        updated: "更新", last: "末班車", meters: (m) => `${m}公尺`,
+        opposite: "馬路對面", legend: "藍 幹線 · 綠 支線·村莊 · 紅 廣域 · 黃 機場·循環" },
   es: { open: "Ver autobuses ahora", close: "Ocultar autobuses", loading: "Cargando…",
         noStop: "No hay parada de autobús cerca", error: "Ahora no se puede cargar la info de autobuses",
         soon: "Llegando", waiting: "Esperando salida", ended: "Servicio terminado",
         min: (n) => `${n} min`, away: (n) => `a ${n} paradas`,
-        updated: "Actualizado", last: "Último autobús", meters: (m) => `${m} m` },
+        updated: "Actualizado", last: "Último autobús", meters: (m) => `${m} m`,
+        opposite: "Al otro lado de la calle",
+        legend: "Azul troncal · Verde local · Rojo exprés · Amarillo aeropuerto/circular" },
   fr: { open: "Voir les bus maintenant", close: "Masquer les bus", loading: "Chargement…",
         noStop: "Aucun arrêt de bus à proximité", error: "Info bus indisponible pour le moment",
         soon: "Arrive", waiting: "En attente de départ", ended: "Service terminé",
         min: (n) => `${n} min`, away: (n) => `à ${n} arrêts`,
-        updated: "Mis à jour", last: "Dernier bus", meters: (m) => `${m} m` },
+        updated: "Mis à jour", last: "Dernier bus", meters: (m) => `${m} m`,
+        opposite: "De l'autre côté de la rue",
+        legend: "Bleu principal · Vert local · Rouge express · Jaune aéroport/circulaire" },
   de: { open: "Busse jetzt ansehen", close: "Busse ausblenden", loading: "Wird geladen…",
         noStop: "Keine Bushaltestelle in der Nähe", error: "Bus-Infos sind gerade nicht verfügbar",
         soon: "Kommt gleich", waiting: "Wartet auf Abfahrt", ended: "Betrieb beendet",
         min: (n) => `${n} Min`, away: (n) => `${n} Haltestellen entfernt`,
-        updated: "Aktualisiert", last: "Letzter Bus", meters: (m) => `${m} m` },
+        updated: "Aktualisiert", last: "Letzter Bus", meters: (m) => `${m} m`,
+        opposite: "Auf der anderen Straßenseite",
+        legend: "Blau Haupt · Grün lokal · Rot Express · Gelb Flughafen/Ring" },
   vi: { open: "Xem xe buýt ngay", close: "Ẩn xe buýt", loading: "Đang tải…",
         noStop: "Không có trạm xe buýt gần đây", error: "Hiện chưa tải được thông tin xe buýt",
         soon: "Sắp đến", waiting: "Chờ khởi hành", ended: "Đã ngừng chạy",
         min: (n) => `${n} phút`, away: (n) => `còn ${n} trạm`,
-        updated: "Cập nhật", last: "Chuyến cuối", meters: (m) => `${m}m` },
+        updated: "Cập nhật", last: "Chuyến cuối", meters: (m) => `${m}m`,
+        opposite: "Bên kia đường",
+        legend: "Xanh dương tuyến chính · Xanh lá nội khu · Đỏ tốc hành · Vàng sân bay/vòng" },
   th: { open: "ดูรถเมล์ตอนนี้", close: "ปิดข้อมูลรถเมล์", loading: "กำลังโหลด…",
         noStop: "ไม่มีป้ายรถเมล์ใกล้เคียง", error: "ตอนนี้ยังดึงข้อมูลรถเมล์ไม่ได้",
         soon: "กำลังมาถึง", waiting: "รอออกรถ", ended: "หมดรอบแล้ว",
         min: (n) => `${n} นาที`, away: (n) => `อีก ${n} ป้าย`,
-        updated: "อัปเดต", last: "รถเที่ยวสุดท้าย", meters: (m) => `${m} ม.` },
+        updated: "อัปเดต", last: "รถเที่ยวสุดท้าย", meters: (m) => `${m} ม.`,
+        opposite: "ฝั่งตรงข้ามถนน",
+        legend: "น้ำเงิน สายหลัก · เขียว สายรอง · แดง ด่วน · เหลือง สนามบิน/วงกลม" },
   ru: { open: "Автобусы сейчас", close: "Скрыть автобусы", loading: "Загрузка…",
         noStop: "Рядом нет остановки", error: "Сейчас не удаётся загрузить данные об автобусах",
         soon: "Подъезжает", waiting: "Ожидает отправления", ended: "Движение закончено",
         min: (n) => `${n} мин`, away: (n) => `через ${n} ост.`,
-        updated: "Обновлено", last: "Последний автобус", meters: (m) => `${m} м` },
+        updated: "Обновлено", last: "Последний автобус", meters: (m) => `${m} м`,
+        opposite: "На другой стороне улицы",
+        legend: "Синий основной · Зелёный местный · Красный экспресс · Жёлтый аэропорт/кольцо" },
   id: { open: "Lihat bus sekarang", close: "Sembunyikan bus", loading: "Memuat…",
         noStop: "Tidak ada halte bus di dekat sini", error: "Info bus belum bisa dimuat sekarang",
         soon: "Segera tiba", waiting: "Menunggu berangkat", ended: "Layanan berakhir",
         min: (n) => `${n} mnt`, away: (n) => `${n} halte lagi`,
-        updated: "Diperbarui", last: "Bus terakhir", meters: (m) => `${m} m` },
+        updated: "Diperbarui", last: "Bus terakhir", meters: (m) => `${m} m`,
+        opposite: "Di seberang jalan",
+        legend: "Biru utama · Hijau lokal · Merah ekspres · Kuning bandara/lingkar" },
 };
 const busT = (lang) => BUS_TEXT[lang] || BUS_TEXT.en;
 
@@ -6490,6 +6510,83 @@ const BUS_BADGE = {
   5: { bg: "#F5A623", fg: "#1A1000" }, 6: { bg: "#D93025", fg: "#fff" },
 };
 const busBadge = (routeType) => BUS_BADGE[Number(routeType)] || { bg: "#8A8A8A", fg: "#fff" };
+
+/**
+ * 🔤 **한글을 로마자로.** 국어의 로마자 표기법(문화체육관광부 고시)을 따른다.
+ *
+ * 왜 필요한가 (2026-09-28 사장님 지적: "이정도 번역으로 관광객이 알아볼수 있을까") —
+ * 버스에서 **가장 중요한 건 방향**이다. 번호가 맞아도 반대로 가면 엉뚱한 데로 간다.
+ * 그런데 방향(「→ 청량리」)과 정류소 이름이 한글뿐이라 손님이 못 읽었다.
+ *
+ * ⚠️ **정확한 공식 표기가 아니라 「읽을 수 있게」 돕는 것이다.** 그래서 한글을
+ *    지우지 않고 **옆에 괄호로 곁들인다** — 표지판과 맞춰 보는 건 한글이 낫고,
+ *    입으로 말하는 건 로마자가 낫다.
+ *
+ * 소리 바뀜은 실제로 자주 걸리는 네 가지만 넣었다. 이것만으로 서울 지명 대부분이
+ * 공식 표기와 같아진다 — 청량리 Cheongnyangni · 왕십리 Wangsimni · 종로 Jongno · 신림 Sillim.
+ *   ① 받침 + 초성 ㅇ → 받침이 넘어간다(연음)
+ *   ② ㄴ/ㄹ + ㄹ → ll
+ *   ③ ㅇ·ㅁ·ㄱ·ㅂ 받침 + ㄹ → ㄹ이 n 으로
+ *   ④ ㄱ·ㄷ·ㅂ 받침 + ㄴ·ㅁ → 받침이 ng·n·m 으로(비음화)
+ */
+const RR_CHO  = ["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+const RR_JUNG = ["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+const RR_JONG = ["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+const RR_LIAI = ["","g","kk","ks","n","nj","n","d","r","lg","lm","lb","ls","lt","lp","r","m","b","ps","s","ss","ng","j","ch","k","t","p",""];
+const RR_K = new Set([1, 2, 3, 9, 24]);          // ㄱ 소리로 끝나는 받침
+const RR_T = new Set([7, 19, 20, 22, 23, 25, 27]); // ㄷ 소리
+const RR_P = new Set([17, 18, 26]);              // ㅂ 소리
+const RR_NASAL_R = new Set([21, 16, 1, 2, 3, 9, 24, 17, 18, 26]);
+
+function romanizeKo(text) {
+  const src = String(text || "");
+  if (!/[가-힣]/.test(src)) return "";            // 한글이 없으면 옮길 것도 없다
+  const syl = [];
+  for (const ch of src) {
+    const c = ch.codePointAt(0);
+    if (c >= 0xac00 && c <= 0xd7a3) {
+      const i = c - 0xac00;
+      syl.push({ cho: Math.floor(i / 588), jung: Math.floor((i % 588) / 28), jong: i % 28 });
+    } else syl.push({ raw: ch });
+  }
+  const coda = syl.map((s) => (s.raw !== undefined ? null : s.jong));
+  const onset = syl.map((s) => (s.raw !== undefined ? null : s.cho));
+  for (let i = 1; i < syl.length; i++) {
+    const prev = syl[i - 1], cur = syl[i];
+    if (prev.raw !== undefined || cur.raw !== undefined) continue;
+    const pf = coda[i - 1];
+    if (pf !== 0 && cur.cho === 11) { onset[i] = "@" + RR_LIAI[pf]; coda[i - 1] = 0; continue; }
+    if (cur.cho === 5) {                                   // 초성 ㄹ
+      if (pf === 4 || pf === 8) { coda[i - 1] = 8; onset[i] = "@l"; }
+      else if (RR_NASAL_R.has(pf)) {
+        onset[i] = "@n";
+        if (RR_K.has(pf)) coda[i - 1] = 21;
+        else if (RR_P.has(pf)) coda[i - 1] = 16;
+      }
+    } else if (cur.cho === 2 || cur.cho === 6) {           // 초성 ㄴ·ㅁ
+      if (pf === 8) onset[i] = "@l";
+      else if (RR_K.has(pf)) coda[i - 1] = 21;
+      else if (RR_T.has(pf)) coda[i - 1] = 4;
+      else if (RR_P.has(pf)) coda[i - 1] = 16;
+    }
+  }
+  let out = "";
+  for (let i = 0; i < syl.length; i++) {
+    const s = syl[i];
+    if (s.raw !== undefined) { out += s.raw; continue; }
+    const on = typeof onset[i] === "string" ? onset[i].slice(1) : RR_CHO[onset[i]];
+    out += on + RR_JUNG[s.jung] + RR_JONG[coda[i]];
+  }
+  return out.replace(/(^|[\s·-])([a-z])/g, (m, a, c) => a + c.toUpperCase());
+}
+
+/** 한글 옆에 로마자를 괄호로. 한국어 화면에서는 한글만 둔다. */
+function withRoman(ko, lang) {
+  const s = String(ko || "").trim();
+  if (!s || lang === "ko") return s;
+  const r = romanizeKo(s);
+  return r && r !== s ? `${s} (${r})` : s;
+}
 
 /**
  * 🚌 **도착 문구를 손님 말로 바꾼다.**
@@ -6508,8 +6605,11 @@ function busArrivalText(msg, lang) {
   if (s.includes("운행종료")) return b.ended;
   const m = s.match(/(\d+)\s*분/);
   if (m) {
+    // ⏱️ 초까지 세어 반올림한다. 「12분43초」를 12분이라고 하면 손님이 한 대를 놓친다.
+    const sec = s.match(/분\s*(\d+)\s*초/);
+    const mins = Number(m[1]) + (sec && Number(sec[1]) >= 30 ? 1 : 0);
     const away = s.match(/\[(\d+)번째\s*전\]/);
-    return away ? `${b.min(m[1])} · ${b.away(away[1])}` : b.min(m[1]);
+    return away ? `${b.min(mins)} · ${b.away(away[1])}` : b.min(mins);
   }
   return s;                                   // 모르는 모양 → 한글 그대로
 }
@@ -8015,7 +8115,8 @@ function BusArrivals({ r, lang }) {
           )}
           {stops.map((s, si) => (
             <div key={s.arsId} style={{ marginTop: si ? 14 : 0 }}>
-              {/* 정류소 머리줄 — 번호를 크고 굵게, 이름은 작게 한글 그대로 */}
+              {/* 정류소 머리줄 — 번호를 크고 굵게(표지판과 맞춰 보는 자리),
+                  이름은 작게 한글 + 로마자. 한글은 표지판 대조용, 로마자는 읽기용이다. */}
               <div className="flex items-center" style={{ gap: 7, flexWrap: "wrap" }}>
                 <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 900, fontSize: 17, color: COLORS.ink, letterSpacing: 0.3 }}>
                   {s.arsId}
@@ -8027,25 +8128,56 @@ function BusArrivals({ r, lang }) {
                   {s.name}
                 </span>
               </div>
+              {/* 정류소 이름의 로마자는 **아랫줄에 작게.** 건물 이름이 섞이면 아주 길어져
+                  (「서울숲코오롱디지털타워2차」) 윗줄에 붙이면 번호가 밀려난다. */}
+              {lang !== "ko" && romanizeKo(s.name) && (
+                <p style={{ margin: "1px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10.5, color: COLORS.gray, lineHeight: 1.4 }}>
+                  {romanizeKo(s.name)}
+                </p>
+              )}
+              {/* 🔁 **이름이 같은 정류소가 둘이면 길 양쪽이다** (2026-09-28).
+                  실제로 04859·04855 가 둘 다 「서울숲코오롱디지털타워2차」로 떴다.
+                  손님은 「왜 같은 게 두 개지?」 한다 — 한 줄로 말해 준다. */}
+              {si > 0 && stops.some((o, oi) => oi < si && o.name === s.name) && (
+                <p style={{ margin: "2px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11, color: COLORS.gray }}>
+                  ↔ {b.opposite}
+                </p>
+              )}
               {/* 버스 한 대에 한 줄 */}
               {(s.buses || []).length === 0 ? (
                 <p style={{ margin: "6px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12, color: COLORS.gray }}>—</p>
               ) : (
                 (s.buses || []).map((bus, bi) => {
                   const c = busBadge(bus.routeType);
+                  // 🌙 오늘 끝난 버스는 흐리게. 지우지는 않는다 — 「이 정류장에 이 버스가
+                  //    선다」는 것 자체가 내일 쓸 정보다.
+                  const done = /운행종료/.test(String(bus.msg1 || ""));
+                  const lastAt = busLastTime(bus.lastTm);
+                  // 📐 **버스 하나에 두 줄로 못박는다.** 한 줄에 다 넣으면 폰 너비를 넘어
+                  //    제멋대로 줄이 갈라져 세 줄·네 줄이 된다(2026-09-28에 실제로 그랬다).
+                  //      윗줄 = 번호 + 언제 오나   ← 훑을 때 읽는 줄
+                  //      아랫줄 = 어디로 가나 + 막차 ← 탈지 정할 때 읽는 줄
                   return (
-                    <div key={`${bus.no}-${bi}`} className="flex items-center" style={{ gap: 7, marginTop: 7, flexWrap: "wrap" }}>
-                      <span style={{ background: c.bg, color: c.fg, borderRadius: 6, padding: "2px 7px",
-                                     fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12, lineHeight: 1.5, whiteSpace: "nowrap" }}>
-                        {bus.no}
-                      </span>
-                      <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink, wordBreak: "keep-all" }}>
-                        {busArrivalText(bus.msg1, lang)}
-                      </span>
-                      {bus.direction && (
-                        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontSize: 11.5, color: COLORS.gray, wordBreak: "keep-all" }}>
-                          → {bus.direction}
+                    <div key={`${bus.no}-${bi}`} style={{ marginTop: 8, opacity: done ? 0.45 : 1 }}>
+                      <div className="flex items-center" style={{ gap: 7 }}>
+                        <span style={{ background: c.bg, color: c.fg, borderRadius: 6, padding: "2px 7px",
+                                       fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 800, fontSize: 12, lineHeight: 1.5, whiteSpace: "nowrap" }}>
+                          {bus.no}
                         </span>
+                        <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink, wordBreak: "keep-all" }}>
+                          {busArrivalText(bus.msg1, lang)}
+                        </span>
+                      </div>
+                      {/* 🚨 막차는 **버스마다 다르다.** 예전에는 맨 아래에 한 줄만 두어
+                          「이 정류장 전체의 막차」처럼 보였다 — 그건 틀린 말이었다.
+                          22:50에 끊기는 버스를 두고 23:20이라 읽으면 손님이 발이 묶인다. */}
+                      {(bus.direction || lastAt) && (
+                        <p style={{ margin: "1px 0 0 4px", fontFamily: "'Noto Sans KR', sans-serif",
+                                    fontSize: 11, color: COLORS.gray, lineHeight: 1.45, wordBreak: "keep-all" }}>
+                          {bus.direction ? `→ ${withRoman(bus.direction, lang)}` : ""}
+                          {bus.direction && lastAt ? " · " : ""}
+                          {lastAt ? `${b.last} ${lastAt}` : ""}
+                        </p>
                       )}
                     </div>
                   );
@@ -8054,13 +8186,18 @@ function BusArrivals({ r, lang }) {
             </div>
           ))}
           {data.available && (
-            <p style={{ margin: "12px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10.5, color: COLORS.gray }}>
-              {b.updated} {data.at ? new Date(data.at).toLocaleTimeString() : "—"}
-              {(() => {
-                const last = (stops[0] && (stops[0].buses || [])[0] || {}).lastTm;
-                return last ? ` · ${b.last} ${busLastTime(last)}` : "";
-              })()}
-            </p>
+            <div style={{ margin: "12px 0 0" }}>
+              {/* 🎨 배지 색이 무슨 뜻인지 한국 사람은 알지만 손님은 모른다. */}
+              <p style={{ margin: 0, fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10, color: COLORS.gray, lineHeight: 1.5 }}>
+                {b.legend}
+              </p>
+              {/* ⏱️ 초까지는 필요 없다. 시·분만 보여 준다. */}
+              <p style={{ margin: "3px 0 0", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 10.5, color: COLORS.gray }}>
+                {b.updated} {data.at
+                  ? new Date(data.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                  : "—"}
+              </p>
+            </div>
           )}
         </div>
       )}
