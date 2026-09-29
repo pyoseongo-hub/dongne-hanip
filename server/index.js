@@ -22,7 +22,6 @@ import { loadPhotosData, getPhotoData, photosDataCount, loadGalleryData, getGall
 import { loadBadgesData, getBadgeAwards } from "./badges-store.js";
 import { loadMuniVideos, getMuniVideos } from "./muni-videos-store.js";
 import { loadCoordsData, getCoords, coordsCount } from "./coords-store.js";
-import { nearbyBusArrivals, seoulBusConfigured } from "./seoulbus.js";
 import { loadCuisineDict, applyCuisineDict, cuisineDictSize } from "./cuisine-store.js";
 import { loadStationData, getStation, stationCount } from "./station-store.js";
 import { loadReviews, getReviews, addReview, reviewSummary, reviewCount, LIMITS as REVIEW_LIMITS } from "./reviews.js";
@@ -916,7 +915,6 @@ app.get("/api/health", (req, res) => {
     placesConfigured: placesConfigured(),
     photosStored: photosDataCount(), // 미리 저장된 Google 실제 사진 식당 수
     coordsStored: coordsCount(), // 길찾기 목적지 확정용 좌표를 가진 식당 수
-    seoulBusConfigured: seoulBusConfigured(), // 서울 버스 실시간 도착 (키 있을 때만)
     lastSuccess,
     lastErrors,
   });
@@ -949,38 +947,6 @@ app.get("/api/search/youtube", async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(502).json({ error: String(err.message || err) });
-  }
-});
-
-// 🚌 가게 앞 버스 실시간 도착: GET /api/transit/nearby?id=<가게 id>
-//
-//   ⚠️ **손님이 단추를 눌렀을 때만** 부른다. 화면을 열 때 자동으로 부르지 않는다 —
-//      서울시 API 는 하루 약 1,000회 한도라 목록에서 자동 호출하면 몇 초 만에 탄다.
-//      (그래서 이 회차에서는 public/app.jsx 를 일부러 안 건드렸다.)
-//
-//   서울 밖 가게는 **부르기 전에** 걸러낸다. 이 앱은 전국 20만 곳인데
-//   서울시 자료는 서울에만 있다. 지번 주소가 "서울특별시"로 시작할 때만 부른다.
-//
-//   실패해도 200 으로 { available:false, reason } 을 돌려준다 —
-//   버스 정보 하나 때문에 가게 화면이 깨지면 안 된다.
-app.get("/api/transit/nearby", async (req, res) => {
-  const id = String(req.query.id || "").trim();
-  if (!id) return res.status(400).json({ error: "id 파라미터가 필요합니다." });
-
-  const c = getCoords(id);
-  if (!c) return res.json({ available: false, reason: "no-coords" });
-
-  const address = String(c.address || "");
-  if (!address.startsWith("서울특별시")) {
-    return res.json({ available: false, reason: "not-seoul" });
-  }
-
-  try {
-    res.json(await nearbyBusArrivals(id, Number(c.lat), Number(c.lng)));
-  } catch (err) {
-    // 여기까지 오면 안 되지만(seoulbus.js가 스스로 삼킨다) 만약을 위해.
-    console.warn("[서울버스] 라우트에서 예외:", String(err && err.message));
-    res.json({ available: false, reason: "error" });
   }
 });
 
@@ -1493,6 +1459,5 @@ app.listen(PORT, () => {
   console.log(`  네이버 검색 API: ${naverConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  유튜브 Data API: ${youtubeConfigured() ? "연결됨 ✓" : "키 없음 (예시 데이터 사용)"}`);
   console.log(`  Google Places API: ${placesConfigured() ? "연결됨 ✓" : "키 없음"} (저장된 실제 사진 ${photosDataCount()}곳)`);
-  console.log(`  서울 버스 도착 API: ${seoulBusConfigured() ? "연결됨 ✓" : "키 없음 (버스 정보 안 뜸)"}`);
   console.log(`  음식 종류 사전: ${cuisineDictSize().toLocaleString()}가지 · ${CUISINE_FILLED.toLocaleString()}칸을 메모리에서 붙임`);
 });

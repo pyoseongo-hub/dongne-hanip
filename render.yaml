@@ -25,7 +25,3 @@ services:
         sync: false
       - key: GOOGLE_PLACES_API_KEY
         sync: false
-      # 🚌 서울시 버스 실시간 도착 (공공데이터포털). 값은 **Decoding 키**를 넣는다.
-      #    없으면 버스 정보만 안 뜨고 나머지는 그대로 동작한다.
-      - key: SEOUL_BUS_API_KEY
-        sync: false
