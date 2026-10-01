@@ -2411,6 +2411,32 @@ const STREET_BANNER_LABELS = {
 };
 function streetBannerLabel(lang) { return STREET_BANNER_LABELS[lang] || STREET_BANNER_LABELS.en; }
 
+// 🔗 **K-Street 주소를 손님 말로 연다** (2026-10-01).
+//
+//   🐞 그전에는 어느 언어로 보고 있든 `korea-street.com/seoul/jung-gu/` 로 보냈다.
+//      그건 **영어 페이지**다. 일본어로 「近くの散歩道・市場を見る」를 누른 손님이
+//      영어 페이지에 떨어졌다. 실제로 열어 보고 찾았다.
+//
+//   🔑 K-Street 규칙(저쪽 scripts/lib/page-strings.ts) —
+//      **영어만 접두어가 없고**(`/seoul/jung-gu/`), 나머지는 앞에 언어가 붙는다
+//      (`/ja/seoul/jung-gu/`). 영어에 `/en/` 을 붙이면 **저쪽 주소가 깨진다** —
+//      이미 구글에 올라가 있는 주소라 저쪽이 안 바꾼다고 못박아 뒀다.
+//
+//   ⚠️ 우리 말 열쇠와 저쪽 폴더 이름이 **한 군데 다르다**: 우리는 `zhTW`, 저쪽은 `zh-TW`.
+//      그 한 글자 때문에 번체 손님만 404 를 본다 — 표로 못박아 둔다.
+//   ⚠️ 저쪽에 없는 말이면 **영어로 보낸다.** 없는 주소로 보내면 404 다.
+const STREET_LANG_PATH = {
+  ko: "ko", ja: "ja", zh: "zh", zhTW: "zh-TW", vi: "vi", th: "th",
+  id: "id", es: "es", fr: "fr", de: "de", ru: "ru",
+  // en 은 일부러 없다 — 접두어 없이 간다(위 주석).
+};
+function streetGuUrl(gu, lang) {
+  const slug = String(gu?.nameEn || "").toLowerCase();
+  if (!slug) return null;
+  const prefix = STREET_LANG_PATH[lang] ? STREET_LANG_PATH[lang] + "/" : "";
+  return `https://korea-street.com/${prefix}seoul/${slug}/`;
+}
+
 // 📍 지역 선택 버튼의 기본 표시(아직 지역을 안 골랐을 때) — "전국 전체" 대신 "위치"로 표기
 // (사용자 결정 2026-07-22: 버튼이 '위치를 고르는 버튼'임을 직관적으로 알리기 위함)
 const REGION_BTN_LABELS = {
@@ -8248,7 +8274,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             이유 — K-Street가 확인해 준 건 서울 25개 구뿐이다). */}
         {seoulGuForRegion(r.region) && (
           <a
-            href={`https://korea-street.com/seoul/${seoulGuForRegion(r.region).nameEn.toLowerCase()}/`}
+            href={streetGuUrl(seoulGuForRegion(r.region), lang)}
             target="_blank" rel="noopener noreferrer"
             className="flex items-center justify-between"
             style={{ marginBottom: 10, padding: "11px 14px", borderRadius: 14, background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
@@ -9556,7 +9582,7 @@ function App() {
                 구 단위가 아니면 안 보인다 — 어느 구인지 모르면 어디로 보낼지도 모른다. */}
             {!isSearching && isDistrictRegion && distCityKey === "seoul" && currentDistrict && (
               <a
-                href={`https://korea-street.com/seoul/${currentDistrict.nameEn.toLowerCase()}/`}
+                href={streetGuUrl(currentDistrict, lang)}
                 target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-between"
                 style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 14, background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
