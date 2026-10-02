@@ -2409,6 +2409,32 @@ const STREET_BANNER_LABELS = {
   th: "สำรวจเส้นทางเดินและตลาดใกล้เคียง", ru: "Изучите ближайшие тропы и рынки",
   id: "Jelajahi jalur jalan kaki & pasar terdekat",
 };
+
+// 🔗 **K-Street 를 「그 구가 골라진 홈 화면」으로 연다** (2026-10-01 지시, 10-02 완성).
+//
+//    예전에는 `/seoul/jung-gu/` 같은 **낱장 페이지**로 보냈다. 그 주소는 검색엔진과
+//    링크를 위한 자리라 **앱이 아니다** — 지도도, 거리순 보기도, 벌집 지도도 안 된다.
+//    홈이 주소로 도시·구·말을 받게 되면서(K-Street 88b64e9) 손님이 **앱 그대로**
+//    자기 동네에서 시작한다.
+//
+//    보내는 칸 셋, 저쪽이 어떻게 읽는지 코드로 확인한 것:
+//    · `gu`   — 저쪽이 `DISTRICT_NAME_EN` 을 **소문자로** 맞춰 거꾸로 찾는다.
+//               우리 `nameEn` 과 같은 표기라 `.toLowerCase()` 만 하면 맞는다(중구 → "jung-gu").
+//    · `city` — **저장된 도시를 이긴다.** 「중구」는 서울에도 부산에도 있고 저쪽 홈은
+//               마지막 도시를 기억하므로, 이 칸이 없으면 부산을 보던 손님에게 **부산 중구**가 열린다.
+//    · `lang` — **우리 말 열쇠를 그대로 보내도 된다.** 저쪽이 소문자로 바꿔 보는데,
+//               `zhTW` → `zhtw` 는 `/hant|tw|hk|mo/` 에 **tw 가 걸려 번체(zh-TW)** 로 간다.
+//               나머지 11개는 열쇠가 그대로 맞는다. 12개 전부 확인했다.
+//    · 모르는 값(없는 도시·없는 구·오타)이면 **아무 일도 안 일어난다** — 그냥 홈이다. 404 안 난다.
+//
+//    ⚠️ 구 객체를 통째로 받는다(`.nameEn` 을 밖에서 떼어 주지 않는다). 부르는 쪽이
+//       둘이라, 떼는 일을 밖에서 하면 한쪽만 고치는 사고가 난다.
+function streetGuUrl(gu, lang) {
+  const slug = String(gu?.nameEn || "").toLowerCase(); // 중구 → "Jung-gu" → "jung-gu"
+  if (!slug) return null;
+  const q = new URLSearchParams({ lang, city: "seoul", gu: slug });
+  return `https://korea-street.com/?${q}`;
+}
 function streetBannerLabel(lang) { return STREET_BANNER_LABELS[lang] || STREET_BANNER_LABELS.en; }
 
 // 📍 지역 선택 버튼의 기본 표시(아직 지역을 안 골랐을 때) — "전국 전체" 대신 "위치"로 표기
@@ -8248,7 +8274,7 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
             이유 — K-Street가 확인해 준 건 서울 25개 구뿐이다). */}
         {seoulGuForRegion(r.region) && (
           <a
-            href={`https://korea-street.com/seoul/${seoulGuForRegion(r.region).nameEn.toLowerCase()}/`}
+            href={streetGuUrl(seoulGuForRegion(r.region), lang)}
             target="_blank" rel="noopener noreferrer"
             className="flex items-center justify-between"
             style={{ marginBottom: 10, padding: "11px 14px", borderRadius: 14, background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
@@ -9556,7 +9582,7 @@ function App() {
                 구 단위가 아니면 안 보인다 — 어느 구인지 모르면 어디로 보낼지도 모른다. */}
             {!isSearching && isDistrictRegion && distCityKey === "seoul" && currentDistrict && (
               <a
-                href={`https://korea-street.com/seoul/${currentDistrict.nameEn.toLowerCase()}/`}
+                href={streetGuUrl(currentDistrict, lang)}
                 target="_blank" rel="noopener noreferrer"
                 className="flex items-center justify-between"
                 style={{ marginBottom: 12, padding: "11px 14px", borderRadius: 14, background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
