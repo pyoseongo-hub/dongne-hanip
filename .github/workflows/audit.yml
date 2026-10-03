@@ -78,6 +78,11 @@ jobs:
 
       - name: 감사 실행
         run: |
+          # ⚠️ `... | tee` 뒤의 종료코드는 **tee 것**이라 늘 0이다.
+          #    pipefail 이 없으면 감사가 ❌를 내도 이 단계가 초록으로 지나간다 —
+          #    CLAUDE.md 가 「❌가 있으면 푸시가 막힌다」고 적어 둔 그 문장이
+          #    실제로는 **한 번도 참이 아니었다**(2026-10-03에 잡았다).
+          set -o pipefail
           CITY="${{ github.event.inputs.city }}"
           if [ -n "$CITY" ]; then
             node scripts/audit-seed.mjs --city "$CITY" --verbose | tee audit.txt
