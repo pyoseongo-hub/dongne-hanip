@@ -154,6 +154,21 @@ app.get("/", (req, res, next) => {
   //     지역 이름이 안 들어가는 한 문장이라 틀로 못 만든다 — 손으로 옮겨야 한다.)
   const hl = pickHl(req);
   const lang = SEO_LANGS.find((l) => l.hl === hl);
+  // 🌐 **주소가 언어를 말했을 때만** 앱에 언어를 심는다 (2026-10-04에 잡은 버그).
+  //
+  //   `__SEO_HL__` 의 뜻은 「**주소가** 이 언어라고 말했다」다. 그런데 `/` 는 아무
+  //   언어도 말하지 않는다 — 그런데도 pickHl 이 기본값 "en" 을 돌려주는 바람에
+  //   **첫 화면에 늘 "en" 이 심기고 있었다.**
+  //   앱의 detectLang() 은 `__SEO_HL__` 을 `navigator.language` 보다 **먼저** 보므로,
+  //   한국어 폰으로 주소 없이 열면 심어 준 "en" 이 폰 언어를 이겨 **영어가 떴다.**
+  //   바로 그 윗줄 주석에 "폰이 쓰는 언어를 그대로 따라간다"고 적어 둔 규칙이
+  //   **실제로는 첫 화면에서 한 번도 참이 아니었다.**
+  //
+  //   ⚠️ `/ja/…` 같은 언어 주소에서는 그대로 심어야 한다 — 거기서는 주소가 진짜로
+  //      언어를 말했으니까. 일본어 검색으로 들어온 사람이 영어를 보면 안 된다.
+  //   ⚠️ canonical·hreflang·`<html lang>` 은 **건드리지 않는다.** 그건 검색엔진용이고
+  //      지금도 맞게 나간다. 여기서 끄는 것은 **앱에 주는 귀띔 한 줄**뿐이다.
+  const urlSaidLang = isSeoLang(req.seoHl || req.query.hl);
   res.set("Content-Type", "text/html; charset=utf-8").set("Cache-Control", "no-cache");
   res.send(
     html
@@ -161,7 +176,8 @@ app.get("/", (req, res, next) => {
       .replace(/<html lang="[^"]*"/, `<html lang="${lang.htmlLang}"`)
       .replace("</head>",
         `<link rel="canonical" href="${altUrl("/", hl)}" />\n${hreflangLinks("/")}\n` +
-        `<script>window.__SEO_HL__=${JSON.stringify(hl)};</script>\n</head>`)
+        (urlSaidLang ? `<script>window.__SEO_HL__=${JSON.stringify(hl)};</script>\n` : "") +
+        `</head>`)
       // 🔗 첫 화면은 **사이트에서 가장 힘이 센 페이지**다. 여기서 시·도와 큰 음식 페이지로
       //    이어 주면 그 힘이 아래로 흐른다. 링크가 없으면 6,300장이 고아로 남는다.
       // 🌐 WebSite — "이 사이트의 이름은 Kfood다"라고 구글에 알린다. 검색 결과의
