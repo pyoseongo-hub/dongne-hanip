@@ -6244,6 +6244,17 @@ function shareAppText(lang) { return SHARE_APP[lang] || SHARE_APP.en; }
 
 function aboutText(lang) { return ABOUT[lang] || ABOUT.en; }
 
+// ✉️ **문의 단추 글귀는 아직 ko·en·ja·zh 네 개뿐이다** — 없는 말은 영어로 대신 받는다.
+//
+//    그냥 `a.contactLabel` 만 보면 베트남어·스페인어 손님에게는 **단추가 아예 안 뜬다.**
+//    바로 윗칸에 「틀린 곳이 있으면 알려 주세요」라고 적어 두고 알릴 데를 안 주는 꼴이라,
+//    글귀가 없는 말일수록 오히려 더 막힌다. 번역이 차면 그 말로 저절로 바뀐다.
+//    (앱의 다른 칸들과 같은 규칙이다 — 번역이 없으면 영어로 대신 보여 준다.)
+function contactText(lang) {
+  const a = ABOUT[lang] || ABOUT.en;
+  return a.contactLabel ? a : ABOUT.en;
+}
+
 
 // short는 헤더 버튼에 쓰는 짧은 표기. 'Language'라는 단어보다 짧으면서
 // **지금 어느 언어인지**를 알려 준다 (2026-07-26 — 헤더가 두 줄로 갈라져 줄인 것).
@@ -7042,6 +7053,7 @@ function TripScreen({ lang, onClose, favorites }) {
 function AboutScreen({ lang, onClose }) {
   useBackClose(onClose);   // 폰 뒤로 가기 → 이 화면만 닫는다
   const a = aboutText(lang);
+  const c = contactText(lang); // 문의 글귀만 따로 — 없는 말은 영어로
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: COLORS.paper, zIndex: 30 }}>
       <div style={{ position: "sticky", top: 0, zIndex: 2, background: COLORS.paper, borderBottom: `1px solid ${COLORS.border}`, padding: "15px 16px" }}>
@@ -7070,12 +7082,12 @@ function AboutScreen({ lang, onClose }) {
             **"알려 주세요"라고만** 적어 두고 알릴 데가 없었다 — 그 바로 아래 둔다.
             여기는 K-Street 과 달리 **테두리 단추**로 한다: 이 화면은 읽는 화면이고
             글 끝에 밑줄 링크 하나를 두면 다른 본문과 섞여 안 보인다. */}
-        {a.contactLabel && (
+        {c.contactLabel && (
           <a
-            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(a.contactSubject)}&body=${encodeURIComponent(
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(c.contactSubject)}&body=${encodeURIComponent(
               // 지금 보고 있는 주소 한 줄만 붙인다. 위치·기기 정보는 넣지 않는다 —
               // 손님이 보내기 전에 본문을 다 보고, 이 줄은 지울 수 있다.
-              `${a.contactBodyHint}\n\n\n---\n${typeof window === "undefined" ? "" : window.location.href}\n`
+              `${c.contactBodyHint}\n\n\n---\n${typeof window === "undefined" ? "" : window.location.href}\n`
             )}`}
             style={{
               display: "block", margin: "4px 0 0", padding: "14px 16px", textAlign: "center",
@@ -7084,7 +7096,7 @@ function AboutScreen({ lang, onClose }) {
               textDecoration: "none",
             }}
           >
-            {a.contactLabel}
+            {c.contactLabel}
           </a>
         )}
         <p style={{ margin: "30px 0 0", textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, color: COLORS.pink, fontWeight: 700 }}>{a.footer}</p>
