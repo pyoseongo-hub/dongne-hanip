@@ -6021,6 +6021,14 @@ const GUIDE_KEYS = ["airport", "sim", "tmoney", "transit", "taxi", "money", "res
 //    "식당에게 돈을 안 받는다"뿐이고, 그건 **말해야 전달된다.**
 //    자세한 배경은 /CLAUDE.md의 '초심' 참고.
 // ⚠️ 한계(§못 하는 것)를 빼지 말 것. 약속만 있고 한계가 없으면 그 자체가 광고처럼 읽힌다.
+// 📬 **문의를 받는 곳** (사장님 지시 2026-10-03: *"사용자가 문의 메일 보낼수 있게 해"*).
+//    바꿀 때는 **여기 한 줄만** 고친다. K-Street 도 같은 주소를 쓴다.
+//
+// ⚠️ **입력 양식이 아니라 `mailto:` 로 했다.** 이 앱은 서버가 있지만(Render Starter),
+//    받은 글을 담아 두려면 저장소·스팸 막기·관리 화면이 따라 붙는다. 초심은
+//    **「적은 비용으로 오래」**다. 메일 링크는 돈이 안 들고 고장날 게 없다.
+const CONTACT_EMAIL = "pyosungo2@gmail.com";
+
 const ABOUT = {
   ko: {
     title: "이 앱에 대하여",
@@ -6056,6 +6064,11 @@ const ABOUT = {
       ] },
     ],
     footer: "식당은 돈으로 순위를 살 수 없습니다 — 사람들이 실제로 한 이야기만.",
+    // ✉️ 문의 (사장님 지시 2026-10-03). 아래 「틀린 곳이 있다면」이 **알려 달라고만**
+    //    해 놓고 알릴 데가 없었다 — 그 자리에 보낼 길을 둔다.
+    contactLabel: "✉️ 문의·제보하기",
+    contactSubject: "[Kfood] 문의",
+    contactBodyHint: "안녕하세요. 아래에 내용을 적어 주세요.\n(가게 이름과 동네를 함께 적어 주시면 찾기가 빠릅니다.)",
   },
   en: {
     title: "About this app",
@@ -6091,6 +6104,11 @@ const ABOUT = {
       ] },
     ],
     footer: "Restaurants can never pay to rank here — only what people actually said.",
+    // ✉️ 문의 (사장님 지시 2026-10-03). 아래 「틀린 곳이 있다면」이 **알려 달라고만**
+    //    해 놓고 알릴 데가 없었다 — 그 자리에 보낼 길을 둔다.
+    contactLabel: "✉️ Contact us",
+    contactSubject: "[Kfood] Inquiry",
+    contactBodyHint: "Hello. Please write below.\n(Adding the restaurant name and neighborhood helps us find it faster.)",
   },
   ja: {
     title: "このアプリについて",
@@ -6126,6 +6144,11 @@ const ABOUT = {
       ] },
     ],
     footer: "店はお金で順位を買えません — 人が実際に語ったことだけ。",
+    // ✉️ 문의 (사장님 지시 2026-10-03). 아래 「틀린 곳이 있다면」이 **알려 달라고만**
+    //    해 놓고 알릴 데가 없었다 — 그 자리에 보낼 길을 둔다.
+    contactLabel: "✉️ お問い合わせ",
+    contactSubject: "[Kfood] お問い合わせ",
+    contactBodyHint: "こんにちは。下にお書きください。\n（店名と地域も書いていただくと早く見つかります。）",
   },
   zh: {
     title: "关于本应用",
@@ -6161,6 +6184,11 @@ const ABOUT = {
       ] },
     ],
     footer: "餐厅无法花钱买排名 — 只有人们真实说过的话。",
+    // ✉️ 문의 (사장님 지시 2026-10-03). 아래 「틀린 곳이 있다면」이 **알려 달라고만**
+    //    해 놓고 알릴 데가 없었다 — 그 자리에 보낼 길을 둔다.
+    contactLabel: "✉️ 联系我们",
+    contactSubject: "[Kfood] 咨询",
+    contactBodyHint: "您好。请在下面写下内容。\n（写上店名和地区，我们能更快找到。）",
   },
 };
 /**
@@ -7038,6 +7066,27 @@ function AboutScreen({ lang, onClose }) {
             ))}
           </div>
         ))}
+        {/* ✉️ 문의·제보 (사장님 지시 2026-10-03). 바로 위 「틀린 곳이 있다면」 칸이
+            **"알려 주세요"라고만** 적어 두고 알릴 데가 없었다 — 그 바로 아래 둔다.
+            여기는 K-Street 과 달리 **테두리 단추**로 한다: 이 화면은 읽는 화면이고
+            글 끝에 밑줄 링크 하나를 두면 다른 본문과 섞여 안 보인다. */}
+        {a.contactLabel && (
+          <a
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(a.contactSubject)}&body=${encodeURIComponent(
+              // 지금 보고 있는 주소 한 줄만 붙인다. 위치·기기 정보는 넣지 않는다 —
+              // 손님이 보내기 전에 본문을 다 보고, 이 줄은 지울 수 있다.
+              `${a.contactBodyHint}\n\n\n---\n${typeof window === "undefined" ? "" : window.location.href}\n`
+            )}`}
+            style={{
+              display: "block", margin: "4px 0 0", padding: "14px 16px", textAlign: "center",
+              borderRadius: 14, border: `1.5px solid ${COLORS.pink}`, color: COLORS.pink,
+              fontFamily: "'Noto Sans KR', sans-serif", fontSize: 14, fontWeight: 800,
+              textDecoration: "none",
+            }}
+          >
+            {a.contactLabel}
+          </a>
+        )}
         <p style={{ margin: "30px 0 0", textAlign: "center", fontFamily: "'Noto Sans KR', sans-serif", fontSize: 12.5, color: COLORS.pink, fontWeight: 700 }}>{a.footer}</p>
       </div>
     </div>
