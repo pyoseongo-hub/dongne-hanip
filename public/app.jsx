@@ -2991,6 +2991,24 @@ function localSummary(r, lang) {
 //   한국어 브라우저로 열면 영어가 떠서 오히려 어색했다. 지금 규칙은 단순하다:
 //   **폰이 쓰는 언어를 그대로 따라가고, 지원 12개 언어 밖이면 영어.**
 // 직접 고른 언어(🌐 버튼)는 언제나 그보다 우선이고 계속 기억된다.
+// 🈳 **자동 선택은 '번역이 찬 말'에서만 고른다** (2026-10-04 사장님 결정: "준비 안된건 영어로").
+//
+//    앱이 아는 말은 12개지만, **화면 글자만 옮겨 놓고 가게 자료는 안 옮긴 말**이 절반이다.
+//    스페인어 폰으로 열면 단추·메뉴는 스페인어인데 **음식 이름은 전부 영어**로 섞여 나왔다.
+//    섞인 화면보다 **통째로 영어**가 읽기 낫다는 판단이다.
+//
+//    2026-10-04에 `data/cuisine-i18n.json` 1,104가지를 세어 본 값 —
+//      찬 말  ko(원문) · en 100% · vi 93.6% · ja 69.7% · zh 69.7% · zhTW 51.5%
+//      빈 말  es · fr · de · ru · id · th  ← **전부 0 / 1,104**
+//
+//    ⚠️ **이건 '자동 선택'에만 걸린다.** 손님이 🌐 단추로 직접 고르면 그 말 그대로 보여 주고,
+//       공유 링크의 `?hl=es` 도 그대로 열린다 — 둘 다 **사람이 고른 것**이기 때문이다.
+//       여기서 거르는 것은 "아무도 안 골랐을 때 우리가 멋대로 정하는 값"뿐이다.
+//
+//    ✅ **번역이 차면 이 줄에 한 글자 더하는 것으로 끝난다.** 세는 법은 위 숫자와 같다:
+//       node -e '...cuisine-i18n.json 의 cuisineEs 가 찬 칸을 센다...'
+const READY_LANGS = new Set(["ko", "en", "ja", "zh", "zhTW", "vi"]);
+
 function detectLang() {
   try {
     const saved = localStorage.getItem("kfood-lang");
@@ -3010,12 +3028,14 @@ function detectLang() {
     if (seoHl && STRINGS[seoHl]) return seoHl;
   } catch (e) {}
   const nav = (navigator.language || "en").toLowerCase();
-  if (nav.startsWith("ja")) return "ja";
-  if (nav.startsWith("zh"))
-    return nav.includes("tw") || nav.includes("hant") || nav.includes("hk") ? "zhTW" : "zh";
+  if (nav.startsWith("ja")) return READY_LANGS.has("ja") ? "ja" : "en";
+  if (nav.startsWith("zh")) {
+    const zh = nav.includes("tw") || nav.includes("hant") || nav.includes("hk") ? "zhTW" : "zh";
+    return READY_LANGS.has(zh) ? zh : "en";
+  }
   const two = nav.slice(0, 2);
-  if (STRINGS[two]) return two;
-  return "en"; // 지원 언어가 아니면 영어
+  if (READY_LANGS.has(two)) return two;
+  return "en"; // 아직 번역이 안 찬 말이면 영어 (위 READY_LANGS 설명 참고)
 }
 
 // 🔗 딥링크 (2026-08-21, 홍보 조언 반영 — "콘텐츠에서 앱 첫 화면이 아니라 그 화면으로 바로").
@@ -6273,6 +6293,21 @@ const LANGS = [
   { code: "ru", label: "Русский", short: "RU" },
   { code: "id", label: "Bahasa Indonesia", short: "ID" },
 ];
+
+// 🈳 **메뉴에 보여 줄 말만 추린다** (2026-10-04 사장님 지시: "아직 안된거 언어에서
+//    안보이게해" · "삭제는 아니고 안보이게").
+//
+//    ⚠️ **지우는 게 아니라 가리는 것이다.** 위 LANGS 12줄도, 각 말의 글귀(STRINGS)도
+//       한 줄도 안 건드렸다. 그래서 —
+//         · 이미 그 말로 보고 있던 손님은 **그대로 그 말로** 본다 (고른 값·공유 링크의
+//           `?hl=` 은 손대지 않았다 — 사람이 고른 것은 뺏지 않는다)
+//         · 머리말의 🌐 배지와 langName() 이 그 말 이름을 여전히 찾아낸다
+//         · 번역이 차면 **READY_LANGS 에 한 글자 더하는 것으로** 메뉴에 다시 나타난다
+//
+//    왜 가리나 — 화면 글자만 옮기고 가게 자료는 안 옮긴 말이 절반이다. 스페인어를 고르면
+//    단추·메뉴는 스페인어인데 **음식 이름은 전부 영어**로 섞여 나온다. 고를 수 있게 두면
+//    손님은 그걸 「고장 난 앱」으로 읽는다.
+const LANGS_SHOWN = LANGS.filter((l) => READY_LANGS.has(l.code));
 
 // ℹ️ tagline(로고 아래 한 줄 설명)은 2026-07-25 사용자 요청으로 화면에서 뺐다.
 //    12개 언어 번역은 지우지 않고 남겨 둔다 — 다시 넣고 싶을 때 바로 쓰라고.
@@ -9970,7 +10005,7 @@ function App() {
             <div className="mx-auto" style={{ width: 40, height: 4, borderRadius: 999, background: COLORS.border, marginBottom: 14 }} />
             <p style={{ fontWeight: 800, fontSize: 15, color: COLORS.ink, margin: "0 0 12px", fontFamily: "'Noto Sans KR', sans-serif" }}>🌐 Language · 언어</p>
             <div className="sheet-grid" style={{ paddingBottom: 8 }}>
-              {LANGS.map((l) => (
+              {LANGS_SHOWN.map((l) => (
                 <button
                   key={l.code}
                   onClick={() => { setLang(l.code); setLangOpen(false); }}
