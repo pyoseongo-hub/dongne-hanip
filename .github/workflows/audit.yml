@@ -97,6 +97,14 @@ jobs:
       - name: 무소속 검사 (장르 탭에서 사라진 가게)
         run: node scripts/check-genre-orphans.mjs
 
+      # 💾 **아티팩트 보관일이 빠지지 않았나** (2026-10-07에 요금 메일 받고 달았다).
+      #    「Discover local」에 retention-days 가 없어 기본 90일로 쌓였고,
+      #    331개 · 4.7GB 가 되어 포함량 0.5GB 를 아홉 배 넘겼다.
+      #    조용히 쌓이는 자리라 **푸시마다** 본다 — 사람이 기억해서 보는 검사는
+      #    결국 안 보게 된다.
+      - name: 아티팩트 보관일 검사
+        run: node scripts/check-artifact-retention.mjs
+
       - name: 장르 겹침 검수 (알림만)
         continue-on-error: true
         run: node scripts/check-genre-overlap.mjs

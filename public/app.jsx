@@ -2437,6 +2437,16 @@ function streetGuUrl(gu, lang) {
 }
 function streetBannerLabel(lang) { return STREET_BANNER_LABELS[lang] || STREET_BANNER_LABELS.en; }
 
+// 🔗 **K-Street 주소를 손님 말로 여는 일은 위 streetGuUrl 하나가 맡는다** (2026-10-07).
+//
+//   🐞 합치다 **같은 함수가 두 벌** 들어왔다. 양쪽 가지가 같은 문제(어느 언어로 보든
+//      영어 페이지로 가던 것)를 **각자 고쳤기 때문**이다. 깃은 둘 다 살려 놔서
+//      `VarRedeclaration` 으로 빌드가 멈췄다 — 멈춰 준 게 다행이다.
+//
+//   남긴 쪽(위)이 낫다: 언어를 `lang` 칸으로 넘겨 **앱 홈**을 열고,
+//   뺀 쪽은 `/ja/seoul/jung-gu/` 같은 **낱장 페이지**로 보냈다. 그 주소는 검색엔진용이라
+//   지도도 거리순 보기도 벌집 지도도 안 된다.
+
 // 📍 지역 선택 버튼의 기본 표시(아직 지역을 안 골랐을 때) — "전국 전체" 대신 "위치"로 표기
 // (사용자 결정 2026-07-22: 버튼이 '위치를 고르는 버튼'임을 직관적으로 알리기 위함)
 const REGION_BTN_LABELS = {
