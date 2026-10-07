@@ -152,6 +152,13 @@ jobs:
         with:
           name: candidates-${{ github.event.inputs.sido }}-${{ github.event.inputs.city }}
           path: data/candidates-*.json
+          # 🚨 **보관일을 반드시 적는다** (2026-10-07에 요금 메일 받고 달았다).
+          #    안 적으면 기본 90일이다. 그 사이 331개 · **4.7GB** 가 쌓였고
+          #    포함량 0.5GB 를 아홉 배 넘겨 「저장공간 100%」 메일이 왔다.
+          #    ⚠️ 여기 올라가는 후보 파일은 **이 작업이 저장소에도 커밋한다**
+          #       (data/candidates-*.json). 즉 아티팩트는 사본일 뿐이라
+          #       짧게 두고 지워도 자료가 안 없어진다.
+          retention-days: 3
           if-no-files-found: warn
 
       - name: 후보 목록 커밋
