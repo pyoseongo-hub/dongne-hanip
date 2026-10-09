@@ -16,7 +16,8 @@
 //   node scripts/bandwidth-ledger.mjs --add <받은 json 파일>
 //   node scripts/bandwidth-ledger.mjs            보고만
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 
 const LEDGER = "data/bandwidth.json";
 const args = process.argv.slice(2);
@@ -64,6 +65,11 @@ if (addFile) {
   칸.합계 = Object.values(칸.길).reduce((a, v) => a + v, 0);
 
   led.마지막 = 새;
+  // 🚨 **폴더가 없으면 못 적는다** (2026-10-10 첫 실행이 여기서 죽었다).
+  //    워크플로가 sparse-checkout 으로 `/data/bandwidth.json` 만 받아 오는데,
+  //    그 파일이 아직 없으니 **`data/` 폴더 자체가 안 만들어졌다.**
+  //    계량기는 멀쩡히 읽혔는데 적는 데서 넘어진 것이다 — 폴더부터 만든다.
+  mkdirSync(dirname(LEDGER), { recursive: true });
   writeFileSync(LEDGER, JSON.stringify(led, null, 2) + "\n");
   console.log(`📥 담았다 — ${이어짐 ? "이어서" : "서버가 다시 켜져 통째로"} (${(칸.합계 / GB).toFixed(2)} GB / ${달})`);
 }
