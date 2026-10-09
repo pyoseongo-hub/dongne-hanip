@@ -62,6 +62,9 @@ on:
 jobs:
   regrade:
     runs-on: ubuntu-latest
+    # ⏱️ 천장. 지금까지 최장 321.3분 — 넉넉히 잡되 **끝은 있게** 한다.
+    #    없으면 깃허브 기본값 6시간까지 돈다(멈춘 작업 1회 = 약 $3.3).
+    timeout-minutes: 350
     permissions:
       contents: write # 등급을 고친 seed.js를 커밋하기 위해
     steps:

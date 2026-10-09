@@ -105,6 +105,11 @@ jobs:
       - name: 아티팩트 보관일 검사
         run: node scripts/check-artifact-retention.mjs
 
+      # ⏱️ 천장 없는 워크플로를 막는다 — 멈춘 작업 1회가 6시간(약 $3.3)을 태운다.
+      #    2026-10-09에 15개가 천장 없이 돌고 있던 것을 찾아 다 달았다.
+      - name: 워크플로 천장 검사
+        run: node scripts/check-workflow-timeout.mjs
+
       - name: 장르 겹침 검수 (알림만)
         continue-on-error: true
         run: node scripts/check-genre-overlap.mjs

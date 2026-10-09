@@ -49,6 +49,9 @@ on:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # ⏱️ 천장. 지금까지 최장 4.8분 — 넉넉히 잡되 **끝은 있게** 한다.
+    #    없으면 깃허브 기본값 6시간까지 돈다(멈춘 작업 1회 = 약 $3.3).
+    timeout-minutes: 30
     permissions:
       contents: write # 갱신한 데이터 파일을 커밋하기 위해
     steps:

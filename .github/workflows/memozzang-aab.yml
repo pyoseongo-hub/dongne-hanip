@@ -26,6 +26,9 @@ on:
 jobs:
   aab:
     runs-on: ubuntu-latest
+    # ⏱️ 천장. 지금까지 최장 5.1분 — 넉넉히 잡되 **끝은 있게** 한다.
+    #    없으면 깃허브 기본값 6시간까지 돈다(멈춘 작업 1회 = 약 $3.3).
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: memozzang/project

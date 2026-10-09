@@ -182,11 +182,39 @@ if (!led.calibration) {
   console.error("   node scripts/actions-spend.mjs --calibrate <금액> --at <ISO시각>");
   process.exit(1);
 }
-const since = led.calibration.at;
-const after = Object.entries(led.runs).filter(([, r]) => r.at > since);
+// 📅 **달로 끊어 센다 — 깃허브가 그렇게 청구하기 때문이다** (2026-10-09에 고쳤다).
+//
+//   그 전에는 「기준점(9/11 $175.17) + 그 뒤 전부」를 **쭉 더하기만** 했다.
+//   그래서 10월이 되어 9월분 $185가 **이미 결제되어 끝났는데도** 장부는
+//   「$188 / $200 = 94%」라고 말하고 있었다. 10월에 실제로 쓴 돈은 **$1.58**이다.
+//
+//   🚨 이게 왜 위험한가 — 눈금이 **천장에 붙어 버린다.**
+//      ① 몇 달 뒤 평범한 달에도 99%를 넘겨 **거짓 경보**가 매일 울린다.
+//         거짓 경보가 한 번 울리면 다음부터 아무도 그 경보를 안 믿는다 — 그게 제일 비싸다.
+//      ② 반대로 **"이번 달 얼마 나가나"를 아예 못 알려 준다.** 그걸 알려고 만든 장부인데.
+//
+//   그래서 눈금을 **이번 달**로 바꾼다. 달이 바뀌면 저절로 0에서 다시 시작한다 —
+//   사람이 달마다 손으로 맞출 일이 없다(그렇게 만들면 결국 아무도 안 한다. 9/11의 교훈).
+const MONTH = new Date().toISOString().slice(0, 7); // UTC 기준 "2026-10"
+const calAtThisMonth =
+  led.calibration && led.calibration.at.slice(0, 7) === MONTH ? led.calibration : null;
+// 기준점(청구 화면에서 본 진짜 금액)이 **이 달 안에 있을 때만** 그 금액부터 센다.
+// 지난달 기준점은 이미 결제가 끝난 돈이라 이 달과 상관이 없다.
+const since = calAtThisMonth ? calAtThisMonth.at : `${MONTH}-01T00:00:00Z`;
+const after = Object.entries(led.runs).filter(
+  ([, r]) => r.at.slice(0, 7) === MONTH && r.at > since,
+);
 const minutes = after.reduce((a, [, r]) => a + r.min, 0);
-const spent = led.calibration.spent + minutes * (led.rate || RATE);
+const spent = (calAtThisMonth ? calAtThisMonth.spent : 0) + minutes * (led.rate || RATE);
 const pct = led.budget ? (spent / led.budget) * 100 : 0;
+
+// 📈 **이번 달 예상 착지액** — 사장님이 제일 먼저 묻는 것이 이것이다.
+//    지금까지 쓴 속도로 달 끝까지 갔을 때 얼마가 되나.
+const 달시작 = new Date(`${MONTH}-01T00:00:00Z`).getTime();
+const 달끝 = new Date(Date.UTC(Number(MONTH.slice(0, 4)), Number(MONTH.slice(5, 7)), 1)).getTime();
+const 지난날 = Math.max(0.5, (Date.now() - 달시작) / 86400000);
+const 남은날 = Math.max(0, (달끝 - Date.now()) / 86400000);
+const 예상착지 = spent + (spent / 지난날) * 남은날;
 
 // ⏳ **언제 바닥나나** (2026-08-13 사용자 지시: "소진 3일전부터 알림").
 //
@@ -231,20 +259,31 @@ const oneMoreBlows = biggest > 0 && left < biggest;
 //   ① 3일 안에 바닥난다   ② 99%를 넘었다(속도와 무관하게 한 번은 알려야 한다)
 //   ③ 가장 비싼 작업을 한 번만 더 돌려도 넘는다
 const WARN_HARD = 99;
-const shouldWarn = daysLeft <= WARN_DAYS || pct >= WARN_HARD || oneMoreBlows;
+// 📈 ④ **이 달 예상 착지액이 한 달 한도를 넘는다.** 이것이 9월 사고를 막았을 신호다 —
+//    9/11에 이미 하루 $12씩 태우고 있었으니 착지는 $300이 넘게 나왔을 것이다.
+//    퍼센트는 "지금까지"만 말하고, 이건 "이대로 가면"을 말한다.
+// ⚠️ **월초에는 추정이 사납다.** 1일에 $2를 쓰면 "30배 하면 $60"이 되어 멀쩡한 달에도
+//    경보가 울린다. 그래서 **바닥선**을 둔다 — 이 달에 이미 한도의 20%를 쓴 뒤에만 본다.
+//    9월로 되돌려 틀어 봤다: 9/1 하루에 $21(한도 $40의 52%)을 썼으므로 **바닥선을 넘고도
+//    9월 1일에 울린다.** 반대로 평범한 10월(9일에 $1.8)은 바닥선에 못 미쳐 조용하다.
+const 착지바닥 = led.budget * 0.2;
+const 착지초과 = spent >= 착지바닥 && 예상착지 > led.budget;
+const shouldWarn = daysLeft <= WARN_DAYS || pct >= WARN_HARD || oneMoreBlows || 착지초과;
 
 if (asJson) {
-  console.log(JSON.stringify({ since, minutes: Math.round(minutes), spent: +spent.toFixed(2),
+  console.log(JSON.stringify({ month: MONTH, forecast: +예상착지.toFixed(2),
+    since, minutes: Math.round(minutes), spent: +spent.toFixed(2),
     budget: led.budget, pct: +pct.toFixed(1), perDay: +perDay.toFixed(2),
     daysLeft: Number.isFinite(daysLeft) ? +daysLeft.toFixed(1) : null, emptyOn,
     warn: shouldWarn, biggestRun: +biggest.toFixed(2), biggestName, left: +left.toFixed(2) }));
 } else {
   const BAR = 24;
   const on = Math.max(0, Math.min(BAR, Math.round((pct / 100) * BAR)));
-  console.log(`💵 GitHub Actions — 기준점 ${since.slice(0, 10)} $${led.calibration.spent.toFixed(2)} + 그 뒤 실행 ${after.length}개\n`);
-  console.log(`   ${"█".repeat(on)}${"░".repeat(BAR - on)}  ${pct.toFixed(0)}%   약 $${spent.toFixed(2)} / $${led.budget}   (기준점 뒤 ${Math.round(minutes).toLocaleString()}분)`);
+  console.log(`💵 GitHub Actions — **${MONTH}** 한 달치 (실행 ${after.length}개)\n`);
+  console.log(`   ${"█".repeat(on)}${"░".repeat(BAR - on)}  ${pct.toFixed(0)}%   약 $${spent.toFixed(2)} / 한 달 한도 $${led.budget}   (${Math.round(minutes).toLocaleString()}분)`);
+  console.log(`   📈 이대로 가면 이 달 끝에 **약 $${예상착지.toFixed(2)}** (${지난날.toFixed(0)}일 썼고 ${남은날.toFixed(0)}일 남음)`);
   if (after.length) {
-    console.log(`\n── 기준점 뒤, 워크플로별 ─────────────────────────`);
+    console.log(`\n── 이 달, 워크플로별 ─────────────────────────────`);
     for (const [n, m] of Object.entries(byName).sort((a, b) => b[1] - a[1]))
       console.log(`   ${(n || "(이름 없음)").padEnd(22)} ${String(Math.round(m)).padStart(5)}분  $${(m * RATE).toFixed(2)}`);
   }
@@ -265,6 +304,8 @@ if (asJson) {
     console.log(`\n🚨 **남은 돈 $${left.toFixed(2)}이 '${biggestName}' 1회($${biggest.toFixed(2)})보다 적습니다 — 한 번만 더 돌면 넘습니다.**`);
   else if (pct >= WARN_HARD)
     console.log(`\n🚨 한도의 ${pct.toFixed(0)}%를 썼습니다 — 사용자에게 알릴 것.`);
+  else if (착지초과)
+    console.log(`\n🚨 **이대로 가면 이 달 $${예상착지.toFixed(2)}로 한도($${led.budget})를 넘습니다 — 지금 줄일 것.**`);
   else if (pct >= WARN_AT * 100)
     console.log(`\n📌 한도의 ${pct.toFixed(0)}%를 썼지만 **요즘 쓰는 속도로는 ${daysLeft.toFixed(0)}일이 남습니다.**`
       + `\n   경보는 울리지 않습니다 — 매일 빨갛게 뜨면 아무도 안 보기 때문입니다.`);
