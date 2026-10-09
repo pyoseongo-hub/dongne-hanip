@@ -7,6 +7,7 @@ import "dotenv/config";
 import express from "express";
 import compression from "compression";
 import { 계량기 } from "./bytes-meter.js";
+import { 문지기, 차단목록 } from "./bot-gate.js";
 import path from "node:path";
 import os from "node:os";
 import fs from "node:fs";
@@ -91,6 +92,11 @@ const PORT = process.env.PORT || 3000;
 //    재는 값은 **압축된 뒤 실제로 선로에 나간 바이트**다(server/bytes-meter.js 머리말).
 const 바이트 = 계량기();
 app.use(바이트.미들웨어);
+
+// 🚪 **문지기는 계량기 바로 뒤에 둔다.** 앞에 두면 막은 요청이 계량기에 안 잡혀
+//    "얼마나 아꼈나"를 영영 못 센다. 막힌 응답도 바이트는 나가므로(작지만) 세는 게 맞다.
+const 문 = 문지기();
+app.use(문.미들웨어);
 
 // 📦 응답 압축 (2026-07-26 추가).
 //   /api/restaurants 응답이 **2.48 MB**였다. 화면(HTML·JS)은 금방 뜨는데 목록만
@@ -842,16 +848,24 @@ app.get("/how-we-rank", (req, res) => {
 //    ⚠️ 서버가 다시 켜지면 **0부터 다시 센다** — 그래서 `시작` 을 같이 돌려준다.
 //       받아 가는 쪽이 그 값을 보고 「이어진 것인지 새로 센 것인지」를 가른다.
 app.get("/_bytes", (req, res) => {
-  res.set("Cache-Control", "no-store").json(바이트.보고());
+  res.set("Cache-Control", "no-store").json({ ...바이트.보고(), 문지기: 문.기록() });
 });
 
 app.get("/robots.txt", (req, res) => {
+    // 🚪 돌려보내는 장사용 수집기도 **글로 적어 둔다.** 예의 있는 쪽은 403을 받기 전에
+  //    스스로 물러나고, 사람이 파일을 열었을 때 무엇을 막고 있는지 한눈에 보인다
+  //    (server/bot-gate.js 가 실제로 막는다 — robots.txt 는 부탁이고 그쪽이 집행이다).
+  const 돌려보냄 = 차단목록
+    .map((ua) => `User-agent: ${ua}\nDisallow: /\n`)
+    .join("\n");
   const blocks = ROBOTS_BOTS
     .map(([ua, rule, why]) => `# ${why}\nUser-agent: ${ua}\n${rule === "allow" ? "Allow" : "Disallow"}: /\n`)
     .join("\n");
   res.type("text/plain").send(
     `# Kfood — 광고를 걸러낸 한국 맛집. 추천 기준: ${SEO_DOMAIN}/how-we-rank\n\n` +
-    `User-agent: *\nAllow: /\nDisallow: /_bytes\n\n${blocks}\nSitemap: ${SEO_DOMAIN}/sitemap.xml\n`
+    `User-agent: *\nAllow: /\nDisallow: /_bytes\n\n${blocks}\n` +
+    `# 아래는 손님을 한 명도 안 보내는 장사용 수집기다 — 돌려보낸다\n${돌려보냄}\n` +
+    `Sitemap: ${SEO_DOMAIN}/sitemap.xml\n`
   );
 });
 
