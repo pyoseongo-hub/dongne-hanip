@@ -69,7 +69,14 @@ export function 계량기() {
       쪽.hits += 1;
       if (쪽 === 손님.봇) {
         // 어느 봇인지까지 적는다 — 「막아도 되는 봇」인지 사람이 판단해야 한다.
-        const 이름 = (ua.match(/([A-Za-z0-9_-]+bot|[A-Za-z0-9_-]+crawler|[A-Za-z0-9_-]+spider)/i)?.[1] ?? "이름 모름").toLowerCase();
+        //
+        // 🚨 **「이름 모름」으로 뭉뚱그리면 아무 소용이 없다** (2026-10-10 첫 측정이 그랬다).
+        //    10분에 5MB를 가져간 쪽이 전부 「이름 모름」으로 나와서, 막을지 말지를
+        //    정할 수가 없었다. 이름에 bot/crawler/spider 가 안 들어가는 긁개가 많다
+        //    (python-requests · curl · axios · okhttp …).
+        //    → 못 알아보면 **UA 앞 48자를 그대로** 적는다. 그래야 사람이 판단한다.
+        const 찍힌이름 = ua.match(/([A-Za-z0-9_-]+bot|[A-Za-z0-9_-]+crawler|[A-Za-z0-9_-]+spider)/i)?.[1];
+        const 이름 = 찍힌이름 ? 찍힌이름.toLowerCase() : `? ${ua.slice(0, 48) || "(UA 없음)"}`;
         if (봇이름.size < 40 || 봇이름.has(이름)) 봇이름.set(이름, (봇이름.get(이름) ?? 0) + 나간);
       }
     });
