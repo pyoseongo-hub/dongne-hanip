@@ -6,6 +6,7 @@
 import "dotenv/config";
 import express from "express";
 import compression from "compression";
+import { 계량기 } from "./bytes-meter.js";
 import path from "node:path";
 import os from "node:os";
 import fs from "node:fs";
@@ -84,6 +85,12 @@ const BLOG_LIVE = process.env.BLOG_LIVE === "1";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// 📏 **길별 계량기 — 제일 먼저 건다.** 아래 압축·사진·정적파일까지 **전부** 세야
+//    "무엇이 대역폭을 먹나"가 나온다. 뒤에 걸면 앞에서 끝난 응답을 못 센다.
+//    재는 값은 **압축된 뒤 실제로 선로에 나간 바이트**다(server/bytes-meter.js 머리말).
+const 바이트 = 계량기();
+app.use(바이트.미들웨어);
 
 // 📦 응답 압축 (2026-07-26 추가).
 //   /api/restaurants 응답이 **2.48 MB**였다. 화면(HTML·JS)은 금방 뜨는데 목록만
@@ -830,13 +837,21 @@ app.get("/how-we-rank", (req, res) => {
   );
 });
 
+// 📏 **계량기 읽는 자리.** 하루 한 번 Actions 가 받아 가 장부에 적는다
+//    (.github/workflows/watch-bandwidth.yml). 사람이 눌러 봐도 된다.
+//    ⚠️ 서버가 다시 켜지면 **0부터 다시 센다** — 그래서 `시작` 을 같이 돌려준다.
+//       받아 가는 쪽이 그 값을 보고 「이어진 것인지 새로 센 것인지」를 가른다.
+app.get("/_bytes", (req, res) => {
+  res.set("Cache-Control", "no-store").json(바이트.보고());
+});
+
 app.get("/robots.txt", (req, res) => {
   const blocks = ROBOTS_BOTS
     .map(([ua, rule, why]) => `# ${why}\nUser-agent: ${ua}\n${rule === "allow" ? "Allow" : "Disallow"}: /\n`)
     .join("\n");
   res.type("text/plain").send(
     `# Kfood — 광고를 걸러낸 한국 맛집. 추천 기준: ${SEO_DOMAIN}/how-we-rank\n\n` +
-    `User-agent: *\nAllow: /\n\n${blocks}\nSitemap: ${SEO_DOMAIN}/sitemap.xml\n`
+    `User-agent: *\nAllow: /\nDisallow: /_bytes\n\n${blocks}\nSitemap: ${SEO_DOMAIN}/sitemap.xml\n`
   );
 });
 

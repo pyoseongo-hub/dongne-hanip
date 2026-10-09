@@ -1,0 +1,85 @@
+name: Watch bandwidth (대역폭 — 무엇이 먹나)
+
+# 📏 **서버 계량기(/_bytes)를 받아 장부에 적는다.**
+#
+#    사장님 지시(2026-10-10): 대역폭이 무료 5GB의 **9배(44.9GB)**로 새는데
+#    **무엇이 먹는지 몰랐다.** Render 는 주소별로 안 쪼개 준다 —
+#    그래서 서버에 직접 계량기를 달았다(server/bytes-meter.js).
+#
+# ⏰ **여섯 시간마다** 받는다. 하루 한 번이면, 그 사이 서버가 다시 켜질 때
+#    (배포할 때마다 그렇다) 센 것이 통째로 날아간다.
+#    한 번에 0.3분이라 한 달에 약 **$0.1** 이다 — 보려는 $20보다 훨씬 싸다.
+
+on:
+  schedule:
+    - cron: "13 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: watch-bandwidth
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /data/bandwidth.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 계량기 읽기
+        run: |
+          set -o pipefail
+          # ⚠️ Render 는 한동안 손님이 없으면 잠든다 — 첫 요청이 느릴 수 있어 넉넉히 기다린다.
+          curl -fsS --max-time 90 --retry 3 --retry-delay 10 \
+            https://kfood-t493.onrender.com/_bytes -o /tmp/bytes.json
+          head -c 200 /tmp/bytes.json; echo
+
+      - name: 장부에 담고 보고
+        run: |
+          set -o pipefail
+          node scripts/bandwidth-ledger.mjs --add /tmp/bytes.json 2>&1 | tee /tmp/bw.txt
+
+      - name: 장부를 저장소에 남기기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 🚨 처음 생기는 파일은 `git diff` 가 못 본다 — 먼저 add 하고 --cached 로 본다.
+          git add data/bandwidth.json
+          if git diff --cached --quiet; then
+            echo "바뀐 것이 없다."
+          else
+            git commit -m "대역폭 장부 갱신 (watch-bandwidth) [skip render]"
+            for i in 1 2 3 4; do
+              git push origin HEAD:${{ github.ref_name }} && break
+              echo "밀기 실패 — $((2**i))초 뒤 다시"; sleep $((2**i))
+              git pull --rebase origin ${{ github.ref_name }} || true
+            done
+          fi
+
+      # 🔕 **아직 빨간 X를 띄우지 않는다.** 지금은 이 달 착지가 100GB를 넘는 것이
+      #    확실한데(이미 44.9GB), 문턱을 걸면 **매일 빨갛게** 뜬다.
+      #    매일 빨간 경보는 아무도 안 본다 — 요금 장부에서 똑같이 데였다.
+      #    2~3일치가 쌓여 **정상 수준이 보이면** 그때 문턱을 정하고 건다.
+      - name: 결과를 요약 화면에 붙이기
+        if: always()
+        run: |
+          {
+            echo "## 📏 대역폭 — 무엇이 먹나"
+            echo ""
+            echo '```'
+            cat /tmp/bw.txt 2>/dev/null || echo "(못 읽었습니다)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
