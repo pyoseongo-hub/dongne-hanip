@@ -59,7 +59,10 @@ try {
   const r = await fetch("https://kfood-t493.onrender.com/_bytes", { signal: AbortSignal.timeout(20000) });
   if (r.ok) {
     const j = await r.json();
-    if (j?.메모리?.rssMB) 지금.메모리MB = j.메모리.rssMB;
+    // 🧠 **최고치를 쓴다.** 「지금」은 한가한 때의 값이라 안심하게 만든다 —
+    //    천장에 닿는 것은 붐빌 때다. 최고치가 없으면 그때만 지금 값으로 버틴다.
+    const mem = j?.메모리;
+    if (mem) 지금.메모리MB = mem.최고rssMB || mem.rssMB || undefined;
   }
 } catch { /* 서버가 자고 있을 수 있다 */ }
 
