@@ -99,9 +99,26 @@ jobs:
             echo "장부에 바뀐 게 없습니다 (정상입니다 — 그날 돈 게 없으면 이렇습니다)."
           else
             git commit -m "요금·한도 장부 자동 갱신 ($(date -u +%Y-%m-%d))"
+            # 🐞 **`git pull --rebase ... || true` 가 충돌을 삼키고 있었다** (2026-10-11).
+            #    두 판이 겹치면 rebase 가 충돌로 멈추는데 `|| true` 가 그걸 지우고
+            #    다음 줄로 간다. 그래서 **장부 파일에 `<<<<<<< HEAD` 가 남은 채**
+            #    뒷 단계가 그걸 JSON 으로 읽다가 죽었다
+            #    (SyntaxError: Expected double-quoted property name).
+            #    `| tee` 뒤의 `$?` 와 같은 병이다 — **실패를 가린 자리**.
+            # → 이 두 파일은 **기계가 통째로 다시 쓰는 장부**다. 섞을 이유가 없다.
+            #    원격에 맞추고 **방금 잰 것을 되붓는다.**
             for i in 1 2 3 4; do
               git push origin HEAD:${{ github.ref_name }} && break
-              echo "밀기 실패 — $((2**i))초 뒤 다시"; sleep $((2**i)); git pull --rebase origin ${{ github.ref_name }} || true
+              echo "밀기 실패 — 방금 잰 것을 안고 다시 얹는다 ($i/4)"
+              mkdir -p /tmp/keep
+              cp data/actions-spend.json data/limits-ledger.json /tmp/keep/ 2>/dev/null || true
+              git fetch origin ${{ github.ref_name }} || exit 1
+              git reset --hard FETCH_HEAD
+              cp /tmp/keep/*.json data/ 2>/dev/null || true
+              git add -A data/actions-spend.json data/limits-ledger.json 2>/dev/null || true
+              git diff --cached --quiet && break
+              git commit -m "요금·한도 장부 자동 갱신 ($(date -u +%Y-%m-%d))"
+              sleep $((2**i))
             done
           fi
 
