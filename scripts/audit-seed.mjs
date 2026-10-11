@@ -299,7 +299,12 @@ add(blocking, "B6", "cuisine이 비어 있다",
     if (r.gradeLocked) continue;
     const b = blog[String(r.id)];
     if (!b || !b.at || b.unreliable || typeof b.blogTotal !== "number") continue;
-    const sig = youtubeSignal(yt[r.id], undefined, r.name, [String(r.region || "")]);
+    // 🚨 **regrade 와 글자 하나까지 같은 잣대를 써야 한다** (2026-10-11에 바로 데였다).
+    //    처음엔 여기서 `[r.region]` 하나만 넘겼는데, regrade 는 localityWords(동·구·시로 펼친 것)를
+    //    넘긴다. 지역 낱말이 좁으면 titleMentions 가 영상을 덜 인정해 **유튜브 신호가 달라지고**,
+    //    그래서 감사가 regrade 와 다른 답을 냈다 — 레드 29곳이 "어긋났다"고 **거짓으로** 울렸다.
+    //    CLAUDE.md 가 적어 둔 "잣대가 둘이면 반쪽 적용이 생긴다"를 만든 자리에서 그대로 밟았다.
+    const sig = youtubeSignal(yt[r.id], undefined, r.name, localityWords(r.region));
     const ex = typeof b.exactRegion === "number" ? b.exactRegion : null;
     let want = decideGrade({ blogOrganic: b.blogOrganic ?? b.blogTotal, blogTotal: b.blogTotal, yt: sig,
       redExempt: r.redExempt, ytVerified: r.ytVerified, blogExact: ex, awards: r.awards });
@@ -309,7 +314,7 @@ add(blocking, "B6", "cuisine이 비어 있다",
       mism.push(`${r.id} ${r.region} ${r.name} — 언급 ${b.blogTotal.toLocaleString()}건 · 지금 ${r.grade || "수집중"} ⇒ ${want || "수집중"}`);
     }
   }
-  add(warning, "W14", "이미 잰 수치와 등급이 어긋난다 (regrade --from-store --grade black --apply 로 0회에 고친다)", mism);
+  add(warning, "W14", "이미 잰 수치와 등급이 어긋난다 (regrade --from-store --apply 로 0회에 고친다)", mism);
 }
 
 // W8. 🔢 언급 수를 믿을 수 없다고 표시된 곳 (2026-07-27 신설).
