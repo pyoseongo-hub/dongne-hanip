@@ -87,7 +87,9 @@ const dongToCityQuery = new Map();
 
 // 🗑️ 카카오(다음)는 **블로그 서비스가 없어졌다.** 2026-08-01에 코드에서 통째로 걷어냈다.
 //    블로그 언급은 네이버 하나로 센다 — NAVER_CLIENT_ID·NAVER_CLIENT_SECRET 두 개면 된다.
-if (!naverConfigured()) {
+// 📦 --from-store 는 저장된 수치로만 다시 매기므로 **키가 없어도 된다** (2026-10-10).
+//    (플래그는 아래에서 FROM_STORE 로 한 번 더 읽는다 — 이 검사가 그보다 앞에 있어서 여기선 args 로 본다)
+if (!naverConfigured() && !args.includes("--from-store")) {
   console.error("❌ 블로그 검색 키가 없습니다. NAVER_CLIENT_ID 와 NAVER_CLIENT_SECRET 를 넣어 주세요.");
   console.error("   등급의 그린·블랙은 블로그 언급 수가 유일한 기준이라 이게 없으면 판정할 수 없습니다.");
   process.exit(1);
@@ -137,6 +139,21 @@ const skipMeasured = args.includes("--skip-measured");
 //   그래서 **한도에 맞춰 잘라 돌고, 다음 날 이어 간다.** 건너뛰기가 있으니 이어붙기가 된다.
 const limitArg = Number(args.includes("--limit") ? args[args.indexOf("--limit") + 1] : 0) || 0;
 
+// 📦 **저장된 수치로만 다시 매긴다 — 네이버를 한 번도 안 부른다** (2026-10-10 신설).
+//
+//   왜 필요했나 — 「언급 16,892건인데 블랙」인 곳이 **1,369곳** 있었다. 규칙상 100건만
+//   넘으면 그린인데도 그렇다. 수치는 blog-data.json 에 멀쩡히 저장돼 있었고, **등급만
+//   안 써진 것**이었다. 두 가지가 맞물린 결과다:
+//     · 맛보기 회차(--apply 없이)도 수치 파일은 **항상** 저장한다(아래 📦 주석).
+//       그때 `at` 날짜 도장이 찍힌다.
+//     · 그 다음부터 `--skip-measured` 가 **날짜가 있으면 건너뛴다.**
+//       → 맛보기로 잰 곳은 등급이 영영 안 써진 채 블랙으로 남는다.
+//   CLAUDE.md 가 시키는 안전 절차("apply 를 끈 채로 먼저 돌려 보고")가 바로 이 덫을 만들었다.
+//
+//   이 모드는 이미 가진 숫자로 **판정만 다시** 한다. 호출 0회, 몇 초면 끝난다.
+//   측정값(blog-data)은 **한 글자도 안 건드린다** — 그래서 `at` 날짜도 안 바뀐다.
+const FROM_STORE = args.includes("--from-store");
+
 let targets = SEED_RESTAURANTS
   .filter(Boolean)
   .filter((r) => !regions || regions.includes(r.region))
@@ -149,7 +166,9 @@ console.log(`대상 ${targets.length}곳` +
   (skipMeasured ? ` (전체 ${beforeSkip}곳 중 이미 잰 ${beforeSkip - afterSkip}곳 건너뜀)` : "") +
   (limitArg && afterSkip > limitArg ? ` · 이번 회차는 ${limitArg}곳까지, 남은 ${afterSkip - limitArg}곳은 다음에` : "") +
   ` / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
-console.log(`   예상 네이버 호출 약 ${(targets.length * 2).toLocaleString()}회 (곳당 2회)\n`);
+console.log(FROM_STORE
+  ? `   📦 저장된 수치로만 다시 매깁니다 — 네이버 호출 0회, 측정값은 안 건드립니다\n`
+  : `   예상 네이버 호출 약 ${(targets.length * 2).toLocaleString()}회 (곳당 2회)\n`);
 
 const changes = [];
 const undecided = [];
@@ -196,6 +215,32 @@ let stoppedEarly = null;
 //   예전에는 이 내용이 for 문 안에 그대로 있었다. 바꾼 이유는 바로 아래 🚄 주석에.
 //   ⚠️ 예전의 `continue`는 여기서 `return`이다 (그 곳 하나를 건너뛴다는 뜻은 같다).
 async function processOne(r) {
+  // 📦 저장된 수치로만 다시 매기는 길 (--from-store). 네트워크를 안 탄다.
+  if (FROM_STORE) {
+    const b = blogData[String(r.id)];
+    if (!b || typeof b.blogTotal !== "number") { undecided.push({ r, why: "저장된 수치 없음" }); return; }
+    // 못 믿는 수치는 그대로 둔다 — 아래 본문의 countUnreliable 과 같은 판단이다.
+    if (b.unreliable) { unreliable.push({ r, blogTotal: b.blogTotal, nameHitRatio: b.nameHitRatio ?? null, specificity: b.specificity ?? null }); return; }
+    if (r.gradeLocked) return;                       // 🔒 사용자가 직접 정한 등급은 안 건드린다
+    const sigS = youtubeSignal(ytData[r.id], undefined, r.name, localityWords(r.region));
+    const exS = typeof b.exactRegion === "number" ? b.exactRegion : null;
+    const inputS = { blogOrganic: b.blogOrganic ?? b.blogTotal, blogTotal: b.blogTotal, yt: sigS,
+      redExempt: r.redExempt, ytVerified: r.ytVerified, blogExact: exS, awards: r.awards };
+    let nextS = decideGrade(inputS);
+    // 🛡️ 본문과 같은 규칙 — 아직 정확검색으로 안 센 레드는 내리지 않는다.
+    if (r.grade === "red" && exS === null && nextS !== "red" && nextS !== "gold") {
+      unverifiedRedHeld.push({ r, would: nextS });
+      nextS = "red";
+    }
+    if (nextS === null) { undecided.push({ r, why: "블로그 수치 없음" }); return; }
+    const sameS = (r.grade || undefined) === (nextS || undefined);
+    if (!sameS) {
+      console.log(`→ ${r.region} ${r.name}: ${r.grade || "수집중"} ⇒ ${nextS || "수집중"}  |  ${explainGrade(nextS, inputS)}`);
+      changes.push({ id: r.id, name: r.name, region: r.region, from: r.grade, to: nextS });
+    }
+    return;
+  }
+
   // 🔎 검색어 만들기 (2026-07-26 두 번 고침 — 첫 수정이 왜 안 통했는지 함께 남긴다).
   //
   //   1차 시도: region의 괄호를 떼고 "의정부 용현동 하정식당"으로 검색 → **결과가 그대로 6건**이었다.
@@ -590,8 +635,17 @@ if (unreliable.length) {
 
 // 📦 블로그 수치 파일은 --apply 여부와 상관없이 항상 저장한다.
 // 등급을 안 고치더라도 "센 숫자"는 서버가 바로 쓸 수 있어야 하기 때문이다.
-saveBlogData(BLOG_FILE, blogData);
-console.log(`📦 server/blog-data.json 저장 — 누적 ${Object.keys(blogData).length}곳`);
+//
+// 🚨 **이 줄이 1,369곳을 블랙에 가둔 덫의 한쪽이었다** (2026-10-10).
+//    맛보기(--apply 없이) 회차도 여기서 `at` 날짜 도장을 찍어 버리고, 그 다음부터
+//    `--skip-measured` 가 그 곳을 건너뛴다 → 등급은 영영 안 써진다.
+//    덫은 --skip-measured 쪽에서 막았다(그 주석 참고). 이 저장은 그대로 둔다 —
+//    "센 숫자를 버리지 않는다"는 판단 자체는 옳다.
+// 📦 --from-store 는 측정값을 **한 글자도 안 바꾸므로** 다시 쓰지 않는다.
+if (!FROM_STORE) {
+  saveBlogData(BLOG_FILE, blogData);
+  console.log(`📦 server/blog-data.json 저장 — 누적 ${Object.keys(blogData).length}곳`);
+}
 
 if (!APPLY) {
   console.log("\n(등급은 보기만 했습니다. 실제로 고치려면 --apply 를 붙여 다시 실행하세요.)");
