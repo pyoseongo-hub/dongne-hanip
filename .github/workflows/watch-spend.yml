@@ -47,6 +47,8 @@ jobs:
           sparse-checkout: |
             /scripts/
             /data/actions-spend.json
+            /data/bandwidth.json
+            /data/limits-ledger.json
             /package.json
             /package-lock.json
 
@@ -73,15 +75,30 @@ jobs:
           node scripts/pull-actions-runs.mjs --out /tmp/runs.json --pages 3
           node scripts/actions-spend.mjs --add /tmp/runs.json | tee /tmp/spend.txt
 
+      # 🧭 **네 군데 한도를 함께 잰다** (2026-10-11).
+      #    사장님: "왜 자꾸 이런 일이 일어나는지 찾아서".
+      #    찾은 원인은 하나다 — **늘어나는 속도를 재는 자리가 없었다.**
+      #    요금만 보면 저장소·메모리·대역폭이 조용히 천장으로 간다.
+      #    🚫 잔량이 아니라 「며칠 뒤 닿나」로 운다.
+      - name: 한도 네 군데를 재고 속도를 본다
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          node scripts/watch-limits.mjs 2>&1 | tee /tmp/limits.txt
+          # 🚨 `| tee` 뒤의 `$?` 는 tee 의 것이다 — 파이프 **바로 다음 줄**에서 읽는다.
+          echo "LIMITS_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+
       - name: 장부를 저장소에 남기기
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- data/actions-spend.json; then
+          # 🧭 한도 장부(limits-ledger)도 같이 적는다 — **어제 값이 있어야 속도를 잰다.**
+          git add -A data/actions-spend.json data/limits-ledger.json 2>/dev/null || true
+          if git diff --cached --quiet; then
             echo "장부에 바뀐 게 없습니다 (정상입니다 — 그날 돈 게 없으면 이렇습니다)."
           else
-            git add data/actions-spend.json
-            git commit -m "요금 장부 자동 갱신 ($(date -u +%Y-%m-%d))"
+            git commit -m "요금·한도 장부 자동 갱신 ($(date -u +%Y-%m-%d))"
             for i in 1 2 3 4; do
               git push origin HEAD:${{ github.ref_name }} && break
               echo "밀기 실패 — $((2**i))초 뒤 다시"; sleep $((2**i)); git pull --rebase origin ${{ github.ref_name }} || true
@@ -95,6 +112,11 @@ jobs:
             echo "## 💵 Actions 요금"
             echo '```'
             cat /tmp/spend.txt 2>/dev/null || echo "(못 읽었습니다)"
+            echo '```'
+            echo ""
+            echo "## 🧭 한도 네 군데 (저장소·메모리·요금·대역폭)"
+            echo '```'
+            cat /tmp/limits.txt 2>/dev/null || echo "(못 읽었습니다)"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -135,6 +157,11 @@ jobs:
             BAD=1
           else
             echo "✅ ${PCT}% · 남은 날 약 ${DAYS}일 — 괜찮습니다."
+          fi
+          # 🧭 한도 경보 — 저장소가 5GB 에 닿으면 **푸시가 막혀 배포가 멈춘다.** 돈보다 나쁘다.
+          if [ "${LIMITS_CODE:-0}" != "0" ]; then
+            echo "::error title=한도 경보::요약 화면의 '🧭' 칸을 보세요. 이레 안에 천장에 닿는 자리가 있습니다."
+            BAD=1
           fi
           if [ "${{ steps.regress.outputs.bad }}" != "0" ]; then
             echo "::error title=갑자기 느려진 워크플로::요약 화면의 '🐢' 칸을 보세요. 데이터 × 데이터 꼴이 생겼을 수 있습니다."
