@@ -23,7 +23,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { GENRE_RE, VALID_REGIONS, genresOf, cityDongs, REGION_LABELS, localityWords } from "./lib/app-consts.mjs";
-import { titleMentions, isRoundupTitle, THRESHOLDS } from "../server/grade-rules.js";
+import { titleMentions, isRoundupTitle, THRESHOLDS, decideGrade, youtubeSignal } from "../server/grade-rules.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -271,6 +271,45 @@ add(blocking, "B6", "cuisine이 비어 있다",
     .sort((a, b) => (blog[String(b.id)].blogOrganic || 0) - (blog[String(a.id)].blogOrganic || 0));
   add(warning, "W9", "레드 후보인데 유튜브를 한 번도 안 봤다 (Refresh YouTube를 돌려야 한다)",
     pending.map((r) => `${r.id} ${r.region} ${r.name} — 블로그 ${Number(blog[String(r.id)].blogOrganic).toLocaleString()}건`));
+}
+
+// W14. 🎫 **이미 잰 수치와 지금 등급이 어긋난 곳** (2026-10-11 신설. 사장님이 화면에서 짚었다).
+//
+//      사장님 지적: "언급수 더많은게 블랙인 이유". 망원돈까스가 **언급 16,892건인데 블랙**이었다.
+//      규칙상 100건만 넘으면 그린인데도 그랬다. 수치는 blog-data.json 에 멀쩡히 있었고
+//      **등급만 안 써진 것**이었다. 그런 곳이 **1,403곳**이었다.
+//
+//      어쩌다 그랬나 — 덫이 둘 맞물렸다:
+//        · regrade 는 맛보기(--apply 없이) 회차도 수치 파일을 **항상** 저장한다 → `at` 도장이 찍힌다
+//        · 그 뒤 `--skip-measured` 가 **날짜가 있으면 건너뛴다** → 등급은 영영 안 써진다
+//      얄궂게도 CLAUDE.md 가 시키는 안전 절차("apply 를 끈 채로 먼저 돌려 보고")가 이 덫을 만든다.
+//
+//      🔔 **그래서 글로 적는 대신 검사로 만든다** (W9 와 같은 판단이다).
+//         플래그 조합을 바꿔 막으려면 측정을 다시 하게 되거나(한도를 태운다) 건너뛰기가
+//         무력해진다. 대신 **어긋나면 푸시마다 울리게** 하고, 고치는 값은 0회짜리로 둔다:
+//           node scripts/regrade.mjs --from-store --grade black --apply
+//      등급을 막지는 않는다(그건 regrade 가 한다) — 사람이 보고 돌리라고 세어 주는 것이다.
+{
+  // ⚠️ 위 W9 블록의 blog·yt 는 그 블록 안에서만 산다 — 여기서 따로 읽는다.
+  let blog = {}, yt = {};
+  try { blog = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "blog-data.json"), "utf8")); } catch { /* 없으면 검사 안 함 */ }
+  try { yt = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "server", "youtube-data.json"), "utf8")); } catch { /* 없으면 검사 안 함 */ }
+  const mism = [];
+  for (const r of scope) {
+    if (r.gradeLocked) continue;
+    const b = blog[String(r.id)];
+    if (!b || !b.at || b.unreliable || typeof b.blogTotal !== "number") continue;
+    const sig = youtubeSignal(yt[r.id], undefined, r.name, [String(r.region || "")]);
+    const ex = typeof b.exactRegion === "number" ? b.exactRegion : null;
+    let want = decideGrade({ blogOrganic: b.blogOrganic ?? b.blogTotal, blogTotal: b.blogTotal, yt: sig,
+      redExempt: r.redExempt, ytVerified: r.ytVerified, blogExact: ex, awards: r.awards });
+    // regrade 와 같은 보호 규칙 — 아직 정확검색 안 한 레드는 내리지 않는다.
+    if (r.grade === "red" && ex === null && want !== "red" && want !== "gold") want = "red";
+    if ((r.grade || undefined) !== (want || undefined)) {
+      mism.push(`${r.id} ${r.region} ${r.name} — 언급 ${b.blogTotal.toLocaleString()}건 · 지금 ${r.grade || "수집중"} ⇒ ${want || "수집중"}`);
+    }
+  }
+  add(warning, "W14", "이미 잰 수치와 등급이 어긋난다 (regrade --from-store --grade black --apply 로 0회에 고친다)", mism);
 }
 
 // W8. 🔢 언급 수를 믿을 수 없다고 표시된 곳 (2026-07-27 신설).
