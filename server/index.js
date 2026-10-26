@@ -16,7 +16,7 @@ import { SEED_RESTAURANTS } from "./seed.js";
 import { searchBlog, naverConfigured } from "./naver.js";
 import { sponsoredRatio, splitCounts } from "./blog-ads.js";
 import { searchVideos, youtubeConfigured, isBlockedThumbnail, isPoliticalVideo } from "./youtube.js";
-import { titleMentions, isRoundupTitle } from "./grade-rules.js";
+import { titleMentions, isRoundupTitle, nameMentions } from "./grade-rules.js";
 import { loadYoutubeData, getYoutubeData, youtubeDataCount } from "./youtube-store.js";
 import { loadBlogData, getBlogData, blogDataCount } from "./blog-store.js";
 import { placesConfigured } from "./google-places.js";
@@ -1144,8 +1144,25 @@ async function enrichRestaurant(seed) {
   //   posts는 표본에서 제목·본문에 상호가 실제로 나오고 협찬 표시가 없는 글만 담는다(regrade.mjs).
   //   🧭 **`posts` 자료는 그대로 두고 화면에 보낼 것만 고른다** — 등급 판정(비협찬 언급 수)이
   //     posts 를 쓰기 때문이다. 지우면 등급이 흔들린다(docs/할-일-대기.md 4번 주의).
+  //
+  //   ✂️ **제목에 상호가 있는 글만 띄운다** (2026-10-26 사장님 지시).
+  //      그동안 블로그만 **"제목 또는 본문"** 이라는 예외를 갖고 있었다. 그래서 "성수동"만
+  //      맞고 본문 어딘가에 상호가 한 번 나오면 통과해, 소문난성수감자탕 칸에
+  //      「성수동 농심 40주년 팝업 신라면분식 더 팩토리」 같은 **남의 가게 글**이 떴다.
+  //      저장된 글 41,960건 중 **9,733건(23.2%)**이 제목에 상호가 없었다.
+  //      🚨 「네이버에서 더 보기」 단추를 뺀 뒤로 **이 카드가 블로그 쪽의 전부**라 더 중요해졌다 —
+  //         예전엔 "직접 더 찾아보라"는 퇴로가 있었지만 이제 없다.
+  //      잣대는 **regrade 가 쓰던 것과 같은 nameMentions** 다(그래서 grade-rules 로 옮겼다).
+  //      바뀐 것은 **보는 범위**뿐이다 — 제목+본문 → **제목만**.
+  //      ⚠️ 영상용 titleMentions 를 쓰지 않은 이유 — 블로그는 상호 사이에 말을 끼워 쓴다.
+  //         「경인미술관 블루리본 가득한 전통다원」은 상호 두 낱말이 다 있는데 떨어져 있어
+  //         titleMentions 가 못 잡는다. 실측도 그쪽이 나빴다:
+  //           titleMentions  글 76.8% 남음 · 칸 비는 곳 454 (5.2%)
+  //           nameMentions   글 79.5% 남음 · 칸 비는 곳 232 (2.6%)   ← 이쪽
+  //         진짜 글은 더 남기고 남의 가게 글은 똑같이 거른다.
   const storedPosts = (storedBlog && Array.isArray(storedBlog.posts) ? storedBlog.posts : [])
-    .filter((p) => !isRoundupTitle(p.title, seed.name));
+    .filter((p) => !isRoundupTitle(p.title, seed.name))
+    .filter((p) => nameMentions(p.title, seed.name));
   const sources = [
     ...(blog
       ? blog.items.slice(0, 3).map((it) => ({ type: "blog", title: it.title, url: it.link }))
