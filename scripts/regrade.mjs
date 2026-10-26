@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import { SEED_RESTAURANTS } from "../server/seed.js";
 import { searchBlog, naverConfigured, freshItems, parsePostDate, CONTENT_STALE_YEARS } from "../server/naver.js";
 import { sponsoredRatio, splitCounts, isSponsoredPost } from "../server/blog-ads.js";
-import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS } from "../server/grade-rules.js";
+import { youtubeSignal, decideGrade, explainGrade, THRESHOLDS, nameMentions } from "../server/grade-rules.js";
 import { localityWords, REGION_TREE } from "./lib/app-consts.mjs";
 import { saveBlogData } from "./lib/blog-store.mjs";
 
@@ -353,15 +353,10 @@ async function processOne(r) {
   // 🔤 NFC 정규화도 같이 한다 (2026-08-02) — 유튜브 쪽에서 자모 분해형(NFD) 제목이
   //    비교를 통째로 빗나가게 한 것을 발견했다. 네이버도 같은 위험이 있어 미리 맞춘다.
   const clean = (s) => String(s || "").normalize("NFC").replace(/<[^>]*>/g, " ").toLowerCase();
-  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts = r.name.normalize("NFC").trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const nameRe = parts.length ? new RegExp(parts.map(esc).join("\\s*")) : null;
-  const longParts = parts.filter((p) => p.length >= 4).map(esc);
-  const longRe = longParts.length ? new RegExp(longParts.join("|")) : null;
-  const mentionsName = (it) => {
-    const text = clean(`${it.title} ${it.description}`);
-    return Boolean(nameRe) && (nameRe.test(text) || (longRe !== null && parts.length > 1 && longRe.test(text)));
-  };
+  // 🧭 **잣대는 grade-rules 의 nameMentions 하나다** (2026-10-26에 여기서 그리로 옮겼다).
+  //    글자 그대로 옮긴 것이라 판정은 **하나도 안 바뀐다.** 옮긴 이유는 화면(server/index.js)이
+  //    같은 잣대를 써야 하기 때문이다 — 복사해 두면 한쪽만 고쳐진다(W14에서 막 데였다).
+  const mentionsName = (it) => nameMentions(`${it.title} ${it.description}`, r.name);
   const nameHits = sample.filter(mentionsName).length;
   const nameHitRatio = sample.length ? Math.round((nameHits / sample.length) * 100) : null;
   // 표본이 너무 적으면 판단하지 않는다(=믿을 수 없다고 단정하지 않는다).

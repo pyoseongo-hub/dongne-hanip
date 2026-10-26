@@ -348,6 +348,37 @@ export function isRoundupTitle(rawTitle, placeName) {
   return soft >= 2;
 }
 
+/**
+ * ✎ **글에 상호가 실제로 나오나** — regrade 가 쓰던 잣대를 여기로 옮겨 **한 벌로 쓴다**
+ *   (2026-10-26. 그전에는 scripts/regrade.mjs 안에만 있어서 화면 쪽이 못 썼다).
+ *
+ *   titleMentions(영상용)와 **일부러 다르다.** 영상 제목은 짧고 상호를 통째로 적지만,
+ *   블로그는 "지동순대타운에 있는 장금이네"처럼 **상호 사이에 말을 끼워 쓴다.**
+ *   붙은 형태만 인정했다가 장금이네가 8%로 나와 멀쩡한 가게 30곳이 '못 믿음'으로
+ *   걸린 적이 있다(2026-07-27). 그래서 두 가지를 인정한다:
+ *     ① 상호 전체가 붙어 나온다 (상호 안의 공백만 \s* 로 푼다)
+ *     ② 여러 낱말 상호면, **네 글자 이상인 낱말 하나**가 나온다
+ *        네 글자면 한국어에서 충분히 특이하다("장금이네"·"헤올커피로스터즈").
+ *        세 글자 이하("수원"·"카페"·"영통")로는 인정하지 않는다 — 그게 뻥튀김의 원인이다.
+ *
+ *   ⚠️ 띄어쓰기를 **지워서** 비교하면 안 된다. "수원식당"의 공백을 지우면
+ *      "수원 식당 추천" 같은 흔한 글까지 맞다고 나온다.
+ *   🔤 NFC 정규화를 먼저 한다 — 자모 분해형(NFD) 제목이 비교를 통째로 빗나가게 한다.
+ *
+ *   @param text 볼 글자. **제목만** 넘기면 "제목에 상호가 있나", 제목+본문을 넘기면
+ *               예전 regrade 와 같은 뜻이 된다.
+ */
+export function nameMentions(text, placeName) {
+  const parts = String(placeName || "").normalize("NFC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!parts.length) return false;
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const flat = String(text || "").normalize("NFC").replace(/<[^>]*>/g, " ").toLowerCase();
+  const nameRe = new RegExp(parts.map(esc).join("\\s*"));
+  if (nameRe.test(flat)) return true;
+  const longParts = parts.filter((x) => x.length >= 4).map(esc);
+  return parts.length > 1 && longParts.length > 0 && new RegExp(longParts.join("|")).test(flat);
+}
+
 export function titleMentions(video, placeName, locality = null) {
   const raw = nfc((video && video.title) || "");
   if (!raw || !placeName) return false;
