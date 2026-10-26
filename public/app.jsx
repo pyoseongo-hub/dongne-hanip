@@ -8002,10 +8002,6 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
   // 구글 지도의 대중교통(transit) 모드로 "지금 위치에서 지하철·버스로 가는 법"을 바로 보여준다.
   const isKo = lang === "ko";
   // 블로그 후기 섹션(유튜브 아래): 모은 출처 중 블로그 글만 골라 목록으로, 더 보기는 네이버 블로그 검색으로.
-  // 🎯 상호를 **큰따옴표로 묶어 정확 검색**한다 (2026-08-02, 사용자가 화면 캡처로 짚음).
-  //   따옴표 없이 "화로구이 고기명가 가능동"을 던지면 네이버가 낱말을 쪼개(OR)
-  //   광주 남도화로명가·수원 명가일품화로구이 같은 남의 가게 글을 보여준다.
-  //   지역은 괄호 표기("하동(수원)")를 떼고 덧붙인다.
   const bareRegion = String(r.region || "").replace(/\(.*?\)/g, "").trim();
   // 🧳 짐 보관 — 또타러기지·또타라커는 **서울 지하철에만** 있다. 서울 밖 가게에
   //    "6개 역에서 받아 줍니다"를 띄우면 대구 손님이 있지도 않은 창구를 찾는다.
@@ -8033,7 +8029,6 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
     inSeoul ? "또타러기지" : `${bareRegion} 물품보관함`
   );
   const blogSources = (r.sources || []).filter((s) => s.type === "blog");
-  const naverBlogSearch = `https://search.naver.com/search.naver?ssc=tab.blog.all&query=${encodeURIComponent(`"${r.name}" ${bareRegion}`)}`;
   return (
     // 바깥 틀은 고정, 안쪽만 스크롤 — 팝업(메뉴·갤러리)이 스크롤 위치와 무관하게
     // 항상 화면 전체를 덮도록 바깥 틀의 자식으로 둔다 (2026-07-22 구조 수정)
@@ -8561,30 +8556,31 @@ function DetailScreen({ r, onBack, lang, fav, onToggleFav, onShowMentionInfo }) 
           </React.Fragment>
         )}
 
-        {/* 블로그 후기 — 유튜브 영상 바로 아래 (사용자 요청 2026-07-22) */}
-        <SectionGap />
-        <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
-          <span style={{ color: "#03C75A", fontSize: 13 }}>✎</span>
-          <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{blogSection(lang).title}</span>
-        </div>
-        {/* 🌐 번역 안내는 **한국어 화면에서는 뜻이 없다** — 한국어로 보는 손님에게는
-            "글이 한국어예요"가 당연한 말이라 자리만 차지한다. 그 외 언어에서만 띄운다.
-            저장된 글이 없어도 바로 아래 '네이버에서 더 보기'가 한국어 검색 화면으로 가므로 늘 띄운다. */}
-        {lang !== "ko" && <TranslateTip lang={lang} onOpen={() => setTranslateGuideOpen(true)} />}
+        {/* 블로그 후기 — 유튜브 영상 바로 아래 (사용자 요청 2026-07-22)
+            ✂️ **「네이버 블로그에서 더 보기」 단추를 걷어냈다** (2026-10-26 사장님 지시: 모음으로).
+               그 단추는 손님을 **네이버 검색 화면으로 내보내는** 것이었다. 검색은 우리가
+               고른 글이 아니라 **네이버가 그때그때 고른 글**을 보여준다 — 상호를 큰따옴표로
+               묶어 두긴 했지만, 그래도 남의 가게 글이 끼는 걸 본 적이 있다(2026-08-02 사고).
+               이 칸은 이제 **우리가 확인한 글만 모아 둔 자리**다:
+               제목에 상호가 실제로 있고 · 지역도 맞고 · 협찬 표시가 없는 글, 최신순 5건.
+            🚨 **글이 없으면 칸 자체를 안 그린다.** 예전에는 글이 없어도 단추가 자리를
+               채워 줬는데, 단추를 뺀 뒤에도 머리말만 그리면 **제목만 있고 속은 빈 칸**이
+               남는다. 전체 20만 곳 중 글이 있는 곳은 8,803곳(4%)뿐이라 그게 기본 화면이 된다. */}
         {blogSources.length > 0 && (
-          <div className="flex flex-col" style={{ gap: 8, marginBottom: 10 }}>
-            {blogSources.slice(0, 5).map((s, i) => <BlogChip key={i} source={s} />)}
-          </div>
+          <React.Fragment>
+            <SectionGap />
+            <div className="flex items-center" style={{ gap: 8, marginBottom: 12 }}>
+              <span style={{ color: "#03C75A", fontSize: 13 }}>✎</span>
+              <span style={{ fontFamily: "'Black Han Sans', sans-serif", fontSize: 14, color: COLORS.ink, letterSpacing: 0.5 }}>{blogSection(lang).title}</span>
+            </div>
+            {/* 🌐 번역 안내는 **한국어 화면에서는 뜻이 없다** — 한국어로 보는 손님에게는
+                "글이 한국어예요"가 당연한 말이라 자리만 차지한다. 그 외 언어에서만 띄운다. */}
+            {lang !== "ko" && <TranslateTip lang={lang} onOpen={() => setTranslateGuideOpen(true)} />}
+            <div className="flex flex-col" style={{ gap: 8 }}>
+              {blogSources.slice(0, 5).map((s, i) => <BlogChip key={i} source={s} />)}
+            </div>
+          </React.Fragment>
         )}
-        <a
-          href={naverBlogSearch}
-          target="_blank" rel="noopener noreferrer"
-          className="flex items-center justify-center w-full"
-          style={{ gap: 7, borderRadius: 14, padding: "11px 0", background: COLORS.soft, border: `1px solid ${COLORS.border}`, textDecoration: "none" }}
-        >
-          <span style={{ color: "#03C75A", fontWeight: 900, fontSize: 13, fontFamily: "sans-serif" }}>N</span>
-          <span style={{ fontFamily: "'Noto Sans KR', sans-serif", fontWeight: 700, fontSize: 12.5, color: COLORS.ink }}>{blogSection(lang).more}</span>
-        </a>
 
         {/* ⚠️ faqs가 없는 곳(간단 등록분)에서 r.faqs.map이 터져 상세 화면이 통째로 하얘지던 문제 —
             메뉴 섹션처럼 있을 때만 그린다 (2026-07-25 수정) */}
