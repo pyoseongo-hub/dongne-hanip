@@ -154,6 +154,17 @@ const limitArg = Number(args.includes("--limit") ? args[args.indexOf("--limit") 
 //   측정값(blog-data)은 **한 글자도 안 건드린다** — 그래서 `at` 날짜도 안 바뀐다.
 const FROM_STORE = args.includes("--from-store");
 
+// 🔁 **가장 오래 안 잰 곳부터 본다** (2026-11-05 신설. 사장님 지시: 골드·레드를 계속 재검).
+//
+//   왜 필요했나 — 식당은 **폐업·이전한다.** 골드·레드는 손님에게 가장 세게 권하는
+//   등급이라 틀리면 가장 아프다. 그래서 주기적으로 다시 재야 하는데, 그때
+//   `--skip-measured` 는 **쓸 수가 없다** — 그건 "한 번이라도 잰 곳"을 건너뛰므로
+//   재검용으로 걸면 **첫날 한 바퀴 돌고 그 다음부터 아무것도 안 한다.**
+//   필요한 건 "건너뛰기"가 아니라 **순서**다: 가장 묵은 것부터.
+//
+//   한 번도 안 잰 곳(`at` 없음)을 맨 앞에 둔다 — 모르는 것이 오래된 것보다 급하다.
+const OLDEST_FIRST = args.includes("--oldest-first");
+
 let targets = SEED_RESTAURANTS
   .filter(Boolean)
   .filter((r) => !regions || regions.includes(r.region))
@@ -161,9 +172,18 @@ let targets = SEED_RESTAURANTS
 const beforeSkip = targets.length;
 if (skipMeasured) targets = targets.filter((r) => !blogData[String(r.id)]?.at);
 const afterSkip = targets.length;
+// ⚠️ **자르기 전에** 줄을 세워야 한다 — 뒤에 자르면 순서가 뜻이 없다.
+if (OLDEST_FIRST) {
+  targets = targets.slice().sort((a, b) => {
+    const A = blogData[String(a.id)]?.at || ""; // 안 잰 곳("")이 맨 앞으로 간다
+    const B = blogData[String(b.id)]?.at || "";
+    return A < B ? -1 : A > B ? 1 : 0;
+  });
+}
 if (limitArg && targets.length > limitArg) targets = targets.slice(0, limitArg);
 console.log(`대상 ${targets.length}곳` +
   (skipMeasured ? ` (전체 ${beforeSkip}곳 중 이미 잰 ${beforeSkip - afterSkip}곳 건너뜀)` : "") +
+  (OLDEST_FIRST ? " · 가장 오래 안 잰 곳부터" : "") +
   (limitArg && afterSkip > limitArg ? ` · 이번 회차는 ${limitArg}곳까지, 남은 ${afterSkip - limitArg}곳은 다음에` : "") +
   ` / 문턱값 ${JSON.stringify(THRESHOLDS)}\n`);
 console.log(FROM_STORE

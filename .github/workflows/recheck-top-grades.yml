@@ -1,0 +1,155 @@
+# 🔁 골드·레드 재검 — 식당은 폐업하고 이전한다. 가장 세게 권하는 등급부터 다시 잰다.
+#
+# 왜 필요한가 (2026-11-05 사장님 지시: "식당은 폐업 이전도 있으니 골드 레드 는 계속 확인해야")
+#   골드·레드는 손님에게 가장 세게 권하는 등급이라 **틀리면 가장 아프다.**
+#   그런데 2026-11-05에 재 보니 **60일 안에 다시 잰 곳이 한 곳도 없었다** —
+#   61~90일 815곳 · 91~180일 490곳. 37.5%가 이미 3개월을 넘겨 있었다.
+#   그 상태로 폐업 의심(최근 글 20% 이하) 16곳, 2년 넘게 새 글 없는 곳 15곳이
+#   골드·레드로 추천되고 있었다.
+#
+# 왜 `--skip-measured` 가 아니라 `--oldest-first` 인가
+#   `--skip-measured` 는 "**한 번이라도** 잰 곳"을 건너뛴다. 재검용으로 걸면
+#   첫날 한 바퀴 돌고 **그 다음부터 아무것도 안 한다.** 재검에 필요한 것은
+#   건너뛰기가 아니라 **순서**다 — 가장 묵은 것부터.
+#
+# 값 (2026-11-05 실측: 골드 30 + 레드 1,275 = 1,305곳)
+#   하루 30곳 → **44일에 한 바퀴** · 네이버 60회/일 = 하루 한도(25,000)의 **0.24%**
+#   돈도 한도도 이 작업의 제약이 아니다. 제약은 "저절로 돌게 걸어 뒀는가" 하나다.
+name: Recheck top grades (gold/red)
+
+on:
+  schedule:
+    # 05:30 UTC = 14:30 KST. 다른 예약(23·02·03·03:40·04·08·20시, 그리고 6시간마다 :13)과
+    # 겹치지 않는 자리를 골랐다 — 같은 브랜치에 동시에 밀면 푸시가 서로 거절당한다.
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "이번 회차에 다시 잴 곳 수 (곳당 네이버 2회)"
+        required: false
+        default: "30"
+      apply:
+        description: "등급을 실제로 고칠지 (끄면 보기만)"
+        required: false
+        type: boolean
+        default: true
+      branch:
+        description: "작업할 브랜치"
+        required: false
+        default: "claude/new-session-in59ck"
+
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    # ⏱️ 30곳이면 2분이면 끝난다. 천장은 넉넉하되 **끝은 있게** 둔다 —
+    #    천장이 없으면 멈춘 작업이 깃허브 기본값 6시간까지 돈다(1회 약 $3.3).
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - name: 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch || 'claude/new-session-in59ck' }}
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 🚨 `data` 를 통째로 캐시하면 안 된다 — 안에 git이 추적하는 파일이 섞여 있어
+      #    캐시가 그걸 옛 내용으로 되돌려 놓으면 커밋 단계가 "unstaged changes"로 거절한다
+      #    (2026-08-02에 regrade가 그렇게 통째로 날아갔다). 필요한 건 API 응답 한 파일뿐이다.
+      - name: 검색 캐시 복원
+        uses: actions/cache@v4
+        with:
+          path: data/cache.json
+          key: recheck-cache-${{ github.run_id }}
+          restore-keys: |
+            recheck-cache-
+
+      - name: 의존성 설치
+        run: npm ci || npm install
+
+      - name: 골드·레드 다시 재기
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          LIMIT: ${{ github.event.inputs.limit || '30' }}
+          APPLY: ${{ github.event.inputs.apply }}
+        run: |
+          # 예약 실행에는 입력이 없다 → apply 는 켜진 것으로 본다(이 워크플로의 존재 이유가
+          # "저절로 고쳐 두기"라서). 손으로 돌릴 때만 끌 수 있다.
+          ARGS="--grade gold,red --oldest-first --limit $LIMIT"
+          if [ "$APPLY" != "false" ]; then ARGS="$ARGS --apply"; fi
+          echo "실행: node scripts/regrade.mjs $ARGS"
+          # 🚨 `| tee` 뒤의 $? 는 **tee 의 종료코드**(늘 0)다. 파이프 **바로 다음 줄**에서
+          #    ${PIPESTATUS[0]} 를 읽어야 한다 — 이걸 틀리면 실패가 영영 안 드러난다
+          #    (CLAUDE.md: "울려 봐야 한다"에 적힌 그 버그).
+          set -o pipefail
+          node scripts/regrade.mjs $ARGS 2>&1 | tee recheck.log
+          echo "regrade 종료코드: ${PIPESTATUS[0]}"
+
+      # 📣 **사람이 읽을 보고서.** 로그는 흘러가고 아무도 다시 안 본다.
+      #    실행 요약에 남겨야 "오늘 무엇이 바뀌었나"가 눈에 띈다.
+      - name: 보고서 쓰기
+        if: always()
+        run: |
+          {
+            echo "## 🔁 골드·레드 재검 — $(date -u +%Y-%m-%d)"
+            echo
+            grep -m1 "^대상 " recheck.log || echo "대상 줄을 못 찾음"
+            echo
+            echo "### 등급이 바뀐 곳"
+            if grep -q " ⇒ " recheck.log; then
+              echo '```'
+              grep " ⇒ " recheck.log | sed 's/^→ //' | head -40
+              echo '```'
+            else
+              echo "없음 — 다시 재 봐도 그대로다."
+            fi
+            echo
+            echo "### ⏳ 폐업·이전 의심 (사람이 봐야 한다)"
+            # 🧷 다음 칸 머리말(🔢·⏱️)에서 멈춘다 — 안 그러면 뒤 칸을 통째로 삼킨다
+            #    (가짜 로그로 울려 보고 잡았다. 그냥 -A30 이면 🔢 칸이 여기 섞여 들어왔다).
+            awk '/2년 넘게 새 글이 없는 곳/{f=1} f&&/^(🔢|⏱️)/{exit} f' recheck.log | head -31 \
+              || echo "이번 회차에는 없음."
+            grep -q "2년 넘게 새 글이 없는 곳" recheck.log || echo "이번 회차에는 없음."
+            echo
+            echo "### 🔢 언급 수를 못 믿는 곳"
+            # ⚠️ 실제 문구는 "언급 수를 **믿을 수 없는** 곳"이다. 처음에 "못 믿"으로 찾다가
+            #    한 건도 못 잡았다 — 찾는 말은 **소스에서 그대로** 가져와야 한다.
+            awk '/언급 수를 믿을 수 없는 곳/{f=1} f&&/^(⏱️)/{exit} f' recheck.log | head -21 \
+              || echo "이번 회차에는 없음."
+            grep -q "언급 수를 믿을 수 없는 곳" recheck.log || echo "이번 회차에는 없음."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # 🚨 always() — **한도 소진으로 멈춰도 커밋한다.** regrade.mjs 는 한도가 떨어지면
+      #    "여기까지 잰 것은 저장했습니다"를 찍고 exit 1 로 끝난다. 조건을 안 달면
+      #    그 약속이 지켜지지 않는다(2026-08-22에 인천 1시간 50분치를 그렇게 버렸다).
+      - name: 변경분 커밋 & 푸시
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add server/blog-data.json server/seed.js
+          if git diff --cached --quiet; then
+            echo "바뀐 게 없음 — 커밋 생략"
+          else
+            git commit -m "골드·레드 재검 ($(date -u +%Y-%m-%d))"
+            BR=$(git rev-parse --abbrev-ref HEAD)
+            # 다른 워크플로가 같은 브랜치에 먼저 밀면 여기서 거절당한다. 받아서 얹고 다시 민다.
+            for i in 1 2 3 4 5; do
+              if git push origin "HEAD:$BR"; then exit 0; fi
+              echo "푸시가 거절됐다 — 원격을 받아서 다시 얹는다 ($i/5)"
+              git checkout -- . || true
+              git clean -fd -e node_modules || true
+              if ! git pull --rebase origin "$BR"; then
+                echo "얹기 실패 — 되돌리고 다시 시도한다"
+                git rebase --abort || true
+              fi
+              sleep $((i * 5))
+            done
+            echo "::error::다섯 번 시도했는데도 푸시하지 못했다"
+            exit 1
+          fi
