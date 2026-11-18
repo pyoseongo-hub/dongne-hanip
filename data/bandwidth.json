@@ -6,286 +6,108 @@
     "보려는 것은 합계가 아니라 **어느 길이 몇 %냐**다 — 비율은 빠진 구간이 있어도 맞는다."
   ],
   "마지막": {
-    "시작": "2026-11-17T05:40:36.219Z",
-    "지금": "2026-11-18T00:37:56.333Z",
-    "합계": 180081082,
+    "시작": "2026-11-18T05:41:03.953Z",
+    "지금": "2026-11-18T06:25:31.701Z",
+    "합계": 12753658,
     "길": [
       {
         "길": "/app.js",
-        "bytes": 97806858,
-        "hits": 421
+        "bytes": 6524568,
+        "hits": 44
       },
       {
         "길": "/logo.png",
-        "bytes": 24430296,
-        "hits": 319
+        "bytes": 1761432,
+        "hits": 23
       },
       {
         "길": "/logo-dark.png",
-        "bytes": 20851617,
-        "hits": 311
-      },
-      {
-        "길": "/photos (사진)",
-        "bytes": 10991881,
-        "hits": 153
-      },
-      {
-        "길": "/caticons/… ",
-        "bytes": 9055726,
-        "hits": 1100
-      },
-      {
-        "길": "/ (첫 화면)",
-        "bytes": 4697876,
-        "hits": 568
+        "bytes": 1609128,
+        "hits": 24
       },
       {
         "길": "/vendor/… ",
-        "bytes": 4041021,
-        "hits": 166
+        "bytes": 881392,
+        "hits": 38
+      },
+      {
+        "길": "/photos (사진)",
+        "bytes": 710507,
+        "hits": 12
+      },
+      {
+        "길": "/caticons/… ",
+        "bytes": 485330,
+        "hits": 60
+      },
+      {
+        "길": "/ (첫 화면)",
+        "bytes": 265401,
+        "hits": 33
       },
       {
         "길": "/api/restaurants",
-        "bytes": 3087917,
-        "hits": 668
+        "bytes": 226789,
+        "hits": 48
       },
       {
         "길": "/place/… ",
-        "bytes": 2485362,
-        "hits": 301
+        "bytes": 203608,
+        "hits": 24
       },
       {
         "길": "/sw.js",
-        "bytes": 652466,
-        "hits": 344
-      },
-      {
-        "길": "/seoul/… ",
-        "bytes": 540059,
-        "hits": 95
-      },
-      {
-        "길": "/og-default.png",
-        "bytes": 391434,
-        "hits": 3
+        "bytes": 47568,
+        "hits": 24
       },
       {
         "길": "/logo-h28@1x.png",
-        "bytes": 171224,
-        "hits": 46
-      },
-      {
-        "길": "/logo-dark-h28@1x.png",
-        "bytes": 154174,
-        "hits": 46
-      },
-      {
-        "길": "/vi/… ",
-        "bytes": 75985,
-        "hits": 10
-      },
-      {
-        "길": "/zh/… ",
-        "bytes": 68278,
-        "hits": 9
-      },
-      {
-        "길": "/ja/… ",
-        "bytes": 60473,
-        "hits": 7
-      },
-      {
-        "길": "/ko/… ",
-        "bytes": 59662,
-        "hits": 7
-      },
-      {
-        "길": "/korean-bbq/… ",
-        "bytes": 57794,
-        "hits": 7
-      },
-      {
-        "길": "/zh-tw/… ",
-        "bytes": 51078,
-        "hits": 6
-      },
-      {
-        "길": "/korean-street-food/… ",
-        "bytes": 41022,
-        "hits": 5
-      },
-      {
-        "길": "/samgyeopsal/… ",
-        "bytes": 32773,
-        "hits": 4
-      },
-      {
-        "길": "/kfood-mark.svg",
-        "bytes": 31380,
-        "hits": 30
-      },
-      {
-        "길": "/img (그려 주는 그림)",
-        "bytes": 28561,
-        "hits": 59
-      },
-      {
-        "길": "/robots.txt",
-        "bytes": 28290,
-        "hits": 30
-      },
-      {
-        "길": "/manifest.webmanifest",
-        "bytes": 27580,
-        "hits": 28
-      },
-      {
-        "길": "/jokbal-bossam/… ",
-        "bytes": 24588,
-        "hits": 3
-      },
-      {
-        "길": "/korean-fried-chicken/… ",
-        "bytes": 24553,
-        "hits": 3
-      },
-      {
-        "길": "/haejang-guk/… ",
-        "bytes": 24291,
-        "hits": 3
-      },
-      {
-        "길": "/budae-jjigae/… ",
-        "bytes": 16647,
-        "hits": 3
-      },
-      {
-        "길": "/chungbuk",
-        "bytes": 8503,
-        "hits": 1
-      },
-      {
-        "길": "/vi",
-        "bytes": 8450,
-        "hits": 1
-      },
-      {
-        "길": "/ko",
-        "bytes": 8345,
-        "hits": 1
-      },
-      {
-        "길": "/sundae-guk/… ",
-        "bytes": 8218,
-        "hits": 1
-      },
-      {
-        "길": "/naengmyeon/… ",
-        "bytes": 8210,
-        "hits": 1
-      },
-      {
-        "길": "/gamjatang/… ",
-        "bytes": 7942,
-        "hits": 1
-      },
-      {
-        "길": "/gangwon/… ",
-        "bytes": 7923,
-        "hits": 1
-      },
-      {
-        "길": "/gyeonggi/… ",
-        "bytes": 7716,
-        "hits": 1
-      },
-      {
-        "길": "/_bytes",
-        "bytes": 3441,
-        "hits": 3
-      },
-      {
-        "길": "/.well-known/… ",
-        "bytes": 922,
+        "bytes": 10798,
         "hits": 2
       },
       {
-        "길": "/sitemap.xml",
-        "bytes": 546,
+        "길": "/logo-dark-h28@1x.png",
+        "bytes": 9698,
+        "hits": 2
+      },
+      {
+        "길": "/vi/… ",
+        "bytes": 8355,
+        "hits": 1
+      },
+      {
+        "길": "/korean-street-food/… ",
+        "bytes": 8141,
+        "hits": 1
+      },
+      {
+        "길": "/robots.txt",
+        "bytes": 943,
         "hits": 1
       }
     ],
     "손님": {
       "사람": {
-        "bytes": 171323762,
-        "hits": 4151
+        "bytes": 12332430,
+        "hits": 322
       },
       "봇": {
-        "bytes": 8757320,
-        "hits": 618
+        "bytes": 421228,
+        "hits": 15
       }
     },
     "봇이름": [
       {
-        "이름": "? facebookexternalhit/1.1 (+http://www.facebook.co",
-        "bytes": 2039996
-      },
-      {
-        "이름": "? Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleW",
-        "bytes": 1984593
-      },
-      {
         "이름": "applebot",
-        "bytes": 1565336
+        "bytes": 345439
       },
       {
-        "이름": "elevenlabscrawler",
-        "bytes": 1046139
-      },
-      {
-        "이름": "? Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.",
-        "bytes": 916095
-      },
-      {
-        "이름": "? Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ",
-        "bytes": 794389
-      },
-      {
-        "이름": "? meta-externalagent/1.1 (+https://developers.face",
-        "bytes": 170042
-      },
-      {
-        "이름": "? meta-webindexer/1.1 (+https://developers.faceboo",
-        "bytes": 153898
-      },
-      {
-        "이름": "tokenfoundrybot",
-        "bytes": 32989
-      },
-      {
-        "이름": "bingbot",
-        "bytes": 21397
+        "이름": "? facebookexternalhit/1.1 (+http://www.facebook.co",
+        "bytes": 74565
       },
       {
         "이름": "semrushbot",
-        "bytes": 16974
-      },
-      {
-        "이름": "crolbot",
-        "bytes": 9318
-      },
-      {
-        "이름": "? curl/8.18.0",
-        "bytes": 3441
-      },
-      {
-        "이름": "oai-searchbot",
-        "bytes": 1886
-      },
-      {
-        "이름": "gptbot",
-        "bytes": 546
+        "bytes": 943
       },
       {
         "이름": "? Go-http-client/1.1",
@@ -295,12 +117,12 @@
     "문지기": {
       "막음403": 0,
       "막음429": 0,
-      "지켜보는IP": 3
+      "지켜보는IP": 2
     },
     "메모리": {
       "rssMB": 1260,
-      "최고rssMB": 1274,
-      "heapMB": 611,
+      "최고rssMB": 1301,
+      "heapMB": 618,
       "한도MB": 2048
     }
   },
@@ -416,36 +238,36 @@
       }
     },
     "2026-11": {
-      "합계": 1379345747,
+      "합계": 1392099405,
       "길": {
-        "/app.js": 557354204,
-        "/logo.png": 89220360,
-        "/logo-dark.png": 77439285,
-        "/vendor/… ": 83083862,
-        "/ (첫 화면)": 43070974,
-        "/photos (사진)": 19937385,
+        "/app.js": 563878772,
+        "/logo.png": 90981792,
+        "/logo-dark.png": 79048413,
+        "/vendor/… ": 83965254,
+        "/ (첫 화면)": 43336375,
+        "/photos (사진)": 20647892,
         "/seoul/… ": 178554344,
-        "/api/restaurants": 29075167,
-        "/sw.js": 2341386,
+        "/api/restaurants": 29301956,
+        "/sw.js": 2388954,
         "/kfood-mark.svg": 842776,
-        "/robots.txt": 295159,
+        "/robots.txt": 296102,
         "/zh/… ": 44316910,
         "/sitemap.xml": 36036,
         "/_bytes": 41466,
-        "/caticons/… ": 11510909,
+        "/caticons/… ": 11996239,
         "/logo-h28@3x.png": 48104,
         "/logo-dark-h28@3x.png": 61830,
         "/kfood-favicon-64-v1.png": 6183,
         "/ja/… ": 44303804,
         "/zh-tw/… ": 44094586,
-        "/vi/… ": 44342680,
-        "/place/… ": 45882287,
+        "/vi/… ": 44351035,
+        "/place/… ": 46085895,
         "/sitemap-places.xml": 2127590,
         "/ko/… ": 43844383,
         "/sundae-guk/… ": 424395,
         "/zh": 16972,
-        "/logo-h28@1x.png": 209017,
-        "/logo-dark-h28@1x.png": 188117,
+        "/logo-h28@1x.png": 219815,
+        "/logo-dark-h28@1x.png": 197815,
         "/how-we-rank": 6276,
         "/jokbal-bossam/… ": 1045906,
         "/.well-known/… ": 6454,
@@ -499,7 +321,7 @@
         "/ganjang-gejang/… ": 32536,
         "/tteokbokki/… ": 176509,
         "/sundubu-jjigae/… ": 48459,
-        "/korean-street-food/… ": 1890116,
+        "/korean-street-food/… ": 1898257,
         "/korean-fried-chicken/… ": 1687428,
         "/samgyeopsal/… ": 1498633,
         "/naengmyeon/… ": 725984,
@@ -509,17 +331,17 @@
         "/ko": 25035,
         "/og-default.png": 652390
       },
-      "사람": 607175979,
-      "봇": 772169768,
+      "사람": 619508409,
+      "봇": 772590996,
       "봇이름": {
-        "? facebookexternalhit/1.1 (+http://www.facebook.co": 33236052,
+        "? facebookexternalhit/1.1 (+http://www.facebook.co": 33310617,
         "reflectionbot": 7012,
         "claudebot": 64573,
         "tokenfoundrybot": 172387,
         "oai-searchbot": 36777,
         "? curl/8.18.0": 41466,
         "gptbot": 3898950,
-        "? Go-http-client/1.1": 5339,
+        "? Go-http-client/1.1": 5620,
         "? Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleW": 6666948,
         "bingbot": 570131,
         "perplexitybot": 848644,
@@ -529,22 +351,22 @@
         "serankingbacklinksbot": 174334338,
         "elevenlabscrawler": 530580485,
         "keenablebot": 14145,
-        "semrushbot": 91471,
+        "semrushbot": 92414,
         "? Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Geck": 16570,
         "? Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.": 3896857,
         "? Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ": 794840,
         "dataforseobot": 943,
-        "applebot": 2246822,
+        "applebot": 2592261,
         "crolbot": 9318,
         "? meta-externalagent/1.1 (+https://developers.face": 170042,
         "? meta-webindexer/1.1 (+https://developers.faceboo": 153898
       },
-      "받은횟수": 56,
-      "다시켜짐": 19,
+      "받은횟수": 57,
+      "다시켜짐": 20,
       "문지기": {
         "막음403": 0,
         "막음429": 0,
-        "지켜보는IP": 74
+        "지켜보는IP": 76
       }
     }
   }
