@@ -6,9 +6,9 @@
     "보려는 것은 합계가 아니라 **어느 길이 몇 %냐**다 — 비율은 빠진 구간이 있어도 맞는다."
   ],
   "마지막": {
-    "시작": "2026-11-23T23:19:54.679Z",
-    "지금": "2026-11-24T00:34:16.195Z",
-    "합계": 2094283,
+    "시작": "2026-11-24T05:40:27.138Z",
+    "지금": "2026-11-24T06:26:32.202Z",
+    "합계": 2062133,
     "길": [
       {
         "길": "/app.js",
@@ -32,23 +32,23 @@
       },
       {
         "길": "/ (첫 화면)",
-        "bytes": 141126,
-        "hits": 18
+        "bytes": 116271,
+        "hits": 15
       },
       {
         "길": "/seoul/… ",
-        "bytes": 40174,
+        "bytes": 40329,
         "hits": 5
       },
       {
         "길": "/api/restaurants",
-        "bytes": 32703,
-        "hits": 7
+        "bytes": 33438,
+        "hits": 6
       },
       {
-        "길": "/dakgalbi/… ",
-        "bytes": 16254,
-        "hits": 2
+        "길": "/gyeonggi/… ",
+        "bytes": 8069,
+        "hits": 1
       },
       {
         "길": "/sw.js",
@@ -58,22 +58,26 @@
     ],
     "손님": {
       "사람": {
-        "bytes": 494664,
-        "hits": 12
+        "bytes": 496416,
+        "hits": 11
       },
       "봇": {
-        "bytes": 1599619,
-        "hits": 45
+        "bytes": 1565717,
+        "hits": 41
       }
     },
     "봇이름": [
       {
         "이름": "applebot",
-        "bytes": 1483348
+        "bytes": 1482586
       },
       {
         "이름": "? facebookexternalhit/1.1 (+http://www.facebook.co",
-        "bytes": 115990
+        "bytes": 74565
+      },
+      {
+        "이름": "? Go-http-client/2.0",
+        "bytes": 8285
       },
       {
         "이름": "? Go-http-client/1.1",
@@ -86,9 +90,9 @@
       "지켜보는IP": 1
     },
     "메모리": {
-      "rssMB": 1193,
-      "최고rssMB": 1238,
-      "heapMB": 572,
+      "rssMB": 1189,
+      "최고rssMB": 1252,
+      "heapMB": 571,
       "한도MB": 2048
     }
   },
@@ -204,17 +208,17 @@
       }
     },
     "2026-11": {
-      "합계": 2121839984,
+      "합계": 2123902117,
       "길": {
-        "/app.js": 944585696,
-        "/logo.png": 193834104,
-        "/logo-dark.png": 166477701,
-        "/vendor/… ": 109361054,
-        "/ (첫 화면)": 66047451,
+        "/app.js": 945672522,
+        "/logo.png": 194140440,
+        "/logo-dark.png": 166745889,
+        "/vendor/… ": 109555802,
+        "/ (첫 화면)": 66163722,
         "/photos (사진)": 67015209,
-        "/seoul/… ": 179820396,
-        "/api/restaurants": 41435384,
-        "/sw.js": 5130142,
+        "/seoul/… ": 179860725,
+        "/api/restaurants": 41468822,
+        "/sw.js": 5138070,
         "/kfood-mark.svg": 873110,
         "/robots.txt": 413977,
         "/zh/… ": 44390364,
@@ -243,7 +247,7 @@
         "/img (그려 주는 그림)": 511334,
         "/sitemap-pages.xml": 107330,
         "/vi": 25350,
-        "/gyeonggi/… ": 832116,
+        "/gyeonggi/… ": 840185,
         "/budae-jjigae/… ": 525998,
         "/dakgalbi/… ": 272681,
         "/daegu/… ": 226317,
@@ -297,17 +301,17 @@
         "/ko": 33380,
         "/og-default.png": 652390
       },
-      "사람": 1320233296,
-      "봇": 801606688,
+      "사람": 1320729712,
+      "봇": 803172405,
       "봇이름": {
-        "? facebookexternalhit/1.1 (+http://www.facebook.co": 44774430,
+        "? facebookexternalhit/1.1 (+http://www.facebook.co": 44848995,
         "reflectionbot": 8407,
         "claudebot": 64573,
         "tokenfoundrybot": 172387,
         "oai-searchbot": 56580,
         "? curl/8.18.0": 61556,
         "gptbot": 4204804,
-        "? Go-http-client/1.1": 7306,
+        "? Go-http-client/1.1": 7587,
         "? Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleW": 7093034,
         "bingbot": 951139,
         "perplexitybot": 848644,
@@ -322,20 +326,20 @@
         "? Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.": 6877619,
         "? Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ": 795286,
         "dataforseobot": 943,
-        "applebot": 15214391,
+        "applebot": 16696977,
         "crolbot": 79936,
         "? meta-externalagent/1.1 (+https://developers.face": 170042,
         "? meta-webindexer/1.1 (+https://developers.faceboo": 153898,
-        "? Go-http-client/2.0": 8285,
+        "? Go-http-client/2.0": 16570,
         "mj12bot": 943,
         "yandexbot": 9228
       },
-      "받은횟수": 80,
-      "다시켜짐": 26,
+      "받은횟수": 81,
+      "다시켜짐": 27,
       "문지기": {
         "막음403": 0,
         "막음429": 0,
-        "지켜보는IP": 85
+        "지켜보는IP": 86
       }
     }
   }
