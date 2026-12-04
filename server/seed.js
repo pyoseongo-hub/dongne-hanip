@@ -1649,7 +1649,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 75, grade: "red", region: "강남", category: "food", themes: ["kpop"],
+    id: 75, grade: "green", region: "강남", category: "food", themes: ["kpop"],
     name: "유정식당", nameEn: "Yoojung Sikdang",
     nameJa: "ユジョン食堂", nameZh: "有情食堂",
     cuisine: "고기·백반", rating: 4.2,
