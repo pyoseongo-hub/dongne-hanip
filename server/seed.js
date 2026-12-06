@@ -3506,7 +3506,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 133, grade: "red", region: "서문동", category: "food",
+    id: 133, grade: "green", region: "서문동", category: "food",
     name: "청주 서문시장 삼겹살거리", nameEn: "Cheongju Seomun Market Samgyeopsal Street",
     nameJa: "清州西門市場サムギョプサル通り", nameZh: "清州西门市场五花肉街", nameZhTW: "清州西門市場五花肉街",
     cuisine: "청주 간장 삼겹살", rating: 4.2,
@@ -3540,7 +3540,7 @@ export const SEED_RESTAURANTS = [
     },
   },
   {
-    id: 134, grade: "red", region: "원주", category: "food", solo: true, spice: 1,
+    id: 134, grade: "green", region: "원주", category: "food", solo: true, spice: 1,
     name: "원주 복추어탕", nameEn: "Wonju Bok Chueotang",
     nameJa: "原州ボクチュオタン", nameZh: "原州福泥鳅汤", nameZhTW: "原州福泥鰍湯",
     cuisine: "추어탕", cuisineJa: "チュオタン(どじょう汁)", rating: 4.2,
@@ -4351,7 +4351,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 6, sources: [{ type: "blog", title: "뷔 추천 낙산 횟집", url: "https://blog.example.com/geumgangsan-v" }] },
   },
   {
-    id: 158, grade: "red", region: "고성", category: "food", solo: true, themes: ["kpop"],
+    id: 158, grade: "green", region: "고성", category: "food", solo: true, themes: ["kpop"],
     name: "송지호막국수", nameEn: "Songjiho Makguksu",
     nameJa: "ソンジホ冷麺", nameZh: "松池湖荞麦冷面", nameZhTW: "松池湖蕎麥冷麵",
     cuisine: "막국수", cuisineEn: "Buckwheat noodles (makguksu)", rating: 4.4,
