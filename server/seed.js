@@ -6022,7 +6022,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 21, ytCount: 5, sources: [{ type: "blog", title: "담양 90년 노포 신식당", url: "https://blog.example.com/damyang-sinsikdang" }] },
   },
   {
-    id: 216, grade: "red", region: "통영", category: "food", solo: true,
+    id: 216, grade: "green", region: "통영", category: "food", solo: true,
     name: "나폴리 충무김밥", nameEn: "Napoli Chungmu Gimbap",
     nameJa: "ナポリ忠武キムパプ", nameZh: "那不勒斯忠武紫菜包饭", nameZhTW: "那不勒斯忠武紫菜包飯",
     cuisine: "충무김밥", cuisineEn: "Chungmu gimbap (plain rice rolls with sides)", cuisineJa: "チュンム海苔巻き", cuisineZh: "忠武紫菜包饭", cuisineZhTW: "忠武紫菜包飯", rating: 4.3,
@@ -6334,7 +6334,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 25, ytCount: 6, sources: [{ type: "blog", title: "부산 4대 노포 동래할매파전", url: "https://blog.example.com/dongnae-halmaepajeon" }] },
   },  // ───────── 대도시 세밀 보강 1차: 서울 (2026-07-21, 4차) ─────────
   {
-    id: 227, grade: "red", region: "을지로", category: "food", spice: 1,
+    id: 227, grade: "green", region: "을지로", category: "food", spice: 1,
     name: "우일집", nameEn: "Wooiljip",
     nameJa: "ウイルチプ", nameZh: "友一家",
     cuisine: "소곱창", rating: 4.4,
@@ -6632,7 +6632,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 24, ytCount: 6, sources: [{ type: "blog", title: "블루리본 유성 숯골원냉면", url: "https://blog.example.com/sinseong-sutgolwon" }] },
   },
   {
-    id: 237, grade: "red", region: "둔산동", category: "food", spice: 2,
+    id: 237, grade: "green", region: "둔산동", category: "food", spice: 2,
     name: "시골길내륙 본점", nameEn: "Sigolgil Naeryuk",
     nameJa: "シゴルギル内陸 本店", nameZh: "乡村路内陆总店", nameZhTW: "鄉村路內陸總店",
     cuisine: "낙지볶음", cuisineEn: "Spicy stir-fried octopus", cuisineJa: "タコ炒め", cuisineZh: "炒章鱼", cuisineZhTW: "炒章魚", rating: 4.3,
