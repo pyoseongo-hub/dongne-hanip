@@ -6716,7 +6716,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 6, sources: [{ type: "blog", title: "3대천왕 둔산동 미세노센세", url: "https://blog.example.com/dunsan-misenosense" }] },
   },
   {
-    id: 240, grade: "red", region: "은행동", category: "food", spice: 1,
+    id: 240, grade: "green", region: "은행동", category: "food", spice: 1,
     name: "대추나무칼국수", nameEn: "Daechunamu Kalguksu",
     nameJa: "デチュナム カルグクス", nameZh: "枣树刀切面", nameZhTW: "棗樹刀切麵",
     cuisine: "두부두루치기·칼국수", rating: 4.3,
