@@ -8456,7 +8456,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 4, sources: [{ type: "blog", title: "개금동 터줏대감 성원칼국수", url: "https://blog.example.com/gaegeum-seongwon" }] },
   },
   {
-    id: 300, grade: "red", region: "서문동", category: "food", spice: 1,
+    id: 300, grade: "green", region: "서문동", category: "food", spice: 1,
     name: "원조 고추만두국집", nameEn: "Wonjo Gochu Manduguk-jip",
     nameJa: "元祖唐辛子餃子スープの店", nameZh: "元祖辣椒饺子汤", nameZhTW: "元祖辣椒餃子湯",
     cuisine: "고추만두국", rating: 4.4,
@@ -8627,7 +8627,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 5, sources: [{ type: "blog", title: "광양불고기거리 시내식당", url: "https://blog.example.com/gwangyang-sinae" }] },
   },
   {
-    id: 306, grade: "red", region: "마산", category: "food", solo: true,
+    id: 306, grade: "green", region: "마산", category: "food", solo: true,
     name: "은혜추어탕", nameEn: "Eunhye Chueotang",
     nameJa: "ウネチュオタン", nameZh: "恩惠泥鳅汤", nameZhTW: "恩惠泥鰍湯",
     cuisine: "추어탕", rating: 4.3,
