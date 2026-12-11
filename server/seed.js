@@ -8879,7 +8879,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 23, ytCount: 6, sources: [{ type: "blog", title: "강릉 닭강정 골목 중앙시장", url: "https://blog.example.com/gangneung-jungang" }] },
   },
   {
-    id: 315, grade: "red", region: "서문동", category: "market",
+    id: 315, grade: "green", region: "서문동", category: "market",
     name: "청주 육거리종합시장", nameEn: "Cheongju Yukgeori Market",
     nameJa: "清州六街総合市場", nameZh: "清州六街综合市场", nameZhTW: "清州六街綜合市場",
     cuisine: "전통시장", rating: 4.3,
@@ -9332,7 +9332,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 5, sources: [{ type: "blog", title: "생생정보 대전 복수한우날고기", url: "https://blog.example.com/taepyeong-boksuhanu" }] },
   },
   {
-    id: 330, grade: "red", region: "신정동", category: "food", solo: true,
+    id: 330, grade: "green", region: "신정동", category: "food", solo: true,
     name: "종가돼지국밥", nameEn: "Jongga Dwaeji Gukbap",
     nameJa: "チョンガ豚クッパ", nameZh: "宗家猪肉汤饭", nameZhTW: "宗家豬肉湯飯",
     cuisine: "돼지국밥", cuisineJa: "豚クッパ", rating: 4.4,
@@ -9642,7 +9642,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 6, sources: [{ type: "blog", title: "생활의달인 제천 덩실분식", url: "https://blog.example.com/jecheon-deongsil" }] },
   },
   {
-    id: 341, grade: "red", region: "제천", category: "food",
+    id: 341, grade: "green", region: "제천", category: "food",
     name: "대광식당", nameEn: "Daegwang Sikdang",
     nameJa: "テグァン食堂", nameZh: "大光食堂",
     cuisine: "중화요리", rating: 4.3,
@@ -9782,7 +9782,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 17, ytCount: 5, sources: [{ type: "blog", title: "백년가게 진천 송애집", url: "https://blog.example.com/jincheon-songaejip" }] },
   },
   {
-    id: 346, grade: "red", region: "영동", category: "food",
+    id: 346, grade: "green", region: "영동", category: "food",
     name: "감골생고기타운", nameEn: "Gamgol Saenggogi Town",
     nameJa: "カムゴル生肉タウン", nameZh: "甘谷生肉城",
     cuisine: "숙성 생고기", rating: 4.3,
