@@ -10485,7 +10485,7 @@ export const SEED_RESTAURANTS = [
   },
 // ───────── 인천 보강 (2026-07-21, 9차) ─────────
   {
-    id: 371, grade: "red", region: "부평", category: "food",
+    id: 371, grade: "green", region: "부평", category: "food",
     name: "놀부상회", nameEn: "Nolbu Sanghoe",
     nameJa: "ノルブ商会", nameZh: "老夫商会", nameZhTW: "老夫商會",
     cuisine: "철판 떡갈비", rating: 4.3,
