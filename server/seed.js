@@ -11949,7 +11949,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 18, ytCount: 6, sources: [{ type: "blog", title: "백년가게 내호냉면", url: "https://blog.example.com/uam-naeho" }] },
   },
   {
-    id: 423, grade: "red", region: "기장", category: "food", solo: true, spice: 1,
+    id: 423, grade: "green", region: "기장", category: "food", solo: true, spice: 1,
     name: "원조기장손칼국수 기장시장본점", nameEn: "Wonjo Gijang Son Kalguksu",
     nameJa: "元祖機張手打ちカルグクス", nameZh: "原祖机张手工刀削面", nameZhTW: "原祖機張手工刀削麵",
     cuisine: "손칼국수", cuisineEn: "Hand-cut kalguksu", cuisineZh: "手工刀削面", cuisineZhTW: "手工刀削麵", rating: 4.3,
