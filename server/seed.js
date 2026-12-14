@@ -12145,7 +12145,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 16, ytCount: 6, sources: [{ type: "blog", title: "유동 오리탕거리 원조 영미오리탕", url: "https://blog.example.com/yudong-yeongmi" }] },
   },
   {
-    id: 430, grade: "red", region: "상무", category: "food", spice: 1,
+    id: 430, grade: "green", region: "상무", category: "food", spice: 1,
     name: "대광식당 (광주)", nameEn: "Daegwang Sikdang (Gwangju)",
     nameJa: "テグァン食堂(光州)", nameZh: "大光食堂(光州)",
     cuisine: "한우 육전", rating: 4.4,
