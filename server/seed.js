@@ -12973,7 +12973,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 16, ytCount: 5, sources: [{ type: "blog", title: "영덕 강구항 대게거리 죽도산", url: "https://blog.example.com/yeongdeok-jukdosan" }] },
   },
   {
-    id: 459, grade: "red", region: "죽변", category: "food", solo: true, spice: 2,
+    id: 459, grade: "green", region: "죽변", category: "food", solo: true, spice: 2,
     name: "죽변우성식당", nameEn: "Jukbyeon Useong Sikdang",
     nameJa: "チュクビョン・ウソン食堂", nameZh: "竹边宇成食堂", nameZhTW: "竹邊宇成食堂",
     cuisine: "곰치국·가자미찌개", rating: 4.2,
@@ -13429,7 +13429,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 12, ytCount: 4, sources: [{ type: "blog", title: "진해 원해루", url: "https://blog.example.com/jinhae-wonhaeru" }] },
   },
   {
-    id: 476, grade: "red", region: "경주", category: "dessert", solo: true, spice: 1,
+    id: 476, grade: "green", region: "경주", category: "dessert", solo: true, spice: 1,
     name: "경주십원빵 황리단 본점", nameEn: "Gyeongju 10-won Bread (Hwangnidan)",
     nameJa: "慶州10ウォンパン本店", nameZh: "庆州十元面包总店", nameZhTW: "慶州十元麵包總店",
     cuisine: "십원빵(치즈빵)", rating: 4.2,
@@ -13505,7 +13505,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 7, sources: [{ type: "blog", title: "춘천 감자밭 카페", url: "https://blog.example.com/chuncheon-gamjabat" }] },
   },
   {
-    id: 479, grade: "red", region: "반월당", category: "dessert", solo: true, spice: 1,
+    id: 479, grade: "green", region: "반월당", category: "dessert", solo: true, spice: 1,
     name: "대구근대골목단팥빵 본점", nameEn: "Daegu Gundae Golmok Danpatppang",
     nameJa: "大邱近代路地あんパン本店", nameZh: "大邱近代胡同红豆面包总店", nameZhTW: "大邱近代衚衕紅豆麵包總店",
     cuisine: "생크림단팥빵", rating: 4.3,
@@ -13685,7 +13685,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 10, sources: [{ type: "blog", title: "명동 길거리 음식", url: "https://blog.example.com/myeongdong-street" }] },
   },
   {
-    id: 486, grade: "red", region: "한남동", category: "dessert", solo: true, spice: 1,
+    id: 486, grade: "green", region: "한남동", category: "dessert", solo: true, spice: 1,
     name: "골든피스 한남 본점", nameEn: "Golden Piece Hannam",
     nameJa: "ゴールデンピース漢南本店", nameZh: "Golden Piece汉南总店", nameZhTW: "Golden Piece漢南總店",
     cuisine: "약과·한과 디저트", rating: 4.3,
