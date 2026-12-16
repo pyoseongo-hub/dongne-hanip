@@ -14072,7 +14072,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 19, ytCount: 6, sources: [{ type: "blog", title: "3대천왕 고흥 과역기사님식당", url: "https://blog.example.com/goheung-gwayeok" }] },
   },
   {
-    id: 500, grade: "red", region: "완도", category: "food",
+    id: 500, grade: "green", region: "완도", category: "food",
     name: "미원횟집", nameEn: "Miwon Hoetjip",
     nameJa: "ミウォン刺身店", nameZh: "味园生鱼片店", nameZhTW: "味園生魚片店",
     cuisine: "전복코스요리", rating: 4.3,
@@ -14988,7 +14988,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 22, ytCount: 8, sources: [{ type: "blog", title: "서울 3대 빵집 나폴레옹", url: "https://blog.example.com/seongbuk-napoleon" }] },
   },
   {
-    id: 532, grade: "red", region: "성산동", category: "dessert",
+    id: 532, grade: "green", region: "성산동", category: "dessert",
     bigThree: [{ title: "서울 3대 빵집", titleEn: "Seoul's Big 3 Bakeries" }],
     name: "리치몬드과자점", nameEn: "Richemont Bakery",
     nameJa: "リッチモンド菓子店", nameZh: "里士满饼店", nameZhTW: "里士滿餅店",
