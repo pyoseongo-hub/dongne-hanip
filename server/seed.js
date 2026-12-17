@@ -15221,7 +15221,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 20, ytCount: 7, sources: [{ type: "blog", title: "백년식당 서소문 잼배옥", url: "https://blog.example.com/seosomun-jaembaeok" }] },
   },
   {
-    id: 542, grade: "red", region: "연남동", category: "food",
+    id: 542, grade: "green", region: "연남동", category: "food",
     name: "연남서서갈비", nameEn: "Yeonnam Seoseo Galbi",
     nameJa: "延南立ち食いカルビ", nameZh: "延南站式排骨",
     cuisine: "연탄 서서갈비", rating: 4.4,
@@ -15422,7 +15422,7 @@ export const SEED_RESTAURANTS = [
   },
   // ===== 2026-07-23 강레오 셰프 유튜브 추천 식당 (id 550~555, 전부 red) =====
   {
-    id: 550, grade: "red", region: "용강동", category: "food", solo: false, spice: 1,
+    id: 550, grade: "green", region: "용강동", category: "food", solo: false, spice: 1,
     name: "이박사의 신동막걸리", nameEn: "Dr. Lee's Sindong Makgeolli",
     nameJa: "イ博士のシンドンマッコリ", nameZh: "李博士新洞马格利", nameZhTW: "李博士新洞馬格利",
     cuisine: "막걸리·토종닭 숯불구이", rating: 4.3,
