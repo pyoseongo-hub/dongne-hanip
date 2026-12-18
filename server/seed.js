@@ -19361,7 +19361,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 826, grade: "red", region: "구로동", category: "food", spice: 1,
+    id: 826, grade: "green", region: "구로동", category: "food", spice: 1,
     name: "신림춘천집 구로디지털직영점", nameEn: "Sillim Chuncheonjip (Guro Digital)",
     cuisine: "닭갈비", cuisineJa: "タッカルビ", cuisineZh: "鸡排", cuisineZhTW: "雞排", rating: 4.4,
     image: "/img/sillim-chuncheonjip-guro?e=🍗",
@@ -19529,7 +19529,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 838, grade: "red", region: "명지동", category: "food",
+    id: 838, grade: "green", region: "명지동", category: "food",
     name: "영진돼지국밥 명지점", nameEn: "Yeongjin Pork Bone Soup (Myeongji)",
     cuisine: "돼지국밥", rating: 4.4,
     image: "/img/yeongjin-dwaeji-gukbap-myeongji?e=🍲",
@@ -20453,7 +20453,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 904, grade: "red", region: "벌교", category: "food",
+    id: 904, grade: "green", region: "벌교", category: "food",
     name: "국일식당", nameEn: "Kukil Sikdang",
     cuisine: "꼬막정식", rating: 4.4,
     image: "/img/kukil-sikdang?e=🦪",
@@ -20523,7 +20523,7 @@ export const SEED_RESTAURANTS = [
     fallback: { blogCount: 0, ytCount: 0, sources: [] },
   },
   {
-    id: 909, grade: "red", region: "태안", category: "food",
+    id: 909, grade: "green", region: "태안", category: "food",
     name: "이원식당", nameEn: "Iwon Sikdang",
     cuisine: "박속밀국낙지탕", rating: 4.3,
     image: "/img/iwon-sikdang?e=🐙",
@@ -20953,7 +20953,7 @@ export const SEED_RESTAURANTS = [
     summaryZhTW: "這家餐廳專營醒酒湯，自1994年起在忠州市延壽洞經營至今已有30餘年。其招牌菜是乾鱈魚醒酒湯，湯底以慢燉20小時的肉湯為底，加入豆芽和乾鱈魚，並以紫蘇籽增添堅果香氣。該餐廳是一家百年老店，並被忠清北道評選為「美味米飯餐廳」。",
     menu: [] },
   // ── 울산 (6)
-  { id: 943, grade: "red", region: "장생포", category: "food", name: "고래고기원조할매집", nameEn: "Gorae Gogi Wonjo Halmae Jip", cuisine: "고래고기", cuisineEn: "Whale meat specialties", rating: 4.2, station: "장생포 고래문화특구", image: "/img/wonjo-halmae-gorae?e=🐋",
+  { id: 943, grade: "green", region: "장생포", category: "food", name: "고래고기원조할매집", nameEn: "Gorae Gogi Wonjo Halmae Jip", cuisine: "고래고기", cuisineEn: "Whale meat specialties", rating: 4.2, station: "장생포 고래문화특구", image: "/img/wonjo-halmae-gorae?e=🐋",
     summary: "1951년 창업해 3대째 이어오는 장생포 고래고기거리의 대표 노포로, 밍크고래만 취급하며 고래고기 맛의 전통을 지켜왔다. 수육·육회·우네·오배기 등 여러 부위를 한 번에 맛보는 모둠 메뉴가 대표적이다.",
     summaryEn: "The flagship of Jangsaengpo's whale-meat street since 1951, run by three generations and known for its assorted platter of boiled, raw and cured cuts.",
     summaryZh: "这家餐厅创立于1951年，如今已传承至第三代，是长生浦鲸肉街上颇具代表性的老字号餐厅，始终坚持只选用小须鲸肉，保留了鲸肉的原汁原味。餐厅的招牌菜是什锦拼盘，可以一次性品尝到水煮鲸肉、生鲸肉、鲸鳍和鲸鱼肉等多种鲸肉部位。",
