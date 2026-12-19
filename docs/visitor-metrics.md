@@ -1,0 +1,6 @@
+# K-Food visitor counts
+The site records one estimated browser visit per Korea calendar day (Asia/Seoul); storage restrictions, reset storage or unsupported cross-tab locking can affect this estimate. It is not a count of people or bot-proof. Search means a nonblank search left unchanged for 900 ms after typing, not a keystroke. Restaurant detail views count opening a detail screen, including direct links.
+Records are first-party POSTs carrying only three small integer counters. No raw search terms, restaurant IDs, location, name, IP or visitor ID are added to analytics. The browser stores only the last counted KST date. The analytics code does not collect transport/request metadata.
+Render groups these fixed-format application logs privately and keeps them within the service's existing retention window. No public totals endpoint, paid feature or additional GitHub Actions job. For history beyond retention, periodically export the complete relevant private application log interval once (use nonoverlapping intervals), and save only the aggregate output privately:
+`node scripts/visitor-metrics.mjs render-app.log`
+Do not share raw operational logs or claim incomplete exports are full totals. Events in flight/offline or outside the retention range are not recoverable. The day is based on server receipt time. No backfill.

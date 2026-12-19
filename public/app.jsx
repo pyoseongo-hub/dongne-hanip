@@ -1,3 +1,41 @@
+// First-party aggregate counts: no browsing identifiers or search values are sent.
+const kfoodCounts = (() => {
+  const day = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  const key = "kfood-counted-day";
+  let batch = { visit: 0, search: 0, detail: 0 }, timer, localDay;
+  const flush = () => {
+    clearTimeout(timer); timer = undefined;
+    if (!batch.visit && !batch.search && !batch.detail) return;
+    const body = JSON.stringify(batch);
+    batch = { visit: 0, search: 0, detail: 0 };
+    fetch("/_visitor-count", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body, credentials: "omit", referrerPolicy: "no-referrer", keepalive: true
+    }).catch(() => {});
+  };
+  const add = (kind) => {
+    if (batch[kind] >= (kind === "visit" ? 1 : 24)) flush();
+    batch[kind]++;
+    if (!timer) timer = setTimeout(flush, 1800);
+  };
+  const visit = () => {
+    if (document.visibilityState !== "visible") return;
+    const count = () => {
+      const today = day();
+      if (localDay === today) return;
+      try {
+        if (localStorage.getItem(key) === today) return;
+        localStorage.setItem(key, today);
+      } catch { return; } // Do not knowingly duplicate if storage is blocked.
+      localDay = today;
+      add("visit");
+    };
+    if (navigator.locks?.request) navigator.locks.request(key, count).catch(() => {});
+    else count();
+  };
+  return { add, visit, flush };
+})();
+
 const { useEffect, useState } = React;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -8875,6 +8913,37 @@ function App() {
       .catch(() => { /* 상세를 못 받아도 목록에 있던 내용은 그대로 보인다 */ });
   };
   const [query, setQuery] = useState(DEEP_LINK.q || "");
+  const telemetryQueryTouched = useRef(false);
+  const telemetryLastQuery = useRef("");
+  useEffect(() => {
+    const visibility = () => {
+      if (document.visibilityState === "hidden") kfoodCounts.flush();
+      else kfoodCounts.visit();
+    };
+    kfoodCounts.visit();
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("pagehide", kfoodCounts.flush);
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pagehide", kfoodCounts.flush);
+    };
+  }, []);
+  useEffect(() => {
+    // React can enrich the current item without opening it again.
+    if (selected?.id) kfoodCounts.add("detail");
+  }, [selected?.id]);
+  useEffect(() => {
+    if (!telemetryQueryTouched.current) return;
+    const q = query.trim();
+    if (!q) { telemetryLastQuery.current = ""; return; }
+    const timeout = setTimeout(() => {
+      if (telemetryLastQuery.current !== q) {
+        telemetryLastQuery.current = q;
+        kfoodCounts.add("search");
+      }
+    }, 900);
+    return () => clearTimeout(timeout);
+  }, [query]);
   const [langOpen, setLangOpen] = useState(false); // 언어 선택 시트 열림 여부
   const [mentionInfo, setMentionInfo] = useState(false); // 언급 수 설명 시트 (ⓘ)
   const [guideOpen, setGuideOpen] = useState(false); // ✈️ 공항 도착 가이드 열림 여부
@@ -9418,7 +9487,7 @@ function App() {
           <span style={{ fontSize: 13, color: COLORS.gray }}>⌕</span>
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { telemetryQueryTouched.current = true; setQuery(e.target.value); }}
             placeholder={t.searchPlaceholder}
             style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: COLORS.ink, fontSize: 12.5, fontFamily: "'Noto Sans KR', sans-serif" }}
           />
