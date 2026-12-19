@@ -27,3 +27,22 @@ export function totalsFromLog(log) {
   }
   return Object.fromEntries(Object.entries(byDay).sort(([a], [b]) => a.localeCompare(b)));
 }
+
+export const KSTREET_ORIGIN = "https://korea-street.com";
+export function streetLine(body, now = Date.now()) {
+  if (typeof body !== "string" || !/^(?:1,[01]|0,1)$/.test(body) || body.length !== 3) return null;
+  return `KSTREET_METRIC ${kstDay(now)} ${body[0]} ${body[2]}`;
+}
+export function acceptStreetOrigin(req, res, next) {
+  if (req.headers.origin !== KSTREET_ORIGIN || req.headers["sec-fetch-site"] !== "cross-site")
+    return res.status(403).end();
+  res.set("Access-Control-Allow-Origin", KSTREET_ORIGIN);
+  res.set("Vary", "Origin");
+  return next();
+}
+export function acceptStreetMetric(req, res) {
+  const line = streetLine(req.body);
+  if (!line) return res.status(400).end();
+  console.log(line);
+  return res.status(204).end();
+}

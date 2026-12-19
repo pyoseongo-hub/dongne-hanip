@@ -5,7 +5,7 @@
 //   3. 식당 목록을 실제 검색 결과(언급 횟수, 출처 링크)로 채워서 제공
 import "dotenv/config";
 import express from "express";
-import { acceptMetric } from "./visitor-metrics.js";
+import { acceptMetric, acceptStreetOrigin, acceptStreetMetric } from "./visitor-metrics.js";
 import compression from "compression";
 import { 계량기 } from "./bytes-meter.js";
 import { 문지기, 차단목록 } from "./bot-gate.js";
@@ -122,6 +122,7 @@ app.use(compression());
 //    이걸 안 조이면 누가 큰 덩어리를 던져 메모리를 밀어낼 수 있다.
 app.use(express.json({ limit: "16kb" }));
 app.post("/_visitor-count", acceptMetric);
+app.post("/_street-count", acceptStreetOrigin, express.text({ type: "text/plain", limit: 16, inflate: false }), acceptStreetMetric);
 
 // 🖼️ **사진은 오래 캐시한다** (2026-07-31).
 //   `/photos/1712.jpg`의 내용은 바뀌지 않는다 — **id를 재사용하지 않기 때문이다**
