@@ -22103,7 +22103,7 @@ export const SEED_RESTAURANTS = [
     summaryVi: "Nằm trên đường Molundae 2-gil, quán cà phê rộng rãi này có thiết kế nội thất theo phong cách châu Âu và tầm nhìn ra biển từ tầng hai và sân hiên ngoài trời. Quán phục vụ nhiều loại món tráng miệng, bao gồm cả bánh brownie, và có chỗ đậu xe miễn phí ngay trước cửa.",
     summaryZhTW: "這家位於莫倫代2街的大型咖啡廳擁有歐式風格的室內設計，從二樓和戶外露臺均可欣賞到海景。咖啡館提供各式各樣的甜點，包括布朗尼蛋糕，店前設有免費停車場。",
     menu: [] },
-  { id: 1085, grade: "red", region: "기장", category: "food", name: "장군멸치회촌", nameEn: "Janggun Myeolchi Hoechon", cuisine: "멸치회·멸치쌈밥", rating: 4.2, station: "대변항", image: "/img/janggun-myeolchi?e=🐟",
+  { id: 1085, grade: "green", region: "기장", category: "food", name: "장군멸치회촌", nameEn: "Janggun Myeolchi Hoechon", cuisine: "멸치회·멸치쌈밥", rating: 4.2, station: "대변항", image: "/img/janggun-myeolchi?e=🐟",
     summary: "1977년부터 대변항에서 영업해온 멸치요리 원조집으로 멸치회무침·멸치찌개·멸치구이를 낸다. SBS 백종원의 3대천왕에 소개됐고 한국관광공사 대한민국 구석구석에도 등재되어 있다.",
     summaryEn: "An anchovy-cuisine institution at Daebyeon Port since 1977, featured on SBS 'Baek Jong-won's Top 3 Chef King' and listed on the KTO's VisitKorea guide.",
     summaryZh: "这家餐厅是自1977年起就在大边港营业的正宗凤尾鱼餐厅，供应调味生凤尾鱼、凤尾鱼炖菜和烤凤尾鱼。它曾被SBS电视台的《白钟元推荐的韩国三大餐厅》节目评选为餐厅之一，并被韩国旅游发展局列入《韩国的每个角落》名录。",
