@@ -8913,8 +8913,8 @@ function App() {
       .catch(() => { /* 상세를 못 받아도 목록에 있던 내용은 그대로 보인다 */ });
   };
   const [query, setQuery] = useState(DEEP_LINK.q || "");
-  const telemetryQueryTouched = useRef(false);
-  const telemetryLastQuery = useRef("");
+  const telemetryQueryTouched = React.useRef(false);
+  const telemetryLastQuery = React.useRef("");
   useEffect(() => {
     const visibility = () => {
       if (document.visibilityState === "hidden") kfoodCounts.flush();
